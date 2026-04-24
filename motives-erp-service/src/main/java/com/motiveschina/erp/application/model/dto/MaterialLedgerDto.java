@@ -44,7 +44,6 @@ public class MaterialLedgerDto {
     private BigDecimal settledUnitPrice;
     private BigDecimal invoiceUnitPrice;
     private BigDecimal adjustedUnitPrice;
-    private BigDecimal markupCoefficient;
     private String currency;
     private BigDecimal inQty;
     private BigDecimal inAmount;

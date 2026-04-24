@@ -87,8 +87,8 @@ public class MaterialPurchaseShipmentDto {
     @Schema(description = "结算单价")
     private BigDecimal settledUnitPrice;
 
-    @Schema(description = "加价率")
-    private BigDecimal markupCoefficient;
+    @Schema(description = "成本率")
+    private BigDecimal costRate;
 
     @Schema(description = "汇率")
     private BigDecimal exchangeRate;
@@ -96,8 +96,8 @@ public class MaterialPurchaseShipmentDto {
     @Schema(description = "币种")
     private String currency;
 
-    @Schema(description = "加价系数ID")
-    private Long markupCoefficientId;
+    @Schema(description = "利润率ID")
+    private Long profitRateId;
 
     @Schema(description = "是否已到仓")
     private Boolean isStocked;

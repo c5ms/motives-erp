@@ -35,11 +35,11 @@ export interface MaterialPurchaseShipmentDto {
   adjustedUnitPrice?: number;
   contractUnitPrice?: number;
   settledUnitPrice?: number;
-  markupCoefficient?: number;
+  costRate?: number;
   exchangeRate?: number;
   cnyExchangeRate?: number;
   currency?: string;
-  markupCoefficientId?: number;
+  profitRateId?: number;
   isStocked?: boolean;
   cnyAmount?: number;
   emlHeadId?: number;

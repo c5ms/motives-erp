@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.CustomerVo;
+import com.motiveschina.erp.application.model.vo.DingDeptVo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -9,8 +10,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Data
-@Schema(description = "客户加价系数")
-public class CustomerMarkupCoefficientDto {
+@Schema(description = "利润率配置")
+public class ProfitRateDto {
 
     @Schema(description = "ID")
     private Long id;
@@ -30,8 +31,17 @@ public class CustomerMarkupCoefficientDto {
     @Schema(description = "客户信息", accessMode = Schema.AccessMode.READ_ONLY)
     private CustomerVo customer;
 
-    @Schema(description = "加价系数")
-    private BigDecimal coefficient;
+    @Schema(description = "部门ID")
+    private Long departmentId;
+
+    @Schema(description = "部门信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private DingDeptVo department;
+
+    @Schema(description = "业务类型")
+    private String bizType;
+
+    @Schema(description = "成本率")
+    private BigDecimal costRate;
 
     @Schema(description = "生效日期")
     private LocalDate effectiveDate;

@@ -5,6 +5,14 @@
         <app-grid-param label="客户">
           <customer-select-v2 v-model="params.query.customerId"/>
         </app-grid-param>
+        <app-grid-param label="部门">
+          <ding-dept-select v-model="params.query.departmentId"/>
+        </app-grid-param>
+        <app-grid-param label="业务类型">
+          <el-select v-model="params.query.bizType" clearable placeholder="请选择">
+            <el-option v-for="item in bizTypeOptions" :key="item.value" :label="item.label" :value="item.value"/>
+          </el-select>
+        </app-grid-param>
         <app-grid-param label="生效日期起">
           <el-date-picker v-model="params.query.effectiveDateFrom" clearable type="date" value-format="YYYY-MM-DD"/>
         </app-grid-param>
@@ -23,7 +31,13 @@
         <el-table :data="grid.rows" border height="100%" row-key="id" show-overflow-tooltip>
           <el-table-column label="#" prop="id" width="80"/>
           <el-table-column label="客户" prop="customer.shortName" width="150"/>
-          <el-table-column label="加价系数" prop="coefficient" width="120" :formatter="appGridFormatter.number(4)"/>
+          <el-table-column label="部门" prop="department.name" width="120"/>
+          <el-table-column label="业务类型" width="100" align="center">
+            <template #default="{ row }">
+              <span>{{ bizTypeLabels[row.bizType] || row.bizType }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="成本率" prop="costRate" width="120" :formatter="appGridFormatter.number(4)"/>
           <el-table-column label="生效日期" prop="effectiveDate" width="120" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
           <el-table-column label="失效日期" prop="expiryDate" width="120" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
           <el-table-column label="备注" prop="remark" min-width="200"/>
@@ -38,7 +52,7 @@
       </template>
     </app-grid-view>
 
-    <app-editor-window :editor="editor" title="客户系数" width="600px">
+    <app-editor-window :editor="editor" title="利润率配置" width="600px">
       <app-editor-view :editor="editor" @save="save">
         <template #buttons>
           <el-button-group>
@@ -54,8 +68,16 @@
               <el-form-item :rules="[{ required: true, message: '客户必填' }]" label="客户" prop="customerId">
                 <customer-select-v2 v-model="editor.data.customerId" @select="editor.data.customer = $event ?? undefined"/>
               </el-form-item>
-              <el-form-item :rules="coefficientRules" label="加价系数" prop="coefficient">
-                <el-input-number v-model="editor.data.coefficient" :min="0.0001" :precision="4" :step="0.01" controls-position="right"/>
+              <el-form-item label="部门" prop="departmentId">
+                <ding-dept-select v-model="editor.data.departmentId" @select="editor.data.department = $event"/>
+              </el-form-item>
+              <el-form-item :rules="[{ required: true, message: '业务类型必填' }]" label="业务类型" prop="bizType">
+                <el-select v-model="editor.data.bizType" placeholder="请选择">
+                  <el-option v-for="item in bizTypeOptions" :key="item.value" :label="item.label" :value="item.value"/>
+                </el-select>
+              </el-form-item>
+              <el-form-item :rules="costRateRules" label="成本率" prop="costRate">
+                <el-input-number v-model="editor.data.costRate" :min="0.0001" :precision="4" :step="0.01" controls-position="right"/>
               </el-form-item>
               <el-form-item :rules="[{ required: true, message: '生效日期必填' }]" label="生效日期" prop="effectiveDate">
                 <el-date-picker v-model="editor.data.effectiveDate" clearable type="date" value-format="YYYY-MM-DD"/>
@@ -90,26 +112,31 @@ import useDataGridParams from '@/framework/util/useDataGridParams.ts';
 import Notifier from '@/framework/util/Notifier.ts';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
-import customerMarkupCoefficientApi from '@/application/api/customerMarkupCoefficientApi.ts';
-import type { CustomerMarkupCoefficientDto } from '@/application/model/dto/CustomerMarkupCoefficientDto';
-import type { CustomerMarkupCoefficientQuery } from '@/application/model/query/CustomerMarkupCoefficientQuery';
+import DingDeptSelect from '@/application/view/support/select/DingDeptSelect.vue';
+import profitRateApi from '@/application/api/profitRateApi.ts';
+import type { ProfitRateDto } from '@/application/model/dto/ProfitRateDto';
+import type { ProfitRateQuery } from '@/application/model/query/ProfitRateQuery';
+import { ProfitRateBizTypeLabels } from '@/application/model/enums/ProfitRateBizType.ts';
 import {SystemConsts} from "@/application/common/SystemConsts.ts";
 
 const formRef = useTemplateRef<FormInstance>('formRef');
-const grid = useDataGrid<CustomerMarkupCoefficientDto>();
-const editor = useDataEditor<CustomerMarkupCoefficientDto>();
-const params = useDataGridParams<CustomerMarkupCoefficientQuery>({});
+const grid = useDataGrid<ProfitRateDto>();
+const editor = useDataEditor<ProfitRateDto>();
+const params = useDataGridParams<ProfitRateQuery>({});
 
-const coefficientRules = [
-  { required: true, message: '加价系数必填' },
-  { type: 'number', min: 0.0001, max: 1, message: '加价系数必须在0~1之间' }
+const bizTypeLabels = ProfitRateBizTypeLabels;
+const bizTypeOptions = Object.entries(ProfitRateBizTypeLabels).map(([value, label]) => ({ value, label }));
+
+const costRateRules = [
+  { required: true, message: '成本率必填' },
+  { type: 'number', min: 0.0001, max: 1, message: '成本率必须在0~1之间' }
 ];
 
 const query = async (reset = false) => {
   try {
     reset && params.reset();
     grid.startLoading();
-    const result = await customerMarkupCoefficientApi.query(params.query, grid.pagination);
+    const result = await profitRateApi.query(params.query, grid.pagination);
     grid.updatePage(result);
   } finally {
     grid.finishLoading();
@@ -120,10 +147,10 @@ const handleCreate = () => {
   editor.edit({});
 };
 
-const handleEdit = async (row: CustomerMarkupCoefficientDto) => {
+const handleEdit = async (row: ProfitRateDto) => {
   editor.open();
   try {
-    const detail = await customerMarkupCoefficientApi.getById(row.id!);
+    const detail = await profitRateApi.getById(row.id!);
     editor.edit(detail);
   } catch (e) {
     editor.addError(e as Error);
@@ -131,9 +158,9 @@ const handleEdit = async (row: CustomerMarkupCoefficientDto) => {
   }
 };
 
-const handleCopy = (row?: CustomerMarkupCoefficientDto) => {
+const handleCopy = (row?: ProfitRateDto) => {
   if (!row) return;
-  const cloned = XEUtils.clone(row, true) as CustomerMarkupCoefficientDto;
+  const cloned = XEUtils.clone(row, true) as ProfitRateDto;
   delete cloned.id;
   delete cloned.version;
   delete cloned.createAt;
@@ -145,7 +172,7 @@ const save = async () => {
   await formRef.value?.validate();
   try {
     editor.startWriting();
-    const res = await customerMarkupCoefficientApi.save(editor.data!);
+    const res = await profitRateApi.save(editor.data!);
     editor.merge(res);
     editor.addSuccess('已保存');
     await query();
@@ -155,11 +182,11 @@ const save = async () => {
   }
 };
 
-const handleDelete = async (row: CustomerMarkupCoefficientDto) => {
+const handleDelete = async (row: ProfitRateDto) => {
   await Notifier.messageConfirm('确定删除？');
   try {
     editor.startWriting();
-    await customerMarkupCoefficientApi.delete(row.id!);
+    await profitRateApi.delete(row.id!);
     await query();
     editor.addWarning('已删除');
     editor.close();

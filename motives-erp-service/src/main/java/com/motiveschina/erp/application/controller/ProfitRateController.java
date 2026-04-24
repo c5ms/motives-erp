@@ -1,8 +1,8 @@
 package com.motiveschina.erp.application.controller;
 
-import com.motiveschina.erp.application.model.dto.CustomerMarkupCoefficientDto;
-import com.motiveschina.erp.application.model.query.CustomerMarkupCoefficientQuery;
-import com.motiveschina.erp.application.service.CustomerMarkupCoefficientService;
+import com.motiveschina.erp.application.model.dto.ProfitRateDto;
+import com.motiveschina.erp.application.model.query.ProfitRateQuery;
+import com.motiveschina.erp.application.service.ProfitRateService;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -17,16 +17,16 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Optional;
 
 @RestController
-@Tag(name = "客户加价系数管理", description = "客户加价系数的管理接口")
+@Tag(name = "利润率配置管理", description = "利润率配置的管理接口")
 @RequiredArgsConstructor
-public class CustomerMarkupCoefficientController {
+public class ProfitRateController {
 
-    private final CustomerMarkupCoefficientService service;
+    private final ProfitRateService service;
 
     @Operation(summary = "分页查询")
-    @GetMapping("customerMarkupCoefficient.query")
-    public PageResult<CustomerMarkupCoefficientDto> query(
-        @ParameterObject CustomerMarkupCoefficientQuery query,
+    @GetMapping("profitRate.query")
+    public PageResult<ProfitRateDto> query(
+        @ParameterObject ProfitRateQuery query,
         @ParameterObject @PageableDefault(sort = "id", size = 20, direction = Sort.Direction.DESC) Pageable pageable
     ) {
         var result = service.query(query, pageable);
@@ -34,19 +34,19 @@ public class CustomerMarkupCoefficientController {
     }
 
     @Operation(summary = "按ID查询")
-    @GetMapping("customerMarkupCoefficient.getById")
-    public Optional<CustomerMarkupCoefficientDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
+    @GetMapping("profitRate.getById")
+    public Optional<ProfitRateDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
         return service.getById(id);
     }
 
     @Operation(summary = "保存")
-    @PostMapping("customerMarkupCoefficient.save")
-    public CustomerMarkupCoefficientDto save(@RequestBody CustomerMarkupCoefficientDto dto) {
+    @PostMapping("profitRate.save")
+    public ProfitRateDto save(@RequestBody ProfitRateDto dto) {
         return service.save(dto);
     }
 
     @Operation(summary = "删除")
-    @PostMapping("customerMarkupCoefficient.delete")
+    @PostMapping("profitRate.delete")
     public void delete(@Parameter(description = "ID") @RequestParam Long id) {
         service.delete(id);
     }

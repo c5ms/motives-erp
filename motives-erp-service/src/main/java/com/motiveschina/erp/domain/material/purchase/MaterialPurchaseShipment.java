@@ -98,11 +98,8 @@ public class MaterialPurchaseShipment extends AbstractDomainRoot {
     @Column(name = "adjusted_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal adjustedUnitPrice;
 
-    @Column(name = "markup_coefficient", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal markupCoefficient;
-
-    @Column(name = "markup_coefficient_id")
-    private Long markupCoefficientId;
+    @Column(name = "profit_rate_id")
+    private Long profitRateId;
 
     @Column(name = "is_stocked", nullable = false)
     private Boolean isStocked = false;

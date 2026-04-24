@@ -2,7 +2,6 @@ package com.motiveschina.erp.application.manager;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.NumberUtil;
-import com.motiveschina.erp.domain.customer.CustomerMarkupCoefficientRepository;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBooking;
 import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
 import com.motiveschina.erp.domain.delivery.core.DeliveryTradeMode;
@@ -51,7 +50,6 @@ public class LedgerManager {
     private final MaterialLedgerTransactionRepository transactionRepository;
     private final DeliveryRequestRepository deliveryRequestRepository;
     private final MaterialPurchaseShipmentRepository materialPurchaseShipmentRepository;
-    private final CustomerMarkupCoefficientRepository customerMarkupCoefficientRepository;
 
     // ==================== 采购结算台账 ====================
 

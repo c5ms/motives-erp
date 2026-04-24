@@ -4,6 +4,7 @@ import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseShipmentDto;
 import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractEntry;
+import com.motiveschina.erp.domain.customer.ProfitRateRepository;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipment;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
@@ -26,6 +27,7 @@ public class MaterialPurchaseShipmentConverter {
     private final ModelMapper modelMapper;
     private final BulkOrderRepository bulkOrderRepository;
     private final MonthlyExchangeRateRepository monthlyExchangeRateRepository;
+    private final ProfitRateRepository profitRateRepository;
 
     public MaterialPurchaseShipmentDto toDto(MaterialPurchaseShipment shipment) {
         if (shipment == null) return null;
@@ -74,7 +76,11 @@ public class MaterialPurchaseShipmentConverter {
         dto.setSettledUnitPrice(shipment.getSettledUnitPrice());
         dto.setExchangeRate(shipment.getExchangeRate());
         dto.setAdjustedUnitPrice(shipment.getAdjustedUnitPrice());
-        dto.setMarkupCoefficient(shipment.getMarkupCoefficient());
+
+        if (shipment.getProfitRateId() != null) {
+            profitRateRepository.findById(shipment.getProfitRateId())
+                .ifPresent(profitRate -> dto.setCostRate(profitRate.getCostRate()));
+        }
 
         if (shipment.getCurrency() != null) {
             dto.setCurrency(shipment.getCurrency());

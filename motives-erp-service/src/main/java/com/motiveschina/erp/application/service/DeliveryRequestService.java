@@ -14,7 +14,8 @@ import com.motiveschina.erp.application.model.query.DeliveryRequestQuery;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
-import com.motiveschina.erp.domain.customer.CustomerMarkupCoefficientRepository;
+import com.motiveschina.erp.domain.customer.ProfitRateBizType;
+import com.motiveschina.erp.domain.customer.ProfitRateRepository;
 import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
 import com.motiveschina.erp.domain.delivery.core.DeliveryTradeMode;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
@@ -65,7 +66,7 @@ public class DeliveryRequestService {
     private final CustomerRepository customerRepository;
     private final CompanyRepository companyRepository;
     private final MonthlyExchangeRateRepository monthlyExchangeRateRepository;
-    private final CustomerMarkupCoefficientRepository customerMarkupCoefficientRepository;
+    private final ProfitRateRepository profitRateRepository;
     private final DeliveryRequestConverter deliveryRequestConverter;
     private final BulkShipmentConverter bulkShipmentConverter;
     private final MaterialPurchaseShipmentConverter materialPurchaseShipmentConverter;
@@ -401,23 +402,30 @@ public class DeliveryRequestService {
             var customer = request.getCustomer();
             if (customer != null) {
                 var businessDate = LocalDate.now();
-                var coefficientOpt = customerMarkupCoefficientRepository
-                    .findByCustomerIdAndEffectiveDate(customer.getId(), businessDate);
-                if (coefficientOpt.isPresent() && coefficientOpt.get().getCoefficient() != null
-                    && shipment.getTotalAmount() != null && shipment.getShipQuantity() != null
-                    && NumberUtil.isGreater(shipment.getShipQuantity(), BigDecimal.ZERO)) {
-                    var coefficient = coefficientOpt.get();
-                    var adjustedAmount = shipment.getTotalAmount()
-                        .divide(coefficient.getCoefficient(), 2, RoundingMode.HALF_UP);
-                    var adjustedUnitPrice = adjustedAmount
-                        .divide(shipment.getShipQuantity(), 2, RoundingMode.HALF_UP);
-                    shipment.setAdjustedAmount(adjustedAmount);
-                    shipment.setAdjustedUnitPrice(adjustedUnitPrice);
-                    shipment.setMarkupCoefficientId(coefficient.getId());
-                    if (shipment.getSettledUnitPrice() != null && NumberUtil.isGreater(shipment.getSettledUnitPrice(), BigDecimal.ZERO)) {
-                        var markupCoefficient = adjustedUnitPrice.subtract(shipment.getSettledUnitPrice())
-                            .divide(shipment.getSettledUnitPrice(), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-                        shipment.setMarkupCoefficient(markupCoefficient);
+                var profitRateOpt = profitRateRepository
+                    .findByCustomerIdAndEffectiveDateAndBizType(customer.getId(), businessDate, ProfitRateBizType.MATERIAL);
+                if (profitRateOpt.isPresent() && profitRateOpt.get().getCostRate() != null
+                    && NumberUtil.isGreater(profitRateOpt.get().getCostRate(), BigDecimal.ZERO)) {
+                    var profitRate = profitRateOpt.get();
+                    var costRate = profitRate.getCostRate();
+                    
+                    var receiptItem = shipment.getReceiptItem();
+                    var invoiceUnitPrice = receiptItem != null ? receiptItem.getInvoiceUnitPrice() : null;
+                    var baseUnitPrice = invoiceUnitPrice != null 
+                        && NumberUtil.isGreater(invoiceUnitPrice, BigDecimal.ZERO)
+                        ? invoiceUnitPrice
+                        : shipment.getContractUnitPrice();
+                    
+                    if (baseUnitPrice != null && NumberUtil.isGreater(baseUnitPrice, BigDecimal.ZERO)) {
+                        // 公式：出口单价 = 基础单价 / 成本率
+                        var adjustedUnitPrice = baseUnitPrice.divide(costRate, 2, RoundingMode.HALF_UP);
+                        shipment.setAdjustedUnitPrice(adjustedUnitPrice);
+                        shipment.setProfitRateId(profitRate.getId());
+                        
+                        if (shipment.getShipQuantity() != null && NumberUtil.isGreater(shipment.getShipQuantity(), BigDecimal.ZERO)) {
+                            var adjustedAmount = adjustedUnitPrice.multiply(shipment.getShipQuantity()).setScale(2, RoundingMode.HALF_UP);
+                            shipment.setAdjustedAmount(adjustedAmount);
+                        }
                     }
                 }
             }

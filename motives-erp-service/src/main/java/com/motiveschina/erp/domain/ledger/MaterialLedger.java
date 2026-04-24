@@ -138,8 +138,8 @@ public class MaterialLedger extends AbstractDomainRoot {
     @Column(name = "invoice_status", length = 20)
     private MaterialPurchaseReceiptInvoiceStatus invoiceStatus;
 
-    @Column(name = "markup_coefficient_id")
-    private Long markupCoefficientId;
+    @Column(name = "profit_rate_id")
+    private Long profitRateId;
 
     @Column(name = "adjusted_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal adjustedUnitPrice;

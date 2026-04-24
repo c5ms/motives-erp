@@ -83,13 +83,6 @@ public class MaterialLedgerConverter {
                 adjustedUnitPrice = entity.getInAmount().divide(entity.getInQty(), 4, RoundingMode.HALF_UP);
             }
             dto.setAdjustedUnitPrice(adjustedUnitPrice);
-
-            if (adjustedUnitPrice != null && entity.getSettledUnitPrice() != null
-                && NumberUtil.isGreater(entity.getSettledUnitPrice(), BigDecimal.ZERO)) {
-                var markupRate = adjustedUnitPrice.subtract(entity.getSettledUnitPrice())
-                    .divide(entity.getSettledUnitPrice(), 4, RoundingMode.HALF_UP);
-                dto.setMarkupCoefficient(markupRate);
-            }
         }
 
         dto.setInvoicedAmount(entity.getInvoicedAmount());

@@ -101,15 +101,13 @@
       </el-table-column>
       <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="合同单价" prop="contractUnitPrice" width="95"/>
       <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="结算单价" prop="settledUnitPrice" width="95"/>
-      <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="加价后单价" width="95">
+      <el-table-column align="right" label="开票单价" width="95">
+        <template #default="{ row }">{{ row.receiptItem?.invoiceUnitPrice != null ? utils.formatter.number(row.receiptItem.invoiceUnitPrice, {digits: 2}) : '-' }}</template>
+      </el-table-column>
+      <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="出口单价" width="95">
         <template #default="{ row }">{{ row.adjustedUnitPrice ?? '-' }}</template>
       </el-table-column>
-      <el-table-column align="right" label="加价率" width="80">
-        <template #default="{ row }">
-          <span v-if="row.markupCoefficient">{{ (row.markupCoefficient * 100).toFixed(2) }}%</span>
-          <span v-else>-</span>
-        </template>
-      </el-table-column>
+      <el-table-column :formatter="appGridFormatter.number(4)" align="right" label="成本率" prop="costRate" width="80"/>
       <el-table-column label="合同币种" width="72" align="center" :formatter="appGridFormatter.dict(BizDictionary.Currency)" prop="currency"/>
       <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="原币总金额" prop="totalAmount" width="105"/>
       <el-table-column :formatter="appGridFormatter.number(4)" align="right" label="人民币汇率" prop="cnyExchangeRate" width="90"/>
@@ -163,6 +161,7 @@ import {ref, useTemplateRef, watch} from "vue";
 import {Back, Check, Delete, Edit, Plus, Refresh} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
+import utils from "@/framework/util/Utils.ts";
 import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
 import deliveryRequestApi from "@/application/api/deliveryRequestApi.ts";
 import type {DeliveryRequestDto} from "@/application/model/dto/DeliveryRequestDto"

@@ -48,7 +48,10 @@ public class MaterialPurchaseReceiptItemVo {
     @Schema(description = "结算单价")
     private BigDecimal settledUnitPrice;
 
-    @Schema(description = "结算金额")
+@Schema(description = "结算金额")
     private BigDecimal settledAmount;
 
-}
+    @Schema(description = "开票单价")
+    private BigDecimal invoiceUnitPrice;
+
+    }

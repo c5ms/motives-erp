@@ -57,7 +57,7 @@ export const SystemPages = {
   material_purchase_settlement_mgr: 'finance.purchase-settlement',
   production_settlement_mgr: 'finance.production-settlement',
   delivery_booking_settlement_mgr: 'finance.shipping-settlement',
-  customer_markup_coefficient_mgr: 'finance.customer-markup-coefficient',
+  profit_rate_mgr: 'finance.profit-rate-mgr',
   material_ledger_mgr: 'finance.ledger',
   bulk_shipment_cost_mgr: 'finance.shipment-cost',
   bulk_shipment_cost_summary_mgr: 'finance.shipment-cost-summary',
@@ -80,4 +80,4 @@ export const SystemPages = {
   production_overview: 'analysis.production',
   shipment_overview: 'analysis.shipment',
   cost_overview: 'analysis.cost',
-};
+}

@@ -13,8 +13,9 @@ import com.motiveschina.erp.application.service.support.*;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
-import com.motiveschina.erp.domain.customer.CustomerMarkupCoefficient;
-import com.motiveschina.erp.domain.customer.CustomerMarkupCoefficientRepository;
+import com.motiveschina.erp.domain.customer.ProfitRate;
+import com.motiveschina.erp.domain.customer.ProfitRateBizType;
+import com.motiveschina.erp.domain.customer.ProfitRateRepository;
 import com.motiveschina.erp.domain.customs.*;
 import com.motiveschina.erp.domain.delivery.booking.*;
 import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
@@ -99,7 +100,7 @@ public class DeliveryBookingService {
     private final DeliveryBookingFeeAllocationConverter feeAllocationConverter;
     private final DeclarationElementConverter declarationElementConverter;
     private final CusDeclareGoodConverter cusDeclareGoodConverter;
-    private final CustomerMarkupCoefficientRepository customerMarkupCoefficientRepository;
+    private final ProfitRateRepository profitRateRepository;
     private final MonthlyExchangeRateRepository monthlyExchangeRateRepository;
 
 
@@ -225,16 +226,16 @@ public class DeliveryBookingService {
             return new MarkupCoefficientChangeCheckResult(false, null, null, null, 0, null, null, 0);
         }
         var businessDate = LocalDate.now();
-        var currentCoefficientOpt = customerMarkupCoefficientRepository
-            .findByCustomerIdAndEffectiveDate(customer.getId(), businessDate);
-        if (currentCoefficientOpt.isEmpty()) {
+        var currentProfitRateOpt = profitRateRepository
+            .findByCustomerIdAndEffectiveDateAndBizType(customer.getId(), businessDate, ProfitRateBizType.MATERIAL);
+        if (currentProfitRateOpt.isEmpty()) {
             return new MarkupCoefficientChangeCheckResult(false, null, null, null, 0, null, null, 0);
         }
-        var currentCoefficient = currentCoefficientOpt.get();
-        var currentCoefficientValue = currentCoefficient.getCoefficient();
+        var currentProfitRate = currentProfitRateOpt.get();
+        var currentCostRate = currentProfitRate.getCostRate();
 
         var requests = deliveryRequestRepository.findByDeliveryBookingId(booking.getId());
-        BigDecimal oldCoefficientValue = null;
+        BigDecimal oldCostRate = null;
         int coefficientAffectedCount = 0;
 
         for (var request : requests) {
@@ -242,21 +243,22 @@ public class DeliveryBookingService {
             for (var shipment : shipments) {
                 var storedAdjustedAmount = shipment.getAdjustedAmount();
                 var totalAmount = shipment.getTotalAmount();
-                if (totalAmount == null || currentCoefficientValue == null) {
+                if (totalAmount == null || currentCostRate == null) {
                     continue;
                 }
-                if (oldCoefficientValue == null && storedAdjustedAmount != null
+                if (oldCostRate == null && storedAdjustedAmount != null
                     && NumberUtil.isGreater(storedAdjustedAmount, BigDecimal.ZERO)) {
-                    oldCoefficientValue = totalAmount.divide(storedAdjustedAmount, 4, RoundingMode.HALF_UP);
+                    oldCostRate = totalAmount.divide(storedAdjustedAmount, 4, RoundingMode.HALF_UP);
                 }
-                var newAdjustedAmount = totalAmount.divide(currentCoefficientValue, 4, RoundingMode.HALF_UP);
+                var newAdjustedAmount = totalAmount.divide(currentCostRate, 4, RoundingMode.HALF_UP);
                 if (storedAdjustedAmount == null || storedAdjustedAmount.compareTo(newAdjustedAmount) != 0) {
                     coefficientAffectedCount++;
                 }
             }
         }
 
-        boolean coefficientChanged = oldCoefficientValue != null && oldCoefficientValue.stripTrailingZeros().compareTo(currentCoefficientValue.stripTrailingZeros()) != 0;
+        boolean coefficientChanged = oldCostRate != null && currentCostRate != null
+            && oldCostRate.stripTrailingZeros().compareTo(currentCostRate.stripTrailingZeros()) != 0;
 
         YearMonth ym = YearMonth.now();
         var cnyRateOpt = monthlyExchangeRateRepository.findByYearAndMonthAndCurrency(
@@ -288,12 +290,12 @@ public class DeliveryBookingService {
 
         StringBuilder messageBuilder = new StringBuilder();
         if (coefficientChanged && coefficientAffectedCount > 0) {
-            messageBuilder.append(String.format("加价系数已从 %.4f 变更为 %.4f，将按新系数重新计算 %d 条明细的加价后金额",
-                oldCoefficientValue, currentCoefficientValue, coefficientAffectedCount));
+            messageBuilder.append(String.format("成本率已从 %.4f 变更为 %.4f，将按新成本率重新计算 %d 条明细的加价后金额",
+                oldCostRate, currentCostRate, coefficientAffectedCount));
         }
         if (exchangeRateChanged && exchangeRateAffectedCount.get() > 0) {
             if (!messageBuilder.isEmpty()) {
-                messageBuilder.append("\n");
+                messageBuilder.append("<br/>");
             }
             messageBuilder.append(String.format("汇率已从 %.4f 变更为 %.4f，将按新汇率重新计算 %d 条明细的人民币总金额",
                 oldCnyExchangeRate.get(), newCnyExchangeRate, exchangeRateAffectedCount.get()));
@@ -303,8 +305,8 @@ public class DeliveryBookingService {
         return new MarkupCoefficientChangeCheckResult(
             needConfirm,
             needConfirm ? messageBuilder.toString() : null,
-            oldCoefficientValue,
-            currentCoefficientValue,
+            oldCostRate,
+            currentCostRate,
             coefficientAffectedCount,
             oldCnyExchangeRate.get(),
             newCnyExchangeRate,
@@ -320,12 +322,12 @@ public class DeliveryBookingService {
         var customer = booking.getCustomer();
         AssertionUtils.must(customer != null, "国外买方订舱必须指定客户");
         var businessDate = LocalDate.now();
-        Optional<CustomerMarkupCoefficient> coefficientOpt = customerMarkupCoefficientRepository
-            .findByCustomerIdAndEffectiveDate(customer.getId(), businessDate);
-        AssertionUtils.must(coefficientOpt.isPresent(),
-            "国外买方订舱必须有有效加价系数，请先为客户「" + customer.getName() + "」配置加价系数");
-        AssertionUtils.must(coefficientOpt.get().getCoefficient() != null,
-            "客户「" + customer.getName() + "」的加价系数配置不完整，系数值不能为空");
+        Optional<ProfitRate> profitRateOpt = profitRateRepository
+            .findByCustomerIdAndEffectiveDateAndBizType(customer.getId(), businessDate, ProfitRateBizType.MATERIAL);
+        AssertionUtils.must(profitRateOpt.isPresent(),
+            "国外买方订舱必须有有效利润率配置，请先为客户「" + customer.getName() + "」配置利润率");
+        AssertionUtils.must(profitRateOpt.get().getCostRate() != null,
+            "客户「" + customer.getName() + "」的利润率配置不完整，成本率不能为空");
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -428,19 +430,19 @@ public class DeliveryBookingService {
             return;
         }
         var businessDate = LocalDate.now();
-        var coefficientOpt = customerMarkupCoefficientRepository
-            .findByCustomerIdAndEffectiveDate(customer.getId(), businessDate);
-        if (coefficientOpt.isEmpty()) {
+        var profitRateOpt = profitRateRepository
+            .findByCustomerIdAndEffectiveDateAndBizType(customer.getId(), businessDate, ProfitRateBizType.MATERIAL);
+        if (profitRateOpt.isEmpty()) {
             return;
         }
-        var coefficient = coefficientOpt.get();
+        var profitRate = profitRateOpt.get();
         var shipments = materialPurchaseShipmentRepository.findByDeliveryRequestId(requestId);
         for (var shipment : shipments) {
-            if (shipment.getTotalAmount() != null && coefficient.getCoefficient() != null) {
+            if (shipment.getTotalAmount() != null && profitRate.getCostRate() != null) {
                 var adjustedAmount = shipment.getTotalAmount()
-                    .divide(coefficient.getCoefficient(), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+                    .divide(profitRate.getCostRate(), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
                 shipment.setAdjustedAmount(adjustedAmount);
-                shipment.setMarkupCoefficientId(coefficient.getId());
+                shipment.setProfitRateId(profitRate.getId());
                 materialPurchaseShipmentRepository.save(shipment);
             }
         }
@@ -456,13 +458,13 @@ public class DeliveryBookingService {
             return;
         }
         var businessDate = LocalDate.now();
-        var coefficientOpt = customerMarkupCoefficientRepository
-            .findByCustomerIdAndEffectiveDate(customer.getId(), businessDate);
-        if (coefficientOpt.isEmpty()) {
+        var profitRateOpt = profitRateRepository
+            .findByCustomerIdAndEffectiveDateAndBizType(customer.getId(), businessDate, ProfitRateBizType.MATERIAL);
+        if (profitRateOpt.isEmpty()) {
             return;
         }
-        var coefficient = coefficientOpt.get();
-        if (coefficient.getCoefficient() == null) {
+        var profitRate = profitRateOpt.get();
+        if (profitRate.getCostRate() == null) {
             return;
         }
 
@@ -475,26 +477,30 @@ public class DeliveryBookingService {
         for (var request : requests) {
             var shipments = materialPurchaseShipmentRepository.findByDeliveryRequestId(request.getId());
             for (var shipment : shipments) {
-                if (shipment.getTotalAmount() == null || shipment.getShipQuantity() == null
-                    || NumberUtil.isLessOrEqual(shipment.getShipQuantity(), BigDecimal.ZERO)) {
+                var receiptItem = shipment.getReceiptItem();
+                var invoiceUnitPrice = receiptItem != null ? receiptItem.getInvoiceUnitPrice() : null;
+                var baseUnitPrice = invoiceUnitPrice != null 
+                    && NumberUtil.isGreater(invoiceUnitPrice, BigDecimal.ZERO)
+                    ? invoiceUnitPrice
+                    : shipment.getContractUnitPrice();
+                
+                if (baseUnitPrice == null || NumberUtil.isLessOrEqual(baseUnitPrice, BigDecimal.ZERO)) {
                     continue;
                 }
-                var newAdjustedAmount = shipment.getTotalAmount()
-                    .divide(coefficient.getCoefficient(), 2, RoundingMode.HALF_UP);
-                var newAdjustedUnitPrice = newAdjustedAmount
-                    .divide(shipment.getShipQuantity(), 2, RoundingMode.HALF_UP);
-                BigDecimal newMarkupCoefficient = null;
-                if (shipment.getSettledUnitPrice() != null && NumberUtil.isGreater(shipment.getSettledUnitPrice(), BigDecimal.ZERO)) {
-                    newMarkupCoefficient = newAdjustedUnitPrice.subtract(shipment.getSettledUnitPrice())
-                        .divide(shipment.getSettledUnitPrice(), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+                
+                // 公式：出口单价 = 基础单价 / 成本率
+                var newAdjustedUnitPrice = baseUnitPrice.divide(profitRate.getCostRate(), 2, RoundingMode.HALF_UP);
+                BigDecimal newAdjustedAmount = null;
+                if (shipment.getShipQuantity() != null && NumberUtil.isGreater(shipment.getShipQuantity(), BigDecimal.ZERO)) {
+                    newAdjustedAmount = newAdjustedUnitPrice.multiply(shipment.getShipQuantity()).setScale(2, RoundingMode.HALF_UP);
                 }
+                
                 var storedAdjustedAmount = shipment.getAdjustedAmount();
                 boolean needSave = false;
-                if (storedAdjustedAmount == null || storedAdjustedAmount.compareTo(newAdjustedAmount) != 0) {
+                if (storedAdjustedAmount == null || (newAdjustedAmount != null && storedAdjustedAmount.compareTo(newAdjustedAmount) != 0)) {
                     shipment.setAdjustedAmount(newAdjustedAmount);
                     shipment.setAdjustedUnitPrice(newAdjustedUnitPrice);
-                    shipment.setMarkupCoefficient(newMarkupCoefficient);
-                    shipment.setMarkupCoefficientId(coefficient.getId());
+                    shipment.setProfitRateId(profitRate.getId());
                     needSave = true;
                 }
                 if (currentCnyRate != null) {

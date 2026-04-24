@@ -256,24 +256,21 @@
       </el-table-column>
       <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="合同单价" prop="shipment.contractUnitPrice" width="95"/>
       <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="结算单价" prop="shipment.settledUnitPrice" width="95"/>
-      <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="加价后单价" width="95">
+      <el-table-column align="right" label="开票单价" width="95">
+        <template #default="{ row }">{{ row.shipment.receiptItem?.invoiceUnitPrice != null ? utils.formatter.number(row.shipment.receiptItem.invoiceUnitPrice, {digits: 2}) : '-' }}</template>
+      </el-table-column>
+      <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="出口单价" width="95">
         <template #default="{ row }">
           <span v-if="row.shipment.adjustedUnitPrice != null">{{ utils.formatter.number(row.shipment.adjustedUnitPrice, {digits: 2}) }}</span>
           <span v-else-if="isOverseasBooking">--</span>
           <span v-else>-</span>
         </template>
       </el-table-column>
-      <el-table-column align="right" label="加价率" width="80">
-        <template #default="{ row }">
-          <span v-if="row.shipment.markupCoefficient">{{ (row.shipment.markupCoefficient * 100).toFixed(2) }}%</span>
-          <span v-else-if="isOverseasBooking">--</span>
-          <span v-else>-</span>
-        </template>
-      </el-table-column>
+      <el-table-column :formatter="appGridFormatter.number(4)" align="right" label="成本率" prop="shipment.costRate" width="80"/>
       <el-table-column :formatter="appGridFormatter.number(4)" align="right" label="人民币汇率" prop="shipment.cnyExchangeRate" width="90"/>
       <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="人民币总金额" prop="shipment.cnyAmount" width="105" fixed="right"/>
       <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="原币总金额" prop="shipment.totalAmount" width="105" fixed="right"/>
-      <el-table-column align="right" label="加价后总金额" width="105" fixed="right">
+      <el-table-column align="right" label="原币出口总金额" width="105" fixed="right">
         <template #default="{ row }">
           <span v-if="row.shipment.adjustedAmount != null">{{ utils.formatter.number(row.shipment.adjustedAmount, {digits: 2}) }}</span>
           <span v-else-if="isOverseasBooking">--</span>
