@@ -74,6 +74,7 @@ public class MaterialPurchaseShipment extends AbstractDomainRoot {
     @Column(name = "total_volume", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalVolume;
 
+    // 公式：总金额 = 报关单价 × 出运数量
     @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalAmount;
 
@@ -136,18 +137,14 @@ public class MaterialPurchaseShipment extends AbstractDomainRoot {
     private String inlandOrigin;
 
     @Column(name = "item_no")
-    private Integer itemNo;
+private Integer itemNo;
 
     @PrePersist
     @PreUpdate
     public void tidy() {
-        if (receiptItem == null || shipQuantity == null || shipQuantity.compareTo(BigDecimal.ZERO) <= 0) {
-            totalAmount = null;
-            return;
-        }
-        var unitPrice = receiptItem.getContractUnitPrice();
-        if (unitPrice != null) {
-            totalAmount = unitPrice.multiply(shipQuantity).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+        // 公式：总金额 = 报关单价 × 出运数量
+        if (customsUnitPrice != null && shipQuantity != null && shipQuantity.compareTo(BigDecimal.ZERO) > 0) {
+            totalAmount = customsUnitPrice.multiply(shipQuantity).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
         } else {
             totalAmount = null;
         }

@@ -13,6 +13,8 @@ import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.style.Style;
+
+import java.math.RoundingMode;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
@@ -186,7 +188,7 @@ public class BulkShipment extends AbstractDomainRoot {
 
     // ====== 金额信息 ======
 
-    // 总价（订单单价×数量）
+    // 公式：总价 = 报关单价 × 出运数量
     @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalAmount;
 
@@ -372,7 +374,7 @@ public class BulkShipment extends AbstractDomainRoot {
             .mapToInt(item -> item.getShipQuantity() != null ? item.getShipQuantity() : 0)
             .sum();
 
-        if (shipQuantity != null && shipQuantity > 0) {
+        if (shipQuantity > 0) {
             var qty = BigDecimal.valueOf(shipQuantity);
             if (grossWeight != null) {
                 totalGrossWeight = grossWeight.multiply(qty);
@@ -384,8 +386,12 @@ public class BulkShipment extends AbstractDomainRoot {
         if (bulkOrder != null) {
             this.currency = bulkOrder.getCurrency();
         }
-        if (shippingUnitPrice != null && shipQuantity != null && shipQuantity > 0) {
-            totalAmount = shippingUnitPrice.multiply(BigDecimal.valueOf(shipQuantity));
+        // 公式：总价 = 报关单价 × 出运数量
+        if (customsUnitPrice != null && shipQuantity > 0) {
+            totalAmount = customsUnitPrice.multiply(BigDecimal.valueOf(shipQuantity))
+                .setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+        } else {
+            totalAmount = null;
         }
     }
 
