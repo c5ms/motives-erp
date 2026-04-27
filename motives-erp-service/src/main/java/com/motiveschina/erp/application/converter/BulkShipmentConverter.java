@@ -1,8 +1,6 @@
 package com.motiveschina.erp.application.converter;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.util.NumberUtil;
-import com.motiveschina.erp.application.manager.PriceCalculator;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentItemDto;
 import com.motiveschina.erp.application.model.vo.*;
@@ -31,7 +29,6 @@ public class BulkShipmentConverter {
     private final DeliveryRequestRepository deliveryRequestRepository;
     private final DeliveryBookingRepository deliveryBookingRepository;
     private final ProductionReportRepository productionReportRepository;
-    private final PriceCalculator priceCalculator;
     private final ProfitRateRepository profitRateRepository;
 
     public BulkShipmentDto toDto(BulkShipment shipment) {

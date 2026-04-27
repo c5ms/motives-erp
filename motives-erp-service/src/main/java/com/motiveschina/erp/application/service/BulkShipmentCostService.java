@@ -901,31 +901,18 @@ private BigDecimal getAllocationWeight(BulkShipment shipment, FeeAllocationMetho
         }
     }
 
-    // 公式：FOB金额(USD) = 物料成本(USD) + 加工成本(USD) + 启运港费用(USD)
+    // 公式：FOB金额(USD) = 物料成本(USD) + 加工成本(USD)
     // 公式：报关单价(USD) = FOB金额 / 出货数量
     // 公式：报关税金(USD) = 报关单价 × 报关税率 × 出货数量 / 100
     private void calculateFobAmounts(BulkShipmentCost cost, List<BulkShipment> shipments) {
-        var shippingDetails = cost.getShippingCostDetails();
-        if (shippingDetails == null || shipments.isEmpty()) return;
-
-        var rateMap = cost.getRateMap();
-        var cnyRate = rateMap.getOrDefault(Currency.CNY, BigDecimal.ONE);
-
-        Map<Long, List<BulkShipmentCostDetail>> detailsByShipment = shippingDetails.stream()
-            .filter(d -> d.getBulkShipmentId() != null)
-            .collect(Collectors.groupingBy(BulkShipmentCostDetail::getBulkShipmentId));
+        if (shipments.isEmpty()) return;
 
         for (var shipment : shipments) {
             var materialCostUsd = shipment.getMaterialCostUsd() != null ? shipment.getMaterialCostUsd() : BigDecimal.ZERO;
             var processingCostUsd = shipment.getProcessingCostUsd() != null ? shipment.getProcessingCostUsd() : BigDecimal.ZERO;
 
-            var shipmentDetails = detailsByShipment.getOrDefault(shipment.getId(), List.of());
-            var originPortFeeUsd = shipmentDetails.stream()
-                .filter(d -> SystemConstants.FEE_TYPE_CATE_ORIGIN_PORT.equals(d.getFeeTypeCate()))
-                .map(d -> d.getShippingCostUsd() != null ? d.getShippingCostUsd() : BigDecimal.ZERO)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-            var fobAmountUsd = materialCostUsd.add(processingCostUsd).add(originPortFeeUsd);
+            // 公式：FOB金额(USD) = 物料成本(USD) + 加工成本(USD)
+            var fobAmountUsd = materialCostUsd.add(processingCostUsd);
             shipment.setFobAmountUsd(fobAmountUsd);
 
             var shipQuantity = shipment.getShipQuantity() != null && shipment.getShipQuantity() > 0

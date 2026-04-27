@@ -52,4 +52,19 @@ public class BulkShipmentCompanyCostDto {
 
     @Schema(description = "货物类型（BULK=成衣/MATERIAL=物料）")
     private DeliveryGoodType goodType;
+
+    @Schema(description = "买方公司ID")
+    private Long buyerId;
+
+    @Schema(description = "买方公司名称")
+    private String buyerName;
+
+    @Schema(description = "报关金额(USD)")
+    private BigDecimal customsAmount;
+
+    @Schema(description = "利润金额(USD)")
+    private BigDecimal profitAmount;
+
+    @Schema(description = "利润率(%)")
+    private BigDecimal profitRate;
 }

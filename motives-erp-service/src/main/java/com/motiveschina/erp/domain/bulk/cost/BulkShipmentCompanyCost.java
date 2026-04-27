@@ -60,6 +60,26 @@ public class BulkShipmentCompanyCost extends AbstractDomainRoot {
     @Column(name = "good_type", length = 20)
     private DeliveryGoodType goodType;
 
+    // 买方公司ID，从订舱获取
+    @Column(name = "buyer_id")
+    private Long buyerId;
+
+    // 买方公司名称（冗余存储）
+    @Column(name = "buyer_name", length = 100)
+    private String buyerName;
+
+    // 公式：报关金额(USD) = 报关单价 × 数量
+    @Column(name = "customs_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal customsAmount = BigDecimal.ZERO;
+
+    // 公式：利润金额(USD) = 报关金额 - 成本金额
+    @Column(name = "profit_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal profitAmount = BigDecimal.ZERO;
+
+    // 公式：利润率(%) = 利润金额 ÷ 报关金额 × 100
+    @Column(name = "profit_rate", precision = 5, scale = 2)
+    private BigDecimal profitRate = BigDecimal.ZERO;
+
     public enum CostType {
         FABRIC,
         ACCESSORY,

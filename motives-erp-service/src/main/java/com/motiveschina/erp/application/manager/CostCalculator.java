@@ -12,7 +12,11 @@ import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostDetail;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.cost.FeeTypeCate;
+import com.motiveschina.erp.domain.delivery.booking.DeliveryBooking;
+import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingRepository;
 import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipment;
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipmentRepository;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.ledger.MaterialLedger;
 import com.motiveschina.erp.domain.ledger.MaterialLedgerBizType;
@@ -67,6 +71,8 @@ public class CostCalculator {
     private final BulkShipmentCompanyCostRepository companyCostRepository;
     private final BulkShipmentRepository shipmentRepository;
     private final MaterialCalculator materialCalculator;
+    private final MaterialPurchaseShipmentRepository materialPurchaseShipmentRepository;
+    private final DeliveryBookingRepository deliveryBookingRepository;
 
 
     // ==================== 成本计算（FIFO） ====================
@@ -361,7 +367,7 @@ public class CostCalculator {
      * <p>
      * 场景：成本汇总时，为每个出货单生成各主体费用明细
      * <br>
-     * 流程：按公司分组 → 区分面料/辅料/加工费/出运费用 → 计算USD金额
+     * 流程：按公司分组 → 区分面料/辅料/加工费/出运费用 → 计算USD金额 → 计算利润
      * </p>
      */
     private void buildCompanyCosts(
@@ -371,6 +377,34 @@ public class CostCalculator {
         List<BulkMaterialCostFreight> freightCosts,
         BigDecimal rate
     ) {
+        // 规则：买方从订舱获取，买方唯一不分摊
+        Long buyerId = null;
+        String buyerName = null;
+        if (shipment.getDeliveryBookingId() != null) {
+            var booking = deliveryBookingRepository.findById(shipment.getDeliveryBookingId()).orElse(null);
+            if (booking != null && booking.getBuyer() != null) {
+                buyerId = booking.getBuyer().getId();
+                buyerName = booking.getBuyer().getShortName() != null 
+                    ? booking.getBuyer().getShortName() 
+                    : booking.getBuyer().getName();
+            }
+        }
+
+        // 获取物料出运报关单价映射
+        var receiptItemIds = materialCosts.stream()
+            .filter(mc -> mc.getReceiptItem() != null)
+            .map(mc -> mc.getReceiptItem().getId())
+            .distinct()
+            .toList();
+        Map<Long, BigDecimal> customsUnitPriceMap = new java.util.HashMap<>();
+        if (!receiptItemIds.isEmpty()) {
+            var materialShipments = materialPurchaseShipmentRepository.findByReceiptItem_IdIn(receiptItemIds);
+            for (var ms : materialShipments) {
+                if (ms.getReceiptItem() != null && ms.getCustomsUnitPrice() != null) {
+                    customsUnitPriceMap.put(ms.getReceiptItem().getId(), ms.getCustomsUnitPrice());
+                }
+            }
+        }
         // 按公司+币种分组存储（支持多币种）
         Map<Long, Map<String, List<BulkMaterialCost>>> byCompanyAndCurrency = materialCosts.stream()
             .filter(mc -> mc.getCompany() != null && mc.getCurrency() != null)
@@ -403,6 +437,18 @@ public class CostCalculator {
                         .map(mc -> mc.getConsumeAmount() != null ? mc.getConsumeAmount() : BigDecimal.ZERO)
                         .reduce(BigDecimal.ZERO, BigDecimal::add);
 
+                    // 公式：物料报关金额 = Σ(customsUnitPrice × ledgerQty)
+                    var totalCustomsAmount = fabricCosts.stream()
+                        .filter(mc -> mc.getReceiptItem() != null && mc.getLedgerQty() != null)
+                        .map(mc -> {
+                            var customsUnitPrice = customsUnitPriceMap.get(mc.getReceiptItem().getId());
+                            if (customsUnitPrice != null) {
+                                return customsUnitPrice.multiply(mc.getLedgerQty());
+                            }
+                            return BigDecimal.ZERO;
+                        })
+                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+
                     if (totalFabricAmount.compareTo(BigDecimal.ZERO) > 0) {
                         var taxRate = fabricCosts.stream()
                             .filter(mc -> mc.getTaxRate() != null)
@@ -426,6 +472,17 @@ public class CostCalculator {
                         cost.setAmountRmbWithoutTax(amountRmbWithoutTax);
                         cost.setAmountRmbWithTax(amountRmbWithTax);
                         cost.setCurrency(currency);
+                        
+                        // 规则：买方从订舱获取，买方唯一不分摊
+                        cost.setBuyerId(buyerId);
+                        cost.setBuyerName(buyerName);
+                        
+                        cost.setCustomsAmount(totalCustomsAmount);
+                        // 公式：利润金额(USD) = 报关金额 - 成本金额
+                        // 公式：利润率(%) = 利润金额 ÷ 报关金额 × 100
+                        cost.setProfitAmount(totalCustomsAmount.subtract(totalFabricAmountUsd));
+                        cost.setProfitRate(calculateProfitRate(totalCustomsAmount.subtract(totalFabricAmountUsd), totalCustomsAmount));
+                        
                         companyCostRepository.save(cost);
                     }
                 }
@@ -438,6 +495,18 @@ public class CostCalculator {
                 if (!accessoryCosts.isEmpty()) {
                     var totalAccessoryAmount = accessoryCosts.stream()
                         .map(mc -> mc.getConsumeAmount() != null ? mc.getConsumeAmount() : BigDecimal.ZERO)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+                    // 公式：物料报关金额 = Σ(customsUnitPrice × ledgerQty)
+                    var totalCustomsAmount = accessoryCosts.stream()
+                        .filter(mc -> mc.getReceiptItem() != null && mc.getLedgerQty() != null)
+                        .map(mc -> {
+                            var customsUnitPrice = customsUnitPriceMap.get(mc.getReceiptItem().getId());
+                            if (customsUnitPrice != null) {
+                                return customsUnitPrice.multiply(mc.getLedgerQty());
+                            }
+                            return BigDecimal.ZERO;
+                        })
                         .reduce(BigDecimal.ZERO, BigDecimal::add);
 
                     if (totalAccessoryAmount.compareTo(BigDecimal.ZERO) > 0) {
@@ -463,6 +532,17 @@ public class CostCalculator {
                         cost.setAmountRmbWithoutTax(amountRmbWithoutTax);
                         cost.setAmountRmbWithTax(amountRmbWithTax);
                         cost.setCurrency(currency);
+                        
+                        // 规则：买方从订舱获取，买方唯一不分摊
+                        cost.setBuyerId(buyerId);
+                        cost.setBuyerName(buyerName);
+                        
+                        cost.setCustomsAmount(totalCustomsAmount);
+                        // 公式：利润金额(USD) = 报关金额 - 成本金额
+                        // 公式：利润率(%) = 利润金额 ÷ 报关金额 × 100
+                        cost.setProfitAmount(totalCustomsAmount.subtract(totalAccessoryAmountUsd));
+                        cost.setProfitRate(calculateProfitRate(totalCustomsAmount.subtract(totalAccessoryAmountUsd), totalCustomsAmount));
+                        
                         companyCostRepository.save(cost);
                     }
                 }
@@ -485,6 +565,21 @@ public class CostCalculator {
             BigDecimal amountRmbWithoutTax = calculateRmbWithoutTax(amount, currency, processingTaxRate);
             BigDecimal amountRmbWithTax = calculateRmbWithTax(amount, currency);
 
+            // 规则：成衣利润仅对PROCESSING类型计算
+            // 公式：成衣报关金额 = 成衣报关单价 × shipQuantity
+            BigDecimal customsAmount = BigDecimal.ZERO;
+            if (shipment.getCustomsUnitPrice() != null && shipment.getShipQuantity() != null && shipment.getShipQuantity() > 0) {
+                customsAmount = shipment.getCustomsUnitPrice().multiply(BigDecimal.valueOf(shipment.getShipQuantity()));
+            }
+            
+            // 公式：FOB金额(USD) = 物料成本(USD) + 加工成本(USD)
+            var materialCostUsd = shipment.getMaterialCostUsd() != null ? shipment.getMaterialCostUsd() : BigDecimal.ZERO;
+            var fobAmountUsd = materialCostUsd.add(amountUsd);
+            
+            // 公式：成衣利润金额(USD) = 成衣报关金额 - FOB金额
+            // 公式：成衣利润率(%) = 成衣利润金额 ÷ 成衣报关金额 × 100
+            var profitAmount = customsAmount.subtract(fobAmountUsd);
+
             var cost = new BulkShipmentCompanyCost();
             cost.setShipment(shipment);
             cost.setCompany(company);
@@ -497,6 +592,15 @@ public class CostCalculator {
             cost.setAmountRmbWithoutTax(amountRmbWithoutTax);
             cost.setAmountRmbWithTax(amountRmbWithTax);
             cost.setCurrency(currency);
+            
+            // 规则：买方从订舱获取，买方唯一不分摊
+            cost.setBuyerId(buyerId);
+            cost.setBuyerName(buyerName);
+            
+            cost.setCustomsAmount(customsAmount);
+            cost.setProfitAmount(profitAmount);
+            cost.setProfitRate(calculateProfitRate(profitAmount, customsAmount));
+            
             companyCostRepository.save(cost);
         }
 
@@ -668,5 +772,13 @@ public class CostCalculator {
         if (amount == null || amount.compareTo(BigDecimal.ZERO) == 0) return BigDecimal.ZERO;
         if (!Currency.isRmb(currency)) return BigDecimal.ZERO;
         return amount;
+    }
+
+    // 公式：利润率(%) = 利润金额 ÷ 报关金额 × 100
+    private BigDecimal calculateProfitRate(BigDecimal profitAmount, BigDecimal customsAmount) {
+        if (customsAmount == null || customsAmount.compareTo(BigDecimal.ZERO) <= 0) return BigDecimal.ZERO;
+        return profitAmount.divide(customsAmount, 4, RoundingMode.HALF_UP)
+            .multiply(BigDecimal.valueOf(100))
+            .setScale(2, RoundingMode.HALF_UP);
     }
 }
