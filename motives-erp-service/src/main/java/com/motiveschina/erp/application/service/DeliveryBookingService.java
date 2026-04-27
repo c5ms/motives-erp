@@ -199,6 +199,11 @@ public class DeliveryBookingService {
             refreshAllMaterialShipmentAdjustedAmount(booking);
         }
 
+        // 规则：成衣类型出运订舱提交时，计算所有 BulkShipment 的单价
+        if (booking.getGoodType() == DeliveryGoodType.BULK) {
+            refreshAllBulkShipmentPrices(booking);
+        }
+
         booking.setStatus(DeliveryBookingStatus.EFFECTIVE);
         deliveryBookingRepository.save(booking);
 
@@ -491,7 +496,8 @@ public class DeliveryBookingService {
         var shipments = materialPurchaseShipmentRepository.findByDeliveryRequestIdIn(requests.stream().map(DeliveryRequest::getId).toList());
         List<MaterialPurchaseShipment> updateList = new ArrayList<>();
         for (var shipment : shipments) {
-            priceCalculator.calculateMaterialExportPrice(shipment, profitRate);
+            // 规则：计算成本单价、报关单价、清关单价
+            priceCalculator.calculateMaterialPurchaseShipmentPrices(shipment, profitRate);
             if (currentCnyRate != null) {
                 var storedCnyRate = shipment.getCnyExchangeRate();
                 if (storedCnyRate == null || storedCnyRate.compareTo(currentCnyRate) != 0) {
@@ -507,6 +513,34 @@ public class DeliveryBookingService {
             }
         }
         materialPurchaseShipmentRepository.saveAll(updateList);
+    }
+
+    /**
+     * 刷新所有成衣出货单的单价字段
+     * <p>
+     * 场景：出运订舱提交时
+     * <br>
+     * 公式：成本单价 = 成本单存在 ? calculateBulkShipmentCostUnitPrice : calculateBulkShipmentEstimatedCostUnitPrice
+     * <br>
+     * 公式：报关单价 = 成本单价 / 成本率
+     * <br>
+     * 公式：清关单价 = 成本单价
+     * </p>
+     */
+    private void refreshAllBulkShipmentPrices(DeliveryBooking booking) {
+        var customer = booking.getCustomer();
+        var businessDate = LocalDate.now();
+        var profitRateOpt = profitRateRepository
+            .findByCustomerIdAndEffectiveDateAndBizType(customer != null ? customer.getId() : null, businessDate, ProfitRateBizType.BULK);
+        var profitRate = profitRateOpt.orElse(null);
+
+        var requests = deliveryRequestRepository.findByDeliveryBookingId(booking.getId());
+        var bulkShipments = bulkShipmentRepository.findByDeliveryRequestIdIn(requests.stream().map(DeliveryRequest::getId).toList());
+        for (var shipment : bulkShipments) {
+            // 规则：计算成本单价、报关单价、清关单价
+            priceCalculator.calculateBulkShipmentPrices(shipment, profitRate);
+            bulkShipmentRepository.save(shipment);
+        }
     }
 
     private String companyName(Long companyId) {

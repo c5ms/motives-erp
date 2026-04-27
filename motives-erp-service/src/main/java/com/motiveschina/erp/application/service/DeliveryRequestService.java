@@ -199,6 +199,15 @@ public class DeliveryRequestService {
                 AssertionUtils.must(false, "往来账户必须与本委托已有走货计划/采购物料出运一致（当前为 " + companyName(requiredCompanyId.get()) + "），所选走货计划往来账户为：" + (companyId != null ? companyName(companyId) : "未填"));
             }
             ship.setDeliveryRequestId(requestId);
+            var customer = request.getCustomer();
+            if (customer != null) {
+                var businessDate = LocalDate.now();
+                var profitRateOpt = profitRateRepository
+                    .findByCustomerIdAndEffectiveDateAndBizType(customer.getId(), businessDate, ProfitRateBizType.BULK);
+                var profitRate = profitRateOpt.orElse(null);
+                // 规则：计算成本单价、报关单价、清关单价
+                priceCalculator.calculateBulkShipmentPrices(ship, profitRate);
+            }
             bulkShipmentRepository.save(ship);
         }
         var added = bulkShipmentRepository.findByDeliveryRequestId(requestId);
@@ -405,10 +414,9 @@ public class DeliveryRequestService {
                 var businessDate = LocalDate.now();
                 var profitRateOpt = profitRateRepository
                     .findByCustomerIdAndEffectiveDateAndBizType(customer.getId(), businessDate, ProfitRateBizType.MATERIAL);
-                if (profitRateOpt.isPresent() && profitRateOpt.get().getCostRate() != null
-                    && NumberUtil.isGreater(profitRateOpt.get().getCostRate(), BigDecimal.ZERO)) {
-                    priceCalculator.calculateMaterialExportPrice(shipment, profitRateOpt.get());
-                }
+                var profitRate = profitRateOpt.orElse(null);
+                // 规则：计算成本单价、报关单价、清关单价
+                priceCalculator.calculateMaterialPurchaseShipmentPrices(shipment, profitRate);
             }
 
             materialPurchaseShipmentRepository.save(shipment);

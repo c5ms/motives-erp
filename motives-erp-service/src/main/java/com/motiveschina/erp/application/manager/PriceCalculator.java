@@ -310,4 +310,102 @@ public class PriceCalculator {
 
         return null;
     }
+
+    /**
+     * 计算成衣出货单的三个单价字段（成本单价、报关单价、清关单价）
+     * <p>
+     * 场景：出运委托添加大货走货计划时、出运订舱提交时
+     * <br>
+     * 公式：成本单价 = 成本单存在 ? calculateBulkShipmentCostUnitPrice : calculateBulkShipmentEstimatedCostUnitPrice
+     * <br>
+     * 公式：报关单价 = 成本单价 / 成本率（成本率缺失时为 null）
+     * <br>
+     * 公式：清关单价 = 成本单价
+     * </p>
+     *
+     * @return 成本率缺失时返回 false，否则返回 true
+     */
+    public boolean calculateBulkShipmentPrices(BulkShipment shipment, ProfitRate profitRate) {
+        AssertionUtils.must(shipment != null, "出货单不能为空");
+
+        // 计算成本单价
+        var costUnitPrice = calculateBulkShipmentCostUnitPrice(shipment);
+        if (costUnitPrice == null) {
+            costUnitPrice = calculateBulkShipmentEstimatedCostUnitPrice(shipment);
+        }
+        shipment.setCostUnitPrice(costUnitPrice);
+
+        // 公式：清关单价 = 成本单价
+        shipment.setClearanceUnitPrice(costUnitPrice);
+
+        // 计算报关单价
+        if (profitRate == null || profitRate.getCostRate() == null || NumberUtil.isLessOrEqual(profitRate.getCostRate(), BigDecimal.ZERO)) {
+            shipment.setCustomsUnitPrice(null);
+            shipment.setCostRate(null);
+            shipment.setProfitRateId(null);
+            return false;
+        }
+
+        var costRate = profitRate.getCostRate();
+        shipment.setCostRate(costRate);
+        shipment.setProfitRateId(profitRate.getId());
+
+        if (costUnitPrice != null && NumberUtil.isGreater(costUnitPrice, BigDecimal.ZERO)) {
+            // 公式：报关单价 = 成本单价 / 成本率
+            var customsUnitPrice = costUnitPrice.divide(costRate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+            shipment.setCustomsUnitPrice(customsUnitPrice);
+        }
+
+        return true;
+    }
+
+    /**
+     * 计算物料出运的三个单价字段（成本单价、报关单价、清关单价）
+     * <p>
+     * 场景：出运委托添加物料时、出运订舱添加出运委托时
+     * <br>
+     * 公式：成本单价 = invoiceUnitPrice > 0 ? invoiceUnitPrice : contractUnitPrice
+     * <br>
+     * 规则：成本单价为空时强制校验报错
+     * <br>
+     * 公式：报关单价 = 成本单价 / 成本率（成本率缺失时为 null）
+     * <br>
+     * 公式：清关单价 = 成本单价
+     * </p>
+     *
+     * @return 成本率缺失时返回 false，否则返回 true
+     */
+    public boolean calculateMaterialPurchaseShipmentPrices(MaterialPurchaseShipment shipment, ProfitRate profitRate) {
+        AssertionUtils.must(shipment != null, "物料出运不能为空");
+
+        // 公式：成本单价 = invoiceUnitPrice > 0 ? invoiceUnitPrice : contractUnitPrice
+        var costUnitPrice = getBaseUnitPrice(shipment);
+        AssertionUtils.must(costUnitPrice != null && NumberUtil.isGreater(costUnitPrice, BigDecimal.ZERO), "成本单价不能为空，请确认物料的开票单价或合同单价已配置");
+        shipment.setCostUnitPrice(costUnitPrice);
+
+        // 公式：清关单价 = 成本单价
+        shipment.setClearanceUnitPrice(costUnitPrice);
+
+        // 计算报关单价
+        if (profitRate == null || profitRate.getCostRate() == null || NumberUtil.isLessOrEqual(profitRate.getCostRate(), BigDecimal.ZERO)) {
+            shipment.setCustomsUnitPrice(null);
+            return false;
+        }
+
+        var costRate = profitRate.getCostRate();
+
+        // 公式：报关单价 = 成本单价 / 成本率
+        var customsUnitPrice = costUnitPrice.divide(costRate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+        shipment.setCustomsUnitPrice(customsUnitPrice);
+        shipment.setProfitRateId(profitRate.getId());
+
+        if (shipment.getShipQuantity() != null && NumberUtil.isGreater(shipment.getShipQuantity(), BigDecimal.ZERO)) {
+            // 公式：报关金额 = 报关单价 × 出运数量
+            var customsAmount = customsUnitPrice.multiply(shipment.getShipQuantity())
+                .setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+            shipment.setAdjustedAmount(customsAmount);
+        }
+
+        return true;
+    }
 }

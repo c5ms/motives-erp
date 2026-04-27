@@ -99,6 +99,15 @@ public class MaterialPurchaseShipmentDto {
     @Schema(description = "利润率ID")
     private Long profitRateId;
 
+    @Schema(description = "成本单价 = invoiceUnitPrice || contractUnitPrice")
+    private BigDecimal costUnitPrice;
+
+    @Schema(description = "报关单价 = 成本单价 / 成本率")
+    private BigDecimal customsUnitPrice;
+
+    @Schema(description = "清关单价 = 成本单价")
+    private BigDecimal clearanceUnitPrice;
+
     @Schema(description = "是否已到仓")
     private Boolean isStocked;
 

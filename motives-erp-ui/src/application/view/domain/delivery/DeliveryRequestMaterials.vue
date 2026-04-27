@@ -104,8 +104,14 @@
       <el-table-column align="right" label="开票单价" width="95">
         <template #default="{ row }">{{ row.receiptItem?.invoiceUnitPrice != null ? utils.formatter.number(row.receiptItem.invoiceUnitPrice, {digits: 2}) : '-' }}</template>
       </el-table-column>
-      <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="出口单价" width="95">
-        <template #default="{ row }">{{ row.adjustedUnitPrice ?? '-' }}</template>
+      <el-table-column align="right" label="成本单价" width="95">
+        <template #default="{ row }">{{ row.costUnitPrice != null ? utils.formatter.number(row.costUnitPrice, {digits: 2}) : '-' }}</template>
+      </el-table-column>
+      <el-table-column align="right" label="报关单价" width="95">
+        <template #default="{ row }">{{ row.customsUnitPrice != null ? utils.formatter.number(row.customsUnitPrice, {digits: 2}) : '-' }}</template>
+      </el-table-column>
+      <el-table-column align="right" label="清关单价" width="95">
+        <template #default="{ row }">{{ row.clearanceUnitPrice != null ? utils.formatter.number(row.clearanceUnitPrice, {digits: 2}) : '-' }}</template>
       </el-table-column>
       <el-table-column :formatter="appGridFormatter.number(4)" align="right" label="成本率" prop="costRate" width="80"/>
       <el-table-column label="合同币种" width="72" align="center" :formatter="appGridFormatter.dict(BizDictionary.Currency)" prop="currency"/>

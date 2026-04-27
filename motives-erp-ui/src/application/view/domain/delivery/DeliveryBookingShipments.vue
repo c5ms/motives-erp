@@ -136,8 +136,11 @@
       <el-table-column label="成本率" width="80" align="right">
         <template #default="{row}">{{ row.shipment.costRate != null ? utils.formatter.number(row.shipment.costRate, {digits: 4}) : '--' }}</template>
       </el-table-column>
-      <el-table-column label="出口单价" width="95" align="right">
-        <template #default="{row}">{{ row.shipment.adjustedUnitPrice != null ? utils.formatter.number(row.shipment.adjustedUnitPrice, {digits: 2}) : '--' }}</template>
+      <el-table-column label="报关单价" width="95" align="right">
+        <template #default="{row}">{{ row.shipment.customsUnitPrice != null ? utils.formatter.number(row.shipment.customsUnitPrice, {digits: 2}) : '--' }}</template>
+      </el-table-column>
+      <el-table-column label="清关单价" width="95" align="right">
+        <template #default="{row}">{{ row.shipment.clearanceUnitPrice != null ? utils.formatter.number(row.shipment.clearanceUnitPrice, {digits: 2}) : '--' }}</template>
       </el-table-column>
       <el-table-column label="总纸箱" width="95" align="right">
         <template #default="{row}">{{ utils.formatter.number(row.shipment.cartonQuantity, {digits: 2}) }}</template>
@@ -268,9 +271,19 @@
       <el-table-column align="right" label="开票单价" width="95">
         <template #default="{ row }">{{ row.shipment.receiptItem?.invoiceUnitPrice != null ? utils.formatter.number(row.shipment.receiptItem.invoiceUnitPrice, {digits: 2}) : '-' }}</template>
       </el-table-column>
-      <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="出口单价" width="95">
+      <el-table-column align="right" label="成本单价" width="95">
+        <template #default="{ row }">{{ row.shipment.costUnitPrice != null ? utils.formatter.number(row.shipment.costUnitPrice, {digits: 2}) : '-' }}</template>
+      </el-table-column>
+      <el-table-column align="right" label="报关单价" width="95">
         <template #default="{ row }">
-          <span v-if="row.shipment.adjustedUnitPrice != null">{{ utils.formatter.number(row.shipment.adjustedUnitPrice, {digits: 2}) }}</span>
+          <span v-if="row.shipment.customsUnitPrice != null">{{ utils.formatter.number(row.shipment.customsUnitPrice, {digits: 2}) }}</span>
+          <span v-else-if="isOverseasBooking">--</span>
+          <span v-else>-</span>
+        </template>
+      </el-table-column>
+      <el-table-column align="right" label="清关单价" width="95">
+        <template #default="{ row }">
+          <span v-if="row.shipment.clearanceUnitPrice != null">{{ utils.formatter.number(row.shipment.clearanceUnitPrice, {digits: 2}) }}</span>
           <span v-else-if="isOverseasBooking">--</span>
           <span v-else>-</span>
         </template>

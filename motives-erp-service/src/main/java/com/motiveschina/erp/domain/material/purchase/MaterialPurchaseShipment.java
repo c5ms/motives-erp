@@ -101,6 +101,18 @@ public class MaterialPurchaseShipment extends AbstractDomainRoot {
     @Column(name = "profit_rate_id")
     private Long profitRateId;
 
+    // 成本单价 = invoiceUnitPrice > 0 ? invoiceUnitPrice : contractUnitPrice
+    @Column(name = "cost_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal costUnitPrice;
+
+    // 报关单价 = 成本单价 / 成本率
+    @Column(name = "customs_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal customsUnitPrice;
+
+    // 清关单价 = 成本单价
+    @Column(name = "clearance_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal clearanceUnitPrice;
+
     @Column(name = "is_stocked", nullable = false)
     private Boolean isStocked = false;
 

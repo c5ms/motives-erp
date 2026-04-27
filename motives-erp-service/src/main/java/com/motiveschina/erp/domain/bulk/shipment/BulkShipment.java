@@ -264,9 +264,9 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "fob_amount_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal fobAmountUsd = BigDecimal.ZERO;
 
-    // 报关单价（美元）= FOB金额 ÷ 出货数量
+    // 报关单价（美元）= 成本单价 / 成本率
     @Column(name = "customs_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal customsUnitPrice = BigDecimal.ZERO;
+    private BigDecimal customsUnitPrice;
 
     // 出运单价
     @Column(name = "shipping_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
@@ -287,6 +287,10 @@ public class BulkShipment extends AbstractDomainRoot {
     // 单件平均成本（美元）= Σ(materialCosts.consumeAmountUsd) / shipQuantity
     @Column(name = "cost_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal costUnitPrice;
+
+    // 清关单价（美元）= 成本单价
+    @Column(name = "clearance_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal clearanceUnitPrice;
 
     // 成本率（从 ProfitRate 获取）
     @Column(name = "cost_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)

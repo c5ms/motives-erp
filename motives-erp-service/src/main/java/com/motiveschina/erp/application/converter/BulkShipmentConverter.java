@@ -117,26 +117,10 @@ public class BulkShipmentConverter {
         dto.setCustomsTaxAmountUsd(shipment.getCustomsTaxAmountUsd());
         dto.setCurrency(shipment.getCurrency());
 
-        // 成本价计算
-        var costUnitPrice = priceCalculator.calculateBulkShipmentCostUnitPrice(shipment);
-        if (costUnitPrice == null) {
-            // 无成本单时，使用预估成本价
-            costUnitPrice = priceCalculator.calculateBulkShipmentEstimatedCostUnitPrice(shipment);
-        }
-        dto.setCostUnitPrice(costUnitPrice);
-
-        // 成本率和出口单价计算（国外买方时）
-        if (costUnitPrice != null && shipment.getCustomer() != null) {
-            var profitRateOpt = profitRateRepository.findByCustomerIdAndEffectiveDateAndBizType(
-                shipment.getCustomer().getId(), LocalDate.now(), ProfitRateBizType.BULK);
-            if (profitRateOpt.isPresent() && profitRateOpt.get().getCostRate() != null
-                && NumberUtil.isGreater(profitRateOpt.get().getCostRate(), BigDecimal.ZERO)) {
-                var costRate = profitRateOpt.get().getCostRate();
-                dto.setCostRate(costRate);
-                // 公式：出口单价 = 成本价 / 成本率
-                dto.setAdjustedUnitPrice(costUnitPrice.divide(costRate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP));
-            }
-        }
+        // 规则：使用已存储的单价字段，不再实时计算
+        dto.setCostUnitPrice(shipment.getCostUnitPrice());
+        dto.setClearanceUnitPrice(shipment.getClearanceUnitPrice());
+        dto.setCostRate(shipment.getCostRate());
 
         return dto;
     }

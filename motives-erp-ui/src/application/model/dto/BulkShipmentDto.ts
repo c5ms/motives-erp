@@ -101,7 +101,7 @@ export interface BulkShipmentDto {
   totalCostUsd?: number;
   /** FOB金额(USD) = 物料成本 + 加工成本 + 人民币出运费用 */
   fobAmountUsd?: number;
-  /** 报关单价(USD) = FOB金额 ÷ 出货数量 */
+  /** 报关单价(USD) = 成本单价 / 成本率 */
   customsUnitPrice?: number;
   /** 关税税率(%)，用户输入 */
   customsTaxRate?: number;
@@ -109,8 +109,10 @@ export interface BulkShipmentDto {
   customsTaxAmountUsd?: number;
   /** 物料出口费用分摊(USD) */
   allocatedMaterialExportCostUsd?: number;
-  /** 单件平均成本（美元） */
+  /** 成本单价（美元） */
   costUnitPrice?: number;
+  /** 清关单价（美元）= 成本单价 */
+  clearanceUnitPrice?: number;
   /** 成本率 */
   costRate?: number;
   /** 出口单价（美元）= 成本价 / 成本率 */

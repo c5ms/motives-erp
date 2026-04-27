@@ -58,8 +58,11 @@
       <el-table-column align="right" label="成本率" width="80">
         <template #default="{ row }">{{ row.costRate != null ? utils.formatter.number(row.costRate, {digits: 4}) : '--' }}</template>
       </el-table-column>
-      <el-table-column align="right" label="出口单价" width="95">
-        <template #default="{ row }">{{ row.adjustedUnitPrice != null ? utils.formatter.number(row.adjustedUnitPrice, {digits: 2}) : '--' }}</template>
+      <el-table-column align="right" label="报关单价" width="95">
+        <template #default="{ row }">{{ row.customsUnitPrice != null ? utils.formatter.number(row.customsUnitPrice, {digits: 2}) : '--' }}</template>
+      </el-table-column>
+      <el-table-column align="right" label="清关单价" width="95">
+        <template #default="{ row }">{{ row.clearanceUnitPrice != null ? utils.formatter.number(row.clearanceUnitPrice, {digits: 2}) : '--' }}</template>
       </el-table-column>
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="包装方式" prop="packing" width="90" />
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="备注" min-width="100" prop="remark" show-overflow-tooltip />

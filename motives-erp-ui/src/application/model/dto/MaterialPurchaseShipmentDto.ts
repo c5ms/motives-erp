@@ -40,6 +40,12 @@ export interface MaterialPurchaseShipmentDto {
   cnyExchangeRate?: number;
   currency?: string;
   profitRateId?: number;
+  /** 成本单价 = invoiceUnitPrice || contractUnitPrice */
+  costUnitPrice?: number;
+  /** 报关单价 = 成本单价 / 成本率 */
+  customsUnitPrice?: number;
+  /** 清关单价 = 成本单价 */
+  clearanceUnitPrice?: number;
   isStocked?: boolean;
   cnyAmount?: number;
   emlHeadId?: number;
