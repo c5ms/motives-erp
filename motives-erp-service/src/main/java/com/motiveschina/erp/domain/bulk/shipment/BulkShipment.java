@@ -296,10 +296,6 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "cost_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal costRate;
 
-    // 出口单价（美元）= costUnitPrice / costRate
-    @Column(name = "adjusted_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal adjustedUnitPrice;
-
     // 利润率配置ID（关联 ProfitRate）
     @Column(name = "profit_rate_id")
     private Long profitRateId;

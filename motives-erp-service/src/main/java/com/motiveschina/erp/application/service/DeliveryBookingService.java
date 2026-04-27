@@ -254,21 +254,23 @@ public class DeliveryBookingService {
                 }
 
                 var storedAdjustedAmount = shipment.getAdjustedAmount();
-                var storedAdjustedUnitPrice = shipment.getAdjustedUnitPrice();
+                var storedCustomsUnitPrice = shipment.getCustomsUnitPrice();
 
-                // 规则：用已存储的出口单价反推旧成本率（公式：成本率 = 基础单价 / 出口单价）
-                if (oldCostRate == null && storedAdjustedUnitPrice != null
-                    && NumberUtil.isGreater(storedAdjustedUnitPrice, BigDecimal.ZERO)) {
-                    oldCostRate = baseUnitPrice.divide(storedAdjustedUnitPrice, 4, RoundingMode.HALF_UP);
+                // 规则：用已存储的报关单价反推旧成本率（公式：成本率 = 基础单价 / 报关单价）
+                if (oldCostRate == null && storedCustomsUnitPrice != null
+                    && NumberUtil.isGreater(storedCustomsUnitPrice, BigDecimal.ZERO)) {
+                    oldCostRate = baseUnitPrice.divide(storedCustomsUnitPrice, 4, RoundingMode.HALF_UP);
                 }
 
-                // 公式：出口金额 = 基础单价 / 成本率 × 出运数量
-                var newAdjustedAmount = priceCalculator.calculateAdjustedAmount(shipment, currentCostRate);
-                if (newAdjustedAmount == null) {
+                // 公式：报关金额 = 基础单价 / 成本率 × 出运数量
+                var newCustomsAmount = storedCustomsUnitPrice != null && shipment.getShipQuantity() != null
+                    ? storedCustomsUnitPrice.multiply(shipment.getShipQuantity()).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP)
+                    : null;
+                if (newCustomsAmount == null) {
                     continue;
                 }
 
-                if (storedAdjustedAmount == null || storedAdjustedAmount.compareTo(newAdjustedAmount) != 0) {
+                if (storedAdjustedAmount == null || storedAdjustedAmount.compareTo(newCustomsAmount) != 0) {
                     profitRateAffectedCount++;
                 }
             }
@@ -506,7 +508,7 @@ public class DeliveryBookingService {
                 }
             }
 
-            if (shipment.getAdjustedUnitPrice() != null) {
+            if (shipment.getCustomsUnitPrice() != null) {
                 if (!updateList.contains(shipment)){
                     updateList.add(shipment);
                 }

@@ -95,9 +95,6 @@ public class MaterialPurchaseShipment extends AbstractDomainRoot {
     @Column(name = "settled_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal settledUnitPrice;
 
-    @Column(name = "adjusted_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal adjustedUnitPrice;
-
     @Column(name = "profit_rate_id")
     private Long profitRateId;
 

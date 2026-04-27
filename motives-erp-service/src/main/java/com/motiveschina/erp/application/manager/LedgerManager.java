@@ -161,8 +161,8 @@ public class LedgerManager {
 //                    ledger.setInvoiceUnitPrice(receiptItem.getInvoiceUnitPrice());
                 }
 
-                if (isOverseas && shipment.getAdjustedUnitPrice() != null) {
-                    ledger.setSettledUnitPrice(shipment.getAdjustedUnitPrice());
+                if (isOverseas && shipment.getCustomsUnitPrice() != null) {
+                    ledger.setSettledUnitPrice(shipment.getCustomsUnitPrice());
                 } else if (receiptItem != null) {
                     ledger.setSettledUnitPrice(receiptItem.getSettledUnitPrice());
                 }

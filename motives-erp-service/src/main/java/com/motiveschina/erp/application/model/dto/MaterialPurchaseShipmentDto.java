@@ -78,9 +78,6 @@ public class MaterialPurchaseShipmentDto {
     @Schema(description = "加价后总金额")
     private BigDecimal adjustedAmount;
 
-    @Schema(description = "加价后单价")
-    private BigDecimal adjustedUnitPrice;
-
     @Schema(description = "合同单价")
     private BigDecimal contractUnitPrice;
 

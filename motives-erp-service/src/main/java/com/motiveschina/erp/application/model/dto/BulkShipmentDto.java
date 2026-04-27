@@ -244,9 +244,6 @@ public class BulkShipmentDto {
     @Schema(description = "成本率")
     private BigDecimal costRate;
 
-    @Schema(description = "出口单价（美元）= 成本价 / 成本率")
-    private BigDecimal adjustedUnitPrice;
-
     @Schema(description = "货币")
     private String currency;
 

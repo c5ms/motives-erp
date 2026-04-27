@@ -32,7 +32,6 @@ export interface MaterialPurchaseShipmentDto {
   totalVolume?: number;
   totalAmount?: number;
   adjustedAmount?: number;
-  adjustedUnitPrice?: number;
   contractUnitPrice?: number;
   settledUnitPrice?: number;
   costRate?: number;
