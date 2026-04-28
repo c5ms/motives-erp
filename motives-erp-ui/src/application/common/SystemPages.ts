@@ -13,6 +13,7 @@ export const SystemPages = {
   company_mgr: 'base.company',
   clause_mgr: 'base.clause',
   exchange_rate_mgr: 'base.exchange-rate',
+  monthly_tax_rate_mgr: 'base.monthly-tax-rate',
   biz_dict_mgr: 'base.biz-dict',
   style_mgr: 'base.style',
   material_type_mgr: 'material.type',

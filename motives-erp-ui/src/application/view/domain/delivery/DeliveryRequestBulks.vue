@@ -64,6 +64,17 @@
       <el-table-column align="right" label="清关单价" width="95">
         <template #default="{ row }">{{ row.clearanceUnitPrice != null ? utils.formatter.number(row.clearanceUnitPrice, {digits: 2}) : '--' }}</template>
       </el-table-column>
+      <el-table-column align="right" label="税率(%)" width="80">
+        <template #default="{ row }">
+          <el-button v-if="row.customsTaxRate != null && row.customsTaxRate > 0" link type="primary" @click="showTaxRateDetail(row)">
+            {{ row.customsTaxRate.toFixed(2) }}
+          </el-button>
+          <span v-else>{{ row.customsTaxRate != null ? row.customsTaxRate.toFixed(2) : '--' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column align="right" label="税金(USD)" width="95">
+        <template #default="{ row }">{{ row.customsTaxAmount != null ? utils.formatter.money(row.customsTaxAmount, {currency: 'USD', digits: 2}) : '--' }}</template>
+      </el-table-column>
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="包装方式" prop="packing" width="90" />
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="备注" min-width="100" prop="remark" show-overflow-tooltip />
       <el-table-column :formatter="appGridFormatter.dict(SysDictionary.BulkShipmentStatus)" align="center" label="运输状态" prop="status" width="90" />
@@ -106,6 +117,8 @@
         </div>
       </template>
     </el-dialog>
+
+    <tax-rate-detail-dialog ref="taxRateDetailRef"/>
   </app-panel>
 </template>
 
@@ -115,6 +128,7 @@ import { Back, Check, Delete, Edit, Plus, Refresh } from '@element-plus/icons-vu
 import AppPanel from '@/framework/component/AppPanel.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import utils from '@/framework/util/Utils.ts';
+import TaxRateDetailDialog from '@/application/view/domain/delivery/TaxRateDetailDialog.vue';
 import deliveryRequestApi from '@/application/api/deliveryRequestApi.ts';
 import type { DeliveryRequestDto } from '@/application/model/dto/DeliveryRequestDto';
 import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto';
@@ -137,11 +151,13 @@ const emit = defineEmits<{ (e: 'updated', dto: DeliveryRequestDto): void }>();
 
 const loading = useLoading();
 const bulksList = ref<BulkShipmentDto[]>([]);
+const deliveryRequest = ref<DeliveryRequestDto | null>(null);
 const showBulkSelector = ref(false);
 const availableBulks = ref<BulkShipmentDto[]>([]);
 const availableLoading = ref(false);
 const selectedBulks = ref<BulkShipmentDto[]>([]);
 const bulkShipmentTable = useTemplateRef<TableInstance>('bulkShipmentTable');
+const taxRateDetailRef = useTemplateRef<InstanceType<typeof TaxRateDetailDialog>>('taxRateDetailRef');
 
 const isEditing = ref(false);
 const originalMap = ref<Record<number, { brand: string | null; inlandOrigin: string | null }>>({});
@@ -151,6 +167,7 @@ async function loadBulks() {
   try {
     loading.startLoading();
     bulksList.value = await deliveryRequestApi.listBulks(props.requestId);
+    deliveryRequest.value = await deliveryRequestApi.getById(props.requestId);
   } finally {
     loading.finishLoading();
   }
@@ -238,6 +255,14 @@ async function confirmAddBulks() {
 
 const handleRowClick = (row: BulkShipmentDto) => {
   get(bulkShipmentTable)?.toggleRowSelection(row);
+};
+
+const showTaxRateDetail = (row: BulkShipmentDto) => {
+  if (!deliveryRequest.value?.portOfDestination || !deliveryRequest.value?.shipDate) {
+    notifier.messageWarning('缺少目的港或船期信息，无法查询税率明细');
+    return;
+  }
+  taxRateDetailRef.value?.open(deliveryRequest.value.portOfDestination, deliveryRequest.value.shipDate);
 };
 
 watch(

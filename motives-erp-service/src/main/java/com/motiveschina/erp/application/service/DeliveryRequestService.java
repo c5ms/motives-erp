@@ -33,6 +33,8 @@ import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.exchange.MonthlyExchangeRateRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
+import com.motiveschina.erp.domain.sys.tax.TaxRateList;
+import com.motiveschina.erp.domain.sys.tax.TaxRateProvider;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -72,6 +74,7 @@ public class DeliveryRequestService {
     private final MaterialPurchaseShipmentConverter materialPurchaseShipmentConverter;
     private final MaterialPurchaseReceiptItemConverter receiptItemConverter;
     private final PriceCalculator priceCalculator;
+    private final TaxRateProvider taxRateProvider;
 
     @Transactional(readOnly = true)
     public Page<DeliveryRequestDto> query(DeliveryRequestQuery query, Pageable pageable) {
@@ -419,6 +422,9 @@ public class DeliveryRequestService {
                 priceCalculator.calculateMaterialPurchaseShipmentPrices(shipment, profitRate);
             }
 
+            // 规则：根据目的港国家和船期月份计算税率、税金
+            calculateMaterialShipmentTax(shipment, request);
+
             materialPurchaseShipmentRepository.save(shipment);
         }
         var materialShipments = materialPurchaseShipmentRepository.findByDeliveryRequestId(requestId);
@@ -514,5 +520,24 @@ public class DeliveryRequestService {
         var added = bulkShipmentRepository.findByDeliveryRequestId(requestId);
         request.update(added);
         return deliveryRequestConverter.toDto(deliveryRequestRepository.save(request));
+    }
+
+    private void calculateMaterialShipmentTax(MaterialPurchaseShipment shipment, DeliveryRequest request) {
+        if (request == null || request.getShipDate() == null) return;
+        if (StringUtils.isBlank(request.getPortOfDestination())) return;
+
+        var shipDate = request.getShipDate();
+        var country = request.getPortOfDestination();
+        var taxRates = taxRateProvider.findAll(shipDate, country);
+        var taxRateList = TaxRateList.of(taxRates);
+
+        var totalRate = taxRateList.getTotalRate();
+        shipment.setCustomsTaxRate(totalRate);
+
+        var taxAmount = taxRateList.calculateTaxAmount(
+            shipment.getClearanceUnitPrice(),
+            shipment.getShipQuantity()
+        );
+        shipment.setCustomsTaxAmount(taxAmount);
     }
 }

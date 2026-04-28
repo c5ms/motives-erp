@@ -105,8 +105,8 @@ export interface BulkShipmentDto {
   customsUnitPrice?: number;
   /** 关税税率(%)，用户输入 */
   customsTaxRate?: number;
-  /** 报关税金(USD) = 报关单价 × 税率 × 数量 */
-  customsTaxAmountUsd?: number;
+  /** 报关税金(USD) = 报关单价 × 税率 × 数量（成本核算统一用美元） */
+  customsTaxAmount?: number;
   /** 物料出口费用分摊(USD) */
   allocatedMaterialExportCostUsd?: number;
   /** 成本单价（美元） */

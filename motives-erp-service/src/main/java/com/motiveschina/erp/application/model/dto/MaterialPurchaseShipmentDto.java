@@ -105,6 +105,12 @@ public class MaterialPurchaseShipmentDto {
     @Schema(description = "清关单价 = 成本单价")
     private BigDecimal clearanceUnitPrice;
 
+    @Schema(description = "报关税率(%)")
+    private BigDecimal customsTaxRate;
+
+    @Schema(description = "报关税金 = 清关单价 × 税率 × 数量（按合同币种）")
+    private BigDecimal customsTaxAmount;
+
     @Schema(description = "是否已到仓")
     private Boolean isStocked;
 

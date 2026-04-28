@@ -76,6 +76,7 @@ import PaymentRequestMgr from "@/application/view/manager/PaymentRequestMgr.vue"
 import GarmentInvoiceCounterpartMgr from "@/application/view/manager/GarmentInvoiceCounterpartMgr.vue";
 import GarmentInvoiceCounterpartEdit from "@/application/view/domain/financial/GarmentInvoiceCounterpartEdit.vue";
 import ExchangeRateMgr from "@/application/view/manager/ExchangeRateMgr.vue";
+import MonthlyTaxRateMgr from "@/application/view/manager/MonthlyTaxRateMgr.vue";
 import DeclarationElementMgr from "@/application/view/manager/DeclarationElementMgr.vue";
 import ProfitRateMgr from "@/application/view/manager/ProfitRateMgr.vue";
 
@@ -102,6 +103,7 @@ export default createApplication({
         {label: "公司抬头", name: SystemPages.company_mgr, path: "/CompanyMgr", component: CompanyMgr},
         {label: "条款", name: SystemPages.clause_mgr, path: "/ClauseMgr", component: ClauseMgr},
         {label: "汇率", name: SystemPages.exchange_rate_mgr, path: "/ExchangeRateMgr", component: ExchangeRateMgr, icon: markRaw(Coin)},
+        {label: "税率", name: SystemPages.monthly_tax_rate_mgr, path: "/MonthlyTaxRateMgr", component: MonthlyTaxRateMgr},
         {label: "业务字典", name: SystemPages.biz_dict_mgr, path: "/BizDictMgr", component: BizDictMgr},
         {label: "系统文件", name: SystemPages.file_mgr, path: "/SysFileMgr", component: SysFileMgr},
       ]

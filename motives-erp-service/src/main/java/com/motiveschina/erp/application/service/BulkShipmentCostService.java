@@ -921,14 +921,14 @@ private BigDecimal getAllocationWeight(BulkShipment shipment, FeeAllocationMetho
             shipment.setCustomsUnitPrice(customsUnitPrice);
 
             var customsTaxRate = shipment.getCustomsTaxRate() != null ? shipment.getCustomsTaxRate() : BigDecimal.ZERO;
-            var customsTaxAmountUsd = customsUnitPrice.multiply(customsTaxRate)
+            var customsTaxAmount = customsUnitPrice.multiply(customsTaxRate)
                 .multiply(shipQuantity)
                 .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
-            shipment.setCustomsTaxAmountUsd(customsTaxAmountUsd);
+            shipment.setCustomsTaxAmount(customsTaxAmount);
         }
 
         var totalCustomsTaxUsd = shipments.stream()
-            .map(s -> s.getCustomsTaxAmountUsd() != null ? s.getCustomsTaxAmountUsd() : BigDecimal.ZERO)
+            .map(s -> s.getCustomsTaxAmount() != null ? s.getCustomsTaxAmount() : BigDecimal.ZERO)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         cost.setTaxCostUsd(totalCustomsTaxUsd);
     }

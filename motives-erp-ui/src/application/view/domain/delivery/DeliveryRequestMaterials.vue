@@ -113,6 +113,15 @@
       <el-table-column align="right" label="清关单价" width="95">
         <template #default="{ row }">{{ row.clearanceUnitPrice != null ? utils.formatter.number(row.clearanceUnitPrice, {digits: 2}) : '-' }}</template>
       </el-table-column>
+      <el-table-column align="right" label="税率(%)" width="80">
+        <template #default="{ row }">
+          <el-button v-if="row.customsTaxRate != null && row.customsTaxRate > 0" link type="primary" @click="showTaxRateDetail(row.customsTaxRate)">
+            {{ row.customsTaxRate.toFixed(2) }}
+          </el-button>
+          <span v-else>{{ row.customsTaxRate != null ? row.customsTaxRate.toFixed(2) : '-' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="税金" prop="customsTaxAmount" width="95"/>
       <el-table-column :formatter="appGridFormatter.number(4)" align="right" label="成本率" prop="costRate" width="80"/>
       <el-table-column label="合同币种" width="72" align="center" :formatter="appGridFormatter.dict(BizDictionary.Currency)" prop="currency"/>
       <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="原币总金额" prop="totalAmount" width="105"/>
@@ -158,6 +167,7 @@
           <el-button :disabled="selectedReceiptItems.length === 0" type="primary" @click="confirmAddMaterials">确定添加 ({{ selectedReceiptItems.length }})</el-button>
         </div>
       </template>
+    <tax-rate-detail-dialog ref="taxRateDetailRef"/>
     </el-dialog>
   </app-panel>
 </template>
@@ -169,6 +179,7 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import utils from "@/framework/util/Utils.ts";
 import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
+import TaxRateDetailDialog from "@/application/view/domain/delivery/TaxRateDetailDialog.vue";
 import deliveryRequestApi from "@/application/api/deliveryRequestApi.ts";
 import type {DeliveryRequestDto} from "@/application/model/dto/DeliveryRequestDto"
 import type {MaterialPurchaseShipmentDto} from "@/application/model/dto/MaterialPurchaseShipmentDto"
@@ -194,6 +205,8 @@ const availableReceiptItems = ref<MaterialPurchaseReceiptItemDto[]>([]);
 const availableLoading = ref(false);
 const selectedReceiptItems = ref<MaterialPurchaseReceiptItemDto[]>([]);
 const receiptItemTable = useTemplateRef<TableInstance>('receiptItemTable');
+const taxRateDetailRef = useTemplateRef<InstanceType<typeof TaxRateDetailDialog>>('taxRateDetailRef');
+const deliveryRequest = ref<DeliveryRequestDto | null>(null);
 
 function materialDisplay(material: MaterialPurchaseReceiptItemDto['material']) {
   if (!material) return '-';
@@ -206,6 +219,7 @@ async function loadMaterials() {
   try {
     loading.startLoading();
     materialsList.value = await deliveryRequestApi.listMaterials(props.requestId);
+    deliveryRequest.value = await deliveryRequestApi.getById(props.requestId);
   } finally {
     loading.finishLoading();
   }
@@ -282,6 +296,14 @@ async function confirmAddMaterials() {
 
 const handleReceiptItemRowClick = (row: MaterialPurchaseReceiptItemDto) => {
   get(receiptItemTable)?.toggleRowSelection(row);
+};
+
+const showTaxRateDetail = (rate: number) => {
+  if (!deliveryRequest.value?.portOfDestination || !deliveryRequest.value?.shipDate) {
+    notifier.messageWarning('缺少目的港或船期信息，无法查询税率明细');
+    return;
+  }
+  taxRateDetailRef.value?.open(deliveryRequest.value.portOfDestination, deliveryRequest.value.shipDate);
 };
 
 watch(() => props.requestId, (id) => {

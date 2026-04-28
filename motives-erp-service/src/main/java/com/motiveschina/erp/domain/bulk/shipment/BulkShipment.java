@@ -278,9 +278,9 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "customs_tax_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal customsTaxRate = BigDecimal.ZERO;
 
-    // 报关税金（美元）= 报关单价 × 报关税率 × 出货数量
-    @Column(name = "customs_tax_amount_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal customsTaxAmountUsd = BigDecimal.ZERO;
+    // 报关税金（美元）= 报关单价 × 报关税率 × 出货数量（成本核算统一用美元）
+    @Column(name = "customs_tax_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal customsTaxAmount = BigDecimal.ZERO;
 
     // 物料出口费用分摊（美元）
     @Column(name = "allocated_material_export_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)

@@ -111,6 +111,14 @@ public class MaterialPurchaseShipment extends AbstractDomainRoot {
     @Column(name = "clearance_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal clearanceUnitPrice;
 
+    // 报关税率（%）= 用户输入或从月度税率查询
+    @Column(name = "customs_tax_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal customsTaxRate = BigDecimal.ZERO;
+
+    // 报关税金 = 清关单价 × 税率 × 出运数量（按合同币种）
+    @Column(name = "customs_tax_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal customsTaxAmount = BigDecimal.ZERO;
+
     @Column(name = "is_stocked", nullable = false)
     private Boolean isStocked = false;
 
@@ -137,7 +145,7 @@ public class MaterialPurchaseShipment extends AbstractDomainRoot {
     private String inlandOrigin;
 
     @Column(name = "item_no")
-private Integer itemNo;
+    private Integer itemNo;
 
     @PrePersist
     @PreUpdate

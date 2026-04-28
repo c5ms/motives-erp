@@ -328,7 +328,7 @@ public class BulkShipmentCostSummaryService {
 
         dto.setCommissionCost1Usd(shipment.getCommissionCost1Usd());
         dto.setCommissionCost2Usd(shipment.getCommissionCost2Usd());
-        dto.setTaxCostUsd(shipment.getCustomsTaxAmountUsd());
+        dto.setTaxCostUsd(shipment.getCustomsTaxAmount());
         dto.setOtherCostUsd(shipment.getAllocatedOtherCostUsd());
 
         var forexUsd = shipment.getTotalAmount() != null ? shipment.getTotalAmount() : BigDecimal.ZERO;
@@ -341,7 +341,7 @@ public class BulkShipmentCostSummaryService {
 
         var commissionCost1 = shipment.getCommissionCost1Usd() != null ? shipment.getCommissionCost1Usd() : BigDecimal.ZERO;
         var commissionCost2 = shipment.getCommissionCost2Usd() != null ? shipment.getCommissionCost2Usd() : BigDecimal.ZERO;
-        var taxCost = shipment.getCustomsTaxAmountUsd() != null ? shipment.getCustomsTaxAmountUsd() : BigDecimal.ZERO;
+        var taxCost = shipment.getCustomsTaxAmount() != null ? shipment.getCustomsTaxAmount() : BigDecimal.ZERO;
         var otherCost = shipment.getAllocatedOtherCostUsd() != null ? shipment.getAllocatedOtherCostUsd() : BigDecimal.ZERO;
 
         var totalCost = companyCostsTotal

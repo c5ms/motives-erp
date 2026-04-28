@@ -45,6 +45,10 @@ export interface MaterialPurchaseShipmentDto {
   customsUnitPrice?: number;
   /** 清关单价 = 成本单价 */
   clearanceUnitPrice?: number;
+  /** 报关税率(%) */
+  customsTaxRate?: number;
+  /** 报关税金 = 清关单价 × 税率 × 数量（按合同币种） */
+  customsTaxAmount?: number;
   isStocked?: boolean;
   cnyAmount?: number;
   emlHeadId?: number;

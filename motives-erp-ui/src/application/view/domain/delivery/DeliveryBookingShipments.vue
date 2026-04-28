@@ -288,6 +288,15 @@
           <span v-else>-</span>
         </template>
       </el-table-column>
+      <el-table-column align="right" label="税率(%)" width="80">
+        <template #default="{ row }">
+          <el-button v-if="row.shipment.customsTaxRate != null && row.shipment.customsTaxRate > 0" link type="primary" @click="showMaterialTaxRateDetail(row)">
+            {{ row.shipment.customsTaxRate.toFixed(2) }}
+          </el-button>
+          <span v-else>{{ row.shipment.customsTaxRate != null ? row.shipment.customsTaxRate.toFixed(2) : '-' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="税金" prop="shipment.customsTaxAmount" width="95"/>
       <el-table-column :formatter="appGridFormatter.number(4)" align="right" label="成本率" prop="shipment.costRate" width="80"/>
       <el-table-column :formatter="appGridFormatter.number(4)" align="right" label="人民币汇率" prop="shipment.cnyExchangeRate" width="90"/>
       <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="人民币总金额" prop="shipment.cnyAmount" width="105" fixed="right"/>
@@ -300,20 +309,25 @@
         </template>
       </el-table-column>
     </el-table>
+
+    <tax-rate-detail-dialog ref="taxRateDetailRef"/>
   </app-panel>
 </template>
 
 <script lang="ts" setup>
-import {computed, ref, watch} from "vue";
+import {computed, ref, watch, useTemplateRef} from "vue";
 import {Back, Box, Check, Edit, Refresh} from "@element-plus/icons-vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
+import TaxRateDetailDialog from "@/application/view/domain/delivery/TaxRateDetailDialog.vue";
 import type {DeliveryBookingDto} from "@/application/model/dto/DeliveryBookingDto"
 import type {BulkShipmentDto} from "@/application/model/dto/BulkShipmentDto"
 import type {MaterialPurchaseShipmentDto} from "@/application/model/dto/MaterialPurchaseShipmentDto"
+import type {DeliveryRequestDto} from "@/application/model/dto/DeliveryRequestDto"
 import type {DeliveryBookingFeeAllocationDto} from "@/application/api/deliveryBookingApi.ts";
 import deliveryBookingApi from "@/application/api/deliveryBookingApi.ts";
+import deliveryRequestApi from "@/application/api/deliveryRequestApi.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import { SystemConsts } from "@/application/common/SystemConsts";
@@ -333,6 +347,8 @@ const shipments = ref<BulkShipmentDto[]>([]);
 const materialShipments = ref<MaterialPurchaseShipmentDto[]>([]);
 const feeAllocations = ref<Record<number, DeliveryBookingFeeAllocationDto[]>>({});
 const materialFeeAllocations = ref<Record<number, DeliveryBookingFeeAllocationDto[]>>({});
+const taxRateDetailRef = useTemplateRef<InstanceType<typeof TaxRateDetailDialog>>('taxRateDetailRef');
+const deliveryRequests = ref<DeliveryRequestDto[]>([]);
 
 interface ShipmentWithCosts {
   id: number;
@@ -381,6 +397,14 @@ const loadShipments = async () => {
     } catch {
       materialFeeAllocations.value = {};
     }
+    // 加载出运委托数据用于税率查询
+    const requestIds = materialShipments.value.map(s => s.deliveryRequestId).filter(Boolean) as number[];
+    if (requestIds.length > 0) {
+      const requests = await Promise.all(requestIds.map(id => deliveryRequestApi.getById(id)));
+      deliveryRequests.value = requests.filter(Boolean) as DeliveryRequestDto[];
+    } else {
+      deliveryRequests.value = [];
+    }
   } else {
     shipments.value = await deliveryBookingApi.listBulkShipments(props.booking.id);
     try {
@@ -388,6 +412,8 @@ const loadShipments = async () => {
     } catch {
       feeAllocations.value = {};
     }
+    // 从大货出运获取出运委托数据
+    deliveryRequests.value = shipments.value.map(s => s.deliveryRequest).filter(Boolean) as DeliveryRequestDto[];
   }
 };
 
@@ -467,6 +493,16 @@ watch(isMaterial, () => {
   isEditingItemNo.value = false;
   originalItemMap.value = {};
 });
+
+const showMaterialTaxRateDetail = (row: MaterialShipmentWithCosts) => {
+  // 从出运委托列表获取信息
+  const firstRequest = deliveryRequests.value[0];
+  if (!firstRequest?.portOfDestination || !firstRequest?.shipDate) {
+    notifier.messageWarning('缺少目的港或船期信息，无法查询税率明细');
+    return;
+  }
+  taxRateDetailRef.value?.open(firstRequest.portOfDestination, firstRequest.shipDate);
+};
 
 defineExpose({ loadShipments });
 </script>

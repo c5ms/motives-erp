@@ -219,8 +219,8 @@
                 <span v-else>{{ row.customsTaxRate != null ? row.customsTaxRate.toFixed(2) : '-' }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="税金(USD)" prop="customsTaxAmountUsd" width="100" align="right">
-              <template #default="{row}">{{ utils.formatter.money(row.customsTaxAmountUsd ?? 0, {currency: 'USD'}) }}</template>
+            <el-table-column label="税金(USD)" prop="customsTaxAmount" width="100" align="right">
+              <template #default="{row}">{{ utils.formatter.money(row.customsTaxAmount ?? 0, {currency: 'USD'}) }}</template>
             </el-table-column>
 <el-table-column label="币种" width="70" align="center">
               <template #default="{row}">
@@ -885,13 +885,13 @@ const handleSaveRates = async () => {
 
 const handleCustomsTaxRateChange = async (row: BulkShipmentDto) => {
   if (!row.customsUnitPrice || !row.customsTaxRate || !row.shipQuantity) {
-    row.customsTaxAmountUsd = 0
+    row.customsTaxAmount = 0
   } else {
-    const customsTaxAmountUsd = row.customsUnitPrice * row.customsTaxRate / 100 * row.shipQuantity
-    row.customsTaxAmountUsd = Math.round(customsTaxAmountUsd * 100) / 100
+    const customsTaxAmount = row.customsUnitPrice * row.customsTaxRate / 100 * row.shipQuantity
+    row.customsTaxAmount = Math.round(customsTaxAmount * 100) / 100
   }
 
-  const totalCustomsTaxUsd = detail.data?.shipments?.reduce((sum, s) => sum + (s.customsTaxAmountUsd ?? 0), 0) ?? 0
+  const totalCustomsTaxUsd = detail.data?.shipments?.reduce((sum, s) => sum + (s.customsTaxAmount ?? 0), 0) ?? 0
   if (detail.data) {
     detail.data.taxCostUsd = totalCustomsTaxUsd
   }
