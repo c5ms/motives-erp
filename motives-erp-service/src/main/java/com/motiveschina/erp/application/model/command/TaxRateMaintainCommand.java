@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * 维护税率配置命令。
  * <p>
- * 按国家维护时间段内的税率，包含基础税率（一个）和附加税率（多个）。
+ * 按国家维护时间段内的税率明细。
  * </p>
  */
 @Data
@@ -36,19 +36,12 @@ public class TaxRateMaintainCommand {
 
     @NotEmpty
     @Valid
-    @Schema(description = "税率列表")
+    @Schema(description = "税率明细列表")
     private List<TaxRateItem> rates;
 
     @Data
     @Schema(description = "单项税率")
     public static class TaxRateItem {
-
-        @Schema(description = "ID（更新时传入，新增时不传）")
-        private Long id;
-
-        @NotNull
-        @Schema(description = "税种类型（BASE/ADDITIONAL）")
-        private String taxCategory;
 
         @NotNull
         @Schema(description = "税种名称（如：关税、增值税）")

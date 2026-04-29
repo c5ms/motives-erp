@@ -151,7 +151,15 @@ public class DeliveryRequestService {
         if (request.getGoodType() == DeliveryGoodType.MATERIAL) {
             request.setInvoiceNo(dto.getInvoiceNo());
         }
-        return deliveryRequestConverter.toDto(deliveryRequestRepository.save(request));
+        var saved = deliveryRequestRepository.save(request);
+
+        // 规则：目的港或船期变化时，重新计算税率、税金
+        if ((dto.getPortOfDestination() != null && !dto.getPortOfDestination().equals(request.getPortOfDestination()))
+            || (dto.getShipDate() != null && !dto.getShipDate().equals(request.getShipDate()))) {
+            recalculateTaxRates(saved);
+        }
+
+        return deliveryRequestConverter.toDto(saved);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -211,6 +219,8 @@ public class DeliveryRequestService {
                 // 规则：计算成本单价、报关单价、清关单价
                 priceCalculator.calculateBulkShipmentPrices(ship, profitRate);
             }
+            // 规则：根据目的港国家和船期月份计算税率、税金
+            calculateBulkShipmentTax(ship, request);
             bulkShipmentRepository.save(ship);
         }
         var added = bulkShipmentRepository.findByDeliveryRequestId(requestId);
@@ -539,5 +549,66 @@ public class DeliveryRequestService {
             shipment.getShipQuantity()
         );
         shipment.setCustomsTaxAmount(taxAmount);
+    }
+
+    private void calculateBulkShipmentTax(BulkShipment shipment, DeliveryRequest request) {
+        if (request == null || request.getShipDate() == null) return;
+        if (StringUtils.isBlank(request.getPortOfDestination())) return;
+        if (shipment.getClearanceUnitPrice() == null) return;
+        if (shipment.getShipQuantity() == null || shipment.getShipQuantity() <= 0) return;
+
+        var shipDate = request.getShipDate();
+        var country = request.getPortOfDestination();
+        var taxRates = taxRateProvider.findAll(shipDate, country);
+        var taxRateList = TaxRateList.of(taxRates);
+
+        var totalRate = taxRateList.getTotalRate();
+        shipment.setCustomsTaxRate(totalRate);
+
+        // 公式：税金 = 清关单价 × 总税率 × 出运数量（成本核算统一用美元）
+        var taxAmount = taxRateList.calculateTaxAmount(
+            shipment.getClearanceUnitPrice(),
+            BigDecimal.valueOf(shipment.getShipQuantity())
+        );
+        shipment.setCustomsTaxAmount(taxAmount);
+    }
+
+    private void recalculateTaxRates(DeliveryRequest request) {
+        if (request == null || request.getShipDate() == null) return;
+        if (StringUtils.isBlank(request.getPortOfDestination())) return;
+
+        var shipDate = request.getShipDate();
+        var country = request.getPortOfDestination();
+        var taxRates = taxRateProvider.findAll(shipDate, country);
+        var taxRateList = TaxRateList.of(taxRates);
+        var totalRate = taxRateList.getTotalRate();
+
+        // 规则：重新计算走货计划的税率、税金
+        var bulkShipments = bulkShipmentRepository.findByDeliveryRequestId(request.getId());
+        for (var shipment : bulkShipments) {
+            shipment.setCustomsTaxRate(totalRate);
+            if (shipment.getClearanceUnitPrice() != null && shipment.getShipQuantity() != null && shipment.getShipQuantity() > 0) {
+                var taxAmount = taxRateList.calculateTaxAmount(
+                    shipment.getClearanceUnitPrice(),
+                    BigDecimal.valueOf(shipment.getShipQuantity())
+                );
+                shipment.setCustomsTaxAmount(taxAmount);
+            }
+            bulkShipmentRepository.save(shipment);
+        }
+
+        // 规则：重新计算物料出运的税率、税金
+        var materialShipments = materialPurchaseShipmentRepository.findByDeliveryRequestId(request.getId());
+        for (var shipment : materialShipments) {
+            shipment.setCustomsTaxRate(totalRate);
+            if (shipment.getClearanceUnitPrice() != null && shipment.getShipQuantity() != null) {
+                var taxAmount = taxRateList.calculateTaxAmount(
+                    shipment.getClearanceUnitPrice(),
+                    shipment.getShipQuantity()
+                );
+                shipment.setCustomsTaxAmount(taxAmount);
+            }
+            materialPurchaseShipmentRepository.save(shipment);
+        }
     }
 }

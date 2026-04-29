@@ -12,24 +12,18 @@
     </div>
     <div v-else>
       <div class="mb-3 text-gray-600">
-        国家：<strong>{{ country }}</strong>，
+        国家：<strong>{{ countryLabel }}</strong>，
         日期：<strong>{{ date }}</strong>
       </div>
       <el-table :data="taxRates" border size="small">
-        <el-table-column label="税种类型" width="100">
-          <template #default="{ row }">
-            <el-tag v-if="row.taxCategory === 'BASE'" type="primary" size="small">基础税率</el-tag>
-            <el-tag v-else type="info" size="small">附加税率</el-tag>
-          </template>
-        </el-table-column>
         <el-table-column label="税种名称" prop="taxType" min-width="120" />
         <el-table-column align="right" label="税率(%)" width="100">
-          <template #default="{ row }">{{ (row.rate * 100).toFixed(2) }}</template>
+          <template #default="{ row }">{{ row.rate != null ? (row.rate * 100).toFixed(2) : '-' }}</template>
         </el-table-column>
       </el-table>
       <div class="mt-3 p-2 bg-gray-50 rounded">
         <span class="text-gray-600">总税率：</span>
-        <strong class="text-primary">{{ (totalRate * 100).toFixed(2) }}%</strong>
+        <strong class="text-primary">{{ (totalRate * 100).toFixed(2) }} %</strong>
       </div>
     </div>
     <template #footer>
@@ -39,16 +33,22 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, computed, watch } from 'vue';
+import { ref, computed } from 'vue';
 import { Loading } from '@element-plus/icons-vue';
 import monthlyTaxRateApi from '@/application/api/monthlyTaxRateApi.ts';
 import type { TaxRateDto } from '@/application/model/dto/TaxRateDto';
+import BizDictionary from '@/application/dictionary/BizDictionary.ts';
 
 const visible = ref(false);
 const loading = ref(false);
 const country = ref<string>();
 const date = ref<string>();
 const taxRates = ref<TaxRateDto[]>([]);
+
+const countryLabel = computed(() => {
+  if (!country.value) return '-';
+  return BizDictionary.Country.findLabel(country.value) || country.value;
+});
 
 const totalRate = computed(() => {
   return taxRates.value.reduce((sum, r) => sum + (r.rate ?? 0), 0);

@@ -110,7 +110,7 @@ const bizDictEditor = useDataEditor<BizDictDto>();
 const bizDictImporter = useDataEditor<DictionarySchema>();
 const bizDictGrid = useDataGrid<BizDictDto>();
 
-const schemas = Object.values(BizDictionary).map(item => item.schema) as DictionarySchema[];
+const schemas = Object.values(BizDictionary).filter(item => item.schema).map(item => ({ ...item.schema!, id: item.schema!.code })) as DictionarySchema[];
 const selectedSchema = ref<DictionarySchema | null>(null);
 const canEditBizDict = computed(() => selectedSchema.value !== null);
 

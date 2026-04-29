@@ -1,12 +1,6 @@
 export interface TaxRateDto {
-  id?: number;
-  country?: string;
-  taxCategory?: string;
   taxType?: string;
   rate?: number;
-  effectiveDate?: string;
-  expiryDate?: string;
-  remark?: string;
 }
 
 export interface MonthlyTaxRateCountryDto {
@@ -32,9 +26,15 @@ export interface TaxRateMaintainCommand {
   expiryDate: string;
   remark?: string;
   rates: {
-    id?: number;
-    taxCategory: string;
     taxType: string;
     rate: number;
   }[];
+}
+
+export interface TaxRateMaintainResult {
+  taxRate?: MonthlyTaxRateCountryDto;
+  needConfirm?: boolean;
+  message?: string;
+  draftRecalculatedCount?: number;
+  affectedEffectiveRequests?: string[];
 }

@@ -27,25 +27,7 @@ public interface TaxRateProvider {
      * 
      * @param date 日期
      * @param country 国家编码
-     * @return 总税率（基础税率 + Σ附加税率）
+     * @return 总税率（Σ税率明细）
      */
     Optional<BigDecimal> findTotalRate(LocalDate date, String country);
-
-    /**
-     * 查询指定国家和日期的基础税率
-     * 
-     * @param date 日期
-     * @param country 国家编码
-     * @return 基础税率
-     */
-    Optional<TaxRate> findBaseRate(LocalDate date, String country);
-
-    /**
-     * 查询指定国家和日期的附加税率
-     * 
-     * @param date 日期
-     * @param country 国家编码
-     * @return 附加税率列表
-     */
-    List<TaxRate> findAdditionalRates(LocalDate date, String country);
 }

@@ -38,6 +38,9 @@ import com.motiveschina.erp.domain.sys.material.MaterialRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.ForwarderRepository;
 import com.motiveschina.erp.domain.sys.style.StyleRepository;
+import com.motiveschina.erp.domain.sys.tax.TaxRate;
+import com.motiveschina.erp.domain.sys.tax.TaxRateList;
+import com.motiveschina.erp.domain.sys.tax.TaxRateProvider;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.dict.DictionaryReader;
@@ -104,6 +107,7 @@ public class DeliveryBookingService {
     private final ProfitRateRepository profitRateRepository;
     private final MonthlyExchangeRateRepository monthlyExchangeRateRepository;
     private final PriceCalculator priceCalculator;
+    private final TaxRateProvider taxRateProvider;
 
 
     @Transactional(rollbackFor = Exception.class)
@@ -496,10 +500,29 @@ public class DeliveryBookingService {
 
         var requests = deliveryRequestRepository.findByDeliveryBookingId(booking.getId());
         var shipments = materialPurchaseShipmentRepository.findByDeliveryRequestIdIn(requests.stream().map(DeliveryRequest::getId).toList());
+
+        // 规则：获取税率配置
+        var firstRequest = requests.stream().findFirst().orElse(null);
+        var shipDate = firstRequest != null ? firstRequest.getShipDate() : null;
+        var country = firstRequest != null ? firstRequest.getPortOfDestination() : null;
+        List<TaxRate> taxRates = (shipDate != null && StringUtils.isNotBlank(country))
+            ? taxRateProvider.findAll(shipDate, country) : Collections.emptyList();
+        var taxRateList = TaxRateList.of(taxRates);
+        var totalRate = taxRateList.getTotalRate();
+
         List<MaterialPurchaseShipment> updateList = new ArrayList<>();
         for (var shipment : shipments) {
             // 规则：计算成本单价、报关单价、清关单价
             priceCalculator.calculateMaterialPurchaseShipmentPrices(shipment, profitRate);
+            // 规则：计算税率、税金
+            shipment.setCustomsTaxRate(totalRate);
+            if (shipment.getClearanceUnitPrice() != null && shipment.getShipQuantity() != null) {
+                var taxAmount = taxRateList.calculateTaxAmount(
+                    shipment.getClearanceUnitPrice(),
+                    shipment.getShipQuantity()
+                );
+                shipment.setCustomsTaxAmount(taxAmount);
+            }
             if (currentCnyRate != null) {
                 var storedCnyRate = shipment.getCnyExchangeRate();
                 if (storedCnyRate == null || storedCnyRate.compareTo(currentCnyRate) != 0) {
@@ -538,9 +561,28 @@ public class DeliveryBookingService {
 
         var requests = deliveryRequestRepository.findByDeliveryBookingId(booking.getId());
         var bulkShipments = bulkShipmentRepository.findByDeliveryRequestIdIn(requests.stream().map(DeliveryRequest::getId).toList());
+
+        // 规则：获取税率配置
+        var firstRequest = requests.stream().findFirst().orElse(null);
+        var shipDate = firstRequest != null ? firstRequest.getShipDate() : null;
+        var country = firstRequest != null ? firstRequest.getPortOfDestination() : null;
+        List<TaxRate> taxRates = (shipDate != null && StringUtils.isNotBlank(country))
+            ? taxRateProvider.findAll(shipDate, country) : Collections.emptyList();
+        var taxRateList = TaxRateList.of(taxRates);
+        var totalRate = taxRateList.getTotalRate();
+
         for (var shipment : bulkShipments) {
             // 规则：计算成本单价、报关单价、清关单价
             priceCalculator.calculateBulkShipmentPrices(shipment, profitRate);
+            // 规则：计算税率、税金
+            shipment.setCustomsTaxRate(totalRate);
+            if (shipment.getClearanceUnitPrice() != null && shipment.getShipQuantity() != null && shipment.getShipQuantity() > 0) {
+                var taxAmount = taxRateList.calculateTaxAmount(
+                    shipment.getClearanceUnitPrice(),
+                    BigDecimal.valueOf(shipment.getShipQuantity())
+                );
+                shipment.setCustomsTaxAmount(taxAmount);
+            }
             bulkShipmentRepository.save(shipment);
         }
     }

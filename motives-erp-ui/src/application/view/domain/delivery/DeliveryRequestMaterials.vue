@@ -115,10 +115,10 @@
       </el-table-column>
       <el-table-column align="right" label="税率(%)" width="80">
         <template #default="{ row }">
-          <el-button v-if="row.customsTaxRate != null && row.customsTaxRate > 0" link type="primary" @click="showTaxRateDetail(row.customsTaxRate)">
-            {{ row.customsTaxRate.toFixed(2) }}
+          <el-button v-if="row.customsTaxRate != null && row.customsTaxRate > 0" link type="primary" @click="showTaxRateDetail()">
+            {{ (row.customsTaxRate * 100).toFixed(2) }}
           </el-button>
-          <span v-else>{{ row.customsTaxRate != null ? row.customsTaxRate.toFixed(2) : '-' }}</span>
+          <span v-else>{{ row.customsTaxRate != null ? (row.customsTaxRate * 100).toFixed(2) : '-' }}</span>
         </template>
       </el-table-column>
       <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="税金" prop="customsTaxAmount" width="95"/>
@@ -167,8 +167,9 @@
           <el-button :disabled="selectedReceiptItems.length === 0" type="primary" @click="confirmAddMaterials">确定添加 ({{ selectedReceiptItems.length }})</el-button>
         </div>
       </template>
-    <tax-rate-detail-dialog ref="taxRateDetailRef"/>
     </el-dialog>
+
+    <tax-rate-detail-dialog ref="taxRateDetailRef"/>
   </app-panel>
 </template>
 
@@ -298,7 +299,7 @@ const handleReceiptItemRowClick = (row: MaterialPurchaseReceiptItemDto) => {
   get(receiptItemTable)?.toggleRowSelection(row);
 };
 
-const showTaxRateDetail = (rate: number) => {
+const showTaxRateDetail = () => {
   if (!deliveryRequest.value?.portOfDestination || !deliveryRequest.value?.shipDate) {
     notifier.messageWarning('缺少目的港或船期信息，无法查询税率明细');
     return;

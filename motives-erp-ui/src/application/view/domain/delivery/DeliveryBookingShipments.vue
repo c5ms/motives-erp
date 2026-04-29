@@ -291,9 +291,9 @@
       <el-table-column align="right" label="税率(%)" width="80">
         <template #default="{ row }">
           <el-button v-if="row.shipment.customsTaxRate != null && row.shipment.customsTaxRate > 0" link type="primary" @click="showMaterialTaxRateDetail(row)">
-            {{ row.shipment.customsTaxRate.toFixed(2) }}
+            {{ (row.shipment.customsTaxRate * 100).toFixed(2) }}
           </el-button>
-          <span v-else>{{ row.shipment.customsTaxRate != null ? row.shipment.customsTaxRate.toFixed(2) : '-' }}</span>
+          <span v-else>{{ row.shipment.customsTaxRate != null ? (row.shipment.customsTaxRate * 100).toFixed(2) : '-' }}</span>
         </template>
       </el-table-column>
       <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="税金" prop="shipment.customsTaxAmount" width="95"/>

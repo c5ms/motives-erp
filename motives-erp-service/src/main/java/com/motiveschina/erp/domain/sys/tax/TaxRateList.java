@@ -3,7 +3,6 @@ package com.motiveschina.erp.domain.sys.tax;
 import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 
 /**
  * 税率列表值对象。
@@ -28,24 +27,6 @@ public class TaxRateList {
             .map(TaxRate::getRate)
             .filter(r -> r != null)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
-    }
-
-    /**
-     * 获取基础税率
-     */
-    public Optional<TaxRate> getBaseRate() {
-        return rates.stream()
-            .filter(r -> r.getTaxCategory() == TaxCategory.BASE)
-            .findFirst();
-    }
-
-    /**
-     * 获取附加税率列表
-     */
-    public List<TaxRate> getAdditionalRates() {
-        return rates.stream()
-            .filter(r -> r.getTaxCategory() == TaxCategory.ADDITIONAL)
-            .toList();
     }
 
     /**

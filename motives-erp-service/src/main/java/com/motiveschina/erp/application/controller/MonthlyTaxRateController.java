@@ -4,6 +4,7 @@ import com.motiveschina.erp.application.model.command.TaxRateMaintainCommand;
 import com.motiveschina.erp.application.model.dto.MonthlyTaxRateCountryDto;
 import com.motiveschina.erp.application.model.dto.MonthlyTaxRateSummaryDto;
 import com.motiveschina.erp.application.model.dto.TaxRateDto;
+import com.motiveschina.erp.application.model.vo.TaxRateMaintainResult;
 import com.motiveschina.erp.application.service.MonthlyTaxRateService;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
@@ -34,7 +35,7 @@ public class MonthlyTaxRateController {
 
     @Operation(summary = "维护税率配置")
     @PostMapping("monthlyTaxRate.maintain")
-    public MonthlyTaxRateCountryDto maintain(@Valid @RequestBody TaxRateMaintainCommand command) {
+    public TaxRateMaintainResult maintain(@Valid @RequestBody TaxRateMaintainCommand command) {
         return monthlyTaxRateService.maintain(command);
     }
 

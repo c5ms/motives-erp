@@ -7,21 +7,24 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
+import io.hypersistence.utils.hibernate.type.json.JsonType;
+import org.hibernate.annotations.Type;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 税率配置实体。
  * <p>
- * 按国家和时间段维护税率数据，支持基础税率（每国家一个）和附加税率（每国家多个）。
+ * 按国家和时间段维护税率数据，税率明细以JSON数组形式保存。
  * 用于出运阶段税金计算。
  * </p>
  *
  * <h3>核心概念</h3>
  * <ul>
- *   <li>基础税率：国家的关税等主要税率，每个时间段+国家只有一个</li>
- *   <li>附加税率：增值税、消费税等，每个时间段+国家可有多个</li>
+ *   <li>税率明细：包含税种名称和税率</li>
  *   <li>总税率：Σ(rate)，用于税金计算</li>
  * </ul>
  *
@@ -29,13 +32,14 @@ import java.time.LocalDate;
  * <ul>
  *   <li>税率必须大于等于0</li>
  *   <li>失效日期必须大于等于生效日期</li>
- *   <li>同一国家+税种的时间段不可重叠</li>
+ *   <li>同一国家的时间段不可重叠</li>
+ *   <li>至少包含一条税率明细</li>
  * </ul>
  */
 @Entity
 @Table(
     name = "sys_monthly_tax_rate",
-    uniqueConstraints = @UniqueConstraint(columnNames = {"country", "tax_type", "effective_date", "expiry_date"})
+    uniqueConstraints = @UniqueConstraint(columnNames = {"country", "effective_date", "expiry_date"})
 )
 @Getter
 @Setter
@@ -47,25 +51,6 @@ public class MonthlyTaxRate extends AbstractDomainRoot {
      */
     @Column(name = "country", length = 20, nullable = false)
     private String country;
-
-    /**
-     * 税种类型（BASE-基础税率/ADDITIONAL-附加税率）
-     */
-    @Enumerated(EnumType.STRING)
-    @Column(name = "tax_category", length = 20, nullable = false)
-    private TaxCategory taxCategory;
-
-    /**
-     * 税种名称（如：关税、增值税、消费税）
-     */
-    @Column(name = "tax_type", length = 50, nullable = false)
-    private String taxType;
-
-    /**
-     * 税率（小数，如 0.13 表示 13%）
-     */
-    @Column(name = "rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE, nullable = false)
-    private BigDecimal rate;
 
     /**
      * 生效日期
@@ -80,17 +65,35 @@ public class MonthlyTaxRate extends AbstractDomainRoot {
     private LocalDate expiryDate;
 
     /**
+     * 税率明细列表（JSON）
+     */
+    @Type(JsonType.class)
+    @Column(name = "rates", columnDefinition = "JSON")
+    private List<TaxRateItem> rates = new ArrayList<>();
+
+    /**
      * 备注
      */
     @Column(name = "remark", length = 500)
     private String remark;
 
     public void validate() {
-        AssertionUtils.must(rate != null && rate.compareTo(BigDecimal.ZERO) >= 0, "税率必须大于等于0");
+        AssertionUtils.must(country != null && !country.isEmpty(), "国家不能为空");
         AssertionUtils.must(effectiveDate != null, "生效日期不能为空");
         AssertionUtils.must(expiryDate != null, "失效日期不能为空");
         AssertionUtils.must(expiryDate.compareTo(effectiveDate) >= 0, "失效日期必须大于等于生效日期");
-        AssertionUtils.must(country != null && !country.isEmpty(), "国家不能为空");
-        AssertionUtils.must(taxType != null && !taxType.isEmpty(), "税种名称不能为空");
+        AssertionUtils.must(rates != null && !rates.isEmpty(), "税率明细不能为空");
+        for (TaxRateItem item : rates) {
+            AssertionUtils.must(item.getTaxType() != null && !item.getTaxType().isEmpty(), "税种名称不能为空");
+            AssertionUtils.must(item.getRate() != null && item.getRate().compareTo(BigDecimal.ZERO) >= 0, "税率必须大于等于0");
+        }
+    }
+
+    public BigDecimal getTotalRate() {
+        if (rates == null || rates.isEmpty()) return BigDecimal.ZERO;
+        return rates.stream()
+            .map(TaxRateItem::getRate)
+            .filter(r -> r != null)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 }

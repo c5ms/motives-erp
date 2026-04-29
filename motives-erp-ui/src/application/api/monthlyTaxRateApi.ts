@@ -1,6 +1,6 @@
 import client from '@/framework/util/apiClient.ts';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
-import type { MonthlyTaxRateSummaryDto, MonthlyTaxRateCountryDto, TaxRateMaintainCommand, TaxRateDto } from '@/application/model/dto/TaxRateDto';
+import type { MonthlyTaxRateSummaryDto, MonthlyTaxRateCountryDto, TaxRateMaintainCommand, TaxRateDto, TaxRateMaintainResult } from '@/application/model/dto/TaxRateDto';
 
 export type TaxRateSummaryQuery = {
   country?: string | null;
@@ -25,7 +25,7 @@ const monthlyTaxRateApi = {
   },
 
   maintain(command: TaxRateMaintainCommand) {
-    return client.post<MonthlyTaxRateCountryDto>('monthlyTaxRate.maintain', command);
+    return client.post<TaxRateMaintainResult>('monthlyTaxRate.maintain', command);
   },
 
   deleteByCountryAndDateRange(country: string, effectiveDate: string, expiryDate: string) {

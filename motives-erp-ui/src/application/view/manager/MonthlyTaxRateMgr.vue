@@ -3,7 +3,7 @@
     <app-grid-view :grid="grid" pagination query-form-label-width="6em" show-query-form @query="query">
       <template #form>
         <app-grid-param label="国家">
-          <el-input v-model="params.query.country" clearable placeholder="国家编码" />
+          <app-dict-select v-model="params.query.country" :dictionary="BizDictionary.Country" clearable placeholder="请选择" />
         </app-grid-param>
         <app-grid-param label="生效日期起">
           <el-date-picker v-model="params.query.effectiveDateFrom" clearable type="date" value-format="YYYY-MM-DD" />
@@ -21,7 +21,7 @@
       </template>
       <template #data>
         <el-table :data="grid.rows" border height="100%" row-key="rowKey" show-overflow-tooltip>
-          <el-table-column label="国家" prop="country" width="100" />
+          <el-table-column label="国家" prop="country" width="100" :formatter="appGridFormatter.dict(BizDictionary.Country)" />
           <el-table-column label="生效日期" prop="effectiveDate" width="120" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
           <el-table-column label="失效日期" prop="expiryDate" width="120" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
           <el-table-column align="center" label="税率数" prop="rateCount" width="80" />
@@ -55,8 +55,8 @@
           <el-form ref="formRef" :model="editor.data" label-width="8em" @submit.prevent>
             <div class="space-y-2 pr-24">
               <el-divider content-position="left">基本信息</el-divider>
-              <el-form-item :rules="[{ required: true, message: '国家必填' }]" label="国家编码" prop="country">
-                <el-input v-model="editor.data.country" clearable placeholder="如 USA、CHN" maxlength="20" />
+              <el-form-item :rules="[{ required: true, message: '国家必填' }]" label="国家" prop="country">
+                <app-dict-select v-model="editor.data.country" :dictionary="BizDictionary.Country" clearable placeholder="请选择" />
               </el-form-item>
               <el-form-item :rules="[{ required: true, message: '生效日期必填' }]" label="生效日期" prop="effectiveDate">
                 <el-date-picker v-model="editor.data.effectiveDate" clearable type="date" value-format="YYYY-MM-DD" />
@@ -69,14 +69,6 @@
               </el-form-item>
               <el-divider content-position="left">税率明细</el-divider>
               <el-table :data="editor.data.rates" border size="small">
-                <el-table-column label="税种类型" width="100">
-                  <template #default="{ row }">
-                    <el-select v-model="row.taxCategory" class="w-full">
-                      <el-option label="基础税率" value="BASE" />
-                      <el-option label="附加税率" value="ADDITIONAL" />
-                    </el-select>
-                  </template>
-                </el-table-column>
                 <el-table-column label="税种名称" min-width="120">
                   <template #default="{ row }">
                     <el-input v-model="row.taxType" placeholder="如：关税" />
@@ -103,6 +95,7 @@
 </template>
 
 <script lang="ts" setup>
+import { ElMessage } from 'element-plus';
 import { onMounted, useTemplateRef } from 'vue';
 import { Plus, Search, RefreshLeft, Edit, Delete, CopyDocument } from '@element-plus/icons-vue';
 import type { FormInstance } from 'element-plus';
@@ -112,12 +105,14 @@ import AppGridView from '@/framework/component/AppGridView.vue';
 import AppEditorWindow from '@/framework/component/AppEditorWindow.vue';
 import AppEditorView from '@/framework/component/AppEditorView.vue';
 import AppGridParam from '@/framework/component/AppGridParam.vue';
+import AppDictSelect from '@/framework/component/AppDictSelect.vue';
 import useDataGrid from '@/framework/util/useDataGrid.ts';
 import useDataEditor from '@/framework/util/useDataEditor.ts';
 import useDataGridParams from '@/framework/util/useDataGridParams.ts';
 import Notifier from '@/framework/util/Notifier.ts';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import { SystemConsts } from '@/application/common/SystemConsts.ts';
+import BizDictionary from '@/application/dictionary/BizDictionary.ts';
 import monthlyTaxRateApi from '@/application/api/monthlyTaxRateApi.ts';
 import type { TaxRateSummaryQuery } from '@/application/api/monthlyTaxRateApi.ts';
 import type { MonthlyTaxRateSummaryDto } from '@/application/model/dto/TaxRateDto';
@@ -132,7 +127,6 @@ interface EditorData {
 }
 
 interface RateRow {
-  taxCategory: string;
   taxType: string;
   ratePercent: number;
 }
@@ -155,7 +149,7 @@ const query = async (reset = false) => {
 
 const addRateRow = () => {
   if (!editor.data.rates) editor.data.rates = [];
-  editor.data.rates.push({ taxCategory: 'BASE', taxType: '', ratePercent: 0 });
+  editor.data.rates.push({ taxType: '', ratePercent: 0 });
 };
 
 const removeRateRow = (index: number) => {
@@ -163,7 +157,7 @@ const removeRateRow = (index: number) => {
 };
 
 const handleCreate = () => {
-  editor.edit({ country: '', effectiveDate: '', expiryDate: '', rates: [{ taxCategory: 'BASE', taxType: '', ratePercent: 0 }] });
+  editor.edit({ country: '', effectiveDate: '', expiryDate: '', rates: [{ taxType: '', ratePercent: 0 }] });
 };
 
 const handleEdit = async (row: MonthlyTaxRateSummaryDto) => {
@@ -177,7 +171,6 @@ const handleEdit = async (row: MonthlyTaxRateSummaryDto) => {
       expiryDate: detail.expiryDate ?? '',
       remark: detail.remark ?? '',
       rates: (detail.rates ?? []).map(r => ({
-        taxCategory: r.taxCategory ?? 'BASE',
         taxType: r.taxType ?? '',
         ratePercent: r.rate != null ? r.rate * 100 : 0,
       })),
@@ -201,11 +194,6 @@ const save = async () => {
     Notifier.messageWarning('请至少添加一条税率');
     return;
   }
-  const baseCount = editor.data.rates.filter(r => r.taxCategory === 'BASE').length;
-  if (baseCount > 1) {
-    Notifier.messageWarning('基础税率只能有一个');
-    return;
-  }
   for (const r of editor.data.rates) {
     if (!r.taxType) {
       Notifier.messageWarning('请填写税种名称');
@@ -214,17 +202,19 @@ const save = async () => {
   }
   try {
     editor.startWriting();
-    await monthlyTaxRateApi.maintain({
+    const result = await monthlyTaxRateApi.maintain({
       country: editor.data.country,
       effectiveDate: editor.data.effectiveDate,
       expiryDate: editor.data.expiryDate,
       remark: editor.data.remark,
       rates: editor.data.rates.map(r => ({
-        taxCategory: r.taxCategory,
         taxType: r.taxType,
         rate: r.ratePercent / 100,
       })),
     });
+    if (result.message) {
+      ElMessage.info({ message: result.message, duration: 5000, showClose: true });
+    }
     editor.addSuccess('已保存');
     await query();
     editor.close();

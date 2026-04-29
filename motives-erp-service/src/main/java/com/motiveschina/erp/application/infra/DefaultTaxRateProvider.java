@@ -29,38 +29,30 @@ public class DefaultTaxRateProvider implements TaxRateProvider {
         if (country == null || country.isEmpty()) {
             return Collections.emptyList();
         }
-        List<MonthlyTaxRate> rows = monthlyTaxRateRepository.findByCountryAndEffectiveDate(country, date);
-        return rows.stream()
-            .map(r -> TaxRate.of(r.getTaxCategory(), r.getTaxType(), r.getRate()))
+        Optional<MonthlyTaxRate> opt = monthlyTaxRateRepository.findByCountryAndEffectiveDate(country, date);
+        if (opt.isEmpty()) {
+            return Collections.emptyList();
+        }
+        MonthlyTaxRate entity = opt.get();
+        return entity.getRates().stream()
+            .map(item -> TaxRate.of(item.getTaxType(), item.getRate()))
             .toList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public Optional<BigDecimal> findTotalRate(LocalDate date, String country) {
-        TaxRateList list = TaxRateList.of(findAll(date, country));
-        if (list.getTotalRate().compareTo(BigDecimal.ZERO) == 0) {
+        if (country == null || country.isEmpty()) {
             return Optional.empty();
         }
-        return Optional.of(list.getTotalRate());
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public Optional<TaxRate> findBaseRate(LocalDate date, String country) {
-        List<MonthlyTaxRate> rows = monthlyTaxRateRepository.findByCountryAndEffectiveDateAndTaxCategory(country, date, TaxCategory.BASE);
-        if (rows.isEmpty()) {
+        Optional<MonthlyTaxRate> opt = monthlyTaxRateRepository.findByCountryAndEffectiveDate(country, date);
+        if (opt.isEmpty()) {
             return Optional.empty();
         }
-        return Optional.of(TaxRate.of(rows.get(0).getTaxCategory(), rows.get(0).getTaxType(), rows.get(0).getRate()));
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<TaxRate> findAdditionalRates(LocalDate date, String country) {
-        List<MonthlyTaxRate> rows = monthlyTaxRateRepository.findByCountryAndEffectiveDateAndTaxCategory(country, date, TaxCategory.ADDITIONAL);
-        return rows.stream()
-            .map(r -> TaxRate.of(r.getTaxCategory(), r.getTaxType(), r.getRate()))
-            .toList();
+        BigDecimal totalRate = opt.get().getTotalRate();
+        if (totalRate.compareTo(BigDecimal.ZERO) == 0) {
+            return Optional.empty();
+        }
+        return Optional.of(totalRate);
     }
 }

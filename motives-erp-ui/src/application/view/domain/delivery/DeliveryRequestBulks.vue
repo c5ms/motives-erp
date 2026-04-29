@@ -67,9 +67,9 @@
       <el-table-column align="right" label="税率(%)" width="80">
         <template #default="{ row }">
           <el-button v-if="row.customsTaxRate != null && row.customsTaxRate > 0" link type="primary" @click="showTaxRateDetail(row)">
-            {{ row.customsTaxRate.toFixed(2) }}
+            {{ (row.customsTaxRate * 100).toFixed(2) }}
           </el-button>
-          <span v-else>{{ row.customsTaxRate != null ? row.customsTaxRate.toFixed(2) : '--' }}</span>
+          <span v-else>{{ row.customsTaxRate != null ? (row.customsTaxRate * 100).toFixed(2) : '--' }}</span>
         </template>
       </el-table-column>
       <el-table-column align="right" label="税金(USD)" width="95">
