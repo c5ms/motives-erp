@@ -130,6 +130,12 @@
       <el-table-column label="总价值" width="95" align="right">
         <template #default="{row}">{{ utils.formatter.number(row.shipment.totalAmount, {digits: 2}) }}</template>
       </el-table-column>
+      <el-table-column label="分摊费用" width="95" align="right">
+        <template #default="{row}">
+          <span v-if="row.shipment.shippingCost != null && row.shipment.shippingCost > 0">{{ utils.formatter.number(row.shipment.shippingCost, {digits: 2}) }}</span>
+          <span v-else>--</span>
+        </template>
+      </el-table-column>
       <el-table-column label="成本价" width="95" align="right">
         <template #default="{row}">{{ row.shipment.costUnitPrice != null ? utils.formatter.number(row.shipment.costUnitPrice, {digits: 2}) : '--' }}</template>
       </el-table-column>
@@ -301,6 +307,12 @@
       <el-table-column :formatter="appGridFormatter.number(4)" align="right" label="人民币汇率" prop="shipment.cnyExchangeRate" width="90"/>
       <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="人民币总金额" prop="shipment.cnyAmount" width="105" fixed="right"/>
       <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="原币总金额" prop="shipment.totalAmount" width="105" fixed="right"/>
+      <el-table-column align="right" label="分摊费用" width="95" fixed="right">
+        <template #default="{ row }">
+          <span v-if="row.shipment.allocatedShippingCost != null && row.shipment.allocatedShippingCost > 0">{{ utils.formatter.number(row.shipment.allocatedShippingCost, {digits: 2}) }}</span>
+          <span v-else>-</span>
+        </template>
+      </el-table-column>
       <el-table-column align="right" label="原币出口总金额" width="105" fixed="right">
         <template #default="{ row }">
           <span v-if="row.shipment.adjustedAmount != null">{{ utils.formatter.number(row.shipment.adjustedAmount, {digits: 2}) }}</span>

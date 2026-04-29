@@ -78,11 +78,7 @@ public class MaterialPurchaseShipmentConverter {
         dto.setCustomsUnitPrice(shipment.getCustomsUnitPrice());
         dto.setClearanceUnitPrice(shipment.getClearanceUnitPrice());
         dto.setCostUnitPrice(shipment.getCostUnitPrice());
-
-        if (shipment.getProfitRateId() != null) {
-            profitRateRepository.findById(shipment.getProfitRateId())
-                .ifPresent(profitRate -> dto.setCostRate(profitRate.getCostRate()));
-        }
+        dto.setCostRate(shipment.getCostRate());
 
         if (shipment.getCurrency() != null) {
             dto.setCurrency(shipment.getCurrency());

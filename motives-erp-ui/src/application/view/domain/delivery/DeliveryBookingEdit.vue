@@ -160,18 +160,7 @@ const handleSubmit = async () => {
   await Notifier.messageConfirm("提交后订舱将生效，确定提交吗？");
   try {
     detail.startWriting();
-    try {
-      var checkResult = await deliveryBookingApi.checkBeforeSubmit(props.id);
-      if (checkResult.needConfirm) {
-        await Notifier.messageConfirm(checkResult.message + "\n\n确定继续提交吗？");
-        await deliveryBookingApi.submit(props.id, true);
-      } else {
-        await deliveryBookingApi.submit(props.id, false);
-      }
-    } catch (checkError) {
-      Notifier.messageError("提交前检查失败：" + ((checkError as Error)?.message ?? "未知错误"));
-      return;
-    }
+    await deliveryBookingApi.submit(props.id);
     Notifier.messageSuccess("已提交");
     await loadDetail();
   } finally {

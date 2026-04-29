@@ -52,6 +52,12 @@
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="纸箱箱型" prop="cartonType" width="90" />
       <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="纸箱数量" prop="cartonQuantity" width="85" />
       <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="总价" prop="totalAmount" width="95" />
+      <el-table-column align="right" label="分摊费用" width="95">
+        <template #default="{ row }">
+          <span v-if="row.shippingCost != null && row.shippingCost > 0">{{ utils.formatter.number(row.shippingCost, {digits: 2}) }}</span>
+          <span v-else>--</span>
+        </template>
+      </el-table-column>
       <el-table-column align="right" label="成本价" width="95">
         <template #default="{ row }">{{ row.costUnitPrice != null ? utils.formatter.number(row.costUnitPrice, {digits: 2}) : '--' }}</template>
       </el-table-column>

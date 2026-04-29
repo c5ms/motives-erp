@@ -60,15 +60,8 @@ public class DeliveryBookingController {
 
     @Operation(summary = "提交订舱")
     @PostMapping("deliveryBooking.submit")
-    public DeliveryBookingDto submit(@Parameter(description = "ID") @RequestParam Long id,
-                                      @Parameter(description = "强制提交（跳过系数变化检查）") @RequestParam(defaultValue = "false") Boolean force) {
-        return deliveryBookingService.submit(id, force);
-    }
-
-    @Operation(summary = "提交前检查成本率+汇率变化情况")
-    @GetMapping("deliveryBooking.checkBeforeSubmit")
-    public MarkupProfitRateChangeCheckResult checkBeforeSubmit(@Parameter(description = "ID") @RequestParam Long id) {
-        return deliveryBookingService.checkBeforeSubmit(id);
+    public DeliveryBookingDto submit(@Parameter(description = "ID") @RequestParam Long id) {
+        return deliveryBookingService.submit(id);
     }
 
     @Operation(summary = "撤销订舱")

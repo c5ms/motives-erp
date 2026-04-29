@@ -85,9 +85,9 @@ export interface BulkShipmentDto {
   processingCost?: number;
   /** 加工成本（美元） */
   processingCostUsd?: number;
-  /** 运输成本 */
+  /** 运输成本（原币），费用分摊确认后写入 */
   shippingCost?: number;
-  /** 出运成本（美元）= 出运费用明细汇总 */
+  /** 运输成本（美元）= 出运费用明细汇总，费用分摊确认后写入 */
   shippingCostUsd?: number;
   /** 佣金成本1分摊（美元） */
   commissionCost1Usd?: number;

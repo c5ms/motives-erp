@@ -149,4 +149,10 @@ public class MaterialPurchaseShipmentDto {
 
     @Schema(description = "项号（报关/发票等排序合并用）")
     private Integer itemNo;
+
+    @Schema(description = "分摊费用（原币），费用分摊确认后写入")
+    private BigDecimal allocatedShippingCost;
+
+    @Schema(description = "分摊费用（美元），用于成本核算统一计算")
+    private BigDecimal allocatedShippingCostUsd;
 }

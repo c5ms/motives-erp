@@ -99,6 +99,10 @@ public class MaterialPurchaseShipment extends AbstractDomainRoot {
     @Column(name = "profit_rate_id")
     private Long profitRateId;
 
+    // 成本率（存储数值，用于成本率变化校验）
+    @Column(name = "cost_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal costRate;
+
     // 成本单价 = invoiceUnitPrice > 0 ? invoiceUnitPrice : contractUnitPrice
     @Column(name = "cost_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal costUnitPrice;
@@ -146,6 +150,14 @@ public class MaterialPurchaseShipment extends AbstractDomainRoot {
 
     @Column(name = "item_no")
     private Integer itemNo;
+
+    // 公式：分摊费用（原币）= Σ(feeAllocation.allocatedAmount)，费用分摊确认后写入
+    @Column(name = "allocated_shipping_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal allocatedShippingCost;
+
+    // 公式：分摊费用（美元）= 分摊费用（原币）÷ 汇率，用于成本核算统一计算
+    @Column(name = "allocated_shipping_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal allocatedShippingCostUsd;
 
     @PrePersist
     @PreUpdate

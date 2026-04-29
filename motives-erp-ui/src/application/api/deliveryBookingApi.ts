@@ -94,12 +94,8 @@ const deliveryBookingApi = {
     return client.post(`deliveryBooking.delete?id=${id}`);
   },
 
-  submit(id: number, force: boolean = false) {
-    return client.post<DeliveryBookingDto>(`deliveryBooking.submit?id=${id}&force=${force}`);
-  },
-
-  checkBeforeSubmit(id: number) {
-    return client.get<MarkupCoefficientChangeCheckResult>(`deliveryBooking.checkBeforeSubmit?id=${id}`);
+  submit(id: number) {
+    return client.post<DeliveryBookingDto>(`deliveryBooking.submit?id=${id}`);
   },
 
   revoke(id: number) {

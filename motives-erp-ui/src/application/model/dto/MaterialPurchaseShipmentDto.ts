@@ -61,4 +61,8 @@ export interface MaterialPurchaseShipmentDto {
   inlandOrigin?: string;
   /** 项号（订舱导出排序/合并） */
   itemNo?: number;
+  /** 分摊费用（原币），费用分摊确认后写入 */
+  allocatedShippingCost?: number;
+  /** 分摊费用（美元），用于成本核算统一计算 */
+  allocatedShippingCostUsd?: number;
 }

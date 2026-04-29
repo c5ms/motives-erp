@@ -125,6 +125,12 @@
       <el-table-column :formatter="appGridFormatter.number(4)" align="right" label="成本率" prop="costRate" width="80"/>
       <el-table-column label="合同币种" width="72" align="center" :formatter="appGridFormatter.dict(BizDictionary.Currency)" prop="currency"/>
       <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="原币总金额" prop="totalAmount" width="105"/>
+      <el-table-column align="right" label="分摊费用" width="95">
+        <template #default="{ row }">
+          <span v-if="row.allocatedShippingCost != null && row.allocatedShippingCost > 0">{{ utils.formatter.number(row.allocatedShippingCost, {digits: 2}) }}</span>
+          <span v-else>-</span>
+        </template>
+      </el-table-column>
       <el-table-column :formatter="appGridFormatter.number(4)" align="right" label="人民币汇率" prop="cnyExchangeRate" width="90"/>
       <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="人民币总金额" prop="cnyAmount" width="105"/>
       <el-table-column v-if="canEdit" align="center" fixed="right" label="操作" width="100">

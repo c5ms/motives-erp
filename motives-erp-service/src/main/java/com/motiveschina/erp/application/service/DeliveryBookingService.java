@@ -9,7 +9,6 @@ import com.motiveschina.erp.application.manager.ProductionManager;
 import com.motiveschina.erp.application.model.command.*;
 import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.DeliveryBookingQuery;
-import com.motiveschina.erp.application.model.vo.MarkupProfitRateChangeCheckResult;
 import com.motiveschina.erp.application.service.support.*;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
@@ -179,7 +178,7 @@ public class DeliveryBookingService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public DeliveryBookingDto submit(Long id, Boolean force) {
+    public DeliveryBookingDto submit(Long id) {
         var booking = deliveryBookingRepository.require(id);
         AssertionUtils.must(booking.getStatus() == DeliveryBookingStatus.DRAFT, "货运单状态无效");
 
@@ -195,11 +194,6 @@ public class DeliveryBookingService {
 
         if (booking.getGoodType() == DeliveryGoodType.MATERIAL && booking.getTradeMode() == DeliveryTradeMode.EXPORT) {
             validateMarkupCoefficientForOverseasBuyer(booking);
-            if (!Boolean.TRUE.equals(force)) {
-                var checkResult = checkProfitRateChange(booking);
-                AssertionUtils.must(!Boolean.TRUE.equals(checkResult.getNeedConfirm()),
-                    "加价系数已变更，将按新系数重新计算金额。请确认后提交。");
-            }
             refreshAllMaterialShipmentAdjustedAmount(booking);
         }
 
@@ -216,125 +210,6 @@ public class DeliveryBookingService {
         }
 
         return deliveryBookingConverter.toDto(booking);
-    }
-
-    @Transactional(readOnly = true)
-    public MarkupProfitRateChangeCheckResult checkBeforeSubmit(Long id) {
-        var booking = deliveryBookingRepository.require(id);
-        if (booking.getGoodType() != DeliveryGoodType.MATERIAL || booking.getTradeMode() != DeliveryTradeMode.EXPORT) {
-            return new MarkupProfitRateChangeCheckResult(false, null, null, null, 0, null, null, 0);
-        }
-        return checkProfitRateChange(booking);
-    }
-
-    private MarkupProfitRateChangeCheckResult checkProfitRateChange(DeliveryBooking booking) {
-        var buyer = booking.getBuyer();
-        if (buyer == null || !Boolean.TRUE.equals(buyer.getIsOverseas())) {
-            return new MarkupProfitRateChangeCheckResult(false, null, null, null, 0, null, null, 0);
-        }
-        var customer = booking.getCustomer();
-        if (customer == null) {
-            return new MarkupProfitRateChangeCheckResult(false, null, null, null, 0, null, null, 0);
-        }
-        var businessDate = LocalDate.now();
-        var currentProfitRateOpt = profitRateRepository
-            .findByCustomerIdAndEffectiveDateAndBizType(customer.getId(), businessDate, ProfitRateBizType.MATERIAL);
-        if (currentProfitRateOpt.isEmpty()) {
-            return new MarkupProfitRateChangeCheckResult(false, null, null, null, 0, null, null, 0);
-        }
-        var currentProfitRate = currentProfitRateOpt.get();
-        var currentCostRate = currentProfitRate.getCostRate();
-
-        var requests = deliveryRequestRepository.findByDeliveryBookingId(booking.getId());
-        BigDecimal oldCostRate = null;
-        int profitRateAffectedCount = 0;
-
-        for (var request : requests) {
-            var shipments = materialPurchaseShipmentRepository.findByDeliveryRequestId(request.getId());
-            for (var shipment : shipments) {
-                var baseUnitPrice = priceCalculator.getBaseUnitPrice(shipment);
-                if (baseUnitPrice == null || NumberUtil.isLessOrEqual(baseUnitPrice, BigDecimal.ZERO)) {
-                    continue;
-                }
-
-                var storedAdjustedAmount = shipment.getAdjustedAmount();
-                var storedCustomsUnitPrice = shipment.getCustomsUnitPrice();
-
-                // 规则：用已存储的报关单价反推旧成本率（公式：成本率 = 基础单价 / 报关单价）
-                if (oldCostRate == null && storedCustomsUnitPrice != null
-                    && NumberUtil.isGreater(storedCustomsUnitPrice, BigDecimal.ZERO)) {
-                    oldCostRate = baseUnitPrice.divide(storedCustomsUnitPrice, 4, RoundingMode.HALF_UP);
-                }
-
-                // 公式：报关金额 = 基础单价 / 成本率 × 出运数量
-                var newCustomsAmount = storedCustomsUnitPrice != null && shipment.getShipQuantity() != null
-                    ? storedCustomsUnitPrice.multiply(shipment.getShipQuantity()).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP)
-                    : null;
-                if (newCustomsAmount == null) {
-                    continue;
-                }
-
-                if (storedAdjustedAmount == null || storedAdjustedAmount.compareTo(newCustomsAmount) != 0) {
-                    profitRateAffectedCount++;
-                }
-            }
-        }
-
-        boolean coefficientChanged = oldCostRate != null && currentCostRate != null
-            && oldCostRate.stripTrailingZeros().compareTo(currentCostRate.stripTrailingZeros()) != 0;
-
-        YearMonth ym = YearMonth.now();
-        var cnyRateOpt = monthlyExchangeRateRepository.findByYearAndMonthAndCurrency(
-            ym.getYear(), ym.getMonthValue(), Currency.CNY);
-        BigDecimal newCnyExchangeRate = cnyRateOpt.map(MonthlyExchangeRate::getRate).orElse(null);
-        AtomicReference<BigDecimal> oldCnyExchangeRate = new AtomicReference<>();
-        AtomicInteger exchangeRateAffectedCount = new AtomicInteger();
-
-        var materialPurchaseShipmentList = materialPurchaseShipmentRepository.findByDeliveryRequestIdIn(requests.stream().map(DeliveryRequest::getId).toList());
-        Map<Long, List<MaterialPurchaseShipment>> shipmentByRequestIdMap = materialPurchaseShipmentList.stream().collect(Collectors.groupingBy(MaterialPurchaseShipment::getDeliveryRequestId));
-        shipmentByRequestIdMap.forEach((key, value) -> value.forEach(shipment -> {
-            var storedCnyRate = shipment.getCnyExchangeRate();
-            if (storedCnyRate != null && NumberUtil.isGreater(storedCnyRate, BigDecimal.ZERO)) {
-                oldCnyExchangeRate.set(storedCnyRate);
-            }
-        }));
-        boolean exchangeRateChanged = oldCnyExchangeRate.get() != null && newCnyExchangeRate != null
-            && oldCnyExchangeRate.get().compareTo(newCnyExchangeRate) != 0;
-
-
-        if (exchangeRateChanged) {
-            shipmentByRequestIdMap.forEach((key, value) -> value.forEach(shipment -> {
-                if (shipment.getCnyExchangeRate() != null && shipment.getCnyExchangeRate().compareTo(newCnyExchangeRate) != 0) {
-                    exchangeRateAffectedCount.getAndIncrement();
-                }
-            }));
-
-        }
-
-        StringBuilder messageBuilder = new StringBuilder();
-        if (coefficientChanged && profitRateAffectedCount > 0) {
-            messageBuilder.append(String.format("成本率已从 %.4f 变更为 %.4f，将按新成本率重新计算 %d 条明细的加价后金额",
-                oldCostRate, currentCostRate, profitRateAffectedCount));
-        }
-        if (exchangeRateChanged && exchangeRateAffectedCount.get() > 0) {
-            if (!messageBuilder.isEmpty()) {
-                messageBuilder.append("\n");
-            }
-            messageBuilder.append(String.format("汇率已从 %.4f 变更为 %.4f，将按新汇率重新计算 %d 条明细的人民币总金额",
-                oldCnyExchangeRate.get(), newCnyExchangeRate, exchangeRateAffectedCount.get()));
-        }
-
-        boolean needConfirm = !messageBuilder.isEmpty();
-        return new MarkupProfitRateChangeCheckResult(
-            needConfirm,
-            needConfirm ? messageBuilder.toString() : null,
-            oldCostRate,
-            currentCostRate,
-            profitRateAffectedCount,
-            oldCnyExchangeRate.get(),
-            newCnyExchangeRate,
-            exchangeRateAffectedCount.get()
-        );
     }
 
     private void validateMarkupCoefficientForOverseasBuyer(DeliveryBooking booking) {
@@ -680,7 +555,7 @@ public class DeliveryBookingService {
         var booking = deliveryBookingRepository.require(bookingId);
         AssertionUtils.must(booking.getStatus() == DeliveryBookingStatus.DRAFT, "只有草稿状态可维护费用预计");
 
-        // 先删除所有费用分摊记录（避免外键约束冲突）
+        // 规则：删除费用分摊记录（费用预计变更后需要重新分摊）
         for (var fee : booking.getFees()) {
             if (fee.getId() != null) {
                 feeAllocationRepository.deleteByDeliveryBookingFeeId(fee.getId());
@@ -2345,6 +2220,17 @@ public class DeliveryBookingService {
         BigDecimal totalWeight = weights.stream().reduce(BigDecimal.ZERO, BigDecimal::add);
         if (totalWeight.compareTo(BigDecimal.ZERO) == 0) return;
 
+        // 规则：获取当月汇率用于美元转换
+        YearMonth ym = YearMonth.now();
+        var usdRateOpt = monthlyExchangeRateRepository.findByYearAndMonthAndCurrency(ym.getYear(), ym.getMonthValue(), Currency.USD);
+        BigDecimal usdRate = usdRateOpt.map(MonthlyExchangeRate::getRate).orElse(null);
+
+        // 规则：费用分摊确认后，按出运明细汇总分摊费用
+        // 公式：分摊费用（原币）= Σ(fee.expectedAmount × 权重 / 总权重)，按出运明细汇总
+        // 公式：分摊费用（美元）= 分摊费用（原币）÷ 汇率（若原币为美元则直接使用原金额）
+        Map<Long, BigDecimal> shipmentCostMap = new HashMap<>();
+        Map<Long, BigDecimal> shipmentCostUsdMap = new HashMap<>();
+
         for (var fee : fees) {
             if (fee.getExpectedAmount() == null || fee.getExpectedAmount().compareTo(BigDecimal.ZERO) == 0) continue;
 
@@ -2355,13 +2241,14 @@ public class DeliveryBookingService {
 
                 BigDecimal share;
                 if (i == shipments.size() - 1) {
-                    share = fee.getExpectedAmount().subtract(allocated).setScale(2, RoundingMode.HALF_UP);
+                    share = fee.getExpectedAmount().subtract(allocated).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
                 } else {
                     share = fee.getExpectedAmount().multiply(weight)
-                        .divide(totalWeight, 2, RoundingMode.HALF_UP);
+                        .divide(totalWeight, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
                     allocated = allocated.add(share);
                 }
 
+                // 创建并保存分摊记录
                 var allocation = new DeliveryBookingFeeAllocation();
                 allocation.setDeliveryBooking(booking);
                 allocation.setDeliveryBookingFee(fee);
@@ -2369,7 +2256,31 @@ public class DeliveryBookingService {
                 allocation.setCurrency(fee.getCurrency());
                 allocation.setAllocatedAmount(share);
                 feeAllocationRepository.save(allocation);
+
+                // 汇总原币金额到出运明细
+                shipmentCostMap.merge(shipment.getId(), share, BigDecimal::add);
+
+// 转换为美元金额
+                BigDecimal shareUsd;
+                if (Currency.isUsd(fee.getCurrency())) {
+                    shareUsd = share;
+                    shipmentCostUsdMap.merge(shipment.getId(), shareUsd, BigDecimal::add);
+                } else if (usdRate != null && usdRate.compareTo(BigDecimal.ZERO) > 0) {
+                    shareUsd = share.divide(usdRate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+                    shipmentCostUsdMap.merge(shipment.getId(), shareUsd, BigDecimal::add);
+                }
+                // 规则：汇率不可用时跳过美元金额汇总，原币金额正常汇总
             }
+        }
+
+        // 规则：写入出运明细的分摊费用字段，并使用已存储的成本率计算成本单价
+        for (var shipment : shipments) {
+            var cost = shipmentCostMap.getOrDefault(shipment.getId(), BigDecimal.ZERO);
+            var costUsd = shipmentCostUsdMap.getOrDefault(shipment.getId(), BigDecimal.ZERO);
+            shipment.setShippingCost(cost);
+            shipment.setShippingCostUsd(costUsd);
+            priceCalculator.calculateBulkShipmentPricesWithStoredCostRate(shipment);
+            bulkShipmentRepository.save(shipment);
         }
     }
 
@@ -2392,6 +2303,17 @@ public class DeliveryBookingService {
         BigDecimal totalWeight = weights.stream().reduce(BigDecimal.ZERO, BigDecimal::add);
         if (totalWeight.compareTo(BigDecimal.ZERO) == 0) return;
 
+        // 规则：获取当月汇率用于美元转换
+        YearMonth ym = YearMonth.now();
+        var usdRateOpt = monthlyExchangeRateRepository.findByYearAndMonthAndCurrency(ym.getYear(), ym.getMonthValue(), Currency.USD);
+        BigDecimal usdRate = usdRateOpt.map(MonthlyExchangeRate::getRate).orElse(null);
+
+        // 规则：费用分摊确认后，按出运明细汇总分摊费用
+        // 公式：分摊费用（原币）= Σ(fee.expectedAmount × 权重 / 总权重)，按出运明细汇总
+        // 公式：分摊费用（美元）= 分摊费用（原币）÷ 汇率（若原币为美元则直接使用原金额）
+        Map<Long, BigDecimal> shipmentCostMap = new HashMap<>();
+        Map<Long, BigDecimal> shipmentCostUsdMap = new HashMap<>();
+
         for (var fee : fees) {
             if (fee.getExpectedAmount() == null || fee.getExpectedAmount().compareTo(BigDecimal.ZERO) == 0) continue;
 
@@ -2402,13 +2324,14 @@ public class DeliveryBookingService {
 
                 BigDecimal share;
                 if (i == shipments.size() - 1) {
-                    share = fee.getExpectedAmount().subtract(allocated).setScale(2, RoundingMode.HALF_UP);
+                    share = fee.getExpectedAmount().subtract(allocated).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
                 } else {
                     share = fee.getExpectedAmount().multiply(weight)
-                        .divide(totalWeight, 2, RoundingMode.HALF_UP);
+                        .divide(totalWeight, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
                     allocated = allocated.add(share);
                 }
 
+                // 创建并保存分摊记录
                 var allocation = new DeliveryBookingFeeAllocation();
                 allocation.setDeliveryBooking(booking);
                 allocation.setDeliveryBookingFee(fee);
@@ -2416,7 +2339,31 @@ public class DeliveryBookingService {
                 allocation.setCurrency(fee.getCurrency());
                 allocation.setAllocatedAmount(share);
                 feeAllocationRepository.save(allocation);
+
+                // 汇总原币金额到出运明细
+                shipmentCostMap.merge(shipment.getId(), share, BigDecimal::add);
+
+                // 转换为美元金额
+                BigDecimal shareUsd;
+                if (Currency.isUsd(fee.getCurrency())) {
+                    shareUsd = share;
+                    shipmentCostUsdMap.merge(shipment.getId(), shareUsd, BigDecimal::add);
+                } else if (usdRate != null && usdRate.compareTo(BigDecimal.ZERO) > 0) {
+                    shareUsd = share.divide(usdRate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+                    shipmentCostUsdMap.merge(shipment.getId(), shareUsd, BigDecimal::add);
+                }
+                // 规则：汇率不可用时跳过美元金额汇总，原币金额正常汇总
             }
+        }
+
+        // 规则：写入出运明细的分摊费用字段，并使用已存储的成本率计算成本单价
+        for (var shipment : shipments) {
+            var cost = shipmentCostMap.getOrDefault(shipment.getId(), BigDecimal.ZERO);
+            var costUsd = shipmentCostUsdMap.getOrDefault(shipment.getId(), BigDecimal.ZERO);
+            shipment.setAllocatedShippingCost(cost);
+            shipment.setAllocatedShippingCostUsd(costUsd);
+            priceCalculator.calculateMaterialPurchaseShipmentPricesWithStoredCostRate(shipment);
+            materialPurchaseShipmentRepository.save(shipment);
         }
     }
 
