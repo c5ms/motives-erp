@@ -230,8 +230,8 @@ public class DeliveryBookingService {
         var requests = deliveryRequestRepository.findByDeliveryBookingId(booking.getId());
         for (var request : requests) {
             request.setStatus(DeliveryRequestStatus.COMPLETED);
-            deliveryRequestRepository.save(request);
         }
+        deliveryRequestRepository.saveAll(requests);
 
         if (booking.getGoodType() == DeliveryGoodType.BULK) {
             productionManager.syncDeliveryStatus(booking);
@@ -274,8 +274,8 @@ public class DeliveryBookingService {
         var requests = deliveryRequestRepository.findByDeliveryBookingId(booking.getId());
         for (var request : requests) {
             request.setStatus(DeliveryRequestStatus.PENDING);
-            deliveryRequestRepository.save(request);
         }
+        deliveryRequestRepository.saveAll(requests);
 
         booking.setStatus(DeliveryBookingStatus.DRAFT);
         return deliveryBookingConverter.toDto(deliveryBookingRepository.save(booking));
@@ -369,10 +369,11 @@ public class DeliveryBookingService {
             // 卖方初始值/一致性校验：已在循环前完成批量校验，这里仅保证单条委托本身卖方可解析（多公司会抛异常）
             resolveSellerCompanyIdFromRequestStrict(request);
 
-            for (var ship : bulkShipmentRepository.findByDeliveryRequestId(requestId)) {
+            List<BulkShipment> bulkShipments = bulkShipmentRepository.findByDeliveryRequestId(requestId);
+            for (var ship : bulkShipments) {
                 ship.setDeliveryBookingId(bookingId);
-                bulkShipmentRepository.save(ship);
             }
+            bulkShipmentRepository.saveAll(bulkShipments);
             if (booking.getGoodType() == DeliveryGoodType.MATERIAL) {
                 updateMaterialShipmentAdjustedAmount(booking, requestId);
             }
@@ -524,8 +525,8 @@ public class DeliveryBookingService {
                 );
                 shipment.setCustomsTaxAmount(taxAmount);
             }
-            bulkShipmentRepository.save(shipment);
         }
+        bulkShipmentRepository.saveAll(bulkShipments);
     }
 
     private String companyName(Long companyId) {
@@ -570,10 +571,11 @@ public class DeliveryBookingService {
         for (Long requestId : requestIds) {
             var request = deliveryRequestRepository.findById(requestId).orElse(null);
             if (request == null || !Objects.equals(request.getDeliveryBookingId(), bookingId)) continue;
-            for (var ship : bulkShipmentRepository.findByDeliveryRequestId(requestId)) {
+            List<BulkShipment> bulkShipments = bulkShipmentRepository.findByDeliveryRequestId(requestId);
+            for (var ship : bulkShipments) {
                 ship.setDeliveryBookingId(null);
-                bulkShipmentRepository.save(ship);
             }
+            bulkShipmentRepository.saveAll(bulkShipments);
             request.unassign();
             deliveryRequestRepository.save(request);
         }
@@ -586,10 +588,11 @@ public class DeliveryBookingService {
         for (var req : requests) {
             var reqId = req.getId();
             if (reqId == null) continue;
-            for (var ship : bulkShipmentRepository.findByDeliveryRequestId(reqId)) {
+            var bulkShipments = bulkShipmentRepository.findByDeliveryRequestId(reqId);
+            for (var ship : bulkShipments) {
                 ship.setDeliveryBookingId(null);
-                bulkShipmentRepository.save(ship);
             }
+            bulkShipmentRepository.saveAll(bulkShipments);
             req.unassign();
             deliveryRequestRepository.save(req);
         }

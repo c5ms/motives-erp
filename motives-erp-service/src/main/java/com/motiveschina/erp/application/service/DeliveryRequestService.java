@@ -246,8 +246,8 @@ public class DeliveryRequestService {
             }
             // 规则：根据目的港国家和船期月份计算税率、税金
             calculateBulkShipmentTax(ship, request);
-            bulkShipmentRepository.save(ship);
         }
+        bulkShipmentRepository.saveAll(bulkShipments);
         var added = bulkShipmentRepository.findByDeliveryRequestId(requestId);
         request.update(added);
         return deliveryRequestConverter.toDto(deliveryRequestRepository.save(request));
