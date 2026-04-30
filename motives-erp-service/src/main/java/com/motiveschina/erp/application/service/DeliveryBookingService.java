@@ -5,30 +5,27 @@ import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.manager.LedgerManager;
 import com.motiveschina.erp.application.manager.PriceCalculator;
 import com.motiveschina.erp.application.manager.ProductionManager;
-import com.motiveschina.erp.application.model.command.*;
+import com.motiveschina.erp.application.model.command.DeclarationElementUpdateCommand;
+import com.motiveschina.erp.application.model.command.DeliveryBookingCreateCommand;
 import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.DeliveryBookingQuery;
 import com.motiveschina.erp.application.service.support.*;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
-import com.motiveschina.erp.domain.sys.profit.ProfitRate;
-import com.motiveschina.erp.domain.sys.profit.ProfitRateBizType;
-import com.motiveschina.erp.domain.sys.profit.ProfitRateRepository;
 import com.motiveschina.erp.domain.customs.*;
 import com.motiveschina.erp.domain.delivery.booking.*;
-import com.motiveschina.erp.domain.shared.model.DeliveryGoodType;
 import com.motiveschina.erp.domain.delivery.core.DeliveryTradeMode;
 import com.motiveschina.erp.domain.delivery.core.FeeAllocationMethod;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestStatus;
+import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipmentRepository;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.shared.constants.Currency;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.shared.model.DeliveryGoodType;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.exchange.MonthlyExchangeRate;
 import com.motiveschina.erp.domain.sys.exchange.MonthlyExchangeRateRepository;
@@ -36,6 +33,9 @@ import com.motiveschina.erp.domain.sys.material.MaterialRepository;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.ForwarderRepository;
+import com.motiveschina.erp.domain.sys.profit.ProfitRate;
+import com.motiveschina.erp.domain.sys.profit.ProfitRateBizType;
+import com.motiveschina.erp.domain.sys.profit.ProfitRateRepository;
 import com.motiveschina.erp.domain.sys.style.StyleRepository;
 import com.motiveschina.erp.domain.sys.tax.TaxRate;
 import com.motiveschina.erp.domain.sys.tax.TaxRateList;
@@ -338,7 +338,7 @@ public class DeliveryBookingService {
             var distinctBuyerIds = candidateRequests.stream()
                 .map(DeliveryRequest::getBuyer)
                 .filter(Objects::nonNull)
-                .map(b -> b.getId())
+                .map(AbstractDomainRoot::getId)
                 .filter(Objects::nonNull)
                 .distinct()
                 .toList();
@@ -2509,7 +2509,7 @@ public class DeliveryBookingService {
         if (requests.isEmpty()) return;
 
         var requestIds = requests.stream().map(DeliveryRequest::getId).filter(Objects::nonNull).toList();
-        var shipments = materialPurchaseShipmentRepository.findByDeliveryRequestIdIn(requestIds);
+        var shipments = materialShipmentRepository.findByDeliveryRequestIdIn(requestIds);
         if (shipments.isEmpty()) return;
 
         YearMonth ym = YearMonth.now();
@@ -2531,7 +2531,7 @@ public class DeliveryBookingService {
                 .findByCustomerIdAndEffectiveDateAndBizType(shipmentCustomer.getId(), businessDate, ProfitRateBizType.MATERIAL);
             var profitRate = profitRateOpt.orElse(null);
 
-            priceCalculator.calculateMaterialPurchaseShipmentPrices(shipment, profitRate);
+            priceCalculator.calculateMaterialShipmentPrices(shipment, profitRate);
 
             if (cnyRate != null) {
                 shipment.setCnyExchangeRate(cnyRate);
@@ -2543,6 +2543,6 @@ public class DeliveryBookingService {
                 shipment.setCustomsTaxAmount(taxAmount);
             }
         }
-        materialPurchaseShipmentRepository.saveAll(shipments);
+        materialShipmentRepository.saveAll(shipments);
     }
 }

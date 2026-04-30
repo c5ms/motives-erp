@@ -15,27 +15,26 @@ import com.motiveschina.erp.application.model.query.DeliveryRequestQuery;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
-import com.motiveschina.erp.domain.sys.profit.ProfitRateBizType;
-import com.motiveschina.erp.domain.sys.profit.ProfitRateRepository;
-import com.motiveschina.erp.domain.shared.model.DeliveryGoodType;
 import com.motiveschina.erp.domain.delivery.core.DeliveryTradeMode;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestStatus;
-import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
-import com.motiveschina.erp.domain.material.shipment.MaterialShipmentRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptStatus;
+import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
+import com.motiveschina.erp.domain.material.shipment.MaterialShipmentRepository;
 import com.motiveschina.erp.domain.shared.constants.Currency;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.shared.model.DeliveryGoodType;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.exchange.MonthlyExchangeRateRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
+import com.motiveschina.erp.domain.sys.profit.ProfitRateBizType;
+import com.motiveschina.erp.domain.sys.profit.ProfitRateRepository;
 import com.motiveschina.erp.domain.sys.tax.TaxRateList;
 import com.motiveschina.erp.domain.sys.tax.TaxRateProvider;
-import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.criteria.Subquery;
@@ -52,7 +51,6 @@ import java.time.YearMonth;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -683,8 +681,8 @@ public class DeliveryRequestService {
                 );
                 shipment.setCustomsTaxAmount(taxAmount);
             }
-            materialShipmentRepository.save(shipment);
         }
+        materialShipmentRepository.saveAll(materialShipments);
     }
 
     /**
@@ -750,6 +748,5 @@ public class DeliveryRequestService {
                 }
             }
         }
-        materialPurchaseShipmentRepository.saveAll(materialShipments);
     }
 }
