@@ -5,7 +5,7 @@ import com.motiveschina.erp.application.actions.MaterialPurchaseSettlementAction
 import com.motiveschina.erp.application.model.vo.MaterialPurchaseContractVo;
 import com.motiveschina.erp.application.model.vo.MaterialPurchaseReceiptVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
-import com.motiveschina.erp.domain.settlement.MaterialPurchaseSettlementStatus;
+import com.motiveschina.erp.domain.financial.settlement.MaterialPurchaseSettlementStatus;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;

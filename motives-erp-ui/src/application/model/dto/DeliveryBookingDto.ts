@@ -27,14 +27,5 @@ export interface DeliveryBookingDto {
   adjustedTotalValue?: number;
   invoiceNos?: Array<string>;
   status?: string;
-  bookedAt?: string;
-  bookingNo?: string;
-  bookingRemark?: string;
-  cargoReadyAt?: string;
-  cargoReadyRemark?: string;
-  shippedAt?: string;
-  shippedRemark?: string;
-  deliveredAt?: string;
-  deliveredRemark?: string;
   fees?: Array<DeliveryBookingFeeDto>;
 }

@@ -13,6 +13,9 @@ export interface DeliveryRequestDto {
   customerVo?: Partial<CustomerDto>;
   sellerId?: number;
   seller?: Partial<CompanyDto>;
+  buyerId?: number;
+  buyer?: Partial<CompanyDto>;
+  businessMode?: string;
   shipDate?: string;
   portOfLoading?: string;
   portOfDestination?: string;

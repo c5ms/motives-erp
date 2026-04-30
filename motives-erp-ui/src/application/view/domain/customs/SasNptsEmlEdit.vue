@@ -11,7 +11,7 @@
       <app-panel title="手册表头信息">
         <template #default>
           <el-descriptions :column="5" border>
-            <el-descriptions-item label="加工厂">{{ detail.data?.factory?.name ?? '-' }}</el-descriptions-item>
+            <el-descriptions-item label="加工厂">{{ detail.data?.factory?.shortName }}</el-descriptions-item>
             <el-descriptions-item label="预录入统一编号">{{ detail.data?.seqNo ?? '-' }}</el-descriptions-item>
             <el-descriptions-item label="手册编号">{{ detail.data?.emlNo ?? '-' }}</el-descriptions-item>
             <el-descriptions-item label="手册类型">{{ detail.data?.emlType ?? '-' }}</el-descriptions-item>
@@ -239,7 +239,7 @@ const handleSubmit = async () => {
   if (detail.data.factoryId && detail.data.rcvgdEtpsNm) {
     try {
       const factory = await factoryApi.getById(detail.data.factoryId);
-      const factoryName = factory?.name?.trim();
+      const factoryName = factory?.shortName?.trim();
       const rcvgdName = detail.data.rcvgdEtpsNm.trim();
       if (factoryName && rcvgdName && factoryName !== rcvgdName) {
         try {

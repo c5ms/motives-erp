@@ -6,7 +6,7 @@
       <el-table-column label="结算日期" prop="settlementDate" align="center" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
       <el-table-column label="结算人" prop="settler" align="center" width="80" />
       <el-table-column label="订舱单号" prop="deliveryBooking.no" min-width="120" />
-      <el-table-column label="付款方" prop="payer.name" min-width="120" />
+      <el-table-column label="付款方" prop="payer.shortName" min-width="120" />
       <el-table-column label="收款方" prop="payee.shortName" min-width="100" />
       <el-table-column label="币种" prop="currency" align="center" width="72" :formatter="appGridFormatter.dict(BizDictionary.Currency)" />
       <el-table-column align="right" label="结算金额" min-width="120" prop="totalAmount" :formatter="appGridFormatter.moneyFromRow(r => r.currency)" />

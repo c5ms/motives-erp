@@ -1,8 +1,8 @@
 export interface BulkMaterialCostFreightDto {
   id?: number
   materialCostId?: number
-  materialPurchaseShipmentId?: number
-  materialPurchaseShipmentNo?: string
+  materialShipmentId?: number
+  materialShipmentNo?: string
   deliveryBookingFeeId?: number
   feeType?: string
   feeTypeCate?: string

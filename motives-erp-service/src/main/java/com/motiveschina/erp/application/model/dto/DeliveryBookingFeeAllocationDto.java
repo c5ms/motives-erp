@@ -25,7 +25,7 @@ public class DeliveryBookingFeeAllocationDto {
     private Long bulkShipmentId;
 
     @Schema(description = "物料出运ID")
-    private Long materialPurchaseShipmentId;
+    private Long materialShipmentId;
 
     @Schema(description = "发票号")
     private String invoiceNo;

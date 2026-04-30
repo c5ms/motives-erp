@@ -3,11 +3,9 @@ package com.motiveschina.erp.application.model.query;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractStatus;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchasePurpose;
 import com.motiveschina.erp.domain.shared.model.SettlementStatus;
-import com.motiveschina.erp.domain.sys.material.MaterialCategory;
+import com.motiveschina.erp.domain.shared.model.MaterialCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
-
-import java.util.List;
 
 @Data
 @Schema(description = "采购合同查询条件")

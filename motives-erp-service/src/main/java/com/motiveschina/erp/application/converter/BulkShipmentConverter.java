@@ -6,19 +6,14 @@ import com.motiveschina.erp.application.model.dto.BulkShipmentItemDto;
 import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentItem;
-import com.motiveschina.erp.domain.customer.ProfitRateBizType;
-import com.motiveschina.erp.domain.customer.ProfitRateRepository;
+import com.motiveschina.erp.domain.sys.profit.ProfitRateRepository;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingRepository;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.time.LocalDate;
 import java.util.Optional;
 import java.util.stream.Collectors;
 

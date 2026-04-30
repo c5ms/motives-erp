@@ -45,6 +45,9 @@
           <el-table-column label="出运委托号" prop="no" width="130" :formatter="appGridFormatter.link(handleOpenDetail)" />
           <el-table-column label="订舱编号" prop="deliveryBookingVo.no" width="120" />
           <el-table-column label="客户" prop="customerVo.shortName" width="95" />
+          <el-table-column label="买方" prop="buyer.shortName" width="95" :formatter="appGridFormatter.onEmpty('-')" />
+          <el-table-column label="卖方" prop="seller.shortName" width="95" :formatter="appGridFormatter.onEmpty('-')" />
+          <el-table-column label="业务模式" prop="businessMode" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.BusinessMode)" />
           <el-table-column label="货物类型" prop="deliveryType" width="85" align="center" :formatter="appGridFormatter.dict(SysDictionary.DeliveryType)" />
           <el-table-column label="报关模式" prop="tradeMode" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.DeliveryTradeMode)" />
           <el-table-column label="启运港" prop="portOfLoading" width="90" :formatter="appGridFormatter.dict(bizDictionary.Port)" />
@@ -71,7 +74,7 @@
     </app-grid-view>
   </app-page>
 
-  <app-editor-window :editor="requestCreator" height="500px" title="新建出运委托" width="600px">
+  <app-editor-window :editor="requestCreator" height="600px" title="新建出运委托" width="600px">
     <app-editor-view :editor="requestCreator" show-logs @save="saveNewRequest">
       <el-form ref="CreateFormRef" :model="requestCreator.data" label-width="7em" @submit.prevent>
         <div class="gap-x-4 p-4 pr-8">
@@ -83,6 +86,12 @@
           </el-form-item>
           <el-form-item :rules="[{ required: true, message: '请选择客户' }]" label="客户" prop="customerId">
             <customer-select-v2 v-model="requestCreator.data.customerId" placeholder="请选择客户" />
+          </el-form-item>
+          <el-form-item :rules="buyerIdRules" label="买方" prop="buyerId">
+            <company-select v-model="requestCreator.data.buyerId" placeholder="请选择买方（物料出口必填）" />
+          </el-form-item>
+          <el-form-item :rules="[{ required: true, message: '请选择卖方' }]" label="卖方" prop="sellerId">
+            <company-select v-model="requestCreator.data.sellerId" placeholder="请选择卖方" />
           </el-form-item>
           <el-form-item label="船期" prop="shipDate">
             <el-date-picker v-model="requestCreator.data.shipDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="请选择船期" class="w-full" />
@@ -108,7 +117,7 @@
 </template>
 
 <script lang="ts" setup>
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { Check, Plus, RefreshLeft, Search } from '@element-plus/icons-vue';
 import deliveryRequestApi from '@/application/api/deliveryRequestApi.ts';
 import type { DeliveryRequestDto } from '@/application/model/dto/DeliveryRequestDto';
@@ -127,6 +136,7 @@ import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import bizDictionary from '@/application/dictionary/BizDictionary.ts';
 import AppDictSelect from '@/framework/component/AppDictSelect.vue';
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
+import CompanySelect from '@/application/view/support/select/CompanySelect.vue';
 import DeliveryRequestEdit from '@/application/view/domain/delivery/DeliveryRequestEdit.vue';
 import { useOpenById } from '@/framework/util/useOpenById.ts';
 import notifier from '@/framework/util/Notifier.ts';
@@ -139,6 +149,13 @@ const requestGridParams = useDataGridParams<DeliveryRequestQuery>({});
 const { id, backToList, openById, onBackToList } = useOpenById();
 const requestCreator = useDataEditor<DeliveryRequestDto>();
 const CreateFormRef = ref<FormInstance>();
+
+const buyerIdRules = computed(() => {
+  const deliveryType = requestCreator.data?.deliveryType;
+  const tradeMode = requestCreator.data?.tradeMode;
+  const isMaterialExport = deliveryType === 'MATERIAL' && (tradeMode === 'EXPORT' || !tradeMode);
+  return isMaterialExport ? [{ required: true, message: '物料出口场景请选择买方' }] : [];
+});
 
 const queryRequest = async (reset: boolean = false) => {
   try {
@@ -160,6 +177,8 @@ function handleCreate() {
     portOfLoading: undefined,
     portOfDestination: undefined,
     customerId: undefined as unknown as number,
+    buyerId: undefined as unknown as number,
+    sellerId: undefined as unknown as number,
     deliveryType: undefined,
     shipDate: undefined,
     transportType: undefined,

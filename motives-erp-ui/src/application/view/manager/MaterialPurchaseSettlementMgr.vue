@@ -43,7 +43,7 @@
           <el-table-column label="供应商" prop="supplier.shortName" min-width="120" />
           <el-table-column label="客户" min-width="100">
             <template #default="{ row }">
-              {{ row.contract?.customer?.shortName ?? row.contract?.customer?.name ?? '' }}
+              {{ row.contract?.customer?.shortName }}
             </template>
           </el-table-column>
           <el-table-column label="合同编号" prop="contract.no" min-width="120" />

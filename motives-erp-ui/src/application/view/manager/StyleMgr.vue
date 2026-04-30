@@ -53,7 +53,7 @@
               <div class="flex-1 min-w-0 space-y-1 text-xs">
                 <div class="flex items-center gap-1">
                   <span class="text-gray-500 w-18 shrink-0">客户：</span>
-                  <span class="font-medium text-gray-800 truncate">{{ style.customer?.shortName || style.customer?.name || '-' }}</span>
+                  <span class="font-medium text-gray-800 truncate">{{ style.customer?.shortName }}</span>
                 </div>
                 <div class="flex items-center gap-1">
                   <span class="text-gray-500 w-18 shrink-0">款号：</span>

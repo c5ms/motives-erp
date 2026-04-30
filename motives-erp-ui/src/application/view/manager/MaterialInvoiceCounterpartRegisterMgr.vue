@@ -57,7 +57,7 @@
           />
           <el-table-column label="往来账户" min-width="115">
             <template #default="{ row }">
-              {{ row.company?.shortName || row.company?.name || "-" }}
+              {{ row.company?.shortName }}
             </template>
           </el-table-column>
           <el-table-column label="收款工厂" min-width="115">

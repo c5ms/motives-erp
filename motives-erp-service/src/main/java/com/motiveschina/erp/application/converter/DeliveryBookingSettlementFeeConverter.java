@@ -2,8 +2,8 @@ package com.motiveschina.erp.application.converter;
 
 import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.model.dto.DeliveryBookingSettlementFeeDto;
-import com.motiveschina.erp.domain.settlement.DeliveryBookingSettlement;
-import com.motiveschina.erp.domain.settlement.DeliveryBookingSettlementFee;
+import com.motiveschina.erp.domain.financial.settlement.DeliveryBookingSettlement;
+import com.motiveschina.erp.domain.financial.settlement.DeliveryBookingSettlementFee;
 import com.motiveschina.erp.framework.core.DomainRoot;
 import org.springframework.stereotype.Component;
 
@@ -14,7 +14,7 @@ public class DeliveryBookingSettlementFeeConverter {
 
     public DeliveryBookingSettlementFeeDto toDto(DeliveryBookingSettlementFee fee) {
         if (fee == null) return null;
-        
+
         var dto = BeanUtil.copyProperties(fee, DeliveryBookingSettlementFeeDto.class,
             DeliveryBookingSettlementFee.Fields.deliveryBookingFee);
 

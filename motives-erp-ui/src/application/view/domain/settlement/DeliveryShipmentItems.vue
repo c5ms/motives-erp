@@ -14,7 +14,7 @@
         </el-table-column>
         <el-table-column header-align="center" label="工厂" prop="factory" width="200">
           <template #default="{ row }">
-            <span>{{ row.factory?.shortName || row.factory?.name }}</span>
+            <span>{{ row.factory?.shortName }}</span>
           </template>
         </el-table-column>
         <el-table-column header-align="center" label="走货日期" prop="shipDate" width="160">

@@ -2,7 +2,7 @@ package com.motiveschina.erp.application.service.support;
 
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipment;
+import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -42,21 +42,21 @@ public class DeliveryBookingExportAggregator {
         return new RequestHeaderAgg(shipFrom, destination, transportMode);
     }
 
-    public List<MaterialExportAgg> buildMaterialExportAggs(List<MaterialPurchaseShipment> group) {
+    public List<MaterialExportAgg> buildMaterialExportAggs(List<MaterialShipment> group) {
         if (group == null || group.isEmpty()) {
             return List.of();
         }
         boolean anyItemNo = group.stream().anyMatch(s -> s.getItemNo() != null);
-        List<MaterialPurchaseShipment> sorted = new ArrayList<>(group);
+        List<MaterialShipment> sorted = new ArrayList<>(group);
         if (anyItemNo) {
             sorted.sort(Comparator
-                .comparing((MaterialPurchaseShipment s) -> s.getItemNo() != null ? 0 : 1)
-                .thenComparing(MaterialPurchaseShipment::getItemNo, Comparator.nullsLast(Integer::compareTo))
+                .comparing((MaterialShipment s) -> s.getItemNo() != null ? 0 : 1)
+                .thenComparing(MaterialShipment::getItemNo, Comparator.nullsLast(Integer::compareTo))
                 .thenComparing(s -> s.getId() != null ? s.getId() : 0L));
         }
         List<MaterialExportAgg> aggs = new ArrayList<>();
         MaterialExportAgg current = null;
-        for (MaterialPurchaseShipment s : sorted) {
+        for (MaterialShipment s : sorted) {
             if (!anyItemNo || s.getItemNo() == null) {
                 if (current != null) {
                     aggs.add(current);

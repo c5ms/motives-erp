@@ -3,7 +3,7 @@ import type { DeliveryRequestDto } from '@/application/model/dto/DeliveryRequest
 import type { DeliveryRequestQuery } from '@/application/model/query/DeliveryRequestQuery';
 import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto';
 import type { MaterialPurchaseReceiptItemDto } from '@/application/model/dto/MaterialPurchaseReceiptItemDto';
-import type { MaterialPurchaseShipmentDto } from '@/application/model/dto/MaterialPurchaseShipmentDto';
+import type { MaterialShipmentDto } from '@/application/model/dto/MaterialShipmentDto.ts';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 const deliveryRequestApi = {
@@ -36,7 +36,7 @@ const deliveryRequestApi = {
   },
 
   listMaterials(requestId: number) {
-    return client.get<MaterialPurchaseShipmentDto[]>(`deliveryRequest.listMaterials?requestId=${requestId}`);
+    return client.get<MaterialShipmentDto[]>(`deliveryRequest.listMaterials?requestId=${requestId}`);
   },
 
   listAvailableReceiptItems(requestId: number) {
@@ -47,11 +47,11 @@ const deliveryRequestApi = {
     return client.post<DeliveryRequestDto>(`deliveryRequest.addMaterials?requestId=${requestId}`, receiptItemIds);
   },
 
-  removeMaterial(requestId: number, materialPurchaseShipmentId: number) {
-    return client.post<DeliveryRequestDto>(`deliveryRequest.removeMaterial?requestId=${requestId}&materialPurchaseShipmentId=${materialPurchaseShipmentId}`);
+  removeMaterial(requestId: number, materialShipmentId: number) {
+    return client.post<DeliveryRequestDto>(`deliveryRequest.removeMaterial?requestId=${requestId}&materialShipmentId=${materialShipmentId}`);
   },
 
-  updateMaterialShipment(requestId: number, list: MaterialPurchaseShipmentDto[]) {
+  updateMaterialShipment(requestId: number, list: MaterialShipmentDto[]) {
     return client.post<DeliveryRequestDto>(`deliveryRequest.updateMaterialShipment?requestId=${requestId}`, list);
   },
 

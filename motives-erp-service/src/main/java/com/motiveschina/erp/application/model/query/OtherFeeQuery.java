@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.model.query;
 
-import com.motiveschina.erp.domain.financial.OtherFeeStatus;
+import com.motiveschina.erp.domain.financial.otherfee.OtherFeeStatus;
 import com.motiveschina.erp.domain.shared.model.PayeeType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;

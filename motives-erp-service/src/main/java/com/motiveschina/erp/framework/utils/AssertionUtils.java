@@ -10,6 +10,11 @@ import java.util.Objects;
 
 @UtilityClass
 public class AssertionUtils {
+
+    public static void notNull(Object object, String message) throws BusinessException {
+        must(Objects.nonNull(object), message);
+    }
+
     public static void must(boolean check, String message) throws BusinessException {
         if (BooleanUtils.isFalse(check)) {
             throw BusinessException.of(message);
@@ -26,11 +31,11 @@ public class AssertionUtils {
         must(allow.isAllow(), allow.getDenyReason());
     }
 
-    public boolean theSameId(AbstractDomainRoot entity1, AbstractDomainRoot entity2) {
-        if(null==entity1){
+    public boolean hasTheSameId(AbstractDomainRoot entity1, AbstractDomainRoot entity2) {
+        if (null == entity1) {
             return false;
         }
-        if(null==entity2){
+        if (null == entity2) {
             return false;
         }
         return Objects.equals(entity1.getId(), entity2.getId());

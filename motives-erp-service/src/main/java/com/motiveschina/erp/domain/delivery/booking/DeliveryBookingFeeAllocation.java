@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.delivery.booking;
 
+import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
@@ -37,12 +38,12 @@ public class DeliveryBookingFeeAllocation extends AbstractDomainRoot {
     @JoinColumn(name = "bulk_shipment_id")
     private com.motiveschina.erp.domain.bulk.shipment.BulkShipment bulkShipment;
 
-    @Column(name = "material_purchase_shipment_id", insertable = false, updatable = false)
-    private Long materialPurchaseShipmentId;
+    @Column(name = "material_shipment_id", insertable = false, updatable = false)
+    private Long materialShipmentId;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "material_purchase_shipment_id")
-    private com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipment materialPurchaseShipment;
+    @JoinColumn(name = "material_shipment_id")
+    private MaterialShipment materialShipment;
 
     @Column(name = "currency", length = 10)
     private String currency;

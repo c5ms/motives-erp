@@ -3,17 +3,18 @@ package com.motiveschina.erp.application.manager;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBooking;
-import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
+import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingRepository;
+import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingStatus;
 import com.motiveschina.erp.domain.delivery.core.DeliveryTradeMode;
+import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
-import com.motiveschina.erp.domain.ledger.MaterialLedger;
-import com.motiveschina.erp.domain.ledger.MaterialLedgerBizType;
-import com.motiveschina.erp.domain.ledger.MaterialLedgerRepository;
-import com.motiveschina.erp.domain.ledger.MaterialLedgerTransactionRepository;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipment;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipmentRepository;
+import com.motiveschina.erp.domain.shared.model.DeliveryGoodType;
+import com.motiveschina.erp.domain.financial.material.*;
+import com.motiveschina.erp.domain.financial.settlement.MaterialPurchaseSettlement;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
-import com.motiveschina.erp.domain.settlement.MaterialPurchaseSettlement;
+import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
+import com.motiveschina.erp.domain.material.shipment.MaterialShipmentRepository;
+import com.motiveschina.erp.domain.shared.model.BusinessMode;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -26,102 +27,119 @@ import java.util.Objects;
 /**
  * 台账管理器
  * <p>
- * 职责：采购结算台账、物料出口出运台账的创建与撤销，以及台账同步逻辑
+ * 职责：物料成本台账和内部交易台账的创建、撤销、转移协调
+ * <br>
+ * 场景：结算生效时创建台账，订舱撤销时删除台账
  * </p>
- *
- * <h3>核心概念</h3>
- * <ul>
- *   <li>采购结算台账：采购结算生效时创建，记录入库（SETTLEMENT, IN）</li>
- *   <li>出运台账：物料出口出运提交时创建，记录入库（SHIPMENT, IN）</li>
- *   <li>同步逻辑：同一合同下同一物料的采购结算台账和出运台账需要双向同步</li>
- * </ul>
- *
- * <h3>同步规则</h3>
- * <ul>
- *   <li>采购结算时：如有出运台账，采购结算台账添加出账记录（数量=出运台账入账数量）</li>
- *   <li>出运时：如有采购结算台账，采购结算台账添加出账记录（数量=出运数量）</li>
- * </ul>
  */
 @Component
 @RequiredArgsConstructor
 public class LedgerManager {
 
-    private final MaterialLedgerRepository ledgerRepository;
-    private final MaterialLedgerTransactionRepository transactionRepository;
+    private final MaterialInboundLedgerRepository ledgerRepository;
+    private final MaterialIntercompanyLedgerRepository intercompanyLedgerRepository;
     private final DeliveryRequestRepository deliveryRequestRepository;
-    private final MaterialPurchaseShipmentRepository materialPurchaseShipmentRepository;
-
-    // ==================== 采购结算台账 ====================
+    private final DeliveryBookingRepository deliveryBookingRepository;
+    private final MaterialShipmentRepository materialShipmentRepository;
 
     /**
-     * 创建结算台账并同步出运台账
+     * 创建结算台账
      * <p>
-     * 场景：采购结算生效后，为每条收料明细创建台账
+     * 场景：采购结算生效
      * <br>
-     * 流程：遍历收料明细 → 过滤有效结算数量 → 创建台账 → 入库登记 → 同步出运台账
+     * 规则：结算数量>0 创建成本台账 & 业务模式=国内采购出口 创建内部交易台账 & 同一出运只出账一次
+     * <br>
+     * 公式：成本台账入账金额 = 结算数量 × 开票单价
+     * <br>
+     * 公式：内部交易台账成本金额 = 出运数量 × 开票单价
+     * <br>
+     * 公式：内部交易台账出口金额 = 出运数量 × 报关单价
+     * <br>
+     * 公式：内部交易台账加价金额 = 出口金额 - 成本金额
      * </p>
      */
     public void createLedgersForSettlement(MaterialPurchaseSettlement settlement, List<MaterialPurchaseReceipt> receipts) {
-        AssertionUtils.must(settlement != null, "结算单不能为空");
+        AssertionUtils.notNull(settlement, "结算单不能为空");
         AssertionUtils.must(CollUtil.isNotEmpty(receipts), "收料单不能为空");
 
         for (var receipt : receipts) {
             for (var item : receipt.getItems()) {
-                // 规则：结算数量 > 0 才创建台账
                 if (NumberUtil.isLessOrEqual(NumberUtil.nullToZero(item.getSettledQty()), BigDecimal.ZERO)) {
                     continue;
                 }
 
-                var ledger = new MaterialLedger();
-                ledger.syncFromReceiptItem(item);
-                // 公式：inAmount = settledQty × invoiceUnitPrice
+                var inboundLedger = new MaterialInboundLedger();
+                inboundLedger.syncFromReceiptItem(item);
+                // 公式：成本台账入账金额 = 结算数量 × 开票单价
                 var inAmount = NumberUtil.mul(item.getSettledQty(), item.getInvoiceUnitPrice());
-                ledger.ledgerIn(MaterialLedgerBizType.SETTLEMENT, item.getSettledQty(), inAmount, settlement.getSettlementDate(), item);
-                ledgerRepository.save(ledger);
+                inboundLedger.ledgerIn(MaterialInboundBizType.SETTLEMENT, item.getSettledQty(), inAmount, settlement.getSettlementDate(), item);
 
-                syncShipmentLedgerToSettlementLedger(ledger, settlement.getSettlementDate());
+                var shipments = materialShipmentRepository.findByReceiptItem_Id(item.getId());
+                for (var shipment : shipments) {
+                    if (!canCreateIntercompanyLedger(shipment)) continue;
+
+                    var deliveryRequest = deliveryRequestRepository.require(shipment.getDeliveryRequestId(), "出运委托不存在");
+                    var booking = deliveryBookingRepository.require(deliveryRequest.getDeliveryBookingId(), "订舱单不存在");
+
+                    var alreadyLedgerOut = inboundLedger.getTransactions().stream()
+                        .filter(tx -> tx.getBizType() == MaterialInboundBizType.INTERNAL_TRANSFER)
+                        .filter(tx -> tx.getDirection() == MaterialLedgerDirection.OUT)
+                        .anyMatch(tx -> Objects.equals(tx.getMaterialShipmentId(), shipment.getId()));
+
+                    if (!alreadyLedgerOut) {
+                        var shipQty = NumberUtil.nullToZero(shipment.getShipQuantity());
+                        // 成本台账出账转移
+                        inboundLedger.ledgerOut(MaterialInboundBizType.INTERNAL_TRANSFER, shipQty, settlement.getSettlementDate(), null, shipment.getId());
+
+                        // 创建内部交易台账
+                        createIntercompanyLedger(shipment, booking, deliveryRequest, settlement.getSettlementDate());
+                    }
+                }
+
+                ledgerRepository.save(inboundLedger);
             }
         }
     }
 
     /**
-     * 撤销结算台账
+     * 检查是否可创建内部交易台账
      * <p>
-     * 场景：采购结算撤销后，删除台账
-     * <br>
-     * 流程：遍历收料明细 → 查找台账 → 校验无出库记录 → 删除台账
+     * 规则：业务模式=国内采购出口 & 订舱状态=生效 & 台账不存在
      * </p>
      */
-    public void deleteLedgersForSettlement(MaterialPurchaseSettlement settlement, List<MaterialPurchaseReceipt> receipts) {
-        AssertionUtils.must(settlement != null, "结算单不能为空");
+    private boolean canCreateIntercompanyLedger(MaterialShipment shipment) {
+        if (shipment == null || shipment.getDeliveryRequestId() == null) return false;
 
-        for (var receipt : receipts) {
-            for (var item : receipt.getItems()) {
-                ledgerRepository.findByReceiptItemId(item.getId()).ifPresent(ledger -> {
-                    // 规则：台账无出库记录才可撤销（已消耗物料不可撤销）
-                    AssertionUtils.must(NumberUtil.isLessOrEqual(NumberUtil.nullToZero(ledger.getOutQty()), BigDecimal.ZERO),
-                        "台账已有出库记录，无法撤销");
-                    ledgerRepository.delete(ledger);
-                });
-            }
-        }
+        var deliveryRequest = deliveryRequestRepository.findById(shipment.getDeliveryRequestId()).orElse(null);
+        if (deliveryRequest == null) return false;
+
+        // 规则：业务模式=国内采购出口（唯一产生内部交易的场景）
+        if (deliveryRequest.getBusinessMode() != BusinessMode.DOMESTIC_PURCHASE_EXPORT) return false;
+
+        // 规则：订舱状态=生效
+        if (deliveryRequest.getDeliveryBookingId() == null) return false;
+        var booking = deliveryBookingRepository.findById(deliveryRequest.getDeliveryBookingId()).orElse(null);
+        if (booking == null || booking.getStatus() != DeliveryBookingStatus.EFFECTIVE) return false;
+
+        // 规则：台账不存在
+        var existingLedger = intercompanyLedgerRepository.findByMaterialShipmentId(shipment.getId());
+        return existingLedger.isEmpty();
     }
 
-    // ==================== 物料出口出运台账 ====================
-
     /**
-     * 创建物料出口出运台账并同步采购结算台账
+     * 订舱提交时创建内部交易台账
      * <p>
-     * 场景：出运订舱提交（DRAFT → PENDING），货物类型为 MATERIAL，报关类型为 EXPORT
+     * 场景：先结算生效，后订舱提交
      * <br>
-     * 流程：获取出运委托 → 获取物料出运明细 → 创建台账 → 入库登记 → 同步采购结算台账
+     * 规则：结算已生效 & 订舱状态=EFFECTIVE & 业务模式=国内采购出口
+     * <br>
+     * 流程：扣减成本台账 → 创建内部交易台账
      * </p>
      */
-    public void createLedgersForExport(DeliveryBooking booking) {
-        AssertionUtils.must(booking != null, "出运订舱不能为空");
-        // 规则：货物类型必须为物料
+    public void createIntercompanyLedgerForBooking(DeliveryBooking booking) {
+        AssertionUtils.notNull(booking, "出运订舱不能为空");
+        AssertionUtils.must(booking.getStatus() == DeliveryBookingStatus.EFFECTIVE, "订舱状态必须为生效");
         AssertionUtils.must(booking.getGoodType() == DeliveryGoodType.MATERIAL, "货物类型必须为物料");
-        // 规则：报关类型必须为出口
         AssertionUtils.must(booking.getTradeMode() == DeliveryTradeMode.EXPORT, "报关类型必须为出口");
 
         var requests = deliveryRequestRepository.findByDeliveryBookingId(booking.getId());
@@ -129,161 +147,169 @@ public class LedgerManager {
             return;
         }
 
-        var buyer = booking.getBuyer();
-        var isOverseas = buyer != null && Boolean.TRUE.equals(buyer.getIsOverseas());
-        var businessDate = LocalDate.now();
-
         for (var request : requests) {
-            var shipments = materialPurchaseShipmentRepository.findByDeliveryRequestId(request.getId());
+            var shipments = materialShipmentRepository.findByDeliveryRequestId(request.getId());
             for (var shipment : shipments) {
-                var ledger = new MaterialLedger();
-                ledger.setDeliveryBookingId(booking.getId());
-                ledger.setDeliveryRequestId(request.getId());
-                ledger.setMaterialShipmentId(shipment.getId());
-                ledger.setBuyer(buyer);
-                ledger.setIsOverseas(isOverseas);
-                ledger.setMaterial(shipment.getMaterial());
-                ledger.setSupplier(shipment.getSupplier());
-                ledger.setCustomer(shipment.getCustomer());
-                ledger.setStyle(shipment.getStyle());
-                ledger.setContract(shipment.getContract());
+                if (!canCreateIntercompanyLedger(shipment)) continue;
 
-                var currency = booking.getCurrency();
-                if (currency == null && shipment.getContract() != null) {
-                    currency = shipment.getContract().getCurrency();
-                }
-                ledger.setCurrency(currency);
+                var deliveryRequest = deliveryRequestRepository.require(shipment.getDeliveryRequestId(), "出运委托不存在");
 
                 var receiptItem = shipment.getReceiptItem();
+                final LocalDate businessDate;
+                if (receiptItem != null && receiptItem.getSettlement() != null) {
+                    businessDate = receiptItem.getSettlement().getSettlementDate();
+                } else {
+                    businessDate = LocalDate.now();
+                }
+
+                // 扣减成本台账
                 if (receiptItem != null) {
-                    ledger.setFactory(receiptItem.getReceiveFactory());
-                    ledger.setBulkOrder(receiptItem.getBulkOrder());
-//                    ledger.setInvoiceUnitPrice(receiptItem.getInvoiceUnitPrice());
+                    ledgerRepository.findByReceiptItemId(receiptItem.getId()).ifPresent(inboundLedger -> {
+                        var shipQty = NumberUtil.nullToZero(shipment.getShipQuantity());
+                        inboundLedger.ledgerOut(MaterialInboundBizType.INTERNAL_TRANSFER, shipQty, businessDate, null, shipment.getId());
+                        ledgerRepository.save(inboundLedger);
+                    });
                 }
 
-                if (isOverseas && shipment.getCustomsUnitPrice() != null) {
-                    ledger.setSettledUnitPrice(shipment.getCustomsUnitPrice());
-                } else if (receiptItem != null) {
-                    ledger.setSettledUnitPrice(receiptItem.getSettledUnitPrice());
-                }
-
-                var qty = NumberUtil.nullToZero(shipment.getShipQuantity());
-                var amount = isOverseas && shipment.getAdjustedAmount() != null
-                    ? NumberUtil.nullToZero(shipment.getAdjustedAmount())
-                    : NumberUtil.nullToZero(shipment.getTotalAmount());
-
-                ledger.ledgerShipment(MaterialLedgerBizType.MATERIAL_SHIPMENT, qty, amount, businessDate,
-                    booking.getId(), request.getId(), shipment.getId());
-                ledgerRepository.save(ledger);
-
-                syncShipmentLedgerToSettlementLedger(shipment, businessDate);
+                // 创建内部交易台账
+                createIntercompanyLedger(shipment, booking, deliveryRequest, businessDate);
             }
         }
     }
 
     /**
-     * 删除物料出口出运台账
+     * 从出运明细创建内部交易台账
      * <p>
-     * 场景：出运订舱撤回（从 EFFECTIVE 状态撤回到 DRAFT）
+     * 规则：卖方=订舱卖方，买方=订舱买方，币种=订舱币种或合同币种
      * <br>
-     * 流程：获取出运台账 → 删除采购结算台账上的出账记录 → 删除出运台账
+     * 公式：成本金额 = 出运数量 × 开票单价
+     * <br>
+     * 公式：出口金额 = 出运数量 × 报关单价
+     * <br>
+     * 公式：加价金额 = 出口金额 - 成本金额
      * </p>
      */
-    public void deleteLedgersForExport(DeliveryBooking booking) {
-        AssertionUtils.must(booking != null, "出运订舱不能为空");
+    private void createIntercompanyLedger(MaterialShipment shipment, DeliveryBooking booking,
+                                          DeliveryRequest deliveryRequest, LocalDate businessDate) {
 
-        var shipmentLedgers = ledgerRepository.findByDeliveryBookingId(booking.getId());
-        if (CollUtil.isEmpty(shipmentLedgers)) {
+        var ledger = new MaterialIntercompanyLedger();
+        ledger.setSeller(booking.getSellers());
+        ledger.setBuyer(booking.getBuyer());
+        ledger.setMaterial(shipment.getMaterial());
+        ledger.setSupplier(shipment.getSupplier());
+        ledger.setCustomer(shipment.getCustomer());
+        ledger.setStyle(shipment.getStyle());
+        ledger.setContract(shipment.getContract());
+        ledger.setReceiptItem(shipment.getReceiptItem());
+        ledger.setDeliveryRequestId(deliveryRequest.getId());
+        ledger.setMaterialShipmentId(shipment.getId());
+
+        var receiptItem = shipment.getReceiptItem();
+        if (receiptItem != null) {
+            ledger.setFactory(receiptItem.getReceiveFactory());
+            ledger.setBulkOrder(receiptItem.getBulkOrder());
+            ledger.setProductionSchedule(receiptItem.getProductionSchedule());
+        }
+
+        var qty = NumberUtil.nullToZero(shipment.getShipQuantity());
+        // 公式：成本金额 = 出运数量 × 开票单价
+        var invoiceUnitPrice = receiptItem != null ? NumberUtil.nullToZero(receiptItem.getInvoiceUnitPrice()) : BigDecimal.ZERO;
+        var originalAmount = NumberUtil.mul(qty, invoiceUnitPrice);
+
+        // 公式：出口金额 = 出运数量 × 报关单价
+        var customsUnitPrice = NumberUtil.nullToZero(shipment.getCustomsUnitPrice());
+        var exportAmount = NumberUtil.mul(qty, customsUnitPrice);
+
+        // 公式：加价金额 = 出口金额 - 成本金额
+        var markupAmount = NumberUtil.sub(exportAmount, originalAmount);
+
+        var currency = booking.getCurrency();
+        if (currency == null && shipment.getContract() != null) {
+            currency = shipment.getContract().getCurrency();
+        }
+        ledger.setCurrency(currency);
+        ledger.setTransferDate(businessDate);
+        ledger.ledgerIn(MaterialIntercompanyBizType.MATERIAL_SHIPMENT, qty, originalAmount, markupAmount, businessDate);
+        intercompanyLedgerRepository.save(ledger);
+    }
+
+    /**
+     * 撤销结算台账
+     * <p>
+     * 场景：采购结算撤销
+     * <br>
+     * 流程：撤销出账记录 → 删除内部交易台账 → 删除成本台账
+     * <br>
+     * 规则：成本台账无出账记录 & 内部交易台账无出账记录
+     * </p>
+     */
+    public void deleteLedgersForSettlement(MaterialPurchaseSettlement settlement, List<MaterialPurchaseReceipt> receipts) {
+        AssertionUtils.notNull(settlement, "结算单不能为空");
+
+        for (var receipt : receipts) {
+            for (var item : receipt.getItems()) {
+                // 步骤1：撤销所有关联的出库记录（还原余额）
+                var shipments = materialShipmentRepository.findByReceiptItem_Id(item.getId());
+                for (var shipment : shipments) {
+                    ledgerRepository.findByReceiptItemId(item.getId()).ifPresent(inboundLedger -> {
+                        inboundLedger.cancelInternalTransferOut(shipment.getId());
+                        ledgerRepository.save(inboundLedger);
+                    });
+
+                    intercompanyLedgerRepository.findByMaterialShipmentId(shipment.getId()).ifPresent(intercompanyLedger -> {
+                        AssertionUtils.must(NumberUtil.isLessOrEqual(NumberUtil.nullToZero(intercompanyLedger.getOutQty()), BigDecimal.ZERO), "跨公司台账已有出账记录，无法撤销");
+                        intercompanyLedgerRepository.delete(intercompanyLedger);
+                    });
+                }
+
+                // 步骤2：删除成本台账（余额已还原）
+                ledgerRepository.findByReceiptItemId(item.getId()).ifPresent(ledger -> {
+                    AssertionUtils.must(NumberUtil.isLessOrEqual(NumberUtil.nullToZero(ledger.getOutQty()), BigDecimal.ZERO), "台账已有出库记录，无法撤销");
+                    ledgerRepository.delete(ledger);
+                });
+            }
+        }
+    }
+
+    /**
+     * 撤销订舱对应的内部交易台账
+     * <p>
+     * 场景：出运订舱撤回（结算已生效）
+     * <br>
+     * 规则：内部交易台账无出账记录 & 撤销后还原成本台账出账记录
+     * <br>
+     * 注意：撤销出账记录不依赖内部交易台账是否存在
+     * </p>
+     */
+    public void deleteIntercompanyLedger(DeliveryBooking booking) {
+        AssertionUtils.notNull(booking, "出运订舱不能为空");
+
+        var requests = deliveryRequestRepository.findByDeliveryBookingId(booking.getId());
+        if (CollUtil.isEmpty(requests)) {
             return;
         }
 
-        var materialShipmentIds = shipmentLedgers.stream()
-            .map(MaterialLedger::getMaterialShipmentId)
-            .filter(Objects::nonNull)
-            .toList();
+        for (var request : requests) {
+            var shipments = materialShipmentRepository.findByDeliveryRequestId(request.getId());
+            for (var shipment : shipments) {
+                // 步骤1：删除 MaterialIntercompanyLedger（如果存在）
+                var ledgerOpt = intercompanyLedgerRepository.findByMaterialShipmentId(shipment.getId());
+                if (ledgerOpt.isPresent()) {
+                    var intercompanyLedger = ledgerOpt.get();
+                    AssertionUtils.must(NumberUtil.isLessOrEqual(NumberUtil.nullToZero(intercompanyLedger.getOutQty()), BigDecimal.ZERO),
+                        "跨公司台账已有出账记录，无法撤回");
+                    intercompanyLedgerRepository.delete(intercompanyLedger);
+                }
 
-        for (var materialShipmentId : materialShipmentIds) {
-            var outTransactions = transactionRepository.findByMaterialShipmentId(materialShipmentId);
-            for (var tx : outTransactions) {
-                var ledger = tx.getLedger();
-                if (ledger != null && ledger.getReceiptItem() != null) {
-                    ledger.removeTransactionsByMaterialShipmentId(materialShipmentId);
-                    ledgerRepository.save(ledger);
+                // 步骤2：撤销成本台账的出账记录（不依赖 MaterialIntercompanyLedger 是否存在）
+                var receiptItem = shipment.getReceiptItem();
+                if (receiptItem != null) {
+                    ledgerRepository.findByReceiptItemId(receiptItem.getId()).ifPresent(inboundLedger -> {
+                        inboundLedger.cancelInternalTransferOut(shipment.getId());
+                        ledgerRepository.save(inboundLedger);
+                    });
                 }
             }
-        }
-
-        ledgerRepository.deleteAll(shipmentLedgers);
-    }
-
-    // ==================== 私有方法（同步逻辑） ====================
-
-    /**
-     * 采购结算台账同步出运台账的出账记录
-     * <p>
-     * 场景：采购结算生效后，查找同一合同下同一物料的出运台账
-     * <br>
-     * 流程：查找出运台账 → 计算出账数量和金额 → 添加出账记录
-     * </p>
-     */
-    private void syncShipmentLedgerToSettlementLedger(MaterialLedger settlementLedger, LocalDate businessDate) {
-        var contract = settlementLedger.getContract();
-        var material = settlementLedger.getMaterial();
-        if (contract == null || material == null) {
-            return;
-        }
-
-        var shipmentLedgers = ledgerRepository.findByContractIdAndMaterialIdAndDeliveryBookingIdNotNull(
-            contract.getId(), material.getId());
-
-        for (var shipmentLedger : shipmentLedgers) {
-            var shipmentInQty = shipmentLedger.getInQty();
-            // 规则：出运台账入账数量 > 0 才同步
-            if (NumberUtil.isLessOrEqual(NumberUtil.nullToZero(shipmentInQty), BigDecimal.ZERO)) {
-                continue;
-            }
-
-            var unitPrice = settlementLedger.getInvoiceUnitPrice();
-            // 公式：outAmount = shipmentInQty × invoiceUnitPrice（保持与入账金额一致，避免负数余额）
-            var outAmount = NumberUtil.mul(shipmentInQty, NumberUtil.nullToZero(unitPrice));
-
-            settlementLedger.ledgerOutForShipmentSync(MaterialLedgerBizType.MATERIAL_SHIPMENT, shipmentInQty, outAmount,
-                businessDate, shipmentLedger.getMaterialShipmentId());
-            ledgerRepository.save(settlementLedger);
-        }
-    }
-
-    /**
-     * 出运台账同步采购结算台账的出账记录
-     * <p>
-     * 场景：出运提交后，查找同一合同下同一物料的采购结算台账
-     * <br>
-     * 流程：查找采购结算台账 → 计算出账数量和金额 → 添加出账记录
-     * </p>
-     */
-    private void syncShipmentLedgerToSettlementLedger(MaterialPurchaseShipment shipment, LocalDate businessDate) {
-        var contract = shipment.getContract();
-        var material = shipment.getMaterial();
-        if (contract == null || material == null) {
-            return;
-        }
-
-        var settlementLedgers = ledgerRepository.findByContractIdAndMaterialIdAndReceiptItemIdNotNull(
-            contract.getId(), material.getId());
-
-        var shipmentQty = NumberUtil.nullToZero(shipment.getShipQuantity());
-        // 规则：出运数量 > 0 才同步
-        if (NumberUtil.isLessOrEqual(shipmentQty, BigDecimal.ZERO)) {
-            return;
-        }
-
-        for (var settlementLedger : settlementLedgers) {
-            var unitPrice = settlementLedger.getInvoiceUnitPrice();
-            // 公式：outAmount = shipmentQty × invoiceUnitPrice（保持与入账金额一致，避免负数余额）
-            var outAmount = NumberUtil.mul(shipmentQty, NumberUtil.nullToZero(unitPrice));
-            settlementLedger.ledgerOutForShipmentSync(MaterialLedgerBizType.MATERIAL_SHIPMENT, shipmentQty, outAmount,
-                businessDate, shipment.getId());
-            ledgerRepository.save(settlementLedger);
         }
     }
 }

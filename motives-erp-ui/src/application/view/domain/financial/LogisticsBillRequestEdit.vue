@@ -97,7 +97,7 @@
           <el-table-column label="付款公司" min-width="200">
             <template #default="{ row }">
               <company-select v-if="LogisticsBillRequestService.canEdit(detail.data)" v-model="row.companyId" @change="handleDeptCompanyChange(row)" />
-              <span v-else>{{ row.company?.name || '-' }}</span>
+              <span v-else>{{ row.company?.shortName }}</span>
             </template>
           </el-table-column>
           <el-table-column label="是否付款" width="100" align="center">

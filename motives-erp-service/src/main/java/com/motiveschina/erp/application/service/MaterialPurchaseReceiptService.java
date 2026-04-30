@@ -4,7 +4,6 @@ import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.application.converter.MaterialPurchaseReceiptConverter;
 import com.motiveschina.erp.application.converter.MaterialPurchaseReceiptItemConverter;
 import com.motiveschina.erp.application.converter.ProductionMaterialRequestConverter;
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseContractEntryDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptItemAddRequest;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptItemDto;
@@ -18,11 +17,11 @@ import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractEnt
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractRepository;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractStatus;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipmentRepository;
+import com.motiveschina.erp.domain.material.shipment.MaterialShipmentRepository;
 import com.motiveschina.erp.domain.material.receive.*;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
-import com.motiveschina.erp.domain.settlement.MaterialPurchaseSettlementFeeRepository;
-import com.motiveschina.erp.domain.settlement.MaterialPurchaseSettlementStatus;
+import com.motiveschina.erp.domain.financial.settlement.MaterialPurchaseSettlementFeeRepository;
+import com.motiveschina.erp.domain.financial.settlement.MaterialPurchaseSettlementStatus;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -56,7 +55,7 @@ public class MaterialPurchaseReceiptService {
     private final MaterialPurchaseContractRepository materialPurchaseContractRepository;
     private final MaterialPurchaseReceiptRepository materialPurchaseReceiptRepository;
     private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
-    private final MaterialPurchaseShipmentRepository materialPurchaseShipmentRepository;
+    private final MaterialShipmentRepository materialShipmentRepository;
     private final ProductionMaterialRequestRepository productionMaterialRequestRepository;
     private final MaterialPurchaseSettlementFeeRepository materialPurchaseSettlementFeeRepository;
     private final FactoryRepository factoryRepository;
@@ -138,7 +137,7 @@ public class MaterialPurchaseReceiptService {
         AssertionUtils.must(receipt.getStatus() == MaterialPurchaseReceiptStatus.DRAFT || receipt.getStatus() == MaterialPurchaseReceiptStatus.CANCELED, "只有草稿或撤销状态的收料单可以删除");
         if (receipt.getItems() != null && !receipt.getItems().isEmpty()) {
             var itemIds = receipt.getItems().stream().map(AbstractDomainRoot::getId).filter(Objects::nonNull).toList();
-            AssertionUtils.must(!materialPurchaseShipmentRepository.existsByReceiptItem_IdIn(itemIds), "收料条目已关联出运单，不可删除");
+            AssertionUtils.must(!materialShipmentRepository.existsByReceiptItem_IdIn(itemIds), "收料条目已关联出运单，不可删除");
         }
         materialPurchaseReceiptRepository.delete(receipt);
     }
@@ -174,7 +173,7 @@ public class MaterialPurchaseReceiptService {
         AssertionUtils.must(receipt.getStatus() == MaterialPurchaseReceiptStatus.EFFECTIVE, "收料单状态无效");
         if (receipt.getItems() != null && !receipt.getItems().isEmpty()) {
             var itemIds = receipt.getItems().stream().map(AbstractDomainRoot::getId).filter(Objects::nonNull).toList();
-            AssertionUtils.must(!materialPurchaseShipmentRepository.existsByReceiptItem_IdIn(itemIds), "收料条目已关联出运单，不可撤销");
+            AssertionUtils.must(!materialShipmentRepository.existsByReceiptItem_IdIn(itemIds), "收料条目已关联出运单，不可撤销");
         }
 
         if (receipt.getSettlement() != null) {
@@ -277,7 +276,7 @@ public class MaterialPurchaseReceiptService {
     public MaterialPurchaseReceiptDto removeItem(Long receiptId, Long itemId) {
         var receipt = materialPurchaseReceiptRepository.require(receiptId);
         AssertionUtils.must(!receipt.getIsSettled(), "收料单已结算，不可移除条目");
-        AssertionUtils.must(!materialPurchaseShipmentRepository.existsByReceiptItem_Id(itemId), "收料条目已关联出运单，不可移除");
+        AssertionUtils.must(!materialShipmentRepository.existsByReceiptItem_Id(itemId), "收料条目已关联出运单，不可移除");
         materialPurchaseSettlementFeeRepository.deleteByItemId(itemId);
         receipt.removeItem(itemId);
         var saved = materialPurchaseReceiptRepository.save(receipt);

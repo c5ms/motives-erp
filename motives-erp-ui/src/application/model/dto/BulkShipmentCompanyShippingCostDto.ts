@@ -1,9 +1,11 @@
-export type FeeTypeCate = '运费' | '启运港费用' | '目的港费用'
+export type ShipmentCostFeeType = 'FREIGHT' | 'ORIGIN_PORT_FEE' | 'DEST_PORT_FEE'
 export type GoodType = 'BULK' | 'MATERIAL'
+export type ShipmentCostLedgerType = 'FABRIC' | 'ACCESSORY' | 'PROCESSING' | 'SHIPPING'
 
 export interface BulkShipmentCompanyShippingCostDto {
   companyId?: number
-  feeTypeCate?: FeeTypeCate
+  costType?: ShipmentCostLedgerType
+  feeTypeCate?: ShipmentCostFeeType
   goodType?: GoodType
   amountUsd?: number
 }

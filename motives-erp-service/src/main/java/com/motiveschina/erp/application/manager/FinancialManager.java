@@ -3,7 +3,7 @@ package com.motiveschina.erp.application.manager;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.financial.*;
-import com.motiveschina.erp.domain.ledger.MaterialLedgerRepository;
+import com.motiveschina.erp.domain.financial.material.MaterialInboundLedgerRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptInvoiceStatus;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
 import lombok.RequiredArgsConstructor;
@@ -26,7 +26,7 @@ public class FinancialManager {
     private final InvoiceUsageDetailRepository invoiceUsageDetailRepository;
     private final InvoiceReceiptUsageDetailRepository invoiceReceiptUsageDetailRepository;
     private final MaterialPurchaseReceiptItemRepository materialPurchaseReceiptItemRepository;
-    private final MaterialLedgerRepository ledgerRepository;
+    private final MaterialInboundLedgerRepository ledgerRepository;
 
     // ==================== 发票剩余金额计算 ====================
 

@@ -1,7 +1,7 @@
 package com.motiveschina.erp.domain.financial;
 
 import com.google.common.collect.Lists;
-import com.motiveschina.erp.domain.payment.PaymentRequest;
+import com.motiveschina.erp.domain.financial.payment.PaymentRequest;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.model.PayeeType;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
@@ -22,7 +22,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 @Entity
@@ -206,7 +205,7 @@ public class LogisticsBillRequest extends AbstractDomainRoot {
         long paidCount = depts.stream()
             .filter(d -> Boolean.TRUE.equals(d.getIsPaid()))
             .count();
-        
+
         if (paidCount == 0) {
             this.paymentStatus = PAYMENT_UNPAID;
             this.isPaid = false;

@@ -2,6 +2,7 @@ package com.motiveschina;
 
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.tngtech.archunit.core.domain.JavaModifier;
+import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
@@ -13,7 +14,7 @@ import static com.tngtech.archunit.library.DependencyRules.NO_CLASSES_SHOULD_DEP
 import static com.tngtech.archunit.library.GeneralCodingRules.NO_CLASSES_SHOULD_THROW_GENERIC_EXCEPTIONS;
 import static com.tngtech.archunit.library.GeneralCodingRules.NO_CLASSES_SHOULD_USE_FIELD_INJECTION;
 
-@AnalyzeClasses(packages = "com.motiveschina.erp")
+@AnalyzeClasses(packages = "com.motiveschina.erp", importOptions = {ImportOption.DoNotIncludeTests.class})
 class ModelArchitectureTest {
 
 

@@ -1,5 +1,6 @@
 package com.motiveschina;
 
+import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
@@ -8,7 +9,7 @@ import jakarta.persistence.EntityManager;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 
-@AnalyzeClasses(packages = "com.motiveschina.erp.application")
+@AnalyzeClasses(packages = "com.motiveschina.erp.application", importOptions = {ImportOption.DoNotIncludeTests.class})
 class ApplicationArchitectureTest {
 
     @ArchTest

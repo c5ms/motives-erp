@@ -276,7 +276,7 @@
             </el-form-item>
             <el-form-item label="收料工厂">
               <el-select v-model="transferEditor.data.receiveFactoryId" placeholder="请选择收料工厂" clearable>
-                <el-option v-for="factory in receivableFactories" :key="factory.id" :label="factory.name" :value="factory.id" />
+                <el-option v-for="factory in receivableFactories" :key="factory.id" :label="factory.shortName" :value="factory.id" />
               </el-select>
             </el-form-item>
             <el-form-item label="备注">

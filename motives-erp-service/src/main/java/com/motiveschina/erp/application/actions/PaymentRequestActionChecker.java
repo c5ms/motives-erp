@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.actions;
 
-import com.motiveschina.erp.domain.payment.PaymentRequest;
-import com.motiveschina.erp.domain.payment.PaymentRequestStatus;
+import com.motiveschina.erp.domain.financial.payment.PaymentRequest;
+import com.motiveschina.erp.domain.financial.payment.PaymentRequestStatus;
 import com.motiveschina.erp.framework.core.action.AbstractActionChecker;
 import com.motiveschina.erp.framework.core.action.Allow;
 import org.springframework.stereotype.Component;

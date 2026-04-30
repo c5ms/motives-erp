@@ -18,6 +18,7 @@ import com.motiveschina.erp.application.model.query.MaterialPurchaseSettlementQu
 import com.motiveschina.erp.application.manager.LedgerManager;
 import com.motiveschina.erp.application.manager.PurchaseManager;
 import com.motiveschina.erp.domain.financial.InvoiceMatchRequestItemRepository;
+import com.motiveschina.erp.domain.financial.settlement.MaterialPurchaseSettlementFee;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContract;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractFee;
@@ -25,9 +26,9 @@ import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractFee
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractRepository;
 import com.motiveschina.erp.domain.material.receive.*;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
-import com.motiveschina.erp.domain.settlement.MaterialPurchaseSettlement;
-import com.motiveschina.erp.domain.settlement.MaterialPurchaseSettlementRepository;
-import com.motiveschina.erp.domain.settlement.MaterialPurchaseSettlementStatus;
+import com.motiveschina.erp.domain.financial.settlement.MaterialPurchaseSettlement;
+import com.motiveschina.erp.domain.financial.settlement.MaterialPurchaseSettlementRepository;
+import com.motiveschina.erp.domain.financial.settlement.MaterialPurchaseSettlementStatus;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -332,7 +333,7 @@ public class MaterialPurchaseSettlementService {
         var settlement = settlementRepository.require(id);
         AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可编辑");
 
-        var fee = BeanUtil.copyProperties(feeDto, com.motiveschina.erp.domain.settlement.MaterialPurchaseSettlementFee.class);
+        var fee = BeanUtil.copyProperties(feeDto, MaterialPurchaseSettlementFee.class);
         settlement.addSettlementFee(fee);
 
         var receipts = receiptRepository.findBySettlementId(id);
@@ -396,7 +397,7 @@ public class MaterialPurchaseSettlementService {
 
         BigDecimal totalFeeAmount = BigDecimal.ZERO;
         for (var dto : feeDtos) {
-            var fee = BeanUtil.copyProperties(dto, com.motiveschina.erp.domain.settlement.MaterialPurchaseSettlementFee.class);
+            var fee = BeanUtil.copyProperties(dto, MaterialPurchaseSettlementFee.class);
             fee.setId(null);
             fee.setVersion(null);
             fee.setItem(item);

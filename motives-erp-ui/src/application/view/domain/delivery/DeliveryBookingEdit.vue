@@ -8,7 +8,7 @@
           <span>·</span>
           <span>{{ SysDictionary.DeliveryTradeMode.findLabel(detail.data.tradeMode) }}</span>
           <span>·</span>
-          <span>{{ detail.data?.customer?.shortName ?? detail.data?.customer?.name ?? '-' }}</span>
+          <span>{{ detail.data?.customer?.shortName }}</span>
         </div>
       </template>
       <template #stats>
@@ -43,12 +43,12 @@
             {{ detail.data?.invoiceNos?.join('/') }}
           </el-form-item>
           <el-form-item label="买方" prop="buyerId">
-            <company-select v-if="detail.isEditing" v-model="detail.data!.buyerId" />
-            <span v-else>{{ detail.data?.buyer?.name ?? '-' }}</span>
+            <company-select v-if="detail.isEditing" v-model="detail.data!.buyerId" :disabled="buyerDisabled" />
+            <span v-else>{{ detail.data?.buyer?.shortName ?? '-' }}</span>
           </el-form-item>
           <el-form-item label="卖方" prop="sellerId">
-            <company-select v-if="detail.isEditing" v-model="detail.data!.sellerId" />
-            <span v-else>{{ detail.data?.seller?.name ?? '-' }}</span>
+            <company-select v-if="detail.isEditing" v-model="detail.data!.sellerId" :disabled="sellerDisabled" />
+            <span v-else>{{ detail.data?.seller?.shortName ?? '-' }}</span>
           </el-form-item>
           <el-form-item label="货物类型" prop="goodType">
             <app-dict-select v-model="detail.data!.goodType" :dictionary="SysDictionary.DeliveryType" clearable placeholder="请选择"/>
@@ -66,19 +66,10 @@
         </el-form>
       </app-panel>
 
-      <app-panel title="出运委托">
-        <delivery-booking-requests :booking="detail.data!" @requests-changed="loadDetail"/>
-      </app-panel>
-      <app-panel title="出运明细">
-        <delivery-booking-shipments ref="shipmentsRef" :booking="detail.data"/>
-      </app-panel>
-      <app-panel title="费用预计">
-        <delivery-booking-fees :booking="detail.data" @fees-changed="handleFeesChanged"/>
-      </app-panel>
+      <delivery-booking-requests :booking="detail.data!" @requests-changed="loadDetail"/>
+      <delivery-booking-shipments ref="shipmentsRef" :booking="detail.data"/>
+      <delivery-booking-fees :booking="detail.data" @fees-changed="handleFeesChanged"/>
       <delivery-booking-documents :booking-id="detail.data?.id"/>
-      <app-panel title="跟踪信息">
-        <delivery-booking-tracking :booking="detail.data" :booking-id="id" @saved="loadDetail"/>
-      </app-panel>
     </div>
   </app-page>
 </template>
@@ -96,7 +87,6 @@ import deliveryBookingApi from "@/application/api/deliveryBookingApi.ts";
 import DeliveryBookingService from "@/application/service/DeliveryBookingService.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
-import DeliveryBookingTracking from "@/application/view/domain/delivery/DeliveryBookingTracking.vue";
 import DeliveryBookingRequests from "@/application/view/domain/delivery/DeliveryBookingRequests.vue";
 import DeliveryBookingShipments from "@/application/view/domain/delivery/DeliveryBookingShipments.vue";
 import DeliveryBookingFees from "@/application/view/domain/delivery/DeliveryBookingFees.vue";
@@ -114,6 +104,11 @@ const detail = useDataDetail<DeliveryBookingDto>();
 const bookingForm = useTemplateRef<FormInstance>("bookingForm");
 const shipmentsRef = useTemplateRef<InstanceType<typeof DeliveryBookingShipments>>("shipmentsRef");
 const formDisabled = computed(() => !detail.isEditing);
+const isMaterialExport = computed(() => detail.data?.goodType === 'MATERIAL' && (detail.data?.tradeMode === 'EXPORT' || !detail.data?.tradeMode));
+const buyerLocked = computed(() => isMaterialExport.value && !!detail.data?.buyerId);
+const sellerLocked = computed(() => isMaterialExport.value && !!detail.data?.sellerId);
+const buyerDisabled = computed(() => formDisabled.value || buyerLocked.value);
+const sellerDisabled = computed(() => formDisabled.value || sellerLocked.value);
 
 const loadDetail = async () => {
     detail.startLoading();

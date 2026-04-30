@@ -113,7 +113,6 @@ public class ProductionManager {
 
         var originalSchedule = productionScheduleRepository.require(scheduleId);
 
-        // 规则：仅 DRAFT 状态允许拆分（防止绕过调厂审批）
         AssertionUtils.must(originalSchedule.getStatus() == ProductionScheduleStatus.DRAFT,
             "排产已生效，不允许拆分。如需更换工厂请使用调厂功能");
 
@@ -145,7 +144,6 @@ public class ProductionManager {
 
         // 规则：只有 DRAFT 状态可以提交
         AssertionUtils.must(schedule.getStatus() == ProductionScheduleStatus.DRAFT, "只有草稿状态的排产可以提交");
-        // 规则：必填字段校验：工厂、交期、单价、数量 > 0
         AssertionUtils.must(schedule.getFactory() != null, "请先设置排产工厂");
         AssertionUtils.must(schedule.getDeliveryDate() != null, "请先设置工厂交期");
         AssertionUtils.must(schedule.getUnitPrice() != null, "请先设置加工单价");

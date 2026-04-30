@@ -16,9 +16,15 @@ public interface BulkShipmentRepository extends DomainRepository<BulkShipment, L
 
     List<BulkShipment> findByDeliveryBookingId(Long deliveryBookingId);
 
-    // 找可用于出运委托的走货计划：同客户、未提出运委托、草稿
-    @Query("SELECT s FROM BulkShipment s WHERE s.customer.id = :customerId AND s.deliveryRequestId IS NULL AND s.status = 'DRAFT'")
-    List<BulkShipment> findAvailableBulkShipmentsForDeliveryRequest(@Param("customerId") Long customerId);
+    // 找可用于出运委托的走货计划：同客户、未提出运委托、草稿、加工合同公司与seller一致
+    @Query("SELECT s FROM BulkShipment s " +
+           "LEFT JOIN s.productionSchedule ps " +
+           "LEFT JOIN ps.contract c " +
+           "WHERE s.customer.id = :customerId " +
+           "AND s.deliveryRequestId IS NULL " +
+           "AND s.status = 'DRAFT' " +
+           "AND c.company.id = :sellerId")
+    List<BulkShipment> findAvailableBulkShipmentsForDeliveryRequest(@Param("customerId") Long customerId, @Param("sellerId") Long sellerId);
 
     @Query("select coalesce(sum(b.shipQuantity), 0) from BulkShipment b where b.productionSchedule.id = :scheduleId and b.status = :status")
     Integer sumQuantityByProductionScheduleIdAndStatus(@Param("scheduleId") Long scheduleId, @Param("status") BulkShipmentStatus status);

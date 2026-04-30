@@ -309,7 +309,7 @@ const handleCreatePaymentRequest = async () => {
         <div class="space-x-1">
           <span>{{ detail.data!.payee?.shortName ?? '-' }}</span>
           <span>·</span>
-          <span>{{ detail.data!.payer?.name ?? '-' }}</span>
+          <span>{{ detail.data!.payer?.shortName }}</span>
         </div>
       </template>
 
@@ -349,7 +349,7 @@ const handleCreatePaymentRequest = async () => {
         <el-form ref="formRef" :disabled="!detail.isEditing" :model="detail.data" label-width="100px">
           <div class="grid grid-cols-2 gap-x-4">
             <el-form-item label="付款方">
-              <el-input :value="detail.data?.payer?.name" disabled />
+              <el-input :value="detail.data?.payer?.shortName" disabled />
             </el-form-item>
             <el-form-item label="收款方">
               <el-input :value="detail.data?.payee?.shortName" disabled />
@@ -407,11 +407,11 @@ const handleCreatePaymentRequest = async () => {
             <div class="text-gray-500 text-sm">业务方信息</div>
             <div class="text-sm">
               <span class="text-gray-400">买方：</span>
-              {{ detail.data?.deliveryBooking?.buyer?.name ?? '-' }}
+              {{ detail.data?.deliveryBooking?.buyer?.shortName }}
             </div>
             <div class="text-sm">
               <span class="text-gray-400">卖方：</span>
-              {{ detail.data?.deliveryBooking?.seller?.name ?? '-' }}
+              {{ detail.data?.deliveryBooking?.seller?.shortName }}
             </div>
           </div>
           <div class="space-y-2">

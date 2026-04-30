@@ -1,21 +1,16 @@
 package com.motiveschina.erp.application.service;
 
-import com.motiveschina.erp.application.converter.BulkShipmentCostSummaryConverter;
-import com.motiveschina.erp.application.model.dto.BulkShipmentCompanyShippingCostDto;
-import com.motiveschina.erp.application.model.dto.BulkShipmentCostSummaryItemDto;
-import com.motiveschina.erp.application.model.dto.BulkShipmentCostSummaryQueryResultDto;
-import com.motiveschina.erp.application.model.dto.CompanyDto;
-import com.motiveschina.erp.application.model.dto.CurrencyExchangeRateDto;
+import com.motiveschina.erp.application.converter.ShipmentCostLedgerConverter;
+import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.BulkShipmentCostSummaryQuery;
-import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCompanyCost;
-import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCompanyCost.CostType;
-import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCompanyCostRepository;
 import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostStatus;
-import com.motiveschina.erp.domain.bulk.cost.FeeTypeCate;
+import com.motiveschina.erp.domain.financial.cost.ShipmentCostFeeType;
+import com.motiveschina.erp.domain.financial.cost.ShipmentCostLedger;
+import com.motiveschina.erp.domain.financial.cost.ShipmentCostLedgerRepository;
+import com.motiveschina.erp.domain.financial.cost.ShipmentCostLedgerType;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
-import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
 import com.motiveschina.erp.domain.shared.constants.Currency;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.user.identity.DingDeptRepository;
@@ -31,7 +26,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -39,8 +33,8 @@ import java.util.stream.Collectors;
 public class BulkShipmentCostSummaryService {
 
     private final BulkShipmentRepository shipmentRepository;
-    private final BulkShipmentCompanyCostRepository companyCostRepository;
-    private final BulkShipmentCostSummaryConverter converter;
+    private final ShipmentCostLedgerRepository costLedgerRepository;
+    private final ShipmentCostLedgerConverter converter;
     private final CompanyRepository companyRepository;
     private final DingUserRepository dingUserRepository;
     private final DingDeptRepository dingDeptRepository;
@@ -52,12 +46,12 @@ public class BulkShipmentCostSummaryService {
             .map(BulkShipment::getId)
             .toList();
 
-        var companyCosts = companyCostRepository.findByShipmentIdInWithDetails(shipmentIds);
-        var companyCostMap = companyCosts.stream()
+        var costLedgers = costLedgerRepository.findByShipmentIdInWithDetails(shipmentIds);
+        var costLedgerMap = costLedgers.stream()
             .collect(Collectors.groupingBy(c -> c.getShipment().getId()));
 
         return shipments.stream()
-            .map(s -> toItemDto(s, companyCostMap.getOrDefault(s.getId(), List.of())))
+            .map(s -> toItemDto(s, costLedgerMap.getOrDefault(s.getId(), List.of())))
             .toList();
     }
 
@@ -98,12 +92,12 @@ public class BulkShipmentCostSummaryService {
         }
 
         var shipmentsWithDetails = shipmentRepository.findByIdsWithDetails(shipmentIds);
-        var companyCosts = companyCostRepository.findByShipmentIdInWithDetails(shipmentIds);
-        var companyCostMap = companyCosts.stream()
+        var costLedgers = costLedgerRepository.findByShipmentIdInWithDetails(shipmentIds);
+        var costLedgerMap = costLedgers.stream()
             .collect(Collectors.groupingBy(c -> c.getShipment().getId()));
 
         var allItems = shipmentsWithDetails.stream()
-            .map(s -> toItemDto(s, companyCostMap.getOrDefault(s.getId(), List.of())))
+            .map(s -> toItemDto(s, costLedgerMap.getOrDefault(s.getId(), List.of())))
             .toList();
 
         if (StringUtils.isNotBlank(query.getInvoiceNo())) {
@@ -170,7 +164,7 @@ public class BulkShipmentCostSummaryService {
             .toList();
     }
 
-    private BulkShipmentCostSummaryItemDto toItemDto(BulkShipment shipment, List<BulkShipmentCompanyCost> companyCosts) {
+    private BulkShipmentCostSummaryItemDto toItemDto(BulkShipment shipment, List<ShipmentCostLedger> costLedgers) {
         if (shipment == null) return null;
 
         var dto = new BulkShipmentCostSummaryItemDto();
@@ -247,19 +241,19 @@ public class BulkShipmentCostSummaryService {
         dto.setShippingCostUsd(shipment.getShippingCostUsd());
         dto.setTotalCostUsd(shipment.getTotalCostUsd());
 
-        var fabricCostUsd = companyCosts.stream()
-            .filter(c -> !Boolean.TRUE.equals(c.getIsOverseas()) 
-                && !Currency.isRmb(c.getCurrency()) 
-                && c.getCostType() == CostType.FABRIC)
+        var fabricCostUsd = costLedgers.stream()
+            .filter(c -> !Boolean.TRUE.equals(c.getIsOverseas())
+                         && !Currency.isRmb(c.getCurrency())
+                         && c.getCostType() == ShipmentCostLedgerType.FABRIC_RAW)
             .map(c -> c.getAmountUsd() != null ? c.getAmountUsd() : BigDecimal.ZERO)
             .reduce(BigDecimal.ZERO, BigDecimal::add)
             .setScale(2, RoundingMode.HALF_UP);
         dto.setFabricCostUsd(fabricCostUsd);
 
-        var accessoryCostUsd = companyCosts.stream()
-            .filter(c -> !Boolean.TRUE.equals(c.getIsOverseas()) 
-                && !Currency.isRmb(c.getCurrency()) 
-                && c.getCostType() == CostType.ACCESSORY)
+        var accessoryCostUsd = costLedgers.stream()
+            .filter(c -> !Boolean.TRUE.equals(c.getIsOverseas())
+                         && !Currency.isRmb(c.getCurrency())
+                         && c.getCostType() == ShipmentCostLedgerType.ACCESSORY_RAW)
             .map(c -> c.getAmountUsd() != null ? c.getAmountUsd() : BigDecimal.ZERO)
             .reduce(BigDecimal.ZERO, BigDecimal::add)
             .setScale(2, RoundingMode.HALF_UP);
@@ -268,56 +262,56 @@ public class BulkShipmentCostSummaryService {
         var domesticCostUsd = fabricCostUsd.add(accessoryCostUsd).setScale(2, RoundingMode.HALF_UP);
         dto.setDomesticCostUsd(domesticCostUsd);
 
-        var fabricCostRmb = companyCosts.stream()
-            .filter(c -> !Boolean.TRUE.equals(c.getIsOverseas()) 
-                && Currency.isRmb(c.getCurrency()) 
-                && c.getCostType() == CostType.FABRIC)
+        var fabricCostRmb = costLedgers.stream()
+            .filter(c -> !Boolean.TRUE.equals(c.getIsOverseas())
+                         && Currency.isRmb(c.getCurrency())
+                         && c.getCostType() == ShipmentCostLedgerType.FABRIC_RAW)
             .map(c -> c.getAmountRmbWithoutTax() != null ? c.getAmountRmbWithoutTax() : BigDecimal.ZERO)
             .reduce(BigDecimal.ZERO, BigDecimal::add)
             .setScale(2, RoundingMode.HALF_UP);
         dto.setFabricCostRmb(fabricCostRmb);
 
-        var accessoryCostRmb = companyCosts.stream()
-            .filter(c -> !Boolean.TRUE.equals(c.getIsOverseas()) 
-                && Currency.isRmb(c.getCurrency()) 
-                && c.getCostType() == CostType.ACCESSORY)
+        var accessoryCostRmb = costLedgers.stream()
+            .filter(c -> !Boolean.TRUE.equals(c.getIsOverseas())
+                         && Currency.isRmb(c.getCurrency())
+                         && c.getCostType() == ShipmentCostLedgerType.ACCESSORY_RAW)
             .map(c -> c.getAmountRmbWithoutTax() != null ? c.getAmountRmbWithoutTax() : BigDecimal.ZERO)
             .reduce(BigDecimal.ZERO, BigDecimal::add)
             .setScale(2, RoundingMode.HALF_UP);
         dto.setAccessoryCostRmb(accessoryCostRmb);
 
-        var processingCostRmbWithoutTax = companyCosts.stream()
-            .filter(c -> !Boolean.TRUE.equals(c.getIsOverseas()) 
-                && Currency.isRmb(c.getCurrency()) 
-                && c.getCostType() == CostType.PROCESSING)
+        var processingCostRmbWithoutTax = costLedgers.stream()
+            .filter(c -> !Boolean.TRUE.equals(c.getIsOverseas())
+                         && Currency.isRmb(c.getCurrency())
+                         && c.getCostType() == ShipmentCostLedgerType.PROCESSING_RAW)
             .map(c -> c.getAmountRmbWithoutTax() != null ? c.getAmountRmbWithoutTax() : BigDecimal.ZERO)
             .reduce(BigDecimal.ZERO, BigDecimal::add)
             .setScale(2, RoundingMode.HALF_UP);
         dto.setProcessingCostRmbWithoutTax(processingCostRmbWithoutTax);
 
-        var processingCostRmbWithTax = companyCosts.stream()
-            .filter(c -> !Boolean.TRUE.equals(c.getIsOverseas()) 
-                && Currency.isRmb(c.getCurrency()) 
-                && c.getCostType() == CostType.PROCESSING)
+        var processingCostRmbWithTax = costLedgers.stream()
+            .filter(c -> !Boolean.TRUE.equals(c.getIsOverseas())
+                         && Currency.isRmb(c.getCurrency())
+                         && c.getCostType() == ShipmentCostLedgerType.PROCESSING_RAW)
             .map(c -> c.getAmountRmbWithTax() != null ? c.getAmountRmbWithTax() : BigDecimal.ZERO)
             .reduce(BigDecimal.ZERO, BigDecimal::add)
             .setScale(2, RoundingMode.HALF_UP);
         dto.setProcessingCostRmbWithTax(processingCostRmbWithTax);
 
-        var portFeeRmb = companyCosts.stream()
-            .filter(c -> c.getCostType() == CostType.SHIPPING
-                && Currency.isRmb(c.getCurrency())
-                && (c.getFeeTypeCate() == FeeTypeCate.启运港费用
-                    || c.getFeeTypeCate() == FeeTypeCate.目的港费用))
+        var portFeeRmb = costLedgers.stream()
+            .filter(c -> c.getCostType() == ShipmentCostLedgerType.SHIPPING
+                         && Currency.isRmb(c.getCurrency())
+                         && (c.getFeeType() == ShipmentCostFeeType.ORIGIN_PORT_FEE
+                             || c.getFeeType() == ShipmentCostFeeType.DEST_PORT_FEE))
             .map(c -> c.getAmount() != null ? c.getAmount() : BigDecimal.ZERO)
             .reduce(BigDecimal.ZERO, BigDecimal::add)
             .setScale(2, RoundingMode.HALF_UP);
         dto.setPortFeeRmb(portFeeRmb);
 
-        var transportFeeRmb = companyCosts.stream()
-            .filter(c -> c.getCostType() == CostType.SHIPPING
-                && Currency.isRmb(c.getCurrency())
-                && c.getFeeTypeCate() == FeeTypeCate.运费)
+        var transportFeeRmb = costLedgers.stream()
+            .filter(c -> c.getCostType() == ShipmentCostLedgerType.SHIPPING
+                         && Currency.isRmb(c.getCurrency())
+                         && c.getFeeType() == ShipmentCostFeeType.FREIGHT)
             .map(c -> c.getAmount() != null ? c.getAmount() : BigDecimal.ZERO)
             .reduce(BigDecimal.ZERO, BigDecimal::add)
             .setScale(2, RoundingMode.HALF_UP);
@@ -334,7 +328,7 @@ public class BulkShipmentCostSummaryService {
         var forexUsd = shipment.getTotalAmount() != null ? shipment.getTotalAmount() : BigDecimal.ZERO;
         dto.setForeignExchangeAmountUsd(forexUsd.setScale(2, RoundingMode.HALF_UP));
 
-        var companyCostsTotal = companyCosts.stream()
+        var companyCostsTotal = costLedgers.stream()
             .map(c -> c.getAmountUsd() != null ? c.getAmountUsd() : BigDecimal.ZERO)
             .reduce(BigDecimal.ZERO, BigDecimal::add)
             .setScale(2, RoundingMode.HALF_UP);
@@ -367,28 +361,28 @@ public class BulkShipmentCostSummaryService {
             dto.setProfitRate(BigDecimal.ZERO);
         }
 
-        dto.setCompanyCosts(companyCosts.stream()
-            .map(converter::toCompanyCostDto)
+        dto.setCostLedgers(costLedgers.stream()
+            .map(converter::toDto)
             .toList());
 
-        dto.setCompanyShippingCosts(calculateCompanyShippingCosts(companyCosts));
+        dto.setCompanyShippingCosts(calculateCompanyShippingCosts(costLedgers));
 
         return dto;
     }
 
-    private List<BulkShipmentCompanyShippingCostDto> calculateCompanyShippingCosts(List<BulkShipmentCompanyCost> companyCosts) {
-        var shippingCosts = companyCosts.stream()
-            .filter(c -> c.getCostType() == CostType.SHIPPING
-                && c.getCompany() != null
-                && c.getFeeTypeCate() != null
-                && c.getGoodType() != null)
+    private List<BulkShipmentCompanyShippingCostDto> calculateCompanyShippingCosts(List<ShipmentCostLedger> costLedgers) {
+        var shippingCosts = costLedgers.stream()
+            .filter(c -> c.getCostType() == ShipmentCostLedgerType.SHIPPING
+                         && c.getOwnerCompany() != null
+                         && c.getFeeType() != null
+                         && c.getGoodType() != null)
             .toList();
 
         var grouped = shippingCosts.stream()
             .collect(Collectors.groupingBy(
-                c -> c.getCompany().getId(),
+                c -> c.getOwnerCompany().getId(),
                 Collectors.groupingBy(
-                    c -> c.getFeeTypeCate(),
+                    c -> c.getFeeType(),
                     Collectors.groupingBy(c -> c.getGoodType()))));
 
         var result = new java.util.ArrayList<BulkShipmentCompanyShippingCostDto>();

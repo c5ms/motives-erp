@@ -77,7 +77,7 @@
               <span class="order-no-link">{{ row.orderNo }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="客户" prop="customer.name" width="150" sortable />
+          <el-table-column label="客户" prop="customer.shortName" width="150" sortable />
           <el-table-column label="款号" prop="styleNo" width="100" sortable />
           <el-table-column label="交期" prop="deliveryDate" width="110" sortable>
             <template #default="{ row }">
@@ -142,7 +142,7 @@
               </div>
               <el-descriptions :column="1" border size="small" class="order-descriptions">
                 <el-descriptions-item label="订单编号">{{ selectedOrder.orderNo }}</el-descriptions-item>
-                <el-descriptions-item label="客户">{{ selectedOrder.customer.name }}</el-descriptions-item>
+                <el-descriptions-item label="客户">{{ selectedOrder.customer.shortName }}</el-descriptions-item>
                 <el-descriptions-item label="款号">{{ selectedOrder.styleNo }}</el-descriptions-item>
                 <el-descriptions-item label="交期">
                   <span :class="{ 'date-warning': selectedOrder.daysUntilDelivery <= 7 }">
@@ -334,7 +334,7 @@ const allOrders = ref<OrderTrackingDto[]>([
   {
     id: 3,
     orderNo: 'BO-2025-0125',
-    customer: { id: 3, name: 'Style Co.' },
+    customer: { id: 3, shortName: 'Style', name: 'Style Co.' },
     styleNo: 'ST-8803',
     deliveryDate: '2025-03-25',
     daysUntilDelivery: 15,
@@ -502,8 +502,6 @@ function getProductionProgressColor(percent: number): string {
 function getShipmentStatusLabel(status: string): string {
   const map: Record<string, string> = {
     PENDING: '待出运',
-    BOOKED: '已订舱',
-    SHIPPED: '已出运',
   };
   return map[status] || status;
 }
@@ -544,7 +542,7 @@ onUnmounted(() => {
 interface OrderTrackingDto {
   id: number;
   orderNo: string;
-  customer: { id: number; name: string };
+  customer: { id: number; shortName?: string; name: string };
   styleNo: string;
   deliveryDate: string;
   daysUntilDelivery: number;

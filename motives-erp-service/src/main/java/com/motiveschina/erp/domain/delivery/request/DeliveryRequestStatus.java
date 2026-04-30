@@ -6,8 +6,5 @@ public enum DeliveryRequestStatus implements DomainEnum {
     DRAFT,       // 草稿
     PENDING,     // 待受理
     ONGOING,     // 受理中
-    BOOKED,      // 已订舱
-    CARGO_READY, // 已齐货
-    SHIPPED,     // 已出运
-    DELIVERED    // 已送达
+    COMPLETED,   // 已完成
 }

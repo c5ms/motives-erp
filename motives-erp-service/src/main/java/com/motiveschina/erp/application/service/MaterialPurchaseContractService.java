@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.service;
 
+import com.motiveschina.erp.domain.material.shipment.MaterialShipmentRepository;
 import com.motiveschina.erp.domain.shared.constants.Currency;
 import com.motiveschina.erp.application.converter.MaterialPurchaseContractConverter;
 import com.motiveschina.erp.application.converter.MaterialPurchaseContractFeeConverter;
@@ -45,7 +46,7 @@ public class MaterialPurchaseContractService {
     private final MaterialPurchaseContractRepository materialPurchaseContractRepository;
     private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
     private final MaterialPurchaseContractEntryRepository materialPurchaseContractEntryRepository;
-    private final MaterialPurchaseShipmentRepository materialPurchaseShipmentRepository;
+    private final MaterialShipmentRepository materialShipmentRepository;
 
     private final PurchaseManager purchaseManager;
 
@@ -197,7 +198,7 @@ public class MaterialPurchaseContractService {
     public void delete(Long id) {
         var contract = materialPurchaseContractRepository.require(id);
         AssertionUtils.must(contract.canDelete(), "只有草稿或撤销状态的合同可以删除");
-        AssertionUtils.must(!materialPurchaseShipmentRepository.existsByContractId(contract.getId()), "合同关联的物料已出运，无法删除");
+        AssertionUtils.must(!materialShipmentRepository.existsByContractId(contract.getId()), "合同关联的物料已出运，无法删除");
 
         purchaseManager.deleteContract(contract);
     }

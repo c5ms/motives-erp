@@ -3,10 +3,11 @@ package com.motiveschina.erp.application.model.dto;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.DeliveryBookingVo;
-import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
+import com.motiveschina.erp.domain.shared.model.DeliveryGoodType;
 import com.motiveschina.erp.domain.delivery.core.ContainerMode;
 import com.motiveschina.erp.domain.delivery.core.DeliveryTradeMode;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestStatus;
+import com.motiveschina.erp.domain.shared.model.BusinessMode;
 import com.motiveschina.erp.domain.shared.model.TransportType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -43,11 +44,20 @@ public class DeliveryRequestDto {
     @Schema(description = "客户", accessMode = Schema.AccessMode.READ_ONLY)
     private CustomerVo customerVo;
 
-    @Schema(description = "卖方ID", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "卖方ID")
     private Long sellerId;
 
     @Schema(description = "卖方", accessMode = Schema.AccessMode.READ_ONLY)
     private CompanyVo seller;
+
+    @Schema(description = "买方ID")
+    private Long buyerId;
+
+    @Schema(description = "买方", accessMode = Schema.AccessMode.READ_ONLY)
+    private CompanyVo buyer;
+
+    @Schema(description = "业务模式", accessMode = Schema.AccessMode.READ_ONLY)
+    private BusinessMode businessMode;
 
     @Schema(description = "船期")
     private LocalDate shipDate;

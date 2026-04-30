@@ -28,7 +28,7 @@
           <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.InvoiceMatchRequestStatus)" />
           <el-table-column label="供应商" min-width="115">
             <template #default="{ row }">
-              {{ row.supplier?.shortName || row.supplier?.name || '-' }}
+              {{ row.supplier?.shortName }}
             </template>
           </el-table-column>
           <el-table-column align="right" label="发票金额汇总" prop="invoiceTotalAmount" width="120">

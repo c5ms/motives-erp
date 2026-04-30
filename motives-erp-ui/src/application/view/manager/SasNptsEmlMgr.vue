@@ -32,7 +32,7 @@
           <el-table-column label="手册类型" prop="emlType" width="90" />
           <el-table-column label="加工厂" prop="factory" width="140" show-overflow-tooltip>
             <template #default="{ row }">
-              {{ row.factory?.shortName || row.factory?.name || '-' }}
+              {{ row.factory?.shortName }}
             </template>
           </el-table-column>
           <el-table-column label="经营企业名称" prop="bizopEtpsNm" min-width="160" show-overflow-tooltip />
@@ -120,7 +120,7 @@ const handleDelete = async (row: SasNptsEmlHeadDto) => {
 const handleFactorySelected = async (factory: FactoryDto | null) => {
   if (!factory || !factory.id) return;
   try {
-    await Notifier.messageConfirm(`确认以加工厂【${factory.shortName || factory.name}】创建加贸手册吗？`);
+    await Notifier.messageConfirm(`确认以加工厂【${factory.shortName}】创建加贸手册吗？`);
   } catch {
     // 取消
     return;

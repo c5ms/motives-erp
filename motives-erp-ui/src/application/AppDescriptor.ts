@@ -69,7 +69,8 @@ import SasInvtHeadMgr from "@/application/view/manager/SasInvtHeadMgr.vue";
 import StockCollateOrderMgr from "@/application/view/manager/StockCollateOrderMgr.vue";
 import InvoiceMgr from "@/application/view/manager/InvoiceMgr.vue";
 import InvoiceMatchRequestMgr from "@/application/view/manager/InvoiceMatchRequestMgr.vue";
-import MaterialLedgerMgr from "@/application/view/manager/MaterialLedgerMgr.vue";
+import MaterialInboundLedgerMgr from "@/application/view/manager/MaterialInboundLedgerMgr.vue";
+import MaterialIntercompanyLedgerMgr from "@/application/view/manager/MaterialIntercompanyLedgerMgr.vue";
 import BulkShipmentCostMgr from "@/application/view/manager/BulkShipmentCostMgr.vue";
 import BulkShipmentCostSummaryMgr from "@/application/view/manager/BulkShipmentCostSummaryMgr.vue";
 import PaymentRequestMgr from "@/application/view/manager/PaymentRequestMgr.vue";
@@ -199,7 +200,8 @@ export default createApplication({
         {label: "加工费结算", name: SystemPages.production_settlement_mgr, path: "/ProductionSettlementMgr", component: ProductionSettlementMgr},
         {label: "船务费结算", name: SystemPages.delivery_booking_settlement_mgr, path: "/DeliveryBookingSettlementMgr", component: DeliveryBookingSettlementMgr},
         {label: "成本率", name: SystemPages.profit_rate_mgr, path: "/ProfitRateMgr", component: ProfitRateMgr},
-        {label: "物料台账", name: SystemPages.material_ledger_mgr, path: "/MaterialLedgerMgr", component: MaterialLedgerMgr},
+        {label: "物料台账", name: SystemPages.material_inbound_ledger_mgr, path: "/MaterialInboundLedgerMgr", component: MaterialInboundLedgerMgr},
+        {label: "跨公司台账", name: SystemPages.material_intercompany_ledger_mgr, path: "/MaterialIntercompanyLedgerMgr", component: MaterialIntercompanyLedgerMgr},
         {label: "走货成本单", name: SystemPages.bulk_shipment_cost_mgr, path: "/BulkShipmentCostMgr", component: BulkShipmentCostMgr},
         {label: "成本统计报表", name: SystemPages.bulk_shipment_cost_summary_mgr, path: "/BulkShipmentCostSummaryMgr", component: BulkShipmentCostSummaryMgr},
         {label: "物流账单", name: SystemPages.logistics_bill_request_mgr, path: "/LogisticsBillRequestMgr", component: LogisticsBillRequestMgr},

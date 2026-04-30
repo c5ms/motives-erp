@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.actions;
 
-import com.motiveschina.erp.domain.settlement.ProductionSettlement;
-import com.motiveschina.erp.domain.settlement.ProductionSettlementStatus;
+import com.motiveschina.erp.domain.financial.settlement.ProductionSettlement;
+import com.motiveschina.erp.domain.financial.settlement.ProductionSettlementStatus;
 import com.motiveschina.erp.framework.core.action.AbstractActionChecker;
 import com.motiveschina.erp.framework.core.action.Allow;
 import org.springframework.stereotype.Component;

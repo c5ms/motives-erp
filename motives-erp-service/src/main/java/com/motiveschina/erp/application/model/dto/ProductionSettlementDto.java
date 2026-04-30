@@ -6,7 +6,7 @@ import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.ProductionContractVo;
-import com.motiveschina.erp.domain.settlement.ProductionSettlementStatus;
+import com.motiveschina.erp.domain.financial.settlement.ProductionSettlementStatus;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;

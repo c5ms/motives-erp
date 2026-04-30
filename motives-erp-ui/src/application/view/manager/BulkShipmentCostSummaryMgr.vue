@@ -144,13 +144,13 @@
                  <template #default="{row}">{{ utils.formatter.money(getCompanyCost(row, company.id!, 'PROCESSING')?.amountUsd ?? 0, {currency: 'USD'}) }}</template>
                </el-table-column>
                <el-table-column label="$成衣启运港杂" width="110" align="right">
-                 <template #default="{row}">{{ utils.formatter.money(getCompanyShippingCost(row, company.id!, 'BULK', '启运港费用') ?? 0, {currency: 'USD'}) }}</template>
+                 <template #default="{row}">{{ utils.formatter.money(getCompanyShippingCost(row, company.id!, 'BULK', 'ORIGIN_PORT_FEE') ?? 0, {currency: 'USD'}) }}</template>
                </el-table-column>
                <el-table-column label="$成衣目的港杂" width="110" align="right">
-                 <template #default="{row}">{{ utils.formatter.money(getCompanyShippingCost(row, company.id!, 'BULK', '目的港费用') ?? 0, {currency: 'USD'}) }}</template>
+                 <template #default="{row}">{{ utils.formatter.money(getCompanyShippingCost(row, company.id!, 'BULK', 'DEST_PORT_FEE') ?? 0, {currency: 'USD'}) }}</template>
                </el-table-column>
                <el-table-column label="$成衣运费" width="100" align="right">
-                 <template #default="{row}">{{ utils.formatter.money(getCompanyShippingCost(row, company.id!, 'BULK', '运费') ?? 0, {currency: 'USD'}) }}</template>
+                 <template #default="{row}">{{ utils.formatter.money(getCompanyShippingCost(row, company.id!, 'BULK', 'FREIGHT') ?? 0, {currency: 'USD'}) }}</template>
                </el-table-column>
                <el-table-column label="$物料船务费" width="100" align="right">
                  <template #default="{row}">{{ utils.formatter.money(getCompanyShippingCost(row, company.id!, 'MATERIAL') ?? 0, {currency: 'USD'}) }}</template>
@@ -214,7 +214,7 @@ import bulkShipmentCostApi from '@/application/api/bulkShipmentCostApi'
 import type { BulkShipmentCostSummaryItemDto } from '@/application/model/dto/BulkShipmentCostSummaryItemDto'
 import type { BulkShipmentCostSummaryQuery } from '@/application/model/query/BulkShipmentCostSummaryQuery'
 import type { CompanyDto } from '@/application/model/dto/CompanyDto'
-import type { FeeTypeCate, GoodType } from '@/application/model/dto/BulkShipmentCompanyShippingCostDto'
+import type { BulkShipmentCompanyShippingCostDto, ShipmentCostFeeType, GoodType } from '@/application/model/dto/BulkShipmentCompanyShippingCostDto'
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue'
 import StyleSelectV2 from '@/application/view/support/select/StyleSelectV2.vue'
 import BulkBudgetLink from '@/application/view/support/link/BulkBudgetLink.vue'
@@ -234,10 +234,10 @@ const summaryData = ref({
 })
 
 const getCompanyCost = (row: BulkShipmentCostSummaryItemDto, companyId: number, costType: string) => {
-  return row.companyCosts?.find(c => c.companyId === companyId && c.costType === costType)
+  return row.companyShippingCosts?.find((c: BulkShipmentCompanyShippingCostDto) => c.companyId === companyId && c.costType === costType)
 }
 
-const getCompanyShippingCost = (row: BulkShipmentCostSummaryItemDto, companyId: number, goodType: GoodType, feeTypeCate?: FeeTypeCate) => {
+const getCompanyShippingCost = (row: BulkShipmentCostSummaryItemDto, companyId: number, goodType: GoodType, feeTypeCate?: ShipmentCostFeeType) => {
   if (feeTypeCate) {
     return row.companyShippingCosts?.find(c => c.companyId === companyId && c.goodType === goodType && c.feeTypeCate === feeTypeCate)?.amountUsd
   }

@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.sys.company;
 
+import cn.hutool.core.util.BooleanUtil;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
@@ -93,6 +94,14 @@ public class Company extends AbstractDomainRoot {
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
     private CompanyStatus status = CompanyStatus.DRAFT;
+
+    public boolean isDomestic() {
+        return BooleanUtil.isFalse(this.isOverseas);
+    }
+
+    public boolean isOverseas() {
+        return BooleanUtil.isTrue(this.isOverseas);
+    }
 
     public void enable() {
         AssertionUtils.must(this.status == CompanyStatus.DISABLED, "公司状态无效");

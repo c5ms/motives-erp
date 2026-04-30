@@ -4,14 +4,13 @@ import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.financial.LogisticsBillRequest;
 import com.motiveschina.erp.domain.financial.LogisticsBillRequestDeptRepository;
 import com.motiveschina.erp.domain.financial.LogisticsBillRequestRepository;
-import com.motiveschina.erp.domain.financial.OtherFee;
-import com.motiveschina.erp.domain.financial.OtherFeeRepository;
-import com.motiveschina.erp.domain.payment.PaymentRequest;
-import com.motiveschina.erp.domain.payment.PaymentRequestAdvanceOffsetRepository;
-import com.motiveschina.erp.domain.payment.PaymentRequestBiz;
-import com.motiveschina.erp.domain.settlement.DeliveryBookingSettlementRepository;
-import com.motiveschina.erp.domain.settlement.MaterialPurchaseSettlementRepository;
-import com.motiveschina.erp.domain.settlement.ProductionSettlementRepository;
+import com.motiveschina.erp.domain.financial.otherfee.OtherFeeRepository;
+import com.motiveschina.erp.domain.financial.payment.PaymentRequest;
+import com.motiveschina.erp.domain.financial.payment.PaymentRequestAdvanceOffsetRepository;
+import com.motiveschina.erp.domain.financial.payment.PaymentRequestBiz;
+import com.motiveschina.erp.domain.financial.settlement.DeliveryBookingSettlementRepository;
+import com.motiveschina.erp.domain.financial.settlement.MaterialPurchaseSettlementRepository;
+import com.motiveschina.erp.domain.financial.settlement.ProductionSettlementRepository;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -58,7 +57,6 @@ public class PaymentManager {
         // 1. 采购结算单金额合计
         var materialSettlements = materialSettlementRepository.findByPaymentRequestId(paymentRequest.getId());
         for (var settlement : materialSettlements) {
-            // 公式：gross += settlement.totalAmount
             if (settlement.getTotalAmount() != null) {
                 gross = NumberUtil.add(gross, settlement.getTotalAmount());
             }
@@ -67,7 +65,6 @@ public class PaymentManager {
         // 2. 加工结算单金额合计
         var productionSettlements = productionSettlementRepository.findByPaymentRequestId(paymentRequest.getId());
         for (var settlement : productionSettlements) {
-            // 公式：gross += settlement.totalAmount
             if (settlement.getTotalAmount() != null) {
                 gross = NumberUtil.add(gross, settlement.getTotalAmount());
             }
@@ -76,7 +73,6 @@ public class PaymentManager {
         // 3. 物流部门费用合计
         var deptFees = logisticsBillRequestDeptRepository.findByPaymentRequestId(paymentRequest.getId());
         for (var deptFee : deptFees) {
-            // 公式：gross += deptFee.amount
             if (deptFee.getAmount() != null) {
                 gross = NumberUtil.add(gross, deptFee.getAmount());
             }
@@ -97,19 +93,16 @@ public class PaymentManager {
         if (paymentRequest.getBiz() == PaymentRequestBiz.PURCHASE
             || paymentRequest.getBiz() == PaymentRequestBiz.PRODUCTION) {
             for (var o : advanceOffsetRepository.findBySettlementPaymentRequestIdOrderById(paymentRequest.getId())) {
-                // 公式：offsetSum += offset.amount
                 if (o.getAmount() != null) {
                     offsetSum = NumberUtil.add(offsetSum, o.getAmount());
                 }
             }
         }
 
-        // 公式：offsetRounded = offsetSum.round(2)
         BigDecimal offsetRounded = offsetSum.setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
         paymentRequest.setAdvanceOffsetTotalAmount(offsetRounded);
 
         // 6. 计算净金额：结算合计 − 预付抵扣
-        // 公式：net = gross - offsetSum
         BigDecimal net = NumberUtil.sub(gross, offsetSum).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
         // 规则：净金额不可为负（预付款抵扣超过结算金额）
         if (NumberUtil.isLess(net, BigDecimal.ZERO)) {

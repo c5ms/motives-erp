@@ -14,7 +14,7 @@
               </tr>
               <tr>
                 <td class="border border-black px-2 py-1 bg-gray-50 w-16">供方：</td>
-                <td class="border border-black px-2 py-1">{{ supplier?.shortName || supplier?.name || '-' }}</td>
+                <td class="border border-black px-2 py-1">{{ supplier?.shortName }}</td>
                 <td class="border border-black px-2 py-1 bg-gray-50 w-16">需方：</td>
                 <td class="border border-black px-2 py-1" colspan="7">{{ company?.name || customer?.name || '-' }}</td>
               </tr>
@@ -116,7 +116,7 @@
                   <td class="border border-black px-2 py-1 bg-gray-50 w-20">收料工厂：</td>
                   <td class="border border-black px-2 py-1">{{ group.factoryName }}</td>
                   <td class="border border-black px-2 py-1 bg-gray-50 w-16">供应商：</td>
-                  <td class="border border-black px-2 py-1">{{ supplier?.shortName || supplier?.name || '-' }}</td>
+                  <td class="border border-black px-2 py-1">{{ supplier?.shortName }}</td>
                   <td class="border border-black px-2 py-1 bg-gray-50 w-16">批次：</td>
                   <td class="border border-black px-2 py-1">{{ receipt.batchDate ? utils.formatter.date(receipt.batchDate, 'YYYY/M/D') : '-' }}</td>
                 </tr>

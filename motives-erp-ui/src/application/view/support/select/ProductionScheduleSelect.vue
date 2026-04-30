@@ -61,7 +61,7 @@ function getStatusLabel(status: string): string {
 function getDisplayText(schedule: ProductionScheduleDto | null): string {
   if (!schedule) return '';
   const no = schedule.bulkOrder?.no ?? '';
-  const factory = schedule.factory?.shortName ?? schedule.factory?.name ?? '';
+  const factory = schedule.factory?.shortName ?? '';
   return [no, factory].filter(Boolean).join(' ');
 }
 

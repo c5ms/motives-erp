@@ -1,12 +1,15 @@
 package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.DeliveryRequestDto;
+import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.DeliveryBookingVo;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingRepository;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
+import com.motiveschina.erp.domain.shared.model.DeliveryGoodType;
+import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
@@ -19,6 +22,7 @@ public class DeliveryRequestConverter {
 
     private final BulkShipmentRepository bulkShipmentRepository;
     private final DeliveryBookingRepository deliveryBookingRepository;
+    private final CompanyRepository companyRepository;
     private final ModelMapper modelMapper;
 
 
@@ -33,7 +37,7 @@ public class DeliveryRequestConverter {
             break;
         }
         String invoiceNo;
-        if (request.getGoodType() == com.motiveschina.erp.domain.delivery.core.DeliveryGoodType.MATERIAL) {
+        if (request.getGoodType() == DeliveryGoodType.MATERIAL) {
             invoiceNo = request.getInvoiceNo();
         } else {
             var invoiceNos = request.getInvoiceNos();
@@ -50,6 +54,11 @@ public class DeliveryRequestConverter {
             .setBulkShipmentNo(bulkShipmentNo)
             .setInvoiceNo(invoiceNo)
             .setDeliveryOrderId(deliveryBookingId)
-            .setDeliveryBookingVo(Optional.ofNullable(deliveryBookingId).flatMap(deliveryBookingRepository::findById).map(b -> modelMapper.map(b, DeliveryBookingVo.class)).orElse(null));
+            .setDeliveryBookingVo(Optional.ofNullable(deliveryBookingId).flatMap(deliveryBookingRepository::findById).map(b -> modelMapper.map(b, DeliveryBookingVo.class)).orElse(null))
+            .setBuyerId(request.getBuyer() != null ? request.getBuyer().getId() : null)
+            .setBuyer(Optional.ofNullable(request.getBuyer()).map(b -> modelMapper.map(b, CompanyVo.class)).orElse(null))
+            .setSellerId(request.getSeller() != null ? request.getSeller().getId() : null)
+            .setSeller(Optional.ofNullable(request.getSeller()).map(s -> modelMapper.map(s, CompanyVo.class)).orElse(null))
+            .setBusinessMode(request.getBusinessMode());
     }
 }

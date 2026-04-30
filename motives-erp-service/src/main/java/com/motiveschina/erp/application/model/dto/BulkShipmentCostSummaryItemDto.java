@@ -8,8 +8,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-import com.motiveschina.erp.application.model.dto.BulkShipmentCompanyShippingCostDto;
-
 @Data
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Schema(description = "走货成本统计明细项")
@@ -144,8 +142,8 @@ public class BulkShipmentCostSummaryItemDto {
     @Schema(description = "汇率列表")
     private List<CurrencyExchangeRateDto> exchangeRates;
 
-    @Schema(description = "各主体费用明细")
-    private List<BulkShipmentCompanyCostDto> companyCosts;
+    @Schema(description = "成本账明细")
+    private List<ShipmentCostLedgerDto> costLedgers;
 
     @Schema(description = "各主体船务费明细")
     private List<BulkShipmentCompanyShippingCostDto> companyShippingCosts;

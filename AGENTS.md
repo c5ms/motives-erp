@@ -9,9 +9,9 @@
 | 规则          | 明确定义                                           | 验收标准                         | 示例                                                                                          |
 | ----------- | ---------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------- |
 | **禁止硬编码值**  | 不使用未定义的字符串/数值作为业务判断条件                          | 所有状态/类型判断使用枚举或 SysDictionary | ✅ `status === CustomerStatus.DRAFT.name`  ❌ `status === "DRAFT"`                            |
-| **注释规范**    | 分层注释：类职责、方法场景、业务规则                             | 注释解释"为什么"而非"做什么"             | ✅ 类注释包含职责和核心概念  ❌ `// 设置状态为DRAFT`                                                           |
-| **公式锚点**    | 关键计算公式必须标记 `公式：xxx=xxx`，使用单行 `//` 形式            | 所有计算方法必须有公式注释                | ✅ `// 公式：订单总数量 = Σ(item.totalQuantity)`                                                     |
-| **规则锚点**    | 业务规则必须标记 `规则：xxx`，使用单行 `//` 形式                  | 所有状态转换/校验规则必须有规则注释           | ✅ `// 规则：订单提交需报价单已生效`                                                                       |
+| **注释规范**    | 分层注释：类职责、方法场景、业务规则；位置：方法签名优先，方法体内删除过程注释                             | 注释解释"为什么"；JavaDoc 集中规则/公式             | ✅ JavaDoc 集中场景+规则+公式  ❌ 行内 `// 设置` `// 计算` `// 处理`                                                           |
+| **公式锚点**    | 关键计算公式必须标记 `公式：xxx=xxx`；格式：中文含义而非技术变量；使用单行 `//` 形式            | 所有计算方法必须有公式注释；公式用业务术语                | ✅ `// 公式：入账金额 = 结算数量 × 开票单价`  ❌ `// 公式：amount = qty × price`                                                     |
+| **规则锚点**    | 业务规则必须标记 `规则：xxx`；格式：准入约束而非过程描述；使用单行 `//` 形式                  | 所有状态转换/校验规则必须有规则注释；规则表达约束条件           | ✅ `// 规则：订舱生效才算已出运`  ❌ `// 规则：计算成本单价`                                                                       |
 | **语义化命名**   | 业务变量名语义清晰，避免无意义缩写                              | 变量名能表达业务含义                   | ✅ `customerCode`  ❌ `code1`                                                                 |
 | **禁止无意义换行** | 非链式调用场景禁止将逻辑上属于同一行的代码换行书写；方法入参少于 5 个禁止换行；不考虑行长 | 方法调用、方法签名、条件表达式等保持在一行        | ✅ `AssertionUtils.must(condition, "错误信息")`  ❌ `AssertionUtils.must(condition,\n    "错误信息")` |
 
@@ -209,17 +209,16 @@
 ***
 
 <!-- gitnexus:start -->
-
 # GitNexus — Code Intelligence
 
-This project is indexed by GitNexus as **motives-erp** (23696 symbols, 55855 relationships, 300 execution flows). Use the GitNexus MCP tools to understand code, assess impact, and navigate safely.
+This project is indexed by GitNexus as **motives-erp** (24861 symbols, 59517 relationships, 300 execution flows). Use the GitNexus MCP tools to understand code, assess impact, and navigate safely.
 
 > If any GitNexus tool warns the index is stale, run `npx gitnexus analyze` in terminal first.
 
 ## Always Do
 
 - **MUST run impact analysis before editing any symbol.** Before modifying a function, class, or method, run `gitnexus_impact({target: "symbolName", direction: "upstream"})` and report the blast radius (direct callers, affected processes, risk level) to the user.
-- **MUST run** **`gitnexus_detect_changes()`** **before committing** to verify your changes only affect expected symbols and execution flows.
+- **MUST run `gitnexus_detect_changes()` before committing** to verify your changes only affect expected symbols and execution flows.
 - **MUST warn the user** if impact analysis returns HIGH or CRITICAL risk before proceeding with edits.
 - When exploring unfamiliar code, use `gitnexus_query({query: "concept"})` to find execution flows instead of grepping. It returns process-grouped results ranked by relevance.
 - When you need full context on a specific symbol — callers, callees, which execution flows it participates in — use `gitnexus_context({name: "symbolName"})`.
@@ -233,22 +232,22 @@ This project is indexed by GitNexus as **motives-erp** (23696 symbols, 55855 rel
 
 ## Resources
 
-| Resource                                     | Use for                                  |
-| -------------------------------------------- | ---------------------------------------- |
-| `gitnexus://repo/motives-erp/context`        | Codebase overview, check index freshness |
-| `gitnexus://repo/motives-erp/clusters`       | All functional areas                     |
-| `gitnexus://repo/motives-erp/processes`      | All execution flows                      |
-| `gitnexus://repo/motives-erp/process/{name}` | Step-by-step execution trace             |
+| Resource | Use for |
+|----------|---------|
+| `gitnexus://repo/motives-erp/context` | Codebase overview, check index freshness |
+| `gitnexus://repo/motives-erp/clusters` | All functional areas |
+| `gitnexus://repo/motives-erp/processes` | All execution flows |
+| `gitnexus://repo/motives-erp/process/{name}` | Step-by-step execution trace |
 
 ## CLI
 
-| Task                                         | Read this skill file                                        |
-| -------------------------------------------- | ----------------------------------------------------------- |
-| Understand architecture / "How does X work?" | `.claude/skills/gitnexus/gitnexus-exploring/SKILL.md`       |
-| Blast radius / "What breaks if I change X?"  | `.claude/skills/gitnexus/gitnexus-impact-analysis/SKILL.md` |
-| Trace bugs / "Why is X failing?"             | `.claude/skills/gitnexus/gitnexus-debugging/SKILL.md`       |
-| Rename / extract / split / refactor          | `.claude/skills/gitnexus/gitnexus-refactoring/SKILL.md`     |
-| Tools, resources, schema reference           | `.claude/skills/gitnexus/gitnexus-guide/SKILL.md`           |
-| Index, status, clean, wiki CLI commands      | `.claude/skills/gitnexus/gitnexus-cli/SKILL.md`             |
+| Task | Read this skill file |
+|------|---------------------|
+| Understand architecture / "How does X work?" | `.claude/skills/gitnexus/gitnexus-exploring/SKILL.md` |
+| Blast radius / "What breaks if I change X?" | `.claude/skills/gitnexus/gitnexus-impact-analysis/SKILL.md` |
+| Trace bugs / "Why is X failing?" | `.claude/skills/gitnexus/gitnexus-debugging/SKILL.md` |
+| Rename / extract / split / refactor | `.claude/skills/gitnexus/gitnexus-refactoring/SKILL.md` |
+| Tools, resources, schema reference | `.claude/skills/gitnexus/gitnexus-guide/SKILL.md` |
+| Index, status, clean, wiki CLI commands | `.claude/skills/gitnexus/gitnexus-cli/SKILL.md` |
 
 <!-- gitnexus:end -->

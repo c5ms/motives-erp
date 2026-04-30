@@ -12,7 +12,7 @@ import com.motiveschina.erp.application.model.query.PaymentRequestQuery;
 import com.motiveschina.erp.application.model.vo.MaterialPurchaseContractVo;
 import com.motiveschina.erp.application.model.vo.ProductionContractVo;
 import com.motiveschina.erp.application.service.PaymentRequestService;
-import com.motiveschina.erp.domain.payment.PaymentRequestBiz;
+import com.motiveschina.erp.domain.financial.payment.PaymentRequestBiz;
 import com.motiveschina.erp.domain.shared.model.PayeeType;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;

@@ -25,7 +25,7 @@
                 <span>{{ budgetDetail.data.no || '-' }}</span>
               </el-form-item>
               <el-form-item :rules="[{ required: true, message: '客户必填' }]" label="客户" prop="customerId">
-                <span>{{ budgetDetail.data.customer?.name || '-' }}</span>
+                <span>{{ budgetDetail.data.customer?.shortName }}</span>
               </el-form-item>
               <el-form-item :rules="[{ required: true, message: '款式必填' }]" label="订单款式" prop="styleId">
                 <style-select-v2 v-if="budgetDetail.isEditing" v-model="budgetDetail.data.styleId" :disabled="!!budgetDetail.data.id" />

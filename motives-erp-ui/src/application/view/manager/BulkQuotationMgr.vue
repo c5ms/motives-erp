@@ -26,7 +26,7 @@
         <el-table :data="grid.rows" border height="100%" row-key="id">
           <el-table-column label="编号" prop="no" width="130" :formatter="appGridFormatter.link(handleEdit)" />
           <el-table-column label="状态" prop="status" width="90" :formatter="appGridFormatter.dict(SysDictionary.BulkQuotationStatus)" />
-          <el-table-column label="客户" prop="customer.name" />
+          <el-table-column label="客户" prop="customer.shortName" />
           <el-table-column label="款号" prop="style.styleNo" width="110" />
           <el-table-column label="款名" prop="style.styleName" width="150" />
           <el-table-column label="报价轮次" prop="quotationRound" />

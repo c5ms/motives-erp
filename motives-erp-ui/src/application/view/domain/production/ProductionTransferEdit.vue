@@ -27,7 +27,7 @@
       <app-panel title="排产信息">
         <el-descriptions :column="3" border label-width="8em">
           <el-descriptions-item label="原排产 ID">{{ fromSchedule?.id ?? '–' }}</el-descriptions-item>
-          <el-descriptions-item label="加工厂">{{ fromSchedule?.factory?.shortName ?? fromSchedule?.factory?.name ?? '–' }}</el-descriptions-item>
+          <el-descriptions-item label="加工厂">{{ fromSchedule?.factory?.shortName }}</el-descriptions-item>
           <el-descriptions-item label="订单编号">{{ fromSchedule?.bulkOrder?.no ?? '–' }}</el-descriptions-item>
           <el-descriptions-item label="客户订单号">{{ [fromSchedule?.bulkOrder?.po, fromSchedule?.bulkOrder?.poItem].filter(Boolean).join('-') || '–' }}</el-descriptions-item>
           <el-descriptions-item label="原工厂交期">{{ fromSchedule?.deliveryDate ? utils.formatter.date(fromSchedule.deliveryDate, SystemConsts.format_date) : '–' }}</el-descriptions-item>

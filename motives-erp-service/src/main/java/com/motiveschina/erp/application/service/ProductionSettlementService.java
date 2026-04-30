@@ -12,13 +12,14 @@ import com.motiveschina.erp.application.model.dto.ProductionSettlementFeeDto;
 import com.motiveschina.erp.application.model.query.ProductionSettlementQuery;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
+import com.motiveschina.erp.domain.financial.settlement.ProductionSettlementFee;
 import com.motiveschina.erp.domain.production.schedule.ProductionContractFee;
 import com.motiveschina.erp.domain.production.schedule.ProductionContractFeeRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionContractRepository;
-import com.motiveschina.erp.domain.settlement.ProductionSettlement;
-import com.motiveschina.erp.domain.settlement.ProductionSettlementFeeRepository;
-import com.motiveschina.erp.domain.settlement.ProductionSettlementRepository;
-import com.motiveschina.erp.domain.settlement.ProductionSettlementStatus;
+import com.motiveschina.erp.domain.financial.settlement.ProductionSettlement;
+import com.motiveschina.erp.domain.financial.settlement.ProductionSettlementFeeRepository;
+import com.motiveschina.erp.domain.financial.settlement.ProductionSettlementRepository;
+import com.motiveschina.erp.domain.financial.settlement.ProductionSettlementStatus;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -177,7 +178,7 @@ public class ProductionSettlementService {
 
         BigDecimal totalFeeAmount = BigDecimal.ZERO;
         for (var dto : feeDtos) {
-            var fee = BeanUtil.copyProperties(dto, com.motiveschina.erp.domain.settlement.ProductionSettlementFee.class);
+            var fee = BeanUtil.copyProperties(dto, ProductionSettlementFee.class);
             fee.setSettlement(settlement);
             fee.setShipment(shipment);
             settlement.addSettlementFee(fee);

@@ -2,13 +2,15 @@ package com.motiveschina.erp.domain.delivery.request;
 
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.delivery.core.ContainerMode;
-import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
+import com.motiveschina.erp.domain.shared.model.DeliveryGoodType;
 import com.motiveschina.erp.domain.delivery.core.DeliveryTradeMode;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipment;
+import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.shared.model.BusinessMode;
 import com.motiveschina.erp.domain.shared.model.TransportType;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
+import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -31,6 +33,25 @@ import java.util.List;
 @Setter
 @FieldNameConstants
 public class DeliveryRequest extends AbstractDomainRoot {
+
+    // ====== 业务归纳点 ======
+
+    // 用户输入 交易对手、利润账交易对手、DeliveryBooking过滤
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "buyer_id")
+    private Company buyer;
+
+    // 从Shipment继承 submit时锁定 成本账归属、利润账归属
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "seller_id")
+    private Company seller;
+
+    // submit时判定 用于账目生成和查询过滤
+    @Enumerated(EnumType.STRING)
+    @Column(name = "business_mode", length = 30)
+    private BusinessMode businessMode;
+
+    // ====== 基本信息 ======
 
     // 委托编号
     @Convert(converter = OrderNoJpaConverter.class)
@@ -192,7 +213,7 @@ public class DeliveryRequest extends AbstractDomainRoot {
         this.invoiceNo = this.invoiceNos != null && !this.invoiceNos.isEmpty() ? this.invoiceNos.get(0) : null;
     }
 
-    public void updateFromMaterialShipments(Collection<MaterialPurchaseShipment> materialShipments) {
+    public void updateFromMaterialShipments(Collection<MaterialShipment> materialShipments) {
         if (materialShipments == null || materialShipments.isEmpty()) {
             this.totalGrossWeight = BigDecimal.ZERO;
             this.totalNetWeight = BigDecimal.ZERO;
@@ -203,20 +224,20 @@ public class DeliveryRequest extends AbstractDomainRoot {
             return;
         }
         this.totalGrossWeight = materialShipments.stream()
-            .map(MaterialPurchaseShipment::getTotalGrossWeight)
+            .map(MaterialShipment::getTotalGrossWeight)
             .filter(java.util.Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         this.totalNetWeight = materialShipments.stream()
-            .map(MaterialPurchaseShipment::getTotalNetWeight)
+            .map(MaterialShipment::getTotalNetWeight)
             .filter(java.util.Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         this.totalCarton = null;
         this.totalVolume = materialShipments.stream()
-            .map(MaterialPurchaseShipment::getTotalVolume)
+            .map(MaterialShipment::getTotalVolume)
             .filter(java.util.Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         this.totalValue = materialShipments.stream()
-            .map(MaterialPurchaseShipment::getTotalAmount)
+            .map(MaterialShipment::getTotalAmount)
             .filter(java.util.Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         this.invoiceNos = new ArrayList<>();
