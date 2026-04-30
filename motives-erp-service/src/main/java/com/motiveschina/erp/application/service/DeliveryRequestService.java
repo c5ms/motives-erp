@@ -48,9 +48,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -189,18 +187,20 @@ public class DeliveryRequestService {
         var shipments = bulkShipmentRepository.findByDeliveryRequestId(requestId);
         for (var bulkShipment : shipments) {
             bulkShipment.setDeliveryRequestId(null);
-            bulkShipmentRepository.save(bulkShipment);
         }
+        bulkShipmentRepository.saveAll(shipments);
 
         // 规则：删除物料出运前清除 ReceiptItem 反向关联
         var materialShipments = materialShipmentRepository.findByDeliveryRequestId(requestId);
+        List<MaterialPurchaseReceiptItem> updateList = new ArrayList<>();
         for (var shipment : materialShipments) {
             var receiptItem = shipment.getReceiptItem();
             if (receiptItem != null && Objects.equals(receiptItem.getMaterialShipment() != null ? receiptItem.getMaterialShipment().getId() : null, shipment.getId())) {
                 receiptItem.setMaterialShipment(null);
-                receiptItemRepository.save(receiptItem);
+                updateList.add(receiptItem);
             }
         }
+        receiptItemRepository.saveAll(updateList);
 
         materialShipmentRepository.deleteAll(materialShipments);
         deliveryRequestRepository.delete(request);
@@ -558,10 +558,11 @@ public class DeliveryRequestService {
         var request = deliveryRequestRepository.require(requestId);
         AssertionUtils.must(request.getStatus() == DeliveryRequestStatus.DRAFT, "仅草稿可修改出运数量");
         if (list != null) {
-            for (var dto : list) {
-                if (dto.getId() == null) continue;
-                var shipment = materialShipmentRepository.require(dto.getId());
+            var materialShipments = materialShipmentRepository.findAllById(list.stream().map(MaterialShipmentDto::getId).filter(Objects::nonNull).toList());
+            Map<Long, MaterialShipmentDto> materialShipmentDtoMap = list.stream().filter(dto -> dto.getId() != null).collect(Collectors.toMap(MaterialShipmentDto::getId, Function.identity()));
+            for (var shipment : materialShipments) {
                 AssertionUtils.must(Objects.equals(shipment.getDeliveryRequestId(), requestId), "该物料出运不属于本委托");
+                var dto = materialShipmentDtoMap.get(shipment.getId());
                 var qty = dto.getShipQuantity() != null ? dto.getShipQuantity() : BigDecimal.ZERO;
                 AssertionUtils.must(qty.compareTo(BigDecimal.ZERO) >= 0, "出运数量不能为负");
                 shipment.setHsCode(dto.getHsCode());
@@ -574,8 +575,8 @@ public class DeliveryRequestService {
                 shipment.setTotalNetWeight(dto.getTotalNetWeight());
                 shipment.setTotalVolume(dto.getTotalVolume());
                 shipment.tidy();
-                materialShipmentRepository.save(shipment);
             }
+            materialShipmentRepository.saveAll(materialShipments);
         }
         var materialShipments = materialShipmentRepository.findByDeliveryRequestId(requestId);
         request.updateFromMaterialShipments(materialShipments);
