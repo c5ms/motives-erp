@@ -2210,7 +2210,6 @@ public class DeliveryBookingService {
         if (shipments.isEmpty()) return;
 
         var fees = booking.getFees();
-        if (fees == null || fees.isEmpty()) return;
 
         // 规则：费用预计为空时，清除出运明细的分摊费用字段并重新计算成本单价
         if (fees == null || fees.isEmpty()) {
