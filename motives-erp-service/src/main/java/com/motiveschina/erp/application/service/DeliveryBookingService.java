@@ -679,12 +679,14 @@ public class DeliveryBookingService {
     }
 
     private String buildMaterialGroupKey(Long bookingId, DeliveryRequest request, MaterialPurchaseShipment shipment) {
+        // 规则：物料分组键 = bookingId:MATERIAL:invoiceNo:splitLabel，同发票号+分票标注合并
         var invoiceNo = Optional.ofNullable(request.getInvoiceNo()).orElse("");
         var split = Optional.ofNullable(shipment.getSplitLabel()).orElse("");
         return bookingId + ":MATERIAL:" + invoiceNo + ":" + split;
     }
 
     private String buildBulkGroupKey(Long bookingId, BulkShipment shipment) {
+        // 规则：成衣分组键 = bookingId:BULK:emlHeadId，同加贸手册合并
         Long emlHeadId = shipment.getEmlHead() != null ? shipment.getEmlHead().getId() : null;
         if (emlHeadId == null) {
             return null;
@@ -768,6 +770,10 @@ public class DeliveryBookingService {
     }
 
     /** 订舱单据生成：根据出运明细重新生成订舱发票（订舱单据）记录 ，并同步写入 CusDeclareHead/CusDeclareGood 表结构*/
+    // 规则：物料订舱单据按 invoiceNo + splitLabel 分组，同组合并为一份报关单
+    // 规则：成衣订舱单据按 emlHeadId（加贸手册）分组，同组合并为一份报关单
+    // 规则：物料出运明细 supplierCustoms=true 时跳过（供应商自报关）
+    // 规则：成衣出运明细 emlHeadId 为空时跳过（无加贸手册）
     @Transactional(rollbackFor = Exception.class)
     public List<DeliveryBookingFileDto> generateDocuments(Long bookingId) {
         var booking = deliveryBookingRepository.require(bookingId);
