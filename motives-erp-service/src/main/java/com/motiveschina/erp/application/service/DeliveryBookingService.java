@@ -1,6 +1,5 @@
 package com.motiveschina.erp.application.service;
 
-import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.application.converter.*;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.manager.LedgerManager;
@@ -34,6 +33,7 @@ import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.exchange.MonthlyExchangeRate;
 import com.motiveschina.erp.domain.sys.exchange.MonthlyExchangeRateRepository;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
+import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.ForwarderRepository;
 import com.motiveschina.erp.domain.sys.style.StyleRepository;
@@ -65,8 +65,6 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -2554,5 +2552,78 @@ public class DeliveryBookingService {
         return goods.stream().map(cusDeclareGoodConverter::toDto).toList();
     }
 
+    @Transactional(rollbackFor = Exception.class)
+    public DeliveryBookingDto recalculateCosts(Long bookingId) {
+        var booking = deliveryBookingRepository.require(bookingId);
+        var customer = booking.getCustomer();
 
+        if (booking.getGoodType() == DeliveryGoodType.BULK) {
+            recalculateBulkShipmentCosts(booking, customer);
+        } else if (booking.getGoodType() == DeliveryGoodType.MATERIAL) {
+            recalculateMaterialShipmentCosts(booking, customer);
+        }
+
+        booking = deliveryBookingRepository.save(booking);
+        return deliveryBookingConverter.toDto(booking);
+    }
+
+    private void recalculateBulkShipmentCosts(DeliveryBooking booking, Customer customer) {
+        var shipments = bulkShipmentRepository.findByDeliveryBookingId(booking.getId());
+        if (shipments.isEmpty()) return;
+
+        for (var shipment : shipments) {
+            var shipmentCustomer = shipment.getCustomer() != null ? shipment.getCustomer() : customer;
+            if (shipmentCustomer == null) continue;
+
+            var businessDate = LocalDate.now();
+            var profitRateOpt = profitRateRepository
+                .findByCustomerIdAndEffectiveDateAndBizType(shipmentCustomer.getId(), businessDate, ProfitRateBizType.BULK);
+            var profitRate = profitRateOpt.orElse(null);
+
+            priceCalculator.calculateBulkShipmentPrices(shipment, profitRate);
+        }
+        bulkShipmentRepository.saveAll(shipments);
+    }
+
+    private void recalculateMaterialShipmentCosts(DeliveryBooking booking, Customer customer) {
+        var requests = deliveryRequestRepository.findByDeliveryBookingId(booking.getId());
+        if (requests.isEmpty()) return;
+
+        var requestIds = requests.stream().map(DeliveryRequest::getId).filter(Objects::nonNull).toList();
+        var shipments = materialPurchaseShipmentRepository.findByDeliveryRequestIdIn(requestIds);
+        if (shipments.isEmpty()) return;
+
+        YearMonth ym = YearMonth.now();
+        var cnyRateOpt = monthlyExchangeRateRepository.findByYearAndMonthAndCurrency(ym.getYear(), ym.getMonthValue(), Currency.CNY);
+        BigDecimal cnyRate = cnyRateOpt.map(MonthlyExchangeRate::getRate).orElse(null);
+
+        var firstRequest = requests.stream().findFirst().orElse(null);
+        var portOfDestination = firstRequest != null ? firstRequest.getPortOfDestination() : null;
+        List<TaxRate> taxRates = StringUtils.isNotBlank(portOfDestination)
+            ? taxRateProvider.findAll(LocalDate.now(), portOfDestination) : Collections.emptyList();
+        var taxRateList = TaxRateList.of(taxRates);
+
+        for (var shipment : shipments) {
+            var shipmentCustomer = shipment.getCustomer() != null ? shipment.getCustomer() : customer;
+            if (shipmentCustomer == null) continue;
+
+            var businessDate = LocalDate.now();
+            var profitRateOpt = profitRateRepository
+                .findByCustomerIdAndEffectiveDateAndBizType(shipmentCustomer.getId(), businessDate, ProfitRateBizType.MATERIAL);
+            var profitRate = profitRateOpt.orElse(null);
+
+            priceCalculator.calculateMaterialPurchaseShipmentPrices(shipment, profitRate);
+
+            if (cnyRate != null) {
+                shipment.setCnyExchangeRate(cnyRate);
+            }
+
+            shipment.setCustomsTaxRate(taxRateList.getTotalRate());
+            if (shipment.getClearanceUnitPrice() != null && shipment.getShipQuantity() != null) {
+                var taxAmount = taxRateList.calculateTaxAmount(shipment.getClearanceUnitPrice(), shipment.getShipQuantity());
+                shipment.setCustomsTaxAmount(taxAmount);
+            }
+        }
+        materialPurchaseShipmentRepository.saveAll(shipments);
+    }
 }

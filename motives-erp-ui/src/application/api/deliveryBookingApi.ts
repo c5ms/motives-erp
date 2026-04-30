@@ -222,6 +222,10 @@ const deliveryBookingApi = {
     return client.post<DeliveryBookingDto>(`deliveryBooking.allocateShippingCost?bookingId=${bookingId}`);
   },
 
+  recalculateCosts(bookingId: number) {
+    return client.post<DeliveryBookingDto>(`deliveryBooking.recalculateCosts?bookingId=${bookingId}`);
+  },
+
   listFeeAllocations(bookingId: number) {
     return client.get<DeliveryBookingFeeAllocationDto[]>(`deliveryBooking.listFeeAllocations?bookingId=${bookingId}`);
   },

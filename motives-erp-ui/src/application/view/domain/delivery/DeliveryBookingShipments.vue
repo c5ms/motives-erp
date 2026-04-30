@@ -10,9 +10,10 @@
         <el-button :icon="Back" :disabled="savingItemNo" @click="handleCancelEditItemNo">取消</el-button>
       </template>
       <template v-else>
+        <el-button :icon="Coin"  type="warning" :loading="recalculatingCosts" @click="handleRecalculateCosts">成本核算</el-button>
         <el-button :icon="Edit" @click="handleStartEditItemNo">编辑</el-button>
       </template>
-      <el-button :icon="Refresh" :disabled="savingItemNo" @click="loadShipments()">刷新</el-button>
+      <el-button :icon="Refresh" :disabled="savingItemNo || recalculatingCosts" @click="loadShipments()">刷新</el-button>
     </template>
 
     <el-table v-if="!isMaterial" :data="shipmentWithCosts" border empty-text="暂无大货出运（请先添加订舱委托）" row-key="id" show-overflow-tooltip>
@@ -328,7 +329,7 @@
 
 <script lang="ts" setup>
 import {computed, ref, watch, useTemplateRef} from "vue";
-import {Back, Box, Check, Edit, Refresh} from "@element-plus/icons-vue";
+import {Back, Box, Check, Coin, Edit, Refresh, RefreshRight} from "@element-plus/icons-vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
@@ -398,6 +399,7 @@ const materialShipmentWithCosts = computed<MaterialShipmentWithCosts[]>(() => {
 
 const isEditingItemNo = ref(false);
 const savingItemNo = ref(false);
+const recalculatingCosts = ref(false);
 const originalItemMap = ref<Record<number, { headId: number | null; emlItemNo: number | null; splitLabel: string | null; lineItemNo: number | null }>>({});
 
 const loadShipments = async () => {
@@ -448,6 +450,20 @@ const handleCancelEditItemNo = async () => {
   isEditingItemNo.value = false;
   originalItemMap.value = {};
   await loadShipments();
+};
+
+const handleRecalculateCosts = async () => {
+  if (!props.booking?.id) return;
+  try {
+    recalculatingCosts.value = true;
+    await deliveryBookingApi.recalculateCosts(props.booking.id);
+    notifier.messageSuccess('成本核算完成');
+    await loadShipments();
+  } catch (e) {
+    notifier.messageError((e as Error)?.message || '成本核算失败');
+  } finally {
+    recalculatingCosts.value = false;
+  }
 };
 
 const handleSaveItemNo = async () => {

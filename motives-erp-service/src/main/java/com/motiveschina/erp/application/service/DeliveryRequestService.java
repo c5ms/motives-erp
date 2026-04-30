@@ -1,6 +1,5 @@
 package com.motiveschina.erp.application.service;
 
-import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.application.converter.BulkShipmentConverter;
 import com.motiveschina.erp.application.converter.DeliveryRequestConverter;
 import com.motiveschina.erp.application.converter.MaterialPurchaseReceiptItemConverter;
@@ -533,12 +532,10 @@ public class DeliveryRequestService {
     }
 
     private void calculateMaterialShipmentTax(MaterialPurchaseShipment shipment, DeliveryRequest request) {
-        if (request == null || request.getShipDate() == null) return;
-        if (StringUtils.isBlank(request.getPortOfDestination())) return;
+        if (request == null || StringUtils.isBlank(request.getPortOfDestination())) return;
 
-        var shipDate = request.getShipDate();
         var country = request.getPortOfDestination();
-        var taxRates = taxRateProvider.findAll(shipDate, country);
+        var taxRates = taxRateProvider.findAll(LocalDate.now(), country);
         var taxRateList = TaxRateList.of(taxRates);
 
         var totalRate = taxRateList.getTotalRate();
@@ -552,14 +549,12 @@ public class DeliveryRequestService {
     }
 
     private void calculateBulkShipmentTax(BulkShipment shipment, DeliveryRequest request) {
-        if (request == null || request.getShipDate() == null) return;
-        if (StringUtils.isBlank(request.getPortOfDestination())) return;
+        if (request == null || StringUtils.isBlank(request.getPortOfDestination())) return;
         if (shipment.getClearanceUnitPrice() == null) return;
         if (shipment.getShipQuantity() == null || shipment.getShipQuantity() <= 0) return;
 
-        var shipDate = request.getShipDate();
         var country = request.getPortOfDestination();
-        var taxRates = taxRateProvider.findAll(shipDate, country);
+        var taxRates = taxRateProvider.findAll(LocalDate.now(), country);
         var taxRateList = TaxRateList.of(taxRates);
 
         var totalRate = taxRateList.getTotalRate();
@@ -594,8 +589,8 @@ public class DeliveryRequestService {
                 );
                 shipment.setCustomsTaxAmount(taxAmount);
             }
-            bulkShipmentRepository.save(shipment);
         }
+        bulkShipmentRepository.saveAll(bulkShipments);
 
         // 规则：重新计算物料出运的税率、税金
         var materialShipments = materialPurchaseShipmentRepository.findByDeliveryRequestId(request.getId());
@@ -608,7 +603,7 @@ public class DeliveryRequestService {
                 );
                 shipment.setCustomsTaxAmount(taxAmount);
             }
-            materialPurchaseShipmentRepository.save(shipment);
         }
+        materialPurchaseShipmentRepository.saveAll(materialShipments);
     }
 }

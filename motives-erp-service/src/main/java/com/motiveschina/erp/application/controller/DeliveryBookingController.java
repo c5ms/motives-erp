@@ -3,7 +3,6 @@ package com.motiveschina.erp.application.controller;
 import com.motiveschina.erp.application.model.command.*;
 import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.DeliveryBookingQuery;
-import com.motiveschina.erp.application.model.vo.MarkupProfitRateChangeCheckResult;
 import com.motiveschina.erp.application.service.DeliveryBookingService;
 import com.motiveschina.erp.domain.customs.DeclarationElementType;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -285,5 +284,11 @@ public class DeliveryBookingController {
     @GetMapping("deliveryBooking.listDeclarationGoods")
     public List<CusDeclareGoodDto> listDeclarationGoods(@Parameter(description = "订舱单据ID") @RequestParam Long bookingFileId) {
         return deliveryBookingService.listDeclarationGoods(bookingFileId);
+    }
+
+    @Operation(summary = "成本核算")
+    @PostMapping("deliveryBooking.recalculateCosts")
+    public DeliveryBookingDto recalculateCosts(@Parameter(description = "订舱ID") @RequestParam Long bookingId) {
+        return deliveryBookingService.recalculateCosts(bookingId);
     }
 }
