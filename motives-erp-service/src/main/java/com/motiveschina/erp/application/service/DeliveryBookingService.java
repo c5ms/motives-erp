@@ -2212,6 +2212,17 @@ public class DeliveryBookingService {
         var fees = booking.getFees();
         if (fees == null || fees.isEmpty()) return;
 
+        // 规则：费用预计为空时，清除出运明细的分摊费用字段并重新计算成本单价
+        if (fees == null || fees.isEmpty()) {
+            for (var shipment : shipments) {
+                shipment.setShippingCost(BigDecimal.ZERO);
+                shipment.setShippingCostUsd(BigDecimal.ZERO);
+                priceCalculator.calculateBulkShipmentPricesWithStoredCostRate(shipment);
+            }
+            bulkShipmentRepository.saveAll(shipments);
+            return;
+        }
+
         var method = booking.getFeeAllocationMethod();
         var weights = shipments.stream()
             .map(s -> getAllocationWeight(s, method))
@@ -2280,8 +2291,8 @@ public class DeliveryBookingService {
             shipment.setShippingCost(cost);
             shipment.setShippingCostUsd(costUsd);
             priceCalculator.calculateBulkShipmentPricesWithStoredCostRate(shipment);
-            bulkShipmentRepository.save(shipment);
         }
+        bulkShipmentRepository.saveAll(shipments);
     }
 
     private void allocateForMaterialShipments(DeliveryBooking booking) {
@@ -2293,7 +2304,17 @@ public class DeliveryBookingService {
         if (shipments.isEmpty()) return;
 
         var fees = booking.getFees();
-        if (fees == null || fees.isEmpty()) return;
+
+        // 规则：费用预计为空时，清除出运明细的分摊费用字段并重新计算成本单价
+        if (fees == null || fees.isEmpty()) {
+            for (var shipment : shipments) {
+                shipment.setAllocatedShippingCost(null);
+                shipment.setAllocatedShippingCostUsd(null);
+                priceCalculator.calculateMaterialPurchaseShipmentPricesWithStoredCostRate(shipment);
+            }
+            materialPurchaseShipmentRepository.saveAll(shipments);
+            return;
+        }
 
         var method = booking.getFeeAllocationMethod();
         var weights = shipments.stream()
@@ -2363,8 +2384,8 @@ public class DeliveryBookingService {
             shipment.setAllocatedShippingCost(cost);
             shipment.setAllocatedShippingCostUsd(costUsd);
             priceCalculator.calculateMaterialPurchaseShipmentPricesWithStoredCostRate(shipment);
-            materialPurchaseShipmentRepository.save(shipment);
         }
+        materialPurchaseShipmentRepository.saveAll(shipments);
     }
 
     @Transactional(readOnly = true)
