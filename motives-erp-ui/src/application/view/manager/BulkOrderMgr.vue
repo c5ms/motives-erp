@@ -128,7 +128,7 @@
           <el-form-item :rules="[{ required: true, message: '价格条款必填' }]" label="价格条款" prop="incoterms">
             <app-dict-select v-model="bulkOrderCreator.data.incoterms" :dictionary="bizDictionary.Incoterms" clearable placeholder="请选择" />
           </el-form-item>
-          <el-form-item :rules="[{ required: true, message: '支付方式必填' }]" label="支付方式" prop="paymentMethod">
+          <el-form-item :rules="[{ required: true, message: '付款方式必填' }]" label="付款方式" prop="paymentMethod">
             <app-dict-select v-model="bulkOrderCreator.data.paymentMethod" :dictionary="bizDictionary.PaymentMethod" clearable placeholder="请选择" />
           </el-form-item>
           <el-form-item label="接单工厂" prop="takingFactoryId">

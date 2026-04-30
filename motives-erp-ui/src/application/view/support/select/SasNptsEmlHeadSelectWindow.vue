@@ -31,7 +31,7 @@
             </el-table-column>
             <el-table-column label="加工厂" prop="factory" width="140" show-overflow-tooltip>
               <template #default="{ row }">
-                {{ row.factory?.shortName || row.factory?.name || '-' }}
+                {{ row.factory?.shortName }}
               </template>
             </el-table-column>
           </el-table>

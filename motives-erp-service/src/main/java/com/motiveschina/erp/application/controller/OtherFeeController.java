@@ -5,10 +5,10 @@ import com.motiveschina.erp.application.model.dto.OtherFeeSimpleDto;
 import com.motiveschina.erp.application.model.query.OtherFeeQuery;
 import com.motiveschina.erp.application.service.OtherFeeService;
 import com.motiveschina.erp.application.converter.OtherFeeConverter;
-import com.motiveschina.erp.domain.financial.OtherFee;
-import com.motiveschina.erp.domain.financial.OtherFeeRepository;
-import com.motiveschina.erp.domain.financial.OtherFeeCostStatus;
-import com.motiveschina.erp.domain.financial.OtherFeeStatus;
+import com.motiveschina.erp.domain.financial.otherfee.OtherFee;
+import com.motiveschina.erp.domain.financial.otherfee.OtherFeeRepository;
+import com.motiveschina.erp.domain.financial.otherfee.OtherFeeCostStatus;
+import com.motiveschina.erp.domain.financial.otherfee.OtherFeeStatus;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -25,7 +25,7 @@ import java.util.Optional;
 
 /**
  * 其他费用单据 REST 接口
- * 
+ *
  * 提供费用登记单的 CRUD、提交等 HTTP 接口。
  */
 @RestController

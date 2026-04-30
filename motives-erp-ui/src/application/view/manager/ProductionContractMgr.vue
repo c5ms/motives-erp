@@ -36,7 +36,7 @@
           <el-table-column label="合同编号" prop="no" width="140" :formatter="appGridFormatter.link(handleOpenContract)" />
           <el-table-column label="往来账户" width="120">
             <template #default="{ row }">
-              {{ row.company?.name || '-' }}
+              {{ row.company?.shortName }}
             </template>
           </el-table-column>
           <el-table-column label="生产工厂" prop="productionFactory.shortName" width="120" />
@@ -120,7 +120,7 @@
           <el-form-item label="付款币种" prop="paymentCurrency">
             <app-dict-select v-model="contractCreator.data.paymentCurrency" :dictionary="BizDictionary.Currency" :disabled="contractCreator.isEdit" clearable placeholder="请选择付款币种" />
           </el-form-item>
-          <el-form-item label="付款期限" prop="paymentTerm">
+          <el-form-item label="付款账期" prop="paymentTerm">
             <el-input v-model.trim="contractCreator.data.paymentTerm" :disabled="contractCreator.isEdit" clearable maxlength="100" placeholder="请输入付款期限" />
           </el-form-item>
           <el-form-item label="合同条款" prop="clauseId">

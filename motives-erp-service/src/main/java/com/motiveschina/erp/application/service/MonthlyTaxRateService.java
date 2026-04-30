@@ -4,12 +4,13 @@ import com.motiveschina.erp.application.model.command.TaxRateMaintainCommand;
 import com.motiveschina.erp.application.model.dto.MonthlyTaxRateCountryDto;
 import com.motiveschina.erp.application.model.dto.MonthlyTaxRateSummaryDto;
 import com.motiveschina.erp.application.model.dto.TaxRateDto;
+import com.motiveschina.erp.application.model.vo.RecalculateResult;
 import com.motiveschina.erp.application.model.vo.TaxRateMaintainResult;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestStatus;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipmentRepository;
+import com.motiveschina.erp.domain.material.shipment.MaterialShipmentRepository;
 import com.motiveschina.erp.domain.sys.tax.*;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -25,18 +26,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-/**
- * 税率配置维护服务。
- * <p>
- * 提供税率的维护、查询功能，支持时间段管理。
- * 税率配置变化后，自动重新计算受影响的出运委托的税率、税金。
- * </p>
- */
 @Service
 @RequiredArgsConstructor
 public class MonthlyTaxRateService {
@@ -44,14 +37,9 @@ public class MonthlyTaxRateService {
     private final MonthlyTaxRateRepository monthlyTaxRateRepository;
     private final DeliveryRequestRepository deliveryRequestRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
-    private final MaterialPurchaseShipmentRepository materialPurchaseShipmentRepository;
+    private final MaterialShipmentRepository materialShipmentRepository;
     private final TaxRateProvider taxRateProvider;
 
-    /**
-     * 维护税率配置
-     * 规则：同一国家的时间段不可重叠（修改已存在的配置不触发此校验）
-     * 规则：保存后自动重新计算受影响的出运委托的税率、税金
-     */
     @Transactional(rollbackFor = Exception.class)
     public TaxRateMaintainResult maintain(TaxRateMaintainCommand command) {
         AssertionUtils.must(command.getCountry() != null && !command.getCountry().isEmpty(), "国家不能为空");
@@ -65,12 +53,10 @@ public class MonthlyTaxRateService {
             AssertionUtils.must(item.getRate() != null && item.getRate().compareTo(BigDecimal.ZERO) >= 0, "税率必须大于等于0");
         }
 
-        // 规则：查询是否存在相同国家、时间段的配置（修改场景）
         Optional<MonthlyTaxRate> existingOpt = findExistingByCountryAndDateRange(
             command.getCountry(), command.getEffectiveDate(), command.getExpiryDate()
         );
 
-        // 规则：获取旧的总税率（用于比较是否变化）
         BigDecimal oldTotalRate = existingOpt.map(MonthlyTaxRate::getTotalRate).orElse(BigDecimal.ZERO);
         BigDecimal newTotalRate = command.getRates().stream()
             .map(TaxRateMaintainCommand.TaxRateItem::getRate)
@@ -79,7 +65,6 @@ public class MonthlyTaxRateService {
 
         MonthlyTaxRate savedRate;
         if (existingOpt.isPresent()) {
-            // 规则：修改已存在的配置，直接更新实体（时间段未变，不检查重叠）
             MonthlyTaxRate existing = existingOpt.get();
             existing.setRemark(command.getRemark());
             existing.setRates(command.getRates().stream().map(item -> {
@@ -92,14 +77,12 @@ public class MonthlyTaxRateService {
             monthlyTaxRateRepository.save(existing);
             savedRate = existing;
         } else {
-            // 规则：新增配置，检查时间段是否与其他配置重叠
             List<MonthlyTaxRate> overlapping = monthlyTaxRateRepository.findOverlappingByCountryAndDateRange(
                 command.getCountry(), null,
                 command.getEffectiveDate(), command.getExpiryDate()
             );
             AssertionUtils.must(overlapping.isEmpty(), "该国家在指定时间段内已存在税率配置，时间段不可重叠");
 
-            // 创建新的税率配置
             MonthlyTaxRate rate = new MonthlyTaxRate();
             rate.setCountry(command.getCountry());
             rate.setEffectiveDate(command.getEffectiveDate());
@@ -116,12 +99,10 @@ public class MonthlyTaxRateService {
             savedRate = rate;
         }
 
-        // 规则：批量重新计算受影响的出运委托的税率、税金
         RecalculateResult result = recalculateAffectedDeliveryRequests(savedRate, oldTotalRate, newTotalRate);
 
         MonthlyTaxRateCountryDto dto = getByCountryAndDateRange(command.getCountry(), command.getEffectiveDate(), command.getExpiryDate());
 
-        // 规则：构建返回结果
         String message = null;
         if (result.draftRecalculatedCount > 0 || !result.affectedEffectiveRequests.isEmpty()) {
             StringBuilder sb = new StringBuilder();
@@ -146,19 +127,9 @@ public class MonthlyTaxRateService {
         );
     }
 
-    private static class RecalculateResult {
-        int draftRecalculatedCount = 0;
-        List<String> affectedEffectiveRequests = new ArrayList<>();
-    }
-
-    /**
-     * 批量重新计算受影响的出运委托的税率、税金
-     * 规则：草稿状态自动重新计算，已生效状态记录编号用于提示
-     */
     private RecalculateResult recalculateAffectedDeliveryRequests(MonthlyTaxRate rate, BigDecimal oldTotalRate, BigDecimal newTotalRate) {
         RecalculateResult result = new RecalculateResult();
 
-        // 规则：总税率未变化则无需重新计算
         if (oldTotalRate.compareTo(newTotalRate) == 0) {
             return result;
         }
@@ -167,7 +138,6 @@ public class MonthlyTaxRateService {
         LocalDate effectiveDate = rate.getEffectiveDate();
         LocalDate expiryDate = rate.getExpiryDate();
 
-        // 规则：查找受影响的出运委托（国家相同、船期在生效日期范围内）
         Specification<DeliveryRequest> spec = Specifications.query(DeliveryRequest.class)
             .and(StringUtils.isNotBlank(country), (root, q, b) -> b.equal(root.get(DeliveryRequest.Fields.portOfDestination), country))
             .and((root, q, b) -> b.greaterThanOrEqualTo(root.get(DeliveryRequest.Fields.shipDate), effectiveDate))
@@ -182,12 +152,10 @@ public class MonthlyTaxRateService {
             var totalRate = taxRateList.getTotalRate();
 
             if (request.getStatus() == DeliveryRequestStatus.DRAFT) {
-                // 规则：草稿状态，自动重新计算
                 recalculateBulkShipments(request.getId(), taxRateList, totalRate);
                 recalculateMaterialShipments(request.getId(), taxRateList, totalRate);
                 result.draftRecalculatedCount++;
             } else {
-                // 规则：已生效状态，记录编号用于提示
                 result.affectedEffectiveRequests.add(request.getNo() != null ? request.getNo().toString() : "ID:" + request.getId());
             }
         }
@@ -211,7 +179,7 @@ public class MonthlyTaxRateService {
     }
 
     private void recalculateMaterialShipments(Long requestId, TaxRateList taxRateList, BigDecimal totalRate) {
-        var materialShipments = materialPurchaseShipmentRepository.findByDeliveryRequestId(requestId);
+        var materialShipments = materialShipmentRepository.findByDeliveryRequestId(requestId);
         for (var shipment : materialShipments) {
             shipment.setCustomsTaxRate(totalRate);
             if (shipment.getClearanceUnitPrice() != null && shipment.getShipQuantity() != null) {
@@ -221,7 +189,7 @@ public class MonthlyTaxRateService {
                 );
                 shipment.setCustomsTaxAmount(taxAmount);
             }
-            materialPurchaseShipmentRepository.save(shipment);
+            materialShipmentRepository.save(shipment);
         }
     }
 
@@ -234,9 +202,6 @@ public class MonthlyTaxRateService {
         return monthlyTaxRateRepository.findOne(spec);
     }
 
-    /**
-     * 查询指定国家和时间段内的税率明细
-     */
     @Transactional(readOnly = true)
     public MonthlyTaxRateCountryDto getByCountryAndDateRange(String country, LocalDate effectiveDate, LocalDate expiryDate) {
         Specification<MonthlyTaxRate> spec = Specifications.query(MonthlyTaxRate.class)
@@ -271,9 +236,6 @@ public class MonthlyTaxRateService {
         return dto;
     }
 
-    /**
-     * 查询税率配置汇总列表
-     */
     @Transactional(readOnly = true)
     public Page<MonthlyTaxRateSummaryDto> listSummaries(String country, LocalDate effectiveDateFrom, LocalDate effectiveDateTo, Pageable pageable) {
         Specification<MonthlyTaxRate> spec = Specifications.query(MonthlyTaxRate.class)
@@ -306,9 +268,6 @@ public class MonthlyTaxRateService {
         return new PageImpl<>(summaries.subList(start, end), pageable, total);
     }
 
-    /**
-     * 删除指定国家和时间段的所有税率配置
-     */
     @Transactional(rollbackFor = Exception.class)
     public void deleteByCountryAndDateRange(String country, LocalDate effectiveDate, LocalDate expiryDate) {
         Specification<MonthlyTaxRate> spec = Specifications.query(MonthlyTaxRate.class)
@@ -320,9 +279,6 @@ public class MonthlyTaxRateService {
         opt.ifPresent(monthlyTaxRateRepository::delete);
     }
 
-    /**
-     * 查询指定国家和日期生效的税率明细
-     */
     @Transactional(readOnly = true)
     public List<TaxRateDto> findByCountryAndDate(String country, LocalDate date) {
         Optional<MonthlyTaxRate> opt = monthlyTaxRateRepository.findByCountryAndEffectiveDate(country, date);

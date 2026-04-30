@@ -47,6 +47,12 @@
                 <div>{{ invoiceNoDisplay }}</div>
               </template>
             </el-form-item>
+            <el-form-item label="卖方" prop="sellerId">
+              <span>{{ detail.data?.seller?.shortName }}</span>
+            </el-form-item>
+            <el-form-item label="买方" prop="buyerId">
+              <span>{{ detail.data?.buyer?.shortName }}</span>
+            </el-form-item>
             <el-form-item label="报关模式" prop="tradeMode">
               <app-dict-select v-model="detail.data!.tradeMode" :dictionary="SysDictionary.DeliveryTradeMode" clearable />
             </el-form-item>
@@ -149,6 +155,7 @@ import notifier from '@/framework/util/Notifier.ts';
 import DeliveryRequestService from '@/application/service/DeliveryRequestService.ts';
 import DeliveryRequestBulks from '@/application/view/domain/delivery/DeliveryRequestBulks.vue';
 import DeliveryRequestMaterials from '@/application/view/domain/delivery/DeliveryRequestMaterials.vue';
+import CompanySelect from '@/application/view/support/select/CompanySelect.vue';
 import utils from '@/framework/util/Utils.ts';
 import AppPage from '@/framework/layout/AppPage.vue';
 import HeroHeader from '@/application/view/common/HeroHeader.vue';

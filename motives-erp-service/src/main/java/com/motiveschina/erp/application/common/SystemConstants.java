@@ -6,7 +6,7 @@ import java.util.Set;
 
 /**
  * 系统级常量
- *
+ * <p>
  * 按功能模块分组：认证、字典、缓存、费用分类、文件管理
  */
 @UtilityClass
@@ -30,9 +30,9 @@ public final class SystemConstants {
 
     // ========== 费用分类 ==========
 
-    public final static String FEE_TYPE_CATE_FREIGHT = "运费";
-    public final static String FEE_TYPE_CATE_ORIGIN_PORT = "启运港费用";
-    public final static String FEE_TYPE_CATE_DEST_PORT = "目的港费用";
+    public final static String FEE_TYPE_CATE_FREIGHT = "FREIGHT";
+    public final static String FEE_TYPE_CATE_ORIGIN_PORT = "ORIGIN_PORT_FEE";
+    public final static String FEE_TYPE_CATE_DEST_PORT = "DEST_PORT_FEE";
 
     // ========== 文件管理常量 ==========
 

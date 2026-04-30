@@ -7,14 +7,14 @@
         </router-link>
         <span v-else>{{ contract.no ?? '-' }}</span>
       </el-descriptions-item>
-      <el-descriptions-item label="生产工厂">{{ contract.productionFactory?.shortName ?? '-' }}</el-descriptions-item>
-      <el-descriptions-item label="客户">{{ contract.customer?.shortName ?? '-' }}</el-descriptions-item>
-      <el-descriptions-item label="付款工厂">{{ contract.paymentFactory?.shortName ?? '-' }}</el-descriptions-item>
+      <el-descriptions-item label="生产工厂">{{ contract.productionFactory?.shortName }}</el-descriptions-item>
+      <el-descriptions-item label="客户">{{ contract.customer?.shortName }}</el-descriptions-item>
+      <el-descriptions-item label="付款工厂">{{ contract.paymentFactory?.shortName }}</el-descriptions-item>
       <el-descriptions-item label="币种">{{ contract.paymentCurrency ?? '-' }}</el-descriptions-item>
       <el-descriptions-item label="含税总额">{{ utils.formatter.money(contract.totalAmountWithTax, { currency: contract.paymentCurrency }) }}</el-descriptions-item>
       <el-descriptions-item label="签订日期">{{ contract.signingDate || '-' }}</el-descriptions-item>
-      <el-descriptions-item label="合同账期">{{ contract.paymentTerm || '-' }}</el-descriptions-item>
-      <el-descriptions-item label="付款方式">{{ contract.paymentMethod || '-' }}</el-descriptions-item>
+      <el-descriptions-item label="合同账期">{{ contract.paymentTerm }}</el-descriptions-item>
+      <el-descriptions-item label="付款方式">{{ BizDictionary.PaymentMethod.findLabel(contract.paymentMethod) }}</el-descriptions-item>
       <el-descriptions-item label="状态">
         <app-dict-render :dictionary="SysDictionary.ProductionContractStatus" :value="contract.status" text />
       </el-descriptions-item>
@@ -30,6 +30,7 @@ import { Document } from '@element-plus/icons-vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
 import SysDictionary from '@/application/dictionary/SysDictionary';
+import BizDictionary from '@/application/dictionary/BizDictionary';
 import { SystemPages } from '@/application/common/SystemPages';
 import utils from '@/framework/util/Utils';
 import productionContractApi from '@/application/api/productionContractApi';

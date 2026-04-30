@@ -11,7 +11,7 @@
     <hero-header :title="detail.data?.no">
       <template #meta>
         <div class="space-x-1">
-          <span>{{ detail.data?.customer?.shortName ?? detail.data?.customer?.name ?? '-' }}</span>
+          <span>{{ detail.data?.customer?.shortName }}</span>
           <span>·</span>
           <span>{{ detail.data?.style?.styleNo ?? '-' }}</span>
           <span>·</span>
@@ -41,7 +41,7 @@
         <el-descriptions :column="3" border label-width="8em">
           <el-descriptions-item label="订单编号">{{ detail.data?.bulkOrder?.no ?? '-' }}</el-descriptions-item>
           <el-descriptions-item label="客户订单号">{{ [detail.data?.bulkOrder?.po, detail.data?.bulkOrder?.poItem].filter(Boolean).join('-') || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="客户">{{ detail.data?.customer?.shortName ?? detail.data?.customer?.name ?? '-' }}</el-descriptions-item>
+          <el-descriptions-item label="客户">{{ detail.data?.customer?.shortName }}</el-descriptions-item>
           <el-descriptions-item label="款式">{{ detail.data?.style?.styleNo ?? '-' }}</el-descriptions-item>
           <el-descriptions-item label="订单款描">{{ detail.data?.bulkOrder?.styleDescription ?? '-' }}</el-descriptions-item>
           <el-descriptions-item label="颜色">{{ detail.data?.bulkOrder?.color ?? '-' }}</el-descriptions-item>
@@ -50,7 +50,7 @@
             <app-dict-render v-if="detail.data?.bulkOrder?.paymentMethod" :dictionary="BizDictionary.PaymentMethod" :value="detail.data.bulkOrder.paymentMethod" text />
             <span v-else>-</span>
           </el-descriptions-item>
-          <el-descriptions-item label="排产工厂">{{ detail.data?.productionSchedule?.factory?.shortName ?? detail.data?.productionSchedule?.factory?.name ?? '-' }}</el-descriptions-item>
+          <el-descriptions-item label="排产工厂">{{ detail.data?.productionSchedule?.factory?.shortName }}</el-descriptions-item>
           <el-descriptions-item label="排产状态">
             <app-dict-render v-if="detail.data?.productionSchedule?.status" :dictionary="SysDictionary.ProductionScheduleStatus" :value="detail.data.productionSchedule.status" text />
             <span v-else>-</span>

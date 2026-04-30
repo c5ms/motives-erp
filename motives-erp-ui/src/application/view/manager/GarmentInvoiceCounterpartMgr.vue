@@ -36,10 +36,10 @@
                   </el-table-column>
                   <el-table-column label="币种" prop="currency" align="center" width="80" :formatter="appGridFormatter.dict(BizDictionary.Currency)"/>
                   <el-table-column label="往来账户" width="120">
-                    <template #default="{ row }">{{ row.company?.name || '' }}</template>
+                    <template #default="{ row }">{{ row.company?.shortName }}</template>
                   </el-table-column>
                   <el-table-column label="供应商" width="120">
-                    <template #default="{ row }">{{ row.supplier?.name || '' }}</template>
+                    <template #default="{ row }">{{ row.supplier?.shortName }}</template>
                   </el-table-column>
                   <el-table-column label="数量" prop="qty" align="right" width="100"/>
                   <el-table-column label="发票单价" prop="unitPrice" align="right" width="120" :formatter="appGridFormatter.money()"/>
@@ -52,7 +52,6 @@
                         :controls="false"
                         :min="0"
                         :precision="2"
-                        size="small"
                         style="width: 100px"
                         @change="handleItemAmountChange(parentRow, itemRow)"
                       />
@@ -81,12 +80,12 @@
           <el-table-column label="发票号" min-width="120" prop="invoiceNo"/>
           <el-table-column label="往来账户" min-width="100">
             <template #default="{ row }">
-              {{ row.company?.name || '' }}
+              {{ row.company?.shortName }}
             </template>
           </el-table-column>
           <el-table-column label="客户" min-width="100">
             <template #default="{ row }">
-              {{ row.customer?.shortName || row.customer?.name || '' }}
+              {{ row.customer?.shortName }}
             </template>
           </el-table-column>
           <el-table-column label="款式" min-width="100">

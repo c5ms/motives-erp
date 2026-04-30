@@ -1,0 +1,158 @@
+package com.motiveschina.erp.domain.financial.payment;
+
+import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContract;
+import com.motiveschina.erp.domain.production.schedule.ProductionContract;
+import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.shared.model.PayeeType;
+import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
+import com.motiveschina.erp.domain.sys.company.Company;
+import com.motiveschina.erp.domain.sys.partner.Customer;
+import com.motiveschina.erp.domain.sys.partner.Factory;
+import com.motiveschina.erp.domain.sys.partner.Forwarder;
+import com.motiveschina.erp.domain.sys.partner.Supplier;
+import com.motiveschina.erp.domain.sys.partner.ThirdCompany;
+import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.FieldNameConstants;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "payment_request")
+@Getter
+@Setter
+@FieldNameConstants
+public class PaymentRequest extends AbstractDomainRoot {
+
+    @Convert(converter = OrderNoJpaConverter.class)
+    @Column(name = "no", unique = true, length = 50)
+    private OrderNo no;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "biz", length = 30)
+    private PaymentRequestBiz biz;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "company_id")
+    private Company company;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "supplier_id")
+    private Supplier supplier;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "factory_id")
+    private Factory factory;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "forwarder_id")
+    private Forwarder forwarder;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id")
+    private Customer customer;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "third_company_id")
+    private ThirdCompany thirdCompany;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "payee_type", length = 20)
+    private PayeeType payeeType;
+
+    @Column(name = "currency", length = 20)
+    private String currency;
+
+    @Column(name = "payment_method", length = 50)
+    private String paymentMethod;
+
+    @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal totalAmount;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", length = 20)
+    private PaymentRequestStatus status = PaymentRequestStatus.DRAFT;
+
+    @Column(name = "submitted_at")
+    private LocalDateTime submittedAt;
+
+    @Column(name = "paid_at")
+    private LocalDateTime paidAt;
+
+    @Column(name = "remark", length = 500)
+    private String remark;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "material_purchase_contract_id")
+    private MaterialPurchaseContract materialPurchaseContract;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "production_contract_id")
+    private ProductionContract productionContract;
+
+    @Column(name = "advance_payment_ratio", precision = 5, scale = 2)
+    private BigDecimal advancePaymentRatio;
+
+    @Column(name = "contract_total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal contractTotalAmount;
+
+    /** 结算付款申请：本单预付款抵扣合计 */
+    @Column(name = "advance_offset_total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal advanceOffsetTotalAmount;
+
+    /** 预付款申请：已被核销抵扣的合计 */
+    @Column(name = "advance_consumed_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal advanceConsumedAmount;
+
+    /** 预付款申请：剩余可抵扣金额 */
+    @Column(name = "advance_remaining_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal advanceRemainingAmount;
+
+    public void submit() {
+        AssertionUtils.must(this.status == PaymentRequestStatus.DRAFT, "只有草稿可提交");
+        this.status = PaymentRequestStatus.SUBMITTED;
+        this.submittedAt = LocalDateTime.now();
+    }
+
+    public void revoke() {
+        this.status = PaymentRequestStatus.DRAFT;
+        this.submittedAt = null;
+        this.paidAt = null;
+    }
+
+    public void confirmPayment() {
+        AssertionUtils.must(this.status == PaymentRequestStatus.SUBMITTED, "只有已提交可确认付款");
+        this.status = PaymentRequestStatus.PAID;
+        this.paidAt = LocalDateTime.now();
+    }
+
+    public boolean canEdit() {
+        return this.status == PaymentRequestStatus.DRAFT;
+    }
+
+    public boolean canDelete() {
+        return this.status == PaymentRequestStatus.DRAFT;
+    }
+
+    public boolean isAdvancePayment() {
+        return this.biz == PaymentRequestBiz.PURCHASE_ADVANCE
+            || this.biz == PaymentRequestBiz.PRODUCTION_ADVANCE;
+    }
+
+    public boolean isLogisticsPayment() {
+        return this.biz == PaymentRequestBiz.LOGISTICS;
+    }
+
+    public boolean isDeliveryBookingSettlementPayment() {
+        return this.biz == PaymentRequestBiz.DELIVERY_BOOKING_SETTLEMENT;
+    }
+
+    public boolean hasContract() {
+        return this.materialPurchaseContract != null || this.productionContract != null;
+    }
+}

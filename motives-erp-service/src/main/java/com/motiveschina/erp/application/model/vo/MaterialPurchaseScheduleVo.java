@@ -2,12 +2,11 @@ package com.motiveschina.erp.application.model.vo;
 
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleStatus;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchasePurpose;
-import com.motiveschina.erp.domain.sys.material.MaterialCategory;
+import com.motiveschina.erp.domain.shared.model.MaterialCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 
 @Data
 @Schema(description = "物料采购计划简单信息")

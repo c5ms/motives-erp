@@ -1,8 +1,7 @@
 package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.OtherFeeDto;
-import com.motiveschina.erp.domain.financial.OtherFee;
-import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCost;
+import com.motiveschina.erp.domain.financial.otherfee.OtherFee;
 import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
@@ -15,7 +14,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 其他费用单据 DTO 转换器
- * 
+ *
  * 将 OtherFee 实体转换为 OtherFeeDto，
  * 包含关联实体（付款方公司、收款方、业务人员等）的信息填充。
  */

@@ -3,7 +3,7 @@ package com.motiveschina.erp.application.model.dto;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingStatus;
-import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
+import com.motiveschina.erp.domain.shared.model.DeliveryGoodType;
 import com.motiveschina.erp.domain.delivery.core.FeeAllocationMethod;
 import com.motiveschina.erp.domain.delivery.core.DeliveryTradeMode;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
@@ -12,7 +12,6 @@ import jakarta.validation.Valid;
 import lombok.Data;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -91,28 +90,6 @@ public class DeliveryBookingDto {
 
     @Schema(description = "状态", accessMode = Schema.AccessMode.READ_ONLY)
     private DeliveryBookingStatus status;
-
-    @Schema(description = "订舱日期", accessMode = Schema.AccessMode.READ_ONLY)
-    private LocalDate bookedAt;
-    @Schema(description = "订舱编号(货代)", accessMode = Schema.AccessMode.READ_ONLY)
-    private String bookingNo;
-    @Schema(description = "订舱备注", accessMode = Schema.AccessMode.READ_ONLY)
-    private String bookingRemark;
-
-    @Schema(description = "齐货日期", accessMode = Schema.AccessMode.READ_ONLY)
-    private LocalDate cargoReadyAt;
-    @Schema(description = "齐货备注", accessMode = Schema.AccessMode.READ_ONLY)
-    private String cargoReadyRemark;
-
-    @Schema(description = "出运日期", accessMode = Schema.AccessMode.READ_ONLY)
-    private LocalDate shippedAt;
-    @Schema(description = "出运备注", accessMode = Schema.AccessMode.READ_ONLY)
-    private String shippedRemark;
-
-    @Schema(description = "送达日期", accessMode = Schema.AccessMode.READ_ONLY)
-    private LocalDate deliveredAt;
-    @Schema(description = "送达备注", accessMode = Schema.AccessMode.READ_ONLY)
-    private String deliveredRemark;
 
     @Valid
     @Schema(description = "费用预计")

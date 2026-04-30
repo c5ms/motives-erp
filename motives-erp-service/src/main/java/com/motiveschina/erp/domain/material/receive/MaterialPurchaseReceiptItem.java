@@ -7,9 +7,10 @@ import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.vas.VasBom;
 import com.motiveschina.erp.domain.bulk.vas.VasBomItem;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractEntry;
+import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
-import com.motiveschina.erp.domain.settlement.MaterialPurchaseSettlement;
+import com.motiveschina.erp.domain.financial.settlement.MaterialPurchaseSettlement;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Customer;
@@ -30,6 +31,11 @@ import java.math.BigDecimal;
 @Setter
 @FieldNameConstants
 public class MaterialPurchaseReceiptItem extends AbstractDomainRoot {
+
+    // submit时反向关联 一个收料批次只能出运1次 利润账生成时直接获取Shipment
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "material_shipment_id")
+    private MaterialShipment materialShipment;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "receipt_id")

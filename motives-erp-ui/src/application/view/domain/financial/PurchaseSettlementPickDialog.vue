@@ -18,7 +18,7 @@
       <el-table-column label="合同单号" min-width="130" prop="contractNo" show-overflow-tooltip />
       <el-table-column label="供应商" min-width="140">
         <template #default="{ row }">
-          {{ row.item?.supplier?.shortName || row.item?.supplier?.name || '-' }}
+          {{ row.item?.supplier?.shortName }}
         </template>
       </el-table-column>
       <el-table-column label="物料" min-width="220" show-overflow-tooltip>

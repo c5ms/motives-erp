@@ -24,8 +24,8 @@ import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractFee
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptRepository;
-import com.motiveschina.erp.domain.settlement.MaterialPurchaseSettlement;
-import com.motiveschina.erp.domain.settlement.MaterialPurchaseSettlementFee;
+import com.motiveschina.erp.domain.financial.settlement.MaterialPurchaseSettlement;
+import com.motiveschina.erp.domain.financial.settlement.MaterialPurchaseSettlementFee;
 import com.motiveschina.erp.framework.core.DomainRoot;
 import com.motiveschina.erp.framework.core.action.ActionManager;
 import lombok.RequiredArgsConstructor;
@@ -241,9 +241,9 @@ public class MaterialPurchaseSettlementConverter {
             dto.setBulkOrderId(item.getBulkOrder().getId());
             dto.setBulkOrder(BeanUtil.copyProperties(item.getBulkOrder(), BulkOrderVo.class));
         }
-        
+
         dto.setFees(Collections.emptyList());
-        
+
         return dto;
     }
 }

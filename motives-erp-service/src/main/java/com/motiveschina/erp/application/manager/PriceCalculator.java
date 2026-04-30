@@ -3,8 +3,8 @@ package com.motiveschina.erp.application.manager;
 import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterialRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
-import com.motiveschina.erp.domain.customer.ProfitRate;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipment;
+import com.motiveschina.erp.domain.sys.profit.ProfitRate;
+import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
@@ -54,7 +54,7 @@ public class PriceCalculator {
      * 规则：开票单价优先，合同单价兜底
      * </p>
      */
-    public BigDecimal getBaseUnitPrice(MaterialPurchaseShipment shipment) {
+    public BigDecimal getBaseUnitPrice(MaterialShipment shipment) {
         var receiptItem = shipment.getReceiptItem();
         var invoiceUnitPrice = receiptItem != null ? receiptItem.getInvoiceUnitPrice() : null;
 
@@ -75,7 +75,7 @@ public class PriceCalculator {
      * 规则：分摊费用为空或出运数量为0时返回 null
      * </p>
      */
-    public BigDecimal getAllocatedShippingCostUnitPrice(MaterialPurchaseShipment shipment) {
+    public BigDecimal getAllocatedShippingCostUnitPrice(MaterialShipment shipment) {
         var allocatedCost = shipment.getAllocatedShippingCostUsd();
         var shipQty = shipment.getShipQuantity();
 
@@ -112,12 +112,13 @@ public class PriceCalculator {
     }
 
     /**
+     * bu
      * 计算出口金额（用于预览/检查）
      * <p>
      * 公式：出口金额 = 基础单价 / 成本率 × 出运数量
      * </p>
      */
-    public BigDecimal calculateAdjustedAmount(MaterialPurchaseShipment shipment, BigDecimal costRate) {
+    public BigDecimal calculateAdjustedAmount(MaterialShipment shipment, BigDecimal costRate) {
         AssertionUtils.must(costRate != null && NumberUtil.isGreater(costRate, BigDecimal.ZERO), "成本率必须大于0");
 
         var baseUnitPrice = getBaseUnitPrice(shipment);
@@ -392,7 +393,7 @@ public class PriceCalculator {
      *
      * @return 成本率缺失时返回 false，否则返回 true
      */
-    public boolean calculateMaterialPurchaseShipmentPrices(MaterialPurchaseShipment shipment, ProfitRate profitRate) {
+    public boolean calculateMaterialShipmentPrices(MaterialShipment shipment, ProfitRate profitRate) {
         AssertionUtils.must(shipment != null, "物料出运不能为空");
 
         // 公式：基础单价 = 开票单价 > 0 ? 开票单价 : 合同单价
@@ -449,7 +450,7 @@ public class PriceCalculator {
      * 规则：使用 shipment.getCostRate() 而非最新 ProfitRate
      * </p>
      */
-    public void calculateMaterialPurchaseShipmentPricesWithStoredCostRate(MaterialPurchaseShipment shipment) {
+    public void calculateMaterialPurchaseShipmentPricesWithStoredCostRate(MaterialShipment shipment) {
         AssertionUtils.must(shipment != null, "物料出运不能为空");
 
         // 公式：基础单价 = 开票单价 > 0 ? 开票单价 : 合同单价

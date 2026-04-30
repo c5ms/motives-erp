@@ -6,7 +6,7 @@ import com.motiveschina.erp.application.model.vo.SasNptsEmlHeadVo;
 import com.motiveschina.erp.application.model.vo.StyleVo;
 import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrderStatus;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
-import com.motiveschina.erp.domain.sys.material.MaterialCategory;
+import com.motiveschina.erp.domain.shared.model.MaterialCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;

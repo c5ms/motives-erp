@@ -15,9 +15,7 @@ public interface DeliveryBookingFeeAllocationRepository extends DomainRepository
 
     List<DeliveryBookingFeeAllocation> findByBulkShipmentId(Long shipmentId);
 
-    List<DeliveryBookingFeeAllocation> findByMaterialPurchaseShipmentId(Long materialShipmentId);
-
-    List<DeliveryBookingFeeAllocation> findByDeliveryBookingFeeId(Long feeId);
+    List<DeliveryBookingFeeAllocation> findByMaterialShipmentId(Long materialShipmentId);
 
     @Modifying
     @Query("DELETE FROM DeliveryBookingFeeAllocation a WHERE a.deliveryBookingFee.id = :feeId")
@@ -27,7 +25,7 @@ public interface DeliveryBookingFeeAllocationRepository extends DomainRepository
 
     List<DeliveryBookingFeeAllocation> findByBulkShipmentIdIn(List<Long> shipmentIds);
 
-    List<DeliveryBookingFeeAllocation> findByMaterialPurchaseShipmentIdIn(List<Long> materialShipmentIds);
+    List<DeliveryBookingFeeAllocation> findByMaterialShipmentIdIn(List<Long> materialShipmentIds);
 
     @Query("SELECT a FROM DeliveryBookingFeeAllocation a " +
            "LEFT JOIN FETCH a.deliveryBookingFee f " +
@@ -41,20 +39,12 @@ public interface DeliveryBookingFeeAllocationRepository extends DomainRepository
 
     @Query("SELECT a FROM DeliveryBookingFeeAllocation a " +
            "LEFT JOIN FETCH a.deliveryBookingFee f " +
-           "LEFT JOIN FETCH f.forwarder " +
            "LEFT JOIN FETCH f.company " +
-           "LEFT JOIN FETCH a.materialPurchaseShipment m " +
-           "WHERE a.materialPurchaseShipmentId IN :shipmentIds")
-    List<DeliveryBookingFeeAllocation> findByMaterialPurchaseShipmentIdInWithDetails(@Param("shipmentIds") List<Long> shipmentIds);
-
-    @Query("SELECT a FROM DeliveryBookingFeeAllocation a " +
-           "LEFT JOIN FETCH a.deliveryBookingFee f " +
-           "LEFT JOIN FETCH f.company " +
-           "LEFT JOIN FETCH a.materialPurchaseShipment m " +
-           "WHERE a.materialPurchaseShipmentId IN :shipmentIds " +
+           "LEFT JOIN FETCH a.materialShipment m " +
+           "WHERE a.materialShipmentId IN :shipmentIds " +
            "AND (a.bulkShipmentCostId IS NULL OR a.bulkShipmentCostId = :costId)")
-    List<DeliveryBookingFeeAllocation> findByMaterialPurchaseShipmentIdInWithFeeAndNotUsed(
-        @Param("shipmentIds") List<Long> shipmentIds, 
+    List<DeliveryBookingFeeAllocation> findByMaterialShipmentIdInWithFeeAndNotUsed(
+        @Param("shipmentIds") List<Long> shipmentIds,
         @Param("costId") Long costId);
 
     @Modifying
@@ -65,10 +55,4 @@ public interface DeliveryBookingFeeAllocationRepository extends DomainRepository
     @Query("UPDATE DeliveryBookingFeeAllocation a SET a.bulkShipmentCostId = NULL WHERE a.bulkShipmentCostId = :costId")
     void releaseByBulkShipmentCostId(@Param("costId") Long costId);
 
-    @Query("SELECT a FROM DeliveryBookingFeeAllocation a " +
-           "LEFT JOIN FETCH a.deliveryBookingFee f " +
-           "LEFT JOIN FETCH f.company " +
-           "LEFT JOIN FETCH a.materialPurchaseShipment m " +
-           "WHERE a.materialPurchaseShipmentId IN :shipmentIds")
-    List<DeliveryBookingFeeAllocation> findByMaterialPurchaseShipmentIdInWithFee(@Param("shipmentIds") List<Long> shipmentIds);
 }

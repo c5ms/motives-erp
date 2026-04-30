@@ -95,7 +95,7 @@
                     <template #default="{ row }">{{ [row.productionSchedule?.bulkOrder?.po, row.productionSchedule?.bulkOrder?.poItem].filter(Boolean).join('-') || '-' }}</template>
                   </el-table-column>
                   <el-table-column label="排产工厂" width="100">
-                    <template #default="{ row }">{{ row.productionSchedule?.factory?.shortName ?? row.productionSchedule?.factory?.name ?? '-' }}</template>
+                    <template #default="{ row }">{{ row.productionSchedule?.factory?.shortName }}</template>
                   </el-table-column>
                   <el-table-column label="出货日期" prop="shipDate" width="100" align="center" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
                   <el-table-column label="出货数量" prop="shipQuantity" width="100" align="right" :formatter="appGridFormatter.number(0)" />

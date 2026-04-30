@@ -1,13 +1,13 @@
 package com.motiveschina.erp.application.actions;
 
-import com.motiveschina.erp.domain.settlement.DeliveryBookingSettlement;
-import com.motiveschina.erp.domain.settlement.DeliveryBookingSettlementStatus;
+import com.motiveschina.erp.domain.financial.settlement.DeliveryBookingSettlement;
+import com.motiveschina.erp.domain.financial.settlement.DeliveryBookingSettlementStatus;
 import com.motiveschina.erp.framework.core.action.AbstractActionChecker;
 import com.motiveschina.erp.framework.core.action.Allow;
 import org.springframework.stereotype.Component;
 
 @Component
-public class DeliveryBookingSettlementActionChecker 
+public class DeliveryBookingSettlementActionChecker
     extends AbstractActionChecker<DeliveryBookingSettlement, DeliveryBookingSettlementAction> {
 
     @Override

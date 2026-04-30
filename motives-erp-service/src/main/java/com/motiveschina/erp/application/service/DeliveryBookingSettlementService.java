@@ -13,11 +13,11 @@ import com.motiveschina.erp.application.model.query.DeliveryBookingSettlementQue
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingFeeRepository;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingRepository;
-import com.motiveschina.erp.domain.settlement.DeliveryBookingSettlement;
-import com.motiveschina.erp.domain.settlement.DeliveryBookingSettlementFee;
-import com.motiveschina.erp.domain.settlement.DeliveryBookingSettlementFeeRepository;
-import com.motiveschina.erp.domain.settlement.DeliveryBookingSettlementRepository;
-import com.motiveschina.erp.domain.settlement.DeliveryBookingSettlementStatus;
+import com.motiveschina.erp.domain.financial.settlement.DeliveryBookingSettlement;
+import com.motiveschina.erp.domain.financial.settlement.DeliveryBookingSettlementFee;
+import com.motiveschina.erp.domain.financial.settlement.DeliveryBookingSettlementFeeRepository;
+import com.motiveschina.erp.domain.financial.settlement.DeliveryBookingSettlementRepository;
+import com.motiveschina.erp.domain.financial.settlement.DeliveryBookingSettlementStatus;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.partner.ForwarderRepository;

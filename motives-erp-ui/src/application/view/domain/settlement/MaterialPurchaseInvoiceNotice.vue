@@ -256,7 +256,7 @@ const materialSpec = (m?: Partial<MaterialDto>) => ({
 const buildNotice = (settlement: MaterialPurchaseSettlementDto, c: MaterialPurchaseContractDto | null, items: MaterialPurchaseReceiptItemDto[]): Notice => {
   const company = c?.company;
   const buyerName = s(company?.name);
-  const supplierName = s(settlement.supplier?.name ?? settlement.supplier?.shortName);
+  const supplierName = s(settlement.supplier?.shortName);
 
   const billingName = s(company?.name);
   const taxId = s(company?.unifiedCode);

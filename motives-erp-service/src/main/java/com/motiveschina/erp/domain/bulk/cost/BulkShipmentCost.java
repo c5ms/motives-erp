@@ -23,12 +23,34 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+/**
+ * 走货成本单
+ * <p>
+ * 大货出货成本核算单据，汇总一个款式+客户的多批出货总成本。
+ * </p>
+ *
+ * <h3>业务定位</h3>
+ * <ul>
+ *   <li>定位：成本核算单据（聚合根）</li>
+ *   <li>中文：走货成本单</li>
+ *   <li>维度：款式 + 客户</li>
+ *   <li>用户：成本核算员、财务人员</li>
+ * </ul>
+ *
+ * <h3>职责</h3>
+ * <ul>
+ *   <li>汇总物料成本、加工成本、船务成本、佣金、税金、其他费用</li>
+ *   <li>计算总成本(USD)、利润、利润率</li>
+ *   <li>管理汇率转换</li>
+ *   <li>分摊成本到出货单</li>
+ * </ul>
+ */
 @Table(name = "bulk_shipment_cost")
 @Entity
 @Getter
 @Setter
 @FieldNameConstants
-    public class BulkShipmentCost extends AbstractDomainRoot {
+public class BulkShipmentCost extends AbstractDomainRoot {
 
     @Convert(converter = OrderNoJpaConverter.class)
     @Column(name = "no", unique = true, length = 50)
@@ -41,14 +63,6 @@ import java.util.stream.Collectors;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
     private Customer customer;
-
-    // 物料成本（原币），已废弃，系统统一使用美元成本
-    @Column(name = "material_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal materialCost = BigDecimal.ZERO;
-
-    // 加工成本（原币），已废弃，系统统一使用美元成本
-    @Column(name = "processing_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal processingCost = BigDecimal.ZERO;
 
     // 出运成本（美元），用户填写
     @Column(name = "shipping_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
@@ -69,10 +83,6 @@ import java.util.stream.Collectors;
     // 佣金比例2（百分比，如5表示5%）
     @Column(name = "commission_rate2", precision = 5, scale = 2)
     private BigDecimal commissionRate2;
-
-    // 总成本（原币），已废弃，系统统一使用美元成本
-    @Column(name = "total_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal totalCost = BigDecimal.ZERO;
 
     // 物料成本（美元）= sum(materialCosts.consumeAmountUsd)
     @Column(name = "material_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
@@ -156,22 +166,6 @@ import java.util.stream.Collectors;
         this.materialCosts.removeIf(cost -> cost.hasTheSameId(materialCostId));
     }
 
-    // 公式：物料成本 = Σ(materialCosts.consumeAmountUsd)
-    // 公式：总成本 = 物料成本 + 加工成本 + 出运成本 + 佣金成本1
-    public void calculateTotalCost() {
-        this.materialCost = this.materialCosts.stream()
-            .map(BulkMaterialCost::getConsumeAmountUsd)
-            .filter(amount -> amount != null)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        this.totalCost = NumberUtil.add(
-            this.materialCost,
-            this.processingCost,
-            this.shippingCost,
-            this.commissionCost1
-        );
-    }
-
     public CurrencyExchangeRate findOrCreateExchangeRate(String currency) {
         return this.exchangeRates.stream()
             .filter(er -> er.getCurrency().equals(currency))
@@ -244,7 +238,7 @@ import java.util.stream.Collectors;
         }
     }
 
-    // 公式：佣金成本 = 收汇金额 × 佣金比例 / 100
+    // 公式：佣金成本 = 收汇金额 × 佣金比例
     public void calculateCommissionCosts() {
         var forex = this.foreignExchangeAmount != null && this.foreignExchangeAmount.compareTo(BigDecimal.ZERO) > 0
             ? this.foreignExchangeAmount : BigDecimal.ZERO;
@@ -335,9 +329,17 @@ import java.util.stream.Collectors;
         }
     }
 
+    /**
+     * 获取出货单收汇金额（USD）
+     * <p>
+     * 公式：收汇金额 = shippingUnitPrice × shipQuantity
+     * <br>
+     * 规则：shippingUnitPrice 为海外卖给客户的售价（实际收汇单价）
+     * </p>
+     */
     private BigDecimal getShipmentForexUsd(BulkShipment shipment) {
-        if (shipment == null || shipment.getTotalAmount() == null) return BigDecimal.ZERO;
-        return shipment.getTotalAmount();
+        if (shipment == null || shipment.getShippingUnitPrice() == null || shipment.getShipQuantity() == null) return BigDecimal.ZERO;
+        return shipment.getShippingUnitPrice().multiply(BigDecimal.valueOf(shipment.getShipQuantity()));
     }
 
     private void setAllocatedCostsToZero(BulkShipment shipment) {

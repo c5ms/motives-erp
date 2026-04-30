@@ -71,9 +71,9 @@
             <span v-else>-</span>
           </el-descriptions-item>
           <el-descriptions-item label="签订日期">{{ contract.signingDate || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="合同账期">{{ contract.paymentTerm || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="合同账期">{{ contract.paymentTerm }}</el-descriptions-item>
           <el-descriptions-item label="价格条款">{{ BizDictionary.Incoterms.findLabel(contract.incoterms) || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="付款方式">{{ BizDictionary.PaymentMethod.findLabel(contract.paymentMethod) || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="付款方式">{{ BizDictionary.PaymentMethod.findLabel(contract.paymentMethod) }}</el-descriptions-item>
           <el-descriptions-item label="合同结算">{{ SysDictionary.SettlementStatus.findLabel(contract.settlementStatus ?? '') || '-' }}</el-descriptions-item>
         </el-descriptions>
       </app-panel>

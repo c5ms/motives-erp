@@ -9,8 +9,8 @@ import com.motiveschina.erp.domain.financial.InvoiceReceiptUsageDetail;
 import com.motiveschina.erp.domain.financial.InvoiceReceiptUsageDetailRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptRepository;
-import com.motiveschina.erp.domain.settlement.MaterialPurchaseSettlement;
-import com.motiveschina.erp.domain.settlement.MaterialPurchaseSettlementRepository;
+import com.motiveschina.erp.domain.financial.settlement.MaterialPurchaseSettlement;
+import com.motiveschina.erp.domain.financial.settlement.MaterialPurchaseSettlementRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

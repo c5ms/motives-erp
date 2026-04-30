@@ -23,7 +23,7 @@
         <material-cell :material="row.material" :columns="2" show-main border />
       </el-table-column>
       <el-table-column v-slot="{ row }" label="供应商" width="120">
-        <span>{{ row.supplier?.shortName || row.supplier?.name || '-' }}</span>
+        <span>{{ row.supplier?.shortName }}</span>
       </el-table-column>
       <el-table-column v-slot="{ row }" label="客户指定" width="80">
         <app-tag v-if="row.isCustomerSpecified" type="warning" size="small">客户指定</app-tag>
@@ -61,7 +61,7 @@
     <el-table v-loading="productionLoading.isLoading" :data="productionRequests" border empty-text="暂无生产需求（需先计算物料需求，且有排产计划）" row-key="id" show-overflow-tooltip>
       <el-table-column label="#" prop="id" width="60" />
       <el-table-column v-slot="{ row }" label="工厂" width="120">
-        <span>{{ row.factory?.shortName || row.factory?.name || '-' }}</span>
+        <span>{{ row.factory?.shortName }}</span>
       </el-table-column>
       <el-table-column v-slot="{ row }" label="订单" width="120">
         <span>{{ row.bulkOrder?.no || '-' }}</span>
@@ -73,7 +73,7 @@
         <material-cell :material="row.material" :columns="2" show-main border />
       </el-table-column>
       <el-table-column v-slot="{ row }" label="供应商" width="120">
-        <span>{{ row.supplier?.shortName || row.supplier?.name || '-' }}</span>
+        <span>{{ row.supplier?.shortName }}</span>
       </el-table-column>
       <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="需求数量" prop="productionDemandQty" width="100" />
       <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="已收数量" prop="receivedQty" width="100" />

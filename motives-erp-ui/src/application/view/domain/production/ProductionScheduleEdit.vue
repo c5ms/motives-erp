@@ -217,7 +217,7 @@
             <el-descriptions-item label="工厂">
               <div>
                 <span class="font-medium">{{ scheduleDetail.data?.factory?.shortName || '-' }}</span>
-                <span v-if="scheduleDetail.data?.factory?.name" class="text-gray-500 ml-2">({{ scheduleDetail.data.factory.name }})</span>
+                <span v-if="scheduleDetail.data?.factory?.shortName" class="text-gray-500 ml-2">({{ scheduleDetail.data.factory.shortName }})</span>
               </div>
             </el-descriptions-item>
             <el-descriptions-item label="款号">

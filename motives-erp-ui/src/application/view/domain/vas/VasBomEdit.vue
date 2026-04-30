@@ -9,7 +9,7 @@
     <hero-header :title="detail.data?.no ?? 'VAS物料清单'">
       <template #meta>
         <div class="space-x-1">
-          <span>{{ detail.data?.customer?.name }}</span>
+          <span>{{ detail.data?.customer?.shortName }}</span>
           <span>·</span>
           <span>{{ detail.data?.style?.styleNo }}</span>
           <span>·</span>

@@ -70,7 +70,7 @@
 
         <el-form ref="formRef" :disabled="!detail.isEditing" :model="detail.data" class="grid grid-cols-4" label-width="7em">
           <el-form-item label="付款方" prop="companyId">
-            <app-dict-render v-if="!detail.isEditing" :value="detail.data?.company?.name" />
+            <app-dict-render v-if="!detail.isEditing" :value="detail.data?.company?.shortName" />
             <company-select v-else v-model="detail.data.companyId" disabled />
           </el-form-item>
           <el-form-item label="收款方" prop="payee">
@@ -125,7 +125,7 @@
           <el-table-column label="结算单编号" prop="no" min-width="130" />
           <el-table-column label="状态" prop="status" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.DeliveryBookingSettlementStatus)" />
           <el-table-column label="订舱单号" prop="deliveryBooking.no" min-width="120" />
-          <el-table-column label="付款方" prop="payer.name" min-width="120" />
+          <el-table-column label="付款方" prop="payer.shortName" min-width="120" />
           <el-table-column label="收款方" prop="payee.shortName" min-width="100" />
           <el-table-column label="币种" prop="currency" align="center" width="72" :formatter="appGridFormatter.dict(BizDictionary.Currency)" />
           <el-table-column label="金额" prop="totalAmount" width="120" align="right" :formatter="appGridFormatter.moneyFromRow(r => r.currency)" />

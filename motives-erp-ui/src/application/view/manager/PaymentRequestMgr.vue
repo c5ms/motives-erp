@@ -46,7 +46,7 @@
               {{ row.advancePaymentRatio ? `${row.advancePaymentRatio}%` : '' }}
             </template>
           </el-table-column>
-          <el-table-column label="付款方" prop="company.name" min-width="100" />
+          <el-table-column label="付款方" prop="company.shortName" min-width="100" />
           <el-table-column label="币种" prop="currency" align="center" width="72" :formatter="appGridFormatter.dict(BizDictionary.Currency)" />
           <el-table-column label="付款方式" prop="paymentMethod" align="center" width="100" :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)" />
           <el-table-column label="提交时间" prop="submittedAt" align="center" width="150" :formatter="appGridFormatter.date(SystemConsts.format_datetime)" />

@@ -214,7 +214,7 @@
         <template #default="{ row }">{{ row.shipment.bulkOrder?.no ?? '-' }}</template>
       </el-table-column>
       <el-table-column label="客户" width="100">
-        <template #default="{ row }">{{ row.shipment.customer?.shortName ?? row.shipment.customer?.name ?? '-' }}</template>
+        <template #default="{ row }">{{ row.shipment.customer?.shortName }}</template>
       </el-table-column>
       <el-table-column label="款式" width="100">
         <template #default="{ row }">{{ row.shipment.style?.styleNo ?? row.shipment.style?.styleName ?? '-' }}</template>
@@ -335,7 +335,7 @@ import AppDictRender from "@/framework/component/AppDictRender.vue";
 import TaxRateDetailDialog from "@/application/view/domain/delivery/TaxRateDetailDialog.vue";
 import type {DeliveryBookingDto} from "@/application/model/dto/DeliveryBookingDto"
 import type {BulkShipmentDto} from "@/application/model/dto/BulkShipmentDto"
-import type {MaterialPurchaseShipmentDto} from "@/application/model/dto/MaterialPurchaseShipmentDto"
+import type {MaterialShipmentDto} from "@/application/model/dto/MaterialShipmentDto.ts"
 import type {DeliveryRequestDto} from "@/application/model/dto/DeliveryRequestDto"
 import type {DeliveryBookingFeeAllocationDto} from "@/application/api/deliveryBookingApi.ts";
 import deliveryBookingApi from "@/application/api/deliveryBookingApi.ts";
@@ -356,7 +356,7 @@ const props = defineProps<{
 const isMaterial = computed(() => props.booking?.goodType === 'MATERIAL');
 const isOverseasBooking = computed(() => props.booking?.buyer?.isOverseas === true);
 const shipments = ref<BulkShipmentDto[]>([]);
-const materialShipments = ref<MaterialPurchaseShipmentDto[]>([]);
+const materialShipments = ref<MaterialShipmentDto[]>([]);
 const feeAllocations = ref<Record<number, DeliveryBookingFeeAllocationDto[]>>({});
 const materialFeeAllocations = ref<Record<number, DeliveryBookingFeeAllocationDto[]>>({});
 const taxRateDetailRef = useTemplateRef<InstanceType<typeof TaxRateDetailDialog>>('taxRateDetailRef');
@@ -370,7 +370,7 @@ interface ShipmentWithCosts {
 
 interface MaterialShipmentWithCosts {
   id: number;
-  shipment: MaterialPurchaseShipmentDto;
+  shipment: MaterialShipmentDto;
   allocations: DeliveryBookingFeeAllocationDto[];
 }
 

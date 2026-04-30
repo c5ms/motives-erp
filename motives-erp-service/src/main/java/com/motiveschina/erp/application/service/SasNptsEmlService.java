@@ -34,13 +34,8 @@ import java.io.InputStream;
 import java.util.*;
 
 /**
- * 加贸手册管理Service。
- *
- * 职责：加贸手册的创建、查询、删除、导入、提交业务用例。
- *
- * 核心概念：
- * - 手册编号唯一性：同一手册编号不能存在于多个加贸手册
- * - 导入同步用量：导入Excel后触发关联核注清单的用量重算
+ * 加贸手册管理服务
+ * 定位：应用层业务用例
  */
 @Service
 @RequiredArgsConstructor

@@ -6,7 +6,7 @@ import com.motiveschina.erp.domain.delivery.booking.DeliveryBooking;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingRepository;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipment;
+import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -25,20 +25,20 @@ public class BulkMaterialCostFreightConverter {
         var dto = new BulkMaterialCostFreightDto();
         dto.setId(entity.getId());
         dto.setMaterialCostId(entity.getMaterialCost() != null ? entity.getMaterialCost().getId() : null);
-        dto.setMaterialPurchaseShipmentId(entity.getMaterialPurchaseShipmentId());
+        dto.setMaterialShipmentId(entity.getMaterialShipmentId());
         dto.setDeliveryBookingFeeId(entity.getDeliveryBookingFeeId());
         dto.setFeeType(entity.getFeeType());
-        dto.setFeeTypeCate(entity.getFeeTypeCate());
+        dto.setFeeType(entity.getFeeType());
         dto.setCurrency(entity.getCurrency());
         dto.setAllocatedAmountOriginal(entity.getAllocatedAmountOriginal());
         dto.setAllocatedAmountUsd(entity.getAllocatedAmountUsd());
         dto.setPayerId(entity.getPayerId());
         dto.setPayerName(entity.getPayerName());
 
-        MaterialPurchaseShipment shipment = entity.getMaterialPurchaseShipment();
+        MaterialShipment shipment = entity.getMaterialShipment();
         if (shipment != null) {
             if (shipment.getContract() != null && shipment.getContract().getNo() != null) {
-                dto.setMaterialPurchaseShipmentNo(shipment.getContract().getNo().toString());
+                dto.setMaterialShipmentNo(shipment.getContract().getNo().toString());
             }
 
             Long deliveryRequestId = shipment.getDeliveryRequestId();

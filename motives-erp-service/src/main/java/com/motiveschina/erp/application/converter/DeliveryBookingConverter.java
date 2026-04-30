@@ -8,8 +8,8 @@ import com.motiveschina.erp.domain.delivery.booking.DeliveryBooking;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingFee;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipment;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipmentRepository;
+import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
+import com.motiveschina.erp.domain.material.shipment.MaterialShipmentRepository;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
@@ -24,7 +24,7 @@ public class DeliveryBookingConverter {
 
     private final ModelMapper modelMapper;
     private final DeliveryRequestRepository deliveryRequestRepository;
-    private final MaterialPurchaseShipmentRepository materialPurchaseShipmentRepository;
+    private final MaterialShipmentRepository materialShipmentRepository;
 
 
     public DeliveryBookingDto toDto(DeliveryBooking booking) {
@@ -52,9 +52,9 @@ public class DeliveryBookingConverter {
             return null;
         }
         List<Long> requestIds = requests.stream().map(DeliveryRequest::getId).toList();
-        List<MaterialPurchaseShipment> shipments = materialPurchaseShipmentRepository.findByDeliveryRequestIdIn(requestIds);
+        List<MaterialShipment> shipments = materialShipmentRepository.findByDeliveryRequestIdIn(requestIds);
         return shipments.stream()
-            .map(MaterialPurchaseShipment::getAdjustedAmount)
+            .map(MaterialShipment::getAdjustedAmount)
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
     }

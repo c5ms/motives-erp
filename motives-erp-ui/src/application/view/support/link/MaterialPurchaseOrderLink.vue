@@ -10,12 +10,12 @@
         <el-descriptions-item label="状态">
           <app-dict-render :dictionary="SysDictionary.MaterialPurchaseOrderStatus" :value="orderDetail.data.status" />
         </el-descriptions-item>
-        <el-descriptions-item label="客户">{{ orderDetail.data.customer?.shortName || orderDetail.data.customer?.name || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="客户">{{ orderDetail.data.customer?.shortName }}</el-descriptions-item>
         <el-descriptions-item label="款式">{{ orderDetail.data.style?.styleNo || '-' }}</el-descriptions-item>
         <el-descriptions-item label="物料类型">
           <app-dict-render :dictionary="bizDictionary.MaterialCategory" :value="orderDetail.data.category" />
         </el-descriptions-item>
-        <el-descriptions-item label="计划工厂">{{ orderDetail.data.planFactory?.shortName || orderDetail.data.planFactory?.name || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="计划工厂">{{ orderDetail.data.planFactory?.shortName }}</el-descriptions-item>
         <el-descriptions-item label="计划手册">{{ orderDetail.data.planEmlHead?.no || '-' }}</el-descriptions-item>
         <el-descriptions-item label="创建时间">{{ orderDetail.data.createAt || '-' }}</el-descriptions-item>
         <el-descriptions-item label="更新时间">{{ orderDetail.data.updateAt || '-' }}</el-descriptions-item>

@@ -58,7 +58,7 @@
   <app-editor-window :editor="bookingCreator" height="420px" title="创建订舱" width="520px">
     <app-editor-view :editor="bookingCreator" show-logs @save="saveCreate">
       <el-form ref="CreateFormRef" :model="bookingCreator.data" label-width="6em" @submit.prevent>
-        <div class="grid grid-cols-1 gap-4 p-4 pr-8">
+        <div class="grid grid-cols-1  p-4 pr-8">
           <el-form-item :rules="[{ required: true, message: '请选择客户' }]" label="客户" prop="customerId">
             <customer-select-v2 v-model="bookingCreator.data.customerId" placeholder="请选择客户" />
           </el-form-item>
@@ -67,6 +67,12 @@
           </el-form-item>
           <el-form-item label="报关模式" prop="tradeMode">
             <app-dict-select v-model="bookingCreator.data.tradeMode" :dictionary="SysDictionary.DeliveryTradeMode" clearable placeholder="默认出口" />
+          </el-form-item>
+          <el-form-item :rules="buyerIdRules" label="买方" prop="buyerId">
+            <company-select v-model="bookingCreator.data.buyerId" placeholder="请选择买方（物料出口必填）" />
+          </el-form-item>
+          <el-form-item :rules="sellerIdRules" label="卖方" prop="sellerId">
+            <company-select v-model="bookingCreator.data.sellerId" placeholder="请选择卖方（物料出口必填）" />
           </el-form-item>
         </div>
       </el-form>
@@ -82,7 +88,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useTemplateRef } from 'vue';
 import type { FormInstance } from 'element-plus';
 import { Check, Delete, Plus, Printer, RefreshLeft, Search } from '@element-plus/icons-vue';
@@ -107,6 +113,7 @@ import { SystemConsts } from '@/application/common/SystemConsts';
 import DeliveryBookingService from '@/application/service/DeliveryBookingService.ts';
 import DeliveryBookingEdit from '@/application/view/domain/delivery/DeliveryBookingEdit.vue';
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
+import CompanySelect from '@/application/view/support/select/CompanySelect.vue';
 import DeliveryBookingPrintContent from '@/application/view/domain/delivery/DeliveryBookingPrintContent.vue';
 
 const bookingGrid = useDataGrid<DeliveryBookingDto>();
@@ -115,6 +122,20 @@ const bookingCreator = useDataEditor<DeliveryBookingCreateCommand>();
 
 const CreateFormRef = useTemplateRef<FormInstance>('CreateFormRef');
 const { id, backToList, openById, onBackToList } = useOpenById();
+
+const buyerIdRules = computed(() => {
+  const goodType = bookingCreator.data?.goodType;
+  const tradeMode = bookingCreator.data?.tradeMode;
+  const isMaterialExport = goodType === 'MATERIAL' && (tradeMode === 'EXPORT' || !tradeMode);
+  return isMaterialExport ? [{ required: true, message: '物料出口场景请选择买方' }] : [];
+});
+
+const sellerIdRules = computed(() => {
+  const goodType = bookingCreator.data?.goodType;
+  const tradeMode = bookingCreator.data?.tradeMode;
+  const isMaterialExport = goodType === 'MATERIAL' && (tradeMode === 'EXPORT' || !tradeMode);
+  return isMaterialExport ? [{ required: true, message: '物料出口场景请选择卖方' }] : [];
+});
 
 const printContentRef = ref<InstanceType<typeof DeliveryBookingPrintContent> | null>(null);
 const printBooking = ref<DeliveryBookingDto | undefined>();
@@ -132,7 +153,7 @@ const queryBooking = async (reset = false) => {
 };
 
 const handleCreate = () => {
-  bookingCreator.edit({ customerId: undefined as unknown as number, goodType: 'BULK' });
+  bookingCreator.edit({ customerId: undefined as unknown as number, goodType: 'BULK', buyerId: undefined as unknown as number, sellerId: undefined as unknown as number });
 };
 
 const saveCreate = async () => {

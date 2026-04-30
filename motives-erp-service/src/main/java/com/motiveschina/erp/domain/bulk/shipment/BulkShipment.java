@@ -215,6 +215,40 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "is_settled", columnDefinition = "boolean default false")
     private Boolean isSettled = false;
 
+    // 状态机控制 成本账入账后标记为true 防止重复入账
+    @Column(name = "is_cost_ledgered")
+    private Boolean isCostLedgered = false;
+
+    // 状态机控制 利润账入账后标记为true 防止重复入账
+    @Column(name = "is_profit_ledgered")
+    private Boolean isProfitLedgered = false;
+
+    // ====== 入账状态方法 ======
+
+    public boolean canCost() {
+        return !Boolean.TRUE.equals(isCostLedgered);
+    }
+
+    public boolean canProfit() {
+        return !Boolean.TRUE.equals(isProfitLedgered);
+    }
+
+    public void markCostLedgered() {
+        this.isCostLedgered = true;
+    }
+
+    public void markProfitLedgered() {
+        this.isProfitLedgered = true;
+    }
+
+    public void clearCostLedgered() {
+        this.isCostLedgered = false;
+    }
+
+    public void clearProfitLedgered() {
+        this.isProfitLedgered = false;
+    }
+
     // ====== 成本相关 ======
 
     // 成本单
@@ -266,7 +300,7 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "fob_amount_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal fobAmountUsd = BigDecimal.ZERO;
 
-    // 报关单价（美元）= 成本单价 / 成本率
+    // 报关单价（美元）= 成本单价 / 成本率（出运订舱提交时计算，成本单不再重新计算）
     @Column(name = "customs_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal customsUnitPrice;
 

@@ -3,7 +3,7 @@ package com.motiveschina.erp.application.controller;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.DeliveryRequestDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptItemDto;
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseShipmentDto;
+import com.motiveschina.erp.application.model.dto.MaterialShipmentDto;
 import com.motiveschina.erp.application.model.query.DeliveryRequestQuery;
 import com.motiveschina.erp.application.service.DeliveryRequestService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -108,13 +108,13 @@ public class DeliveryRequestController {
     @Operation(summary = "从出运委托移除物料出运")
     @PostMapping("deliveryRequest.removeMaterial")
     public DeliveryRequestDto removeMaterial(@Parameter(description = "出运委托ID") @RequestParam Long requestId,
-                                            @Parameter(description = "物料出运ID") @RequestParam Long materialPurchaseShipmentId) {
-        return deliveryRequestService.removeMaterial(requestId, materialPurchaseShipmentId);
+                                            @Parameter(description = "物料出运ID") @RequestParam Long materialShipmentId) {
+        return deliveryRequestService.removeMaterial(requestId, materialShipmentId);
     }
 
     @Operation(summary = "出运委托下的物料出运列表")
     @GetMapping("deliveryRequest.listMaterials")
-    public List<MaterialPurchaseShipmentDto> listMaterials(@Parameter(description = "出运委托ID") @RequestParam Long requestId) {
+    public List<MaterialShipmentDto> listMaterials(@Parameter(description = "出运委托ID") @RequestParam Long requestId) {
         return deliveryRequestService.listMaterials(requestId);
     }
 
@@ -127,7 +127,7 @@ public class DeliveryRequestController {
     @Operation(summary = "批量更新物料出运（出运数量）")
     @PostMapping("deliveryRequest.updateMaterialShipment")
     public DeliveryRequestDto updateMaterialShipment(@Parameter(description = "出运委托ID") @RequestParam Long requestId,
-                                                    @RequestBody List<MaterialPurchaseShipmentDto> list) {
+                                                    @RequestBody List<MaterialShipmentDto> list) {
         return deliveryRequestService.updateMaterialShipment(requestId, list);
     }
 

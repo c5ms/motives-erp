@@ -17,7 +17,7 @@
       </el-table-column>
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="合同" prop="contract.no" min-width="110"/>
       <el-table-column label="价格条款" prop="incoterms" width="100" :formatter="appGridFormatter.dict(BizDictionary.Incoterms)"/>
-      <el-table-column label="往来账户" prop="company.name" width="140" show-overflow-tooltip/>
+      <el-table-column label="往来账户" prop="company.shortName" width="140" show-overflow-tooltip/>
       <el-table-column label="品牌" width="120">
         <template #default="{ row }">
           <rich-cell-editor v-model="row.brand" :is-editing="isEditing && canEdit" type="text"/>
@@ -41,7 +41,7 @@
         <template #default="{ row }">{{ row.bulkOrder?.no ?? '-' }}</template>
       </el-table-column>
       <el-table-column label="客户" width="100">
-        <template #default="{ row }">{{ row.customer?.shortName ?? row.customer?.name ?? '-' }}</template>
+        <template #default="{ row }">{{ row.customer?.shortName }}</template>
       </el-table-column>
       <el-table-column label="款式" width="100">
         <template #default="{ row }">{{ row.style?.styleNo ?? row.style?.styleName ?? '-' }}</template>
@@ -140,7 +140,7 @@
       </el-table-column>
     </el-table>
 
-    <el-dialog v-model="showReceiptItemSelector" :close-on-click-modal="false" title="选择可出运的收料条目" width="1000px">
+    <el-dialog v-model="showReceiptItemSelector" :close-on-click-modal="false" title="选择可出运的收料条目" width="1360px" >
       <p class="mb-3 text-gray-600">仅展示<strong>已生效</strong>且未完成出运的收料条目。</p>
       <el-button :icon="Refresh" :loading="availableLoading" class="mb-2" @click="loadAvailableReceiptItems">刷新</el-button>
       <el-table ref="receiptItemTable" :data="availableReceiptItems" border empty-text="暂无可添加的收料条目" row-key="id" show-overflow-tooltip @row-click="handleReceiptItemRowClick" @selection-change="(rows: MaterialPurchaseReceiptItemDto[]) => selectedReceiptItems = rows">
@@ -152,10 +152,10 @@
           <template #default="{ row }">{{ materialDisplay(row.material) }}</template>
         </el-table-column>
         <el-table-column label="往来账户" width="140" show-overflow-tooltip>
-          <template #default="{ row }">{{ row.company?.name ?? '-' }}</template>
+          <template #default="{ row }">{{ row.company?.shortName }}</template>
         </el-table-column>
         <el-table-column label="供应商" min-width="120" show-overflow-tooltip>
-          <template #default="{ row }">{{ row.supplier?.shortName ?? row.supplier?.name ?? '-' }}</template>
+          <template #default="{ row }">{{ row.supplier?.shortName }}</template>
         </el-table-column>
         <el-table-column label="供应商品号" min-width="120" show-overflow-tooltip>
           <template #default="{ row }">{{ row.material?.supplierArticle ?? '-' }}</template>
@@ -189,7 +189,7 @@ import RichCellEditor from "@/application/view/common/RichCellEditor.vue";
 import TaxRateDetailDialog from "@/application/view/domain/delivery/TaxRateDetailDialog.vue";
 import deliveryRequestApi from "@/application/api/deliveryRequestApi.ts";
 import type {DeliveryRequestDto} from "@/application/model/dto/DeliveryRequestDto"
-import type {MaterialPurchaseShipmentDto} from "@/application/model/dto/MaterialPurchaseShipmentDto"
+import type {MaterialShipmentDto} from "@/application/model/dto/MaterialShipmentDto.ts"
 import type {MaterialPurchaseReceiptItemDto} from "@/application/model/dto/MaterialPurchaseReceiptItemDto"
 import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import notifier from "@/framework/util/Notifier.ts";
@@ -205,7 +205,7 @@ const props = defineProps<{
 const emit = defineEmits<{ (e: "updated", dto: DeliveryRequestDto): void }>();
 
 const loading = useLoading();
-const materialsList = ref<MaterialPurchaseShipmentDto[]>([]);
+const materialsList = ref<MaterialShipmentDto[]>([]);
 const isEditing = ref(false);
 const showReceiptItemSelector = ref(false);
 const availableReceiptItems = ref<MaterialPurchaseReceiptItemDto[]>([]);
@@ -267,7 +267,7 @@ async function handleCancelEdit() {
   }
 }
 
-async function handleRemove(row: MaterialPurchaseShipmentDto) {
+async function handleRemove(row: MaterialShipmentDto) {
   const id = row.id;
   if (id == null || !props.requestId) return;
   try {

@@ -1,6 +1,6 @@
 package com.motiveschina.erp.domain.delivery.booking;
 
-import com.motiveschina.erp.domain.settlement.DeliveryBookingSettlement;
+import com.motiveschina.erp.domain.financial.settlement.DeliveryBookingSettlement;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Forwarder;

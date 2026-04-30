@@ -1,4 +1,4 @@
-import type { BulkShipmentCompanyCostDto } from './BulkShipmentCompanyCostDto'
+import type { ShipmentCostLedgerDto } from './ShipmentCostLedgerDto'
 import type { BulkShipmentCompanyShippingCostDto } from './BulkShipmentCompanyShippingCostDto'
 
 export interface BulkShipmentCostSummaryItemDto {
@@ -45,6 +45,6 @@ export interface BulkShipmentCostSummaryItemDto {
   profitUsd?: number
   profitRate?: number
   exchangeRates?: { currency?: string; rate?: number }[]
-  companyCosts?: BulkShipmentCompanyCostDto[]
+  costLedgers?: ShipmentCostLedgerDto[]
   companyShippingCosts?: BulkShipmentCompanyShippingCostDto[]
 }

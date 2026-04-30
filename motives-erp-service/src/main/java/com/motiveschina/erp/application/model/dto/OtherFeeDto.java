@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.domain.financial.OtherFeeCostStatus;
-import com.motiveschina.erp.domain.financial.OtherFeeStatus;
+import com.motiveschina.erp.domain.financial.otherfee.OtherFeeCostStatus;
+import com.motiveschina.erp.domain.financial.otherfee.OtherFeeStatus;
 import com.motiveschina.erp.domain.shared.model.PayeeType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;

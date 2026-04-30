@@ -1,6 +1,6 @@
 package com.motiveschina.erp.domain.financial;
 
-import com.motiveschina.erp.domain.payment.PaymentRequest;
+import com.motiveschina.erp.domain.financial.payment.PaymentRequest;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;

@@ -20,10 +20,10 @@
           <el-descriptions-item label="发票号">{{ data.invoiceNo || '-' }}</el-descriptions-item>
           <el-descriptions-item label="出货日期">{{ utils.formatter.date(data.shipDate ?? '', SystemConsts.format_date) }}</el-descriptions-item>
           <el-descriptions-item label="出货数量">{{ data.shipQuantity }}</el-descriptions-item>
-          <el-descriptions-item label="客户">{{ data.customer?.shortName || data.customer?.name || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="客户">{{ data.customer?.shortName }}</el-descriptions-item>
           <el-descriptions-item label="款式">{{ data.style?.styleNo || '-' }}</el-descriptions-item>
           <el-descriptions-item label="出货工厂">{{ data.outboundFactory?.shortName || data.outboundFactory?.name || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="往来账户">{{ data.company?.name || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="往来账户">{{ data.company?.shortName }}</el-descriptions-item>
           <el-descriptions-item label="加工费单价">{{ utils.formatter.money(data.settledUnitPrice ?? 0, { currency: 'CNY' }) }}</el-descriptions-item>
           <el-descriptions-item label="扣补款">{{ utils.formatter.money(data.totalFeeAmount ?? 0, { currency: 'CNY' }) }}</el-descriptions-item>
         </el-descriptions>
@@ -70,13 +70,13 @@
             </el-table-column>
             <el-table-column label="物料颜色" width="80" prop="materialColor"/>
             <el-table-column label="往来账户" min-width="100">
-              <template #default="{ row }">{{ row.company?.name || '' }}</template>
+              <template #default="{ row }">{{ row.company?.shortName }}</template>
             </el-table-column>
             <el-table-column label="供应商" min-width="100">
-              <template #default="{ row }">{{ row.supplier?.name || '' }}</template>
+              <template #default="{ row }">{{ row.supplier?.shortName }}</template>
             </el-table-column>
             <el-table-column label="收料工厂" min-width="100">
-              <template #default="{ row }">{{ row.factory?.name || '' }}</template>
+              <template #default="{ row }">{{ row.factory?.shortName }}</template>
             </el-table-column>
             <el-table-column label="合同编号" min-width="80" prop="contractNo"/>
             <el-table-column label="币种" width="60" align="center" prop="currency" :formatter="appGridFormatter.dict(BizDictionary.Currency)"/>

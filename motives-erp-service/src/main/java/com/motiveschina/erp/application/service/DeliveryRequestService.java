@@ -1,29 +1,29 @@
 package com.motiveschina.erp.application.service;
 
-import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.application.converter.BulkShipmentConverter;
 import com.motiveschina.erp.application.converter.DeliveryRequestConverter;
 import com.motiveschina.erp.application.converter.MaterialPurchaseReceiptItemConverter;
-import com.motiveschina.erp.application.converter.MaterialPurchaseShipmentConverter;
+import com.motiveschina.erp.application.converter.MaterialShipmentConverter;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.manager.PriceCalculator;
+import com.motiveschina.erp.application.manager.ShipmentManager;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.DeliveryRequestDto;
 import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptItemDto;
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseShipmentDto;
+import com.motiveschina.erp.application.model.dto.MaterialShipmentDto;
 import com.motiveschina.erp.application.model.query.DeliveryRequestQuery;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
-import com.motiveschina.erp.domain.customer.ProfitRateBizType;
-import com.motiveschina.erp.domain.customer.ProfitRateRepository;
-import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
+import com.motiveschina.erp.domain.sys.profit.ProfitRateBizType;
+import com.motiveschina.erp.domain.sys.profit.ProfitRateRepository;
+import com.motiveschina.erp.domain.shared.model.DeliveryGoodType;
 import com.motiveschina.erp.domain.delivery.core.DeliveryTradeMode;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestStatus;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipment;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipmentRepository;
+import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
+import com.motiveschina.erp.domain.material.shipment.MaterialShipmentRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptStatus;
@@ -63,7 +63,7 @@ public class DeliveryRequestService {
 
     private final DeliveryRequestRepository deliveryRequestRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
-    private final MaterialPurchaseShipmentRepository materialPurchaseShipmentRepository;
+    private final MaterialShipmentRepository materialShipmentRepository;
     private final MaterialPurchaseReceiptItemRepository receiptItemRepository;
     private final CustomerRepository customerRepository;
     private final CompanyRepository companyRepository;
@@ -71,10 +71,11 @@ public class DeliveryRequestService {
     private final ProfitRateRepository profitRateRepository;
     private final DeliveryRequestConverter deliveryRequestConverter;
     private final BulkShipmentConverter bulkShipmentConverter;
-    private final MaterialPurchaseShipmentConverter materialPurchaseShipmentConverter;
+    private final MaterialShipmentConverter materialShipmentConverter;
     private final MaterialPurchaseReceiptItemConverter receiptItemConverter;
     private final PriceCalculator priceCalculator;
     private final TaxRateProvider taxRateProvider;
+    private final ShipmentManager shipmentManager;
 
     @Transactional(readOnly = true)
     public Page<DeliveryRequestDto> query(DeliveryRequestQuery query, Pageable pageable) {
@@ -116,12 +117,19 @@ public class DeliveryRequestService {
 
         if (request.isNew()) {
             AssertionUtils.must(dto.getCustomerId() != null, "客户必填");
+            AssertionUtils.must(dto.getSellerId() != null, "卖方必填");
             AssertionUtils.must(dto.getTransportType() != null, "运输方式必填");
             request.setCustomer(customerRepository.require(dto.getCustomerId()));
+            request.setSeller(companyRepository.require(dto.getSellerId()));
             request.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_DELIVERY_REQUEST));
             request.setGoodType(dto.getDeliveryType());
             request.setTradeMode(dto.getTradeMode() != null ? dto.getTradeMode() : DeliveryTradeMode.EXPORT);
             request.setStatus(DeliveryRequestStatus.DRAFT);
+
+            // 规则：物料出运场景 buyer 必填
+            if (request.getGoodType() == DeliveryGoodType.MATERIAL && request.getTradeMode() == DeliveryTradeMode.EXPORT) {
+                AssertionUtils.must(dto.getBuyerId() != null, "物料出运必须设置买方");
+            }
         } else {
             AssertionUtils.must(request.getStatus() == DeliveryRequestStatus.DRAFT, "仅草稿可修改");
             AssertionUtils.must(dto.getTransportType() != null, "运输方式必填");
@@ -148,6 +156,8 @@ public class DeliveryRequestService {
         request.setActualPackingNo(dto.getActualPackingNo());
         request.setRemark(dto.getRemark());
         request.setTradeMode(dto.getTradeMode());
+        request.setSeller(dto.getSellerId() != null ? companyRepository.require(dto.getSellerId()) : null);
+        request.setBuyer(dto.getBuyerId() != null ? companyRepository.require(dto.getBuyerId()) : null);
         if (request.getGoodType() == DeliveryGoodType.MATERIAL) {
             request.setInvoiceNo(dto.getInvoiceNo());
         }
@@ -165,6 +175,11 @@ public class DeliveryRequestService {
     @Transactional(rollbackFor = Exception.class)
     public DeliveryRequestDto submit(Long requestId) {
         var request = deliveryRequestRepository.require(requestId);
+        AssertionUtils.must(request.getStatus() == DeliveryRequestStatus.DRAFT, "仅草稿可提交");
+
+        // 规则：提交前校验 seller 与合同公司一致
+        validateSellerConsistencyBeforeSubmit(request);
+
         request.submit();
         return deliveryRequestConverter.toDto(deliveryRequestRepository.save(request));
     }
@@ -178,7 +193,18 @@ public class DeliveryRequestService {
             bulkShipment.setDeliveryRequestId(null);
             bulkShipmentRepository.save(bulkShipment);
         }
-        materialPurchaseShipmentRepository.deleteAll(materialPurchaseShipmentRepository.findByDeliveryRequestId(requestId));
+
+        // 规则：删除物料出运前清除 ReceiptItem 反向关联
+        var materialShipments = materialShipmentRepository.findByDeliveryRequestId(requestId);
+        for (var shipment : materialShipments) {
+            var receiptItem = shipment.getReceiptItem();
+            if (receiptItem != null && Objects.equals(receiptItem.getMaterialShipment() != null ? receiptItem.getMaterialShipment().getId() : null, shipment.getId())) {
+                receiptItem.setMaterialShipment(null);
+                receiptItemRepository.save(receiptItem);
+            }
+        }
+
+        materialShipmentRepository.deleteAll(materialShipments);
         deliveryRequestRepository.delete(request);
     }
 
@@ -198,6 +224,7 @@ public class DeliveryRequestService {
 
         validateCompanyConsistencyForBulkSelection(requiredCompanyId, bulkShipments);
         validateIncotermsConsistencyForBulkSelection(requiredIncoterms, bulkShipments);
+        validateSellerConsistencyForBulkSelection(request.getSeller(), bulkShipments);
 
         for (var ship : bulkShipments) {
             AssertionUtils.must(ship.getStatus() == BulkShipmentStatus.DRAFT, "只能选择草稿状态的走货计划");
@@ -249,7 +276,8 @@ public class DeliveryRequestService {
     @Transactional(readOnly = true)
     public List<BulkShipmentDto> listAvailableBulkShipments(Long requestId) {
         var request = deliveryRequestRepository.require(requestId);
-        return bulkShipmentRepository.findAvailableBulkShipmentsForDeliveryRequest(request.getCustomer().getId()).stream()
+        var sellerId = request.getSeller().getId();
+        return bulkShipmentRepository.findAvailableBulkShipmentsForDeliveryRequest(request.getCustomer().getId(), sellerId).stream()
             .map(bulkShipmentConverter::toDto)
             .toList();
     }
@@ -269,8 +297,8 @@ public class DeliveryRequestService {
     private Optional<String> getRequiredIncotermsForRequest(Long requestId) {
         var bulkIncoterms = bulkShipmentRepository.findByDeliveryRequestId(requestId).stream()
             .map(BulkShipment::getIncoterms).filter(StringUtils::isNotBlank);
-        var materialIncoterms = materialPurchaseShipmentRepository.findByDeliveryRequestId(requestId).stream()
-            .map(MaterialPurchaseShipment::getIncoterms).filter(StringUtils::isNotBlank);
+        var materialIncoterms = materialShipmentRepository.findByDeliveryRequestId(requestId).stream()
+            .map(MaterialShipment::getIncoterms).filter(StringUtils::isNotBlank);
         var distinct = Stream.concat(bulkIncoterms, materialIncoterms).distinct().toList();
         if (distinct.size() > 1) {
             AssertionUtils.must(false, "出运委托中走货计划与采购物料出运的价格条款必须一致，当前存在多种：" + String.join("、", distinct));
@@ -282,7 +310,7 @@ public class DeliveryRequestService {
         var bulkCompanyIds = bulkShipmentRepository.findByDeliveryRequestId(requestId).stream()
             .map(this::resolveCompanyId)
             .filter(Objects::nonNull);
-        var materialCompanyIds = materialPurchaseShipmentRepository.findByDeliveryRequestId(requestId).stream()
+        var materialCompanyIds = materialShipmentRepository.findByDeliveryRequestId(requestId).stream()
             .map(this::resolveCompanyId)
             .filter(Objects::nonNull);
         var distinct = Stream.concat(bulkCompanyIds, materialCompanyIds).distinct().toList();
@@ -300,7 +328,7 @@ public class DeliveryRequestService {
         return company != null ? company.getId() : null;
     }
 
-    private Long resolveCompanyId(MaterialPurchaseShipment shipment) {
+    private Long resolveCompanyId(MaterialShipment shipment) {
         if (shipment == null) return null;
         var contract = shipment.getContract();
         var company = contract != null ? contract.getCompany() : null;
@@ -384,6 +412,7 @@ public class DeliveryRequestService {
 
         validateCompanyConsistencyForReceiptItemSelection(requiredCompanyId, receiptItems);
         validateIncotermsConsistencyForReceiptItemSelection(requiredIncoterms, receiptItems);
+        validateSellerConsistencyForReceiptItemSelection(request.getSeller(), receiptItems);
 
         for (var item : receiptItems) {
             var contract = item.getContractEntry() != null ? item.getContractEntry().getContract() : null;
@@ -395,8 +424,10 @@ public class DeliveryRequestService {
             if (requiredCompanyId.isPresent() && !Objects.equals(requiredCompanyId.get(), companyId)) {
                 AssertionUtils.must(false, "往来账户必须与本委托已有走货计划/采购物料出运一致（当前为 " + companyName(requiredCompanyId.get()) + "），所选收料条目往来账户为：" + (companyId != null ? companyName(companyId) : "未填"));
             }
-            AssertionUtils.must(!materialPurchaseShipmentRepository.existsByDeliveryRequestIdAndReceiptItem_Id(requestId, item.getId()), "收料条目已加入本委托");
-            var shipment = new MaterialPurchaseShipment();
+            AssertionUtils.must(!materialShipmentRepository.existsByDeliveryRequestIdAndReceiptItem_Id(requestId, item.getId()), "收料条目已加入本委托");
+            // 规则：全局校验防止重复出运（一个收料批次只能出运1次）
+            AssertionUtils.must(!materialShipmentRepository.existsByReceiptItem_Id(item.getId()), "收料条目已被其他委托出运");
+            var shipment = new MaterialShipment();
             shipment.setDeliveryRequestId(requestId);
             shipment.setReceiptItem(item);
             shipment.setContract(contract);
@@ -421,6 +452,11 @@ public class DeliveryRequestService {
                 yearMonth.getYear(), yearMonth.getMonthValue(), Currency.CNY);
             cnyRateOpt.ifPresent(monthlyExchangeRate -> shipment.setCnyExchangeRate(monthlyExchangeRate.getRate()));
             shipment.tidy();
+            materialShipmentRepository.save(shipment);
+
+            // 规则：立即设置反向关联，防止查询时重复显示
+            item.setMaterialShipment(shipment);
+            receiptItemRepository.save(item);
 
             var customer = request.getCustomer();
             if (customer != null) {
@@ -429,61 +465,104 @@ public class DeliveryRequestService {
                     .findByCustomerIdAndEffectiveDateAndBizType(customer.getId(), businessDate, ProfitRateBizType.MATERIAL);
                 var profitRate = profitRateOpt.orElse(null);
                 // 规则：计算成本单价、报关单价、清关单价
-                priceCalculator.calculateMaterialPurchaseShipmentPrices(shipment, profitRate);
+                priceCalculator.calculateMaterialShipmentPrices(shipment, profitRate);
             }
 
             // 规则：根据目的港国家和船期月份计算税率、税金
             calculateMaterialShipmentTax(shipment, request);
 
-            materialPurchaseShipmentRepository.save(shipment);
+            materialShipmentRepository.save(shipment);
         }
-        var materialShipments = materialPurchaseShipmentRepository.findByDeliveryRequestId(requestId);
+        var materialShipments = materialShipmentRepository.findByDeliveryRequestId(requestId);
         request.updateFromMaterialShipments(materialShipments);
+        return deliveryRequestConverter.toDto(deliveryRequestRepository.save(request));
+    }
+
+    /**
+     * 从出运委托中删除物料出运（清除关联，允许再次出运）
+     * <p>
+     * 场景：用户手动删除货物时，清除 ReceiptItem.materialShipment，允许再次出运
+     * <br>
+     * 规则：已入账物料（isProfitLedgered == true）不能删除，需先撤销入账
+     * <br>
+     * 规则：清除 ReceiptItem.materialShipment（允许再次出运）
+     * </p>
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public DeliveryRequestDto removeMaterialShipment(Long requestId, Long shipmentId) {
+        var request = deliveryRequestRepository.require(requestId);
+        AssertionUtils.must(request.getStatus() == DeliveryRequestStatus.DRAFT, "仅草稿状态可删除货物");
+
+        var shipment = materialShipmentRepository.require(shipmentId);
+        AssertionUtils.must(Objects.equals(shipment.getDeliveryRequestId(), requestId), "物料不属于此委托");
+
+        // 规则：如果物料已入账（isProfitLedgered == true），不能删除
+        AssertionUtils.must(shipment.canProfit(), "物料已入账，不能删除");
+
+        // 规则：清除 ReceiptItem.materialShipment（允许再次出运）
+        var receiptItem = shipment.getReceiptItem();
+        if (receiptItem != null && Objects.equals(receiptItem.getMaterialShipment() != null ? receiptItem.getMaterialShipment().getId() : null, shipmentId)) {
+            receiptItem.setMaterialShipment(null);
+            receiptItemRepository.save(receiptItem);
+        }
+
+        // 规则：清除 Shipment 的委托关联
+        shipment.setDeliveryRequestId(null);
+        materialShipmentRepository.save(shipment);
+
+        request.updateFromMaterialShipments(materialShipmentRepository.findByDeliveryRequestId(requestId));
         return deliveryRequestConverter.toDto(deliveryRequestRepository.save(request));
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public DeliveryRequestDto removeMaterial(Long requestId, Long materialPurchaseShipmentId) {
+    public DeliveryRequestDto removeMaterial(Long requestId, Long materialShipmentId) {
         var request = deliveryRequestRepository.require(requestId);
-        var shipment = materialPurchaseShipmentRepository.require(materialPurchaseShipmentId);
+        var shipment = materialShipmentRepository.require(materialShipmentId);
         AssertionUtils.must(Objects.equals(shipment.getDeliveryRequestId(), requestId), "该物料出运不属于本委托");
-        materialPurchaseShipmentRepository.delete(shipment);
-        var materialShipments = materialPurchaseShipmentRepository.findByDeliveryRequestId(requestId);
+
+        // 规则：清除 ReceiptItem.materialShipment 反向关联
+        var receiptItem = shipment.getReceiptItem();
+        if (receiptItem != null && Objects.equals(receiptItem.getMaterialShipment() != null ? receiptItem.getMaterialShipment().getId() : null, materialShipmentId)) {
+            receiptItem.setMaterialShipment(null);
+            receiptItemRepository.save(receiptItem);
+        }
+
+        materialShipmentRepository.delete(shipment);
+        var materialShipments = materialShipmentRepository.findByDeliveryRequestId(requestId);
         request.updateFromMaterialShipments(materialShipments);
         return deliveryRequestConverter.toDto(deliveryRequestRepository.save(request));
     }
 
     @Transactional(readOnly = true)
-    public List<MaterialPurchaseShipmentDto> listMaterials(Long requestId) {
-        return materialPurchaseShipmentRepository.findByDeliveryRequestId(requestId).stream()
-            .map(materialPurchaseShipmentConverter::toDto)
+    public List<MaterialShipmentDto> listMaterials(Long requestId) {
+        return materialShipmentRepository.findByDeliveryRequestId(requestId).stream()
+            .map(materialShipmentConverter::toDto)
             .toList();
     }
 
-    @Transactional(readOnly = true)
+@Transactional(readOnly = true)
     public List<MaterialPurchaseReceiptItemDto> listAvailableReceiptItems(Long requestId) {
         var request = deliveryRequestRepository.require(requestId);
-        Set<Long> alreadyAddedItemIds = materialPurchaseShipmentRepository.findByDeliveryRequestId(requestId).stream()
-            .map(MaterialPurchaseShipment::getReceiptItem)
+        var sellerId = request.getSeller().getId();
+        var availableItems = receiptItemRepository.findItemsForShipment(MaterialPurchaseReceiptStatus.EFFECTIVE, sellerId);
+        var alreadyAddedIds = materialShipmentRepository.findByDeliveryRequestId(requestId).stream()
+            .map(s -> s.getReceiptItem() != null ? s.getReceiptItem().getId() : null)
             .filter(Objects::nonNull)
-            .map(AbstractDomainRoot::getId)
-            .filter(Objects::nonNull)
-            .collect(Collectors.toSet());
-        var availableItems = receiptItemRepository.findItemsForShipment(MaterialPurchaseReceiptStatus.EFFECTIVE);
+            .toList();
         return availableItems.stream()
-            .filter(item -> !alreadyAddedItemIds.contains(item.getId()))
+            .filter(item -> !alreadyAddedIds.contains(item.getId()))
             .map(receiptItemConverter::toDto)
             .toList();
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public DeliveryRequestDto updateMaterialShipment(Long requestId, List<MaterialPurchaseShipmentDto> list) {
+    public DeliveryRequestDto updateMaterialShipment(Long requestId, List<MaterialShipmentDto> list) {
         var request = deliveryRequestRepository.require(requestId);
         AssertionUtils.must(request.getStatus() == DeliveryRequestStatus.DRAFT, "仅草稿可修改出运数量");
         if (list != null) {
             for (var dto : list) {
                 if (dto.getId() == null) continue;
-                var shipment = materialPurchaseShipmentRepository.require(dto.getId());
+                var shipment = materialShipmentRepository.require(dto.getId());
                 AssertionUtils.must(Objects.equals(shipment.getDeliveryRequestId(), requestId), "该物料出运不属于本委托");
                 var qty = dto.getShipQuantity() != null ? dto.getShipQuantity() : BigDecimal.ZERO;
                 AssertionUtils.must(qty.compareTo(BigDecimal.ZERO) >= 0, "出运数量不能为负");
@@ -497,10 +576,10 @@ public class DeliveryRequestService {
                 shipment.setTotalNetWeight(dto.getTotalNetWeight());
                 shipment.setTotalVolume(dto.getTotalVolume());
                 shipment.tidy();
-                materialPurchaseShipmentRepository.save(shipment);
+                materialShipmentRepository.save(shipment);
             }
         }
-        var materialShipments = materialPurchaseShipmentRepository.findByDeliveryRequestId(requestId);
+        var materialShipments = materialShipmentRepository.findByDeliveryRequestId(requestId);
         request.updateFromMaterialShipments(materialShipments);
         return deliveryRequestConverter.toDto(deliveryRequestRepository.save(request));
     }
@@ -532,7 +611,7 @@ public class DeliveryRequestService {
         return deliveryRequestConverter.toDto(deliveryRequestRepository.save(request));
     }
 
-    private void calculateMaterialShipmentTax(MaterialPurchaseShipment shipment, DeliveryRequest request) {
+    private void calculateMaterialShipmentTax(MaterialShipment shipment, DeliveryRequest request) {
         if (request == null || request.getShipDate() == null) return;
         if (StringUtils.isBlank(request.getPortOfDestination())) return;
 
@@ -598,7 +677,7 @@ public class DeliveryRequestService {
         }
 
         // 规则：重新计算物料出运的税率、税金
-        var materialShipments = materialPurchaseShipmentRepository.findByDeliveryRequestId(request.getId());
+        var materialShipments = materialShipmentRepository.findByDeliveryRequestId(request.getId());
         for (var shipment : materialShipments) {
             shipment.setCustomsTaxRate(totalRate);
             if (shipment.getClearanceUnitPrice() != null && shipment.getShipQuantity() != null) {
@@ -608,7 +687,72 @@ public class DeliveryRequestService {
                 );
                 shipment.setCustomsTaxAmount(taxAmount);
             }
-            materialPurchaseShipmentRepository.save(shipment);
+            materialShipmentRepository.save(shipment);
+        }
+    }
+
+    /**
+     * 校验成衣出货单的加工合同公司与 seller 一致
+     */
+    private void validateSellerConsistencyForBulkSelection(Company seller, List<BulkShipment> selections) {
+        for (var ship : selections) {
+            var schedule = ship.getProductionSchedule();
+            var contract = schedule.getContract();
+            var contractCompany = contract.getCompany();
+            if (!Objects.equals(seller.getId(), contractCompany.getId())) {
+                AssertionUtils.must(false,
+                    "卖方必须与加工合同往来账户一致。当前卖方：" + seller.getName() +
+                    "，所选走货计划加工合同往来账户：" + contractCompany.getName());
+            }
+        }
+    }
+
+    /**
+     * 校验物料收料条目的采购合同公司与 seller 一致
+     */
+    private void validateSellerConsistencyForReceiptItemSelection(Company seller, List<MaterialPurchaseReceiptItem> selections) {
+        for (var item : selections) {
+            var contractEntry = item.getContractEntry();
+            var contract = contractEntry.getContract();
+            var contractCompany = contract.getCompany();
+            if (!Objects.equals(seller.getId(), contractCompany.getId())) {
+                AssertionUtils.must(false,
+                    "卖方必须与物料采购合同往来账户一致。当前卖方：" + seller.getName() +
+                    "，所选收料条目采购合同往来账户：" + contractCompany.getName());
+            }
+        }
+    }
+
+    /**
+     * 提交前二次校验 seller 与所有合同公司一致
+     */
+    private void validateSellerConsistencyBeforeSubmit(DeliveryRequest request) {
+        var seller = request.getSeller();
+
+        if (request.getGoodType() == DeliveryGoodType.BULK) {
+            var bulkShipments = bulkShipmentRepository.findByDeliveryRequestId(request.getId());
+            for (var ship : bulkShipments) {
+                var contract = ship.getProductionSchedule().getContract();
+                var contractCompany = contract.getCompany();
+                if (!Objects.equals(seller.getId(), contractCompany.getId())) {
+                    AssertionUtils.must(false,
+                        "卖方必须与加工合同往来账户一致。卖方：" + seller.getName() +
+                        "，走货计划[" + ship.getNo() + "]加工合同往来账户：" + contractCompany.getName());
+                }
+            }
+        }
+
+        if (request.getGoodType() == DeliveryGoodType.MATERIAL) {
+            var materialShipments = materialShipmentRepository.findByDeliveryRequestId(request.getId());
+            for (var shipment : materialShipments) {
+                var contract = shipment.getContract();
+                var contractCompany = contract.getCompany();
+                if (!Objects.equals(seller.getId(), contractCompany.getId())) {
+                    AssertionUtils.must(false,
+                        "卖方必须与物料采购合同往来账户一致。卖方：" + seller.getName() +
+                        "，物料出运[" + shipment.getWarehouseNo() + "]采购合同往来账户：" + contractCompany.getName());
+                }
+            }
         }
     }
 }

@@ -1,7 +1,6 @@
 package com.motiveschina.erp.application.manager;
 
 import com.motiveschina.erp.application.infra.ServiceUtils;
-import com.motiveschina.erp.domain.bulk.cost.BulkMaterialCost;
 import com.motiveschina.erp.domain.bulk.cost.BulkMaterialCostRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.financial.GarmentInvoiceCounterpart;
@@ -87,10 +86,7 @@ public class GarmentInvoiceCounterpartManager {
         if (schedule == null || schedule.getContract() == null) {
             return false;
         }
-        if (!"CNY".equals(schedule.getContract().getPaymentCurrency())) {
-            return false;
-        }
-        return true;
+        return "CNY".equals(schedule.getContract().getPaymentCurrency());
     }
 
     /**

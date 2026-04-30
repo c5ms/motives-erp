@@ -86,14 +86,14 @@ import type { RoleQuery } from '@/application/model/query/RoleQuery.ts';
 import AppTag from '@/framework/component/AppTag.vue';
 
 import RolePermissionSelector from '@/application/view/domain/user/RolePermissionSelector.vue';
-import Permissions from '@/application/common/Permissions';
+import permissions from '@/application/common/permissions';
 
 const roleFormRef = useTemplateRef<FormInstance>('roleFormRef');
 const roleEditor = useDataEditor<RoleDto>();
 const roleGrid = useDataGrid<RoleDto>();
 const roleGridParams = useDataGridParams<RoleQuery>({});
 
-const permissionByCode = new Map(Object.values(Permissions).map(p => [p.code, p]));
+const permissionByCode = new Map(Object.values(permissions).map(p => [p.code, p]));
 
 function permissionLabelList(codes?: string[]): { code: string; label: string }[] {
   if (!codes?.length) return [];

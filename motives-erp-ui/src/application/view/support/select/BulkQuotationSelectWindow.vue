@@ -26,7 +26,7 @@
           <el-table :data="grid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip @row-dblclick="handleSelect">
             <el-table-column label="编号" prop="no" width="130" :formatter="appGridFormatter.link(handleSelect)" />
             <el-table-column label="状态" prop="status" width="90" :formatter="appGridFormatter.dict(SysDictionary.BulkQuotationStatus)" />
-            <el-table-column label="客户" prop="customer.name" />
+            <el-table-column label="客户" prop="customer.shortName" />
             <el-table-column label="报价轮次" prop="quotationRound" width="80" />
             <el-table-column label="款季" prop="season" width="80" />
             <el-table-column label="款号" prop="style.styleNo" width="110" />

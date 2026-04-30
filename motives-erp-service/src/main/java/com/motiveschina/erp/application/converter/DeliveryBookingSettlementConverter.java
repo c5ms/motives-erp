@@ -9,8 +9,8 @@ import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.DeliveryBookingVo;
 import com.motiveschina.erp.application.model.vo.ForwarderVo;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBooking;
-import com.motiveschina.erp.domain.settlement.DeliveryBookingSettlement;
-import com.motiveschina.erp.domain.settlement.DeliveryBookingSettlementFee;
+import com.motiveschina.erp.domain.financial.settlement.DeliveryBookingSettlement;
+import com.motiveschina.erp.domain.financial.settlement.DeliveryBookingSettlementFee;
 import com.motiveschina.erp.framework.core.DomainRoot;
 import com.motiveschina.erp.framework.core.action.ActionManager;
 import lombok.RequiredArgsConstructor;
@@ -27,7 +27,7 @@ public class DeliveryBookingSettlementConverter {
 
     public DeliveryBookingSettlementDto toDto(DeliveryBookingSettlement settlement) {
         if (settlement == null) return null;
-        
+
         var dto = BeanUtil.copyProperties(settlement, DeliveryBookingSettlementDto.class,
             DeliveryBookingSettlement.Fields.deliveryBooking,
             DeliveryBookingSettlement.Fields.payer,
@@ -63,7 +63,7 @@ public class DeliveryBookingSettlementConverter {
 
     private DeliveryBookingSettlementFeeDto toFeeDto(DeliveryBookingSettlementFee fee) {
         if (fee == null) return null;
-        
+
         var dto = BeanUtil.copyProperties(fee, DeliveryBookingSettlementFeeDto.class,
             DeliveryBookingSettlementFee.Fields.deliveryBookingFee);
 

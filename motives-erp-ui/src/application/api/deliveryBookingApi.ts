@@ -4,12 +4,8 @@ import type { DeliveryBookingQuery } from '@/application/model/query/DeliveryBoo
 import type { DeliveryBookingCreateCommand } from '@/application/model/command/DeliveryBookingCreateCommand';
 import type { DeliveryRequestDto } from '@/application/model/dto/DeliveryRequestDto';
 import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto';
-import type { MaterialPurchaseShipmentDto } from '@/application/model/dto/MaterialPurchaseShipmentDto';
+import type { MaterialShipmentDto } from '@/application/model/dto/MaterialShipmentDto.ts';
 import type { DeliveryBookingFeeDto } from '@/application/model/dto/DeliveryBookingFeeDto';
-import type { DeliveryBookingMarkBookedCommand } from '@/application/model/command/DeliveryBookingMarkBookedCommand';
-import type { DeliveryBookingMarkCargoReadyCommand } from '@/application/model/command/DeliveryBookingMarkCargoReadyCommand';
-import type { DeliveryBookingMarkShippedCommand } from '@/application/model/command/DeliveryBookingMarkShippedCommand';
-import type { DeliveryBookingMarkDeliveredCommand } from '@/application/model/command/DeliveryBookingMarkDeliveredCommand';
 import type { CusDeclareGoodDto } from '@/application/model/dto/CusDeclareGoodDto';
 import type { DeclarationElementDto } from '@/application/model/dto/DeclarationElementDto';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
@@ -58,7 +54,7 @@ export interface DeliveryBookingFeeAllocationDto {
   deliveryBookingFeeId?: number;
   feeType?: string;
   bulkShipmentId?: number;
-  materialPurchaseShipmentId?: number;
+  materialShipmentId?: number;
   invoiceNo?: string;
   currency?: string;
   allocatedAmount?: number;
@@ -123,7 +119,7 @@ const deliveryBookingApi = {
   },
 
   listMaterialShipments(bookingId: number) {
-    return client.get<MaterialPurchaseShipmentDto[]>(`deliveryBooking.listMaterialShipments?bookingId=${bookingId}`);
+    return client.get<MaterialShipmentDto[]>(`deliveryBooking.listMaterialShipments?bookingId=${bookingId}`);
   },
 
   /** 订舱单据列表 */
@@ -145,32 +141,8 @@ const deliveryBookingApi = {
     return client.post<DeliveryBookingDto>(`deliveryBooking.updateFees?bookingId=${bookingId}`, fees);
   },
 
-  markBooked(id: number, command?: DeliveryBookingMarkBookedCommand) {
-    return client.post<DeliveryBookingDto>(`deliveryBooking.markBooked?id=${id}`, command ?? {});
-  },
-  markCargoReady(id: number, command?: DeliveryBookingMarkCargoReadyCommand) {
-    return client.post<DeliveryBookingDto>(`deliveryBooking.markCargoReady?id=${id}`, command ?? {});
-  },
-  markShipped(id: number, command?: DeliveryBookingMarkShippedCommand) {
-    return client.post<DeliveryBookingDto>(`deliveryBooking.markShipped?id=${id}`, command ?? {});
-  },
-  markDelivered(id: number, command?: DeliveryBookingMarkDeliveredCommand) {
-    return client.post<DeliveryBookingDto>(`deliveryBooking.markDelivered?id=${id}`, command ?? {});
-  },
-  cancelBooked(id: number) {
-    return client.post<DeliveryBookingDto>(`deliveryBooking.cancelBooked?id=${id}`);
-  },
-  cancelCargoReady(id: number) {
-    return client.post<DeliveryBookingDto>(`deliveryBooking.cancelCargoReady?id=${id}`);
-  },
-  cancelShipped(id: number) {
-    return client.post<DeliveryBookingDto>(`deliveryBooking.cancelShipped?id=${id}`);
-  },
-  cancelDelivered(id: number) {
-    return client.post<DeliveryBookingDto>(`deliveryBooking.cancelDelivered?id=${id}`);
-  },
-  markMaterialShipmentStocked(materialPurchaseShipmentId: number, isStocked: boolean) {
-    return client.post(`deliveryBooking.markMaterialShipmentStocked?materialPurchaseShipmentId=${materialPurchaseShipmentId}&isStocked=${isStocked}`);
+  markMaterialShipmentStocked(materialShipmentId: number, isStocked: boolean) {
+    return client.post(`deliveryBooking.markMaterialShipmentStocked?materialShipmentId=${materialShipmentId}&isStocked=${isStocked}`);
   },
 
   updateBulkShipmentEmlItemNo(bulkShipmentId: number, emlHeadId?: number, emlItemNo?: number, itemNo?: number) {
@@ -180,12 +152,12 @@ const deliveryBookingApi = {
     return client.post(`deliveryBooking.updateBulkShipmentEmlItemNo?bulkShipmentId=${bulkShipmentId}&emlHeadId=${head}&emlItemNo=${item}&itemNo=${bookingItem}`);
   },
 
-  updateMaterialShipmentEmlItemNo(materialPurchaseShipmentId: number, emlHeadId?: number, emlItemNo?: number, splitLabel?: string, itemNo?: number) {
+  updateMaterialShipmentEmlItemNo(materialShipmentId: number, emlHeadId?: number, emlItemNo?: number, splitLabel?: string, itemNo?: number) {
     const head = emlHeadId ?? '';
     const item = emlItemNo ?? '';
     const bookingItem = itemNo ?? '';
     const label = encodeURIComponent(splitLabel ?? '');
-    return client.post(`deliveryBooking.updateMaterialShipmentEmlItemNo?materialPurchaseShipmentId=${materialPurchaseShipmentId}&emlHeadId=${head}&emlItemNo=${item}&splitLabel=${label}&itemNo=${bookingItem}`);
+    return client.post(`deliveryBooking.updateMaterialShipmentEmlItemNo?materialShipmentId=${materialShipmentId}&emlHeadId=${head}&emlItemNo=${item}&splitLabel=${label}&itemNo=${bookingItem}`);
   },
 
   listDeclarationGoods(bookingFileId: number) {

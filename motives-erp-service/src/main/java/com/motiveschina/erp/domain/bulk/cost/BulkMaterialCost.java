@@ -7,12 +7,12 @@ import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContract;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
-import com.motiveschina.erp.domain.settlement.MaterialPurchaseSettlement;
+import com.motiveschina.erp.domain.financial.settlement.MaterialPurchaseSettlement;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.no.OrderNo;
 import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.material.Material;
-import com.motiveschina.erp.domain.sys.material.MaterialCategory;
+import com.motiveschina.erp.domain.shared.model.MaterialCategory;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
@@ -29,6 +29,27 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * 物料成本明细
+ * <p>
+ * 物料消耗成本的最小粒度明细，追溯收料批次和台账扣减。
+ * </p>
+ *
+ * <h3>业务定位</h3>
+ * <ul>
+ *   <li>定位：物料成本明细行</li>
+ *   <li>中文：物料成本明细</li>
+ *   <li>粒度：收料批次</li>
+ * </ul>
+ *
+ * <h3>职责</h3>
+ * <ul>
+ *   <li>追溯收料明细、结算单、合同来源</li>
+ *   <li>FIFO扣减台账余额</li>
+ *   <li>计算物料消耗成本（原币/USD）</li>
+ *   <li>关联物料出运费用分摊</li>
+ * </ul>
+ */
 @Table(name = "bulk_material_cost")
 @Entity
 @Getter
@@ -144,7 +165,7 @@ public class BulkMaterialCost extends AbstractDomainRoot {
     @Column(name = "consume_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal consumeQty = BigDecimal.ZERO;
 
-    // 台帐数量（采购单位），从 MaterialLedger 台帐余额扣除
+    // 台帐数量（采购单位），从 MaterialInboundLedger 台帐余额扣除
     @Column(name = "ledger_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal ledgerQty = BigDecimal.ZERO;
 

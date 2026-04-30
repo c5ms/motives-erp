@@ -105,7 +105,7 @@
                   </div>
                   <div>
                     <span class="text-gray-500">客户：</span>
-                    <span class="font-medium">{{ selectedSchedule?.customer?.shortName ?? selectedSchedule?.customer?.name ?? '-' }}</span>
+                    <span class="font-medium">{{ selectedSchedule?.customer?.shortName }}</span>
                   </div>
                   <div>
                     <span class="text-gray-500">款式：</span>
@@ -130,7 +130,7 @@
                 <div class="grid grid-cols-3 gap-3 text-sm">
                   <div>
                     <span class="text-gray-500">排产工厂：</span>
-                    <span class="font-medium">{{ selectedSchedule?.factory?.shortName ?? selectedSchedule?.factory?.name ?? '-' }}</span>
+                    <span class="font-medium">{{ selectedSchedule?.factory?.shortName }}</span>
                   </div>
                   <div>
                     <span class="text-gray-500">排产状态：</span>
@@ -143,7 +143,7 @@
                   </div>
                   <div>
                     <span class="text-gray-500">手册工厂：</span>
-                    <span class="font-medium">{{ selectedSchedule?.emlHead?.factory?.shortName ?? selectedSchedule?.emlHead?.factory?.name ?? '-' }}</span>
+                    <span class="font-medium">{{ selectedSchedule?.emlHead?.factory?.shortName }}</span>
                   </div>
                   <div>
                     <span class="text-gray-500">币种：</span>

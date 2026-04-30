@@ -54,7 +54,7 @@
               <td class="border border-black px-1 py-1 bg-gray-50" colspan="2">件数</td>
               <td class="border border-black px-1 py-1 text-right" colspan="2">{{ booking.totalCarton || '-' }}</td>
               <td class="border border-black px-1 py-1 bg-gray-50" colspan="2">要求到仓日期</td>
-              <td class="border border-black px-1 py-1" colspan="2">{{ formatDate(booking.cargoReadyAt) }}</td>
+              <td class="border border-black px-1 py-1" colspan="2">-</td>
               <td class="border border-black px-1 py-1 bg-gray-50" colspan="2">是否分票报关</td>
               <td class="border border-black px-1 py-1" colspan="2">-</td>
             </tr>
@@ -82,7 +82,7 @@
               <td class="border border-black px-1 py-1 bg-gray-50" colspan="2">箱型箱量</td>
               <td class="border border-black px-1 py-1" colspan="4">{{ containerTypeText }}</td>
               <td class="border border-black px-1 py-1 bg-gray-50" colspan="2">装箱时间</td>
-              <td class="border border-black px-1 py-1" colspan="4">{{ formatDate(booking.shippedAt) }}</td>
+              <td class="border border-black px-1 py-1" colspan="4">-</td>
             </tr>
             <tr>
               <td class="border border-black px-1 py-1 bg-gray-50" colspan="2">订舱联系人</td>

@@ -320,10 +320,10 @@ class FormatterUtils {
    * @param number 数字
    * @param config 配置
    */
-  static number(number?: number, config: NumberConfig = {}): string {
-    if (!number) {
-      return '';
-    }
+static number(number?: number, config: NumberConfig = {}): string {
+      if (number === null || number === undefined) {
+        return '';
+      }
     const { digits = 2, locale = navigator.language, unit = '' } = config;
 
     const formatter = new Intl.NumberFormat(locale, {

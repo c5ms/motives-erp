@@ -66,7 +66,7 @@
             {{ formatMoney(row.totalValue) }}
           </el-table-column>
           <el-table-column label="工厂" v-slot="{ row }" width="120" show-overflow-tooltip>
-            {{ row.factory?.name ?? '-' }}
+            {{ row.factory?.shortName }}
           </el-table-column>
           <el-table-column label="供应商" v-slot="{ row }" width="120" show-overflow-tooltip>
             {{ row.supplier?.shortName ?? '-' }}

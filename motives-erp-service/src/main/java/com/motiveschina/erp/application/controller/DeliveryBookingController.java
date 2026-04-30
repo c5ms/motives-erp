@@ -110,7 +110,7 @@ public class DeliveryBookingController {
 
     @Operation(summary = "订舱下的物料出运列表")
     @GetMapping("deliveryBooking.listMaterialShipments")
-    public List<MaterialPurchaseShipmentDto> listMaterialShipments(@Parameter(description = "订舱ID") @RequestParam Long bookingId) {
+    public List<MaterialShipmentDto> listMaterialShipments(@Parameter(description = "订舱ID") @RequestParam Long bookingId) {
         return deliveryBookingService.listMaterialShipments(bookingId);
     }
 
@@ -141,63 +141,11 @@ public class DeliveryBookingController {
         return deliveryBookingService.updateFees(bookingId, fees);
     }
 
-    @Operation(summary = "标记已订舱")
-    @PostMapping("deliveryBooking.markBooked")
-    public DeliveryBookingDto markBooked(@Parameter(description = "订舱ID") @RequestParam Long id,
-                                         @RequestBody(required = false) DeliveryBookingMarkBookedCommand command) {
-        return deliveryBookingService.markBooked(id, command);
-    }
-
-    @Operation(summary = "标记已齐货")
-    @PostMapping("deliveryBooking.markCargoReady")
-    public DeliveryBookingDto markCargoReady(@Parameter(description = "订舱ID") @RequestParam Long id,
-                                             @RequestBody(required = false) DeliveryBookingMarkCargoReadyCommand command) {
-        return deliveryBookingService.markCargoReady(id, command);
-    }
-
-    @Operation(summary = "标记已出运")
-    @PostMapping("deliveryBooking.markShipped")
-    public DeliveryBookingDto markShipped(@Parameter(description = "订舱ID") @RequestParam Long id,
-                                          @RequestBody(required = false) DeliveryBookingMarkShippedCommand command) {
-        return deliveryBookingService.markShipped(id, command);
-    }
-
-    @Operation(summary = "标记已送达")
-    @PostMapping("deliveryBooking.markDelivered")
-    public DeliveryBookingDto markDelivered(@Parameter(description = "订舱ID") @RequestParam Long id,
-                                            @RequestBody(required = false) DeliveryBookingMarkDeliveredCommand command) {
-        return deliveryBookingService.markDelivered(id, command);
-    }
-
-    @Operation(summary = "取消订舱")
-    @PostMapping("deliveryBooking.cancelBooked")
-    public DeliveryBookingDto cancelBooked(@Parameter(description = "订舱ID") @RequestParam Long id) {
-        return deliveryBookingService.cancelBooked(id);
-    }
-
-    @Operation(summary = "取消齐货")
-    @PostMapping("deliveryBooking.cancelCargoReady")
-    public DeliveryBookingDto cancelCargoReady(@Parameter(description = "订舱ID") @RequestParam Long id) {
-        return deliveryBookingService.cancelCargoReady(id);
-    }
-
-    @Operation(summary = "取消出运")
-    @PostMapping("deliveryBooking.cancelShipped")
-    public DeliveryBookingDto cancelShipped(@Parameter(description = "订舱ID") @RequestParam Long id) {
-        return deliveryBookingService.cancelShipped(id);
-    }
-
-    @Operation(summary = "取消送达")
-    @PostMapping("deliveryBooking.cancelDelivered")
-    public DeliveryBookingDto cancelDelivered(@Parameter(description = "订舱 ID") @RequestParam Long id) {
-        return deliveryBookingService.cancelDelivered(id);
-    }
-
     @Operation(summary = "标记物料出运到仓情况")
     @PostMapping("deliveryBooking.markMaterialShipmentStocked")
-    public void markMaterialShipmentStocked(@Parameter(description = "物料出运 ID") @RequestParam Long materialPurchaseShipmentId,
+    public void markMaterialShipmentStocked(@Parameter(description = "物料出运 ID") @RequestParam Long materialShipmentId,
                                             @RequestParam Boolean isStocked) {
-        deliveryBookingService.markMaterialShipmentStocked(materialPurchaseShipmentId, isStocked);
+        deliveryBookingService.markMaterialShipmentStocked(materialShipmentId, isStocked);
     }
 
     @Operation(summary = "更新走货计划加贸手册/手册项号")
@@ -211,12 +159,12 @@ public class DeliveryBookingController {
 
     @Operation(summary = "更新物料出运加贸手册/手册项号")
     @PostMapping("deliveryBooking.updateMaterialShipmentEmlItemNo")
-    public void updateMaterialShipmentEmlItemNo(@Parameter(description = "物料出运 ID") @RequestParam Long materialPurchaseShipmentId,
+    public void updateMaterialShipmentEmlItemNo(@Parameter(description = "物料出运 ID") @RequestParam Long materialShipmentId,
                                                 @Parameter(description = "加贸手册 ID") @RequestParam(required = false) Long emlHeadId,
                                                 @Parameter(description = "手册项号") @RequestParam(required = false) Integer emlItemNo,
                                                 @Parameter(description = "分票标注") @RequestParam(required = false) String splitLabel,
                                                 @Parameter(description = "项号") @RequestParam(required = false) Integer itemNo) {
-        deliveryBookingService.updateMaterialShipmentEmlItemNo(materialPurchaseShipmentId, emlHeadId, emlItemNo, splitLabel, itemNo);
+        deliveryBookingService.updateMaterialShipmentEmlItemNo(materialShipmentId, emlHeadId, emlItemNo, splitLabel, itemNo);
     }
 
     @Operation(summary = "计算费用分摊")

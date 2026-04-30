@@ -4,12 +4,9 @@ import com.motiveschina.erp.application.model.dto.DeliveryBookingFeeAllocationDt
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingFee;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingFeeAllocation;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipment;
-import com.motiveschina.erp.framework.core.DomainRoot;
+import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-
-import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
@@ -23,7 +20,7 @@ public class DeliveryBookingFeeAllocationConverter {
         dto.setDeliveryBookingId(entity.getDeliveryBookingId());
         dto.setDeliveryBookingFeeId(entity.getDeliveryBookingFeeId());
         dto.setBulkShipmentId(entity.getBulkShipmentId());
-        dto.setMaterialPurchaseShipmentId(entity.getMaterialPurchaseShipmentId());
+        dto.setMaterialShipmentId(entity.getMaterialShipmentId());
         dto.setCurrency(entity.getCurrency());
         dto.setAllocatedAmount(entity.getAllocatedAmount());
 
@@ -31,8 +28,8 @@ public class DeliveryBookingFeeAllocationConverter {
         if (fee != null) {
             dto.setFeeType(fee.getFeeType());
             if (fee.getForwarder() != null) {
-                dto.setForwarderName(fee.getForwarder().getShortName() != null 
-                    ? fee.getForwarder().getShortName() 
+                dto.setForwarderName(fee.getForwarder().getShortName() != null
+                    ? fee.getForwarder().getShortName()
                     : fee.getForwarder().getName());
             }
         }
@@ -42,7 +39,7 @@ public class DeliveryBookingFeeAllocationConverter {
             dto.setInvoiceNo(shipment.getInvoiceNo());
         }
 
-        MaterialPurchaseShipment materialShipment = entity.getMaterialPurchaseShipment();
+        MaterialShipment materialShipment = entity.getMaterialShipment();
         if (materialShipment != null) {
             if (materialShipment.getContract() != null && materialShipment.getContract().getNo() != null) {
                 dto.setInvoiceNo(materialShipment.getContract().getNo().toString());

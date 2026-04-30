@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.sys.material;
 
+import com.motiveschina.erp.domain.shared.model.MaterialCategory;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;

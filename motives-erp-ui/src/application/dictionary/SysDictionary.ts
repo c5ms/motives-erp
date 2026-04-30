@@ -18,7 +18,6 @@ import BulkMaterialAcquireType from '@/application/model/enums/BulkMaterialAcqui
 import BulkMaterialProgress from '@/application/model/enums/BulkMaterialProgress.ts';
 import ProductionContractStatus from '@/application/model/enums/ProductionContractStatus.ts';
 import BulkShipmentStatus from '@/application/model/enums/BulkShipmentStatus.ts';
-import BulkShipmentDeliveryStatus from '@/application/model/enums/BulkShipmentDeliveryStatus.ts';
 import BulkShipmentMaterialRemainStatus from '@/application/model/enums/BulkShipmentMaterialRemainStatus.ts';
 import DeliveryBookingStatus from '@/application/model/enums/DeliveryBookingStatus.ts';
 import DeliveryRequestStatus from '@/application/model/enums/DeliveryRequestStatus.ts';
@@ -76,6 +75,7 @@ import InvoiceMatchRequestStatus from '@/application/model/enums/InvoiceMatchReq
 import MaterialPurchaseSettlementStatus from '@/application/model/enums/MaterialPurchaseSettlementStatus.ts';
 import MaterialPurchaseReceiptInvoiceStatus from '@/application/model/enums/MaterialPurchaseReceiptInvoiceStatus.ts';
 import BulkShipmentCostStatus from '@/application/model/enums/BulkShipmentCostStatus.ts';
+import BusinessMode from '@/application/model/enums/BusinessMode.ts';
 import ProductionSettlementStatus from '@/application/model/enums/ProductionSettlementStatus.ts';
 import DeliveryBookingSettlementStatus from '@/application/model/enums/DeliveryBookingSettlementStatus.ts';
 import PaymentRequestStatus from '@/application/model/enums/PaymentRequestStatus.ts';
@@ -114,7 +114,6 @@ export default {
   BulkMaterialProgress: Dictionary.fromObject(BulkMaterialProgress),
   ProductionContractStatus: Dictionary.fromObject(ProductionContractStatus),
   BulkShipmentStatus: Dictionary.fromObject(BulkShipmentStatus),
-  BulkShipmentDeliveryStatus: Dictionary.fromObject(BulkShipmentDeliveryStatus),
   BulkShipmentMaterialRemainStatus: Dictionary.fromObject(BulkShipmentMaterialRemainStatus),
   DeliveryBookingStatus: Dictionary.fromObject(DeliveryBookingStatus),
   DeliveryRequestStatus: Dictionary.fromObject(DeliveryRequestStatus),
@@ -167,6 +166,7 @@ export default {
   MaterialPurchaseSettlementStatus: Dictionary.fromObject(MaterialPurchaseSettlementStatus),
   MaterialPurchaseReceiptInvoiceStatus: Dictionary.fromObject(MaterialPurchaseReceiptInvoiceStatus),
   BulkShipmentCostStatus: Dictionary.fromObject(BulkShipmentCostStatus),
+  BusinessMode: Dictionary.fromObject(BusinessMode),
   PaymentRequestStatus: Dictionary.fromObject(PaymentRequestStatus),
   PaymentRequestBiz: Dictionary.fromObject(PaymentRequestBiz),
   ProductionSettlementStatus: Dictionary.fromObject(ProductionSettlementStatus),

@@ -1,6 +1,6 @@
 package com.motiveschina.erp.domain.delivery.booking;
 
-import com.motiveschina.erp.domain.delivery.core.DeliveryGoodType;
+import com.motiveschina.erp.domain.shared.model.DeliveryGoodType;
 import com.motiveschina.erp.domain.delivery.core.FeeAllocationMethod;
 import com.motiveschina.erp.domain.delivery.core.DeliveryTradeMode;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
@@ -108,29 +108,6 @@ public class DeliveryBooking extends AbstractDomainRoot {
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 50)
     private DeliveryBookingStatus status = DeliveryBookingStatus.DRAFT;
-
-    @Column(name = "booked_at")
-    private LocalDate bookedAt;
-    @Column(name = "booking_no", length = 100)
-    private String bookingNo;
-    @Column(name = "booking_remark", length = 500)
-    private String bookingRemark;
-
-    @Column(name = "cargo_ready_at")
-    private LocalDate cargoReadyAt;
-    @Column(name = "cargo_ready_remark", length = 500)
-    private String cargoReadyRemark;
-
-    @Column(name = "shipped_at")
-    private LocalDate shippedAt;
-    @Column(name = "shipped_remark", length = 500)
-    private String shippedRemark;
-
-    @Column(name = "delivered_at")
-    private LocalDate deliveredAt;
-
-    @Column(name = "delivered_remark", length = 500)
-    private String deliveredRemark;
 
     public void updateFromRequests(Collection<DeliveryRequest> requests) {
         if (requests == null || requests.isEmpty()) {

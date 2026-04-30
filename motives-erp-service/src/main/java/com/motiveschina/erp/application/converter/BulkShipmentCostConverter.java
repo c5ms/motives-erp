@@ -24,17 +24,14 @@ import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostOtherFee;
 import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostOtherFeeRepository;
 import com.motiveschina.erp.domain.bulk.cost.CurrencyExchangeRate;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
-import com.motiveschina.erp.domain.delivery.booking.DeliveryBooking;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingRepository;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
-import com.motiveschina.erp.domain.financial.OtherFee;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseShipment;
+import com.motiveschina.erp.domain.financial.otherfee.OtherFee;
+import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
 import com.motiveschina.erp.domain.shared.constants.Currency;
 import com.motiveschina.erp.domain.shared.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.model.PayeeType;
-import com.motiveschina.erp.domain.sys.partner.Customer;
-import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.DomainRoot;
 import com.motiveschina.erp.framework.core.action.ActionManager;
 import lombok.RequiredArgsConstructor;
@@ -78,12 +75,9 @@ public class BulkShipmentCostConverter {
             dto.setCustomer(customerVo);
         }
 
-        dto.setMaterialCost(entity.getMaterialCost());
-        dto.setProcessingCost(entity.getProcessingCost());
         dto.setShippingCost(entity.getShippingCost());
         dto.setCommissionCost1(entity.getCommissionCost1());
         dto.setCommissionCost2(entity.getCommissionCost2());
-        dto.setTotalCost(entity.getTotalCost());
 
         dto.setMaterialCostUsd(entity.getMaterialCostUsd());
         dto.setCoreCostUsd(entity.getCoreCostUsd());
@@ -133,8 +127,8 @@ public class BulkShipmentCostConverter {
         dto.setRemark(otherFee.getRemark());
         if (otherFee.getPayerCompany() != null) {
             dto.setPayerCompanyId(otherFee.getPayerCompany().getId());
-            dto.setPayerCompanyName(otherFee.getPayerCompany().getShortName() != null 
-                ? otherFee.getPayerCompany().getShortName() 
+            dto.setPayerCompanyName(otherFee.getPayerCompany().getShortName() != null
+                ? otherFee.getPayerCompany().getShortName()
                 : otherFee.getPayerCompany().getName());
         }
         dto.setPayeeType(otherFee.getPayeeType());
@@ -337,20 +331,20 @@ public class BulkShipmentCostConverter {
         var dto = new BulkMaterialCostFreightDto();
         dto.setId(entity.getId());
         dto.setMaterialCostId(entity.getMaterialCost() != null ? entity.getMaterialCost().getId() : null);
-        dto.setMaterialPurchaseShipmentId(entity.getMaterialPurchaseShipmentId());
+        dto.setMaterialShipmentId(entity.getMaterialShipmentId());
         dto.setDeliveryBookingFeeId(entity.getDeliveryBookingFeeId());
         dto.setFeeType(entity.getFeeType());
-        dto.setFeeTypeCate(entity.getFeeTypeCate());
+        dto.setFeeType(entity.getFeeType());
         dto.setCurrency(entity.getCurrency());
         dto.setAllocatedAmountOriginal(entity.getAllocatedAmountOriginal());
         dto.setAllocatedAmountUsd(entity.getAllocatedAmountUsd());
         dto.setPayerId(entity.getPayerId());
         dto.setPayerName(entity.getPayerName());
 
-        MaterialPurchaseShipment shipment = entity.getMaterialPurchaseShipment();
+        MaterialShipment shipment = entity.getMaterialShipment();
         if (shipment != null) {
             if (shipment.getContract() != null && shipment.getContract().getNo() != null) {
-                dto.setMaterialPurchaseShipmentNo(shipment.getContract().getNo().toString());
+                dto.setMaterialShipmentNo(shipment.getContract().getNo().toString());
             }
 
             Long deliveryRequestId = shipment.getDeliveryRequestId();

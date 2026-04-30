@@ -37,7 +37,7 @@
               <app-tag v-else type="info" size="small">未付</app-tag>
             </template>
           </el-table-column>
-          <el-table-column label="付款方" prop="payer.name" min-width="120"/>
+          <el-table-column label="付款方" prop="payer.shortName" min-width="120"/>
           <el-table-column label="收款方" prop="payee.shortName" min-width="120"/>
           <el-table-column label="订舱单号" min-width="120">
             <template #default="{ row }">

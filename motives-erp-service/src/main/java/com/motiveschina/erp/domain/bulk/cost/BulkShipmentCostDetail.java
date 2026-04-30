@@ -11,6 +11,27 @@ import lombok.experimental.FieldNameConstants;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+/**
+ * 大货船务费用明细
+ * <p>
+ * 大货出运产生的船务费用明细，关联订舱费用分摊。
+ * </p>
+ *
+ * <h3>业务定位</h3>
+ * <ul>
+ *   <li>定位：船务费用明细行</li>
+ *   <li>中文：大货船务费用明细</li>
+ *   <li>粒度：出货单 + 费用类型</li>
+ * </ul>
+ *
+ * <h3>职责</h3>
+ * <ul>
+ *   <li>记录船务费用（海运费、报关费、港杂费等）</li>
+ *   <li>关联订舱费用分摊来源</li>
+ *   <li>记录费用承担方</li>
+ *   <li>汇率转换为USD金额</li>
+ * </ul>
+ */
 @Table(name = "bulk_shipment_cost_detail")
 @Entity
 @Getter
