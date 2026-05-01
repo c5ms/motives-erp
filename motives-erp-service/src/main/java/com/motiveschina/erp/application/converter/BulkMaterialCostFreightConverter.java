@@ -28,12 +28,10 @@ public class BulkMaterialCostFreightConverter {
         dto.setMaterialShipmentId(entity.getMaterialShipmentId());
         dto.setDeliveryBookingFeeId(entity.getDeliveryBookingFeeId());
         dto.setFeeType(entity.getFeeType());
-        dto.setFeeType(entity.getFeeType());
         dto.setCurrency(entity.getCurrency());
         dto.setAllocatedAmountOriginal(entity.getAllocatedAmountOriginal());
         dto.setAllocatedAmountUsd(entity.getAllocatedAmountUsd());
         dto.setPayerId(entity.getPayerId());
-        dto.setPayerName(entity.getPayerName());
 
         MaterialShipment shipment = entity.getMaterialShipment();
         if (shipment != null) {

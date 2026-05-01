@@ -7,7 +7,7 @@
           <div class="flex flex-wrap items-end gap-x-4 gap-y-2">
             <el-form-item label="费用类型" class="!mb-0">
               <el-select v-model="filterForm.feeType" clearable filterable placeholder="全部" style="width: 200px">
-                <el-option v-for="item in BizDictionary.FeeType.entries" :key="item.code" :label="item.label" :value="item.code" />
+                <el-option v-for="item in SysDictionary.FeeType.entries" :key="item.code" :label="item.label" :value="item.code" />
               </el-select>
             </el-form-item>
             <el-form-item class="!mb-0">
@@ -21,7 +21,7 @@
         <el-table-column type="selection" width="55" />
         <el-table-column label="费用类型" prop="feeType" width="150">
           <template #default="{ row }">
-            {{ BizDictionary.FeeType.findLabel(row.feeType) || row.feeType }}
+            {{ SysDictionary.FeeType.findLabel(row.feeType) || row.feeType }}
           </template>
         </el-table-column>
         <el-table-column label="币种" prop="currency" align="center" width="80" />
@@ -39,6 +39,8 @@
 
 <script setup lang="ts">
 import { ref, reactive, nextTick } from 'vue';
+import SysDictionary from '@/application/dictionary/SysDictionary.ts';
+
 import { Plus } from '@element-plus/icons-vue';
 import type { TableInstance } from 'element-plus';
 import AppWindow from '@/framework/component/AppWindow.vue';

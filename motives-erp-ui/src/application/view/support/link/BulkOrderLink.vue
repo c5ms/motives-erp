@@ -57,7 +57,7 @@
             <app-dict-render :dictionary="bizDictionary.PaymentMethod" :value="bulkOrderDetail.data.paymentMethod" />
           </el-descriptions-item>
           <el-descriptions-item label="价格条款">
-            <app-dict-render :dictionary="bizDictionary.Incoterms" :value="bulkOrderDetail.data.incoterms" />
+            <app-dict-render :dictionary="SysDictionary.Incoterms" :value="bulkOrderDetail.data.incoterms" />
           </el-descriptions-item>
           <el-descriptions-item label="交货地址">{{ bulkOrderDetail.data.deliveryAddress || '-' }}</el-descriptions-item>
           <el-descriptions-item label="主面料">{{ bulkOrderDetail.data.mainFabric || '-' }}</el-descriptions-item>

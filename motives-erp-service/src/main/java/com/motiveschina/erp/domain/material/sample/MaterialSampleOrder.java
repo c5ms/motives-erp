@@ -1,9 +1,9 @@
 package com.motiveschina.erp.domain.material.sample;
 
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
-import com.motiveschina.erp.domain.shared.no.OrderNo;
-import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
-import com.motiveschina.erp.domain.shared.model.MaterialCategory;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.no.OrderNo;
+import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
+import com.motiveschina.erp.domain.core.model.MaterialCategory;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;

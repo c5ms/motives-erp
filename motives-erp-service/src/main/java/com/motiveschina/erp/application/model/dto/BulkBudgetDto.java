@@ -3,7 +3,7 @@ package com.motiveschina.erp.application.model.dto;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.StyleVo;
 import com.motiveschina.erp.domain.bulk.budget.BulkBudgetStatus;
-import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.core.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

@@ -2,9 +2,9 @@ package com.motiveschina.erp.application.model.vo;
 
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractStatus;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchasePurpose;
-import com.motiveschina.erp.domain.shared.model.SettlementStatus;
-import com.motiveschina.erp.domain.shared.no.OrderNo;
-import com.motiveschina.erp.domain.shared.model.MaterialCategory;
+import com.motiveschina.erp.domain.core.model.SettlementStatus;
+import com.motiveschina.erp.domain.core.no.OrderNo;
+import com.motiveschina.erp.domain.core.model.MaterialCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

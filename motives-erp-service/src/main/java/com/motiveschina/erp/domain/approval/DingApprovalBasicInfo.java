@@ -1,6 +1,6 @@
 package com.motiveschina.erp.domain.approval;
 
-import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.core.no.OrderNo;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;

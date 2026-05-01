@@ -1,8 +1,8 @@
 package com.motiveschina.erp.application.model.command;
 
+import com.motiveschina.erp.domain.core.model.FeeType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.DecimalMin;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
@@ -12,9 +12,9 @@ import java.math.BigDecimal;
 @Schema(description = "添加自定义费用命令")
 public class AddCustomFeeCommand {
 
-    @NotBlank(message = "费用类型不能为空")
+    @NotNull(message = "费用类型不能为空")
     @Schema(description = "费用类型")
-    private String feeType;
+    private FeeType feeType;
 
     @Schema(description = "预计金额")
     private BigDecimal expectedAmount;

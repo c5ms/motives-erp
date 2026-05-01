@@ -93,8 +93,14 @@
 │  └── actions/       操作权限定义                    │
 │                                                    │
 │  domain/           领域层（业务实体、业务规则）      │
+│  ├── core/         全局内核（值对象、枚举、常量）   │
+│  │   ├── model/    建模基础元素（Money、CostType等）│
+│  │   ├── constants/ 全局常量                      │
+│  │   └── no/       编号生成器                     │
 │  ├── sys/          系统模块（User、Partner等）      │
-│  ├── shared/       共享模块（枚举、常量、值对象）   │
+│  ├── financial/    财务模块（无领域级core）        │
+│  ├── delivery/     交付模块（无领域级core）        │
+│  ├── bulk/         大货模块（无领域级core）        │
 │  └── ...           其他业务模块                     │
 │                                                    │
 │  framework/        框架层（核心基类、工具类）        │
@@ -102,29 +108,6 @@
 ```
 
 ### 分层职责与依赖规则
-
-#### 前端分层
-
-| 目录                     | 职责                 | ✅ 允许调用                      | ❌ 禁止调用           | 禁止原因（因果锚点）                              |
-| ---------------------- | ------------------ | --------------------------- | ---------------- | --------------------------------------- |
-| `api/`                 | HTTP 请求封装          | apiClient、model             | view、service     | Api 是被调用方，不应反向调用                        |
-| `assets/`              | 静态资源               | 无                           | 所有模块             | 纯静态资源                                   |
-| `common/`              | 共享常量               | 无                           | api、view、service | 纯常量定义，不应触发任何操作                          |
-| `dictionary/`          | 字典定义               | 无                           | api、view、service | 纯数据定义，不应触发任何操作                          |
-| `model/`               | DTO/VO/Query/Enums | 无                           | api、view、service | 纯数据定义，不应触发任何操作                          |
-| `page/`                | 页面/路由配置            | framework                   | api、service      | 纯配置，不应触发API请求                           |
-| `service/`             | 权限/状态判断            | model、framework             | api、view         | Service 只做判断逻辑，不应触发API请求                |
-| `store/`               | 状态管理               | api、model、framework         | view             | Store 是数据层，不应直接依赖 View                  |
-| `view/`                | 页面视图               | service、api、model、framework | apiClient        | Api 层封装 HTTP 请求，View 不应绕过               |
-| `view/analysis/`       | 分析报表页              | 同 view                      | 同 view           | 继承 view 规则                              |
-| `view/common/`         | 公共组件               | 同 view                      | 同 view           | 继承 view 规则，如 HeroHeader 等               |
-| `view/domain/`         | 业务详情页              | 同 view                      | 同 view           | 继承 view 规则，按模块分子目录                      |
-| `view/manager/`        | 列表管理页              | 同 view                      | 同 view           | 继承 view 规则，`XxxMgr.vue`                 |
-| `view/support/`        | 支持组件               | 同 view                      | 同 view           | 继承 view 规则                              |
-| `view/support/cell/`   | 单元格渲染              | 同 view                      | 同 view           | `XxxCell.vue`                           |
-| `view/support/link/`   | 链接跳转               | 同 view                      | 同 view           | `XxxLink.vue`                           |
-| `view/support/select/` | 选择器组件              | 同 view                      | 同 view           | `XxxSelect.vue` + `XxxSelectWindow.vue` |
-| `framework/`           | 框架基础设施             | 无                           | application 层    | Framework 是底层，不应反向依赖 Application        |
 
 #### 后端分层
 
@@ -139,6 +122,7 @@
 | Listener   | 事件监听处理       | Service、Manager、Infra                        | Repository、EntityManager                   | 应通过 Service/Manager 保持事务一致性                                    |
 | Common     | 配置、常量定义      | 无                                            | 所有模块                                       | 纯配置/常量，不应有任何依赖                                                 |
 | Domain     | 业务实体、业务规则    | 无                                            | 所有应用层类                                     | Domain 是领域层，不应依赖应用层类                                           |
+| domain.core | 全局建模元素      | 无                                            | 所有应用层类、所有领域上下文                           | domain.core 是底层建模基础，不应反向依赖                                      |
 
 ***
 
@@ -211,7 +195,7 @@
 <!-- gitnexus:start -->
 # GitNexus — Code Intelligence
 
-This project is indexed by GitNexus as **motives-erp** (24861 symbols, 59517 relationships, 300 execution flows). Use the GitNexus MCP tools to understand code, assess impact, and navigate safely.
+This project is indexed by GitNexus as **motives-erp** (25990 symbols, 61304 relationships, 300 execution flows). Use the GitNexus MCP tools to understand code, assess impact, and navigate safely.
 
 > If any GitNexus tool warns the index is stale, run `npx gitnexus analyze` in terminal first.
 

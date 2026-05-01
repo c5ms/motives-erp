@@ -5,7 +5,7 @@ import com.motiveschina.erp.application.model.vo.StyleVo;
 import com.motiveschina.erp.domain.develop.order.SampleOrderResult;
 import com.motiveschina.erp.domain.develop.order.SampleOrderStatus;
 import com.motiveschina.erp.domain.develop.order.SampleOrderType;
-import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.core.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.Column;
 import jakarta.validation.Valid;

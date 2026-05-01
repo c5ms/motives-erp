@@ -5,23 +5,21 @@ import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.manager.FinancialManager;
 import com.motiveschina.erp.application.model.command.GarmentInvoiceCounterpartItemSaveCommand;
 import com.motiveschina.erp.application.model.dto.GarmentInvoiceCounterpartDto;
-import com.motiveschina.erp.domain.bulk.cost.BulkMaterialCost;
 import com.motiveschina.erp.domain.bulk.cost.BulkMaterialCostRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
-import com.motiveschina.erp.domain.financial.GarmentInvoiceCounterpart;
-import com.motiveschina.erp.domain.financial.GarmentInvoiceCounterpartItem;
-import com.motiveschina.erp.domain.financial.GarmentInvoiceCounterpartRepository;
-import com.motiveschina.erp.domain.financial.GarmentInvoiceCounterpartStatus;
-import com.motiveschina.erp.domain.financial.Invoice;
-import com.motiveschina.erp.domain.financial.InvoiceRepository;
-import com.motiveschina.erp.domain.financial.InvoiceUsageDetail;
-import com.motiveschina.erp.domain.financial.InvoiceUsageDetailRepository;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.financial.invoice.GarmentInvoiceCounterpart;
+import com.motiveschina.erp.domain.financial.invoice.GarmentInvoiceCounterpartItem;
+import com.motiveschina.erp.domain.financial.invoice.GarmentInvoiceCounterpartRepository;
+import com.motiveschina.erp.domain.financial.invoice.GarmentInvoiceCounterpartStatus;
+import com.motiveschina.erp.domain.financial.invoice.Invoice;
+import com.motiveschina.erp.domain.financial.invoice.InvoiceRepository;
+import com.motiveschina.erp.domain.financial.invoice.InvoiceUsageDetail;
+import com.motiveschina.erp.domain.financial.invoice.InvoiceUsageDetailRepository;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
-import jakarta.persistence.criteria.JoinType;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
@@ -67,14 +65,14 @@ public class GarmentInvoiceCounterpartService {
                     .map(GarmentInvoiceCounterpart::getItems)
                     .orElse(List.of());
                 entity.setItems(items);
-                
+
                 var receiptItemIds = items.stream()
                     .map(i -> i.getMaterialCost() != null && i.getMaterialCost().getReceiptItem() != null
                         ? i.getMaterialCost().getReceiptItem().getId() : null)
                     .filter(Objects::nonNull)
                     .toList();
                 var invoiceMatchInfoMap = buildInvoiceMatchInfo(receiptItemIds);
-                
+
                 var dto = converter.toDtoWithInvoiceMatch(entity, invoiceMatchInfoMap);
                 return dto;
             })
@@ -90,14 +88,14 @@ public class GarmentInvoiceCounterpartService {
                     .map(GarmentInvoiceCounterpart::getItems)
                     .orElse(List.of());
                 entity.setItems(items);
-                
+
                 var receiptItemIds = items.stream()
                     .map(i -> i.getMaterialCost() != null && i.getMaterialCost().getReceiptItem() != null
                         ? i.getMaterialCost().getReceiptItem().getId() : null)
                     .filter(Objects::nonNull)
                     .toList();
                 var invoiceMatchInfoMap = buildInvoiceMatchInfo(receiptItemIds);
-                
+
                 return converter.toDtoWithInvoiceMatch(entity, invoiceMatchInfoMap);
             });
     }
@@ -315,7 +313,7 @@ public class GarmentInvoiceCounterpartService {
         if (counterpart == null) {
             return;
         }
-        AssertionUtils.must(counterpart.canDelete(), 
+        AssertionUtils.must(counterpart.canDelete(),
             "出货单 " + (shipment.getNo() != null ? shipment.getNo().toString() : shipment.getId()) + " 已存在生效的对开记录，请先撤销对开");
         repository.delete(counterpart);
     }

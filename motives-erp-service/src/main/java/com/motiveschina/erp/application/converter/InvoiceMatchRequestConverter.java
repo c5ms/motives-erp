@@ -17,13 +17,7 @@ import com.motiveschina.erp.application.model.vo.ProductionMaterialRequestVo;
 import com.motiveschina.erp.application.model.vo.ProductionScheduleVo;
 import com.motiveschina.erp.application.model.vo.StyleVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
-import com.motiveschina.erp.domain.financial.Invoice;
-import com.motiveschina.erp.domain.financial.InvoiceItem;
-import com.motiveschina.erp.domain.financial.InvoiceMatchRequest;
-import com.motiveschina.erp.domain.financial.InvoiceMatchRequestItem;
-import com.motiveschina.erp.domain.financial.InvoiceReceiptUsageDetail;
-import com.motiveschina.erp.domain.financial.InvoiceReceiptUsageDetailRepository;
-import com.motiveschina.erp.domain.financial.InvoiceRepository;
+import com.motiveschina.erp.domain.financial.invoice.*;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
 import lombok.RequiredArgsConstructor;
@@ -164,7 +158,7 @@ public class InvoiceMatchRequestConverter {
         return d;
     }
 
-    private InvoiceMatchRequestItemInvoiceUsageDetailDto allocationToDto(com.motiveschina.erp.domain.financial.InvoiceUsageDetail a) {
+    private InvoiceMatchRequestItemInvoiceUsageDetailDto allocationToDto(InvoiceUsageDetail a) {
         var d = new InvoiceMatchRequestItemInvoiceUsageDetailDto();
         if (a == null) {
             return d;
@@ -288,9 +282,9 @@ public class InvoiceMatchRequestConverter {
             dto.setBulkOrderId(item.getBulkOrder().getId());
             dto.setBulkOrder(BeanUtil.copyProperties(item.getBulkOrder(), BulkOrderVo.class));
         }
-        
+
         dto.setFees(Collections.emptyList());
-        
+
         return dto;
     }
 }

@@ -11,7 +11,7 @@ import com.motiveschina.erp.domain.production.transfer.ProductionTransfer;
 import com.motiveschina.erp.domain.production.transfer.ProductionTransferMode;
 import com.motiveschina.erp.domain.production.transfer.ProductionTransferRepository;
 import com.motiveschina.erp.domain.production.transfer.ProductionTransferStatus;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;

@@ -1,11 +1,11 @@
 package com.motiveschina.erp.application.model.vo;
 
-import com.motiveschina.erp.domain.shared.model.DeliveryGoodType;
-import com.motiveschina.erp.domain.delivery.core.ContainerMode;
-import com.motiveschina.erp.domain.delivery.core.DeliveryTradeMode;
+import com.motiveschina.erp.domain.core.model.DeliveryGoodType;
+import com.motiveschina.erp.domain.core.model.ContainerMode;
+import com.motiveschina.erp.domain.core.model.DeliveryTradeMode;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestStatus;
-import com.motiveschina.erp.domain.shared.model.TransportType;
-import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.core.model.TransportType;
+import com.motiveschina.erp.domain.core.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

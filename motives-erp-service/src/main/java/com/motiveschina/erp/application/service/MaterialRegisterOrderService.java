@@ -9,7 +9,7 @@ import com.motiveschina.erp.domain.material.manage.MaterialRegisterOrder;
 import com.motiveschina.erp.domain.material.manage.MaterialRegisterOrderItem;
 import com.motiveschina.erp.domain.material.manage.MaterialRegisterOrderRepository;
 import com.motiveschina.erp.domain.material.manage.MaterialRegisterOrderStatus;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
 import com.motiveschina.erp.domain.sys.material.MaterialTypeRepository;

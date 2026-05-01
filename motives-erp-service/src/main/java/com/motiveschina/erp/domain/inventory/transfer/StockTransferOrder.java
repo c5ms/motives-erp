@@ -1,7 +1,7 @@
 package com.motiveschina.erp.domain.inventory.transfer;
 
-import com.motiveschina.erp.domain.shared.no.OrderNo;
-import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
+import com.motiveschina.erp.domain.core.no.OrderNo;
+import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;

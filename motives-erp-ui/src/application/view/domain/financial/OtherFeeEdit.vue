@@ -4,7 +4,7 @@
       <app-panel :icon="EditPen" title="费用登记信息">
         <el-form ref="formRef" :model="editor.data" label-width="8em" @submit.prevent class="grid grid-cols-2 gap-x-4 gap-y-2">
           <el-form-item label="费用类型" prop="feeType" :rules="[{ required: true, message: '费用类型必填' }]">
-            <app-dict-select v-model="editor.data.feeType" :dictionary="BizDictionary.FeeType" clearable placeholder="请选择费用类型" class="w-full" />
+            <app-dict-select v-model="editor.data.feeType" :dictionary="SysDictionary.FeeType" clearable placeholder="请选择费用类型" class="w-full" />
           </el-form-item>
           <el-form-item label="单据日期" prop="billDate" :rules="[{ required: true, message: '单据日期必填' }]">
             <el-date-picker v-model="editor.data.billDate" :format="SystemConsts.format_date" :value-format="SystemConsts.format_date" type="date" clearable placeholder="选择日期" class="w-full" />
@@ -62,7 +62,7 @@
           </div>
           <div>
             <span class="text-gray-500">费用类型：</span>
-            <b class="text-gray-700">{{ editor.data?.feeType ? BizDictionary.FeeType.findLabel(editor.data.feeType) : '-' }}</b>
+            <b class="text-gray-700">{{ editor.data?.feeType ? SysDictionary.FeeType.findLabel(editor.data.feeType) : '-' }}</b>
           </div>
           <div>
             <span class="text-gray-500">付款方：</span>
@@ -128,7 +128,7 @@
       <app-panel v-if="editor.data?.bulkOrderId" :icon="Wallet" title="已登记费用">
         <template v-if="existingFees.length > 0 || existingFeeLoading">
           <el-table :data="existingFees" :loading="existingFeeLoading" :summary-method="feeSummaryMethod" height="300" border show-summary size="small">
-            <el-table-column label="费用类型" prop="feeType" width="100" :formatter="appGridFormatter.dict(BizDictionary.FeeType)" />
+            <el-table-column label="费用类型" prop="feeType" width="100" :formatter="appGridFormatter.dict(SysDictionary.FeeType)" />
             <el-table-column label="金额" prop="amount" width="120" align="right">
               <template #default="{ row }">{{ formatMoney(row.amount, row.currency) }}</template>
             </el-table-column>

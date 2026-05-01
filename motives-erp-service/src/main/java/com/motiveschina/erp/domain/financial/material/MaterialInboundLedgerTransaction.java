@@ -1,7 +1,7 @@
 package com.motiveschina.erp.domain.financial.material;
 
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -59,8 +59,8 @@ public class MaterialInboundLedgerTransaction extends AbstractDomainRoot {
     @Column(name = "material_shipment_id")
     private Long materialShipmentId;
 
-public static MaterialInboundLedgerTransaction in(MaterialInboundBizType bizType,
-                                                       BigDecimal qty, BigDecimal amount, LocalDate businessDate) {
+    public static MaterialInboundLedgerTransaction in(MaterialInboundBizType bizType,
+                                                      BigDecimal qty, BigDecimal amount, LocalDate businessDate) {
         var tx = new MaterialInboundLedgerTransaction();
         tx.bizType = bizType;
         tx.direction = MaterialLedgerDirection.IN;
@@ -71,8 +71,8 @@ public static MaterialInboundLedgerTransaction in(MaterialInboundBizType bizType
         return tx;
     }
 
-public static MaterialInboundLedgerTransaction out(MaterialInboundBizType bizType,
-                                                        BigDecimal qty, BigDecimal amount, LocalDate businessDate) {
+    public static MaterialInboundLedgerTransaction out(MaterialInboundBizType bizType,
+                                                       BigDecimal qty, BigDecimal amount, LocalDate businessDate) {
         var tx = new MaterialInboundLedgerTransaction();
         tx.bizType = bizType;
         tx.direction = MaterialLedgerDirection.OUT;

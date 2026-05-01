@@ -4,8 +4,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.material.manage.MaterialRegisterOrderStatus;
-import com.motiveschina.erp.domain.shared.no.OrderNo;
-import com.motiveschina.erp.domain.shared.model.MaterialCategory;
+import com.motiveschina.erp.domain.core.no.OrderNo;
+import com.motiveschina.erp.domain.core.model.MaterialCategory;
 import com.motiveschina.erp.domain.sys.material.MaterialNature;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
@@ -103,7 +103,7 @@ public class MaterialRegisterOrderDto {
     private String invoiceNameEn;
 
     @Schema(description = "克重g/m²")
-    private BigDecimal weight;
+    private String weight;
 
     @Schema(description = "采购转换比率")
     private BigDecimal conversionRate;

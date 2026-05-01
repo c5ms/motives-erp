@@ -1,8 +1,8 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.SupplierVo;
-import com.motiveschina.erp.domain.shared.model.InvoiceType;
-import com.motiveschina.erp.domain.shared.model.SettlementMethod;
+import com.motiveschina.erp.domain.core.model.InvoiceType;
+import com.motiveschina.erp.domain.core.model.SettlementMethod;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

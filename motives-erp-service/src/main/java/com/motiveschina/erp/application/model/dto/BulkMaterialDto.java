@@ -4,7 +4,7 @@ import com.motiveschina.erp.application.model.vo.MaterialVo;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterialAcquireType;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterialProgress;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterialStatus;
-import com.motiveschina.erp.domain.shared.model.MaterialCategory;
+import com.motiveschina.erp.domain.core.model.MaterialCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

@@ -12,7 +12,7 @@ import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
 import com.motiveschina.erp.domain.bulk.technic.BulkTechnic;
 import com.motiveschina.erp.domain.bulk.technic.BulkTechnicRepository;
 import com.motiveschina.erp.domain.bulk.technic.BulkTechnicStatus;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.style.StyleRepository;
 import com.motiveschina.erp.framework.core.Specifications;
@@ -144,7 +144,7 @@ public class BulkTechnicService {
     }
 
     @Transactional(readOnly = true)
-    public Optional<BulkTechnicDto> getByNo(com.motiveschina.erp.domain.shared.no.OrderNo no) {
+    public Optional<BulkTechnicDto> getByNo(com.motiveschina.erp.domain.core.no.OrderNo no) {
         return bulkTechnicRepository.findByNo(no).map(bulkTechnicConverter::toDto);
     }
 

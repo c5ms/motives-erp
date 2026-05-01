@@ -173,6 +173,8 @@
 
 <script lang="ts" setup>
 import { computed, ref, watch } from 'vue';
+import SysDictionary from '@/application/dictionary/SysDictionary.ts';
+
 import { Tickets } from '@element-plus/icons-vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import materialPurchaseContractApi from '@/application/api/materialPurchaseContractApi';
@@ -362,7 +364,7 @@ const fmtInvoicePrice = (v: number) => {
   return v.toFixed(2);
 };
 
-const feeLabel = (code: string) => BizDictionary.FeeType.findLabel(code) ?? code;
+const feeLabel = (code: string) => SysDictionary.FeeType.findLabel(code) ?? code;
 
 const handlePrint = async () => {
   const el = printRootRef.value;

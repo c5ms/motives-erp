@@ -1,7 +1,7 @@
 package com.motiveschina.erp.domain.bulk.order;
 
 import com.motiveschina.erp.domain.bulk.vas.VasBom;
-import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.framework.core.DomainRepository;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.domain.Page;

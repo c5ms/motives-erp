@@ -1,6 +1,6 @@
 package com.motiveschina.erp.domain.financial.otherfee;
 
-import com.motiveschina.erp.domain.shared.model.PayeeType;
+import com.motiveschina.erp.domain.core.model.PayeeType;
 import com.motiveschina.erp.framework.core.DomainRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;

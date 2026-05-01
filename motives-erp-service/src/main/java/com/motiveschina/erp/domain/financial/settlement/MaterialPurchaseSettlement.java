@@ -7,9 +7,9 @@ import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractFee
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
 import com.motiveschina.erp.domain.financial.payment.PaymentRequest;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
-import com.motiveschina.erp.domain.shared.no.OrderNo;
-import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.no.OrderNo;
+import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;

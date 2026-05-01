@@ -6,13 +6,14 @@
     </div>
     <div class="text-xs text-gray-500">
       <span>类型：</span>
-      <span>{{ sysDictionary.MaterialCategory.findLabel(props.order?.category!) || '-' }}</span>
+      <span>{{ SysDictionary.MaterialCategory.findLabel(props.order?.category!) || '-' }}</span>
     </div>
   </div>
 </template>
 
 <script lang="ts" setup>
-import sysDictionary from '@/application/dictionary/SysDictionary.ts';
+import SysDictionary from '@/application/dictionary/SysDictionary.ts';
+
 import AppTag from '@/framework/component/AppTag.vue';
 import type { MaterialPurchaseOrderDto } from '@/application/model/dto/MaterialPurchaseOrderDto.ts';
 

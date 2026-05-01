@@ -28,7 +28,7 @@ import com.motiveschina.erp.domain.bulk.vas.VasBomRepository;
 import com.motiveschina.erp.domain.bulk.vas.VasBomStatus;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.style.StyleRepository;

@@ -1,6 +1,6 @@
 package com.motiveschina.erp.domain.sys.profit;
 
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.user.identity.DingDept;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;

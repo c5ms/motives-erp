@@ -2,8 +2,8 @@ package com.motiveschina.erp.domain.material.purchase;
 
 import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
-import com.motiveschina.erp.domain.shared.model.ContractAmount;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.model.ContractAmount;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Supplier;

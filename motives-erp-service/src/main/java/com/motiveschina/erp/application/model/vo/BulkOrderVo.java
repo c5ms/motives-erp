@@ -1,8 +1,8 @@
 package com.motiveschina.erp.application.model.vo;
 
 import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
-import com.motiveschina.erp.domain.shared.model.CompleteStatus;
-import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.core.model.CompleteStatus;
+import com.motiveschina.erp.domain.core.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

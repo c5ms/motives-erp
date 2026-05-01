@@ -12,10 +12,17 @@ import com.motiveschina.erp.application.model.query.DeliveryBookingQuery;
 import com.motiveschina.erp.application.service.support.*;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
+import com.motiveschina.erp.domain.core.model.Money;
+import com.motiveschina.erp.domain.sys.profit.ProfitRate;
+import com.motiveschina.erp.domain.sys.profit.ProfitRateBizType;
+import com.motiveschina.erp.domain.sys.profit.ProfitRateRepository;
 import com.motiveschina.erp.domain.customs.*;
 import com.motiveschina.erp.domain.delivery.booking.*;
 import com.motiveschina.erp.domain.delivery.core.DeliveryTradeMode;
 import com.motiveschina.erp.domain.delivery.core.FeeAllocationMethod;
+import com.motiveschina.erp.domain.core.model.DeliveryGoodType;
+import com.motiveschina.erp.domain.core.model.DeliveryTradeMode;
+import com.motiveschina.erp.domain.core.model.FeeAllocationMethod;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestStatus;
@@ -23,8 +30,7 @@ import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemR
 import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipmentRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
-import com.motiveschina.erp.domain.shared.constants.Currency;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.model.DeliveryGoodType;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.exchange.MonthlyExchangeRate;
@@ -266,8 +272,8 @@ public class DeliveryBookingService {
         var booking = deliveryBookingRepository.require(id);
         AssertionUtils.must(booking.getStatus() == DeliveryBookingStatus.EFFECTIVE, "货运单状态无效");
 
-        if (booking.getGoodType() == DeliveryGoodType.MATERIAL && booking.getTradeMode() == DeliveryTradeMode.EXPORT) {
-            ledgerManager.deleteIntercompanyLedger(booking);
+        if (booking.getGoodType() == DeliveryGoodType.MATERIAL) {
+            ledgerManager.deleteIntercompanyLedgerForBooking(booking);
         }
 
         // 规则：订舱撤销后，关联的出运委托状态恢复为待受理
@@ -437,7 +443,7 @@ public class DeliveryBookingService {
 
         YearMonth ym = YearMonth.now();
         var cnyRateOpt = monthlyExchangeRateRepository.findByYearAndMonthAndCurrency(
-            ym.getYear(), ym.getMonthValue(), Currency.CNY);
+            ym.getYear(), ym.getMonthValue(), Money.CNY);
         BigDecimal currentCnyRate = cnyRateOpt.map(MonthlyExchangeRate::getRate).orElse(null);
 
         var requests = deliveryRequestRepository.findByDeliveryBookingId(booking.getId());
@@ -1524,7 +1530,7 @@ public class DeliveryBookingService {
         setCellValue(sheet, 7, 7, ctx.currency());         // H8: Invoice Currency
         setCellValue(sheet, 8, 6, ctx.buyerNameEn());      // G9: Buyer
 
-        // Place of Consignment :CN  Final Desitination: US  Mode of Shipment:SEA_FREIGHT
+        // Place of Consignment :CN  Final Desitination: US  Mode of Shipment:SEA
         setCellValue(sheet, 10, 1, "Place of Consignment :" + ctx.shipFrom() + "  Final Desitination: " + ctx.destination() + "  Mode of Shipment:" + ctx.transportMode());        // C11: Place of Consignment
 
         int bodyStartRow = 14;
@@ -2158,7 +2164,7 @@ public class DeliveryBookingService {
 
         // 规则：获取当月汇率用于美元转换
         YearMonth ym = YearMonth.now();
-        var usdRateOpt = monthlyExchangeRateRepository.findByYearAndMonthAndCurrency(ym.getYear(), ym.getMonthValue(), Currency.USD);
+        var usdRateOpt = monthlyExchangeRateRepository.findByYearAndMonthAndCurrency(ym.getYear(), ym.getMonthValue(), Money.USD);
         BigDecimal usdRate = usdRateOpt.map(MonthlyExchangeRate::getRate).orElse(null);
 
         // 规则：费用分摊确认后，按出运明细汇总分摊费用
@@ -2198,7 +2204,7 @@ public class DeliveryBookingService {
 
 // 转换为美元金额
                 BigDecimal shareUsd;
-                if (Currency.isUsd(fee.getCurrency())) {
+                if (Money.isUsd(fee.getCurrency())) {
                     shareUsd = share;
                     shipmentCostUsdMap.merge(shipment.getId(), shareUsd, BigDecimal::add);
                 } else if (usdRate != null && usdRate.compareTo(BigDecimal.ZERO) > 0) {
@@ -2251,7 +2257,7 @@ public class DeliveryBookingService {
 
         // 规则：获取当月汇率用于美元转换
         YearMonth ym = YearMonth.now();
-        var usdRateOpt = monthlyExchangeRateRepository.findByYearAndMonthAndCurrency(ym.getYear(), ym.getMonthValue(), Currency.USD);
+        var usdRateOpt = monthlyExchangeRateRepository.findByYearAndMonthAndCurrency(ym.getYear(), ym.getMonthValue(), Money.USD);
         BigDecimal usdRate = usdRateOpt.map(MonthlyExchangeRate::getRate).orElse(null);
 
         // 规则：费用分摊确认后，按出运明细汇总分摊费用
@@ -2291,7 +2297,7 @@ public class DeliveryBookingService {
 
                 // 转换为美元金额
                 BigDecimal shareUsd;
-                if (Currency.isUsd(fee.getCurrency())) {
+                if (Money.isUsd(fee.getCurrency())) {
                     shareUsd = share;
                     shipmentCostUsdMap.merge(shipment.getId(), shareUsd, BigDecimal::add);
                 } else if (usdRate != null && usdRate.compareTo(BigDecimal.ZERO) > 0) {

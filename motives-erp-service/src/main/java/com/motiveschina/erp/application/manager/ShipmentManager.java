@@ -1,9 +1,9 @@
 package com.motiveschina.erp.application.manager;
 
-import com.motiveschina.erp.domain.shared.model.DeliveryGoodType;
-import com.motiveschina.erp.domain.delivery.core.DeliveryTradeMode;
+import com.motiveschina.erp.domain.core.model.DeliveryGoodType;
+import com.motiveschina.erp.domain.core.model.DeliveryTradeMode;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
-import com.motiveschina.erp.domain.shared.model.BusinessMode;
+import com.motiveschina.erp.domain.core.model.BusinessMode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

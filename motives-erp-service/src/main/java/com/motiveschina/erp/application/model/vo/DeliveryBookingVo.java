@@ -1,10 +1,10 @@
 package com.motiveschina.erp.application.model.vo;
 
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingStatus;
-import com.motiveschina.erp.domain.shared.model.DeliveryGoodType;
-import com.motiveschina.erp.domain.delivery.core.DeliveryTradeMode;
-import com.motiveschina.erp.domain.delivery.core.FeeAllocationMethod;
-import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.core.model.DeliveryGoodType;
+import com.motiveschina.erp.domain.core.model.DeliveryTradeMode;
+import com.motiveschina.erp.domain.core.model.FeeAllocationMethod;
+import com.motiveschina.erp.domain.core.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

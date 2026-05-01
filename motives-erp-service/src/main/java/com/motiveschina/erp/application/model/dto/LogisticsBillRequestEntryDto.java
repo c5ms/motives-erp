@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.domain.financial.LogisticsBillRequestEntryType;
+import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequestEntryType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

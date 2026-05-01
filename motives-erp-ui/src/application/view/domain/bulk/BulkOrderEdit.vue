@@ -75,7 +75,7 @@
               <app-dict-select v-model="bulkOrderDetail.data.paymentMethod" :dictionary="bizDictionary.PaymentMethod" clearable placeholder="全部" />
             </el-form-item>
             <el-form-item :rules="[{ required: true, message: '价格条款必填' }]" label="价格条款" prop="incoterms">
-              <app-dict-select v-model="bulkOrderDetail.data.incoterms" :dictionary="bizDictionary.Incoterms" clearable placeholder="请选择" />
+              <app-dict-select v-model="bulkOrderDetail.data.incoterms" :dictionary="SysDictionary.Incoterms" clearable placeholder="请选择" />
             </el-form-item>
             <el-form-item label="主面料" prop="mainFabric">
               <el-input v-model.trim="bulkOrderDetail.data.mainFabric" clearable maxlength="200" />

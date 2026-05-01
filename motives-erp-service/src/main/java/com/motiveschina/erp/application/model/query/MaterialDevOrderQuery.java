@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.query;
 
 import com.motiveschina.erp.domain.material.develop.MaterialDevOrderStatus;
-import com.motiveschina.erp.domain.shared.model.MaterialCategory;
+import com.motiveschina.erp.domain.core.model.MaterialCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

@@ -4,7 +4,7 @@ import com.motiveschina.erp.application.model.dto.MaterialSampleOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialSampleOrderItemDto;
 import com.motiveschina.erp.application.model.query.MaterialSampleOrderQuery;
 import com.motiveschina.erp.application.service.MaterialSampleOrderService;
-import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;

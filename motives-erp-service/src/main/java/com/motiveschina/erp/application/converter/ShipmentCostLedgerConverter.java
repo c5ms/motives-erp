@@ -51,6 +51,9 @@ public class ShipmentCostLedgerConverter {
             .map(DomainRoot::getId)
             .orElse(null));
 
+        dto.setAmountRmbWithTax(entity.getAmountWithTax());
+        dto.setAmountRmbWithoutTax(entity.getAmountWithoutTax());
+
         return dto;
     }
 

@@ -4,7 +4,7 @@ import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.StyleVo;
 import com.motiveschina.erp.application.actions.VasBomAction;
 import com.motiveschina.erp.domain.bulk.vas.VasBomStatus;
-import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.v3.oas.annotations.media.Schema;

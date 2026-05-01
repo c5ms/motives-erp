@@ -18,7 +18,7 @@ import com.motiveschina.erp.domain.financial.settlement.DeliveryBookingSettlemen
 import com.motiveschina.erp.domain.financial.settlement.DeliveryBookingSettlementFeeRepository;
 import com.motiveschina.erp.domain.financial.settlement.DeliveryBookingSettlementRepository;
 import com.motiveschina.erp.domain.financial.settlement.DeliveryBookingSettlementStatus;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.partner.ForwarderRepository;
 import com.motiveschina.erp.framework.core.Specifications;
@@ -149,7 +149,7 @@ public class DeliveryBookingSettlementService {
             .findFirst()
             .ifPresent(fee -> {
                 if (Boolean.TRUE.equals(fee.getIsCustom())) {
-                    if (StrUtil.isNotBlank(feeDto.getFeeType())) {
+                    if (feeDto.getFeeType() != null) {
                         fee.setFeeType(feeDto.getFeeType());
                     }
                     fee.setExpectedAmount(feeDto.getExpectedAmount());

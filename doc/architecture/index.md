@@ -1,6 +1,6 @@
 # 代码导航索引
 
-> **索引只快速定位，具体看代码+注释** | 更新: 2026-04-22 | 版本: d24bc7f29
+> **索引只快速定位，具体看代码+注释** | 更新: 2026-05-01 | 版本: 最新
 >
 > **代码注释规范**：
 > - 关键计算公式请标记 `公式：xxx=xxx`，AI可搜索定位
@@ -8,7 +8,37 @@
 
 ---
 
-## 一、领域模型图
+## 一、领域包结构
+
+### 1.1 全局内核
+
+**位置**：`domain/core`
+
+**职责**：建模基础元素（值对象、枚举、常量）
+
+**内容**：
+- `model/`：公用值对象和枚举（Money、CostType、FeeType、ProfitType、DeliveryTradeMode、ContainerMode、FeeAllocationMethod 等）
+- `constants/`：全局常量
+- `no/`：编号生成器
+
+### 1.2 领域上下文
+
+| 领域 | 包路径 | 说明 |
+|------|--------|------|
+| **财务域** | `domain.financial` | cost、otherfee、profit、settlement、payment、invoice、bill、material（无 core 包） |
+| **交付域** | `domain.delivery` | booking、request（无 core 包） |
+| **大货域** | `domain.bulk` | order、cost、shipment、bom、budget、quotation、technic、vas（无 core 包） |
+| **物料域** | `domain.material` | purchase、receive、request、develop、sample、manage、order、shipment（无 core 包） |
+| **生产域** | `domain.production` | schedule、transfer、material、report（无 core 包） |
+| **库存域** | `domain.inventory` | stock、transaction、collate、transfer（无 core 包） |
+| **关务域** | `domain.customs` | 关务相关（无 core 包） |
+| **打样域** | `domain.develop` | order、production、delivery、receive、usage（无 core 包） |
+| **审批域** | `domain.approval` | 钉钉审批（无 core 包） |
+| **系统域** | `domain.sys` | company、partner、style、warehouse、material、user、clause、comment、dictionary、exchange、file、profit、serial、tax（无 core 包） |
+
+---
+
+## 二、领域模型图
 
 ```mermaid
 graph TB
@@ -67,7 +97,7 @@ graph TB
 
 ---
 
-## 二、聚合根索引
+## 三、聚合根索引
 
 | 类名 | 中文名 | 核心职责 | 关键状态 |
 |------|--------|----------|----------|
@@ -137,7 +167,7 @@ graph TB
 
 ---
 
-## 三、应用服务索引
+## 四、应用服务索引
 
 ### 3.1 Service索引
 

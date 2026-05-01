@@ -2,7 +2,7 @@ package com.motiveschina.erp.application.manager;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.NumberUtil;
-import com.motiveschina.erp.domain.financial.*;
+import com.motiveschina.erp.domain.financial.invoice.*;
 import com.motiveschina.erp.domain.financial.material.MaterialInboundLedgerRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptInvoiceStatus;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;

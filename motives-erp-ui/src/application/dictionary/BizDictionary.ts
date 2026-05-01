@@ -3,11 +3,6 @@ import MaterialCategory from '@/application/model/enums/MaterialCategory.ts';
 
 const BizDictionary = {
   MaterialCategory: Dictionary.fromObject(MaterialCategory),
-  Incoterms: Dictionary.fromSchema({
-    code: 'Incoterms',
-    label: '贸易术语',
-    extension: [],
-  }),
   Country: Dictionary.fromSchema({
     code: 'Country',
     label: '国家',
@@ -32,11 +27,6 @@ const BizDictionary = {
     code: 'GarmentUnit',
     label: '成衣单位',
     extension: [],
-  }),
-  FeeType: Dictionary.fromSchema({
-    code: 'FeeType',
-    label: '费用类型',
-    extension: [{ code: 'cate', label: '类别', type: 'string' }],
   }),
   SupplierNature: Dictionary.fromSchema({
     code: 'SupplierNature',

@@ -1,7 +1,7 @@
 package com.motiveschina.erp.domain.delivery.request;
 
-import com.motiveschina.erp.domain.shared.model.DeliveryGoodType;
-import com.motiveschina.erp.domain.delivery.core.DeliveryTradeMode;
+import com.motiveschina.erp.domain.core.model.DeliveryGoodType;
+import com.motiveschina.erp.domain.core.model.DeliveryTradeMode;
 import com.motiveschina.erp.framework.core.DomainRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;

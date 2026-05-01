@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.ForwarderVo;
+import com.motiveschina.erp.domain.core.model.FeeType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -40,7 +41,7 @@ public class DeliveryBookingFeeDto {
     private CompanyVo companyVo;
 
     @Schema(description = "费用类型")
-    private String feeType;
+    private FeeType feeType;
 
     @Schema(description = "币种")
     private String currency;

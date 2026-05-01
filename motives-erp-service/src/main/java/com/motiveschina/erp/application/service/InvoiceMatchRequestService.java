@@ -12,10 +12,10 @@ import com.motiveschina.erp.application.model.dto.InvoiceMatchRequestItemInvoice
 import com.motiveschina.erp.application.model.query.InvoiceMatchRequestQuery;
 import com.motiveschina.erp.application.manager.FinancialManager;
 import com.motiveschina.erp.application.infra.ServiceUtils;
-import com.motiveschina.erp.domain.financial.*;
+import com.motiveschina.erp.domain.financial.invoice.*;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
 import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.core.Specifications;

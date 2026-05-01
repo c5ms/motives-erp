@@ -40,4 +40,11 @@ public class AssertionUtils {
         }
         return Objects.equals(entity1.getId(), entity2.getId());
     }
+
+    public boolean hasTheSameId(AbstractDomainRoot entity1, Long id) {
+        if (null == entity1) {
+            return false;
+        }
+        return Objects.equals(entity1.getId(), id);
+    }
 }

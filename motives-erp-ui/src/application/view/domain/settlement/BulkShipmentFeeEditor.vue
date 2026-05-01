@@ -4,7 +4,7 @@
       <el-table-column v-slot="{ row }" label="费用类型" min-width="140" prop="item.feeType">
         <rich-cell-editor v-model="row.item.feeType" :is-editing="row.isEditing" type="select" :options="feeTypeOptions" @change="() => markChanged(row)">
           <template #display>
-            <app-dict-render :dictionary="BizDictionary.FeeType" :value="row.item.feeType" text />
+            <app-dict-render :dictionary="SysDictionary.FeeType" :value="row.item.feeType" text />
           </template>
         </rich-cell-editor>
       </el-table-column>
@@ -42,6 +42,8 @@
 
 <script lang="ts" setup>
 import { computed, ref, watch } from 'vue';
+import SysDictionary from '@/application/dictionary/SysDictionary.ts';
+
 import { CopyDocument, Delete, Edit, Plus } from '@element-plus/icons-vue';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
 import AppArrayEditorState from '@/framework/component/AppArrayEditorState.vue';
@@ -80,7 +82,7 @@ const dialogTitle = computed(() => {
   return `扣补款 - ${styleNo}`;
 });
 
-const feeTypeOptions = computed(() => [{ label: '请选择', value: '' }, ...BizDictionary.FeeType.entries.map(e => ({ label: e.label, value: e.code }))]);
+const feeTypeOptions = computed(() => [{ label: '请选择', value: '' }, ...SysDictionary.FeeType.entries.map(e => ({ label: e.label, value: e.code }))]);
 
 const feeSummary = computed(() => {
   return editableItems.filter(r => !r.isDeleted).reduce((sum, r) => sum + (r.item.amount ?? 0), 0);

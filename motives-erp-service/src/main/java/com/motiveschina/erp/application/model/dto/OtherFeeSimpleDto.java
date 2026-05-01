@@ -1,7 +1,9 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.domain.shared.model.PayeeType;
+import com.motiveschina.erp.domain.core.model.PayeeType;
 import io.swagger.v3.oas.annotations.media.Schema;
+import com.motiveschina.erp.domain.core.model.FeeType;
+
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -17,7 +19,7 @@ public class OtherFeeSimpleDto {
     private String no;
 
     @Schema(description = "费用类型")
-    private String feeType;
+    private FeeType feeType;
 
     @Schema(description = "费用金额")
     private BigDecimal amount;

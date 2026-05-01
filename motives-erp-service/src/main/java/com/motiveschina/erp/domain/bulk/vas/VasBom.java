@@ -2,8 +2,8 @@ package com.motiveschina.erp.domain.bulk.vas;
 
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
-import com.motiveschina.erp.domain.shared.no.OrderNo;
-import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
+import com.motiveschina.erp.domain.core.no.OrderNo;
+import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -19,7 +19,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -166,7 +165,7 @@ public class VasBom extends AbstractDomainRoot {
             .filter(i -> Boolean.TRUE.equals(i.getIsPurchased()))
             .map(VasBomItem::getId)
             .toList();
-        
+
         if (!purchasedIds.isEmpty()) {
             throw new IllegalStateException("存在已采购物料行关联到已移除SKU: " + purchasedIds);
         }

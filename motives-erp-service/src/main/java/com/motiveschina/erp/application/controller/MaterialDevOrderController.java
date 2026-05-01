@@ -5,7 +5,7 @@ import com.motiveschina.erp.application.model.dto.MaterialDevRecordDto;
 import com.motiveschina.erp.application.model.dto.MaterialDevRequirementDto;
 import com.motiveschina.erp.application.model.query.MaterialDevOrderQuery;
 import com.motiveschina.erp.application.service.MaterialDevOrderService;
-import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;

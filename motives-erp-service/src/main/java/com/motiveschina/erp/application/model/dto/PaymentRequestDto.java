@@ -10,8 +10,8 @@ import com.motiveschina.erp.application.model.vo.ProductionContractVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.financial.payment.PaymentRequestBiz;
 import com.motiveschina.erp.domain.financial.payment.PaymentRequestStatus;
-import com.motiveschina.erp.domain.shared.model.PayeeType;
-import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.core.model.PayeeType;
+import com.motiveschina.erp.domain.core.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

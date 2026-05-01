@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.domain.financial.cost.ShipmentCostFeeType;
+import com.motiveschina.erp.domain.core.model.FeeType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -26,10 +26,7 @@ public class BulkMaterialCostFreightDto {
     private Long deliveryBookingFeeId;
 
     @Schema(description = "费用类型")
-    private String feeType;
-
-    @Schema(description = "费用细类")
-    private ShipmentCostFeeType feeTypeCate;
+    private FeeType feeType;
 
     @Schema(description = "原币币种")
     private String currency;

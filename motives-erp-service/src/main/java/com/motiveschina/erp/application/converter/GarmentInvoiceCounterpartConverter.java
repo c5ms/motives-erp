@@ -8,8 +8,8 @@ import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.MaterialVo;
 import com.motiveschina.erp.application.model.vo.StyleVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
-import com.motiveschina.erp.domain.financial.GarmentInvoiceCounterpart;
-import com.motiveschina.erp.domain.financial.GarmentInvoiceCounterpartItem;
+import com.motiveschina.erp.domain.financial.invoice.GarmentInvoiceCounterpart;
+import com.motiveschina.erp.domain.financial.invoice.GarmentInvoiceCounterpartItem;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
@@ -116,14 +116,14 @@ public class GarmentInvoiceCounterpartConverter {
 
         dto.setMaterialColor(item.getMaterialColor());
         dto.setContractNo(item.getContractNo());
-        
-        if (item.getMaterialCost() != null 
+
+        if (item.getMaterialCost() != null
             && item.getMaterialCost().getReceiptItem() != null
             && item.getMaterialCost().getReceiptItem().getReceipt() != null) {
             var receiptNo = item.getMaterialCost().getReceiptItem().getReceipt().getNo();
             dto.setReceiptNo(receiptNo != null ? receiptNo.toString() : null);
         }
-        
+
         dto.setCurrency(item.getCurrency());
         dto.setQty(item.getQty());
         dto.setUnitPrice(item.getUnitPrice());

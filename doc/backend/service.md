@@ -1,8 +1,19 @@
 # Service 设计
 
-> **应用场景**：实现业务用例、跨模块协调、事务控制、权限校验
+> **应用场景**：实现业务用例、聚合根处理、流程编排、事务控制、权限校验
 > 
 > **注释规范**：参见 `comment-conventions.md`
+
+---
+
+## 定位
+
+| 层级 | DDD 定位 | 定位 | 对象 |
+|------|---------|------|------|
+| Service | Application Service | 聚合根处理者、流程编排 | 聚合根 |
+| Manager | Domain Service | 领域经理、业务核心逻辑 | 实体 |
+
+> **校验分工**：参见 `manager.md` → "Service 与 Manager 校验分工"章节
 
 ---
 
@@ -16,6 +27,7 @@
 | 新建判断 | `entity.isNew()` | `getId() == null` | isNew 语义清晰 |
 | Manager 多次 save | Manager 可多次 save | 循环 `save()` | Manager 在 Service 事务内可多次保存 |
 | 权限校验 | `mustAllow()` | 仅靠前端隐藏按钮 | 前端隐藏不能保证后端安全 |
+| 流程编排 | Service 协调多个 Manager | Manager 调用其他 Manager | Manager 之间隔离，Service 负责协调 |
 
 ---
 
@@ -70,63 +82,125 @@ public class CustomerService {
 
 ---
 
-## 含 Manager 的 Service
+## 含 Manager 的 Service（流程编排）
 
 ```java
 /**
- * 采购合同服务
- * 定位：应用层业务用例
+ * 成本单服务
+ * 定位：Application Service，负责聚合根处理 + 流程编排
  */
 @Service
 @RequiredArgsConstructor
-public class MaterialPurchaseContractService {
+public class BulkShipmentCostService {
 
-    private final MaterialPurchaseContractRepository repository;
-    private final MaterialPurchaseContractConverter converter;
-    private final PurchaseManager manager;
-    private final ActionManager actionManager;
+    private final BulkShipmentCostRepository costRepository;
+    private final BulkShipmentRepository shipmentRepository;
+    private final CostManager costManager;
+    private final ProfitManager profitManager;
+    private final BulkCostCalculator bulkCostCalculator;  // 可直接调用辅助类
 
     /**
-     * 权限校验后提交，Manager处理跨模块协调
+     * 成本单生效（流程编排）
      */
     @Transactional(rollbackFor = Exception.class)
-    public MaterialPurchaseContractDto submit(Long id) {
-        // 步骤1：加载实体
-        var contract = repository.require(id);
+    public BulkShipmentCostDto submit(Long id) {
+        var cost = costRepository.require(id);
 
-        // 步骤2：权限校验
-        var permission = actionManager.getPermission(contract, MaterialPurchaseContractAction.class);
-        permission.getSubmit().mustAllow();
+        // Service 校验：业务触发合理性
+        AssertionUtils.must(cost.getStatus() == BulkShipmentCostStatus.DRAFT, "只有草稿可提交");
+        AssertionUtils.must(!cost.getMaterialCosts().isEmpty(), "请先添加出货单");
+        AssertionUtils.must(cost.hasAllExchangeRates(), "请输入所有币种的汇率");
 
-        // 步骤3：调用Manager处理业务
-        manager.submitContract(contract);
+        // 步骤1：计算FOB金额、保存出货单
+        var shipments = shipmentRepository.findByShipmentCost_IdWithDetails(id);
+        calculateFobAmounts(cost, shipments);
+        saveShipments(shipments);
 
-        return converter.toDto(contract);
+        // 步骤2：更新成本单状态
+        cost.setStatus(BulkShipmentCostStatus.EFFECTIVE);
+        costRepository.save(cost);
+
+        // 步骤3：调用 CostManager
+        costManager.generateSummary(cost);
+
+        // 步骤4：调用 ProfitManager
+        profitManager.generateProfitLedgers(shipments);
+
+        // 步骤5：调用其他 Manager
+        for (var shipment : shipments) {
+            garmentInvoiceCounterpartManager.autoCreateIfNeeded(shipment);
+        }
+
+        return converter.toDto(cost);
+    }
+
+    /**
+     * 成本单撤销（流程编排）
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public BulkShipmentCostDto revoke(Long id) {
+        var cost = costRepository.require(id);
+
+        // Service 校验：业务触发合理性
+        AssertionUtils.must(cost.getStatus() == BulkShipmentCostStatus.EFFECTIVE, "只有生效可撤销");
+
+        var shipments = shipmentRepository.findByShipmentCost_Id(id);
+
+        // 步骤1：前置检查
+        for (var shipment : shipments) {
+            garmentInvoiceCounterpartManager.checkAndDeleteDraftCounterpart(shipment);
+        }
+
+        // 步骤2：调用 CostManager
+        costManager.revokeSummary(cost);
+
+        // 步骤3：调用 ProfitManager
+        for (var shipment : shipments) {
+            profitManager.revokeProfitLedgers(shipment);
+        }
+
+        // 步骤4：更新成本单状态
+        cost.setStatus(BulkShipmentCostStatus.DRAFT);
+        costRepository.save(cost);
+
+        return converter.toDto(cost);
     }
 }
 ```
 
 ---
 
+## Service 与 Manager 协作原则
+
+| 原则 | 说明 |
+|------|------|
+| Service 负责"是否应该调用" | 判断业务触发合理性（状态、规则、前置条件） |
+| Manager 负责"调用的是否合理" | 判断业务执行合理性（循环内判断、调度校验） |
+| Service 流程编排 | 协调多个 Manager 完成完整业务流程 |
+| Service 可直接调用辅助类 | 纯计算逻辑不需要 Manager 包装 |
+| Manager 之间隔离 | Service 协调 Manager，Manager 不互相调用 |
+
+---
+
 ## 复杂业务校验示例（关键片段）
 
 ```java
-// 基础状态校验
+// Service 校验：业务触发合理性
 AssertionUtils.must(
     receipt.getStatus() == MaterialPurchaseReceiptStatus.DRAFT, 
     "只有草稿可提交"
 );
 
-// 关联数据完整性校验
+// Service 校验：关联数据完整性
 AssertionUtils.must(receipt.getItems() != null && !receipt.getItems().isEmpty(), "必须有明细");
 
-// 字段有效性校验
+// Service 校验：字段有效性
 AssertionUtils.must(
     receipt.getItems().stream().allMatch(item -> item.getQty() != null), 
     "明细数量必填"
 );
 
-// 跨实体状态校验
+// Service 校验：跨实体状态
 AssertionUtils.must(contract.getStatus() == ContractStatus.EFFECTIVE, "关联合同必须已生效");
 ```
 
@@ -134,5 +208,6 @@ AssertionUtils.must(contract.getStatus() == ContractStatus.EFFECTIVE, "关联合
 
 ## 典型案例
 
+- `application/service/BulkShipmentCostService.java`（流程编排示例）
 - `application/service/MaterialPurchaseReceiptService.java`（收料单提交校验）
 - `application/service/MaterialPurchaseContractService.java`（合同保存校验）

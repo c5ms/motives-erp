@@ -11,7 +11,7 @@
       </el-table-column>
       <el-table-column label="费用类型" min-width="100">
         <template #default="{ row }">
-          <app-dict-render :dictionary="BizDictionary.FeeType" :value="row.feeType" text />
+          <app-dict-render :dictionary="SysDictionary.FeeType" :value="row.feeType" text />
         </template>
       </el-table-column>
       <el-table-column align="right" label="金额" prop="amount" width="120">
@@ -35,6 +35,8 @@
 
 <script lang="ts" setup>
 import { computed, ref, toRefs, watch } from 'vue';
+import SysDictionary from '@/application/dictionary/SysDictionary.ts';
+
 import { Document } from '@element-plus/icons-vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import AppDictRender from '@/framework/component/AppDictRender.vue';

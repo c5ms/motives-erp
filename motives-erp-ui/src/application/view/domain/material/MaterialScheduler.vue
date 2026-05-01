@@ -36,7 +36,7 @@
       <div v-if="request.bulkOrder?.id" class="bg-white rounded border border-gray-200 p-3 space-y-1">
         <div class="flex items-center justify-between mb-2">
           <span class="text-sm font-semibold text-gray-700">大货订单</span>
-          <app-dict-render :dictionary="sysDictionary.BulkOrderStatus" :value="bulkOrderDetail?.status" text />
+          <app-dict-render :dictionary="SysDictionary.BulkOrderStatus" :value="bulkOrderDetail?.status" text />
         </div>
         <div class="bg-gray-50 rounded p-2.5">
           <div class="flex justify-between items-center mb-2">
@@ -291,6 +291,8 @@
 
 <script lang="ts" setup>
 import { Check, Close, Delete } from '@element-plus/icons-vue';
+import SysDictionary from '@/application/dictionary/SysDictionary.ts';
+
 import type { MaterialRequestDto } from '@/application/model/dto/MaterialRequestDto';
 import type { MaterialPurchaseScheduleDto } from '@/application/model/dto/MaterialPurchaseScheduleDto';
 import type { MaterialTransferScheduleDto } from '@/application/model/dto/MaterialTransferScheduleDto';
@@ -303,7 +305,6 @@ import bulkOrderApi from '@/application/api/bulkOrderApi.ts';
 import Notifier from '@/framework/util/Notifier.ts';
 import bizDictionary from '@/application/dictionary/BizDictionary.ts';
 import BizDictionary from '@/application/dictionary/BizDictionary.ts';
-import sysDictionary from '@/application/dictionary/SysDictionary.ts';
 import PurchaseContractStatus from '@/application/model/enums/MaterialPurchaseContractStatus.ts';
 import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
 import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';

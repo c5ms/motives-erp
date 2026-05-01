@@ -1,10 +1,11 @@
 package com.motiveschina.erp.domain.financial.otherfee;
 
+import com.motiveschina.erp.domain.core.model.FeeType;
 import com.motiveschina.erp.domain.financial.payment.PaymentRequest;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
-import com.motiveschina.erp.domain.shared.model.PayeeType;
-import com.motiveschina.erp.domain.shared.no.OrderNo;
-import com.motiveschina.erp.domain.shared.no.OrderNoJpaConverter;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.model.PayeeType;
+import com.motiveschina.erp.domain.core.no.OrderNo;
+import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
@@ -40,9 +41,10 @@ public class OtherFee extends AbstractDomainRoot {
     @Column(name = "bill_date", length = 32)
     private String billDate;
 
-    // 用户选择 来自字典FeeType
+    // 规则：FeeType 必须为 OtherFeeType enum 值
+    @Enumerated(EnumType.STRING)
     @Column(name = "fee_type", length = 32)
-    private String feeType;
+    private FeeType feeType;
 
     // 用户输入 必须>0
     @Column(name = "amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)

@@ -1,12 +1,12 @@
 package com.motiveschina.erp.application.service;
 
-import com.motiveschina.erp.domain.shared.constants.Currency;
 import com.motiveschina.erp.application.common.SystemConstants;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.model.command.ExchangeRateMaintainCommand;
 import com.motiveschina.erp.application.model.dto.CurrencyExchangeRateDto;
 import com.motiveschina.erp.application.model.dto.MonthlyExchangeRateMonthDto;
 import com.motiveschina.erp.application.model.dto.MonthlyExchangeRateSummaryDto;
+import com.motiveschina.erp.domain.core.model.Money;
 import com.motiveschina.erp.domain.sys.dictionary.BizDict;
 import com.motiveschina.erp.domain.sys.dictionary.BizDictRepository;
 import com.motiveschina.erp.domain.sys.dictionary.BizDictStatus;
@@ -57,7 +57,7 @@ public class ExchangeRateService {
 
         for (BizDict d : enabledCurrencies) {
             String code = d.getCode();
-            BigDecimal rate = Currency.USD.equals(code) ? BigDecimal.ONE : input.get(code);
+            BigDecimal rate = Money.USD.equals(code) ? BigDecimal.ONE : input.get(code);
             AssertionUtils.must(
                 rate != null && rate.compareTo(BigDecimal.ZERO) > 0,
                 "请填写币种 " + code + " 的汇率"
@@ -71,7 +71,7 @@ public class ExchangeRateService {
 
         for (BizDict d : enabledCurrencies) {
             String code = d.getCode();
-            BigDecimal rate = Currency.USD.equals(code) ? BigDecimal.ONE : input.get(code);
+            BigDecimal rate = Money.USD.equals(code) ? BigDecimal.ONE : input.get(code);
             MonthlyExchangeRate row = byCurrency.get(code);
             if (row == null) {
                 row = new MonthlyExchangeRate();

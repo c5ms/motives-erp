@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.infra;
 
-import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.sys.serial.Serial;
 import com.motiveschina.erp.domain.sys.serial.SerialRepository;
 import lombok.RequiredArgsConstructor;

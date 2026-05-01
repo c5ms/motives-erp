@@ -1,23 +1,24 @@
 package com.motiveschina.erp.application.manager;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.bulk.cost.BulkMaterialCostRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
-import com.motiveschina.erp.domain.shared.model.DeliveryGoodType;
+import com.motiveschina.erp.domain.core.model.DeliveryGoodType;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
 import com.motiveschina.erp.domain.financial.cost.ShipmentCostLedger;
 import com.motiveschina.erp.domain.financial.cost.ShipmentCostLedgerRepository;
 import com.motiveschina.erp.domain.financial.profit.ShipmentProfitLedger;
 import com.motiveschina.erp.domain.financial.profit.ShipmentProfitLedgerRepository;
-import com.motiveschina.erp.domain.financial.profit.ShipmentProfitLedgerType;
+import com.motiveschina.erp.domain.core.model.ProfitType;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipmentRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
-import com.motiveschina.erp.domain.shared.model.BusinessMode;
-import com.motiveschina.erp.domain.shared.model.CounterpartyType;
-import com.motiveschina.erp.domain.shared.model.OwnerType;
+import com.motiveschina.erp.domain.core.model.BusinessMode;
+import com.motiveschina.erp.domain.core.model.CounterpartyType;
+import com.motiveschina.erp.domain.core.model.OwnerType;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -99,7 +100,7 @@ public class ProfitManager {
      * </p>
      */
     public void generateProfitLedgers(List<BulkShipment> shipments) {
-        AssertionUtils.must(shipments != null && !shipments.isEmpty(), "出货单不能为空");
+        AssertionUtils.must(CollUtil.isNotEmpty(shipments), "出货单不能为空");
 
         List<ShipmentProfitLedger> ledgers = new ArrayList<>();
         for (var shipment : shipments) {
@@ -129,7 +130,7 @@ public class ProfitManager {
      * </p>
      */
     public void revokeProfitLedgers(BulkShipment shipment) {
-        AssertionUtils.must(shipment != null, "出货单不能为空");
+        AssertionUtils.notNull(shipment, "出货单不能为空");
         AssertionUtils.must(
             Boolean.TRUE.equals(shipment.getIsProfitLedgered()),
             "状态不一致，预期已入账"
@@ -304,7 +305,7 @@ public class ProfitManager {
         ledger.setCounterpartyCompany(buyer);
         ledger.setCounterpartyType(CounterpartyType.COMPANY);
         ledger.setCounterpartyName(buyer.getShortName() != null ? buyer.getShortName() : buyer.getName());
-        ledger.setProfitType(ShipmentProfitLedgerType.BULK_EXPORT);
+        ledger.setProfitType(ProfitType.BULK_EXPORT);
         ledger.setGoodType(DeliveryGoodType.BULK);
         ledger.setIncomeUsd(incomeUsd);
         ledger.setCostUsd(domesticCostUsd);
@@ -341,7 +342,7 @@ public class ProfitManager {
         ledger.setCounterpartyCustomer(customer);
         ledger.setCounterpartyType(CounterpartyType.CUSTOMER);
         ledger.setCounterpartyName(customer.getName());
-        ledger.setProfitType(ShipmentProfitLedgerType.BULK_SALES);
+        ledger.setProfitType(ProfitType.BULK_SALES);
         ledger.setGoodType(DeliveryGoodType.BULK);
         ledger.setIncomeUsd(incomeUsd);
         ledger.setCostUsd(overseasCostUsd);
@@ -372,7 +373,7 @@ public class ProfitManager {
         var ledger = new ShipmentProfitLedger();
         ledger.setShipment(shipment);
         ledger.setBusinessMode(businessMode);
-        ledger.setProfitType(ShipmentProfitLedgerType.BULK_MARGIN);
+        ledger.setProfitType(ProfitType.BULK_MARGIN);
         ledger.setGoodType(DeliveryGoodType.BULK);
         ledger.setIncomeUsd(incomeUsd);
         ledger.setCostUsd(allCostUsd);
@@ -427,7 +428,7 @@ public class ProfitManager {
         ledger.setCounterpartyCompany(buyer);
         ledger.setCounterpartyType(CounterpartyType.COMPANY);
         ledger.setCounterpartyName(buyer.getShortName() != null ? buyer.getShortName() : buyer.getName());
-        ledger.setProfitType(ShipmentProfitLedgerType.MATERIAL_EXPORT);
+        ledger.setProfitType(ProfitType.MATERIAL_EXPORT);
         ledger.setGoodType(DeliveryGoodType.MATERIAL);
         ledger.setIncomeUsd(incomeUsd);
         ledger.setCostUsd(costUsd);

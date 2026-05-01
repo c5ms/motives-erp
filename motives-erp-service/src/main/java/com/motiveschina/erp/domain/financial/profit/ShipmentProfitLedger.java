@@ -1,11 +1,12 @@
 package com.motiveschina.erp.domain.financial.profit;
 
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
-import com.motiveschina.erp.domain.shared.model.DeliveryGoodType;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
-import com.motiveschina.erp.domain.shared.model.BusinessMode;
-import com.motiveschina.erp.domain.shared.model.CounterpartyType;
-import com.motiveschina.erp.domain.shared.model.OwnerType;
+import com.motiveschina.erp.domain.core.model.ProfitType;
+import com.motiveschina.erp.domain.core.model.DeliveryGoodType;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.model.BusinessMode;
+import com.motiveschina.erp.domain.core.model.CounterpartyType;
+import com.motiveschina.erp.domain.core.model.OwnerType;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
@@ -98,7 +99,7 @@ public class ShipmentProfitLedger extends AbstractDomainRoot {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "profit_type", length = 20)
-    private ShipmentProfitLedgerType profitType;
+    private ProfitType profitType;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "good_type", length = 20)

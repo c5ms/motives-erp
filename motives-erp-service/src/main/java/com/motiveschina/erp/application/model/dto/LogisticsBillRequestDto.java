@@ -1,8 +1,8 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.domain.financial.LogisticsBillRequestFeeType;
-import com.motiveschina.erp.domain.financial.LogisticsBillRequestStatus;
-import com.motiveschina.erp.domain.shared.model.PayeeType;
+import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequestFeeType;
+import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequestStatus;
+import com.motiveschina.erp.domain.core.model.PayeeType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;

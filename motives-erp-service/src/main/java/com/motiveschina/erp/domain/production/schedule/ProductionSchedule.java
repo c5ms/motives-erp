@@ -3,9 +3,9 @@ package com.motiveschina.erp.domain.production.schedule;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.customs.SasNptsEmlHead;
 import com.motiveschina.erp.domain.production.report.ProductionReport;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
-import com.motiveschina.erp.domain.shared.model.CompleteStatus;
-import com.motiveschina.erp.domain.shared.model.ContractAmount;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.model.CompleteStatus;
+import com.motiveschina.erp.domain.core.model.ContractAmount;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.style.Style;
@@ -153,7 +153,7 @@ public class ProductionSchedule extends AbstractDomainRoot {
 
     /**
      * 排产状态
-     * 
+     *
      * 状态流转规则：
      * - DRAFT → EFFECTIVE：用户提交排产（submitSchedule）
      * - EFFECTIVE → CONTRACTED：合同生效后（在 tidy 中自动变更）
@@ -276,8 +276,8 @@ public class ProductionSchedule extends AbstractDomainRoot {
         }
 
         if (this.status != ProductionScheduleStatus.TRANSFERRED) {
-            if (this.status == ProductionScheduleStatus.EFFECTIVE 
-                && this.contract != null 
+            if (this.status == ProductionScheduleStatus.EFFECTIVE
+                && this.contract != null
                 && this.contract.getStatus() == ProductionContractStatus.EFFECTIVE) {
                 this.status = ProductionScheduleStatus.CONTRACTED;
                 var taxRate = this.getContract().getTaxRate();

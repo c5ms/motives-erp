@@ -24,7 +24,7 @@
             <el-table :data="row.allocations" border size="small">
               <el-table-column label="费用类型" width="120">
                 <template #default="{row}">
-                  <app-dict-render :dictionary="BizDictionary.FeeType" :value="row.feeType"/>
+                  <app-dict-render :dictionary="SysDictionary.FeeType" :value="row.feeType"/>
                 </template>
               </el-table-column>
               <el-table-column label="货代" width="120" prop="forwarderName"/>
@@ -165,7 +165,7 @@
             <el-table :data="row.allocations" border size="small">
               <el-table-column label="费用类型" width="120">
                 <template #default="{row}">
-                  <app-dict-render :dictionary="BizDictionary.FeeType" :value="row.feeType"/>
+                  <app-dict-render :dictionary="SysDictionary.FeeType" :value="row.feeType"/>
                 </template>
               </el-table-column>
               <el-table-column label="货代" width="120" prop="forwarderName"/>

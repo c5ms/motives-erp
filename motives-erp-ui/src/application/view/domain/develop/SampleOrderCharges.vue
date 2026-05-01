@@ -9,8 +9,8 @@
     <el-table :data="editableItems" :row-class-name="getRowClass" border empty-text="暂无收费明细" @row-dblclick="handleRowDblClick">
       <el-table-column label="#" type="index" width="50" />
       <el-table-column v-slot="{ row }" label="费用类型" prop="item.feeType" width="120">
-        <app-dict-select v-if="row.isEditing && SampleOrderService.canEdit(sampleOrder)" v-model="row.item.feeType" :dictionary="bizDictionary.FeeType" clearable placeholder="请选择" @change="markChanged(row)" />
-        <app-dict-render v-else :dictionary="bizDictionary.FeeType" :value="row.item.feeType" />
+        <app-dict-select v-if="row.isEditing && SampleOrderService.canEdit(sampleOrder)" v-model="row.item.feeType" :dictionary="SysDictionary.FeeType" clearable placeholder="请选择" @change="markChanged(row)" />
+        <app-dict-render v-else :dictionary="SysDictionary.FeeType" :value="row.item.feeType" />
       </el-table-column>
       <el-table-column v-slot="{ row }" align="right" label="金额" prop="item.amount" width="120">
         <rich-cell-editor v-model="row.item.amount" :is-editing="row.isEditing && SampleOrderService.canEdit(sampleOrder)" :precision="2" type="number" @change="markChanged(row)" />
@@ -32,6 +32,8 @@
 
 <script lang="ts" setup>
 import { computed } from 'vue';
+import SysDictionary from '@/application/dictionary/SysDictionary.ts';
+
 import { Back, Check, CopyDocument, Delete, Edit, Plus } from '@element-plus/icons-vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import sampleOrderApi from '@/application/api/sampleOrderApi.ts';

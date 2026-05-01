@@ -1,9 +1,10 @@
 package com.motiveschina.erp.domain.bulk.cost;
 
-import com.motiveschina.erp.domain.financial.cost.ShipmentCostFeeType;
+import com.motiveschina.erp.domain.core.model.FeeType;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.company.Company;
+import com.motiveschina.erp.domain.sys.partner.Forwarder;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -55,12 +56,9 @@ public class BulkMaterialCostFreight extends AbstractDomainRoot {
     @Column(name = "delivery_booking_fee_id")
     private Long deliveryBookingFeeId;
 
-    @Column(name = "fee_type", length = 30)
-    private String feeType;
-
     @Enumerated(EnumType.STRING)
-    @Column(name = "fee_type_cate", length = 20)
-    private ShipmentCostFeeType feeTypeCate;
+    @Column(name = "fee_type", length = 20)
+    private FeeType feeType;
 
     @Column(name = "currency", length = 10)
     private String currency;
@@ -87,6 +85,7 @@ public class BulkMaterialCostFreight extends AbstractDomainRoot {
     @Column(name = "payer_id", insertable = false, updatable = false)
     private Long payerId;
 
-    @Column(name = "payer_name", length = 100)
-    private String payerName;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "forwarder_id")
+    private Forwarder forwarder;
 }

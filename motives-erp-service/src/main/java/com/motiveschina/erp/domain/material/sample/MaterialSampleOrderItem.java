@@ -1,9 +1,9 @@
 package com.motiveschina.erp.domain.material.sample;
 
 import cn.hutool.core.util.ObjectUtil;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
-import com.motiveschina.erp.domain.shared.model.InvoiceType;
-import com.motiveschina.erp.domain.shared.model.SettlementMethod;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.model.InvoiceType;
+import com.motiveschina.erp.domain.core.model.SettlementMethod;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;

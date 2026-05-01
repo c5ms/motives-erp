@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.domain.shared.model.DeliveryGoodType;
+import com.motiveschina.erp.domain.core.model.DeliveryGoodType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

@@ -1,6 +1,6 @@
 package com.motiveschina.erp.domain.material.purchase;
 
-import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.framework.core.DomainRepository;
 import org.jspecify.annotations.NonNull;
 import org.springframework.data.domain.Page;

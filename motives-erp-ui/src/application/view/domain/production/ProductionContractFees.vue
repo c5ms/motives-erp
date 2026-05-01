@@ -11,8 +11,8 @@
         <app-array-editor-state :item="row" />
       </el-table-column>
       <el-table-column v-slot="{ row }" align="center" label="费用类型">
-        <app-dict-select v-if="row.isEditing" v-model="row.item.feeType" :dictionary="bizDictionary.FeeType" clearable placeholder="请选择费用类型" @change="markChanged(row)" />
-        <app-dict-render v-else :dictionary="bizDictionary.FeeType" :value="row.item.feeType" />
+        <app-dict-select v-if="row.isEditing" v-model="row.item.feeType" :dictionary="SysDictionary.FeeType" clearable placeholder="请选择费用类型" @change="markChanged(row)" />
+        <app-dict-render v-else :dictionary="SysDictionary.FeeType" :value="row.item.feeType" />
       </el-table-column>
       <el-table-column v-slot="{ row }" align="right" label="费用金额">
         <rich-cell-editor v-if="row.isEditing" v-model="row.item.amount" :is-editing="row.isEditing" :precision="2" type="number" @change="markChanged(row)" />
@@ -34,6 +34,8 @@
 
 <script lang="ts" setup>
 import { computed, watch } from 'vue';
+import SysDictionary from '@/application/dictionary/SysDictionary.ts';
+
 import { Back, Check, Delete, Document, Edit, Plus, Refresh } from '@element-plus/icons-vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import type { ProductionContractFeeDto } from '@/application/model/dto/ProductionContractFeeDto';

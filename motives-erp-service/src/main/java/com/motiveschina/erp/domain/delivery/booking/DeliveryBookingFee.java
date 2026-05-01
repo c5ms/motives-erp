@@ -1,7 +1,8 @@
 package com.motiveschina.erp.domain.delivery.booking;
 
+import com.motiveschina.erp.domain.core.model.FeeType;
 import com.motiveschina.erp.domain.financial.settlement.DeliveryBookingSettlement;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Forwarder;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -35,8 +36,9 @@ public class DeliveryBookingFee extends AbstractDomainRoot {
     @Column(name = "company_id", insertable = false, updatable = false)
     private Long companyId;
 
-    @Column(name = "fee_type")
-    private String feeType;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "fee_type", length = 20)
+    private FeeType feeType;
 
     @Column(name = "currency")
     private String currency;

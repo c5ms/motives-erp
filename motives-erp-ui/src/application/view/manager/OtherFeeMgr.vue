@@ -7,7 +7,7 @@
           <el-input v-model="params.query.no" clearable placeholder="请输入单据编号" />
         </app-grid-param>
         <app-grid-param label="费用类型">
-          <app-dict-select v-model="params.query.feeType" :dictionary="BizDictionary.FeeType" clearable placeholder="全部" class="w-full" />
+          <app-dict-select v-model="params.query.feeType" :dictionary="SysDictionary.FeeType" clearable placeholder="全部" class="w-full" />
         </app-grid-param>
         <app-grid-param label="状态">
           <app-dict-select v-model="params.query.status" :dictionary="SysDictionary.OtherFeeStatus" clearable placeholder="全部" class="w-full" />
@@ -92,7 +92,7 @@
             label="费用类型"
             prop="feeType"
             width="120"
-            :formatter="appGridFormatter.dict(BizDictionary.FeeType)"
+            :formatter="appGridFormatter.dict(SysDictionary.FeeType)"
           />
           <el-table-column label="金额" prop="amount" width="130" align="right" v-slot="{ row }">
             <span class="font-medium">

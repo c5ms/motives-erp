@@ -17,7 +17,7 @@ import com.motiveschina.erp.application.model.query.MaterialPurchaseSettlementPi
 import com.motiveschina.erp.application.model.query.MaterialPurchaseSettlementQuery;
 import com.motiveschina.erp.application.manager.LedgerManager;
 import com.motiveschina.erp.application.manager.PurchaseManager;
-import com.motiveschina.erp.domain.financial.InvoiceMatchRequestItemRepository;
+import com.motiveschina.erp.domain.financial.invoice.InvoiceMatchRequestItemRepository;
 import com.motiveschina.erp.domain.financial.settlement.MaterialPurchaseSettlementFee;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContract;
 import com.motiveschina.erp.application.infra.ServiceUtils;
@@ -29,7 +29,7 @@ import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemR
 import com.motiveschina.erp.domain.financial.settlement.MaterialPurchaseSettlement;
 import com.motiveschina.erp.domain.financial.settlement.MaterialPurchaseSettlementRepository;
 import com.motiveschina.erp.domain.financial.settlement.MaterialPurchaseSettlementStatus;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.Specifications;

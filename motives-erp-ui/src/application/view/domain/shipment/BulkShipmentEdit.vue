@@ -86,7 +86,7 @@
               <app-dict-select v-model="detail.data!.transportType" :dictionary="SysDictionary.TransportType" clearable placeholder="请选择" />
             </el-form-item>
             <el-form-item :rules="[{ required: true, message: '请选择价格条款' }]" label="价格条款" prop="incoterms">
-              <app-dict-select v-model="detail.data!.incoterms" :dictionary="BizDictionary.Incoterms" clearable placeholder="请选择" />
+              <app-dict-select v-model="detail.data!.incoterms" :dictionary="SysDictionary.Incoterms" clearable placeholder="请选择" />
             </el-form-item>
             <el-form-item label="出货数量">
               <span class="font-bold">{{ totalShipQuantity }}</span>

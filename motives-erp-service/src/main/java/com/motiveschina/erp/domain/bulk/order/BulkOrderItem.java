@@ -2,7 +2,7 @@ package com.motiveschina.erp.domain.bulk.order;
 
 
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleItem;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -91,7 +91,7 @@ public class BulkOrderItem extends AbstractDomainRoot {
      */
     public void updateScheduleProgress(List<ProductionScheduleItem> items) {
         this.scheduledQty = items.stream()
-            .filter(item -> item.getBulkOrderItem() != null 
+            .filter(item -> item.getBulkOrderItem() != null
                 && item.getBulkOrderItem().getId().equals(this.getId()))
             .mapToInt(item -> item.getScheduleQty() != null ? item.getScheduleQty() : 0)
             .sum();

@@ -274,7 +274,7 @@
          </template>
          <el-table v-if="detail.data?.otherFeeDetails?.length" :data="detail.data.otherFeeDetails" border size="small" row-key="id">
            <el-table-column label="费用单号" prop="no" width="140"/>
-           <el-table-column label="费用类型" prop="feeType" width="120" :formatter="appGridFormatter.dict(BizDictionary.FeeType)"/>
+           <el-table-column label="费用类型" prop="feeType" width="120" :formatter="appGridFormatter.dict(SysDictionary.FeeType)"/>
            <el-table-column label="原币金额" width="130" align="right">
              <template #default="{row}">{{ utils.formatter.money(row.amount ?? 0, {currency: row.currency || 'USD'}) }}</template>
            </el-table-column>
@@ -310,7 +310,7 @@
                   </el-table-column>
                     <el-table-column label="费用类型" width="120">
                      <template #default="{row}">
-                       <app-dict-render :dictionary="BizDictionary.FeeType" :value="row.feeType"/>
+                       <app-dict-render :dictionary="SysDictionary.FeeType" :value="row.feeType"/>
                      </template>
                    </el-table-column>
                    <el-table-column label="费用类别" width="100" align="center">
@@ -495,7 +495,7 @@
                   <el-table-column label="订舱编号" prop="bookingNo" width="120"/>
                   <el-table-column label="费用类型" width="100">
                      <template #default="{row}">
-                       <app-dict-render v-if="row.feeType" :dictionary="BizDictionary.FeeType" :value="row.feeType" text/>
+                       <app-dict-render v-if="row.feeType" :dictionary="SysDictionary.FeeType" :value="row.feeType" text/>
                      </template>
                    </el-table-column>
                       <el-table-column label="费用类别" width="100" align="center">
@@ -582,7 +582,7 @@
         <el-table :data="filteredAvailableOtherFees" border row-key="id" @selection-change="handleOtherFeeSelectionChange">
          <el-table-column type="selection" width="50" align="center" />
          <el-table-column label="单据编号" prop="no" width="140" />
-         <el-table-column label="费用类型" prop="feeType" width="120" :formatter="appGridFormatter.dict(BizDictionary.FeeType)" />
+         <el-table-column label="费用类型" prop="feeType" width="120" :formatter="appGridFormatter.dict(SysDictionary.FeeType)" />
          <el-table-column label="金额" width="130" align="right">
            <template #default="{row}">{{ utils.formatter.money(row.amount ?? 0, {currency: row.currency || 'USD'}) }}</template>
          </el-table-column>
@@ -601,7 +601,7 @@
      <el-dialog v-model="showOtherFeeDetail" title="已关联其他费用" width="800px">
        <el-table :data="detail.data?.otherFeeDetails ?? []" border row-key="id">
          <el-table-column label="单据编号" prop="no" width="140" />
-         <el-table-column label="费用类型" prop="feeType" width="120" :formatter="appGridFormatter.dict(BizDictionary.FeeType)" />
+         <el-table-column label="费用类型" prop="feeType" width="120" :formatter="appGridFormatter.dict(SysDictionary.FeeType)" />
          <el-table-column label="原币金额" width="130" align="right">
            <template #default="{row}">{{ utils.formatter.money(row.amount ?? 0, {currency: row.currency || 'USD'}) }}</template>
          </el-table-column>

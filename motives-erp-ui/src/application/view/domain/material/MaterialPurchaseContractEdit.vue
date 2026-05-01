@@ -58,7 +58,7 @@
             <el-input v-model.trim="contractDetail.data.paymentTerm" clearable maxlength="50" />
           </el-form-item>
           <el-form-item :rules="[{ required: true, message: '价格条款必填' }]" label="价格条款" prop="incoterms">
-            <app-dict-select v-model="contractDetail.data.incoterms" :dictionary="bizDictionary.Incoterms" clearable placeholder="请选择价格条款" />
+            <app-dict-select v-model="contractDetail.data.incoterms" :dictionary="SysDictionary.Incoterms" clearable placeholder="请选择价格条款" />
           </el-form-item>
           <el-form-item label="对色光源" prop="lightSource">
             <el-input v-model.trim="contractDetail.data.lightSource" clearable maxlength="50" />

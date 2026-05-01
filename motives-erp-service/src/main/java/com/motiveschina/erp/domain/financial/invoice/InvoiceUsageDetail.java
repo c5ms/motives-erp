@@ -1,0 +1,33 @@
+package com.motiveschina.erp.domain.financial.invoice;
+
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.math.BigDecimal;
+
+@Getter
+@Setter
+@Entity
+@Table(name = "invoice_usage_detail")
+public class InvoiceUsageDetail extends AbstractDomainRoot {
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "invoice_match_request_item_id", nullable = false)
+    private InvoiceMatchRequestItem matchItem;
+
+    @Column(name = "invoice_id")
+    private Long invoiceId;
+
+    /** 使用发票金额(含税) */
+    @Column(name = "used_amount_with_tax", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal usedAmountWithTax;
+}
+

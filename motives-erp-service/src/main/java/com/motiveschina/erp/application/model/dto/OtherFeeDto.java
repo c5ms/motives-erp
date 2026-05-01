@@ -2,7 +2,9 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeCostStatus;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeStatus;
-import com.motiveschina.erp.domain.shared.model.PayeeType;
+import com.motiveschina.erp.domain.core.model.PayeeType;
+import com.motiveschina.erp.domain.core.model.FeeType;
+
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -34,7 +36,7 @@ public class OtherFeeDto {
     private String billDate;
 
     @Schema(description = "费用类型")
-    private String feeType;
+    private FeeType feeType;
 
     @Schema(description = "费用金额")
     @NotNull(message = "费用金额不能为空")

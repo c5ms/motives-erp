@@ -7,7 +7,7 @@ import com.motiveschina.erp.domain.sys.profit.ProfitRate;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -119,7 +119,7 @@ public class PriceCalculator {
      * </p>
      */
     public BigDecimal calculateAdjustedAmount(MaterialShipment shipment, BigDecimal costRate) {
-        AssertionUtils.must(costRate != null && NumberUtil.isGreater(costRate, BigDecimal.ZERO), "成本率必须大于0");
+        AssertionUtils.must(NumberUtil.isGreater(costRate, BigDecimal.ZERO), "成本率必须大于0");
 
         var baseUnitPrice = getBaseUnitPrice(shipment);
         if (baseUnitPrice == null || NumberUtil.isLessOrEqual(baseUnitPrice, BigDecimal.ZERO)) {
@@ -328,7 +328,7 @@ public class PriceCalculator {
      * @return 成本率缺失时返回 false，否则返回 true
      */
     public boolean calculateBulkShipmentPrices(BulkShipment shipment, ProfitRate profitRate) {
-        AssertionUtils.must(shipment != null, "出货单不能为空");
+        AssertionUtils.notNull(shipment, "出货单不能为空");
 
         // 公式：基础成本单价 = 成本单存在 ? calculateBulkShipmentCostUnitPrice : calculateBulkShipmentEstimatedCostUnitPrice
         var baseCostUnitPrice = calculateBulkShipmentCostUnitPrice(shipment);
@@ -394,11 +394,11 @@ public class PriceCalculator {
      * @return 成本率缺失时返回 false，否则返回 true
      */
     public boolean calculateMaterialShipmentPrices(MaterialShipment shipment, ProfitRate profitRate) {
-        AssertionUtils.must(shipment != null, "物料出运不能为空");
+        AssertionUtils.notNull(shipment, "物料出运不能为空");
 
         // 公式：基础单价 = 开票单价 > 0 ? 开票单价 : 合同单价
         var baseUnitPrice = getBaseUnitPrice(shipment);
-        AssertionUtils.must(baseUnitPrice != null && NumberUtil.isGreater(baseUnitPrice, BigDecimal.ZERO), "成本单价不能为空，请确认物料的开票单价或合同单价已配置");
+        AssertionUtils.must(NumberUtil.isGreater(baseUnitPrice, BigDecimal.ZERO), "成本单价不能为空，请确认物料的开票单价或合同单价已配置");
 
         // 公式：分摊费用单价 = 分摊费用总额 / 出运数量
         var allocatedCostUnitPrice = getAllocatedShippingCostUnitPrice(shipment);
@@ -451,11 +451,11 @@ public class PriceCalculator {
      * </p>
      */
     public void calculateMaterialPurchaseShipmentPricesWithStoredCostRate(MaterialShipment shipment) {
-        AssertionUtils.must(shipment != null, "物料出运不能为空");
+        AssertionUtils.notNull(shipment, "物料出运不能为空");
 
         // 公式：基础单价 = 开票单价 > 0 ? 开票单价 : 合同单价
         var baseUnitPrice = getBaseUnitPrice(shipment);
-        AssertionUtils.must(baseUnitPrice != null && NumberUtil.isGreater(baseUnitPrice, BigDecimal.ZERO), "成本单价不能为空，请确认物料的开票单价或合同单价已配置");
+        AssertionUtils.must(NumberUtil.isGreater(baseUnitPrice, BigDecimal.ZERO), "成本单价不能为空，请确认物料的开票单价或合同单价已配置");
 
         // 公式：分摊费用单价 = 分摊费用总额 / 出运数量
         var allocatedCostUnitPrice = getAllocatedShippingCostUnitPrice(shipment);
@@ -503,7 +503,7 @@ public class PriceCalculator {
      * </p>
      */
     public void calculateBulkShipmentPricesWithStoredCostRate(BulkShipment shipment) {
-        AssertionUtils.must(shipment != null, "出货单不能为空");
+        AssertionUtils.notNull(shipment, "出货单不能为空");
 
         // 公式：基础成本单价 = 成本单存在 ? calculateBulkShipmentCostUnitPrice : calculateBulkShipmentEstimatedCostUnitPrice
         var baseCostUnitPrice = calculateBulkShipmentCostUnitPrice(shipment);

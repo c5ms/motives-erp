@@ -92,7 +92,7 @@
               <el-checkbox v-model="editor.data!.isReturn" />
             </el-form-item>
             <el-form-item label="价格条款" prop="incoterms">
-              <app-dict-select v-model="editor.data!.incoterms" :dictionary="bizDictionary.Incoterms" clearable />
+              <app-dict-select v-model="editor.data!.incoterms" :dictionary="SysDictionary.Incoterms" clearable />
             </el-form-item>
             <el-form-item label="报价轮次" prop="quotationRound">
               <el-input type="number" v-model="editor.data!.quotationRound" :controls="false" :min="1" />

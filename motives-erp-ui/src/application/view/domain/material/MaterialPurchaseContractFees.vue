@@ -13,8 +13,8 @@
       </el-table-column>
 
       <el-table-column v-slot="{ row }" label="费用类型" width="150">
-        <app-dict-select v-if="row.isEditing && canEdit" v-model="row.item.feeType" :dictionary="BizDictionary.FeeType" placeholder="请选择" size="small" @change="markChanged(row)" />
-        <app-dict-render v-else :dictionary="BizDictionary.FeeType" :value="row.item.feeType" text />
+        <app-dict-select v-if="row.isEditing && canEdit" v-model="row.item.feeType" :dictionary="SysDictionary.FeeType" placeholder="请选择" size="small" @change="markChanged(row)" />
+        <app-dict-render v-else :dictionary="SysDictionary.FeeType" :value="row.item.feeType" text />
       </el-table-column>
 
       <el-table-column v-slot="{ row }" align="right" label="金额" width="150">
@@ -40,6 +40,8 @@
 
 <script lang="ts" setup>
 import { computed, watch } from 'vue';
+import SysDictionary from '@/application/dictionary/SysDictionary.ts';
+
 import { Back, Check, Delete, Document, Plus, Refresh } from '@element-plus/icons-vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import AppArrayEditorState from '@/framework/component/AppArrayEditorState.vue';

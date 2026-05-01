@@ -12,14 +12,13 @@ import com.motiveschina.erp.domain.bulk.cost.BulkMaterialCost;
 import com.motiveschina.erp.domain.bulk.cost.BulkMaterialCostRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
-import com.motiveschina.erp.domain.financial.MaterialInvoiceCounterpartRegister;
-import com.motiveschina.erp.domain.financial.MaterialInvoiceCounterpartRegisterItem;
-import com.motiveschina.erp.domain.financial.MaterialInvoiceCounterpartRegisterRepository;
-import com.motiveschina.erp.domain.financial.MaterialInvoiceCounterpartRegisterStatus;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.financial.invoice.MaterialInvoiceCounterpartRegister;
+import com.motiveschina.erp.domain.financial.invoice.MaterialInvoiceCounterpartRegisterItem;
+import com.motiveschina.erp.domain.financial.invoice.MaterialInvoiceCounterpartRegisterRepository;
+import com.motiveschina.erp.domain.financial.invoice.MaterialInvoiceCounterpartRegisterStatus;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
-import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -70,13 +69,13 @@ public class MaterialInvoiceCounterpartRegisterService {
     public MaterialInvoiceCounterpartRegisterDto save(MaterialInvoiceCounterpartRegisterCommand cmd) {
         AssertionUtils.must(cmd.getCompanyId() != null, "往来账户不能为空");
         AssertionUtils.must(cmd.getPaymentFactoryId() != null, "收款工厂不能为空");
-        
+
         var entity = Optional.ofNullable(cmd.getId())
             .map(id -> repository.require(id, "对开登记单不存在"))
             .orElseGet(MaterialInvoiceCounterpartRegister::new);
-        
+
         AssertionUtils.must(entity.canEdit(), "已提交数据不允许修改");
-        
+
         entity.setCompany(companyRepository.require(cmd.getCompanyId()));
         entity.setPaymentFactory(factoryRepository.require(cmd.getPaymentFactoryId()));
         entity.setMaterialInvoiceAmount(cmd.getMaterialInvoiceAmount());
@@ -85,21 +84,21 @@ public class MaterialInvoiceCounterpartRegisterService {
         entity.setRemark(cmd.getRemark());
         entity.setRegisterDate(cmd.getRegisterDate() != null ? cmd.getRegisterDate() : LocalDate.now());
         entity.setRegistrant(ServiceUtils.getCurrentUser().getName());
-        
+
         if (cmd.getGarmentInvoiceIds() != null) {
             entity.setGarmentInvoiceIds(cmd.getGarmentInvoiceIds().stream().filter(Objects::nonNull).collect(Collectors.toList()));
         }
         if (cmd.getBulkShipmentIds() != null) {
             entity.setBulkShipmentIds(cmd.getBulkShipmentIds().stream().filter(Objects::nonNull).collect(Collectors.toList()));
         }
-        
+
         if (entity.isNew()) {
             entity.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_MATERIAL_INVOICE_COUNTERPART_REGISTER));
             entity.setStatus(MaterialInvoiceCounterpartRegisterStatus.DRAFT);
         }
-        
+
         entity.calculateDifference();
-        
+
         if (cmd.getItems() != null && !cmd.getItems().isEmpty()) {
             entity.getItems().clear();
             for (var itemCmd : cmd.getItems()) {
@@ -113,7 +112,7 @@ public class MaterialInvoiceCounterpartRegisterService {
                 entity.addItem(item);
             }
         }
-        
+
         repository.save(entity);
         return converter.toEnrichedDto(entity);
     }
@@ -127,13 +126,13 @@ public class MaterialInvoiceCounterpartRegisterService {
         AssertionUtils.must(entity.getMaterialInvoiceAmount() != null && entity.getMaterialInvoiceAmount().compareTo(java.math.BigDecimal.ZERO) > 0, "物料发票金额不能为空");
         AssertionUtils.must(entity.getProcessingInvoiceAmount() != null && entity.getProcessingInvoiceAmount().compareTo(java.math.BigDecimal.ZERO) >= 0, "加工费发票金额不能为空");
         AssertionUtils.must(entity.getGarmentInvoiceAmount() != null && entity.getGarmentInvoiceAmount().compareTo(java.math.BigDecimal.ZERO) > 0, "成衣发票金额不能为空");
-        
+
         entity.calculateDifference();
         AssertionUtils.must("BALANCED".equals(entity.getValidationStatus()), "发票金额不匹配，请先校验");
-        
+
         entity.submit();
         repository.save(entity);
-        
+
         for (var item : entity.getItems()) {
             if (item.getMaterialCost() != null && item.getMaterialCost().getReceiptItem() != null) {
                 financialManager.syncInvoiceInfoFromMatch(
@@ -143,7 +142,7 @@ public class MaterialInvoiceCounterpartRegisterService {
                 );
             }
         }
-        
+
         return converter.toEnrichedDto(entity);
     }
 
@@ -151,13 +150,13 @@ public class MaterialInvoiceCounterpartRegisterService {
     public MaterialInvoiceCounterpartRegisterDto revoke(Long id) {
         var entity = repository.require(id, "对开登记单不存在");
         AssertionUtils.must(entity.getStatus() == MaterialInvoiceCounterpartRegisterStatus.EFFECTIVE, "只有生效可撤销");
-        
+
         for (var item : entity.getItems()) {
             if (item.getMaterialCost() != null && item.getMaterialCost().getReceiptItem() != null) {
                 financialManager.clearInvoiceInfo(item.getMaterialCost().getReceiptItem().getId());
             }
         }
-        
+
         entity.revoke();
         repository.save(entity);
         return converter.toEnrichedDto(entity);
@@ -175,7 +174,7 @@ public class MaterialInvoiceCounterpartRegisterService {
     @Transactional(readOnly = true)
     public List<AvailableShipmentDto> listAvailableShipments(AvailableShipmentQuery query) {
         AssertionUtils.must(query.getCompanyId() != null, "往来账户不能为空");
-        
+
         var spec = Specifications.query(BulkShipment.class)
             .and((root, q, b) -> b.equal(root.get("settlementCompany").get("id"), query.getCompanyId()))
             .and((root, q, b) -> b.equal(root.get("outboundFactory").get("isOversea"), false))
@@ -189,7 +188,7 @@ public class MaterialInvoiceCounterpartRegisterService {
             .and(query.getShipDateStart() != null, (root, q, b) -> b.greaterThanOrEqualTo(root.get("shipDate"), query.getShipDateStart()))
             .and(query.getShipDateEnd() != null, (root, q, b) -> b.lessThanOrEqualTo(root.get("shipDate"), query.getShipDateEnd()))
             .getSpec();
-        
+
         return bulkShipmentRepository.findAll(spec).stream()
             .map(converter::toAvailableShipmentDto)
             .collect(Collectors.toList());
@@ -207,7 +206,7 @@ public class MaterialInvoiceCounterpartRegisterService {
         var entity = repository.require(id, "对开登记单不存在");
         AssertionUtils.must(entity.canEdit(), "已提交数据不允许修改");
         entity.setBulkShipmentIds(bulkShipmentIds != null ? bulkShipmentIds.stream().filter(Objects::nonNull).collect(Collectors.toList()) : List.of());
-        
+
         var materialCosts = bulkMaterialCostRepository.findByBulkShipmentIdIn(bulkShipmentIds);
         var materialCostIds = materialCosts.stream()
             .filter(mc -> mc.getFactory() != null && !Boolean.TRUE.equals(mc.getFactory().getIsOversea()))
@@ -215,7 +214,7 @@ public class MaterialInvoiceCounterpartRegisterService {
             .filter(Objects::nonNull)
             .collect(Collectors.toList());
         entity.setBulkMaterialCostIds(materialCostIds);
-        
+
         entity.getItems().clear();
         for (var mc : materialCosts) {
             if (mc.getFactory() == null || Boolean.TRUE.equals(mc.getFactory().getIsOversea())) continue;
@@ -225,7 +224,7 @@ public class MaterialInvoiceCounterpartRegisterService {
             item.setCounterpartAmount(mc.getConsumeAmount());
             entity.addItem(item);
         }
-        
+
         repository.save(entity);
         return converter.toEnrichedDto(entity);
     }

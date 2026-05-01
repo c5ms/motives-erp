@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.motiveschina.erp.domain.core.model.FeeType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -22,7 +23,7 @@ public class DeliveryBookingSettlementFeeDto {
     private Long deliveryBookingFeeId;
 
     @Schema(description = "费用类型")
-    private String feeType;
+    private FeeType feeType;
 
     @Schema(description = "币种")
     private String currency;

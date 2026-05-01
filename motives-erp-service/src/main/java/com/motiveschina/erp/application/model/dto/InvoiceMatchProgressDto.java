@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.domain.financial.InvoiceMatchStatus;
+import com.motiveschina.erp.domain.financial.invoice.InvoiceMatchStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

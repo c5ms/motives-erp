@@ -1,7 +1,7 @@
 package com.motiveschina.erp.domain.sys.material;
 
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
-import com.motiveschina.erp.domain.shared.model.MaterialCategory;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.model.MaterialCategory;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -97,8 +97,8 @@ public class Material extends AbstractDomainRoot {
     @Column(name = "specification", length = 100)
     private String specification;
 
-    @Column(name = "weight", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal weight;
+    @Column(name = "weight")
+    private String weight;
 
     @Column(name = "conversion_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal conversionRate = BigDecimal.ONE;

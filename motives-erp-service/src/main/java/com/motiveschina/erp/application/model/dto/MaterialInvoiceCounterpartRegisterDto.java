@@ -2,7 +2,7 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
-import com.motiveschina.erp.domain.financial.MaterialInvoiceCounterpartRegisterStatus;
+import com.motiveschina.erp.domain.financial.invoice.MaterialInvoiceCounterpartRegisterStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

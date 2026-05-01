@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.service.support;
 
-import com.motiveschina.erp.domain.financial.Invoice;
-import com.motiveschina.erp.domain.financial.InvoiceItem;
+import com.motiveschina.erp.domain.financial.invoice.Invoice;
+import com.motiveschina.erp.domain.financial.invoice.InvoiceItem;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
 

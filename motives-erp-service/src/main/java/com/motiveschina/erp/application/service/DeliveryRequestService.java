@@ -15,6 +15,11 @@ import com.motiveschina.erp.application.model.query.DeliveryRequestQuery;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
+import com.motiveschina.erp.domain.core.model.Money;
+import com.motiveschina.erp.domain.sys.profit.ProfitRateBizType;
+import com.motiveschina.erp.domain.sys.profit.ProfitRateRepository;
+import com.motiveschina.erp.domain.core.model.DeliveryGoodType;
+import com.motiveschina.erp.domain.core.model.DeliveryTradeMode;
 import com.motiveschina.erp.domain.delivery.core.DeliveryTradeMode;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
@@ -24,8 +29,7 @@ import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemR
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptStatus;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipmentRepository;
-import com.motiveschina.erp.domain.shared.constants.Currency;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.shared.model.DeliveryGoodType;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
@@ -48,6 +52,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -447,7 +454,7 @@ public class DeliveryRequestService {
                 rateOpt.ifPresent(monthlyExchangeRate -> shipment.setExchangeRate(monthlyExchangeRate.getRate()));
             }
             var cnyRateOpt = monthlyExchangeRateRepository.findByYearAndMonthAndCurrency(
-                yearMonth.getYear(), yearMonth.getMonthValue(), Currency.CNY);
+                yearMonth.getYear(), yearMonth.getMonthValue(), Money.CNY);
             cnyRateOpt.ifPresent(monthlyExchangeRate -> shipment.setCnyExchangeRate(monthlyExchangeRate.getRate()));
             shipment.tidy();
             materialShipmentRepository.save(shipment);

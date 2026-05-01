@@ -4,12 +4,12 @@ import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.application.model.dto.MaterialShipmentDto;
 import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractEntry;
+import com.motiveschina.erp.domain.core.model.Money;
 import com.motiveschina.erp.domain.sys.profit.ProfitRateRepository;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
-import com.motiveschina.erp.domain.shared.constants.Currency;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.exchange.MonthlyExchangeRateRepository;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
@@ -88,7 +88,7 @@ public class MaterialShipmentConverter {
 
         YearMonth ym = YearMonth.now();
         var cnyRateOpt = monthlyExchangeRateRepository.findByYearAndMonthAndCurrency(
-            ym.getYear(), ym.getMonthValue(), Currency.CNY);
+            ym.getYear(), ym.getMonthValue(), Money.CNY);
 
         if (shipment.getCnyExchangeRate() != null) {
             dto.setCnyExchangeRate(shipment.getCnyExchangeRate());
@@ -96,7 +96,7 @@ public class MaterialShipmentConverter {
             dto.setCnyExchangeRate(cnyRateOpt.get().getRate());
         }
 
-        if (Currency.isRmb(dto.getCurrency())) {
+        if (Money.isRmb(dto.getCurrency())) {
             dto.setCnyAmount(shipment.getTotalAmount());
         } else if (shipment.getTotalAmount() != null && shipment.getExchangeRate() != null
             && NumberUtil.isGreater(shipment.getExchangeRate(), BigDecimal.ZERO)

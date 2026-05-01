@@ -4,10 +4,10 @@ import com.motiveschina.erp.application.model.dto.LogisticsBillRequestDeptDto;
 import com.motiveschina.erp.application.model.dto.LogisticsBillRequestDto;
 import com.motiveschina.erp.application.model.dto.LogisticsBillRequestEntryDto;
 import com.motiveschina.erp.application.model.dto.LogisticsBillRequestItemDto;
-import com.motiveschina.erp.domain.financial.LogisticsBillRequest;
-import com.motiveschina.erp.domain.financial.LogisticsBillRequestDept;
-import com.motiveschina.erp.domain.financial.LogisticsBillRequestEntry;
-import com.motiveschina.erp.domain.financial.LogisticsBillRequestItem;
+import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequest;
+import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequestDept;
+import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequestEntry;
+import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequestItem;
 import com.motiveschina.erp.domain.sys.user.identity.DingDeptRepository;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
@@ -152,7 +152,7 @@ public class LogisticsBillRequestConverter {
         dto.setIsPaid(dept.getIsPaid());
         if (dept.getLogisticsBillRequest() != null) {
             dto.setLogisticsBillRequestId(dept.getLogisticsBillRequest().getId());
-            dto.setLogisticsBillRequestNo(dept.getLogisticsBillRequest().getNo() != null 
+            dto.setLogisticsBillRequestNo(dept.getLogisticsBillRequest().getNo() != null
                 ? dept.getLogisticsBillRequest().getNo().toString() : null);
         }
         if (dept.getCompany() != null) {

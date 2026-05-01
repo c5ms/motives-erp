@@ -111,8 +111,8 @@ public class StockManager {
                 .findFirst()
                 .orElse(null);
 
-            AssertionUtils.must(schedule != null, "找不到对应的采购计划");
-            AssertionUtils.must(schedule.getPurpose() != null, "采购计划缺少备料用途");
+            AssertionUtils.notNull(schedule, "找不到对应的采购计划");
+            AssertionUtils.notNull(schedule.getPurpose(), "采购计划缺少备料用途");
 
             Stock stock = Stock.createForPurchase(schedule, item.getReceiveFactory(), unitPrice, batchDate.atStartOfDay());
             stockRepository.save(stock);
@@ -277,7 +277,7 @@ public class StockManager {
             "调拨扣减失败：源库存可用数量不足，stockId=%s 需数量=%s".formatted(sourceStock.getId(), transferQty));
 
         Factory receiveFactory = materialTransfer.getReceiveFactory();
-        AssertionUtils.must(receiveFactory != null, "调拨计划缺少收料工厂");
+        AssertionUtils.notNull(receiveFactory, "调拨计划缺少收料工厂");
 
         var transferOrder = materialTransfer.getStockTransferOrder();
         var stockInTime = LocalDateTime.now();
@@ -290,7 +290,8 @@ public class StockManager {
 
         Long materialId = sourceStock.getMaterial() != null ? sourceStock.getMaterial().getId() : null;
         Long supplierId = sourceStock.getSupplier() != null ? sourceStock.getSupplier().getId() : null;
-        AssertionUtils.must(materialId != null && supplierId != null, "源库存缺少物料或供应商信息");
+        AssertionUtils.notNull(materialId, "源库存缺少物料信息");
+        AssertionUtils.notNull(supplierId, "源库存缺少供应商信息");
 
         var destStock = Stock.createForTransferReceive(sourceStock, materialTransfer, receiveFactory, stockInTime);
         stockRepository.save(destStock);
@@ -442,7 +443,7 @@ public class StockManager {
         var order = receipt.getSampleOrder();
         Style style = order != null ? order.getStyle() : null;
         Customer customer = order != null ? order.getCustomer() : null;
-        AssertionUtils.must(style != null, "样衣签收需关联款式");
+        AssertionUtils.notNull(style, "样衣签收需关联款式");
         var qty = BigDecimal.valueOf(receipt.getQuantity());
         LocalDate businessDate = receipt.getReceiptDate();
         var stockInTime = businessDate != null ? businessDate.atStartOfDay() : null;
@@ -501,7 +502,7 @@ public class StockManager {
             return;
         }
         var style = usage.getStyle();
-        AssertionUtils.must(style != null, "款式不能为空");
+        AssertionUtils.notNull(style, "款式不能为空");
         var qty = BigDecimal.valueOf(usage.getQuantity());
         List<Stock> stocks = stockRepository.findSampleGarmentByStyleId(style.getId());
         AssertionUtils.mustNot(CollectionUtils.isEmpty(stocks), "未找到对应的样衣库存");
@@ -562,9 +563,9 @@ public class StockManager {
             return;
         }
         var order = delivery.getSampleOrder();
-        AssertionUtils.must(order != null, "样衣交付需关联打样单");
+        AssertionUtils.notNull(order, "样衣交付需关联打样单");
         var style = order.getStyle();
-        AssertionUtils.must(style != null, "样衣交付需关联款式");
+        AssertionUtils.notNull(style, "样衣交付需关联款式");
         var qty = BigDecimal.valueOf(delivery.getQuantity());
         LocalDate businessDate = delivery.getDeliveryDate();
         List<Stock> stocks = stockRepository.findSampleGarmentByStyleId(style.getId());

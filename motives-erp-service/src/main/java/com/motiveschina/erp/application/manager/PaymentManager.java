@@ -1,9 +1,9 @@
 package com.motiveschina.erp.application.manager;
 
 import cn.hutool.core.util.NumberUtil;
-import com.motiveschina.erp.domain.financial.LogisticsBillRequest;
-import com.motiveschina.erp.domain.financial.LogisticsBillRequestDeptRepository;
-import com.motiveschina.erp.domain.financial.LogisticsBillRequestRepository;
+import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequest;
+import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequestDeptRepository;
+import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequestRepository;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeRepository;
 import com.motiveschina.erp.domain.financial.payment.PaymentRequest;
 import com.motiveschina.erp.domain.financial.payment.PaymentRequestAdvanceOffsetRepository;
@@ -11,7 +11,7 @@ import com.motiveschina.erp.domain.financial.payment.PaymentRequestBiz;
 import com.motiveschina.erp.domain.financial.settlement.DeliveryBookingSettlementRepository;
 import com.motiveschina.erp.domain.financial.settlement.MaterialPurchaseSettlementRepository;
 import com.motiveschina.erp.domain.financial.settlement.ProductionSettlementRepository;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

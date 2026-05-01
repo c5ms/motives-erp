@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.vo;
 
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleStatus;
-import com.motiveschina.erp.domain.shared.model.CompleteStatus;
+import com.motiveschina.erp.domain.core.model.CompleteStatus;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;

@@ -3,7 +3,7 @@ description: 评审代码质量（模型/语义/分包/规范/风险/测试）�
 agent: plan
 ---
 
-评审文件：$1
+评审 $1
 
 调用 motives-review skill 执行代码评审。
 

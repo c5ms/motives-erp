@@ -24,8 +24,8 @@
       </el-table-column>
       <el-table-column label="费用类型" min-width="120">
         <template #default="{ row }">
-          <app-dict-select v-if="row.isEditing && canEdit" v-model="row.item.feeType" :dictionary="bizDictionary.FeeType" clearable placeholder="请选择" @change="markChanged(row)"/>
-          <app-dict-render v-else :dictionary="bizDictionary.FeeType" :value="row.item.feeType"/>
+          <app-dict-select v-if="row.isEditing && canEdit" v-model="row.item.feeType" :dictionary="SysDictionary.FeeType" clearable placeholder="请选择" @change="markChanged(row)"/>
+          <app-dict-render v-else :dictionary="SysDictionary.FeeType" :value="row.item.feeType"/>
         </template>
       </el-table-column>
       <el-table-column label="币种" width="90" align="center">
@@ -62,6 +62,8 @@
 
 <script lang="ts" setup>
 import {computed, ref, watch} from "vue";
+import SysDictionary from '@/application/dictionary/SysDictionary.ts';
+
 import {Back, Check, Coin, Delete, Money, Plus} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppArrayEditorState from "@/framework/component/AppArrayEditorState.vue";

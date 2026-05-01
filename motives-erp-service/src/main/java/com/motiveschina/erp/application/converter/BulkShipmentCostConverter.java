@@ -29,9 +29,9 @@ import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFee;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
-import com.motiveschina.erp.domain.shared.constants.Currency;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
-import com.motiveschina.erp.domain.shared.model.PayeeType;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.model.Money;
+import com.motiveschina.erp.domain.core.model.PayeeType;
 import com.motiveschina.erp.framework.core.DomainRoot;
 import com.motiveschina.erp.framework.core.action.ActionManager;
 import lombok.RequiredArgsConstructor;
@@ -316,7 +316,7 @@ public class BulkShipmentCostConverter {
 
     private BigDecimal calculateAmountWithoutTax(BigDecimal amount, String currency, BigDecimal taxRate) {
         if (amount == null || amount.compareTo(BigDecimal.ZERO) == 0) return BigDecimal.ZERO;
-        if (!Currency.isRmb(currency)) return amount;
+        if (!Money.isRmb(currency)) return amount;
 
         if (taxRate != null && taxRate.compareTo(BigDecimal.ZERO) > 0) {
             BigDecimal divisor = BigDecimal.ONE.add(taxRate.divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP));
@@ -334,12 +334,10 @@ public class BulkShipmentCostConverter {
         dto.setMaterialShipmentId(entity.getMaterialShipmentId());
         dto.setDeliveryBookingFeeId(entity.getDeliveryBookingFeeId());
         dto.setFeeType(entity.getFeeType());
-        dto.setFeeType(entity.getFeeType());
         dto.setCurrency(entity.getCurrency());
         dto.setAllocatedAmountOriginal(entity.getAllocatedAmountOriginal());
         dto.setAllocatedAmountUsd(entity.getAllocatedAmountUsd());
         dto.setPayerId(entity.getPayerId());
-        dto.setPayerName(entity.getPayerName());
 
         MaterialShipment shipment = entity.getMaterialShipment();
         if (shipment != null) {

@@ -1,8 +1,8 @@
 package com.motiveschina.erp.domain.financial.payment;
 
-import com.motiveschina.erp.domain.financial.LogisticsBillRequest;
-import com.motiveschina.erp.domain.financial.LogisticsBillRequestDept;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequest;
+import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequestDept;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;

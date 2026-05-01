@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.query;
 
-import com.motiveschina.erp.domain.shared.model.DeliveryGoodType;
-import com.motiveschina.erp.domain.delivery.core.DeliveryTradeMode;
+import com.motiveschina.erp.domain.core.model.DeliveryGoodType;
+import com.motiveschina.erp.domain.core.model.DeliveryTradeMode;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

@@ -1,7 +1,8 @@
 package com.motiveschina.erp.domain.financial.settlement;
 
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingFee;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.model.FeeType;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -25,8 +26,9 @@ public class DeliveryBookingSettlementFee extends AbstractDomainRoot {
     @JoinColumn(name = "delivery_booking_fee_id")
     private DeliveryBookingFee deliveryBookingFee;
 
-    @Column(name = "fee_type", length = 50)
-    private String feeType;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "fee_type", length = 20)
+    private FeeType feeType;
 
     @Column(name = "expected_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal expectedAmount;
@@ -52,7 +54,7 @@ public class DeliveryBookingSettlementFee extends AbstractDomainRoot {
         return settlementFee;
     }
 
-    public static DeliveryBookingSettlementFee createCustom(String feeType,
+    public static DeliveryBookingSettlementFee createCustom(FeeType feeType,
                                                               BigDecimal expectedAmount,
                                                               BigDecimal actualAmount,
                                                               String remark) {

@@ -9,7 +9,7 @@ import com.motiveschina.erp.domain.inventory.collate.StockCollateOrder;
 import com.motiveschina.erp.domain.inventory.collate.StockCollateOrderItem;
 import com.motiveschina.erp.domain.inventory.collate.StockCollateOrderRepository;
 import com.motiveschina.erp.domain.inventory.collate.StockCollateOrderStatus;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.application.manager.StockManager;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;

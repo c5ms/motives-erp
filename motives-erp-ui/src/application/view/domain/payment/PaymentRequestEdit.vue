@@ -144,7 +144,7 @@
         </template>
         <el-table :data="detail.data?.otherFees || []" border size="small" row-key="id">
           <el-table-column label="费用单号" prop="no" width="140"/>
-          <el-table-column label="费用类型" prop="feeType" width="120" :formatter="appGridFormatter.dict(BizDictionary.FeeType)"/>
+          <el-table-column label="费用类型" prop="feeType" width="120" :formatter="appGridFormatter.dict(SysDictionary.FeeType)"/>
           <el-table-column label="金额" prop="amount" width="130" align="right" :formatter="appGridFormatter.money()"/>
           <el-table-column label="币种" prop="currency" width="80" align="center" :formatter="appGridFormatter.dict(BizDictionary.Currency)"/>
           <el-table-column label="付款方" prop="payerCompanyName" min-width="120"/>
@@ -196,7 +196,7 @@
       >
         <el-table-column type="selection" width="50" align="center"/>
         <el-table-column label="费用单号" prop="no" width="140"/>
-        <el-table-column label="费用类型" prop="feeType" width="120" :formatter="appGridFormatter.dict(BizDictionary.FeeType)"/>
+        <el-table-column label="费用类型" prop="feeType" width="120" :formatter="appGridFormatter.dict(SysDictionary.FeeType)"/>
         <el-table-column label="金额" width="130" align="right">
           <template #default="{ row }">{{ utils.formatter.money(row.amount ?? 0, { currency: row.currency || 'USD' }) }}</template>
         </el-table-column>

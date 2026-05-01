@@ -22,7 +22,7 @@ import com.motiveschina.erp.domain.production.report.ProductionReport;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
 import com.motiveschina.erp.domain.production.schedule.*;
 import com.motiveschina.erp.domain.production.transfer.ProductionTransfer;
-import com.motiveschina.erp.domain.shared.model.CompleteStatus;
+import com.motiveschina.erp.domain.core.model.CompleteStatus;
 import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -144,9 +144,9 @@ public class ProductionManager {
 
         // 规则：只有 DRAFT 状态可以提交
         AssertionUtils.must(schedule.getStatus() == ProductionScheduleStatus.DRAFT, "只有草稿状态的排产可以提交");
-        AssertionUtils.must(schedule.getFactory() != null, "请先设置排产工厂");
-        AssertionUtils.must(schedule.getDeliveryDate() != null, "请先设置工厂交期");
-        AssertionUtils.must(schedule.getUnitPrice() != null, "请先设置加工单价");
+        AssertionUtils.notNull(schedule.getFactory(), "请先设置排产工厂");
+        AssertionUtils.notNull(schedule.getDeliveryDate(), "请先设置工厂交期");
+        AssertionUtils.notNull(schedule.getUnitPrice(), "请先设置加工单价");
         AssertionUtils.must(schedule.getScheduleQty() != null && schedule.getScheduleQty() > 0, "请先设置排产数量");
 
         schedule.setStatus(ProductionScheduleStatus.EFFECTIVE);

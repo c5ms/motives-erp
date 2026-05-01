@@ -1,16 +1,15 @@
 package com.motiveschina.erp.application.converter;
 
-import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.model.dto.AvailableShipmentDto;
 import com.motiveschina.erp.application.model.dto.InvoiceDto;
 import com.motiveschina.erp.application.model.dto.MaterialInvoiceCounterpartRegisterDto;
 import com.motiveschina.erp.application.model.dto.MaterialInvoiceCounterpartRegisterItemDto;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
-import com.motiveschina.erp.domain.financial.Invoice;
-import com.motiveschina.erp.domain.financial.InvoiceRepository;
-import com.motiveschina.erp.domain.financial.MaterialInvoiceCounterpartRegister;
-import com.motiveschina.erp.domain.financial.MaterialInvoiceCounterpartRegisterItem;
+import com.motiveschina.erp.domain.financial.invoice.Invoice;
+import com.motiveschina.erp.domain.financial.invoice.InvoiceRepository;
+import com.motiveschina.erp.domain.financial.invoice.MaterialInvoiceCounterpartRegister;
+import com.motiveschina.erp.domain.financial.invoice.MaterialInvoiceCounterpartRegisterItem;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
@@ -19,7 +18,6 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -151,7 +149,7 @@ public class MaterialInvoiceCounterpartRegisterConverter {
         dto.setMaterialCostUsd(shipment.getMaterialCostUsd());
         dto.setIsSettled(shipment.getIsSettled());
         dto.setIsCost(shipment.getIsCost());
-        
+
         if (shipment.getCustomer() != null) {
             dto.setCustomer(modelMapper.map(shipment.getCustomer(), com.motiveschina.erp.application.model.vo.CustomerVo.class));
         }
@@ -167,7 +165,7 @@ public class MaterialInvoiceCounterpartRegisterConverter {
         if (shipment.getTakingFactory() != null) {
             dto.setTakingFactory(modelMapper.map(shipment.getTakingFactory(), FactoryVo.class));
         }
-        
+
         return dto;
     }
 }

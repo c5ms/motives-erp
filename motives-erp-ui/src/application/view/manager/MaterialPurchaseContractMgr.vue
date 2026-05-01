@@ -149,7 +149,7 @@
             <el-input v-model.trim="contractCreator.data.paymentTerm" :disabled="contractCreator.isEdit" maxlength="50" placeholder="请输入合同账期" />
           </el-form-item>
           <el-form-item :rules="[{ required: true, message: '价格条款必填' }]" label="价格条款" prop="incoterms">
-            <app-dict-select v-model="contractCreator.data.incoterms" :dictionary="BizDictionary.Incoterms" :disabled="contractCreator.isEdit" placeholder="请选择价格条款" />
+            <app-dict-select v-model="contractCreator.data.incoterms" :dictionary="SysDictionary.Incoterms" :disabled="contractCreator.isEdit" placeholder="请选择价格条款" />
           </el-form-item>
           <el-form-item label="对色光源" prop="lightSource">
             <el-input v-model.trim="contractCreator.data.lightSource" :disabled="contractCreator.isEdit" maxlength="50" placeholder="请输入对色光源" />

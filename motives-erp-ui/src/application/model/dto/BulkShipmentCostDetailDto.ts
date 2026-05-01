@@ -1,3 +1,5 @@
+import type { FeeType } from '@/application/model/dto/ShipmentCostLedgerDto.ts';
+
 export interface BulkShipmentCostDetailDto {
   id: number;
   bulkShipmentId: number;
@@ -8,8 +10,7 @@ export interface BulkShipmentCostDetailDto {
   bookingId: number;
   bookingNo: string;
   deliveryBookingFeeId?: number;
-  feeType?: string;
-  feeTypeCate?: string;
+  feeType?: FeeType;
   forwarderName?: string;
   payerId?: number;
   payerName?: string;

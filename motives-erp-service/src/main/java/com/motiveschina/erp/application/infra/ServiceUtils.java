@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.infra;
 
 import cn.hutool.extra.spring.SpringUtil;
-import com.motiveschina.erp.domain.shared.no.OrderNo;
+import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.sys.user.context.CurrentUser;
 import com.motiveschina.erp.domain.sys.user.context.CurrentUserReader;
 import com.motiveschina.erp.domain.sys.user.identity.DingUser;

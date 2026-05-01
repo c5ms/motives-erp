@@ -1,7 +1,6 @@
 package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.domain.material.shipment.MaterialShipmentRepository;
-import com.motiveschina.erp.domain.shared.constants.Currency;
 import com.motiveschina.erp.application.converter.MaterialPurchaseContractConverter;
 import com.motiveschina.erp.application.converter.MaterialPurchaseContractFeeConverter;
 import com.motiveschina.erp.application.converter.MaterialPurchaseFeeConverter;
@@ -14,7 +13,8 @@ import com.motiveschina.erp.application.model.command.MaterialPurchaseContractUp
 import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.MaterialPurchaseContractQuery;
 import com.motiveschina.erp.domain.material.purchase.*;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.model.Money;
 import com.motiveschina.erp.domain.sys.clause.ClauseRepository;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
@@ -174,7 +174,7 @@ public class MaterialPurchaseContractService {
         contract.setLightSource(dto.getLightSource());
         contract.setCompany(companyRepository.require(dto.getCompanyId()));
 
-        if (contract.getCurrency().equals(Currency.CNY)) {
+        if (contract.getCurrency().equals(Money.CNY)) {
             contract.setTaxRate(Optional.ofNullable(dto.getTaxRate()).orElse(BigDecimal.valueOf(13)));
         }
 

@@ -16,7 +16,7 @@
       <el-descriptions-item label="含税总额">{{ utils.formatter.money(contract.totalAmountWithTax, { currency: contract.currency }) }}</el-descriptions-item>
       <el-descriptions-item label="签订日期">{{ contract.signingDate || '' }}</el-descriptions-item>
       <el-descriptions-item label="合同账期">{{ contract.paymentTerm }}</el-descriptions-item>
-      <el-descriptions-item label="价格条款">{{ BizDictionary.Incoterms.findLabel(contract.incoterms) || '' }}</el-descriptions-item>
+      <el-descriptions-item label="价格条款">{{ SysDictionary.Incoterms.findLabel(contract.incoterms) || '' }}</el-descriptions-item>
       <el-descriptions-item label="付款方式">{{ BizDictionary.PaymentMethod.findLabel(contract.paymentMethod) }}</el-descriptions-item>
       <el-descriptions-item label="结算状态">{{ SysDictionary.SettlementStatus.findLabel(contract.settlementStatus ?? '') || '' }}</el-descriptions-item>
       <el-descriptions-item label="税率">{{ contract.taxRate != null ? contract.taxRate + '%' : '' }}</el-descriptions-item>

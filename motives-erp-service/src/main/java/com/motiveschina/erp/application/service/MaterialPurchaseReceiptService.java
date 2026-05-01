@@ -22,7 +22,7 @@ import com.motiveschina.erp.domain.material.receive.*;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
 import com.motiveschina.erp.domain.financial.settlement.MaterialPurchaseSettlementFeeRepository;
 import com.motiveschina.erp.domain.financial.settlement.MaterialPurchaseSettlementStatus;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.BusinessException;

@@ -49,10 +49,12 @@ description: 评审代码质量（模型/语义/分包/规范/风险/测试）�
 
 ## 步骤
 
+**首先阅读系统开发规范，如果有 AGENTS.md 优先阅读 AGENTS.md。**
+
 ### Step 1：阅读代码与探索上下游
 
 **必做步骤**：
-1. 阅读变更文件，理解代码结构
+1. 阅读代码文件，理解代码结构
 2. 使用 GitNexus 工具探索上下游依赖：
    - `gitnexus_context({name: "symbolName"})` - 查看符号的调用关系
    - `gitnexus_impact({target: "symbolName", direction: "upstream"})` - 分析影响范围

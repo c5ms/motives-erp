@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.service.support;
 
 import com.motiveschina.erp.domain.customs.CusDeclareGood;
-import com.motiveschina.erp.domain.shared.model.DeliveryGoodType;
+import com.motiveschina.erp.domain.core.model.DeliveryGoodType;
 import java.util.List;
 
 public record DeliveryBookingExportContext(

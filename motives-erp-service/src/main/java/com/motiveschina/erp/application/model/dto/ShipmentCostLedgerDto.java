@@ -1,9 +1,9 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.motiveschina.erp.domain.financial.cost.ShipmentCostLedgerType;
-import com.motiveschina.erp.domain.financial.cost.ShipmentCostFeeType;
-import com.motiveschina.erp.domain.shared.model.DeliveryGoodType;
+import com.motiveschina.erp.domain.core.model.CostType;
+import com.motiveschina.erp.domain.core.model.FeeType;
+import com.motiveschina.erp.domain.core.model.DeliveryGoodType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -51,10 +51,10 @@ public class ShipmentCostLedgerDto {
     private String counterpartyName;
 
     @Schema(description = "成本类型")
-    private ShipmentCostLedgerType costType;
+    private CostType costType;
 
     @Schema(description = "费用细类")
-    private ShipmentCostFeeType feeTypeCate;
+    private FeeType feeType;
 
     @Schema(description = "商品类型（BULK=成衣/MATERIAL=物料）")
     private DeliveryGoodType goodType;
@@ -76,7 +76,4 @@ public class ShipmentCostLedgerDto {
 
     @Schema(description = "成本发生日")
     private String costDate;
-
-    @Schema(description = "关联数量")
-    private Integer quantity;
 }

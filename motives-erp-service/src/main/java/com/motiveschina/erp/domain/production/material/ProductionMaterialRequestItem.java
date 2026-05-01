@@ -2,7 +2,7 @@ package com.motiveschina.erp.domain.production.material;
 
 import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleItem;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
 import jakarta.persistence.*;

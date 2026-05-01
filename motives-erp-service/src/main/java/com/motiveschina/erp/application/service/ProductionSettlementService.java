@@ -20,7 +20,7 @@ import com.motiveschina.erp.domain.financial.settlement.ProductionSettlement;
 import com.motiveschina.erp.domain.financial.settlement.ProductionSettlementFeeRepository;
 import com.motiveschina.erp.domain.financial.settlement.ProductionSettlementRepository;
 import com.motiveschina.erp.domain.financial.settlement.ProductionSettlementStatus;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;

@@ -7,7 +7,7 @@ import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.develop.order.SampleOrderRepository;
 import com.motiveschina.erp.domain.develop.receive.SampleOrderReceiptRepository;
 import com.motiveschina.erp.domain.develop.receive.SampleOrderReceiptStatus;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;

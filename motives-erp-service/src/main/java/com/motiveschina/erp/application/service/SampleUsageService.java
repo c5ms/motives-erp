@@ -10,7 +10,7 @@ import com.motiveschina.erp.domain.develop.usage.SampleUsage;
 import com.motiveschina.erp.domain.develop.usage.SampleUsageRepository;
 import com.motiveschina.erp.domain.develop.usage.SampleUsageStatus;
 import com.motiveschina.erp.domain.inventory.stock.StockRepository;
-import com.motiveschina.erp.domain.shared.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.style.StyleRepository;
 import com.motiveschina.erp.framework.core.Specifications;

@@ -83,7 +83,6 @@ import MaterialSelectWindow from '@/application/view/support/select/MaterialSele
 import materialApi from '@/application/api/materialApi.ts';
 import { CircleClose, Search } from '@element-plus/icons-vue';
 import notifier from '@/framework/util/Notifier.ts';
-import sysDictionary from '@/application/dictionary/SysDictionary.ts';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 

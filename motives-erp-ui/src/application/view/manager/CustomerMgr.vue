@@ -38,7 +38,7 @@
           <el-table-column label="电话" prop="phone" width="130" />
           <el-table-column label="自营品牌" prop="hasOwnBrand" align="center" width="80" :formatter="appGridFormatter.onTrue('有', 'success')" />
           <el-table-column label="公司类型" prop="companyType" width="100" />
-          <el-table-column label="价格条款" prop="incoterms" width="100" :formatter="appGridFormatter.dict(bizDictionary.Incoterms)" />
+          <el-table-column label="价格条款" prop="incoterms" width="100" :formatter="appGridFormatter.dict(SysDictionary.Incoterms)" />
           <el-table-column label="付款方式" prop="paymentMethod" width="100" :formatter="appGridFormatter.dict(bizDictionary.PaymentMethod)" />
           <el-table-column label="结算币种" prop="settlementCurrency" width="100" :formatter="appGridFormatter.dict(bizDictionary.Currency)" />
           <el-table-column label="收款银行" prop="bank" width="150" show-overflow-tooltip />
@@ -146,7 +146,7 @@
                 <el-divider content-position="left">付款信息</el-divider>
                 <div class="grid grid-cols-2">
                   <el-form-item label="价格条款" prop="incoterms">
-                    <app-dict-select v-model="customerEditor.data.incoterms" :dictionary="bizDictionary.Incoterms" clearable placeholder="请选择" />
+                    <app-dict-select v-model="customerEditor.data.incoterms" :dictionary="SysDictionary.Incoterms" clearable placeholder="请选择" />
                   </el-form-item>
                   <el-form-item label="付款方式" prop="paymentMethod">
                     <app-dict-select v-model="customerEditor.data.paymentMethod" :dictionary="bizDictionary.PaymentMethod" clearable placeholder="请选择" />

@@ -16,7 +16,7 @@
         <template #default="{ row }">{{ row.receiptItem?.receiptNo ?? '-' }}</template>
       </el-table-column>
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="合同" prop="contract.no" min-width="110"/>
-      <el-table-column label="价格条款" prop="incoterms" width="100" :formatter="appGridFormatter.dict(BizDictionary.Incoterms)"/>
+      <el-table-column label="价格条款" prop="incoterms" width="100" :formatter="appGridFormatter.dict(SysDictionary.Incoterms)"/>
       <el-table-column label="往来账户" prop="company.shortName" width="140" show-overflow-tooltip/>
       <el-table-column label="品牌" width="120">
         <template #default="{ row }">
@@ -181,6 +181,8 @@
 
 <script lang="ts" setup>
 import {ref, useTemplateRef, watch} from "vue";
+import SysDictionary from '@/application/dictionary/SysDictionary.ts';
+
 import {Back, Check, Delete, Edit, Plus, Refresh} from "@element-plus/icons-vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";

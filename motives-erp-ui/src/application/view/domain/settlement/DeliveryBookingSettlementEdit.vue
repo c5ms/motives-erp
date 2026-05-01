@@ -502,9 +502,9 @@ const handleCreatePaymentRequest = async () => {
           <el-table-column label="费用类型" prop="feeType" width="180">
             <template #default="{ row }">
               <el-select v-if="feeDetailEditing && row.isCustom" v-model="row.feeType" clearable filterable placeholder="请选择" style="width: 100%" @change="isPendingFeeRow(row) ? undefined : handleUpdateFee(row)">
-                <el-option v-for="item in BizDictionary.FeeType.entries" :key="item.code" :label="item.label" :value="item.code" />
+                <el-option v-for="item in SysDictionary.FeeType.entries" :key="item.code" :label="item.label" :value="item.code" />
               </el-select>
-              <span v-else>{{ BizDictionary.FeeType.findLabel(row.feeType) || row.feeType }}</span>
+              <span v-else>{{ SysDictionary.FeeType.findLabel(row.feeType) || row.feeType }}</span>
             </template>
           </el-table-column>
           <el-table-column label="预计金额" prop="expectedAmount" align="right" width="140">
