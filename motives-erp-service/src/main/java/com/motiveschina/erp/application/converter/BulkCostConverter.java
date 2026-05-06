@@ -7,6 +7,7 @@ import com.motiveschina.erp.application.model.dto.BulkCostDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentCostDetailDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.CurrencyExchangeRateDto;
+import com.motiveschina.erp.application.model.vo.BulkCostVo;
 import com.motiveschina.erp.application.model.dto.OtherFeeSimpleDto;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
@@ -290,9 +291,17 @@ public class BulkCostConverter {
 
         var dto = BeanUtil.copyProperties(entity, BulkShipmentDto.class);
         dto.setIsCost(entity.getBulkCost() != null);
-        dto.setBulkShipmentCostId(Optional.ofNullable(entity.getBulkCost()).map(DomainRoot::getId).orElse(null));
-        dto.setBulkShipmentCostNo(Optional.ofNullable(entity.getBulkCost()).map(c -> c.getNo().toString()).orElse(null));
-        dto.setBulkShipmentCostStatus(Optional.ofNullable(entity.getBulkCost()).map(c -> c.getStatus() != null ? c.getStatus().name() : null).orElse(null));
+        
+        var cost = entity.getBulkCost();
+        if (cost != null) {
+            var costVo = new BulkCostVo();
+            costVo.setId(cost.getId());
+            costVo.setNo(cost.getNo());
+            costVo.setStatus(cost.getStatus());
+            dto.setBulkCost(costVo);
+        } else {
+            dto.setBulkCost(null);
+        }
 
         var outbound = entity.getOutboundFactory();
         var taking = entity.getTakingFactory();

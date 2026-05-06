@@ -76,8 +76,8 @@ public class FinancialCostReportService {
             .and(query.getStyleId() != null, (root, q, b) -> b.equal(root.get("style").get("id"), query.getStyleId()))
             .and(query.getShipDateStart() != null, (root, q, b) -> b.greaterThanOrEqualTo(root.get("shipDate"), query.getShipDateStart()))
             .and(query.getShipDateEnd() != null, (root, q, b) -> b.lessThanOrEqualTo(root.get("shipDate"), query.getShipDateEnd()))
-            .and((root, q, b) -> b.isNotNull(root.get("bulkShipmentCost")))
-            .and((root, q, b) -> b.equal(root.get("bulkShipmentCost").get("status"), BulkCostStatus.EFFECTIVE))
+            .and((root, q, b) -> b.isNotNull(root.get("bulkCost")))
+            .and((root, q, b) -> b.equal(root.get("bulkCost").get("status"), BulkCostStatus.EFFECTIVE))
             .and((root, q, b) -> b.equal(root.get("status"), BulkShipmentStatus.EFFECTIVE))
             .getSpec();
         var shipments = shipmentRepository.findAll(spec);

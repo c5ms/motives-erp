@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.converter;
 import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentItemDto;
+import com.motiveschina.erp.application.model.vo.BulkCostVo;
 import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentItem;
@@ -78,18 +79,17 @@ public class BulkShipmentConverter {
         dto.setEmlItemNo(shipment.getEmlItemNo());
         dto.setItemNo(shipment.getItemNo());
 
-        // 成本单信息
         var cost = shipment.getBulkCost();
         if (cost != null) {
             dto.setIsCost(shipment.getIsCost());
-            dto.setBulkShipmentCostId(cost.getId());
-            dto.setBulkShipmentCostNo(cost.getNo() != null ? cost.getNo().toString() : null);
-            dto.setBulkShipmentCostStatus(cost.getStatus() != null ? cost.getStatus().name() : null);
+            var costVo = new BulkCostVo();
+            costVo.setId(cost.getId());
+            costVo.setNo(cost.getNo());
+            costVo.setStatus(cost.getStatus());
+            dto.setBulkCost(costVo);
         } else {
             dto.setIsCost(false);
-            dto.setBulkShipmentCostId(null);
-            dto.setBulkShipmentCostNo(null);
-            dto.setBulkShipmentCostStatus(null);
+            dto.setBulkCost(null);
         }
 
         if (shipment.getItems() != null) {

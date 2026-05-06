@@ -24,6 +24,7 @@ public class MaterialInboundLedgerDto {
     private Long customerId;
     private Long styleId;
     private Long bulkOrderId;
+    private Long companyId;
 
     private MaterialVo material;
     private SupplierVo supplier;
@@ -33,6 +34,7 @@ public class MaterialInboundLedgerDto {
     private ProductionScheduleVo productionSchedule;
     private BulkOrderVo bulkOrder;
     private PurchaseOrderVo purchaseOrder;
+    private CompanyVo company;
 
     private LocalDate businessDate;
 

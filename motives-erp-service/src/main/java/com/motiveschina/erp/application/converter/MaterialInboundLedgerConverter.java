@@ -32,6 +32,10 @@ public class MaterialInboundLedgerConverter {
         dto.setMaterialReceiptId(Optional.ofNullable(entity.getMaterialReceipt()).map(DomainRoot::getId).orElse(null));
         dto.setPurchaseSettlementId(Optional.ofNullable(entity.getPurchaseSettlement()).map(DomainRoot::getId).orElse(null));
         dto.setBulkOrderId(Optional.ofNullable(entity.getBulkOrder()).map(DomainRoot::getId).orElse(null));
+        dto.setCompanyId(Optional.ofNullable(entity.getPurchaseOrder())
+            .map(po -> po.getCompany())
+            .map(DomainRoot::getId)
+            .orElse(null));
 
         dto.setMaterial(Optional.ofNullable(entity.getMaterial())
             .map(m -> BeanUtil.copyProperties(m, MaterialVo.class))
@@ -56,6 +60,10 @@ public class MaterialInboundLedgerConverter {
             .orElse(null));
         dto.setPurchaseOrder(Optional.ofNullable(entity.getPurchaseOrder())
             .map(c -> BeanUtil.copyProperties(c, PurchaseOrderVo.class))
+            .orElse(null));
+        dto.setCompany(Optional.ofNullable(entity.getPurchaseOrder())
+            .map(po -> po.getCompany())
+            .map(c -> BeanUtil.copyProperties(c, CompanyVo.class))
             .orElse(null));
 
         dto.setBusinessDate(entity.getTransactions().stream()

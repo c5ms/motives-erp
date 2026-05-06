@@ -38,7 +38,7 @@
 
     <div class="space-y-1">
       <app-panel :icon="Document" title="排产计划">
-        <el-descriptions :column="3" border label-width="8em">
+        <el-descriptions :column="4" border label-width="8em">
           <el-descriptions-item label="订单编号">{{ detail.data?.bulkOrder?.no ?? '-' }}</el-descriptions-item>
           <el-descriptions-item label="客户订单号">{{ [detail.data?.bulkOrder?.po, detail.data?.bulkOrder?.poItem].filter(Boolean).join('-') || '-' }}</el-descriptions-item>
           <el-descriptions-item label="客户">{{ detail.data?.customer?.shortName }}</el-descriptions-item>

@@ -48,7 +48,8 @@
           <el-table-column :formatter="appGridFormatter.link(handleOpen)" label="出货单号" prop="no" width="140" fixed="left" />
           <el-table-column label="状态" prop="status" width="90" align="center" fixed="left" :formatter="appGridFormatter.dict(SysDictionary.BulkShipmentStatus)" />
           <el-table-column label="最后出货" prop="isFinal" align="center" width="85" fixed="left" :formatter="appGridFormatter.yesOrNo('最后出货', '分批出货')" />
-          <el-table-column label="成本单号" prop="costNo" width="130" fixed="left" />
+          <el-table-column label="成本单号" prop="bulkCost.no" width="130" fixed="left" />
+          <el-table-column label="成本单状态" prop="bulkCost.status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.BulkCostStatus)" />
           <el-table-column label="客户" prop="customer.shortName" width="100" />
           <el-table-column label="款号" prop="style.styleNo" width="100" />
           <el-table-column label="款名" prop="style.styleName" width="120" />
@@ -58,7 +59,6 @@
           <el-table-column label="客户订单号" width="120" v-slot="{ row }">
             {{ [row.bulkOrder?.po, row.bulkOrder?.poItem].filter(Boolean).join('-') }}
           </el-table-column>
-          <el-table-column label="成本单状态" prop="costStatus" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.BulkShipmentCostStatus)" />
           <el-table-column label="发票号" prop="invoiceNo" width="140" />
           <el-table-column label="大货订单号" width="130" v-slot="{ row }">
             <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no" />

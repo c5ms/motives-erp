@@ -38,13 +38,13 @@
       <template #data>
         <el-table :data="ledgerGrid.rows" border height="100%" highlight-current-row row-key="id">
           <el-table-column label="订单号" prop="bulkOrder.no" width="120"/>
-          <el-table-column label="合同编号" prop="contract.no" width="120"/>
+          <el-table-column label="合同编号" prop="purchaseOrder.no" width="120"/>
           <el-table-column label="PO号" prop="bulkOrder.po" width="100"/>
           <el-table-column label="款号" prop="style.styleNo" width="120"/>
           <el-table-column label="供应商" prop="supplier.shortName" width="120"/>
           <el-table-column label="客户" prop="customer.shortName" width="100"/>
           <el-table-column label="加工厂" prop="factory.shortName" width="120"/>
-          <el-table-column label="公司主体" prop="contract.company.shortName" width="120"/>
+          <el-table-column label="公司主体" prop="company.shortName" width="120"/>
           <el-table-column label="供应商品号" prop="material.supplierArticle" width="150"/>
           <el-table-column label="开票品名" prop="material.invoiceName" width="200"/>
           <el-table-column label="结算单价" prop="settledUnitPrice" width="100" align="right"

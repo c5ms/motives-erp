@@ -3,11 +3,8 @@
     <template #header>
       <el-button :icon="Refresh" type="primary" @click="load(true)">刷新</el-button>
     </template>
-    <el-option v-for="item in items" :key="item.id" :label="item.name" :value="item.id">
-      <div class="flex justify-between">
-        <span>{{ item.name }}</span>
-        <span v-if="item.unifiedCode" class="text-gray-400">({{ item.unifiedCode }})</span>
-      </div>
+    <el-option v-for="item in items" :key="item.id" :label="item.shortName" :value="item.id">
+      <span>{{ item.shortName }}</span>
     </el-option>
   </el-select>
 </template>

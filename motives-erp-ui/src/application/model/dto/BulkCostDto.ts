@@ -1,3 +1,4 @@
+import type { BulkCostVo } from '@/application/model/vo/BulkCostVo.ts';
 import type { BulkMaterialCostDto } from '@/application/model/dto/BulkMaterialCostDto.ts';
 import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
 import type { BulkShipmentCostDetailDto } from '@/application/model/dto/BulkShipmentCostDetailDto.ts';
@@ -76,9 +77,7 @@ export interface BulkCostDto {
   emlItemNo?: number;
   itemNo?: number;
   isCost?: boolean;
-  bulkShipmentCostId?: number;
-  bulkShipmentCostNo?: string;
-  bulkShipmentCostStatus?: string;
+  bulkCost?: BulkCostVo;
   materialCost?: number;
   materialCostUsd?: number;
   processingCost?: number;

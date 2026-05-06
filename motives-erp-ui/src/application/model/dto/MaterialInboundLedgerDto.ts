@@ -1,4 +1,5 @@
 import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
+import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
 import type { MaterialDto } from '@/application/model/dto/MaterialDto.ts';
@@ -19,6 +20,7 @@ export interface MaterialInboundLedgerDto {
   customerId?: number;
   styleId?: number;
   bulkOrderId?: number;
+  companyId?: number;
   material?: Partial<MaterialDto>;
   supplier?: Partial<SupplierDto>;
   factory?: Partial<FactoryDto>;
@@ -27,6 +29,7 @@ export interface MaterialInboundLedgerDto {
   productionSchedule?: Partial<ProductionScheduleDto>;
   bulkOrder?: Partial<BulkOrderDto>;
   purchaseOrder?: Partial<PurchaseOrderDto>;
+  company?: Partial<CompanyDto>;
   businessDate?: string;
   settledUnitPrice?: number;
   invoiceUnitPrice?: number;

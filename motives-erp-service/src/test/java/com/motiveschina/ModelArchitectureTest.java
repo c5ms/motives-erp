@@ -18,7 +18,7 @@ import static com.tngtech.archunit.library.GeneralCodingRules.NO_CLASSES_SHOULD_
 class ModelArchitectureTest {
 
 
-    //    @ArchTest
+//    @ArchTest
     static final ArchRule vo_should_not_contain_nested_vo =
         noClasses().that().resideInAPackage("..application.model.vo..")
             .should().dependOnClassesThat().resideInAPackage("..application.model.vo..")

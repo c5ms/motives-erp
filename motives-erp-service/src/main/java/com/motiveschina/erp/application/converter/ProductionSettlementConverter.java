@@ -5,6 +5,7 @@ import cn.hutool.core.collection.CollUtil;
 import com.motiveschina.erp.application.actions.ProductionSettlementAction;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentItemDto;
+import com.motiveschina.erp.application.model.vo.BulkCostVo;
 import com.motiveschina.erp.application.model.dto.ProductionContractFeeDto;
 import com.motiveschina.erp.application.model.dto.ProductionSettlementDto;
 import com.motiveschina.erp.application.model.dto.ProductionSettlementFeeDto;
@@ -211,14 +212,14 @@ public class ProductionSettlementConverter {
         var cost = shipment.getBulkCost();
         if (cost != null) {
             dto.setIsCost(shipment.getIsCost());
-            dto.setBulkShipmentCostId(cost.getId());
-            dto.setBulkShipmentCostNo(cost.getNo() != null ? cost.getNo().toString() : null);
-            dto.setBulkShipmentCostStatus(cost.getStatus() != null ? cost.getStatus().name() : null);
+            var costVo = new BulkCostVo();
+            costVo.setId(cost.getId());
+            costVo.setNo(cost.getNo());
+            costVo.setStatus(cost.getStatus());
+            dto.setBulkCost(costVo);
         } else {
             dto.setIsCost(false);
-            dto.setBulkShipmentCostId(null);
-            dto.setBulkShipmentCostNo(null);
-            dto.setBulkShipmentCostStatus(null);
+            dto.setBulkCost(null);
         }
 
         if (shipment.getItems() != null) {

@@ -178,14 +178,8 @@ public class BulkShipmentDto {
     @Schema(description = "是否已做成本")
     private Boolean isCost;
 
-    @Schema(description = "成本单ID")
-    private Long bulkShipmentCostId;
-
-    @Schema(description = "成本单编号")
-    private String bulkShipmentCostNo;
-
-    @Schema(description = "成本单状态")
-    private String bulkShipmentCostStatus;
+    @Schema(description = "成本单", accessMode = Schema.AccessMode.READ_ONLY)
+    private BulkCostVo bulkCost;
 
     @Schema(description = "物料成本（美元）")
     private BigDecimal materialCostUsd;

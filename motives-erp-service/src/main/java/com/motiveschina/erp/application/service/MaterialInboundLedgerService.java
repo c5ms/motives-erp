@@ -38,7 +38,7 @@ public class MaterialInboundLedgerService {
             .and(Objects.nonNull(query.getFactoryId()),
                 (root, q, b) -> b.equal(root.get("factory").get("id"), query.getFactoryId()))
             .and(Objects.nonNull(query.getCompanyId()),
-                (root, q, b) -> b.equal(root.get("contract").get("company").get("id"), query.getCompanyId()))
+                (root, q, b) -> b.equal(root.get("purchaseOrder").get("company").get("id"), query.getCompanyId()))
             .getSpec();
 
         return ledgerRepository.findAll(spec, pageable).map(converter::toQueryResult);
