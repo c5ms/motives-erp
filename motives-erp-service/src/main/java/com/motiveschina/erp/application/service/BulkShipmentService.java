@@ -59,6 +59,26 @@ public class BulkShipmentService {
             .map(bulkShipmentRepository::require)
             .orElseGet(BulkShipment::new);
 
+        shipment.setInvoiceNo(dto.getInvoiceNo());
+        shipment.setShipDate(dto.getShipDate());
+        shipment.setPaymentMethod(dto.getPaymentMethod());
+        shipment.setTransportType(dto.getTransportType());
+        shipment.setIncoterms(dto.getIncoterms());
+        shipment.setBrand(dto.getBrand());
+        shipment.setInlandOrigin(dto.getInlandOrigin());
+        shipment.setItemNo(dto.getItemNo());
+        shipment.setStockedQuantity(dto.getStockedQuantity());
+        shipment.setGrossWeight(dto.getGrossWeight());
+        shipment.setNetWeight(dto.getNetWeight());
+        shipment.setTotalVolume(dto.getTotalVolume());
+        shipment.setHangingMethod(dto.getHangingMethod());
+        shipment.setCartonType(dto.getCartonType());
+        shipment.setCartonQuantity(dto.getCartonQuantity());
+        shipment.setPacking(dto.getPacking());
+        shipment.setRemark(dto.getRemark());
+        shipment.setShippingUnitPrice(dto.getShippingUnitPrice());
+
+
         if (shipment.isNew()) {
             var schedule = productionScheduleRepository.findById(dto.getProductionScheduleId()).orElseThrow(() -> BusinessException.of("排产不存在"));
             BulkOrder bulkOrder = schedule.getBulkOrder();
@@ -72,13 +92,8 @@ public class BulkShipmentService {
             shipment.setOutboundFactory(schedule.getFactory());
             shipment.setTakingFactory(bulkOrder.getTakingFactory());
             shipment.setProductionSchedule(schedule);
-
-            if (dto.getPaymentMethod() == null && bulkOrder.getPaymentMethod() != null) {
-                shipment.setPaymentMethod(bulkOrder.getPaymentMethod());
-            }
-            if (dto.getIncoterms() == null && bulkOrder.getIncoterms() != null) {
-                shipment.setIncoterms(bulkOrder.getIncoterms());
-            }
+            shipment.setPaymentMethod(bulkOrder.getPaymentMethod());
+            shipment.setIncoterms(bulkOrder.getIncoterms());
 
             var contract = schedule.getContract();
             if (contract != null) {
@@ -98,32 +113,7 @@ public class BulkShipmentService {
                     shipment.getItems().add(shipmentItem);
                 }
             }
-        } else {
-            AssertionUtils.must(shipment.getStatus() == BulkShipmentStatus.DRAFT, "仅草稿状态可编辑");
-            // 旧数据补全：若未持久化手册工厂但有关联手册，则从手册带出并持久化
-            if (shipment.getEmlFactory() == null && shipment.getEmlHead() != null) {
-                shipment.setEmlFactory(shipment.getEmlHead().getFactory());
-            }
         }
-
-        shipment.setInvoiceNo(dto.getInvoiceNo());
-        shipment.setShipDate(dto.getShipDate());
-        shipment.setPaymentMethod(dto.getPaymentMethod());
-        shipment.setTransportType(dto.getTransportType());
-        shipment.setIncoterms(dto.getIncoterms());
-        shipment.setBrand(dto.getBrand());
-        shipment.setInlandOrigin(dto.getInlandOrigin());
-        shipment.setItemNo(dto.getItemNo());
-        shipment.setStockedQuantity(dto.getStockedQuantity());
-        shipment.setGrossWeight(dto.getGrossWeight());
-        shipment.setNetWeight(dto.getNetWeight());
-        shipment.setTotalVolume(dto.getTotalVolume());
-        shipment.setHangingMethod(dto.getHangingMethod());
-        shipment.setCartonType(dto.getCartonType());
-        shipment.setCartonQuantity(dto.getCartonQuantity());
-        shipment.setPacking(dto.getPacking());
-        shipment.setRemark(dto.getRemark());
-        shipment.setShippingUnitPrice(dto.getShippingUnitPrice());
 
         boolean wasFinal = BooleanUtil.isTrue(dto.getIsFinal());
         shipment.setIsFinal(wasFinal);

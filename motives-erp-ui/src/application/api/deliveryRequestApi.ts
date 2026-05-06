@@ -1,7 +1,7 @@
 import client from '@/framework/util/apiClient.ts';
 import type { DeliveryRequestDto } from '@/application/model/dto/DeliveryRequestDto';
 import type { DeliveryRequestQuery } from '@/application/model/query/DeliveryRequestQuery';
-import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto';
+import type { BulkCostDto } from '@/application/model/dto/BulkCostDto.ts';
 import type { MaterialBatchDto } from '@/application/model/dto/MaterialBatchDto';
 import type { MaterialShipmentDto } from '@/application/model/dto/MaterialShipmentDto.ts';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
@@ -28,11 +28,11 @@ const deliveryRequestApi = {
   },
 
   listBulks(requestId: number) {
-    return client.get<BulkShipmentDto[]>(`deliveryRequest.listBulks?requestId=${requestId}`);
+    return client.get<BulkCostDto[]>(`deliveryRequest.listBulks?requestId=${requestId}`);
   },
 
   listAvailableBulkShipments(requestId: number) {
-    return client.get<BulkShipmentDto[]>(`deliveryRequest.listAvailableBulkShipments?requestId=${requestId}`);
+    return client.get<BulkCostDto[]>(`deliveryRequest.listAvailableBulkShipments?requestId=${requestId}`);
   },
 
   listMaterials(requestId: number) {
@@ -55,7 +55,7 @@ const deliveryRequestApi = {
     return client.post<DeliveryRequestDto>(`deliveryRequest.updateMaterialShipment?requestId=${requestId}`, list);
   },
 
-  updateBulkShipments(requestId: number, list: BulkShipmentDto[]) {
+  updateBulkShipments(requestId: number, list: BulkCostDto[]) {
     return client.post<DeliveryRequestDto>(`deliveryRequest.updateBulkShipments?requestId=${requestId}`, list);
   },
 

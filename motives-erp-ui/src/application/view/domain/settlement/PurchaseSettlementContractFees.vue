@@ -26,7 +26,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref, toRefs, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 
 import { Document } from '@element-plus/icons-vue';
@@ -37,30 +37,24 @@ import utils from '@/framework/util/Utils';
 import purchaseSettlementApi from '@/application/api/purchaseSettlementApi';
 import Notifier from '@/framework/util/Notifier';
 import type { PurchaseOrderFeeDto } from '@/application/model/dto/PurchaseOrderFeeDto';
+import type { PurchaseSettlementDto } from '@/application/model/dto/PurchaseSettlementDto';
 
-const props = withDefaults(
-  defineProps<{
-    settlementId: number;
-    contractFees?: PurchaseOrderFeeDto[];
-    contractFeeIds?: number[];
-    currency?: string;
-    canEdit: boolean;
-  }>(),
-  {
-    contractFees: () => [],
-    contractFeeIds: () => [],
-    currency: '',
-  },
-);
+const props = defineProps<{
+  settlement: PurchaseSettlementDto;
+  contractFees?: PurchaseOrderFeeDto[];
+  canEdit: boolean;
+}>();
 
 const emits = defineEmits<{ (e: 'changed'): void }>();
 
-const { contractFees, contractFeeIds, currency, canEdit } = toRefs(props);
+const settlementId = computed(() => props.settlement?.id ?? 0);
+const contractFeeIds = computed(() => props.settlement?.contractFeeIds ?? []);
+const currency = computed(() => props.settlement?.purchaseOrder?.currency ?? '');
 
 const selectedContractFeeIds = ref<number[]>([]);
 
 const totalAmount = computed(() => {
-  return contractFees.value?.filter(f => selectedContractFeeIds.value.includes(f.id!)).reduce((sum, f) => sum + (f.amount ?? 0), 0) ?? 0;
+  return props.contractFees?.filter(f => selectedContractFeeIds.value.includes(f.id!)).reduce((sum, f) => sum + (f.amount ?? 0), 0) ?? 0;
 });
 
 watch(
@@ -76,7 +70,7 @@ const handleSelectContractFee = async (feeId: number, selected: boolean) => {
   selectedContractFeeIds.value = newIds;
 
   try {
-    await purchaseSettlementApi.selectContractFees(props.settlementId, newIds);
+    await purchaseSettlementApi.selectContractFees(settlementId.value, newIds);
     Notifier.messageSuccess('已选择合同附加费用');
     emits('changed');
   } catch {

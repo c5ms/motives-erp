@@ -148,10 +148,9 @@ import Notifier from '@/framework/util/Notifier';
 import appGridFormatter from '@/framework/component/AppGridFormatter';
 import SysDictionary from '@/application/dictionary/SysDictionary';
 import { SystemConsts } from '@/application/common/SystemConsts';
-import bulkShipmentCostApi from '@/application/api/bulkShipmentCostApi';
+import bulkCostApi from '@/application/api/bulkCostApi.ts';
 import type { BulkCostDto } from '@/application/model/dto/BulkCostDto';
 import type { BulkCostQuery } from '@/application/model/query/BulkCostQuery';
-import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto';
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
 import StyleSelectV2 from '@/application/view/support/select/StyleSelectV2.vue';
 import BulkShipmentCostEdit from '@/application/view/domain/shipment/BulkShipmentCostEdit.vue';
@@ -162,7 +161,7 @@ const creator = useDataEditor<{ customerId?: number; styleId?: number }>();
 const grid = useDataGrid<BulkCostDto>();
 const params = useDataGridParams<BulkCostQuery>({});
 const createForm = useTemplateRef<FormInstance>('createForm');
-const availableShipments = ref<BulkShipmentDto[]>([]);
+const availableShipments = ref<BulkCostDto[]>([]);
 const loadingAvailable = ref(false);
 
 const totalAvailableQty = computed(() => {
@@ -175,7 +174,7 @@ const query = async (reset = false) => {
   try {
     if (reset) params.reset();
     grid.startLoading();
-    const result = await bulkShipmentCostApi.query(params.query, grid.pagination);
+    const result = await bulkCostApi.query(params.query, grid.pagination);
     grid.updatePage(result);
   } catch (error) {
     Notifier.messageError((error as Error).message || '查询失败');
@@ -196,7 +195,7 @@ const loadAvailableShipments = async () => {
   }
   try {
     loadingAvailable.value = true;
-    availableShipments.value = await bulkShipmentCostApi.listAvailableShipments(creator.data.customerId, creator.data.styleId);
+    availableShipments.value = await bulkCostApi.listAvailableShipments(creator.data.customerId, creator.data.styleId);
   } catch (error) {
     Notifier.messageError((error as Error).message || '查询出货单失败');
   } finally {
@@ -229,7 +228,7 @@ const save = async () => {
   }
   try {
     creator.startWriting();
-    const saved = await bulkShipmentCostApi.create(creator.data.customerId!, creator.data.styleId!);
+    const saved = await bulkCostApi.create(creator.data.customerId!, creator.data.styleId!);
     creator.close();
     Notifier.messageSuccess('创建成功');
     openById(saved.id);
@@ -240,7 +239,7 @@ const save = async () => {
 
 const handleDelete = async (row: BulkCostDto) => {
   await Notifier.messageConfirm('确定删除？');
-  await bulkShipmentCostApi.delete(row.id!);
+  await bulkCostApi.delete(row.id!);
   Notifier.messageSuccess('已删除');
   await query();
 };

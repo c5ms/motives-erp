@@ -61,7 +61,7 @@ import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import useDataGrid from '@/framework/util/useDataGrid.ts';
 import useDataGridParams from '@/framework/util/useDataGridParams.ts';
 import bulkShipmentApi from '@/application/api/bulkShipmentApi.ts';
-import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto.ts';
+import type { BulkCostDto } from '@/application/model/dto/BulkCostDto.ts';
 import type { BulkShipmentQuery } from '@/application/model/query/BulkShipmentQuery.ts';
 import BulkShipmentStatus from '@/application/model/enums/BulkShipmentStatus.ts';
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
@@ -69,12 +69,12 @@ import StyleSelectV2 from '@/application/view/support/select/StyleSelectV2.vue';
 import BulkOrderLink from '@/application/view/support/link/BulkOrderLink.vue';
 import { SystemConsts } from '@/application/common/SystemConsts';
 
-const emits = defineEmits<{ change: [item: BulkShipmentDto | null] }>();
+const emits = defineEmits<{ change: [item: BulkCostDto | null] }>();
 const visible = defineModel<boolean>({ required: true });
 
-const grid = useDataGrid<BulkShipmentDto>();
+const grid = useDataGrid<BulkCostDto>();
 const params = useDataGridParams<BulkShipmentQuery>({});
-const selected = ref<BulkShipmentDto | null>(null);
+const selected = ref<BulkCostDto | null>(null);
 
 const query = async (reset = false) => {
   try {
@@ -88,11 +88,11 @@ const query = async (reset = false) => {
   }
 };
 
-const handleCurrentChange = (row: BulkShipmentDto | null) => {
+const handleCurrentChange = (row: BulkCostDto | null) => {
   selected.value = row;
 };
 
-const handleSelectRow = (row: BulkShipmentDto) => {
+const handleSelectRow = (row: BulkCostDto) => {
   selected.value = row;
   confirm();
 };

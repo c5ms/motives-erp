@@ -126,7 +126,7 @@ import { Tickets } from '@element-plus/icons-vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import productionSettlementApi from '@/application/api/productionSettlementApi';
 import type { ProductionSettlementDto } from '@/application/model/dto/ProductionSettlementDto';
-import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto';
+import type { BulkCostDto } from '@/application/model/dto/BulkCostDto.ts';
 import type { ProductionSettlementNoticeDto } from '@/application/model/dto/ProductionSettlementNoticeDto';
 import HtmlPrintUtil from '@/framework/util/UseHtmlPrint.ts';
 import utils from '@/framework/util/Utils';
@@ -144,13 +144,13 @@ const props = withDefaults(
 
 const settlement = toRef(props, 'settlement');
 const loading = ref(false);
-const shipments = ref<BulkShipmentDto[]>([]);
+const shipments = ref<BulkCostDto[]>([]);
 const printRootRef = ref<HTMLElement | null>(null);
 
 const n = (v: unknown): number => (typeof v === 'number' && !Number.isNaN(v) ? v : 0);
 const s = (v: unknown): string => (v == null ? '' : String(v));
 
-const buildNotice = (settlement: ProductionSettlementDto, shipments: BulkShipmentDto[]): ProductionSettlementNoticeDto => {
+const buildNotice = (settlement: ProductionSettlementDto, shipments: BulkCostDto[]): ProductionSettlementNoticeDto => {
   const company = settlement.company;
   const buyerName = s(company?.name);
   const supplierName = s(settlement.productionFactory?.shortName ?? settlement.productionFactory?.name);

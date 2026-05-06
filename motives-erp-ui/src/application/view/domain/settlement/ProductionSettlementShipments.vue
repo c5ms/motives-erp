@@ -142,7 +142,7 @@ import { SystemPages } from '@/application/common/SystemPages';
 import utils from '@/framework/util/Utils';
 import productionSettlementApi from '@/application/api/productionSettlementApi';
 import type { ProductionSettlementDto } from '@/application/model/dto/ProductionSettlementDto';
-import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto';
+import type { BulkCostDto } from '@/application/model/dto/BulkCostDto.ts';
 import Notifier from '@/framework/util/Notifier';
 import { useLoading } from '@/framework/util/UseLoading';
 import BulkShipmentFeeEditor from './BulkShipmentFeeEditor.vue';
@@ -164,19 +164,19 @@ const settlement = toRef(props, 'settlement');
 const settlementId = computed(() => settlement.value?.id);
 
 const loading = useLoading();
-const shipments = ref<BulkShipmentDto[]>([]);
+const shipments = ref<BulkCostDto[]>([]);
 const editingShipmentIds = ref<Set<number>>(new Set());
 const savingId = ref<number | null>(null);
 
 const showSelector = ref(false);
-const availableShipments = ref<BulkShipmentDto[]>([]);
+const availableShipments = ref<BulkCostDto[]>([]);
 const availableTableRef = ref<any>(null);
 const selectedShipmentIds = ref<number[]>([]);
 const loadingAvailable = ref(false);
 const addingShipments = ref(false);
 
 const feeEditorVisible = ref(false);
-const currentShipment = ref<BulkShipmentDto | null>(null);
+const currentShipment = ref<BulkCostDto | null>(null);
 
 const totalSettledAmount = computed(() => {
   return shipments.value.reduce((sum, s) => sum + (s.settledAmount || 0), 0);
@@ -200,7 +200,7 @@ const sortedAvailableShipments = computed(() => {
   });
 });
 
-const calcEstimatedAmount = (row: BulkShipmentDto) => {
+const calcEstimatedAmount = (row: BulkCostDto) => {
   const qty = row.shipQuantity || 0;
   const price = row.productionSchedule?.unitPrice;
   if (!price) return null;
@@ -225,19 +225,19 @@ const cancelEdit = (shipmentId: number) => {
   editingShipmentIds.value.delete(shipmentId);
 };
 
-const handleRowDblClick = (row: BulkShipmentDto) => {
+const handleRowDblClick = (row: BulkCostDto) => {
   if (!isEditing(row.id) && props.canEdit) {
     startEdit(row.id!);
   }
 };
 
-const handleItemChange = (row: BulkShipmentDto) => {
+const handleItemChange = (row: BulkCostDto) => {
   const qty = row.settledQty ?? row.shipQuantity ?? 0;
   const price = row.settledUnitPrice ?? 0;
   row.settledAmount = Math.round(qty * price * 100) / 100;
 };
 
-const handleSaveShipment = async (row: BulkShipmentDto) => {
+const handleSaveShipment = async (row: BulkCostDto) => {
   if (!settlementId.value || row.id == null) return;
   try {
     savingId.value = row.id;
@@ -260,11 +260,11 @@ const loadAvailable = async () => {
   }
 };
 
-const handleSelectionChange = (rows: BulkShipmentDto[]) => {
+const handleSelectionChange = (rows: BulkCostDto[]) => {
   selectedShipmentIds.value = rows.map(r => r.id!);
 };
 
-const handleAvailableRowClick = (row: BulkShipmentDto) => {
+const handleAvailableRowClick = (row: BulkCostDto) => {
   availableTableRef.value?.toggleRowSelection?.(row);
 };
 
@@ -284,7 +284,7 @@ const confirmAddShipments = async () => {
   }
 };
 
-const handleRemoveShipment = async (row: BulkShipmentDto) => {
+const handleRemoveShipment = async (row: BulkCostDto) => {
   if (!settlementId.value || row.id == null) return;
   await Notifier.messageConfirm('确认移除该出货单吗？移除后该出货单将从结算单中解绑。');
   try {
@@ -296,7 +296,7 @@ const handleRemoveShipment = async (row: BulkShipmentDto) => {
   }
 };
 
-const openFeeEditor = (row: BulkShipmentDto) => {
+const openFeeEditor = (row: BulkCostDto) => {
   currentShipment.value = row;
   feeEditorVisible.value = true;
 };

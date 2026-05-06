@@ -58,7 +58,7 @@ import { computed, ref, toRefs } from 'vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import utils from '@/framework/util/Utils.ts';
 import type { DeliveryBookingSettlementDto } from '@/application/model/dto/DeliveryBookingSettlementDto';
-import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto';
+import type { BulkCostDto } from '@/application/model/dto/BulkCostDto.ts';
 import deliveryBookingSettlementApi from '@/application/api/deliveryBookingSettlementApi.ts';
 
 const props = defineProps<{
@@ -67,7 +67,7 @@ const props = defineProps<{
 
 const { settlement } = toRefs(props);
 
-const shipments = ref<BulkShipmentDto[]>([]);
+const shipments = ref<BulkCostDto[]>([]);
 
 const rows = computed(() => shipments.value);
 

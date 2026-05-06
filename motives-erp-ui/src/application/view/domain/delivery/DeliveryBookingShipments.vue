@@ -335,7 +335,7 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import TaxRateDetailDialog from "@/application/view/domain/delivery/TaxRateDetailDialog.vue";
 import type {DeliveryBookingDto} from "@/application/model/dto/DeliveryBookingDto"
-import type {BulkShipmentDto} from "@/application/model/dto/BulkShipmentDto"
+import type {BulkCostDto} from "@/application/model/dto/BulkCostDto.ts"
 import type {MaterialShipmentDto} from "@/application/model/dto/MaterialShipmentDto.ts"
 import type {DeliveryRequestDto} from "@/application/model/dto/DeliveryRequestDto"
 import type {DeliveryBookingFeeAllocationDto} from "@/application/api/deliveryBookingApi.ts";
@@ -356,7 +356,7 @@ const props = defineProps<{
 
 const isMaterial = computed(() => props.booking?.goodType === 'MATERIAL');
 const isOverseasBooking = computed(() => props.booking?.buyer?.isOverseas === true);
-const shipments = ref<BulkShipmentDto[]>([]);
+const shipments = ref<BulkCostDto[]>([]);
 const materialShipments = ref<MaterialShipmentDto[]>([]);
 const feeAllocations = ref<Record<number, DeliveryBookingFeeAllocationDto[]>>({});
 const materialFeeAllocations = ref<Record<number, DeliveryBookingFeeAllocationDto[]>>({});
@@ -365,7 +365,7 @@ const deliveryRequests = ref<DeliveryRequestDto[]>([]);
 
 interface ShipmentWithCosts {
   id: number;
-  shipment: BulkShipmentDto;
+  shipment: BulkCostDto;
   allocations: DeliveryBookingFeeAllocationDto[];
 }
 

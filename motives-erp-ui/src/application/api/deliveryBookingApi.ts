@@ -3,7 +3,7 @@ import type { DeliveryBookingDto } from '@/application/model/dto/DeliveryBooking
 import type { DeliveryBookingQuery } from '@/application/model/query/DeliveryBookingQuery';
 import type { DeliveryBookingCreateCommand } from '@/application/model/command/DeliveryBookingCreateCommand';
 import type { DeliveryRequestDto } from '@/application/model/dto/DeliveryRequestDto';
-import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto';
+import type { BulkCostDto } from '@/application/model/dto/BulkCostDto.ts';
 import type { MaterialShipmentDto } from '@/application/model/dto/MaterialShipmentDto.ts';
 import type { DeliveryBookingFeeDto } from '@/application/model/dto/DeliveryBookingFeeDto';
 import type { CusDeclareGoodDto } from '@/application/model/dto/CusDeclareGoodDto';
@@ -115,7 +115,7 @@ const deliveryBookingApi = {
   },
 
   listBulkShipments(bookingId: number) {
-    return client.get<BulkShipmentDto[]>(`deliveryBooking.listBulkShipments?bookingId=${bookingId}`);
+    return client.get<BulkCostDto[]>(`deliveryBooking.listBulkShipments?bookingId=${bookingId}`);
   },
 
   listMaterialShipments(bookingId: number) {

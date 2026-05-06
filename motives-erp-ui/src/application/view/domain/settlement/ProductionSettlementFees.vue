@@ -39,7 +39,7 @@ import productionSettlementApi from '@/application/api/productionSettlementApi';
 import { useLoading } from '@/framework/util/UseLoading';
 import type { ProductionSettlementDto } from '@/application/model/dto/ProductionSettlementDto';
 import type { ProductionSettlementFeeDto } from '@/application/model/dto/ProductionSettlementFeeDto';
-import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto';
+import type { BulkCostDto } from '@/application/model/dto/BulkCostDto.ts';
 
 const props = withDefaults(
   defineProps<{
@@ -52,7 +52,7 @@ const props = withDefaults(
 
 const settlement = toRef(props, 'settlement');
 const loading = useLoading();
-const shipments = ref<BulkShipmentDto[]>([]);
+const shipments = ref<BulkCostDto[]>([]);
 
 const fees = computed<ProductionSettlementFeeDto[]>(() => {
   const result: ProductionSettlementFeeDto[] = [];

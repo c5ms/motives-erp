@@ -576,11 +576,10 @@ import appGridFormatter from '@/framework/component/AppGridFormatter'
 import SysDictionary from '@/application/dictionary/SysDictionary'
 import BizDictionary from '@/application/dictionary/BizDictionary'
 import { SystemConsts } from '@/application/common/SystemConsts'
-import bulkShipmentCostApi from '@/application/api/bulkShipmentCostApi'
+import bulkCostApi from '@/application/api/bulkCostApi.ts'
 import type { BulkMaterialCostDto } from '@/application/model/dto/BulkMaterialCostDto'
 import type { BulkShipmentCostDetailDto } from '@/application/model/dto/BulkShipmentCostDetailDto'
-import type { BulkCostDto } from '@/application/model/dto/BulkCostDto'
-import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto'
+import type { BulkCostDto } from '@/application/model/dto/BulkCostDto.ts'
 import type { CurrencyExchangeRateDto } from '@/application/model/dto/CurrencyExchangeRateDto'
 import type { OtherFeeSimpleDto } from '@/application/model/dto/OtherFeeSimpleDto'
 import { get } from '@vueuse/core'
@@ -593,7 +592,7 @@ const materialCosts = ref<BulkMaterialCostDto[]>([])
 const shippingCostDetails = ref<BulkShipmentCostDetailDto[]>([])
 
 const showShipmentSelector = ref(false)
-const availableShipments = ref<BulkShipmentDto[]>([])
+const availableShipments = ref<BulkCostDto[]>([])
 const availableTableRef = ref<any>(null)
 const selectedShipmentIds = ref<number[]>([])
 const loadingAvailable = ref(false)
@@ -699,18 +698,18 @@ const selectedTotalQty = computed(() => {
 })
 
 const loadMaterialCosts = async () => {
-  materialCosts.value = await bulkShipmentCostApi.listMaterialCosts(props.id)
+  materialCosts.value = await bulkCostApi.listMaterialCosts(props.id)
 }
 
 const loadShippingCostDetails = async () => {
-  shippingCostDetails.value = await bulkShipmentCostApi.listShippingCostDetails(props.id)
+  shippingCostDetails.value = await bulkCostApi.listShippingCostDetails(props.id)
 }
 
 const load = async () => {
   try {
     detail.startLoading()
-    const data = await bulkShipmentCostApi.getById(props.id)
-    const shipments = await bulkShipmentCostApi.listBoundShipments(props.id)
+    const data = await bulkCostApi.getById(props.id)
+    const shipments = await bulkCostApi.listBoundShipments(props.id)
     if (data) {
       data.shipments = shipments
     }
@@ -724,7 +723,7 @@ const load = async () => {
 watch(() => showOtherFeeSelector.value, async (show) => {
   if (show) {
     try {
-      availableOtherFees.value = await bulkShipmentCostApi.listAvailableOtherFees(props.id)
+      availableOtherFees.value = await bulkCostApi.listAvailableOtherFees(props.id)
     } catch (e) {
       console.error('加载可用费用失败:', e)
     }
@@ -740,7 +739,7 @@ const loadAvailableShipments = async () => {
   if (!detail.data?.customerId || !detail.data?.styleId) return
   try {
     loadingAvailable.value = true
-    availableShipments.value = await bulkShipmentCostApi.listAvailableShipments(
+    availableShipments.value = await bulkCostApi.listAvailableShipments(
       detail.data.customerId,
       detail.data.styleId
     )
@@ -757,7 +756,7 @@ const onDialogOpen = () => {
   loadAvailableShipments()
 }
 
-const handleSelectionChange = (selection: BulkShipmentDto[]) => {
+const handleSelectionChange = (selection: BulkCostDto[]) => {
   selectedShipmentIds.value = selection.map(s => s.id!)
 }
 
@@ -765,7 +764,7 @@ const handleConfirmAdd = async () => {
   if (selectedShipmentIds.value.length === 0) return
   try {
     addingShipments.value = true
-    await bulkShipmentCostApi.addShipments(props.id, selectedShipmentIds.value)
+    await bulkCostApi.addShipments(props.id, selectedShipmentIds.value)
     showShipmentSelector.value = false
     selectedShipmentIds.value = []
     Notifier.messageSuccess('已添加出货单')
@@ -777,11 +776,11 @@ const handleConfirmAdd = async () => {
   }
 }
 
-const handleRemoveShipment = async (shipment: BulkShipmentDto) => {
+const handleRemoveShipment = async (shipment: BulkCostDto) => {
   await Notifier.messageConfirm('确定移除该出货单？')
   try {
     detail.startWriting()
-    await bulkShipmentCostApi.removeShipment(props.id, shipment.id!)
+    await bulkCostApi.removeShipment(props.id, shipment.id!)
     Notifier.messageSuccess('已移除出货单')
     await load()
   } catch (error) {
@@ -800,7 +799,7 @@ const handleSaveCost = async () => {
   await get(costForm)?.validate()
   try {
     detail.startWriting()
-    const saved = await bulkShipmentCostApi.save({
+    const saved = await bulkCostApi.save({
       id: detail.data!.id!,
       commissionRate1: detail.data!.commissionRate1 ?? 0,
       commissionRate2: detail.data!.commissionRate2 ?? 0,
@@ -820,7 +819,7 @@ const handleSaveRates = async () => {
   if (!detail.data?.exchangeRates?.length) return
   try {
     savingRates.value = true
-    const saved = await bulkShipmentCostApi.updateExchangeRates(props.id, detail.data.exchangeRates)
+    const saved = await bulkCostApi.updateExchangeRates(props.id, detail.data.exchangeRates)
     detail.merge(saved)
     Notifier.messageSuccess('汇率已保存')
     await load();
@@ -831,7 +830,7 @@ const handleSaveRates = async () => {
   }
 }
 
-const handleCustomsTaxRateChange = async (row: BulkShipmentDto) => {
+const handleCustomsTaxRateChange = async (row: BulkCostDto) => {
   if (!row.customsUnitPrice || !row.customsTaxRate || !row.shipQuantity) {
     row.customsTaxAmount = 0
   } else {
@@ -846,7 +845,7 @@ const handleCustomsTaxRateChange = async (row: BulkShipmentDto) => {
 
   if (canEditCost.value && row.id) {
     try {
-      await bulkShipmentCostApi.updateCustomsTaxRates(props.id, [
+      await bulkCostApi.updateCustomsTaxRates(props.id, [
         { shipmentId: row.id, customsTaxRate: row.customsTaxRate ?? 0 }
       ])
     } catch (error) {
@@ -859,7 +858,7 @@ const handleRecalculate = async () => {
   await Notifier.messageConfirm('确定重新计算？将根据最新的BOM单耗、出货明细、台账余额重新计算所有成本')
   try {
     recalculating.value = true
-    await bulkShipmentCostApi.recalculate(props.id)
+    await bulkCostApi.recalculate(props.id)
     await load()
     Notifier.messageSuccess('已重新计算')
   } catch (error) {
@@ -873,7 +872,7 @@ const handleSubmit = async () => {
   await Notifier.messageConfirm('确定提交？提交后生效并将扣除台账余额')
   try {
     detail.startWriting()
-    await bulkShipmentCostApi.submit(props.id)
+    await bulkCostApi.submit(props.id)
     await load()
     Notifier.messageSuccess('已提交')
   } finally {
@@ -885,7 +884,7 @@ const handleRevoke = async () => {
   await Notifier.messageConfirm('确定撤销？撤销后将恢复台账余额')
   try {
     detail.startWriting()
-    await bulkShipmentCostApi.revoke(props.id)
+    await bulkCostApi.revoke(props.id)
     await load()
     Notifier.messageSuccess('已撤销')
   } finally {
@@ -897,7 +896,7 @@ const handleDelete = async () => {
   await Notifier.messageConfirm('确定删除？')
   try {
     detail.startWriting()
-    await bulkShipmentCostApi.delete(props.id)
+    await bulkCostApi.delete(props.id)
     emits('deleted')
   } finally {
     detail.finishWriting()
@@ -913,7 +912,7 @@ const handleConfirmOtherFees = async () => {
   try {
     savingOtherFees.value = true
     for (const otherFeeId of selectedOtherFeeIds.value) {
-      await bulkShipmentCostApi.linkOtherFee(props.id, otherFeeId)
+      await bulkCostApi.linkOtherFee(props.id, otherFeeId)
     }
     showOtherFeeSelector.value = false
     selectedOtherFeeIds.value = []
@@ -932,7 +931,7 @@ const handleUnlinkOtherFee = async (row: OtherFeeSimpleDto) => {
   await Notifier.messageConfirm('确定移除该费用登记？')
   try {
     detail.startWriting()
-    await bulkShipmentCostApi.unlinkOtherFee(props.id, row.id!)
+    await bulkCostApi.unlinkOtherFee(props.id, row.id!)
     Notifier.messageSuccess('已移除费用登记')
     await load()
   } catch (error) {

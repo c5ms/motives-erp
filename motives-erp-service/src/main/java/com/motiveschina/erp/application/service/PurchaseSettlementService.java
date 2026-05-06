@@ -13,6 +13,7 @@ import com.motiveschina.erp.application.model.dto.MaterialReceiptDto;
 import com.motiveschina.erp.application.model.dto.MaterialBatchDto;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementDto;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementFeeDto;
+import com.motiveschina.erp.application.model.command.PurchaseSettlementItemSettleCommand;
 import com.motiveschina.erp.application.model.query.PurchaseSettlementPickReceiptItemQuery;
 import com.motiveschina.erp.application.model.query.PurchaseSettlementQuery;
 import com.motiveschina.erp.application.manager.LedgerManager;
@@ -278,23 +279,29 @@ public class PurchaseSettlementService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public PurchaseSettlementDto updateItems(Long id, List<MaterialBatchDto> itemDtos) {
-        var settlement = settlementRepository.require(id);
+    public PurchaseSettlementDto settleItems(PurchaseSettlementItemSettleCommand command) {
+        var settlement = settlementRepository.require(command.getSettlementId());
         AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可编辑");
 
-        for (var itemDto : itemDtos) {
-            var itemOpt = receiptRepository.findById(itemDto.getMaterialReceiptId())
-                .flatMap(r -> r.findItem(itemDto.getId()));
+        var receipts = receiptRepository.findByPurchaseSettlement_Id(command.getSettlementId());
+
+        for (var itemCmd : command.getItems()) {
+            var itemOpt = receipts.stream()
+                .flatMap(r -> r.getItems().stream())
+                .filter(item -> item.hasTheSameId(itemCmd.getMaterialBatchId()))
+                .findFirst();
+
             itemOpt.ifPresent(item -> {
-                var settledQty = itemDto.getSettledQty() != null ? itemDto.getSettledQty() : BigDecimal.ZERO;
-                var settleUnitPrice = itemDto.getSettledUnitPrice() != null ? itemDto.getSettledUnitPrice() : item.getContractUnitPrice();
-                var settleRemark = itemDto.getSettlementRemark();
+                var settledQty = itemCmd.getSettledQty() != null ? itemCmd.getSettledQty() : BigDecimal.ZERO;
+                var settleUnitPrice = itemCmd.getSettledUnitPrice() != null ? itemCmd.getSettledUnitPrice() : item.getContractUnitPrice();
+                var settleRemark = itemCmd.getSettlementRemark();
                 var totalFeeAmount = item.getTotalFeeAmount();
                 item.settle(settledQty, settleUnitPrice, totalFeeAmount, settleRemark);
             });
         }
 
-        var receipts = receiptRepository.findByPurchaseSettlement_Id(id);
+        receiptRepository.saveAll(receipts);
+
         var contractFees = settlement.getPurchaseOrder() != null
             ? settlement.getPurchaseOrder().getFees()
             : Collections.<PurchaseOrderFee>emptyList();

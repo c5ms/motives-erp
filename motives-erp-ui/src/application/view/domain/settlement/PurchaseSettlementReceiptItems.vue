@@ -90,29 +90,23 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref, toRefs, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { Check, Edit, List, Refresh, RefreshLeft } from '@element-plus/icons-vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter';
 import utils from '@/framework/util/Utils';
 import purchaseSettlementApi from '@/application/api/purchaseSettlementApi';
 import type { MaterialBatchDto } from '@/application/model/dto/MaterialBatchDto';
+import type { PurchaseSettlementItemSettleCommand } from '@/application/model/command/PurchaseSettlementItemSettleCommand';
+import type { PurchaseSettlementDto } from '@/application/model/dto/PurchaseSettlementDto';
 import Notifier from '@/framework/util/Notifier';
 import { useLoading } from '@/framework/util/UseLoading';
 import MaterialBatchFeeEditor from './MaterialBatchFeeEditor.vue';
 
-const props = withDefaults(
-  defineProps<{
-    settlementId: number;
-    contractId: number;
-    currency?: string;
-    canEdit: boolean;
-    version?: number;
-  }>(),
-  {
-    currency: '',
-  },
-);
+const props = defineProps<{
+  settlement: PurchaseSettlementDto;
+  canEdit: boolean;
+}>();
 
 const emits = defineEmits<{ (e: 'changed'): void }>();
 
@@ -123,17 +117,19 @@ const savingId = ref<number | null>(null);
 const feeEditorVisible = ref(false);
 const currentEditingItem = ref<MaterialBatchDto | undefined>(undefined);
 
-const { currency } = toRefs(props);
+const settlementId = computed(() => props.settlement?.id ?? 0);
+const contractId = computed(() => props.settlement?.purchaseOrderId ?? 0);
+const currency = computed(() => props.settlement?.purchaseOrder?.currency ?? '');
 
 const settledAmountSummary = computed(() => {
   return items.value.reduce((sum, row) => sum + (row.settledAmount ?? 0), 0);
 });
 
 const loadItems = async () => {
-  if (!props.settlementId) return;
+  if (!settlementId.value) return;
   try {
     loading.startLoading();
-    items.value = await purchaseSettlementApi.listBoundBatches(props.settlementId);
+    items.value = await purchaseSettlementApi.listBoundBatches(settlementId.value);
   } finally {
     loading.finishLoading();
   }
@@ -162,10 +158,21 @@ const handleItemChange = (row: MaterialBatchDto) => {
 };
 
 const handleSaveItem = async (row: MaterialBatchDto) => {
-  if (!props.settlementId || row.id == null) return;
+  if (!settlementId.value || row.id == null) return;
   try {
     savingId.value = row.id;
-    await purchaseSettlementApi.updateItems(props.settlementId, items.value);
+    const command: PurchaseSettlementItemSettleCommand = {
+      settlementId: settlementId.value,
+      items: [
+        {
+          materialBatchId: row.id,
+          settledQty: row.settledQty ?? 0,
+          settledUnitPrice: row.settledUnitPrice ?? 0,
+          settlementRemark: row.settlementRemark,
+        },
+      ],
+    };
+    await purchaseSettlementApi.settleItems(settlementId.value, command);
     editingItemIds.value.delete(row.id);
     Notifier.messageSuccess('结算条目已保存');
     emits('changed');
@@ -190,7 +197,7 @@ const formatInvoicePrice = (v?: number) => {
 };
 
 watch(
-  () => props.version,
+  () => props.settlement?.version,
   () => {
     loadItems();
   },

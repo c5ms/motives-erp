@@ -1,4 +1,4 @@
-import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto.ts';
+import type { BulkCostDto } from '@/application/model/dto/BulkCostDto.ts';
 import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
@@ -36,7 +36,7 @@ export interface ProductionSettlementDto {
   invoiceRemark?: string;
   settlementDate?: string;
   settler?: string;
-  shipments?: Array<BulkShipmentDto>;
+  shipments?: Array<BulkCostDto>;
   settlementFees?: Array<ProductionSettlementFeeDto>;
   $action?: {
     edit?: boolean;

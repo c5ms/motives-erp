@@ -18,7 +18,7 @@
           <app-tag v-if="detail.data?.isPaid" type="success" text>已付款</app-tag>
           <app-tag v-else type="warning" text>未付款</app-tag>
         </hero-stat>
-        <hero-stat label="结算日期">{{ settlementDateDisplay }}</hero-stat>
+        <hero-stat label="结算日期">{{ detail.data?.settlementDate||'-' }}</hero-stat>
         <hero-stat label="结算人">{{ detail.data?.settler || '-' }}</hero-stat>
         <hero-stat label="收料单数">{{ detail.data?.receipts?.length ?? 0 }}</hero-stat>
         <hero-stat label="结算总金额">{{ utils.formatter.money(detail.data?.totalSettledAmount, { currency: detail.data?.purchaseOrder?.currency }) }}</hero-stat>
@@ -34,17 +34,17 @@
     </template>
 
     <div class="space-y-1">
-      <PurchaseSettlementInfo :can-edit="canEdit" :remark="detail.data?.remark" :invoice-remark="detail.data?.invoiceRemark" :settlement-date="detail.data?.settlementDate" :settlement-id="id" :settler="detail.data?.settler" @changed="load" />
+      <PurchaseSettlementInfo :can-edit="canEdit" :settlement="detail.data" @changed="load" />
 
       <PurchaseSettlementContractInfo :settlement="detail.data" />
 
-      <PurchaseSettlementReceipts v-if="hasOrderId" :can-edit="canEdit" :contract-id="detail.data!.purchaseOrderId!" :receipts="detail.data?.receipts" :settlement-id="id" :version="detail.data?.version" @changed="load" />
+      <PurchaseSettlementReceipts :can-edit="canEdit" :settlement="detail.data" @changed="load" />
 
-      <PurchaseSettlementReceiptItems v-if="hasOrderId" :can-edit="canEdit" :contract-id="detail.data!.purchaseOrderId!" :currency="detail.data?.purchaseOrder?.currency" :settlement-id="id" :version="detail.data?.version" @changed="load" />
+      <PurchaseSettlementReceiptItems :can-edit="canEdit" :settlement="detail.data" @changed="load" />
 
-      <PurchaseSettlementContractFees :can-edit="canEdit" :contract-fee-ids="detail.data?.contractFeeIds" :contract-fees="detail.data?.contractFees" :currency="detail.data?.purchaseOrder?.currency" :settlement-id="id" @changed="load" />
+      <PurchaseSettlementContractFees :can-edit="canEdit" :contract-fees="detail.data?.contractFees" :settlement="detail.data" @changed="load" />
 
-      <PurchaseSettlementFees :currency="detail.data?.purchaseOrder?.currency" :settlement-id="id" :version="detail.data?.version" />
+      <PurchaseSettlementFees :settlement="detail.data" />
 
       <MaterialPurchaseInvoiceNotice :settlement="detail.data" />
     </div>
@@ -82,22 +82,6 @@ const detail = useDataDetail<PurchaseSettlementDto>();
 const canEdit = computed(() => !!detail.data?.$action?.edit);
 const hasOrderId = computed(() => detail.data?.purchaseOrderId != null);
 
-const formatSettlementDate = (v: unknown): string => {
-  if (v == null || v === '') return '-';
-  if (typeof v === 'string') {
-    const s = v.trim();
-    return s ? utils.formatter.date(s) : '-';
-  }
-  if (Array.isArray(v) && v.length >= 3) {
-    const y = v[0] as number;
-    const m = v[1] as number;
-    const d = v[2] as number;
-    return utils.formatter.date(`${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`);
-  }
-  return String(v);
-};
-
-const settlementDateDisplay = computed(() => formatSettlementDate(detail.data?.settlementDate as unknown));
 
 const load = async () => {
   try {

@@ -167,7 +167,8 @@ public class ProductionContractService {
     @Transactional(rollbackFor = Exception.class)
     public ProductionContractDto revoke(Long id) {
         var contract = productionContractRepository.require(id);
-        reviewManager.revokeReview(contract);
+//        reviewManager.revokeReview(contract);
+        productionManager.revokeContract( contract);
         return productionContractConverter.toDto(contract);
     }
 

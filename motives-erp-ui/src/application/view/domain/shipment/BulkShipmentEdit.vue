@@ -88,21 +88,23 @@
             <el-form-item :rules="[{ required: true, message: '请选择价格条款' }]" label="价格条款" prop="incoterms">
               <app-dict-select v-model="detail.data!.incoterms" :dictionary="SysDictionary.Incoterms" clearable placeholder="请选择" />
             </el-form-item>
+
+            <el-form-item :rules="[{ required: true, message: '请输入出运单价' }]" label="出运单价" prop="shippingUnitPrice">
+              <el-input type="number" v-model="detail.data!.shippingUnitPrice" :min="0" :precision="2" controls-position="right" :disabled="!detail.isEditing"/>
+            </el-form-item>
+            <el-form-item label="备注" prop="remark">
+              <el-input v-model.trim="detail.data!.remark" clearable maxlength="1000" placeholder="备注信息" />
+            </el-form-item>
+            <el-form-item label="出货完成" prop="isFinal">
+              <el-checkbox v-model="detail.data!.isFinal">最后出货</el-checkbox>
+            </el-form-item>
             <el-form-item label="出货数量">
               <span class="font-bold">{{ totalShipQuantity }}</span>
             </el-form-item>
             <el-form-item label="大货单价">
               <span>{{ utils.formatter.money(detail.data?.bulkOrder?.unitPrice, { currency: detail.data?.currency }) }}</span>
             </el-form-item>
-            <el-form-item :rules="[{ required: true, message: '请输入出运单价' }]" label="出运单价" prop="shippingUnitPrice">
-              <el-input type="number" v-model="detail.data!.shippingUnitPrice" :min="0" :precision="2" controls-position="right" :disabled="!detail.isEditing"/>
-            </el-form-item>
-            <el-form-item label="出货完成" prop="isFinal">
-              <el-checkbox v-model="detail.data!.isFinal">最后出货</el-checkbox>
-            </el-form-item>
-            <el-form-item label="备注" prop="remark">
-              <el-input v-model.trim="detail.data!.remark" clearable maxlength="1000" placeholder="备注信息" />
-            </el-form-item>
+
           </div>
         </el-form>
       </app-panel>
@@ -169,7 +171,7 @@ import SysDictionary from '@/application/dictionary/SysDictionary';
 import BizDictionary from '@/application/dictionary/BizDictionary';
 import bulkShipmentApi from '@/application/api/bulkShipmentApi';
 import productionScheduleApi from '@/application/api/productionScheduleApi';
-import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto';
+import type { BulkCostDto } from '@/application/model/dto/BulkCostDto.ts';
 import type { BulkShipmentItemDto } from '@/application/model/dto/BulkShipmentItemDto';
 import type { ProductionScheduleItemDto } from '@/application/model/dto/ProductionScheduleItemDto';
 import BulkShipmentItems from '@/application/view/domain/shipment/BulkShipmentItems.vue';
@@ -177,7 +179,7 @@ import BulkShipmentStatus from '@/application/model/enums/BulkShipmentStatus';
 
 const props = defineProps<{ id: number }>();
 const emits = defineEmits(['deleted', 'saved']);
-const detail = useDataDetail<BulkShipmentDto>();
+const detail = useDataDetail<BulkCostDto>();
 const formRef = useTemplateRef<FormInstance>('formRef');
 const scheduleItems = ref<ProductionScheduleItemDto[]>([]);
 
@@ -187,19 +189,19 @@ const totalShipQuantity = computed(() => {
   return items.reduce((sum: number, item: BulkShipmentItemDto) => sum + (item.shipQuantity ?? 0), 0);
 });
 
-function canEdit(row: BulkShipmentDto | undefined) {
+function canEdit(row: BulkCostDto | undefined) {
   return row?.id && row?.status === BulkShipmentStatus.DRAFT.name;
 }
 
-function canDelete(row: BulkShipmentDto | undefined) {
+function canDelete(row: BulkCostDto | undefined) {
   return row?.id && row?.status === BulkShipmentStatus.DRAFT.name;
 }
 
-function canEffect(row: BulkShipmentDto | undefined) {
+function canEffect(row: BulkCostDto | undefined) {
   return row?.id && row?.status === BulkShipmentStatus.DRAFT.name;
 }
 
-function canRevoke(row: BulkShipmentDto | undefined) {
+function canRevoke(row: BulkCostDto | undefined) {
   return row?.id && row?.status === BulkShipmentStatus.EFFECTIVE.name;
 }
 

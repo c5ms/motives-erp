@@ -34,7 +34,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref, toRefs, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 
 import { Document } from '@element-plus/icons-vue';
@@ -46,6 +46,7 @@ import purchaseSettlementApi from '@/application/api/purchaseSettlementApi';
 import { useLoading } from '@/framework/util/UseLoading';
 import type { MaterialBatchDto } from '@/application/model/dto/MaterialBatchDto';
 import type { PurchaseSettlementFeeDto } from '@/application/model/dto/PurchaseSettlementFeeDto';
+import type { PurchaseSettlementDto } from '@/application/model/dto/PurchaseSettlementDto';
 
 interface FeeWithBatch extends PurchaseSettlementFeeDto {
   materialName?: string;
@@ -53,12 +54,9 @@ interface FeeWithBatch extends PurchaseSettlementFeeDto {
 }
 
 const props = defineProps<{
-  settlementId: number;
-  currency?: string;
-  version?: number;
+  settlement: PurchaseSettlementDto;
 }>();
 
-const { currency } = toRefs(props);
 const loading = useLoading();
 const receiptItems = ref<MaterialBatchDto[]>([]);
 
@@ -82,18 +80,20 @@ const feeSummary = computed(() => {
   return allFees.value.reduce((sum, fee) => sum + (fee.amount ?? 0), 0);
 });
 
+const currency = computed(() => props.settlement?.purchaseOrder?.currency ?? '');
+
 const loadReceiptItems = async () => {
-  if (!props.settlementId) return;
+  if (!props.settlement?.id) return;
   try {
     loading.startLoading();
-    receiptItems.value = await purchaseSettlementApi.listBoundBatches(props.settlementId);
+    receiptItems.value = await purchaseSettlementApi.listBoundBatches(props.settlement.id);
   } finally {
     loading.finishLoading();
   }
 };
 
 watch(
-  () => [props.settlementId, props.version],
+  () => props.settlement?.version,
   () => {
     loadReceiptItems();
   },

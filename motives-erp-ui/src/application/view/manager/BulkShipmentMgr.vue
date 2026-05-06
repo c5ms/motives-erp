@@ -221,7 +221,7 @@ import BizDictionary from '@/application/dictionary/BizDictionary.ts';
 import { SystemConsts } from '@/application/common/SystemConsts';
 import bulkShipmentApi from '@/application/api/bulkShipmentApi.ts';
 import productionScheduleApi from '@/application/api/productionScheduleApi.ts';
-import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto';
+import type { BulkCostDto } from '@/application/model/dto/BulkCostDto.ts';
 import type { BulkShipmentQuery } from '@/application/model/query/BulkShipmentQuery';
 import type { ProductionScheduleDto } from '@/application/model/dto/ProductionScheduleDto';
 import BulkShipmentStatus from '@/application/model/enums/BulkShipmentStatus.ts';
@@ -235,9 +235,9 @@ import BulkOrderLink from '@/application/view/support/link/BulkOrderLink.vue';
 const router = useRouter();
 const { id, backToList, openById } = useOpenById();
 
-const shipmentGrid = useDataGrid<BulkShipmentDto>();
+const shipmentGrid = useDataGrid<BulkCostDto>();
 const shipmentGridParams = useDataGridParams<BulkShipmentQuery>({});
-const creator = useDataEditor<BulkShipmentDto>();
+const creator = useDataEditor<BulkCostDto>();
 const createFormRef = useTemplateRef<FormInstance>('createFormRef');
 const selectedSchedule = ref<ProductionScheduleDto | null>(null);
 const showScheduleWindow = ref(false);
@@ -318,11 +318,11 @@ const saveCreate = async () => {
   }
 };
 
-const handleOpen = (row: BulkShipmentDto) => {
+const handleOpen = (row: BulkCostDto) => {
   openById(row.id!);
 };
 
-const handleOpenDeliveryRequest = (row: BulkShipmentDto) => {
+const handleOpenDeliveryRequest = (row: BulkCostDto) => {
   if (row.deliveryRequest?.id) {
     router.push({ path: '/DeliveryRequestMgr', query: { id: String(row.deliveryRequest.id) } });
   }

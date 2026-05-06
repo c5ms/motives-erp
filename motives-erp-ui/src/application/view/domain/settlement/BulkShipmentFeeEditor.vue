@@ -53,13 +53,13 @@ import utils from '@/framework/util/Utils';
 import productionSettlementApi from '@/application/api/productionSettlementApi';
 import Notifier from '@/framework/util/Notifier';
 import { EditableItem, useArrayEditor } from '@/framework/util/useArrayEditor';
-import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto';
+import type { BulkCostDto } from '@/application/model/dto/BulkCostDto.ts';
 import type { ProductionSettlementFeeDto } from '@/application/model/dto/ProductionSettlementFeeDto';
 import XEUtils from 'xe-utils/ctor';
 
 const props = defineProps<{
   modelValue: boolean;
-  shipment?: BulkShipmentDto | null;
+  shipment?: BulkCostDto | null;
   settlementId?: number;
 }>();
 

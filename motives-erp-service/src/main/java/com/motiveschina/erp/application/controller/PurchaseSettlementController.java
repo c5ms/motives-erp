@@ -4,11 +4,13 @@ import com.motiveschina.erp.application.model.dto.MaterialReceiptDto;
 import com.motiveschina.erp.application.model.dto.MaterialBatchDto;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementDto;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementFeeDto;
+import com.motiveschina.erp.application.model.command.PurchaseSettlementItemSettleCommand;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementInvoiceMatchReceiptItemDto;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementPickReceiptItemDto;
 import com.motiveschina.erp.application.model.query.PurchaseSettlementPickReceiptItemQuery;
 import com.motiveschina.erp.application.model.query.PurchaseSettlementQuery;
 import com.motiveschina.erp.application.service.PurchaseSettlementService;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -105,12 +107,13 @@ public class PurchaseSettlementController {
         return PageResult.of(result.getContent(), result.getTotalElements());
     }
 
-    @Operation(summary = "更新结算条目")
-    @PostMapping("purchaseSettlement.updateItems")
-    public PurchaseSettlementDto updateItems(
+    @Operation(summary = "结算条目结算")
+    @PostMapping("purchaseSettlement.settleItems")
+    public PurchaseSettlementDto settleItems(
         @Parameter(description = "结算单ID") @RequestParam Long id,
-        @Valid @RequestBody List<MaterialBatchDto> itemDtos) {
-        return service.updateItems(id, itemDtos);
+        @Valid @RequestBody PurchaseSettlementItemSettleCommand command) {
+        AssertionUtils.must(id.equals(command.getSettlementId()), "结算单ID不一致");
+        return service.settleItems(command);
     }
 
     @Operation(summary = "采购结算单-读取发票登记匹配条目（字段与选择结算条目一致）")

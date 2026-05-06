@@ -98,7 +98,7 @@
         的走货计划（草稿状态），便于识别与勾选。
       </p>
       <el-button :icon="Refresh" :loading="availableLoading" class="mb-2" @click="loadAvailableBulks">刷新</el-button>
-      <el-table ref="bulkShipmentTable" :data="availableBulks" border empty-text="暂无可添加的走货计划" row-key="id" show-overflow-tooltip @row-click="handleRowClick" @selection-change="(rows: BulkShipmentDto[]) => (selectedBulks = rows)">
+      <el-table ref="bulkShipmentTable" :data="availableBulks" border empty-text="暂无可添加的走货计划" row-key="id" show-overflow-tooltip @row-click="handleRowClick" @selection-change="(rows: BulkCostDto[]) => (selectedBulks = rows)">
         <el-table-column align="center" type="selection" width="55" />
         <el-table-column label="走货发票号" prop="invoiceNo" min-width="130" />
         <el-table-column label="往来账户" prop="company.shortName" width="140" show-overflow-tooltip />
@@ -137,7 +137,7 @@ import utils from '@/framework/util/Utils.ts';
 import TaxRateDetailDialog from '@/application/view/domain/delivery/TaxRateDetailDialog.vue';
 import deliveryRequestApi from '@/application/api/deliveryRequestApi.ts';
 import type { DeliveryRequestDto } from '@/application/model/dto/DeliveryRequestDto';
-import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto';
+import type { BulkCostDto } from '@/application/model/dto/BulkCostDto.ts';
 import { SystemConsts } from '@/application/common/SystemConsts';
 import notifier from '@/framework/util/Notifier.ts';
 import { useLoading } from '@/framework/util/UseLoading.ts';
@@ -156,12 +156,12 @@ const props = defineProps<{
 const emit = defineEmits<{ (e: 'updated', dto: DeliveryRequestDto): void }>();
 
 const loading = useLoading();
-const bulksList = ref<BulkShipmentDto[]>([]);
+const bulksList = ref<BulkCostDto[]>([]);
 const deliveryRequest = ref<DeliveryRequestDto | null>(null);
 const showBulkSelector = ref(false);
-const availableBulks = ref<BulkShipmentDto[]>([]);
+const availableBulks = ref<BulkCostDto[]>([]);
 const availableLoading = ref(false);
-const selectedBulks = ref<BulkShipmentDto[]>([]);
+const selectedBulks = ref<BulkCostDto[]>([]);
 const bulkShipmentTable = useTemplateRef<TableInstance>('bulkShipmentTable');
 const taxRateDetailRef = useTemplateRef<InstanceType<typeof TaxRateDetailDialog>>('taxRateDetailRef');
 
@@ -225,7 +225,7 @@ async function loadAvailableBulks() {
   }
 }
 
-async function handleRemove(row: BulkShipmentDto) {
+async function handleRemove(row: BulkCostDto) {
   const id = row.id;
   if (id == null || !props.requestId) return;
   try {
@@ -259,11 +259,11 @@ async function confirmAddBulks() {
   }
 }
 
-const handleRowClick = (row: BulkShipmentDto) => {
+const handleRowClick = (row: BulkCostDto) => {
   get(bulkShipmentTable)?.toggleRowSelection(row);
 };
 
-const showTaxRateDetail = (row: BulkShipmentDto) => {
+const showTaxRateDetail = (row: BulkCostDto) => {
   if (!deliveryRequest.value?.portOfDestination || !deliveryRequest.value?.shipDate) {
     notifier.messageWarning('缺少目的港或船期信息，无法查询税率明细');
     return;

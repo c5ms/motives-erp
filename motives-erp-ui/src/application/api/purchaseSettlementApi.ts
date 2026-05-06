@@ -7,6 +7,7 @@ import type { PurchaseSettlementQuery } from '@/application/model/query/Purchase
 import type { MaterialBatchDto } from '@/application/model/dto/MaterialBatchDto';
 import type { PurchaseSettlementFeeDto } from '@/application/model/dto/PurchaseSettlementFeeDto';
 import type { MaterialReceiptDto } from '@/application/model/dto/MaterialReceiptDto';
+import type { PurchaseSettlementItemSettleCommand } from '@/application/model/command/PurchaseSettlementItemSettleCommand';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 const purchaseSettlementApi = {
@@ -57,8 +58,8 @@ const purchaseSettlementApi = {
     return client.post<PurchaseSettlementDto>(`purchaseSettlement.removeReceipt?settlementId=${id}&receiptId=${receiptId}`);
   },
 
-  updateItems(id: number, items: MaterialBatchDto[]) {
-    return client.post<PurchaseSettlementDto>(`purchaseSettlement.updateItems?id=${id}`, items);
+  settleItems(id: number, command: PurchaseSettlementItemSettleCommand) {
+    return client.post<PurchaseSettlementDto>(`purchaseSettlement.settleItems?id=${id}`, command);
   },
 
   invoiceMatchBatches(id: number) {

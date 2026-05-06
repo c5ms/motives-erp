@@ -1,7 +1,7 @@
 import client from '@/framework/util/apiClient.ts';
 import type { ProductionSettlementDto } from '@/application/model/dto/ProductionSettlementDto.ts';
 import type { ProductionSettlementFeeDto } from '@/application/model/dto/ProductionSettlementFeeDto.ts';
-import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto.ts';
+import type { BulkCostDto } from '@/application/model/dto/BulkCostDto.ts';
 import type { ProductionSettlementQuery } from '@/application/model/query/ProductionSettlementQuery.ts';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
@@ -27,11 +27,11 @@ const productionSettlementApi = {
   },
 
   listAvailableShipments(settlementId: number) {
-    return client.get<BulkShipmentDto[]>('productionSettlement.listAvailableShipments', { settlementId });
+    return client.get<BulkCostDto[]>('productionSettlement.listAvailableShipments', { settlementId });
   },
 
   listBoundShipments(settlementId: number) {
-    return client.get<BulkShipmentDto[]>('productionSettlement.listBoundShipments', { settlementId });
+    return client.get<BulkCostDto[]>('productionSettlement.listBoundShipments', { settlementId });
   },
 
   addShipment(settlementId: number, shipmentId: number) {

@@ -56,7 +56,7 @@ import { computed, watch } from 'vue';
 import { Back, Check, Delete, Edit, MagicStick, Tickets } from '@element-plus/icons-vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import bulkShipmentApi from '@/application/api/bulkShipmentApi.ts';
-import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto';
+import type { BulkCostDto } from '@/application/model/dto/BulkCostDto.ts';
 import type { BulkShipmentItemDto } from '@/application/model/dto/BulkShipmentItemDto';
 import type { ProductionScheduleItemDto } from '@/application/model/dto/ProductionScheduleItemDto';
 import Notifier from '@/framework/util/Notifier.ts';
@@ -65,7 +65,7 @@ import { useArrayEditor } from '@/framework/util/useArrayEditor.ts';
 import BulkShipmentStatus from '@/application/model/enums/BulkShipmentStatus.ts';
 
 const props = defineProps<{
-  bulkShipment: BulkShipmentDto;
+  bulkShipment: BulkCostDto;
   scheduleItems: ProductionScheduleItemDto[];
 }>();
 

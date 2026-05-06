@@ -35,22 +35,10 @@ import type { FormInstance } from 'element-plus';
 import { get } from '@vueuse/core';
 import dayjs from 'dayjs';
 
-const props = withDefaults(
-  defineProps<{
-    settlementId: number;
-    settler?: string;
-    settlementDate?: string;
-    remark?: string;
-    invoiceRemark?: string;
-    canEdit: boolean;
-  }>(),
-  {
-    settler: '',
-    settlementDate: '',
-    remark: '',
-    invoiceRemark: '',
-  },
-);
+const props = defineProps<{
+  settlement: PurchaseSettlementDto;
+  canEdit: boolean;
+}>();
 
 const emits = defineEmits<{ (e: 'changed'): void }>();
 
@@ -59,12 +47,11 @@ const isEditing = ref(false);
 const saving = ref(false);
 
 const buildFormFromProps = () => {
-  const isCreate = !props.settler && !props.settlementDate && !props.remark;
   return {
-    settler: props.settler,
-    settlementDate: isCreate ? props.settlementDate || dayjs().format('YYYY-MM-DD') : props.settlementDate,
-    remark: props.remark,
-    invoiceRemark: props.invoiceRemark,
+    settler: props.settlement?.settler,
+    settlementDate: props.settlement?.settlementDate ,
+    remark: props.settlement?.remark,
+    invoiceRemark: props.settlement?.invoiceRemark,
   };
 };
 
@@ -74,12 +61,12 @@ const originalForm = ref({ ...form.value });
 const didAutoStartEdit = ref(false);
 
 watch(
-  () => [props.settler, props.settlementDate, props.remark, props.invoiceRemark],
+  () => [props.settlement?.settler, props.settlement?.settlementDate, props.settlement?.remark, props.settlement?.invoiceRemark],
   () => {
     form.value = buildFormFromProps();
     originalForm.value = { ...form.value };
 
-    const isCreate = !props.settler && !props.settlementDate && !props.remark;
+    const isCreate = !props.settlement?.settler && !props.settlement?.settlementDate && !props.settlement?.remark;
     if (!didAutoStartEdit.value && isCreate && props.canEdit) {
       isEditing.value = true;
       didAutoStartEdit.value = true;
@@ -102,7 +89,7 @@ const handleSave = async () => {
   try {
     saving.value = true;
     await purchaseSettlementApi.save({
-      id: props.settlementId,
+      id: props.settlement.id,
       settler: form.value.settler,
       settlementDate: form.value.settlementDate,
       remark: form.value.remark,

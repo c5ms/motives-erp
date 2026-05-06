@@ -62,7 +62,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, toRefs, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { Delete, Plus, Refresh, Tickets } from '@element-plus/icons-vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter';
@@ -72,23 +72,18 @@ import { SystemPages } from '@/application/common/SystemPages';
 import purchaseSettlementApi from '@/application/api/purchaseSettlementApi';
 import Notifier from '@/framework/util/Notifier';
 import type { MaterialReceiptDto } from '@/application/model/dto/MaterialReceiptDto';
+import type { PurchaseSettlementDto } from '@/application/model/dto/PurchaseSettlementDto';
 
-const props = withDefaults(
-  defineProps<{
-    settlementId: number;
-    contractId: number;
-    receipts?: MaterialReceiptDto[];
-    canEdit: boolean;
-    version?: number;
-  }>(),
-  {
-    receipts: () => [],
-  },
-);
+const props = defineProps<{
+  settlement: PurchaseSettlementDto;
+  canEdit: boolean;
+}>();
 
 const emits = defineEmits<{ (e: 'changed'): void }>();
 
-const { receipts } = toRefs(props);
+const settlementId = computed(() => props.settlement?.id ?? 0);
+const contractId = computed(() => props.settlement?.purchaseOrderId ?? 0);
+const receipts = computed(() => props.settlement?.receipts ?? []);
 
 const showSelector = ref(false);
 const availableReceipts = ref<MaterialReceiptDto[]>([]);
@@ -98,10 +93,10 @@ const loadingAvailable = ref(false);
 const addingReceipts = ref(false);
 
 const loadAvailable = async () => {
-  if (!props.contractId) return;
+  if (!contractId.value) return;
   try {
     loadingAvailable.value = true;
-    availableReceipts.value = await purchaseSettlementApi.listAvailableReceipts(props.contractId);
+    availableReceipts.value = await purchaseSettlementApi.listAvailableReceipts(contractId.value);
   } finally {
     loadingAvailable.value = false;
   }
@@ -116,10 +111,10 @@ const handleAvailableRowClick = (row: MaterialReceiptDto) => {
 };
 
 const handleConfirmAdd = async () => {
-  if (selectedReceiptIds.value.length === 0 || !props.settlementId) return;
+  if (selectedReceiptIds.value.length === 0 || !settlementId.value) return;
   try {
     addingReceipts.value = true;
-    await purchaseSettlementApi.addReceipts(props.settlementId, selectedReceiptIds.value);
+    await purchaseSettlementApi.addReceipts(settlementId.value, selectedReceiptIds.value);
     Notifier.messageSuccess('已添加收料单');
     showSelector.value = false;
     selectedReceiptIds.value = [];
@@ -131,7 +126,7 @@ const handleConfirmAdd = async () => {
 
 const handleRemove = async (receiptId: number) => {
   await Notifier.messageConfirm('确认移除该收料单吗？移除后该收料单的条目将从结算单中解绑。');
-  await purchaseSettlementApi.removeReceipt(props.settlementId, receiptId);
+  await purchaseSettlementApi.removeReceipt(settlementId.value, receiptId);
   Notifier.messageSuccess('已移除收料单');
   emits('changed');
 };

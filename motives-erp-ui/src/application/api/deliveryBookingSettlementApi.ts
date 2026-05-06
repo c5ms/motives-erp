@@ -4,7 +4,7 @@ import type { DeliveryBookingSettlementQuery } from '@/application/model/query/D
 import type { DeliveryBookingSettlementFeeDto } from '@/application/model/dto/DeliveryBookingSettlementFeeDto';
 import type { PageQuery, PageResult } from '@/framework/util/Query';
 import type { DeliveryBookingFeeDto } from '@/application/model/dto/DeliveryBookingFeeDto';
-import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto';
+import type { BulkCostDto } from '@/application/model/dto/BulkCostDto.ts';
 
 const deliveryBookingSettlementApi = {
   query(params: DeliveryBookingSettlementQuery, page: PageQuery) {
@@ -56,7 +56,7 @@ const deliveryBookingSettlementApi = {
   },
 
   shipments(settlementId: number) {
-    return client.get<BulkShipmentDto[]>(`deliveryBookingSettlement.shipments?settlementId=${settlementId}`);
+    return client.get<BulkCostDto[]>(`deliveryBookingSettlement.shipments?settlementId=${settlementId}`);
   },
 };
 

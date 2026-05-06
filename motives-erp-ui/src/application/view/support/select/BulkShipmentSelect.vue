@@ -12,19 +12,19 @@
 <script lang="ts" setup>
 import { onMounted, ref } from 'vue';
 import bulkShipmentApi from '@/application/api/bulkShipmentApi';
-import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto';
+import type { BulkCostDto } from '@/application/model/dto/BulkCostDto.ts';
 
 defineProps<{
   disabled?: boolean;
 }>();
 
 const emits = defineEmits<{
-  change: [shipment: BulkShipmentDto | null];
+  change: [shipment: BulkCostDto | null];
 }>();
 
 const modelValue = defineModel<number | null>();
 const loading = ref(false);
-const options = ref<BulkShipmentDto[]>([]);
+const options = ref<BulkCostDto[]>([]);
 
 const search = async (query: string) => {
   if (!query) {

@@ -91,10 +91,11 @@ public class PurchaseSettlement extends AbstractDomainRoot {
     public void calculateTotalAmount(List<MaterialReceipt> receipts, List<PurchaseOrderFee> contractFees) {
         BigDecimal itemsAmount = BigDecimal.ZERO;
         if (CollUtil.isNotEmpty(receipts)) {
+            // 公式：收料条目结算金额 = settledAmount + totalFeeAmount
             for (var receipt : receipts) {
                 if (CollUtil.isNotEmpty(receipt.getItems())) {
                     itemsAmount = itemsAmount.add(receipt.getItems().stream()
-                        .map(MaterialBatch::getSettledAmount)
+                        .map(item -> NumberUtil.add(item.getSettledAmount(), item.getTotalFeeAmount()))
                         .filter(Objects::nonNull)
                         .reduce(BigDecimal.ZERO, BigDecimal::add));
                 }
