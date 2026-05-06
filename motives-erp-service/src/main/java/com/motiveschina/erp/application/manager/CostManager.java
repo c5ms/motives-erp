@@ -126,7 +126,7 @@ public class CostManager {
         var exchangeRateList = ExchangeRateList.of(cost.getRateMap());
         var customsDate = cost.getCustomsDeclarationDate();
 
-        var shipments = shipmentRepository.findByBulkShipmentCost_Id(cost.getId());
+        var shipments = shipmentRepository.findByBulkCost_Id(cost.getId());
         var otherFees = otherFeeRepository.findByCostId(cost.getId());
 
         var calculator = new FinancialCostCalculator(exchangeRateList, customsDate);
@@ -192,7 +192,7 @@ public class CostManager {
             revokeBulkMaterialCost(mc);
         }
 
-        var shipments = shipmentRepository.findByBulkShipmentCost_Id(cost.getId());
+        var shipments = shipmentRepository.findByBulkCost_Id(cost.getId());
         for (var shipment : shipments) {
             costLedgerRepository.deleteByBulkShipmentId(shipment.getId());
             shipment.clearCostLedgered();

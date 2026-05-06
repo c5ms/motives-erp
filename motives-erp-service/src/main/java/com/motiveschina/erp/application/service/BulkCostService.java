@@ -115,7 +115,7 @@ public class BulkCostService {
 
     @Transactional(readOnly = true)
     public List<BulkShipmentDto> listBoundShipments(Long costId) {
-        return shipmentRepository.findByBulkShipmentCost_IdWithDetails(costId)
+        return shipmentRepository.findByBulkCost_IdWithDetails(costId)
             .stream()
             .map(converter::toShipmentDto)
             .toList();
@@ -123,7 +123,7 @@ public class BulkCostService {
 
     @Transactional(readOnly = true)
     public List<BulkMaterialCostDto> listMaterialCosts(Long costId) {
-        return materialCostRepository.findByBulkShipmentCost_IdWithDetails(costId)
+        return materialCostRepository.findByBulkCost_IdWithDetails(costId)
             .stream()
             .map(converter::toMaterialCostDto)
             .toList();
@@ -131,7 +131,7 @@ public class BulkCostService {
 
     @Transactional(readOnly = true)
     public List<BulkShipmentCostDetailDto> listShippingCostDetails(Long costId) {
-        return shippingCostDetailRepository.findByBulkShipmentCost_IdWithPayer(costId)
+        return shippingCostDetailRepository.findByBulkCost_IdWithPayer(costId)
             .stream()
             .map(converter::toShippingCostDetailDto)
             .toList();
@@ -183,7 +183,7 @@ public class BulkCostService {
         AssertionUtils.must(!cost.getMaterialCosts().isEmpty(), "请先添加出货单");
         AssertionUtils.must(cost.getExchangeRates().isEmpty() || cost.hasAllExchangeRates(), "请输入所有币种的汇率");
         
-        var shipments = shipmentRepository.findByBulkShipmentCost_IdWithDetails(id);
+        var shipments = shipmentRepository.findByBulkCost_IdWithDetails(id);
         calculateFobAmounts(cost, shipments);
         saveShipments(shipments);
         
@@ -206,7 +206,7 @@ public class BulkCostService {
         var cost = costRepository.findByIdForSummary(id).orElseThrow(() -> BusinessException.of("成本单不存在"));
         AssertionUtils.must(cost.getStatus() == BulkCostStatus.EFFECTIVE, "只有生效可撤销");
         
-        var shipments = shipmentRepository.findByBulkShipmentCost_Id(id);
+        var shipments = shipmentRepository.findByBulkCost_Id(id);
         for (var shipment : shipments) {
             garmentInvoiceCounterpartManager.checkAndDeleteDraftCounterpart(shipment);
         }
@@ -230,7 +230,7 @@ public class BulkCostService {
 
         AssertionUtils.must(cost.getStatus() == BulkCostStatus.DRAFT, "仅草稿状态可删除");
 
-        var shipments = shipmentRepository.findByBulkShipmentCost_Id(id);
+        var shipments = shipmentRepository.findByBulkCost_Id(id);
         for (var shipment : shipments) {
             shipment.setBulkCost(null);
             shipment.setIsCost(false);
@@ -262,7 +262,7 @@ public class BulkCostService {
         cost.setOtherCost(command.getOtherCost() != null ? command.getOtherCost() : BigDecimal.ZERO);
         cost.setMaterialExportCostUsd(command.getMaterialExportCostUsd() != null ? command.getMaterialExportCostUsd() : BigDecimal.ZERO);
         
-        var shipments = shipmentRepository.findByBulkShipmentCost_Id(command.getId());
+        var shipments = shipmentRepository.findByBulkCost_Id(command.getId());
         processUpdateCosts(cost, shipments);
         
         costRepository.save(cost);
@@ -291,7 +291,7 @@ public class BulkCostService {
         var cost = costRepository.require(costId, "成本单不存在");
         AssertionUtils.must(cost.getStatus() == BulkCostStatus.DRAFT, "只有草稿可编辑");
         
-        var shipments = shipmentRepository.findByBulkShipmentCost_Id(costId);
+        var shipments = shipmentRepository.findByBulkCost_Id(costId);
         processUpdateCustomsTaxRates(cost, shipments, commands);
         
         costRepository.save(cost);
@@ -323,7 +323,7 @@ public class BulkCostService {
         var cost = costRepository.require(costId, "成本单不存在");
         AssertionUtils.must(cost.getStatus() == BulkCostStatus.DRAFT, "只有草稿状态可重新计算");
         
-        var shipments = shipmentRepository.findByBulkShipmentCost_IdWithDetails(costId);
+        var shipments = shipmentRepository.findByBulkCost_IdWithDetails(costId);
         processRecalculate(cost, shipments);
         
         costRepository.save(cost);
@@ -340,10 +340,10 @@ public class BulkCostService {
      * </p>
      */
     private void processAddShipments(BulkCost cost, List<BulkShipment> shipments) {
-        var existingShipments = shipmentRepository.findByBulkShipmentCost_Id(cost.getId());
+        var existingShipments = shipmentRepository.findByBulkCost_Id(cost.getId());
         validateAddShipments(cost, existingShipments, shipments);
         addShipmentsToCost(cost, shipments);
-        processCalculateAllCosts(cost, shipmentRepository.findByBulkShipmentCost_IdWithDetails(cost.getId()));
+        processCalculateAllCosts(cost, shipmentRepository.findByBulkCost_IdWithDetails(cost.getId()));
     }
 
     /**
@@ -367,7 +367,7 @@ public class BulkCostService {
         
         feeAllocationRepository.releaseByBulkShipmentCostId(cost.getId());
         
-        var remainingShipments = shipmentRepository.findByBulkShipmentCost_IdWithDetails(cost.getId());
+        var remainingShipments = shipmentRepository.findByBulkCost_IdWithDetails(cost.getId());
         processCalculateAllCosts(cost, remainingShipments);
     }
 
@@ -532,7 +532,7 @@ public class BulkCostService {
             }
         }
         
-        var shipments = shipmentRepository.findByBulkShipmentCost_IdWithDetails(cost.getId());
+        var shipments = shipmentRepository.findByBulkCost_IdWithDetails(cost.getId());
         recalculateShippingCostDetailsUsd(cost);
         calculateUsdCosts(cost, shipments);
         calculateForeignExchangeAmount(cost, shipments);
@@ -1226,7 +1226,7 @@ public class BulkCostService {
         var otherCost = calculateOtherFeeTotalUsd(cost.getId());
         cost.setOtherCost(otherCost);
 
-        var shipments = shipmentRepository.findByBulkShipmentCost_Id(cost.getId());
+        var shipments = shipmentRepository.findByBulkCost_Id(cost.getId());
         cost.allocateCostsToShipments(shipments);
         cost.calculateUsdTotals();
         cost.calculateProfit();

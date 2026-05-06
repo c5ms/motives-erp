@@ -13,6 +13,6 @@ public interface BulkShipmentCostRepository extends DomainRepository<BulkShipmen
 
     @Query("SELECT d FROM BulkShipmentCost d " +
            "LEFT JOIN FETCH d.payer " +
-           "WHERE d.bulkCost.id = :bulkShipmentCostId")
-    List<BulkShipmentCost> findByBulkShipmentCost_IdWithPayer(@Param("bulkShipmentCostId") Long bulkShipmentCostId);
+           "WHERE d.bulkCost.id = :bulkCostId")
+    List<BulkShipmentCost> findByBulkCost_IdWithPayer(@Param("bulkCostId") Long bulkCostId);
 }

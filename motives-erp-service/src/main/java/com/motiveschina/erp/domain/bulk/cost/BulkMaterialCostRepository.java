@@ -7,7 +7,7 @@ import java.util.List;
 
 public interface BulkMaterialCostRepository extends DomainRepository<BulkMaterialCost, Long> {
 
-    List<BulkMaterialCost> findByBulkShipmentCost_Id(Long bulkShipmentCostId);
+    List<BulkMaterialCost> findByBulkCost_Id(Long bulkCostId);
 
     List<BulkMaterialCost> findByBulkShipment_IdIn(List<Long> bulkShipmentIds);
 
@@ -18,8 +18,8 @@ public interface BulkMaterialCostRepository extends DomainRepository<BulkMateria
            "LEFT JOIN FETCH m.material " +
            "LEFT JOIN FETCH m.bulkShipment s " +
            "LEFT JOIN FETCH m.bulkOrder " +
-           "WHERE m.bulkShipmentCost.id = :costId")
-    List<BulkMaterialCost> findByBulkShipmentCost_IdWithDetails(@Param("costId") Long costId);
+           "WHERE m.bulkCost.id = :costId")
+    List<BulkMaterialCost> findByBulkCost_IdWithDetails(@Param("costId") Long costId);
 
     @Query("SELECT m FROM BulkMaterialCost m " +
            "LEFT JOIN FETCH m.material " +

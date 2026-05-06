@@ -42,9 +42,9 @@ public interface BulkShipmentRepository extends DomainRepository<BulkShipment, L
     @Query("SELECT COUNT(b) FROM BulkShipment b WHERE b.emlHead.id = :emlHeadId")
     long countByEmlHeadId(@Param("emlHeadId") Long emlHeadId);
 
-    List<BulkShipment> findByCustomer_IdAndStyle_IdAndBulkShipmentCostIsNullAndStatus(Long customerId, Long styleId, BulkShipmentStatus status);
+    List<BulkShipment> findByCustomer_IdAndStyle_IdAndBulkCostIsNullAndStatus(Long customerId, Long styleId, BulkShipmentStatus status);
 
-    List<BulkShipment> findByBulkShipmentCost_Id(Long costId);
+    List<BulkShipment> findByBulkCost_Id(Long costId);
 
     @Query("SELECT s FROM BulkShipment s " +
            "LEFT JOIN FETCH s.settlementCompany " +
@@ -52,8 +52,8 @@ public interface BulkShipmentRepository extends DomainRepository<BulkShipment, L
            "LEFT JOIN FETCH s.productionSchedule ps " +
            "LEFT JOIN FETCH ps.bulkOrder " +
            "LEFT JOIN FETCH ps.contract " +
-           "WHERE s.bulkShipmentCost.id = :costId")
-    List<BulkShipment> findByBulkShipmentCost_IdWithDetails(@Param("costId") Long costId);
+           "WHERE s.bulkCost.id = :costId")
+    List<BulkShipment> findByBulkCost_IdWithDetails(@Param("costId") Long costId);
 
     @Query("SELECT s FROM BulkShipment s WHERE s.customer.id = :customerId AND s.style.id = :styleId AND s.outboundFactory.id = :factoryId AND s.status = 'EFFECTIVE' AND s.settlementId IS NULL")
     List<BulkShipment> findAvailableForSettlement(@Param("customerId") Long customerId, @Param("styleId") Long styleId, @Param("factoryId") Long factoryId);
@@ -69,7 +69,7 @@ public interface BulkShipmentRepository extends DomainRepository<BulkShipment, L
     @Query("SELECT s FROM BulkShipment s " +
            "WHERE s.customer.id = :customerId " +
            "AND s.style.id = :styleId " +
-           "AND s.bulkShipmentCost IS NULL " +
+           "AND s.bulkCost IS NULL " +
            "AND s.status = 'EFFECTIVE' " +
            "AND s.isSettled = true")
     List<BulkShipment> findAvailableForCost(@Param("customerId") Long customerId, @Param("styleId") Long styleId);
@@ -78,7 +78,7 @@ public interface BulkShipmentRepository extends DomainRepository<BulkShipment, L
     List<BulkShipment> findByProductionScheduleIdAndStatus(@Param("scheduleId") Long scheduleId, @Param("status") BulkShipmentStatus status);
 
     @Query("SELECT s FROM BulkShipment s " +
-           "LEFT JOIN FETCH s.bulkShipmentCost " +
+           "LEFT JOIN FETCH s.bulkCost " +
            "LEFT JOIN FETCH s.customer " +
            "LEFT JOIN FETCH s.style " +
            "LEFT JOIN FETCH s.settlementCompany " +
