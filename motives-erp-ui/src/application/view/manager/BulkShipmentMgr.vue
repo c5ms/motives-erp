@@ -46,7 +46,9 @@
       <template #data>
         <el-table :data="shipmentGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column :formatter="appGridFormatter.link(handleOpen)" label="出货单号" prop="no" width="140" fixed="left" />
-          <el-table-column label="状态" prop="status" width="90" align="center" fixed="left" :formatter="appGridFormatter.dict(SysDictionary.BulkShipmentStatus)" />
+          <el-table-column label="确认状态" prop="status" width="90" align="center" fixed="left" :formatter="appGridFormatter.dict(SysDictionary.BulkShipmentStatus)" />
+          <el-table-column label="走货状态" prop="isShipped" align="center" width="85" fixed="left" :formatter="appGridFormatter.yesOrNo('已走货', '待走货')" />
+          <el-table-column label="结算状态" prop="isSettled" align="center" width="85" fixed="left" :formatter="appGridFormatter.yesOrNo('已结算', '未结算')" />
           <el-table-column label="最后出货" prop="isFinal" align="center" width="85" fixed="left" :formatter="appGridFormatter.yesOrNo('最后出货', '分批出货')" />
           <el-table-column label="成本单号" prop="bulkCost.no" width="130" fixed="left" />
           <el-table-column label="成本单状态" prop="bulkCost.status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.BulkCostStatus)" />
@@ -213,6 +215,7 @@ import AppGridParam from '@/framework/component/AppGridParam.vue';
 import AppEditorWindow from '@/framework/component/AppEditorWindow.vue';
 import AppDictSelect from '@/framework/component/AppDictSelect.vue';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
+import AppTag from '@/framework/component/AppTag.vue';
 import Notifier from '@/framework/util/Notifier.ts';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import utils from '@/framework/util/Utils.ts';

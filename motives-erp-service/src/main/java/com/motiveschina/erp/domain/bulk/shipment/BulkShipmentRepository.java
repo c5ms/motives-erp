@@ -16,13 +16,13 @@ public interface BulkShipmentRepository extends DomainRepository<BulkShipment, L
 
     List<BulkShipment> findByDeliveryBookingId(Long deliveryBookingId);
 
-    // 找可用于出运委托的走货计划：同客户、未提出运委托、草稿、加工合同公司与seller一致
+    // 找可用于出运委托的走货计划：同客户、未提出运委托、已确认、加工合同公司与seller一致
     @Query("SELECT s FROM BulkShipment s " +
            "LEFT JOIN s.productionSchedule ps " +
            "LEFT JOIN ps.contract c " +
            "WHERE s.customer.id = :customerId " +
            "AND s.deliveryRequestId IS NULL " +
-           "AND s.status = 'DRAFT' " +
+           "AND s.status = 'EFFECTIVE' " +
            "AND c.company.id = :sellerId")
     List<BulkShipment> findAvailableBulkShipmentsForDeliveryRequest(@Param("customerId") Long customerId, @Param("sellerId") Long sellerId);
 
@@ -31,6 +31,13 @@ public interface BulkShipmentRepository extends DomainRepository<BulkShipment, L
 
     @Query("select count(b) > 0 from BulkShipment b where b.productionSchedule.id = ?1 and b.status = ?2 and b.isFinal = true")
     boolean existsByProductionScheduleIdAndStatus(Long productionScheduleId, BulkShipmentStatus status);
+
+    // 检查是否存在"最后一次走货"且已走货完成（用于判断排产交付状态）
+    @Query("SELECT COUNT(s) > 0 FROM BulkShipment s " +
+           "WHERE s.productionSchedule.id = :scheduleId " +
+           "AND s.isFinal = true " +
+           "AND s.isShipped = true")
+    boolean existsFinalShipmentCompleted(@Param("scheduleId") Long scheduleId);
 
     @Query("select count(b) > 0 from BulkShipment b where b.productionSchedule.id = ?1")
     boolean existsByProductionScheduleId(Long productionScheduleId);

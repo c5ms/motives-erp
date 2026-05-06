@@ -59,10 +59,10 @@ public class BulkShipmentController {
         bulkShipmentService.delete(id);
     }
 
-    @Operation(summary = "提交走货（草稿→已走货）")
-    @PostMapping("bulkShipment.ship")
-    public void ship(@Parameter(description = "ID") @RequestParam Long id) {
-        bulkShipmentService.ship(id);
+    @Operation(summary = "提交确认（草稿→已确认）")
+    @PostMapping("bulkShipment.submit")
+    public void submit(@Parameter(description = "ID") @RequestParam Long id) {
+        bulkShipmentService.submit(id);
     }
 
     @Operation(summary = "撤销走货（已走货→草稿，无成本单；回滚排产已交货）")

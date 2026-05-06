@@ -422,7 +422,8 @@ public class BulkCostService {
         validateCurrencyConsistency(existingShipments, newShipments);
         
         for (var shipment : newShipments) {
-            AssertionUtils.must(shipment.getStatus() == BulkShipmentStatus.EFFECTIVE, "出货单未走货，不可加入成本单: " + shipment.getId());
+            AssertionUtils.must(shipment.getStatus() == BulkShipmentStatus.EFFECTIVE, "出货单未确认，不可加入成本单: " + shipment.getId());
+            AssertionUtils.must(Boolean.TRUE.equals(shipment.getIsShipped()), "出货单未走货，不可加入成本单: " + shipment.getId());
             AssertionUtils.must(shipment.getBulkCost() == null, "出货单已关联其他成本单: " + shipment.getId());
             AssertionUtils.must(shipment.getCustomer() != null && shipment.getCustomer().getId().equals(cost.getCustomer().getId()), "出货单客户不匹配: " + shipment.getId());
             AssertionUtils.must(shipment.getStyle() != null && shipment.getStyle().getId().equals(cost.getStyle().getId()), "出货单款式不匹配: " + shipment.getId());

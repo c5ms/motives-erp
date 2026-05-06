@@ -157,6 +157,9 @@ public class BulkShipmentDto {
     @Schema(description = "运输状态", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkShipmentStatus status;
 
+    @Schema(description = "是否已走货（订舱完成）")
+    private Boolean isShipped;
+
     @Schema(description = "走货完成（该产线最后一次走货）")
     private Boolean isFinal;
 

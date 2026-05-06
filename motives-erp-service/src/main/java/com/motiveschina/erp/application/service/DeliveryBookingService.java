@@ -239,6 +239,13 @@ public class DeliveryBookingService {
         }
         deliveryRequestRepository.saveAll(requests);
 
+        // 规则：订舱提交后，标记出货单已走货
+        var shipments = bulkShipmentRepository.findByDeliveryBookingId(booking.getId());
+        for (var shipment : shipments) {
+            shipment.markShipped();
+        }
+        bulkShipmentRepository.saveAll(shipments);
+
         if (booking.getGoodType() == DeliveryGoodType.BULK) {
             productionManager.syncDeliveryStatus(booking);
         } else if (booking.getGoodType() == DeliveryGoodType.MATERIAL) {
@@ -282,6 +289,13 @@ public class DeliveryBookingService {
             request.setStatus(DeliveryRequestStatus.PENDING);
         }
         deliveryRequestRepository.saveAll(requests);
+
+        // 规则：订舱撤销后，撤销出货单走货状态
+        var shipments = bulkShipmentRepository.findByDeliveryBookingId(booking.getId());
+        for (var shipment : shipments) {
+            shipment.revokeShipment();
+        }
+        bulkShipmentRepository.saveAll(shipments);
 
         booking.setStatus(DeliveryBookingStatus.DRAFT);
         return deliveryBookingConverter.toDto(deliveryBookingRepository.save(booking));

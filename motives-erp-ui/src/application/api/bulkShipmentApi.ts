@@ -30,9 +30,9 @@ const bulkShipmentApi = {
     return client.post<void>(`bulkShipment.revoke?id=${id}`);
   },
 
-  /** 提交走货（草稿→已走货） */
-  ship(id: number) {
-    return client.post<void>(`bulkShipment.ship?id=${id}`);
+  /** 提交确认（草稿→已确认） */
+  submit(id: number) {
+    return client.post<void>(`bulkShipment.submit?id=${id}`);
   },
 
   saveItems(shipmentId: number, items: BulkShipmentItemDto[]) {

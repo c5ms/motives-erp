@@ -59,6 +59,7 @@ export interface BulkShipmentDto {
   packing?: string;
   remark?: string;
   status?: string;
+  isShipped?: boolean;
   isFinal?: boolean;
   cusExpRequestNo?: string;
   emlHeadId?: number;

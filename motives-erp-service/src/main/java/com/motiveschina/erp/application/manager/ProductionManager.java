@@ -216,13 +216,12 @@ public class ProductionManager {
 
         schedule.updateDeliveredQuantity();
 
+        // 规则：只有"最后走货"完成才标记为已完成（二元状态：未完成/已完成）
+        // 走货进度通过deliveredQty字段表达，无需ONGOING中间状态
         schedule.setDeliveryStatus(CompleteStatus.PENDING);
-        if (schedule.getDeliveredQty() != null && schedule.getDeliveredQty() > 0) {
-            schedule.setDeliveryStatus(CompleteStatus.ONGOING);
-        }
 
-        if (bulkShipmentRepository.existsByProductionScheduleIdAndStatus(schedule.getId(),
-            BulkShipmentStatus.EFFECTIVE)) {
+        // 规则：存在"最后一次走货"且已走货完成 → 标记为已完成
+        if (bulkShipmentRepository.existsFinalShipmentCompleted(schedule.getId())) {
             schedule.setDeliveryStatus(CompleteStatus.COMPLETED);
         }
 
@@ -233,6 +232,10 @@ public class ProductionManager {
 
     /**
      * 同步订单发货状态 根据所有排产的发货状态计算订单的发货进度
+     * <p>
+     * 规则：所有排产完成 → 订单完成，否则 → 订单未完成（二元状态）
+     * 订单走货进度通过各排产的deliveredQty汇总表达
+     * </p>
      */
     public void syncOrderDeliveryStatus(BulkOrder order) {
         var allSchedules = productionScheduleRepository.findByBulkOrderId(order.getId());
@@ -243,14 +246,12 @@ public class ProductionManager {
             return;
         }
 
-        boolean allCompleted = allSchedules.stream().allMatch(s -> s.getDeliveryStatus() == CompleteStatus.COMPLETED);
-
-        boolean anyOngoing = allSchedules.stream().anyMatch(s -> s.getDeliveryStatus() == CompleteStatus.ONGOING);
+        // 规则：所有排产完成 → 订单完成，否则 → 订单未完成（二元状态）
+        boolean allCompleted = allSchedules.stream()
+            .allMatch(s -> s.getDeliveryStatus() == CompleteStatus.COMPLETED);
 
         if (allCompleted) {
             order.setDeliveryStatus(CompleteStatus.COMPLETED);
-        } else if (anyOngoing) {
-            order.setDeliveryStatus(CompleteStatus.ONGOING);
         } else {
             order.setDeliveryStatus(CompleteStatus.PENDING);
         }

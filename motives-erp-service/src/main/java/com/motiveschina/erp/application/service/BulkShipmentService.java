@@ -17,6 +17,7 @@ import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentItem;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
+import com.motiveschina.erp.domain.core.model.CompleteStatus;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleItemRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
@@ -150,7 +151,10 @@ public class BulkShipmentService {
 
     @Transactional(readOnly = true)
     public List<ProductionScheduleDto> listAvailableSchedules() {
-        var schedules = productionScheduleRepository.findByStatus(ProductionScheduleStatus.CONTRACTED);
+        var schedules = productionScheduleRepository.findByStatusAndDeliveryStatus(
+            ProductionScheduleStatus.CONTRACTED,
+            CompleteStatus.PENDING
+        );
         return new ArrayList<>(schedules).stream().map(productionScheduleConverter::toDto).toList();
     }
 
@@ -167,11 +171,11 @@ public class BulkShipmentService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public void ship(Long id) {
+    public void submit(Long id) {
         BulkShipment shipment = bulkShipmentRepository.require(id);
         var schedule = shipment.getProductionSchedule();
         shipmentValidator.validate(schedule);
-        shipment.ship();
+        shipment.submit();
         bulkShipmentRepository.save(shipment);
 
         productionManager.recalculateDeliveredQuantity(schedule);

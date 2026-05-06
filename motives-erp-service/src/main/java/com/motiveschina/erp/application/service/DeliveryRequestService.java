@@ -225,8 +225,8 @@ public class DeliveryRequestService {
         validateSellerConsistencyForBulkSelection(request.getSeller(), bulkShipments);
 
         for (var ship : bulkShipments) {
-            AssertionUtils.must(ship.getStatus() == BulkShipmentStatus.DRAFT, "只能选择草稿状态的走货计划");
-            AssertionUtils.must(ship.getDeliveryRequestId() == null, "只能选择未提出运委托的走货计划");
+            AssertionUtils.must(ship.getStatus() == BulkShipmentStatus.EFFECTIVE, "只能选择已确认状态的走货计划");
+            AssertionUtils.must(ship.getDeliveryRequestId() == null, "只能选择未提交出运委托的走货计划");
             if (requiredIncoterms.isPresent() && !Objects.equals(requiredIncoterms.get(), ship.getIncoterms())) {
                 AssertionUtils.must(false, "价格条款必须与本委托已有走货计划/采购物料出运一致（当前为 " + requiredIncoterms.get() + "），所选走货计划价格条款为：" + (ship.getIncoterms() != null ? ship.getIncoterms() : "未填"));
             }

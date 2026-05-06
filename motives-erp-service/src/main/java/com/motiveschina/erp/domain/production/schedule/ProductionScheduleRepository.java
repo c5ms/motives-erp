@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.production.schedule;
 
+import com.motiveschina.erp.domain.core.model.CompleteStatus;
 import com.motiveschina.erp.framework.core.DomainRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -21,6 +22,8 @@ public interface ProductionScheduleRepository extends DomainRepository<Productio
     List<ProductionSchedule> findByBulkOrderId(Long bulkOrderId);
 
     List<ProductionSchedule> findByStatus(ProductionScheduleStatus status);
+
+    List<ProductionSchedule> findByStatusAndDeliveryStatus(ProductionScheduleStatus status, CompleteStatus deliveryStatus);
 
     @Query("SELECT COUNT(s) FROM ProductionSchedule s WHERE s.emlHead.id = :emlHeadId")
     long countByEmlHeadId(@Param("emlHeadId") Long emlHeadId);

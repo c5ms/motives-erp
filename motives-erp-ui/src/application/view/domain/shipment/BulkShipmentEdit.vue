@@ -2,7 +2,7 @@
   <app-page :is-loading="detail.isLoading" :is-ready="detail.isReady">
     <template #buttons>
       <el-button-group>
-        <el-button v-if="canEffect(detail.data)" :icon="Check" :loading="detail.isWriting" type="success" @click="handleEffect">提交</el-button>
+        <el-button v-if="canEffect(detail.data)" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSubmit">提交</el-button>
         <el-button v-if="canRevoke(detail.data)" :icon="RefreshLeft" :loading="detail.isWriting" type="warning" @click="handleRevoke">撤销</el-button>
         <el-button v-if="canDelete(detail.data)" :icon="Delete" :loading="detail.isWriting" type="danger" @click="handleDelete">删除</el-button>
       </el-button-group>
@@ -19,8 +19,12 @@
         </div>
       </template>
       <template #stats>
-        <hero-stat label="状态">
+        <hero-stat label="确认状态">
           <app-dict-render :dictionary="SysDictionary.BulkShipmentStatus" :value="detail.data?.status" text />
+        </hero-stat>
+        <hero-stat label="走货状态">
+          <app-tag v-if="detail.data?.isShipped" type="success" size="small" text>已走货</app-tag>
+          <app-tag v-if="!detail.data?.isShipped" type="warning" size="small" text>待走货</app-tag>
         </hero-stat>
         <hero-stat label="出货完成">
           <app-tag v-if="detail.data?.isFinal" type="success" text>最后出货</app-tag>
@@ -171,7 +175,7 @@ import SysDictionary from '@/application/dictionary/SysDictionary';
 import BizDictionary from '@/application/dictionary/BizDictionary';
 import bulkShipmentApi from '@/application/api/bulkShipmentApi';
 import productionScheduleApi from '@/application/api/productionScheduleApi';
-import type { BulkCostDto } from '@/application/model/dto/BulkCostDto.ts';
+import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto.ts';
 import type { BulkShipmentItemDto } from '@/application/model/dto/BulkShipmentItemDto';
 import type { ProductionScheduleItemDto } from '@/application/model/dto/ProductionScheduleItemDto';
 import BulkShipmentItems from '@/application/view/domain/shipment/BulkShipmentItems.vue';
@@ -179,7 +183,7 @@ import BulkShipmentStatus from '@/application/model/enums/BulkShipmentStatus';
 
 const props = defineProps<{ id: number }>();
 const emits = defineEmits(['deleted', 'saved']);
-const detail = useDataDetail<BulkCostDto>();
+const detail = useDataDetail<BulkShipmentDto>();
 const formRef = useTemplateRef<FormInstance>('formRef');
 const scheduleItems = ref<ProductionScheduleItemDto[]>([]);
 
@@ -189,19 +193,19 @@ const totalShipQuantity = computed(() => {
   return items.reduce((sum: number, item: BulkShipmentItemDto) => sum + (item.shipQuantity ?? 0), 0);
 });
 
-function canEdit(row: BulkCostDto | undefined) {
+function canEdit(row: BulkShipmentDto | undefined) {
   return row?.id && row?.status === BulkShipmentStatus.DRAFT.name;
 }
 
-function canDelete(row: BulkCostDto | undefined) {
+function canDelete(row: BulkShipmentDto | undefined) {
   return row?.id && row?.status === BulkShipmentStatus.DRAFT.name;
 }
 
-function canEffect(row: BulkCostDto | undefined) {
+function canEffect(row: BulkShipmentDto | undefined) {
   return row?.id && row?.status === BulkShipmentStatus.DRAFT.name;
 }
 
-function canRevoke(row: BulkCostDto | undefined) {
+function canRevoke(row: BulkShipmentDto | undefined) {
   return row?.id && row?.status === BulkShipmentStatus.EFFECTIVE.name;
 }
 
@@ -244,11 +248,11 @@ const handleSave = async () => {
   }
 };
 
-const handleEffect = async () => {
+const handleSubmit = async () => {
   await Notifier.messageConfirm('确认提交走货？提交后将计入排产已交货，并可在已走货状态下做成本单。');
   try {
     detail.startWriting();
-    await bulkShipmentApi.ship(props.id);
+    await bulkShipmentApi.submit(props.id);
     await load();
     Notifier.messageSuccess('已提交');
     emits('saved');

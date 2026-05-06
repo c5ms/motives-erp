@@ -211,6 +211,10 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "is_cost", columnDefinition = "boolean default false")
     private Boolean isCost = false;
 
+    // 是否已走货（订舱完成）
+    @Column(name = "is_shipped", columnDefinition = "boolean default false")
+    private Boolean isShipped = false;
+
     // 是否已完成加工费结算
     @Column(name = "is_settled", columnDefinition = "boolean default false")
     private Boolean isSettled = false;
@@ -384,8 +388,8 @@ public class BulkShipment extends AbstractDomainRoot {
 
     // ====== 业务方法 ======
 
-    public void ship() {
-        AssertionUtils.must(this.status == BulkShipmentStatus.DRAFT, "仅草稿可提交走货");
+    public void submit() {
+        AssertionUtils.must(this.status == BulkShipmentStatus.DRAFT, "仅草稿可提交");
         AssertionUtils.must(StringUtils.isNotBlank(this.invoiceNo), "发票号不能为空");
         AssertionUtils.must(this.shipDate != null, "出货日期不能为空");
         AssertionUtils.must(StringUtils.isNotBlank(this.paymentMethod), "付款方式不能为空");
@@ -396,11 +400,22 @@ public class BulkShipment extends AbstractDomainRoot {
     }
 
     public void revoke() {
-        AssertionUtils.must(this.status == BulkShipmentStatus.EFFECTIVE, "仅已走货可撤销");
-        AssertionUtils.must(this.bulkCost == null, "已做成本单不可撤销");
-        AssertionUtils.must(this.deliveryBookingId == null, "已绑定订舱的走货计划不可撤销");
+        AssertionUtils.must(this.status == BulkShipmentStatus.EFFECTIVE, "仅已确认可撤销");
+        AssertionUtils.must(this.deliveryRequestId == null, "已提交到出运委托不可撤销，请先在出运委托中移除");
+        AssertionUtils.must(this.deliveryBookingId == null, "已绑定订舱不可撤销，请先撤销订舱");
+        AssertionUtils.must(!Boolean.TRUE.equals(this.isShipped), "已走货不可撤销，请先撤销订舱");
         this.deliveryRequestId = null;
         this.status = BulkShipmentStatus.DRAFT;
+    }
+
+    public void markShipped() {
+        this.isShipped = true;
+    }
+
+    public void revokeShipment() {
+        AssertionUtils.must(!Boolean.TRUE.equals(this.isCost), "已做成本单不可撤销走货");
+        this.isShipped = false;
+        this.deliveryBookingId = null;
     }
 
     public void tidy() {

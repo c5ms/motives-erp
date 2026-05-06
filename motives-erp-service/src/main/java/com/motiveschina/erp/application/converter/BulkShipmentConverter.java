@@ -78,6 +78,7 @@ public class BulkShipmentConverter {
 
         dto.setEmlItemNo(shipment.getEmlItemNo());
         dto.setItemNo(shipment.getItemNo());
+        dto.setIsShipped(shipment.getIsShipped());
 
         var cost = shipment.getBulkCost();
         if (cost != null) {
