@@ -51,7 +51,7 @@ public class DeliveryBookingDocumentBuilder {
     public String buildBulkGroupKey(Long bookingId, BulkShipment shipment) {
         Long emlHeadId = shipment.getEmlHead() != null ? shipment.getEmlHead().getId() : null;
         if (emlHeadId == null) {
-            return null;
+            return bookingId + ":BULK:";
         }
         return bookingId + ":BULK:" + emlHeadId;
     }

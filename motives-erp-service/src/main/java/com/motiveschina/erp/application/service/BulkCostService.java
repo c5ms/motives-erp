@@ -476,14 +476,23 @@ public class BulkCostService {
         collectBookingFeeCurrencies(currencies, shipments);
 
         var exchangeRates = cost.getExchangeRates();
-        if (exchangeRates != null) {
-            exchangeRates.clear();
-        } else {
-            cost.setExchangeRates(new ArrayList<>());
+        if (exchangeRates == null) {
+            exchangeRates = new ArrayList<>();
+            cost.setExchangeRates(exchangeRates);
         }
-        if (!currencies.isEmpty()) {
-            ExchangeRateList rates = exchangeRateProvider.findAll(YearMonth.now(), currencies);
-            for (var currency : currencies) {
+
+        Set<String> existingCurrencies = exchangeRates.stream()
+            .map(BulkCostExchangeRate::getCurrency)
+            .filter(Objects::nonNull)
+            .collect(Collectors.toSet());
+
+        Set<String> newCurrencies = currencies.stream()
+            .filter(c -> !existingCurrencies.contains(c))
+            .collect(Collectors.toSet());
+
+        if (!newCurrencies.isEmpty()) {
+            ExchangeRateList rates = exchangeRateProvider.findAll(YearMonth.now(), newCurrencies);
+            for (var currency : newCurrencies) {
                 var er = cost.findOrCreateExchangeRate(currency);
                 er.setRate(rates.get(currency).orElse(null));
             }

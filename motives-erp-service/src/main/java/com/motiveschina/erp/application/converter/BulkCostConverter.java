@@ -11,10 +11,13 @@ import com.motiveschina.erp.application.model.dto.OtherFeeSimpleDto;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
+import com.motiveschina.erp.application.model.vo.DeliveryBookingVo;
+import com.motiveschina.erp.application.model.vo.DeliveryRequestVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.MaterialReceiptVo;
 import com.motiveschina.erp.application.model.vo.MaterialVo;
 import com.motiveschina.erp.application.model.vo.BulkShipmentVo;
+import com.motiveschina.erp.application.model.vo.ProductionScheduleVo;
 import com.motiveschina.erp.application.model.vo.StyleVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.bulk.cost.*;
@@ -23,6 +26,7 @@ import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingRepository;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
+import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFee;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
@@ -31,6 +35,7 @@ import com.motiveschina.erp.domain.core.model.PayeeType;
 import com.motiveschina.erp.framework.core.DomainRoot;
 import com.motiveschina.erp.framework.core.action.ActionManager;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -46,6 +51,7 @@ public class BulkCostConverter {
     private final BulkOtherCostRepository costOtherFeeRepository;
     private final DeliveryRequestRepository deliveryRequestRepository;
     private final DeliveryBookingRepository deliveryBookingRepository;
+    private final ProductionReportRepository productionReportRepository;
 
     public BulkCostDto toDto(BulkCost entity) {
         if (entity == null) return null;
@@ -288,16 +294,55 @@ public class BulkCostConverter {
         dto.setBulkShipmentCostNo(Optional.ofNullable(entity.getBulkCost()).map(c -> c.getNo().toString()).orElse(null));
         dto.setBulkShipmentCostStatus(Optional.ofNullable(entity.getBulkCost()).map(c -> c.getStatus() != null ? c.getStatus().name() : null).orElse(null));
 
+        var outbound = entity.getOutboundFactory();
+        var taking = entity.getTakingFactory();
+        var emlFactory = entity.getEmlFactory();
+        if (emlFactory == null && entity.getEmlHead() != null) {
+            emlFactory = entity.getEmlHead().getFactory();
+        }
+
+        dto.setOutboundFactoryId(outbound != null ? outbound.getId() : null);
+        dto.setOutboundFactory(Optional.ofNullable(outbound).map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null));
+        dto.setTakingFactoryId(taking != null ? taking.getId() : null);
+        dto.setTakingFactory(Optional.ofNullable(taking).map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null));
+        dto.setEmlFactoryId(emlFactory != null ? emlFactory.getId() : null);
+        dto.setEmlFactory(Optional.ofNullable(emlFactory).map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null));
+
+        dto.setDeliveryRequest(Optional.ofNullable(entity.getDeliveryRequestId())
+            .flatMap(deliveryRequestRepository::findById)
+            .map(d -> BeanUtil.copyProperties(d, DeliveryRequestVo.class))
+            .orElse(null));
+        dto.setDeliveryBooking(Optional.ofNullable(entity.getDeliveryBookingId())
+            .flatMap(deliveryBookingRepository::findById)
+            .map(d -> BeanUtil.copyProperties(d, DeliveryBookingVo.class))
+            .orElse(null));
+
+        var schedule = entity.getProductionSchedule();
+        if (schedule != null) {
+            dto.setProductionScheduleId(schedule.getId());
+            var scheduleVo = BeanUtil.copyProperties(schedule, ProductionScheduleVo.class);
+            var producedQty = productionReportRepository.findBySchedule_Id(schedule.getId()).stream()
+                .mapToInt(report -> report.getPackagingQuantity() != null ? report.getPackagingQuantity() : 0)
+                .sum();
+            scheduleVo.setProducedQty(producedQty);
+            if (CollectionUtils.isNotEmpty(schedule.getItems())) {
+                var deliveredSum = schedule.getItems().stream()
+                    .mapToInt(i -> i.getDeliveredQty() != null ? i.getDeliveredQty() : 0)
+                    .sum();
+                scheduleVo.setDeliveredQty(deliveredSum);
+            }
+            dto.setProductionSchedule(scheduleVo);
+            if (schedule.getContract() != null && schedule.getContract().getCompany() != null) {
+                dto.setCompany(BeanUtil.copyProperties(schedule.getContract().getCompany(), CompanyVo.class));
+            }
+        }
+
         dto.setBulkOrder(Optional.ofNullable(entity.getBulkOrder())
             .map(o -> BeanUtil.copyProperties(o, BulkOrderVo.class))
             .orElse(null));
 
         dto.setUnitPrice(Optional.ofNullable(entity.getBulkOrder())
             .map(o -> o.getUnitPrice())
-            .orElse(null));
-
-        dto.setOutboundFactory(Optional.ofNullable(entity.getOutboundFactory())
-            .map(f -> BeanUtil.copyProperties(f, FactoryVo.class))
             .orElse(null));
 
         dto.setSettlementCompany(Optional.ofNullable(entity.getSettlementCompany())

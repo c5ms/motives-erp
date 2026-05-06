@@ -89,19 +89,19 @@
                 <el-table :data="availableShipments" border size="small" max-height="300">
                   <el-table-column label="发票号" prop="invoiceNo" width="140" />
                   <el-table-column label="订单号" width="130">
-                    <template #default="{ row }">{{ row.productionSchedule?.bulkOrder?.no ?? '-' }}</template>
+                    <template #default="{ row }">{{ row.bulkOrder?.no ?? '-' }}</template>
                   </el-table-column>
                   <el-table-column label="客户订单号" width="120">
-                    <template #default="{ row }">{{ [row.productionSchedule?.bulkOrder?.po, row.productionSchedule?.bulkOrder?.poItem].filter(Boolean).join('-') || '-' }}</template>
+                    <template #default="{ row }">{{ [row.bulkOrder?.po, row.bulkOrder?.poItem].filter(Boolean).join('-') || '-' }}</template>
                   </el-table-column>
-                  <el-table-column label="排产工厂" width="100">
-                    <template #default="{ row }">{{ row.productionSchedule?.factory?.shortName }}</template>
+                  <el-table-column label="出货工厂" width="100">
+                    <template #default="{ row }">{{ row.outboundFactory?.shortName ?? '-' }}</template>
                   </el-table-column>
                   <el-table-column label="出货日期" prop="shipDate" width="100" align="center" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
                   <el-table-column label="出货数量" prop="shipQuantity" width="100" align="right" :formatter="appGridFormatter.number(0)" />
                   <el-table-column label="最后走货" prop="isFinal" width="85" align="center" :formatter="appGridFormatter.yesOrNo('最后走货', '分批走货')" />
                   <el-table-column label="币种" width="60" align="center">
-                    <template #default="{ row }">{{ row.productionSchedule?.bulkOrder?.currency ?? '-' }}</template>
+                    <template #default="{ row }">{{ row.bulkOrder?.currency ?? '-' }}</template>
                   </el-table-column>
                 </el-table>
               </div>
@@ -150,6 +150,7 @@ import SysDictionary from '@/application/dictionary/SysDictionary';
 import { SystemConsts } from '@/application/common/SystemConsts';
 import bulkCostApi from '@/application/api/bulkCostApi.ts';
 import type { BulkCostDto } from '@/application/model/dto/BulkCostDto';
+import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto';
 import type { BulkCostQuery } from '@/application/model/query/BulkCostQuery';
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
 import StyleSelectV2 from '@/application/view/support/select/StyleSelectV2.vue';
@@ -161,7 +162,7 @@ const creator = useDataEditor<{ customerId?: number; styleId?: number }>();
 const grid = useDataGrid<BulkCostDto>();
 const params = useDataGridParams<BulkCostQuery>({});
 const createForm = useTemplateRef<FormInstance>('createForm');
-const availableShipments = ref<BulkCostDto[]>([]);
+const availableShipments = ref<BulkShipmentDto[]>([]);
 const loadingAvailable = ref(false);
 
 const totalAvailableQty = computed(() => {

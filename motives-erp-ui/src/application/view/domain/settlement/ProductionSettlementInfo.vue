@@ -53,10 +53,9 @@ const saving = ref(false);
 
 const buildFormFromProps = () => {
   const s = props.settlement;
-  const isCreate = !s?.settler && !s?.settlementDate && !s?.remark;
   return {
     settler: s?.settler ?? '',
-    settlementDate: isCreate ? s?.settlementDate || dayjs().format('YYYY-MM-DD') : (s?.settlementDate ?? ''),
+    settlementDate: s?.settlementDate ,
     remark: s?.remark ?? '',
     invoiceRemark: s?.invoiceRemark ?? '',
   };

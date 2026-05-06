@@ -11,7 +11,7 @@
       <el-button :icon="Refresh" @click="loadRequests()">刷新</el-button>
     </template>
 
-    <el-table :data="requests" border empty-text="暂无关联委托" row-key="id" show-overflow-tooltip>
+    <el-table :data="requests" border empty-text="暂无关联委托" row-key="id" show-overflow-tooltip native-scrollbar>
       <el-table-column label="出运委托号" prop="no" width="130" />
       <el-table-column label="客户" prop="customerVo.shortName" width="95" />
       <el-table-column label="卖方" min-width="120" show-overflow-tooltip>

@@ -2,6 +2,7 @@ import client from '@/framework/util/apiClient.ts';
 import type { BulkMaterialCostDto } from '@/application/model/dto/BulkMaterialCostDto.ts';
 import type { BulkShipmentCostDetailDto } from '@/application/model/dto/BulkShipmentCostDetailDto.ts';
 import type { BulkCostDto } from '@/application/model/dto/BulkCostDto.ts';
+import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto.ts';
 import type { BulkCostQuery } from '@/application/model/query/BulkCostQuery.ts';
 import type { BulkCostSaveCommand } from '@/application/model/command/BulkCostSaveCommand.ts';
 import type { CurrencyExchangeRateDto } from '@/application/model/dto/CurrencyExchangeRateDto.ts';
@@ -22,11 +23,11 @@ const bulkCostApi = {
   },
 
   listAvailableShipments(customerId: number, styleId: number) {
-    return client.get<BulkCostDto[]>('bulkCost.listAvailableShipments', { customerId, styleId });
+    return client.get<BulkShipmentDto[]>('bulkCost.listAvailableShipments', { customerId, styleId });
   },
 
   listBoundShipments(costId: number) {
-    return client.get<BulkCostDto[]>('bulkCost.listBoundShipments', { costId });
+    return client.get<BulkShipmentDto[]>('bulkCost.listBoundShipments', { costId });
   },
 
   listMaterialCosts(costId: number) {

@@ -15,7 +15,7 @@
       </template>
       <el-button :icon="Refresh" :loading="loading.isLoading" @click="loadBulks">刷新</el-button>
     </template>
-    <el-table :data="bulksList" border empty-text="暂无走货计划" row-key="id" show-overflow-tooltip>
+    <el-table :data="bulksList" border empty-text="暂无走货计划" row-key="id" show-overflow-tooltip native-scrollbar>
       <el-table-column label="走货发票号" prop="invoiceNo" width="140" />
       <el-table-column label="往来账户" prop="company.shortName" width="140" show-overflow-tooltip />
       <el-table-column label="品牌" width="120">

@@ -16,7 +16,7 @@
       <el-button :icon="Refresh" :disabled="savingItemNo || recalculatingCosts" @click="loadShipments()">刷新</el-button>
     </template>
 
-    <el-table v-if="!isMaterial" :data="shipmentWithCosts" border empty-text="暂无大货出运（请先添加订舱委托）" row-key="id" show-overflow-tooltip>
+    <el-table v-if="!isMaterial" :data="shipmentWithCosts" border empty-text="暂无大货出运（请先添加订舱委托）" row-key="id" show-overflow-tooltip native-scrollbar>
       <el-table-column type="expand">
         <template #default="{row}">
           <div class="p-4 bg-gray-50">

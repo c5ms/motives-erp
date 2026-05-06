@@ -25,6 +25,7 @@
       <el-table-column label="费用类型" min-width="120">
         <template #default="{ row }">
           <app-dict-select v-if="row.isEditing && canEdit" v-model="row.item.feeType" :dictionary="SysDictionary.FeeType" clearable placeholder="请选择" @change="markChanged(row)"/>
+          <app-dict-select v-if="row.isEditing && canEdit" v-model="row.item.feeType" :dictionary="SysDictionary.FeeType" clearable placeholder="请选择" @change="markChanged(row)"/>
           <app-dict-render v-else :dictionary="SysDictionary.FeeType" :value="row.item.feeType"/>
         </template>
       </el-table-column>
@@ -36,7 +37,7 @@
       </el-table-column>
       <el-table-column align="right" label="预计金额 *" min-width="120">
         <template #default="{ row }">
-          <el-input-number v-if="row.isEditing && canEdit" v-model="row.item.expectedAmount" :min="0" :precision="2" class="w-full" controls-position="right" @change="markChanged(row)"/>
+          <el-input type="number" v-if="row.isEditing && canEdit" v-model="row.item.expectedAmount" :min="0" :precision="2" class="w-full" controls-position="right" @change="markChanged(row)"/>
           <span v-else>{{ row.item.expectedAmount != null ? utils.formatter.money(row.item.expectedAmount, {currency: row.item.currency}) : '-' }}</span>
         </template>
       </el-table-column>

@@ -580,6 +580,7 @@ import bulkCostApi from '@/application/api/bulkCostApi.ts'
 import type { BulkMaterialCostDto } from '@/application/model/dto/BulkMaterialCostDto'
 import type { BulkShipmentCostDetailDto } from '@/application/model/dto/BulkShipmentCostDetailDto'
 import type { BulkCostDto } from '@/application/model/dto/BulkCostDto.ts'
+import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto.ts'
 import type { CurrencyExchangeRateDto } from '@/application/model/dto/CurrencyExchangeRateDto'
 import type { OtherFeeSimpleDto } from '@/application/model/dto/OtherFeeSimpleDto'
 import { get } from '@vueuse/core'
@@ -592,7 +593,7 @@ const materialCosts = ref<BulkMaterialCostDto[]>([])
 const shippingCostDetails = ref<BulkShipmentCostDetailDto[]>([])
 
 const showShipmentSelector = ref(false)
-const availableShipments = ref<BulkCostDto[]>([])
+const availableShipments = ref<BulkShipmentDto[]>([])
 const availableTableRef = ref<any>(null)
 const selectedShipmentIds = ref<number[]>([])
 const loadingAvailable = ref(false)
@@ -756,7 +757,7 @@ const onDialogOpen = () => {
   loadAvailableShipments()
 }
 
-const handleSelectionChange = (selection: BulkCostDto[]) => {
+const handleSelectionChange = (selection: BulkShipmentDto[]) => {
   selectedShipmentIds.value = selection.map(s => s.id!)
 }
 
@@ -776,7 +777,7 @@ const handleConfirmAdd = async () => {
   }
 }
 
-const handleRemoveShipment = async (shipment: BulkCostDto) => {
+const handleRemoveShipment = async (shipment: BulkShipmentDto) => {
   await Notifier.messageConfirm('确定移除该出货单？')
   try {
     detail.startWriting()
@@ -830,7 +831,7 @@ const handleSaveRates = async () => {
   }
 }
 
-const handleCustomsTaxRateChange = async (row: BulkCostDto) => {
+const handleCustomsTaxRateChange = async (row: BulkShipmentDto) => {
   if (!row.customsUnitPrice || !row.customsTaxRate || !row.shipQuantity) {
     row.customsTaxAmount = 0
   } else {
