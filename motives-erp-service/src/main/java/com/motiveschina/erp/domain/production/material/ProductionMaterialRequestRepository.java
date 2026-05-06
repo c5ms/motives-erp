@@ -12,12 +12,12 @@ import java.util.Optional;
 @Repository
 public interface ProductionMaterialRequestRepository extends DomainRepository<ProductionMaterialRequest, Long> {
 
-    List<ProductionMaterialRequest> findByScheduleId(Long scheduleId);
+    List<ProductionMaterialRequest> findByProductionSchedule_Id(Long scheduleId);
 
     @Query("SELECT r FROM ProductionMaterialRequest r WHERE r.returnDoc.id = :returnId")
     List<ProductionMaterialRequest> findByReturnId(@Param("returnId") Long returnId);
 
-    void deleteByScheduleId(Long scheduleId);
+    void deleteByProductionSchedule_Id(Long scheduleId);
 
     @Modifying
     @Query("DELETE FROM ProductionMaterialRequestItem i WHERE i.productionScheduleItem.id = :productionScheduleItemId")
@@ -29,20 +29,16 @@ public interface ProductionMaterialRequestRepository extends DomainRepository<Pr
 
     @Query("SELECT r FROM ProductionMaterialRequest r " +
            "WHERE r.material.id = :materialId " +
-           "AND r.schedule.bulkOrder.id IN :bulkOrderIds " +
+           "AND r.productionSchedule.bulkOrder.id IN :bulkOrderIds " +
            "AND (r.isReady IS NULL OR r.isReady = false) " +
            "ORDER BY r.id ASC")
     List<ProductionMaterialRequest> findByMaterialIdAndBulkOrderIds(
         @Param("materialId") Long materialId,
         @Param("bulkOrderIds") List<Long> bulkOrderIds);
 
-    /**
-     * 查询匹配的产线物料需求（BOM物料列表 + 订单列表）
-     * 场景：采购收料时按BOM物料匹配产线物料需求
-     */
     @Query("SELECT r FROM ProductionMaterialRequest r " +
            "WHERE r.bulkMaterial.id IN :bulkMaterialIds " +
-           "AND r.schedule.bulkOrder.id IN :bulkOrderIds " +
+           "AND r.productionSchedule.bulkOrder.id IN :bulkOrderIds " +
            "AND (r.isReady IS NULL OR r.isReady = false) " +
            "ORDER BY r.id ASC")
     List<ProductionMaterialRequest> findByBulkMaterialIdInAndBulkOrderIds(

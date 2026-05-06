@@ -1,0 +1,223 @@
+<template>
+  <app-page :is-loading="detail.isLoading" :is-ready="detail.isReady" use-scrollbar>
+    <hero-header :title="detail.data!.no ?? '新建物料采购单'">
+      <template #meta>
+        <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="detail.data!.category" text />
+      </template>
+      <template #stats>
+        <hero-stat label="状态">
+          <app-dict-render :dictionary="SysDictionary.PurchaseRequestStatus" :value="detail.data!.status" text />
+        </hero-stat>
+      </template>
+    </hero-header>
+
+    <template #buttons>
+      <el-button-group>
+        <el-button v-if="PurchaseRequestService.canSubmit(detail.data!)" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSubmit()">提交</el-button>
+        <el-button v-if="PurchaseRequestService.canRevoke(detail.data!)" :icon="Close" :loading="detail.isWriting" type="warning" @click="handleRevoke()">撤销</el-button>
+        <el-button v-if="PurchaseRequestService.canDelete(detail.data!)" :icon="Delete" :loading="detail.isWriting" type="danger" @click="handleDelete()">删除</el-button>
+      </el-button-group>
+    </template>
+
+    <div class="space-y-1">
+      <div class="flex gap-1 mt-1">
+        <app-panel :icon="InfoFilled" title="款式" class="w-55">
+          <template #buttons>
+            <el-button-group>
+              <el-button v-if="detail.isEditing" :icon="Refresh" :loading="detail.isWriting" link @click="showChangeStyleDialog = true">变更</el-button>
+            </el-button-group>
+          </template>
+          <style-card :style="detail.data?.style" />
+        </app-panel>
+
+        <app-panel :icon="Odometer" title="采购单信息" class="grow">
+          <template #buttons>
+            <el-button-group>
+              <el-button v-if="detail.isEditing" :icon="Document" :loading="detail.isWriting" type="success" @click="handleSave()">保存</el-button>
+              <el-button v-if="!detail.isEditing && PurchaseRequestService.canEdit(detail.data!)" :icon="Edit" :loading="detail.isWriting" type="primary" @click="detail.startEdit()">修改</el-button>
+              <el-button v-if="detail.isEditing" :icon="CircleClose" :loading="detail.isWriting" type="primary" @click="detail.cancelEdit()">取消</el-button>
+            </el-button-group>
+          </template>
+          <div v-if="detail.isReady">
+            <el-form ref="formRef" :model="detail.data" :disabled="!detail.isEditing" class="pr-8" label-width="8em">
+              <div class="grid grid-cols-4 gap-x-12">
+                <el-form-item label="采购单号">
+                  <span>{{ detail.data.no || '-' }}</span>
+                </el-form-item>
+                <el-form-item label="物料类型" prop="category" :rules="[{ required: true, message: '物料类型必填' }]">
+                  <app-dict-select v-model="detail.data.category" :dictionary="SysDictionary.MaterialCategory" clearable placeholder="请选择物料类型" />
+                </el-form-item>
+                <el-form-item label="计划排产工厂" prop="planFactoryId">
+                  <factory-select-v2 v-model="detail.data.planFactoryId" clearable placeholder="请选择计划排产工厂" />
+                </el-form-item>
+              </div>
+
+              <div class="grid grid-cols-4 gap-x-12">
+                <el-form-item label="客户" prop="customerId" :rules="[{ required: true, message: '客户必填' }]">
+                  <customer-select-v2
+                    v-model="detail.data.customerId"
+                    class="w-full"
+                    clearable
+                    placeholder="请选择客户"
+                    @select="
+                      customer => {
+                        detail.data.customer = customer ?? undefined;
+                      }
+                    "
+                  />
+                </el-form-item>
+                <el-form-item label="款名" prop="styleId">
+                  <style-select-v2 v-model="detail.data.styleId" class="w-full" clearable placeholder="请选择款式" />
+                </el-form-item>
+                <el-form-item label="款号">
+                  <span>{{ detail.data.style?.styleNo || '-' }}</span>
+                </el-form-item>
+              </div>
+
+              <div class="grid grid-cols-4 gap-x-12">
+                <el-form-item label="计划加贸手册" prop="planEmlHeadId">
+                  <sas-npts-eml-selector v-model="detail.data.planEmlHeadId" clearable placeholder="请选择计划加贸手册" />
+                </el-form-item>
+              </div>
+
+              <el-form-item class="col-span-4" label="备注" prop="remark">
+                <el-input v-model.trim="detail.data.remark" :rows="3" clearable maxlength="500" type="textarea" />
+              </el-form-item>
+            </el-form>
+          </div>
+        </app-panel>
+      </div>
+
+      <material-purchase-order-items :order="detail.data!" @saved="loadDetail()" />
+    </div>
+
+    <style-select-window v-model="showChangeStyleDialog" @change="handleStyleChange" />
+  </app-page>
+</template>
+
+<script lang="ts" setup>
+import { ref, useTemplateRef } from 'vue';
+import { Check, CircleClose, Close, Delete, Document, Edit, InfoFilled, Odometer, Refresh } from '@element-plus/icons-vue';
+import AppPage from '@/framework/layout/AppPage.vue';
+import type { PurchaseRequestDto } from '@/application/model/dto/PurchaseRequestDto';
+import purchaseRequestApi from '@/application/api/purchaseRequestApi.ts';
+import Notifier from '@/framework/util/Notifier.ts';
+import AppPanel from '@/framework/component/AppPanel.vue';
+import AppDictRender from '@/framework/component/AppDictRender.vue';
+import AppDictSelect from '@/framework/component/AppDictSelect.vue';
+import SysDictionary from '@/application/dictionary/SysDictionary.ts';
+import useDataDetail from '@/framework/util/useDataDetail.ts';
+import PurchaseRequestService from '@/application/service/PurchaseRequestService.ts';
+import type { FormInstance } from 'element-plus';
+import { get } from '@vueuse/core';
+import PurchaseRequestItems from '@/application/view/domain/material/PurchaseRequestItems.vue';
+import StyleSelectV2 from '@/application/view/support/select/StyleSelectV2.vue';
+import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
+import StyleSelectWindow from '@/application/view/support/select/StyleSelectWindow.vue';
+import StyleCard from '@/application/view/domain/style/StyleCard.vue';
+import type { StyleDto } from '@/application/model/dto/StyleDto';
+import HeroHeader from '@/application/view/common/HeroHeader.vue';
+import HeroStat from '@/application/view/common/HeroStat.vue';
+import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.vue';
+import SasNptsEmlSelector from '@/application/view/support/select/SasNptsEmlSelector.vue';
+
+const props = defineProps<{
+  id: number;
+}>();
+
+const emits = defineEmits(['deleted']);
+
+const detail = useDataDetail<PurchaseRequestDto>();
+const formRef = useTemplateRef<FormInstance>('formRef');
+const showChangeStyleDialog = ref(false);
+
+const loadDetail = async () => {
+  try {
+    detail.startLoading();
+    if (props.id <= 0) {
+      detail.load({
+        status: 'DRAFT',
+        items: [],
+      } as PurchaseRequestDto);
+    } else {
+      const data = await purchaseRequestApi.getById(props.id);
+      detail.load(data);
+    }
+  } finally {
+    detail.finishLoading();
+  }
+};
+
+const handleSave = async () => {
+  try {
+    await get(formRef)?.validate();
+    detail.startWriting();
+    const saved = await purchaseRequestApi.save(detail.data);
+    detail.merge(saved);
+    detail.endEdit();
+    Notifier.messageSuccess('物料采购单信息已保存');
+    await loadDetail();
+  } catch (e) {
+    if (e !== 'cancel') {
+      console.error('保存物料采购单失败:', e);
+      Notifier.messageError('保存失败：' + (e as Error).message);
+    }
+  } finally {
+    detail.finishWriting();
+  }
+};
+
+const handleSubmit = async () => {
+  try {
+    await Notifier.messageConfirm('确认提交该物料采购单吗？');
+    detail.startWriting();
+    const resp = await purchaseRequestApi.submit(detail.data!.id!);
+    detail.merge(resp);
+    detail.endEdit();
+    Notifier.messageSuccess('物料采购单提交成功');
+    await loadDetail();
+  } finally {
+    detail.finishWriting();
+  }
+};
+
+const handleRevoke = async () => {
+  try {
+    await Notifier.messageConfirm('确认撤销该物料采购单吗？');
+    detail.startWriting();
+    const resp = await purchaseRequestApi.revoke(detail.data!.id!);
+    detail.merge(resp);
+    detail.endEdit();
+    Notifier.messageSuccess('物料采购单已撤销');
+    await loadDetail();
+  } catch (error) {
+    console.error('撤销物料采购单失败:', error);
+  } finally {
+    detail.finishWriting();
+  }
+};
+
+const handleDelete = async () => {
+  try {
+    await Notifier.messageConfirm('确认删除该物料采购单吗？');
+    detail.startWriting();
+    await purchaseRequestApi.delete(detail.data!.id!);
+    Notifier.messageSuccess('物料采购单删除成功');
+    emits('deleted');
+  } catch (error) {
+    console.error('删除物料采购单失败:', error);
+  } finally {
+    detail.finishWriting();
+  }
+};
+
+const handleStyleChange = (newStyle: StyleDto | null) => {
+  if (newStyle) {
+    detail.data.style = newStyle;
+    detail.data.styleId = newStyle.id;
+    Notifier.messageSuccess('款式已变更');
+  }
+};
+
+loadDetail();
+</script>

@@ -32,7 +32,7 @@
           <el-table-column label="业务类型" prop="biz" align="center" width="110" :formatter="appGridFormatter.dict(SysDictionary.PaymentRequestBiz)" />
           <el-table-column label="合同编号" min-width="130">
             <template #default="{ row }">
-              {{ row.materialPurchaseContract?.no ?? row.productionContract?.no ?? '' }}
+              {{ row.purchaseOrder?.no ?? row.productionContract?.no ?? '' }}
             </template>
           </el-table-column>
           <el-table-column label="收款方" min-width="120">
@@ -156,7 +156,7 @@ import PaymentRequestBiz from "@/application/model/enums/PaymentRequestBiz";
 import paymentRequestApi from "@/application/api/paymentRequestApi";
 import type { PaymentRequestDto } from "@/application/model/dto/PaymentRequestDto";
 import type { PaymentRequestQuery } from "@/application/model/query/PaymentRequestQuery";
-import type { MaterialPurchaseContractDto } from "@/application/model/dto/MaterialPurchaseContractDto";
+import type { PurchaseOrderDto } from "@/application/model/dto/PurchaseOrderDto";
 import type { ProductionContractDto } from "@/application/model/dto/ProductionContractDto";
 import PaymentRequestEdit from "@/application/view/domain/payment/PaymentRequestEdit.vue";
 import Notifier from "@/framework/util/Notifier";
@@ -179,13 +179,13 @@ const params = useDataGridParams<PaymentRequestQuery>({});
 const createEditor = useDataEditor<CreateFormData>();
 const createForm = useTemplateRef<FormInstance>('createForm');
 
-const availableContracts = ref<(MaterialPurchaseContractDto | ProductionContractDto)[]>([]);
+const availableContracts = ref<(PurchaseOrderDto | ProductionContractDto)[]>([]);
 
 const isAdvancePayment = computed(() => {
   return createEditor.data.biz === 'PURCHASE_ADVANCE' || createEditor.data.biz === 'PRODUCTION_ADVANCE';
 });
 
-function formatAdvanceContractNo(contract: MaterialPurchaseContractDto | ProductionContractDto) {
+function formatAdvanceContractNo(contract: PurchaseOrderDto | ProductionContractDto) {
   return contract.no ?? '';
 }
 

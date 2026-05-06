@@ -1,7 +1,7 @@
 package com.motiveschina.erp.domain.inventory.transfer;
 
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchasePurpose;
+import com.motiveschina.erp.domain.purchase.order.PurchasePurpose;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.material.Material;
@@ -90,7 +90,7 @@ public class MaterialTransferSchedule extends AbstractDomainRoot {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "purpose", length = 20)
-    private MaterialPurchasePurpose purpose;
+    private PurchasePurpose purpose;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "original_factory_id")
@@ -120,7 +120,7 @@ public class MaterialTransferSchedule extends AbstractDomainRoot {
         transfer.bulkMaterialId = plan.getBulkMaterial() != null ? plan.getBulkMaterial().getId() : null;
         transfer.customer = plan.getCustomer();
 
-        transfer.purpose = MaterialPurchasePurpose.BULK;
+        transfer.purpose = PurchasePurpose.BULK;
         transfer.isCustomerSpecified = Boolean.TRUE.equals(plan.getIsCustomerSpecified());
         return transfer;
     }

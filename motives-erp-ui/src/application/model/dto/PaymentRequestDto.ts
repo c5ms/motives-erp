@@ -1,26 +1,15 @@
-import type { CompanyDto } from './CompanyDto';
-import type { SupplierDto } from './SupplierDto';
-import type { FactoryDto } from './FactoryDto';
-import type { ForwarderDto } from './ForwarderDto';
-import type { MaterialPurchaseSettlementDto } from './MaterialPurchaseSettlementDto';
-import type { ProductionSettlementDto } from './ProductionSettlementDto';
-import type { DeliveryBookingSettlementDto } from './DeliveryBookingSettlementDto';
-import type { PaymentRequestAdvanceOffsetDto } from './PaymentRequestAdvanceOffsetDto';
-import type { MaterialPurchaseContractDto } from './MaterialPurchaseContractDto';
-import type { ProductionContractDto } from './ProductionContractDto';
-import type { LogisticsBillRequestDto } from './LogisticsBillRequestDto';
-import type { PaymentRequestLogisticsDeptDto } from './PaymentRequestLogisticsDeptDto';
-import type { OtherFeeDto } from './OtherFeeDto';
-
-export type PayeeType = 'SUPPLIER' | 'FACTORY' | 'CUSTOMER' | 'FORWARDER' | 'THIRD_COMPANY';
-
-export interface PaymentRequestAction {
-  edit?: boolean;
-  submit?: boolean;
-  revoke?: boolean;
-  delete?: boolean;
-  confirmPayment?: boolean;
-}
+import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
+import type { DeliveryBookingSettlementDto } from '@/application/model/dto/DeliveryBookingSettlementDto.ts';
+import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
+import type { ForwarderDto } from '@/application/model/dto/ForwarderDto.ts';
+import type { OtherFeeDto } from '@/application/model/dto/OtherFeeDto.ts';
+import type { PaymentRequestAdvanceOffsetDto } from '@/application/model/dto/PaymentRequestAdvanceOffsetDto.ts';
+import type { PaymentRequestLogisticsDeptDto } from '@/application/model/dto/PaymentRequestLogisticsDeptDto.ts';
+import type { ProductionContractDto } from '@/application/model/dto/ProductionContractDto.ts';
+import type { ProductionSettlementDto } from '@/application/model/dto/ProductionSettlementDto.ts';
+import type { PurchaseOrderDto } from '@/application/model/dto/PurchaseOrderDto.ts';
+import type { PurchaseSettlementDto } from '@/application/model/dto/PurchaseSettlementDto.ts';
+import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
 
 export interface PaymentRequestDto {
   id?: number;
@@ -30,41 +19,43 @@ export interface PaymentRequestDto {
   no?: string;
   biz?: string;
   companyId?: number;
-  company?: CompanyDto;
+  company?: Partial<CompanyDto>;
   supplierId?: number;
-  supplier?: SupplierDto;
+  supplier?: Partial<SupplierDto>;
   factoryId?: number;
-  factory?: FactoryDto;
+  factory?: Partial<FactoryDto>;
   forwarderId?: number;
-  forwarder?: ForwarderDto;
-  payeeType?: PayeeType;
+  forwarder?: Partial<ForwarderDto>;
+  payeeType?: string;
   payeeId?: number;
   payeeName?: string;
   currency?: string;
   paymentMethod?: string;
   totalAmount?: number;
-  /** 预付款抵扣合计（采购/加工付款详情） */
   advanceOffsetTotalAmount?: number;
-  /** 预付款申请：已被核销抵扣的合计 */
   advanceConsumedAmount?: number;
-  /** 预付款申请：剩余可抵扣金额 */
   advanceRemainingAmount?: number;
   status?: string;
   submittedAt?: string;
   paidAt?: string;
   remark?: string;
-  materialPurchaseContractId?: number;
-  materialPurchaseContract?: MaterialPurchaseContractDto;
+  purchaseOrderId?: number;
+  purchaseOrder?: Partial<PurchaseOrderDto>;
   productionContractId?: number;
-  productionContract?: ProductionContractDto;
+  productionContract?: Partial<ProductionContractDto>;
   advancePaymentRatio?: number;
   contractTotalAmount?: number;
-  materialSettlements?: MaterialPurchaseSettlementDto[];
-  productionSettlements?: ProductionSettlementDto[];
-  deliveryBookingSettlements?: DeliveryBookingSettlementDto[];
-  logisticsBillRequests?: LogisticsBillRequestDto[];
-  logisticsDepts?: PaymentRequestLogisticsDeptDto[];
-  otherFees?: OtherFeeDto[];
-  advanceOffsets?: PaymentRequestAdvanceOffsetDto[];
-  $action?: PaymentRequestAction;
+  materialSettlements?: Array<PurchaseSettlementDto>;
+  productionSettlements?: Array<ProductionSettlementDto>;
+  logisticsDepts?: Array<PaymentRequestLogisticsDeptDto>;
+  deliveryBookingSettlements?: Array<DeliveryBookingSettlementDto>;
+  otherFees?: Array<OtherFeeDto>;
+  advanceOffsets?: Array<PaymentRequestAdvanceOffsetDto>;
+  $action?: {
+    edit?: boolean;
+    submit?: boolean;
+    delete?: boolean;
+    revoke?: boolean;
+    confirmPayment?: boolean;
+  };
 }

@@ -1,4 +1,4 @@
-import type { CompanyDto } from './CompanyDto';
+import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
 
 export interface LogisticsBillRequestDeptDto {
   id?: number;
@@ -7,7 +7,7 @@ export interface LogisticsBillRequestDeptDto {
   deptId?: number;
   deptName?: string;
   companyId?: number;
-  company?: CompanyDto;
+  company?: Partial<CompanyDto>;
   amount?: number;
   isPaid?: boolean;
   paymentRequestId?: number;

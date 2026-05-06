@@ -24,20 +24,20 @@ public class ProductionContractVo {
     @Schema(description = "生产工厂ID")
     private Long productionFactoryId;
 
-    @Schema(description = "生产工厂")
-    private FactoryVo factory;
+    @Schema(description = "生产工厂名称")
+    private String productionFactoryName;
 
     @Schema(description = "客户ID")
     private Long customerId;
 
-    @Schema(description = "客户")
-    private CustomerVo customer;
+    @Schema(description = "客户名称")
+    private String customerName;
 
     @Schema(description = "收款工厂ID")
     private Long paymentFactoryId;
 
-    @Schema(description = "收款工厂")
-    private FactoryVo paymentFactory;
+    @Schema(description = "收款工厂名称")
+    private String paymentFactoryName;
 
     @Schema(description = "公司ID")
     private Long companyId;

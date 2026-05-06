@@ -15,6 +15,13 @@ public class BulkMaterialCostDto {
 
     private Long id;
 
+    private Long bulkShipmentCostId;
+
+    private Long bulkShipmentId;
+
+    @Schema(description = "大货出货信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private BulkShipmentVo bulkShipment;
+
     private BigDecimal consumeQty;
 
     private BigDecimal ledgerQty;
@@ -42,16 +49,12 @@ public class BulkMaterialCostDto {
 
     private MaterialCategory materialCategory;
 
-    private OrderNo contractNo;
+    @Schema(description = "采购单号")
+    private OrderNo purchaseOrderNo;
 
     private BigDecimal taxRate;
 
     private LocalDate shipDate;
-
-    private Long shipmentId;
-
-    @Schema(description = "出货信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private ShipmentVo shipment;
 
     private Long productionScheduleId;
 
@@ -63,17 +66,23 @@ public class BulkMaterialCostDto {
     @Schema(description = "物料信息", accessMode = Schema.AccessMode.READ_ONLY)
     private MaterialVo material;
 
-    private Long receiptItemId;
+    private Long materialBatchId;
 
-    private Long receiptId;
+    private Long materialReceiptId;
 
     @Schema(description = "收料信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private MaterialPurchaseReceiptVo receipt;
+    private MaterialReceiptVo materialReceipt;
 
-    private Long settlementId;
+    @Schema(description = "采购结算单ID")
+    private Long purchaseSettlementId;
 
-    @Schema(description = "结算信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private MaterialPurchaseSettlementVo settlement;
+    @Schema(description = "采购结算信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private PurchaseSettlementVo purchaseSettlement;
+
+    private Long purchaseOrderId;
+
+    @Schema(description = "采购单信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private PurchaseOrderVo purchaseOrder;
 
     private Long supplierId;
 
@@ -100,10 +109,10 @@ public class BulkMaterialCostDto {
     @Schema(description = "款式信息", accessMode = Schema.AccessMode.READ_ONLY)
     private StyleVo style;
 
-    private Long orderId;
+    private Long bulkOrderId;
 
-    @Schema(description = "订单信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private BulkOrderVo order;
+    @Schema(description = "大货订单信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private BulkOrderVo bulkOrder;
 
     @Schema(description = "出运费用分摊明细", accessMode = Schema.AccessMode.READ_ONLY)
     private java.util.List<BulkMaterialCostFreightDto> freightCosts;

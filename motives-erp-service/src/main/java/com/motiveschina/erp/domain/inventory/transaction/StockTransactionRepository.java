@@ -15,7 +15,7 @@ import java.util.Optional;
 @Repository
 public interface StockTransactionRepository extends DomainRepository<StockTransaction, Long> {
 
-    List<StockTransaction> findByDirectionAndBizAndPurchaseReceipt_Id(StockTransactionType direction, StockTransactionBiz biz, Long purchaseReceiptId);
+    List<StockTransaction> findByDirectionAndBizAndMaterialReceipt_Id(StockTransactionType direction, StockTransactionBiz biz, Long materialReceiptId);
 
     @Query("SELECT COUNT(t) > 0 FROM StockTransaction t WHERE t.stock.id = :stockId " +
         "AND t.direction = com.motiveschina.erp.domain.inventory.transaction.StockTransactionType.OUT " +
@@ -51,7 +51,7 @@ public interface StockTransactionRepository extends DomainRepository<StockTransa
     List<StockTransaction> findByDirectionAndBizAndProductionReturn_Id(StockTransactionType direction, StockTransactionBiz biz, Long productionMaterialReturnId);
 
     /** 采购退料：按收料条目 ID 查找对应的入库交易（用于找到对应 Stock） */
-    Optional<StockTransaction> findByDirectionAndBizAndPurchaseReceiptItem_Id(StockTransactionType direction, StockTransactionBiz biz, Long purchaseReceiptItemId);
+    Optional<StockTransaction> findByDirectionAndBizAndMaterialBatch_Id(StockTransactionType direction, StockTransactionBiz biz, Long materialBatchId);
 
     /** 按生产计划+物料查入库交易（采购收料入库） */
     @Query("SELECT t FROM StockTransaction t " +

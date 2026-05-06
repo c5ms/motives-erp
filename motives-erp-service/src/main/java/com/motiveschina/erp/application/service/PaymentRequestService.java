@@ -1,25 +1,22 @@
 package com.motiveschina.erp.application.service;
 
-import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.motiveschina.erp.application.converter.DeliveryBookingSettlementConverter;
-import com.motiveschina.erp.application.converter.MaterialPurchaseSettlementConverter;
+import com.motiveschina.erp.application.converter.PurchaseSettlementConverter;
 import com.motiveschina.erp.application.converter.PaymentRequestConverter;
 import com.motiveschina.erp.application.converter.ProductionSettlementConverter;
 import com.motiveschina.erp.application.converter.LogisticsBillRequestConverter;
 import com.motiveschina.erp.application.model.dto.DeliveryBookingSettlementDto;
 import com.motiveschina.erp.application.model.dto.LogisticsBillRequestDeptDto;
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseSettlementDto;
+import com.motiveschina.erp.application.model.dto.PurchaseSettlementDto;
 import com.motiveschina.erp.application.model.dto.PaymentRequestAdvanceOffsetSaveItem;
 import com.motiveschina.erp.application.model.dto.PaymentRequestContractAdvanceGroupDto;
 import com.motiveschina.erp.application.model.dto.PaymentRequestDto;
 import com.motiveschina.erp.application.model.dto.OtherFeeSimpleDto;
 import com.motiveschina.erp.application.model.dto.ProductionSettlementDto;
 import com.motiveschina.erp.application.model.query.PaymentRequestQuery;
-import com.motiveschina.erp.application.model.vo.CustomerVo;
-import com.motiveschina.erp.application.model.vo.FactoryVo;
-import com.motiveschina.erp.application.model.vo.MaterialPurchaseContractVo;
+import com.motiveschina.erp.application.model.vo.PurchaseOrderVo;
 import com.motiveschina.erp.application.model.vo.ProductionContractVo;
 import com.motiveschina.erp.application.manager.PaymentManager;
 import com.motiveschina.erp.application.infra.ServiceUtils;
@@ -30,9 +27,9 @@ import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequestStatus;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFee;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeRepository;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeStatus;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContract;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractRepository;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractStatus;
+import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
+import com.motiveschina.erp.domain.purchase.order.PurchaseOrderRepository;
+import com.motiveschina.erp.domain.purchase.order.PurchaseOrderStatus;
 import com.motiveschina.erp.domain.financial.payment.PaymentRequest;
 import com.motiveschina.erp.domain.financial.payment.PaymentRequestAdvanceOffset;
 import com.motiveschina.erp.domain.financial.payment.PaymentRequestAdvanceOffsetRepository;
@@ -46,8 +43,8 @@ import com.motiveschina.erp.domain.production.schedule.ProductionContract;
 import com.motiveschina.erp.domain.production.schedule.ProductionContractRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionContractStatus;
 import com.motiveschina.erp.domain.financial.settlement.DeliveryBookingSettlementRepository;
-import com.motiveschina.erp.domain.financial.settlement.MaterialPurchaseSettlement;
-import com.motiveschina.erp.domain.financial.settlement.MaterialPurchaseSettlementRepository;
+import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlement;
+import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlementRepository;
 import com.motiveschina.erp.domain.financial.settlement.ProductionSettlement;
 import com.motiveschina.erp.domain.financial.settlement.ProductionSettlementRepository;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
@@ -92,10 +89,10 @@ public class PaymentRequestService {
     private final PaymentRequestRepository paymentRequestRepository;
     private final PaymentRequestAdvanceOffsetRepository advanceOffsetRepository;
     private final PaymentRequestSettlementOffsetRepository settlementOffsetRepository;
-    private final MaterialPurchaseSettlementRepository materialSettlementRepository;
+    private final PurchaseSettlementRepository materialSettlementRepository;
     private final ProductionSettlementRepository productionSettlementRepository;
     private final DeliveryBookingSettlementRepository deliveryBookingSettlementRepository;
-    private final MaterialPurchaseContractRepository materialPurchaseContractRepository;
+    private final PurchaseOrderRepository materialPurchaseContractRepository;
     private final ProductionContractRepository productionContractRepository;
     private final CompanyRepository companyRepository;
     private final SupplierRepository supplierRepository;
@@ -104,7 +101,7 @@ public class PaymentRequestService {
     private final CustomerRepository customerRepository;
     private final ThirdCompanyRepository thirdCompanyRepository;
     private final PaymentRequestConverter converter;
-    private final MaterialPurchaseSettlementConverter materialSettlementConverter;
+    private final PurchaseSettlementConverter materialSettlementConverter;
     private final ProductionSettlementConverter productionSettlementConverter;
     private final DeliveryBookingSettlementConverter deliveryBookingSettlementConverter;
     private final LogisticsBillRequestConverter logisticsBillRequestConverter;
@@ -205,7 +202,7 @@ public class PaymentRequestService {
     }
 
     @Transactional(readOnly = true)
-    public List<MaterialPurchaseSettlementDto> listAvailableMaterialSettlements(Long paymentRequestId) {
+    public List<PurchaseSettlementDto> listAvailableMaterialSettlements(Long paymentRequestId) {
         var paymentRequest = paymentRequestRepository.require(paymentRequestId);
         AssertionUtils.must(paymentRequest.getBiz() == PaymentRequestBiz.PURCHASE, "业务类型不正确");
         AssertionUtils.must(paymentRequest.getSupplier() != null, "收款方未设置");
@@ -262,7 +259,7 @@ public class PaymentRequestService {
         AssertionUtils.must(paymentRequest.canEdit(), "只有草稿可编辑");
 
         var settlement = materialSettlementRepository.require(settlementId);
-        Long contractId = settlement.getContract().getId();
+        Long contractId = settlement.getPurchaseOrder().getId();
 
         Set<Long> affectedAdvances = new HashSet<>(
             advanceOffsetRepository.findAdvancePaymentRequestIdsBySettlementPaymentRequestIdAndContractId(paymentRequestId, contractId));
@@ -286,7 +283,7 @@ public class PaymentRequestService {
         AssertionUtils.must(paymentRequest.canEdit(), "只有草稿可编辑");
 
         var settlement = productionSettlementRepository.require(settlementId);
-        Long contractId = settlement.getContract().getId();
+        Long contractId = settlement.getProductionContract().getId();
 
         Set<Long> affectedAdvances = new HashSet<>(
             advanceOffsetRepository.findAdvancePaymentRequestIdsBySettlementPaymentRequestIdAndContractId(paymentRequestId, contractId));
@@ -423,11 +420,11 @@ public class PaymentRequestService {
         Map<Long, BigDecimal> map = new LinkedHashMap<>();
         if (pr.getBiz() == PaymentRequestBiz.PURCHASE) {
             for (var s : materialSettlementRepository.findByPaymentRequestId(pr.getId())) {
-                map.merge(s.getContract().getId(), roundMoney(s.getTotalAmount()), BigDecimal::add);
+                map.merge(s.getPurchaseOrder().getId(), roundMoney(s.getTotalAmount()), BigDecimal::add);
             }
         } else if (pr.getBiz() == PaymentRequestBiz.PRODUCTION) {
             for (var s : productionSettlementRepository.findByPaymentRequestId(pr.getId())) {
-                map.merge(s.getContract().getId(), roundMoney(s.getTotalAmount()), BigDecimal::add);
+                map.merge(s.getProductionContract().getId(), roundMoney(s.getTotalAmount()), BigDecimal::add);
             }
         }
         return map;
@@ -435,8 +432,8 @@ public class PaymentRequestService {
 
     private Long advanceContractIdOf(PaymentRequest advancePayment, PaymentRequestBiz settlementBiz) {
         if (settlementBiz == PaymentRequestBiz.PURCHASE) {
-            return advancePayment.getMaterialPurchaseContract() != null
-                ? advancePayment.getMaterialPurchaseContract().getId() : null;
+            return advancePayment.getPurchaseOrder() != null
+                ? advancePayment.getPurchaseOrder().getId() : null;
         }
         return advancePayment.getProductionContract() != null
             ? advancePayment.getProductionContract().getId() : null;
@@ -444,7 +441,7 @@ public class PaymentRequestService {
 
     private List<PaymentRequest> findEligiblePaidAdvances(PaymentRequest pr, Long contractId) {
         if (pr.getBiz() == PaymentRequestBiz.PURCHASE) {
-            return paymentRequestRepository.findByBizAndStatusAndMaterialPurchaseContract_IdOrderByIdAsc(
+            return paymentRequestRepository.findByBizAndStatusAndPurchaseOrder_IdOrderByIdAsc(
                 PaymentRequestBiz.PURCHASE_ADVANCE, PaymentRequestStatus.PAID, contractId);
         }
         return paymentRequestRepository.findByBizAndStatusAndProductionContract_IdOrderByIdAsc(
@@ -578,12 +575,12 @@ public class PaymentRequestService {
 
     private void persistMaterialSettlementOffsetAllocations(PaymentRequest pr, Map<Long, BigDecimal> offsetByContract) {
         var settlements = materialSettlementRepository.findByPaymentRequestId(pr.getId());
-        var byContract = settlements.stream().collect(Collectors.groupingBy(s -> s.getContract().getId()));
+        var byContract = settlements.stream().collect(Collectors.groupingBy(s -> s.getPurchaseOrder().getId()));
         for (var e : byContract.entrySet()) {
             var rows = new ArrayList<>(e.getValue());
-            rows.sort(Comparator.comparing(MaterialPurchaseSettlement::getId, Comparator.nullsLast(Comparator.naturalOrder())));
+            rows.sort(Comparator.comparing(PurchaseSettlement::getId, Comparator.nullsLast(Comparator.naturalOrder())));
             BigDecimal pool = offsetByContract.getOrDefault(e.getKey(), BigDecimal.ZERO);
-            List<BigDecimal> amounts = rows.stream().map(MaterialPurchaseSettlement::getTotalAmount).map(this::roundMoney).toList();
+            List<BigDecimal> amounts = rows.stream().map(PurchaseSettlement::getTotalAmount).map(this::roundMoney).toList();
             BigDecimal gross = amounts.stream().reduce(BigDecimal.ZERO, BigDecimal::add);
             List<BigDecimal> shares = computeProportionalOffsetShares(amounts, gross, pool);
             for (int i = 0; i < rows.size(); i++) {
@@ -600,7 +597,7 @@ public class PaymentRequestService {
 
     private void persistProductionSettlementOffsetAllocations(PaymentRequest pr, Map<Long, BigDecimal> offsetByContract) {
         var settlements = productionSettlementRepository.findByPaymentRequestId(pr.getId());
-        var byContract = settlements.stream().collect(Collectors.groupingBy(s -> s.getContract().getId()));
+        var byContract = settlements.stream().collect(Collectors.groupingBy(s -> s.getProductionContract().getId()));
         for (var e : byContract.entrySet()) {
             var rows = new ArrayList<>(e.getValue());
             rows.sort(Comparator.comparing(ProductionSettlement::getId, Comparator.nullsLast(Comparator.naturalOrder())));
@@ -710,10 +707,10 @@ public class PaymentRequestService {
             dto.setSettlementTotalAmount(subtotal);
             if (pr.getBiz() == PaymentRequestBiz.PURCHASE) {
                 var c = materialPurchaseContractRepository.require(contractId);
-                dto.setContractNo(c.getNo());
+                dto.setContractNo(c.getNo() != null ? c.getNo().toString() : null);
             } else {
                 var c = productionContractRepository.require(contractId);
-                dto.setContractNo(c.getNo());
+                dto.setContractNo(c.getNo() != null ? c.getNo().toString() : null);
             }
             var eligible = findEligiblePaidAdvances(pr, contractId);
             BigDecimal pool = sumEligiblePrepaymentPoolForSettlement(eligible, paymentRequestId);
@@ -882,10 +879,10 @@ public class PaymentRequestService {
 
         if (biz == PaymentRequestBiz.PURCHASE_ADVANCE) {
             var contract = materialPurchaseContractRepository.require(contractId);
-            AssertionUtils.must(contract.getStatus() == MaterialPurchaseContractStatus.EFFECTIVE,
-                "采购合同未生效");
+            AssertionUtils.must(contract.getStatus() == PurchaseOrderStatus.EFFECTIVE,
+                "采购单未生效");
 
-            paymentRequest.setMaterialPurchaseContract(contract);
+            paymentRequest.setPurchaseOrder(contract);
             paymentRequest.setCompany(contract.getCompany());
             paymentRequest.setSupplier(contract.getSupplier());
             paymentRequest.setCurrency(contract.getCurrency());
@@ -943,12 +940,12 @@ public class PaymentRequestService {
     }
 
     @Transactional(readOnly = true)
-    public List<MaterialPurchaseContractVo> listAvailableContractsForPurchaseAdvance() {
+    public List<PurchaseOrderVo> listAvailableContractsForPurchaseAdvance() {
         var contracts = materialPurchaseContractRepository.findEffectiveContractsForAdvancePayment(
-            MaterialPurchaseContractStatus.EFFECTIVE
+            PurchaseOrderStatus.EFFECTIVE
         );
         return contracts.stream()
-            .map(this::toMaterialPurchaseContractVo)
+            .map(this::toPurchaseOrderVo)
             .toList();
     }
 
@@ -962,8 +959,8 @@ public class PaymentRequestService {
             .toList();
     }
 
-    private MaterialPurchaseContractVo toMaterialPurchaseContractVo(MaterialPurchaseContract contract) {
-        var vo = new MaterialPurchaseContractVo();
+    private PurchaseOrderVo toPurchaseOrderVo(PurchaseOrder contract) {
+        var vo = new PurchaseOrderVo();
         vo.setId(contract.getId());
         vo.setNo(contract.getNo());
         vo.setSupplierId(contract.getSupplier() != null ? contract.getSupplier().getId() : null);
@@ -980,10 +977,11 @@ public class PaymentRequestService {
         vo.setId(contract.getId());
         vo.setNo(contract.getNo());
         vo.setProductionFactoryId(contract.getProductionFactory() != null ? contract.getProductionFactory().getId() : null);
+        vo.setProductionFactoryName(contract.getProductionFactory() != null ? contract.getProductionFactory().getName() : null);
         vo.setCustomerId(contract.getCustomer() != null ? contract.getCustomer().getId() : null);
-        vo.setCustomer(contract.getCustomer() != null ? BeanUtil.copyProperties(contract.getCustomer(), CustomerVo.class) : null);
+        vo.setCustomerName(contract.getCustomer() != null ? contract.getCustomer().getName() : null);
         vo.setPaymentFactoryId(contract.getPaymentFactory() != null ? contract.getPaymentFactory().getId() : null);
-        vo.setPaymentFactory(contract.getPaymentFactory() != null ? BeanUtil.copyProperties(contract.getPaymentFactory(), FactoryVo.class) : null);
+        vo.setPaymentFactoryName(contract.getPaymentFactory() != null ? contract.getPaymentFactory().getName() : null);
         vo.setCompanyId(contract.getCompany() != null ? contract.getCompany().getId() : null);
         vo.setCurrency(contract.getPaymentCurrency());
         vo.setTotalAmountWithTax(contract.getAmount().getTotalAmountWithTax());
@@ -992,7 +990,7 @@ public class PaymentRequestService {
     }
 
     private BigDecimal sumRemainingPoolForPurchaseContract(Long contractId) {
-        var list = paymentRequestRepository.findByBizAndStatusAndMaterialPurchaseContract_IdOrderByIdAsc(
+        var list = paymentRequestRepository.findByBizAndStatusAndPurchaseOrder_IdOrderByIdAsc(
             PaymentRequestBiz.PURCHASE_ADVANCE, PaymentRequestStatus.PAID, contractId);
         return list.stream().map(this::resolveAdvanceRemaining).reduce(BigDecimal.ZERO, BigDecimal::add);
     }

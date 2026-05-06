@@ -25,14 +25,15 @@ public class MaterialRequestConverter {
 
         if (plan.getItems() != null) {
             dto.setItems(plan.getItems().stream()
-                .map(this::toItemDto)
+                .map(this::toBatchDto)
                 .toList());
         }
         return dto;
     }
 
-    private MaterialRequestItemDto toItemDto(MaterialRequestItem item) {
+    private MaterialRequestItemDto toBatchDto(MaterialRequestItem item) {
         var dto = modelMapper.map(item, MaterialRequestItemDto.class);
+        dto.setMaterialRequestId(item.getMaterialRequest() != null ? item.getMaterialRequest().getId() : null);
         if (item.getVasBomItem() != null) {
             dto.setVasBomItem(modelMapper.map(item.getVasBomItem(), VasBomItemVo.class));
         }

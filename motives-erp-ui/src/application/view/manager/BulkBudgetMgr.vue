@@ -160,7 +160,7 @@ const deleteBudget = async (budget: BulkBudgetDto) => {
 };
 
 const handleCreateBudget = async (bulkOrderId?: number, customerId?: number, styleId?: number) => {
-  budgetCreator.edit({ bulkOrderId, customerId, styleId });
+  budgetCreator.edit({ customerId, styleId });
 };
 
 const saveBudget = async () => {

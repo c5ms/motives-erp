@@ -4,7 +4,7 @@ import com.motiveschina.erp.application.model.dto.DingApprovalDto;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.approval.DingApproval;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractRepository;
+import com.motiveschina.erp.domain.purchase.order.PurchaseOrderRepository;
 import com.motiveschina.erp.domain.sys.user.identity.DingUser;
 import com.motiveschina.erp.domain.sys.user.identity.DingUserRepository;
 import lombok.RequiredArgsConstructor;
@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
 public class PurchaseApprovalConverter {
 
     private final DingUserRepository dingUserRepository;
-    private final MaterialPurchaseContractRepository materialPurchaseContractRepository;
+    private final PurchaseOrderRepository materialPurchaseContractRepository;
     private final ModelMapper modelMapper;
 
     public DingApprovalDto toDto(DingApproval dingApproval) {

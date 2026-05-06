@@ -49,7 +49,7 @@ public class BulkShipmentConverter {
         if (schedule != null) {
             dto.setProductionScheduleId(schedule.getId());
             var scheduleVo = BeanUtil.copyProperties(schedule, ProductionScheduleVo.class);
-            var producedQty = productionReportRepository.findByScheduleId(schedule.getId()).stream()
+            var producedQty = productionReportRepository.findBySchedule_Id(schedule.getId()).stream()
                 .mapToInt(report -> report.getPackagingQuantity() != null ? report.getPackagingQuantity() : 0)
                 .sum();
             scheduleVo.setProducedQty(producedQty);
@@ -79,17 +79,17 @@ public class BulkShipmentConverter {
         dto.setItemNo(shipment.getItemNo());
 
         // 成本单信息
-        var cost = shipment.getShipmentCost();
+        var cost = shipment.getBulkCost();
         if (cost != null) {
             dto.setIsCost(shipment.getIsCost());
-            dto.setCostId(cost.getId());
-            dto.setCostNo(cost.getNo() != null ? cost.getNo().toString() : null);
-            dto.setCostStatus(cost.getStatus() != null ? cost.getStatus().name() : null);
+            dto.setBulkShipmentCostId(cost.getId());
+            dto.setBulkShipmentCostNo(cost.getNo() != null ? cost.getNo().toString() : null);
+            dto.setBulkShipmentCostStatus(cost.getStatus() != null ? cost.getStatus().name() : null);
         } else {
             dto.setIsCost(false);
-            dto.setCostId(null);
-            dto.setCostNo(null);
-            dto.setCostStatus(null);
+            dto.setBulkShipmentCostId(null);
+            dto.setBulkShipmentCostNo(null);
+            dto.setBulkShipmentCostStatus(null);
         }
 
         if (shipment.getItems() != null) {

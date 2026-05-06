@@ -19,7 +19,7 @@ public class MaterialRegisterOrderItem extends AbstractDomainRoot {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "order_id")
-    private MaterialRegisterOrder order;
+    private MaterialRegisterOrder materialRegisterOrder;
 
     @Column(name = "specification", length = 100)
     private String specification;

@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.application.model.vo.MaterialPurchaseReceiptVo;
+import com.motiveschina.erp.application.model.vo.MaterialReceiptVo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -12,10 +12,10 @@ import java.util.List;
 public class SettlementReceiptGroupDto {
 
     @Schema(description = "收料单信息")
-    private MaterialPurchaseReceiptVo receipt;
+    private MaterialReceiptVo receipt;
 
     @Schema(description = "结算条目列表")
-    private List<MaterialPurchaseReceiptItemDto> items;
+    private List<MaterialBatchDto> items;
 
     @Schema(description = "小计金额")
     private BigDecimal totalSettledAmount;

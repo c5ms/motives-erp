@@ -5,7 +5,7 @@ import com.motiveschina.erp.domain.bulk.bom.BulkMaterialRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.sys.profit.ProfitRate;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
+import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -45,7 +45,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class PriceCalculator {
 
-    private final MaterialPurchaseReceiptItemRepository receiptItemRepository;
+    private final MaterialBatchRepository materialBatchRepository;
     private final BulkMaterialRepository bulkMaterialRepository;
 
     /**
@@ -55,7 +55,7 @@ public class PriceCalculator {
      * </p>
      */
     public BigDecimal getBaseUnitPrice(MaterialShipment shipment) {
-        var receiptItem = shipment.getReceiptItem();
+        var receiptItem = shipment.getMaterialBatch();
         var invoiceUnitPrice = receiptItem != null ? receiptItem.getInvoiceUnitPrice() : null;
 
         // 规则：开票单价 > 0 时优先使用
@@ -145,13 +145,13 @@ public class PriceCalculator {
      * </p>
      */
     public BigDecimal calculateBulkShipmentCostUnitPrice(BulkShipment shipment) {
-        if (shipment == null || shipment.getShipmentCost() == null) {
+        if (shipment == null || shipment.getBulkCost() == null) {
             return null;
         }
         if (shipment.getShipQuantity() == null || shipment.getShipQuantity() <= 0) {
             return null;
         }
-        var materialCosts = shipment.getShipmentCost().getMaterialCosts();
+        var materialCosts = shipment.getBulkCost().getMaterialCosts();
         if (materialCosts == null || materialCosts.isEmpty()) {
             return null;
         }
@@ -228,13 +228,13 @@ public class PriceCalculator {
         }
 
         var scheduleId = productionSchedule.getId();
-        var receiptItems = receiptItemRepository.findByProductionScheduleId(scheduleId);
-        if (receiptItems == null || receiptItems.isEmpty()) {
+        var materialBatches = materialBatchRepository.findByProductionScheduleId(scheduleId);
+        if (materialBatches == null || materialBatches.isEmpty()) {
             return null;
         }
 
         // 构建物料ID -> 单价映射（开票单价优先，合同单价兜底）
-        Map<Long, BigDecimal> materialPriceMap = receiptItems.stream()
+        Map<Long, BigDecimal> materialPriceMap = materialBatches.stream()
             .filter(item -> item.getMaterial() != null)
             .collect(Collectors.groupingBy(
                 item -> item.getMaterial().getId(),

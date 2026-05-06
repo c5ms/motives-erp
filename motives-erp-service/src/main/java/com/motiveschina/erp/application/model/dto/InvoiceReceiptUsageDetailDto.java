@@ -10,11 +10,11 @@ import java.time.LocalDateTime;
 @Schema(description = "发票使用明细(按收料条目)")
 public class InvoiceReceiptUsageDetailDto {
 
-    private Long materialPurchaseSettlementId;
+    private Long settlementId;
 
-    private Long materialPurchaseReceiptId;
+    private Long materialReceiptId;
 
-    private Long materialPurchaseReceiptItemId;
+    private Long materialBatchId;
 
     @Schema(description = "使用发票金额(含税)")
     private BigDecimal usedAmountWithTax;
@@ -26,7 +26,7 @@ public class InvoiceReceiptUsageDetailDto {
     private String settlementNo;
 
     @Schema(description = "收料单号")
-    private String receiptNo;
+    private String materialReceiptNo;
 
     @Schema(description = "供应商名称")
     private String supplierName;

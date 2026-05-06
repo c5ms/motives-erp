@@ -24,7 +24,7 @@
           </el-select>
         </app-grid-param>
         <app-grid-param label="采购组">
-          <el-select v-model="materialPlanGridParams.query.purchasePositionIds" multiple clearable collapse-tags collapse-tags-tooltip placeholder="全部">
+          <el-select v-model="materialPlanGridParams.query.positionIds" multiple clearable collapse-tags collapse-tags-tooltip placeholder="全部">
             <el-option v-for="role in purchasePositions" :key="role.id" :label="role.name" :value="role.id" />
           </el-select>
         </app-grid-param>
@@ -46,11 +46,11 @@
         <el-table :data="materialPlanGrid.rows" border height="100%" highlight-current-row row-key="id">
           <el-table-column v-slot="{ row }" type="expand">
             <div class="p-4 pl-30 bg-blue-100">
-              <material-request-schedules :request="row" />
+              <material-request-schedules :material-request="row" />
             </div>
           </el-table-column>
           <el-table-column label="ID" prop="id" align="center" width="60" />
-          <el-table-column label="大货订单" v-slot="{ row }" min-width="260">
+          <el-table-column label="大货订单" v-slot="{ row }" min-width="260" >
             <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" border />
           </el-table-column>
           <el-table-column label="客户" v-slot="{ row }" min-width="200">
@@ -124,7 +124,7 @@
     </app-grid-view>
 
     <app-window v-model="requestScheduler.isVisible" title="物料采购规划" height="1000px" width="1380px" @close="handleSchedulerClose">
-      <material-scheduler v-if="requestScheduler.data" :request="requestScheduler.original" />
+      <material-scheduler v-if="requestScheduler.data" :material-request="requestScheduler.original" />
     </app-window>
   </app-page>
 </template>
@@ -195,8 +195,8 @@ watch(
   () => auth.user,
   user => {
     if (user?.purchasePositionIds && user.purchasePositionIds.length > 0 && !auth.isAnonymous && !auth.user.permissions?.includes('ROLE_admin')) {
-      if (!materialPlanGridParams.query.purchasePositionIds || materialPlanGridParams.query.purchasePositionIds.length === 0) {
-        materialPlanGridParams.query.purchasePositionIds = user.purchasePositionIds;
+      if (!materialPlanGridParams.query.positionIds || materialPlanGridParams.query.positionIds.length === 0) {
+        materialPlanGridParams.query.positionIds = user.purchasePositionIds;
       }
     }
     if (isFirstLoad.value) {

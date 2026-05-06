@@ -1,6 +1,5 @@
-import type { ForwarderDto } from '@/application/model/dto/ForwarderDto.ts';
 import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
-import type { FeeType } from '@/application/model/dto/ShipmentCostLedgerDto.ts';
+import type { ForwarderDto } from '@/application/model/dto/ForwarderDto.ts';
 
 export interface DeliveryBookingFeeDto {
   id?: number;
@@ -12,7 +11,7 @@ export interface DeliveryBookingFeeDto {
   forwarderVo?: Partial<ForwarderDto>;
   companyId?: number;
   companyVo?: Partial<CompanyDto>;
-  feeType?: FeeType;
+  feeType?: string;
   currency?: string;
   expectedAmount?: number;
   actualAmount?: number;

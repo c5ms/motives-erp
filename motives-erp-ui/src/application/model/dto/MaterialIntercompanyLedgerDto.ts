@@ -1,64 +1,48 @@
-import type { MaterialLedgerDirection } from '@/application/model/dto/MaterialInboundLedgerTransactionDto.ts'
-
-export type MaterialIntercompanyBizType = 'SHIPMENT_IN' | 'INTERNAL_TRANSFER'
-
-export interface MaterialIntercompanyLedgerTransactionDto {
-  id?: number
-  ledgerId?: number
-  direction?: MaterialLedgerDirection
-  bizType?: MaterialIntercompanyBizType
-  qty?: number
-  originalAmount?: number
-  markupAmount?: number
-  totalAmount?: number
-  businessDate?: string
-  transactionTime?: string
-  targetCompanyId?: number
-  deliveryRequestId?: number
-  materialShipmentId?: number
-}
+import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
+import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
+import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
+import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
+import type { MaterialDto } from '@/application/model/dto/MaterialDto.ts';
+import type { MaterialIntercompanyLedgerTransactionDto } from '@/application/model/dto/MaterialIntercompanyLedgerTransactionDto.ts';
+import type { PurchaseOrderDto } from '@/application/model/dto/PurchaseOrderDto.ts';
+import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
+import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
 
 export interface MaterialIntercompanyLedgerDto {
-  id?: number
-  materialId?: number
-  supplierId?: number
-  factoryId?: number
-  customerId?: number
-  styleId?: number
-  bulkOrderId?: number
-  contractId?: number
-  sellerId?: number
-  buyerId?: number
-  receiptItemId?: number
-
-  material?: { id?: number; supplierArticle?: string; invoiceName?: string }
-  supplier?: { id?: number; shortName?: string }
-  factory?: { id?: number; shortName?: string }
-  customer?: { id?: number; shortName?: string }
-  style?: { id?: number; styleNo?: string }
-  bulkOrder?: { id?: number; no?: string; po?: string }
-  contract?: { id?: number; no?: string }
-  seller?: { id?: number; shortName?: string }
-  buyer?: { id?: number; shortName?: string }
-
-  transferDate?: string
-  businessDate?: string
-  currency?: string
-
-  inQty?: number
-  inOriginalAmount?: number
-  inMarkupAmount?: number
-  inTotalAmount?: number
-
-  outQty?: number
-  outOriginalAmount?: number
-  outMarkupAmount?: number
-  outTotalAmount?: number
-
-  balanceQty?: number
-  balanceOriginalAmount?: number
-  balanceMarkupAmount?: number
-  balanceTotalAmount?: number
-
-  transactions?: MaterialIntercompanyLedgerTransactionDto[]
+  id?: number;
+  materialId?: number;
+  supplierId?: number;
+  factoryId?: number;
+  customerId?: number;
+  styleId?: number;
+  bulkOrderId?: number;
+  contractId?: number;
+  sellerId?: number;
+  buyerId?: number;
+  materialBatchId?: number;
+  material?: Partial<MaterialDto>;
+  supplier?: Partial<SupplierDto>;
+  factory?: Partial<FactoryDto>;
+  customer?: Partial<CustomerDto>;
+  style?: Partial<StyleDto>;
+  bulkOrder?: Partial<BulkOrderDto>;
+  contract?: Partial<PurchaseOrderDto>;
+  seller?: Partial<CompanyDto>;
+  buyer?: Partial<CompanyDto>;
+  transferDate?: string;
+  businessDate?: string;
+  currency?: string;
+  inQty?: number;
+  inOriginalAmount?: number;
+  inMarkupAmount?: number;
+  inTotalAmount?: number;
+  outQty?: number;
+  outOriginalAmount?: number;
+  outMarkupAmount?: number;
+  outTotalAmount?: number;
+  balanceQty?: number;
+  balanceOriginalAmount?: number;
+  balanceMarkupAmount?: number;
+  balanceTotalAmount?: number;
+  transactions?: Array<MaterialIntercompanyLedgerTransactionDto>;
 }

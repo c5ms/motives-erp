@@ -41,8 +41,8 @@ import java.util.Objects;
 public class ProductionMaterialRequest extends AbstractDomainRoot {
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "schedule_id")
-    private ProductionSchedule schedule;
+    @JoinColumn(name = "production_schedule_id")
+    private ProductionSchedule productionSchedule;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "factory_id")
@@ -128,13 +128,13 @@ public class ProductionMaterialRequest extends AbstractDomainRoot {
 
     // ==================== 子实体 ====================
 
-    @OneToMany(mappedBy = "request", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "productionMaterialRequest", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ProductionMaterialRequestItem> items = new ArrayList<>();
 
     public ProductionMaterialRequest setItems(List<ProductionMaterialRequestItem> items) {
         this.items.clear();
         this.items.addAll(items);
-        this.items.forEach(item -> item.setRequest(this));
+        this.items.forEach(item -> item.setProductionMaterialRequest(this));
         this.tidy();
         return this;
     }

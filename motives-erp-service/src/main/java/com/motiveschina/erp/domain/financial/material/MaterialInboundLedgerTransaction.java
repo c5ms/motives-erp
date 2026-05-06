@@ -1,6 +1,6 @@
 package com.motiveschina.erp.domain.financial.material;
 
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
+import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
@@ -44,8 +44,8 @@ public class MaterialInboundLedgerTransaction extends AbstractDomainRoot {
     private LocalDateTime transactionTime;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "receipt_item_id")
-    private MaterialPurchaseReceiptItem receiptItem;
+    @JoinColumn(name = "material_batch_id")
+    private MaterialBatch materialBatch;
 
     @Column(name = "bulk_material_cost_id")
     private Long bulkMaterialCostId;

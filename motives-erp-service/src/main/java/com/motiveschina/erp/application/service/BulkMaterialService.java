@@ -4,10 +4,9 @@ import com.motiveschina.erp.application.converter.BulkMaterialConverter;
 import com.motiveschina.erp.application.manager.MaterialCalculator;
 import com.motiveschina.erp.application.model.dto.BulkMaterialDto;
 import com.motiveschina.erp.domain.bulk.bom.*;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
+import com.motiveschina.erp.domain.purchase.schedule.PurchaseSchedule;
+import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleRepository;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
-import com.motiveschina.erp.domain.sys.user.position.PurchasePosition;
 import com.motiveschina.erp.domain.sys.user.position.PurchasePositionRepository;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -32,7 +31,7 @@ public class BulkMaterialService {
     private final BulkBomRepository bulkBomRepository;
     private final MaterialRepository materialRepository;
     private final BulkMaterialRepository bulkMaterialRepository;
-    private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
+    private final PurchaseScheduleRepository materialPurchaseScheduleRepository;
     private final PurchasePositionRepository purchasePositionRepository;
 
     private final MaterialCalculator materialCalculator;
@@ -120,7 +119,7 @@ public class BulkMaterialService {
         if (!allSchedules.isEmpty()) {
             var materialPurchasePositionMap = materials.stream()
                 .collect(Collectors.toMap(BulkMaterial::getId, BulkMaterial::getPurchasePosition));
-            for (MaterialPurchaseSchedule schedule : allSchedules) {
+            for (PurchaseSchedule schedule : allSchedules) {
                 schedule.setPurchasePosition(materialPurchasePositionMap.get(schedule.getBulkMaterial().getId()));
             }
             materialPurchaseScheduleRepository.saveAll(allSchedules);

@@ -292,7 +292,7 @@ const handleCreatePaymentRequest = async () => {
   await Notifier.messageConfirm('确定创建付款申请吗？');
   try {
     detail.startWriting();
-    const paymentRequest = await paymentRequestApi.create('DELIVERY_BOOKING_SETTLEMENT', detail.data.payer.id, detail.data.payee.id, detail.data.currency, detail.data.deliveryBooking?.paymentMethod ?? '');
+    const paymentRequest = await paymentRequestApi.create('DELIVERY_BOOKING_SETTLEMENT', detail.data.payer.id, detail.data.payee.id, detail.data.currency, '');
     await paymentRequestApi.addDeliveryBookingSettlement(paymentRequest.id!, detail.data.id);
     Notifier.messageSuccess('已创建付款申请');
     router.push(`/payment-request/${paymentRequest.id}`);
@@ -439,22 +439,6 @@ const handleCreatePaymentRequest = async () => {
           </div>
           <div class="space-y-2">
             <div class="text-gray-500 text-sm">运输信息</div>
-            <div class="text-sm">
-              <span class="text-gray-400">订舱号：</span>
-              {{ detail.data?.deliveryBooking?.bookingNo ?? '-' }}
-            </div>
-            <div class="text-sm">
-              <span class="text-gray-400">订舱日期：</span>
-              {{ detail.data?.deliveryBooking?.bookedAt ?? '-' }}
-            </div>
-            <div class="text-sm">
-              <span class="text-gray-400">开船日期：</span>
-              {{ detail.data?.deliveryBooking?.shippedAt ?? '-' }}
-            </div>
-            <div class="text-sm">
-              <span class="text-gray-400">送达日期：</span>
-              {{ detail.data?.deliveryBooking?.deliveredAt ?? '-' }}
-            </div>
           </div>
         </div>
       </app-panel>

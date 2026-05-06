@@ -13,9 +13,9 @@ import com.motiveschina.erp.domain.financial.cost.ShipmentCostLedgerRepository;
 import com.motiveschina.erp.domain.financial.profit.ShipmentProfitLedger;
 import com.motiveschina.erp.domain.financial.profit.ShipmentProfitLedgerRepository;
 import com.motiveschina.erp.domain.core.model.ProfitType;
+import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipmentRepository;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
 import com.motiveschina.erp.domain.core.model.BusinessMode;
 import com.motiveschina.erp.domain.core.model.CounterpartyType;
 import com.motiveschina.erp.domain.core.model.OwnerType;
@@ -73,7 +73,7 @@ import java.util.List;
  *
  * <h3>触发时机</h3>
  * <ul>
- *   <li>成本单提交 → BulkShipmentCostService.submit()</li>
+ *   <li>成本单提交 → BulkCostService.submit()</li>
  * </ul>
  */
 @Component
@@ -140,10 +140,10 @@ public class ProfitManager {
         profitLedgerRepository.deleteByShipmentId(shipment.getId());
 
         // 规则：删除物料利润账（本次走货关联的物料批次）
-        var materialCosts = bulkMaterialCostRepository.findByBulkShipmentIdIn(List.of(shipment.getId()));
+        var materialCosts = bulkMaterialCostRepository.findByBulkShipment_IdIn(List.of(shipment.getId()));
         if (materialCosts != null && !materialCosts.isEmpty()) {
             for (var mc : materialCosts) {
-                var receiptItem = mc.getReceiptItem();
+                var receiptItem = mc.getMaterialBatch();
                 if (receiptItem == null) continue;
 
                 var materialShipment = findMaterialShipment(receiptItem);
@@ -251,11 +251,11 @@ public class ProfitManager {
      */
     private void generateMaterialProfitLedgers(BulkShipment shipment) {
         // 规则：获取本次走货关联的物料批次
-        var materialCosts = bulkMaterialCostRepository.findByBulkShipmentIdIn(List.of(shipment.getId()));
+        var materialCosts = bulkMaterialCostRepository.findByBulkShipment_IdIn(List.of(shipment.getId()));
         if (materialCosts == null || materialCosts.isEmpty()) return;
 
         for (var mc : materialCosts) {
-            var receiptItem = mc.getReceiptItem();
+            var receiptItem = mc.getMaterialBatch();
             if (receiptItem == null) continue;
 
             // 规则：找到物料出运记录
@@ -396,7 +396,7 @@ public class ProfitManager {
      * 规则：成本来源为 receiptItem.settledAmount，汇率转换后转USD
      * </p>
      */
-    private ShipmentProfitLedger buildMaterialProfitLedger(MaterialShipment materialShipment, MaterialPurchaseReceiptItem receiptItem, DeliveryRequest deliveryRequest, LocalDate profitDate) {
+    private ShipmentProfitLedger buildMaterialProfitLedger(MaterialShipment materialShipment, MaterialBatch receiptItem, DeliveryRequest deliveryRequest, LocalDate profitDate) {
         var seller = deliveryRequest.getSeller();
         var buyer = deliveryRequest.getBuyer();
         if (seller == null || buyer == null) return null;
@@ -498,7 +498,7 @@ public class ProfitManager {
     /**
      * 查找物料出运记录
      */
-    private MaterialShipment findMaterialShipment(MaterialPurchaseReceiptItem receiptItem) {
+    private MaterialShipment findMaterialShipment(MaterialBatch receiptItem) {
         if (receiptItem == null) return null;
         return receiptItem.getMaterialShipment();
     }

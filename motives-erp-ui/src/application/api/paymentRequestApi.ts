@@ -1,10 +1,10 @@
 import client from '@/framework/util/apiClient.ts';
 import type { PaymentRequestDto } from '@/application/model/dto/PaymentRequestDto';
 import type { PaymentRequestQuery } from '@/application/model/query/PaymentRequestQuery';
-import type { MaterialPurchaseSettlementDto } from '@/application/model/dto/MaterialPurchaseSettlementDto';
+import type { PurchaseSettlementDto } from '@/application/model/dto/PurchaseSettlementDto';
 import type { ProductionSettlementDto } from '@/application/model/dto/ProductionSettlementDto';
 import type { DeliveryBookingSettlementDto } from '@/application/model/dto/DeliveryBookingSettlementDto';
-import type { MaterialPurchaseContractDto } from '@/application/model/dto/MaterialPurchaseContractDto';
+import type { PurchaseOrderDto } from '@/application/model/dto/PurchaseOrderDto';
 import type { ProductionContractDto } from '@/application/model/dto/ProductionContractDto';
 import type { PaymentRequestContractAdvanceGroupDto } from '@/application/model/dto/PaymentRequestContractAdvanceGroupDto';
 import type { LogisticsBillRequestDto } from '@/application/model/dto/LogisticsBillRequestDto';
@@ -34,7 +34,7 @@ create(biz: string, companyId: number, payeeId: number, currency: string, paymen
   },
 
   listAvailableContractsForPurchaseAdvance() {
-    return client.get<MaterialPurchaseContractDto[]>('paymentRequest.listAvailableContractsForPurchaseAdvance');
+    return client.get<PurchaseOrderDto[]>('paymentRequest.listAvailableContractsForPurchaseAdvance');
   },
 
   listAvailableContractsForProductionAdvance() {
@@ -62,7 +62,7 @@ create(biz: string, companyId: number, payeeId: number, currency: string, paymen
   },
 
   listAvailableMaterialSettlements(paymentRequestId: number) {
-    return client.get<MaterialPurchaseSettlementDto[]>('paymentRequest.listAvailableMaterialSettlements', {
+    return client.get<PurchaseSettlementDto[]>('paymentRequest.listAvailableMaterialSettlements', {
       paymentRequestId,
     });
   },

@@ -26,7 +26,7 @@ export interface MaterialRegisterOrderDto {
   composition?: string;
   compositionEn?: string;
   invoiceNameEn?: string;
-  weight?: number;
+  weight?: string;
   conversionRate?: number;
   minimumOrderQuantity?: number;
   productionCycleDays?: number;

@@ -68,7 +68,7 @@ public class GarmentInvoiceCounterpartConverter {
 
         if (entity.getItems() != null) {
             dto.setItems(entity.getItems().stream()
-                .map(this::toItemDto)
+                .map(this::toBatchDto)
                 .collect(Collectors.toList()));
         }
 
@@ -93,7 +93,7 @@ public class GarmentInvoiceCounterpartConverter {
         return dto;
     }
 
-    public GarmentInvoiceCounterpartItemDto toItemDto(GarmentInvoiceCounterpartItem item) {
+    public GarmentInvoiceCounterpartItemDto toBatchDto(GarmentInvoiceCounterpartItem item) {
         if (item == null) {
             return null;
         }
@@ -118,10 +118,10 @@ public class GarmentInvoiceCounterpartConverter {
         dto.setContractNo(item.getContractNo());
 
         if (item.getMaterialCost() != null
-            && item.getMaterialCost().getReceiptItem() != null
-            && item.getMaterialCost().getReceiptItem().getReceipt() != null) {
-            var receiptNo = item.getMaterialCost().getReceiptItem().getReceipt().getNo();
-            dto.setReceiptNo(receiptNo != null ? receiptNo.toString() : null);
+            && item.getMaterialCost().getMaterialBatch() != null
+            && item.getMaterialCost().getMaterialBatch().getMaterialReceipt() != null) {
+            var receiptNo = item.getMaterialCost().getMaterialBatch().getMaterialReceipt().getNo();
+            dto.setMaterialReceiptNo(receiptNo != null ? receiptNo.toString() : null);
         }
 
         dto.setCurrency(item.getCurrency());
@@ -130,10 +130,10 @@ public class GarmentInvoiceCounterpartConverter {
         dto.setCounterpartAmount(item.getCounterpartAmount());
         dto.setCounterpartUnitPrice(item.getCounterpartUnitPrice());
 
-        if (item.getMaterialCost() != null && item.getMaterialCost().getReceiptItem() != null) {
-            dto.setInvoiceStatus(item.getMaterialCost().getReceiptItem().getInvoiceStatus() != null
-                ? item.getMaterialCost().getReceiptItem().getInvoiceStatus().name() : null);
-            dto.setInvoicedAmount(item.getMaterialCost().getReceiptItem().getInvoicedAmount());
+        if (item.getMaterialCost() != null && item.getMaterialCost().getMaterialBatch() != null) {
+            dto.setInvoiceStatus(item.getMaterialCost().getMaterialBatch().getInvoiceStatus() != null
+                ? item.getMaterialCost().getMaterialBatch().getInvoiceStatus().name() : null);
+            dto.setInvoicedAmount(item.getMaterialCost().getMaterialBatch().getInvoicedAmount());
         }
 
         dto.setRemark(item.getRemark());
@@ -147,7 +147,7 @@ public class GarmentInvoiceCounterpartConverter {
         var dto = toDto(entity);
         if (dto.getItems() != null && invoiceMatchInfoMap != null) {
             for (var itemDto : dto.getItems()) {
-                var receiptItemId = extractReceiptItemId(entity, itemDto.getId());
+                var receiptItemId = extractMaterialBatchId(entity, itemDto.getId());
                 if (receiptItemId != null && invoiceMatchInfoMap.containsKey(receiptItemId)) {
                     itemDto.setInvoiceNos(invoiceMatchInfoMap.get(receiptItemId));
                 }
@@ -157,12 +157,12 @@ public class GarmentInvoiceCounterpartConverter {
         return dto;
     }
 
-    private Long extractReceiptItemId(GarmentInvoiceCounterpart entity, Long itemId) {
+    private Long extractMaterialBatchId(GarmentInvoiceCounterpart entity, Long itemId) {
         return entity.getItems().stream()
             .filter(i -> Objects.equals(i.getId(), itemId))
             .findFirst()
-            .map(i -> i.getMaterialCost() != null && i.getMaterialCost().getReceiptItem() != null
-                ? i.getMaterialCost().getReceiptItem().getId() : null)
+            .map(i -> i.getMaterialCost() != null && i.getMaterialCost().getMaterialBatch() != null
+                ? i.getMaterialCost().getMaterialBatch().getId() : null)
             .orElse(null);
     }
 

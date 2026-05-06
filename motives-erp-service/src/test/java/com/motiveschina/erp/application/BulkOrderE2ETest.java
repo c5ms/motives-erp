@@ -3,6 +3,7 @@ package com.motiveschina.erp.application;
 import com.motiveschina.erp.TestCurrentUserReader;
 import com.motiveschina.erp.application.model.command.BulkOrderSaveCommand;
 import com.motiveschina.erp.application.model.dto.BulkOrderDto;
+import com.motiveschina.erp.application.model.dto.BulkOrderItemDto;
 import com.motiveschina.erp.application.service.BulkOrderService;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
@@ -144,12 +145,12 @@ class BulkOrderE2ETest {
         var command = buildSaveCommand(customer, style, quotation);
         var createdOrder = bulkOrderService.save(command);
 
-        var itemDto1 = new BulkOrderDto.BulkOrderItemDto();
+        var itemDto1 = new BulkOrderItemDto();
         itemDto1.setSize("M");
         itemDto1.setOriginalQuantity(100);
         itemDto1.setAdditionalQuantity(10);
 
-        var itemDto2 = new BulkOrderDto.BulkOrderItemDto();
+        var itemDto2 = new BulkOrderItemDto();
         itemDto2.setSize("L");
         itemDto2.setOriginalQuantity(150);
         itemDto2.setAdditionalQuantity(15);

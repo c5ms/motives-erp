@@ -54,15 +54,15 @@
 <script lang="ts" setup>
 import { computed, reactive, ref } from 'vue';
 import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.vue';
-import materialPurchaseReceiptApi from '@/application/api/materialPurchaseReceiptApi';
+import materialReceiptApi from '@/application/api/materialReceiptApi';
 import Notifier from '@/framework/util/Notifier';
 import utils from '@/framework/util/Utils';
-import type { MaterialPurchaseContractEntryDto } from '@/application/model/dto/MaterialPurchaseContractEntryDto';
+import type { PurchaseOrderEntryDto } from '@/application/model/dto/PurchaseOrderEntryDto';
 import type { FormInstance, FormRules } from 'element-plus';
 
 const props = defineProps<{
   receiptId?: number;
-  entry?: MaterialPurchaseContractEntryDto;
+  entry?: PurchaseOrderEntryDto;
 }>();
 
 const emits = defineEmits<{
@@ -96,7 +96,7 @@ const pendingQty = computed(() => {
   return Math.max(0, total - received);
 });
 
-const open = (entry?: MaterialPurchaseContractEntryDto) => {
+const open = (entry?: PurchaseOrderEntryDto) => {
   if (!props.receiptId) {
     Notifier.messageWarning('请先保存收料单');
     return;
@@ -133,7 +133,12 @@ const handleConfirm = async () => {
 
   try {
     loading.value = true;
-    await materialPurchaseReceiptApi.addItemForPrepareMaterial(props.receiptId, props.entry.id, form.factoryId, form.receiveQty);
+    await materialReceiptApi.addPrepareBatch({
+        receiptId: props.receiptId,
+        purchaseOrderEntryId: props.entry.id,
+        factoryId: form.factoryId,
+        receiveQty: form.receiveQty
+      });
     visible.value = false;
     Notifier.messageSuccess('收料成功');
     emits('success');

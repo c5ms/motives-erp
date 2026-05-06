@@ -2,7 +2,7 @@ package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.DeliveryRequestDto;
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptItemDto;
+import com.motiveschina.erp.application.model.dto.MaterialBatchDto;
 import com.motiveschina.erp.application.model.dto.MaterialShipmentDto;
 import com.motiveschina.erp.application.model.query.DeliveryRequestQuery;
 import com.motiveschina.erp.application.service.DeliveryRequestService;
@@ -120,7 +120,7 @@ public class DeliveryRequestController {
 
     @Operation(summary = "可添加的收料条目（已生效、未完成出运）")
     @GetMapping("deliveryRequest.listAvailableReceiptItems")
-    public List<MaterialPurchaseReceiptItemDto> listAvailableReceiptItems(@Parameter(description = "出运委托ID") @RequestParam Long requestId) {
+    public List<MaterialBatchDto> listAvailableReceiptItems(@Parameter(description = "出运委托ID") @RequestParam Long requestId) {
         return deliveryRequestService.listAvailableReceiptItems(requestId);
     }
 

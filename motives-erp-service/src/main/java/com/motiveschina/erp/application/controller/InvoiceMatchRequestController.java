@@ -63,8 +63,8 @@ public class InvoiceMatchRequestController {
     @PostMapping("invoiceMatchRequest.removeReceiptItem")
     public InvoiceMatchRequestDto removeReceiptItem(
         @Parameter(description = "登记单ID") @RequestParam("id") Long id,
-        @Parameter(description = "收料条目ID") @RequestParam("materialPurchaseReceiptItemId") Long materialPurchaseReceiptItemId) {
-        return invoiceMatchRequestService.removeReceiptItem(id, materialPurchaseReceiptItemId);
+        @Parameter(description = "收料批次ID") @RequestParam("materialBatchId") Long materialBatchId) {
+        return invoiceMatchRequestService.removeReceiptItem(id, materialBatchId);
     }
 
     @Operation(summary = "保存发票分配收料明细")
@@ -79,8 +79,8 @@ public class InvoiceMatchRequestController {
     @PostMapping("invoiceMatchRequest.clearInvoiceReceiptAllocation")
     public InvoiceMatchRequestDto clearInvoiceReceiptAllocation(
         @Parameter(description = "登记单ID") @RequestParam("id") Long id,
-        @Parameter(description = "收料条目ID") @RequestParam("materialPurchaseReceiptItemId") Long materialPurchaseReceiptItemId) {
-        return invoiceMatchRequestService.clearInvoiceReceiptAllocation(id, materialPurchaseReceiptItemId);
+        @Parameter(description = "收料批次ID") @RequestParam("materialBatchId") Long materialBatchId) {
+        return invoiceMatchRequestService.clearInvoiceReceiptAllocation(id, materialBatchId);
     }
 
     @Operation(summary = "批量分配发票金额")

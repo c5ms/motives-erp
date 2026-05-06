@@ -167,7 +167,7 @@ public class ProductionContractReviewHandler
     }
 
     private String buildProductionDetailText(ProductionContract contract) {
-        List<ProductionSchedule> schedules = productionScheduleRepository.findByContractId(contract.getId());
+        List<ProductionSchedule> schedules = productionScheduleRepository.findByContract_Id(contract.getId());
         if (CollectionUtils.isEmpty(schedules)) {
             return "";
         }

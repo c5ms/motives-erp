@@ -1,20 +1,12 @@
 # 查询设计
 
 > **应用场景**：实现列表查询、搜索接口、Repository 查询方法
+> 
+> **Query 条件类规范**：见 `model.md` 第3章
 
----
+***
 
-## Query 条件类
-
-| 规则 | 说明 |
-|------|------|
-| 仅查询条件字段 | 不包含结果字段 |
-| 使用 `@Schema` 描述 | Swagger 文档 |
-| 字段类型与实体一致 | 保持一致性 |
-
----
-
-## Repository 核心规则
+## 一、Repository 核心规则
 
 | 规则 | 说明 |
 |------|------|
@@ -41,9 +33,9 @@ public interface MaterialPurchaseContractRepository extends DomainRepository<Mat
 }
 ```
 
----
+***
 
-## 搜索接口
+## 二、搜索接口
 
 | 规则 | 说明 |
 |------|------|

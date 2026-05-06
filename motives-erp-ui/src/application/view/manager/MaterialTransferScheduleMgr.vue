@@ -5,9 +5,6 @@
         <app-grid-param label="供应商">
           <supplier-select-v2 v-model="transferGridParams.query.supplierId" clearable placeholder="全部" />
         </app-grid-param>
-        <app-grid-param label="款式">
-          <style-select-v2 v-model="transferGridParams.query.styleId" clearable placeholder="请选择款式" />
-        </app-grid-param>
         <app-grid-param label="订单编号">
           <el-input v-model.trim="transferGridParams.query.bulkOrderNo" clearable placeholder="请输入订单编号" />
         </app-grid-param>

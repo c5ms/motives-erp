@@ -3,7 +3,6 @@ export interface SupplierDto {
   version?: number;
   name?: string;
   code?: string;
-  unifiedCode?: string;
   nameEn?: string;
   shortName?: string;
   developmentChannel?: string;

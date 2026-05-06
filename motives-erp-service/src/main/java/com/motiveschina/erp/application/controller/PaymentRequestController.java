@@ -2,14 +2,14 @@ package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.dto.DeliveryBookingSettlementDto;
 import com.motiveschina.erp.application.model.dto.LogisticsBillRequestDeptDto;
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseSettlementDto;
+import com.motiveschina.erp.application.model.dto.PurchaseSettlementDto;
 import com.motiveschina.erp.application.model.dto.OtherFeeSimpleDto;
 import com.motiveschina.erp.application.model.dto.PaymentRequestAdvanceOffsetSaveItem;
 import com.motiveschina.erp.application.model.dto.PaymentRequestContractAdvanceGroupDto;
 import com.motiveschina.erp.application.model.dto.PaymentRequestDto;
 import com.motiveschina.erp.application.model.dto.ProductionSettlementDto;
 import com.motiveschina.erp.application.model.query.PaymentRequestQuery;
-import com.motiveschina.erp.application.model.vo.MaterialPurchaseContractVo;
+import com.motiveschina.erp.application.model.vo.PurchaseOrderVo;
 import com.motiveschina.erp.application.model.vo.ProductionContractVo;
 import com.motiveschina.erp.application.service.PaymentRequestService;
 import com.motiveschina.erp.domain.financial.payment.PaymentRequestBiz;
@@ -66,7 +66,7 @@ public class PaymentRequestController {
 
     @Operation(summary = "查询可添加的采购费结算单")
     @GetMapping("paymentRequest.listAvailableMaterialSettlements")
-    public List<MaterialPurchaseSettlementDto> listAvailableMaterialSettlements(
+    public List<PurchaseSettlementDto> listAvailableMaterialSettlements(
         @Parameter(description = "付款申请ID") @RequestParam Long paymentRequestId) {
         return service.listAvailableMaterialSettlements(paymentRequestId);
     }
@@ -149,9 +149,9 @@ public class PaymentRequestController {
         return service.createAdvancePayment(biz, contractId, amount);
     }
 
-    @Operation(summary = "查询可用的采购合同（预付款）")
+    @Operation(summary = "查询可用的采购单（预付款）")
     @GetMapping("paymentRequest.listAvailableContractsForPurchaseAdvance")
-    public List<MaterialPurchaseContractVo> listAvailableContractsForPurchaseAdvance() {
+    public List<PurchaseOrderVo> listAvailableContractsForPurchaseAdvance() {
         return service.listAvailableContractsForPurchaseAdvance();
     }
 

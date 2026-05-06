@@ -23,14 +23,14 @@ public class InvoiceReceiptUsageDetail extends AbstractDomainRoot {
     @JoinColumn(name = "invoice_id", nullable = false)
     private Invoice invoice;
 
-    @Column(name = "material_purchase_settlement_id")
-    private Long materialPurchaseSettlementId;
+    @Column(name = "purchase_settlement_id")
+    private Long settlementId;
 
-    @Column(name = "material_purchase_receipt_id")
-    private Long materialPurchaseReceiptId;
+    @Column(name = "material_receipt_id")
+    private Long materialReceiptId;
 
-    @Column(name = "material_purchase_receipt_item_id")
-    private Long materialPurchaseReceiptItemId;
+    @Column(name = "material_batch_id")
+    private Long materialBatchId;
 
     /** 使用发票金额(含税) */
     @Column(name = "used_amount_with_tax", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)

@@ -7,8 +7,8 @@ import com.motiveschina.erp.application.model.dto.InvoiceMatchRequestDto;
 import com.motiveschina.erp.application.model.dto.InvoiceMatchRequestItemDto;
 import com.motiveschina.erp.application.model.dto.InvoiceMatchRequestItemInvoiceUsageDetailDto;
 import com.motiveschina.erp.application.model.dto.InvoiceReceiptUsageDetailDto;
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptItemDto;
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseSettlementPickReceiptItemDto;
+import com.motiveschina.erp.application.model.dto.MaterialBatchDto;
+import com.motiveschina.erp.application.model.dto.PurchaseSettlementPickReceiptItemDto;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
@@ -18,8 +18,8 @@ import com.motiveschina.erp.application.model.vo.ProductionScheduleVo;
 import com.motiveschina.erp.application.model.vo.StyleVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.financial.invoice.*;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
+import com.motiveschina.erp.domain.material.receive.MaterialBatch;
+import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
@@ -38,7 +38,7 @@ public class InvoiceMatchRequestConverter {
 
     private final ModelMapper modelMapper;
     private final InvoiceRepository invoiceRepository;
-    private final MaterialPurchaseReceiptItemRepository materialPurchaseReceiptItemRepository;
+    private final MaterialBatchRepository materialBatchRepository;
     private final InvoiceReceiptUsageDetailRepository invoiceReceiptUsageDetailRepository;
 
     public InvoiceMatchRequestDto toDto(InvoiceMatchRequest entity) {
@@ -73,7 +73,7 @@ public class InvoiceMatchRequestConverter {
             return null;
         }
         dto.setInvoices(loadInvoices(dto.getInvoiceIds()));
-        dto.setPickReceiptItemRows(loadPickReceiptItemRows(dto.getItems()));
+        dto.setPickBatchRows(loadPickBatchRows(dto.getItems()));
         return dto;
     }
 
@@ -101,43 +101,43 @@ public class InvoiceMatchRequestConverter {
         return out;
     }
 
-    private List<MaterialPurchaseSettlementPickReceiptItemDto> loadPickReceiptItemRows(List<InvoiceMatchRequestItemDto> items) {
+    private List<PurchaseSettlementPickReceiptItemDto> loadPickBatchRows(List<InvoiceMatchRequestItemDto> items) {
         if (items == null || items.isEmpty()) {
             return List.of();
         }
-        var receiptItemIds = items.stream()
-            .map(InvoiceMatchRequestItemDto::getMaterialPurchaseReceiptItemId)
+        var materialBatchIds = items.stream()
+            .map(InvoiceMatchRequestItemDto::getMaterialBatchId)
             .filter(Objects::nonNull)
             .distinct()
             .toList();
-        if (receiptItemIds.isEmpty()) {
+        if (materialBatchIds.isEmpty()) {
             return List.of();
         }
-        var loaded = materialPurchaseReceiptItemRepository.findAllByIdInWithSettlementAndReceipt(receiptItemIds);
-        Map<Long, MaterialPurchaseReceiptItem> byId = loaded.stream()
+        var loaded = materialBatchRepository.findAllByIdInWithSettlementAndReceipt(materialBatchIds);
+        Map<Long, MaterialBatch> byId = loaded.stream()
             .filter(x -> x.getId() != null)
-            .collect(Collectors.toMap(MaterialPurchaseReceiptItem::getId, x -> x, (a, b) -> a));
+            .collect(Collectors.toMap(MaterialBatch::getId, x -> x, (a, b) -> a));
 
-        List<MaterialPurchaseSettlementPickReceiptItemDto> out = new ArrayList<>();
-        for (Long id : receiptItemIds) {
+        List<PurchaseSettlementPickReceiptItemDto> out = new ArrayList<>();
+        for (Long id : materialBatchIds) {
             var it = byId.get(id);
             if (it == null) {
                 continue;
             }
-            var row = new MaterialPurchaseSettlementPickReceiptItemDto();
-            row.setReceiptItemId(it.getId());
-            if (it.getSettlement() != null) {
-                row.setSettlementId(it.getSettlement().getId());
-                row.setSettlementNo(it.getSettlement().getNo() != null ? it.getSettlement().getNo().toString() : null);
+            var row = new PurchaseSettlementPickReceiptItemDto();
+            row.setMaterialBatchId(it.getId());
+            if (it.getPurchaseSettlement() != null) {
+                row.setSettlementId(it.getPurchaseSettlement().getId());
+                row.setSettlementNo(it.getPurchaseSettlement().getNo() != null ? it.getPurchaseSettlement().getNo().toString() : null);
             }
-            if (it.getReceipt() != null) {
-                row.setReceiptId(it.getReceipt().getId());
-                row.setReceiptNo(it.getReceipt().getNo() != null ? it.getReceipt().getNo().toString() : null);
-                if (it.getReceipt().getContract() != null && it.getReceipt().getContract().getNo() != null) {
-                    row.setContractNo(it.getReceipt().getContract().getNo().toString());
+            if (it.getMaterialReceipt() != null) {
+                row.setMaterialReceiptId(it.getMaterialReceipt().getId());
+                row.setMaterialReceiptNo(it.getMaterialReceipt().getNo() != null ? it.getMaterialReceipt().getNo().toString() : null);
+                if (it.getMaterialReceipt().getPurchaseOrder() != null && it.getMaterialReceipt().getPurchaseOrder().getNo() != null) {
+                    row.setContractNo(it.getMaterialReceipt().getPurchaseOrder().getNo().toString());
                 }
             }
-            row.setItem(toReceiptItemDto(it));
+            row.setMaterialBatch(toBatchDto(it));
             out.add(row);
         }
         return out;
@@ -149,9 +149,9 @@ public class InvoiceMatchRequestConverter {
         d.setVersion(item.getVersion());
         d.setCreateAt(item.getCreateAt());
         d.setUpdateAt(item.getUpdateAt());
-        d.setMaterialPurchaseReceiptItemId(item.getMaterialPurchaseReceiptItemId());
-        d.setMaterialPurchaseReceiptId(item.getMaterialPurchaseReceiptId());
-        d.setMaterialPurchaseSettlementId(item.getMaterialPurchaseSettlementId());
+        d.setMaterialBatchId(item.getMaterialBatchId());
+        d.setMaterialReceiptId(item.getMaterialReceiptId());
+        d.setSettlementId(item.getSettlementId());
         d.setInvoiceDetails(item.getInvoiceDetails() != null
             ? item.getInvoiceDetails().stream().map(this::allocationToDto).collect(Collectors.toList())
             : List.of());
@@ -231,19 +231,19 @@ public class InvoiceMatchRequestConverter {
         List<InvoiceReceiptUsageDetailDto> out = new ArrayList<>();
         for (var d : details) {
             var dto = new InvoiceReceiptUsageDetailDto();
-            dto.setMaterialPurchaseSettlementId(d.getMaterialPurchaseSettlementId());
-            dto.setMaterialPurchaseReceiptId(d.getMaterialPurchaseReceiptId());
+            dto.setSettlementId(d.getSettlementId());
+            dto.setMaterialReceiptId(d.getMaterialReceiptId());
             dto.setUsedAmountWithTax(d.getUsedAmountWithTax());
             out.add(dto);
         }
         return out;
     }
 
-    private MaterialPurchaseReceiptItemDto toReceiptItemDto(MaterialPurchaseReceiptItem item) {
+    private MaterialBatchDto toBatchDto(MaterialBatch item) {
         if (item == null) return null;
-        var dto = BeanUtil.copyProperties(item, MaterialPurchaseReceiptItemDto.class);
-        if (item.getContractEntry() != null) {
-            dto.setContractEntryId(item.getContractEntry().getId());
+        var dto = BeanUtil.copyProperties(item, MaterialBatchDto.class);
+        if (item.getPurchaseOrderEntry() != null) {
+            dto.setPurchaseOrderEntryId(item.getPurchaseOrderEntry().getId());
         }
         if (item.getMaterial() != null) {
             dto.setMaterialId(item.getMaterial().getId());
@@ -253,10 +253,10 @@ public class InvoiceMatchRequestConverter {
             dto.setSupplierId(item.getSupplier().getId());
             dto.setSupplier(BeanUtil.copyProperties(item.getSupplier(), SupplierVo.class));
         }
-        if (item.getReceipt() != null) {
-            dto.setReceiptId(item.getReceipt().getId());
-            dto.setReceiptNo(item.getReceipt().getNo() != null ? item.getReceipt().getNo().toString() : null);
-            dto.setReceiptBatchDate(item.getReceipt().getBatchDate());
+        if (item.getMaterialReceipt() != null) {
+            dto.setMaterialReceiptId(item.getMaterialReceipt().getId());
+            dto.setMaterialReceiptNo(item.getMaterialReceipt().getNo() != null ? item.getMaterialReceipt().getNo().toString() : null);
+            dto.setMaterialReceiptBatchDate(item.getMaterialReceipt().getBatchDate());
         }
         if (item.getProductionMaterialRequest() != null) {
             dto.setProductionMaterialRequestId(item.getProductionMaterialRequest().getId());

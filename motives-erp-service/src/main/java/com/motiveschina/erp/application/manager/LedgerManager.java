@@ -9,8 +9,8 @@ import com.motiveschina.erp.domain.core.model.DeliveryTradeMode;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
 import com.motiveschina.erp.domain.core.model.DeliveryGoodType;
 import com.motiveschina.erp.domain.financial.material.*;
-import com.motiveschina.erp.domain.financial.settlement.MaterialPurchaseSettlement;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
+import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlement;
+import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipmentRepository;
 import com.motiveschina.erp.domain.core.model.BusinessMode;
@@ -57,7 +57,7 @@ public class LedgerManager {
      * 公式：内部交易台账加价金额 = 出口金额 - 成本金额
      * </p>
      */
-    public void createLedgersForSettlement(MaterialPurchaseSettlement settlement, List<MaterialPurchaseReceipt> receipts) {
+    public void createLedgersForSettlement(PurchaseSettlement settlement, List<MaterialReceipt> receipts) {
         AssertionUtils.notNull(settlement, "结算单不能为空");
         AssertionUtils.must(CollUtil.isNotEmpty(receipts), "收料单不能为空");
 
@@ -68,12 +68,12 @@ public class LedgerManager {
                 }
 
                 var inboundLedger = new MaterialInboundLedger();
-                inboundLedger.syncFromReceiptItem(item);
+                inboundLedger.syncFromMaterialBatch(item);
                 // 公式：成本台账入账金额 = 结算数量 × 开票单价
                 var inAmount = NumberUtil.mul(item.getSettledQty(), item.getInvoiceUnitPrice());
                 inboundLedger.ledgerIn(MaterialInboundBizType.SETTLEMENT, item.getSettledQty(), inAmount, settlement.getSettlementDate(), item);
 
-                var shipments = materialShipmentRepository.findByReceiptItem_Id(item.getId());
+                var shipments = materialShipmentRepository.findByMaterialBatch_Id(item.getId());
                 for (var shipment : shipments) {
                     if (!canCreateIntercompanyLedger(shipment)) continue;
 
@@ -153,17 +153,17 @@ public class LedgerManager {
 
                 var deliveryRequest = deliveryRequestRepository.require(shipment.getDeliveryRequestId(), "出运委托不存在");
 
-                var receiptItem = shipment.getReceiptItem();
+                var receiptItem = shipment.getMaterialBatch();
                 final LocalDate businessDate;
-                if (receiptItem != null && receiptItem.getSettlement() != null) {
-                    businessDate = receiptItem.getSettlement().getSettlementDate();
+                if (receiptItem != null && receiptItem.getPurchaseSettlement() != null) {
+                    businessDate = receiptItem.getPurchaseSettlement().getSettlementDate();
                 } else {
                     businessDate = LocalDate.now();
                 }
 
                 // 扣减成本台账
                 if (receiptItem != null) {
-                    ledgerRepository.findByReceiptItemId(receiptItem.getId()).ifPresent(inboundLedger -> {
+                    ledgerRepository.findByMaterialBatchId(receiptItem.getId()).ifPresent(inboundLedger -> {
                         var shipQty = NumberUtil.nullToZero(shipment.getShipQuantity());
                         inboundLedger.ledgerOut(MaterialInboundBizType.INTERNAL_TRANSFER, shipQty, businessDate, null, shipment.getId());
                         ledgerRepository.save(inboundLedger);
@@ -197,12 +197,12 @@ public class LedgerManager {
         ledger.setSupplier(shipment.getSupplier());
         ledger.setCustomer(shipment.getCustomer());
         ledger.setStyle(shipment.getStyle());
-        ledger.setContract(shipment.getContract());
-        ledger.setReceiptItem(shipment.getReceiptItem());
+        ledger.setPurchaseOrder(shipment.getPurchaseOrder());
+        ledger.setMaterialBatch(shipment.getMaterialBatch());
         ledger.setDeliveryRequestId(deliveryRequestId);
         ledger.setMaterialShipmentId(shipment.getId());
 
-        var receiptItem = shipment.getReceiptItem();
+        var receiptItem = shipment.getMaterialBatch();
         if (receiptItem != null) {
             ledger.setFactory(receiptItem.getReceiveFactory());
             ledger.setBulkOrder(receiptItem.getBulkOrder());
@@ -222,8 +222,8 @@ public class LedgerManager {
         var markupAmount = NumberUtil.sub(exportAmount, originalAmount);
 
         var currency = booking.getCurrency();
-        if (currency == null && shipment.getContract() != null) {
-            currency = shipment.getContract().getCurrency();
+        if (currency == null && shipment.getPurchaseOrder() != null) {
+            currency = shipment.getPurchaseOrder().getCurrency();
         }
         ledger.setCurrency(currency);
         ledger.setTransferDate(businessDate);
@@ -241,18 +241,18 @@ public class LedgerManager {
      * 规则：成本台账无出账记录 & 内部交易台账无出账记录
      * </p>
      */
-    public void deleteLedgersForSettlement(MaterialPurchaseSettlement settlement, List<MaterialPurchaseReceipt> receipts) {
+    public void deleteLedgersForSettlement(PurchaseSettlement settlement, List<MaterialReceipt> receipts) {
         AssertionUtils.notNull(settlement, "结算单不能为空");
 
         for (var receipt : receipts) {
             for (var item : receipt.getItems()) {
-                var inboundLedgerOpt = ledgerRepository.findByReceiptItemId(item.getId());
+                var inboundLedgerOpt = ledgerRepository.findByMaterialBatchId(item.getId());
                 if (inboundLedgerOpt.isEmpty()) continue;
 
                 var inboundLedger = inboundLedgerOpt.get();
 
                 // 步骤1：撤销所有关联的出账记录（还原余额）
-                var shipments = materialShipmentRepository.findByReceiptItem_Id(item.getId());
+                var shipments = materialShipmentRepository.findByMaterialBatch_Id(item.getId());
                 for (var shipment : shipments) {
                     inboundLedger.cancelInternalTransferOut(shipment.getId());
 
@@ -300,9 +300,9 @@ public class LedgerManager {
                 }
 
                 // 步骤2：撤销成本台账的出账记录（不依赖 MaterialIntercompanyLedger 是否存在）
-                var receiptItem = shipment.getReceiptItem();
+                var receiptItem = shipment.getMaterialBatch();
                 if (receiptItem != null) {
-                    ledgerRepository.findByReceiptItemId(receiptItem.getId()).ifPresent(inboundLedger -> {
+                    ledgerRepository.findByMaterialBatchId(receiptItem.getId()).ifPresent(inboundLedger -> {
                         inboundLedger.cancelInternalTransferOut(shipment.getId());
                         ledgerRepository.save(inboundLedger);
                     });

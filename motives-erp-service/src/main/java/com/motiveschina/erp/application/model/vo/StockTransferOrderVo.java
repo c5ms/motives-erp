@@ -17,9 +17,15 @@ public class StockTransferOrderVo {
     @Schema(description = "状态")
     private StockTransferOrderStatus status;
 
-    @Schema(description = "调出工厂")
-    private FactoryVo originalFactory;
+    @Schema(description = "调出工厂ID")
+    private Long originalFactoryId;
 
-    @Schema(description = "调入工厂")
-    private FactoryVo receiveFactory;
+    @Schema(description = "调出工厂名称")
+    private String originalFactoryName;
+
+    @Schema(description = "调入工厂ID")
+    private Long receiveFactoryId;
+
+    @Schema(description = "调入工厂名称")
+    private String receiveFactoryName;
 }

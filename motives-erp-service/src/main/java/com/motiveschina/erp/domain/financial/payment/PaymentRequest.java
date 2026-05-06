@@ -1,6 +1,6 @@
 package com.motiveschina.erp.domain.financial.payment;
 
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContract;
+import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
 import com.motiveschina.erp.domain.production.schedule.ProductionContract;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.PayeeType;
@@ -88,8 +88,8 @@ public class PaymentRequest extends AbstractDomainRoot {
     private String remark;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "material_purchase_contract_id")
-    private MaterialPurchaseContract materialPurchaseContract;
+    @JoinColumn(name = "purchase_order_id")
+    private PurchaseOrder purchaseOrder;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "production_contract_id")
@@ -153,6 +153,6 @@ public class PaymentRequest extends AbstractDomainRoot {
     }
 
     public boolean hasContract() {
-        return this.materialPurchaseContract != null || this.productionContract != null;
+        return this.purchaseOrder != null || this.productionContract != null;
     }
 }

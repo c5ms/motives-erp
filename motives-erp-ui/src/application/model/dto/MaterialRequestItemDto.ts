@@ -4,7 +4,7 @@ import type { VasBomItemDto } from '@/application/model/dto/VasBomItemDto.ts';
 
 export interface MaterialRequestItemDto {
   id?: number;
-  planId?: number;
+  materialRequestId?: number;
   demandQty?: number;
   purchaseConsumption?: number;
   bulkOrderId?: number;

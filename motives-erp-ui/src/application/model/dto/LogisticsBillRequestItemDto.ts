@@ -8,7 +8,6 @@ export interface LogisticsBillRequestItemDto {
   forwarderShortName?: string;
   waybillNo?: string;
   sendDate?: string;
-  handler?: string;
   origin?: string;
   destination?: string;
   sender?: string;
@@ -18,6 +17,7 @@ export interface LogisticsBillRequestItemDto {
   volume?: string;
   quantity?: number;
   feeType?: string;
+  handler?: string;
   accountNo?: string;
   productName?: string;
   senderReference?: string;

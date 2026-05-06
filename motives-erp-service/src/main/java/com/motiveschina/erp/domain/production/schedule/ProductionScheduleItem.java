@@ -21,8 +21,8 @@ public class ProductionScheduleItem extends AbstractDomainRoot {
      * 排产
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "schedule_id")
-    private ProductionSchedule schedule;
+    @JoinColumn(name = "production_schedule_id")
+    private ProductionSchedule productionSchedule;
 
     /**
      * 订单明细（含订单id、订单item id）

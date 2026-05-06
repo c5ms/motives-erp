@@ -1,8 +1,9 @@
 package com.motiveschina.erp.application.manager.support;
 
+import cn.hutool.core.util.BooleanUtil;
 import cn.hutool.core.util.NumberUtil;
-import com.motiveschina.erp.domain.bulk.cost.BulkMaterialCostFreight;
-import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostDetail;
+import com.motiveschina.erp.domain.bulk.cost.BulkFreightCost;
+import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCost;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.core.model.FeeType;
 import com.motiveschina.erp.domain.financial.cost.ShipmentCostLedger;
@@ -30,8 +31,8 @@ import java.util.Objects;
  * | 成本类型                    | 是否需要聚合 | 分组维度                                | 输出成本类型                  |
  * |----------------------------|------------|----------------------------------------|------------------------------|
  * | BulkMaterialCost           | ✅ 是       | Shipment + Company + Supplier + Currency + Category | FABRIC_RAW / ACCESSORY_RAW   |
- * | BulkShipmentCostDetail     | ✅ 是       | Shipment + Payer + FeeType + Currency  | SHIPPING (GoodType=BULK)     |
- * | BulkMaterialCostFreight    | ✅ 是       | Shipment + Payer + FeeTypeCate + Currency | SHIPPING (GoodType=MATERIAL) |
+ * | BulkShipmentCost     | ✅ 是       | Shipment + Payer + FeeType + Currency  | SHIPPING (GoodType=BULK)     |
+ * | BulkFreightCost    | ✅ 是       | Shipment + Payer + FeeTypeCate + Currency | SHIPPING (GoodType=MATERIAL) |
  * | MaterialIntercompanyLedgerTx| ✅ 是      | Shipment + Buyer + MaterialCategory + Currency | FABRIC_MARKUP / ACCESSORY_MARKUP |
  * | ProcessingCost             | ❌ 否       | -                                      | PROCESSING_RAW               |
  * | TaxCost                    | ❌ 否       | -                                      | TAX                          |
@@ -98,19 +99,19 @@ public class FinancialCostCalculator {
     public void addInboundLedgerTransaction(BulkShipment shipment, MaterialInboundLedgerTransaction tx) {
         if (shipment == null
             || tx.getLedger() == null
-            || tx.getLedger().getContract().getCompany() == null
+            || tx.getLedger().getPurchaseOrder().getCompany() == null
             || tx.getLedger().getCurrency() == null
             || tx.getLedger().getMaterial() == null
             || tx.getLedger().getMaterial().getCategory() == null) {
             return;
         }
 
-        var aggregate = findMaterialCostAggregate(shipment, tx.getLedger().getContract().getCompany(), tx.getLedger().getSupplier(), tx.getLedger().getCurrency(), tx.getLedger().getMaterial().getCategory());
+        var aggregate = findMaterialCostAggregate(shipment, tx.getLedger().getPurchaseOrder().getCompany(), tx.getLedger().getSupplier(), tx.getLedger().getCurrency(), tx.getLedger().getMaterial().getCategory());
 
         var amount = tx.getAmount() != null ? tx.getAmount() : BigDecimal.ZERO;
-        var taxRate = tx.getLedger().getContract() != null
-                      && tx.getLedger().getContract().getTaxRate() != null
-            ? tx.getLedger().getContract().getTaxRate()
+        var taxRate = tx.getLedger().getPurchaseOrder() != null
+                      && tx.getLedger().getPurchaseOrder().getTaxRate() != null
+            ? tx.getLedger().getPurchaseOrder().getTaxRate()
             : BigDecimal.ZERO;
 
         aggregate.add(amount, taxRate);
@@ -121,7 +122,7 @@ public class FinancialCostCalculator {
         if (transactions != null) transactions.forEach(tx -> addInboundLedgerTransaction(shipment, tx));
     }
 
-    public void addShippingDetail(BulkShipment shipment, BulkShipmentCostDetail detail) {
+    public void addShippingDetail(BulkShipment shipment, BulkShipmentCost detail) {
         if (shipment == null
             || detail.getPayer() == null
             || detail.getFeeType() == null
@@ -139,11 +140,11 @@ public class FinancialCostCalculator {
 
     }
 
-    public void addShippingDetails(BulkShipment shipment, List<BulkShipmentCostDetail> details) {
+    public void addShippingDetails(BulkShipment shipment, List<BulkShipmentCost> details) {
         if (details != null) details.forEach(detail -> addShippingDetail(shipment, detail));
     }
 
-    public void addFreightCost(BulkShipment shipment, BulkMaterialCostFreight freight) {
+    public void addFreightCost(BulkShipment shipment, BulkFreightCost freight) {
         if (shipment == null
             || freight.getPayer() == null
             || freight.getFeeType() == null
@@ -160,7 +161,7 @@ public class FinancialCostCalculator {
 
     }
 
-    public void addFreightCosts(BulkShipment shipment, List<BulkMaterialCostFreight> costs) {
+    public void addFreightCosts(BulkShipment shipment, List<BulkFreightCost> costs) {
         if (costs != null) costs.forEach(freight -> addFreightCost(shipment, freight));
     }
 
@@ -796,8 +797,6 @@ public class FinancialCostCalculator {
         }
 
         var factory = shipment.getProductionSchedule().getFactory();
-        return factory.getIsOversea()
-            ? Region.OVERSEAS
-            : Region.DOMESTIC;
+        return BooleanUtil.isTrue(factory.getIsOversea()) ? Region.OVERSEAS : Region.DOMESTIC;
     }
 }

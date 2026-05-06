@@ -134,9 +134,9 @@ public class MaterialInvoiceCounterpartRegisterService {
         repository.save(entity);
 
         for (var item : entity.getItems()) {
-            if (item.getMaterialCost() != null && item.getMaterialCost().getReceiptItem() != null) {
+            if (item.getMaterialCost() != null && item.getMaterialCost().getMaterialBatch() != null) {
                 financialManager.syncInvoiceInfoFromMatch(
-                    item.getMaterialCost().getReceiptItem().getId(),
+                    item.getMaterialCost().getMaterialBatch().getId(),
                     entity.getGarmentInvoiceIds(),
                     item.getCounterpartAmount()
                 );
@@ -152,8 +152,8 @@ public class MaterialInvoiceCounterpartRegisterService {
         AssertionUtils.must(entity.getStatus() == MaterialInvoiceCounterpartRegisterStatus.EFFECTIVE, "只有生效可撤销");
 
         for (var item : entity.getItems()) {
-            if (item.getMaterialCost() != null && item.getMaterialCost().getReceiptItem() != null) {
-                financialManager.clearInvoiceInfo(item.getMaterialCost().getReceiptItem().getId());
+            if (item.getMaterialCost() != null && item.getMaterialCost().getMaterialBatch() != null) {
+                financialManager.clearInvoiceInfo(item.getMaterialCost().getMaterialBatch().getId());
             }
         }
 
@@ -207,7 +207,7 @@ public class MaterialInvoiceCounterpartRegisterService {
         AssertionUtils.must(entity.canEdit(), "已提交数据不允许修改");
         entity.setBulkShipmentIds(bulkShipmentIds != null ? bulkShipmentIds.stream().filter(Objects::nonNull).collect(Collectors.toList()) : List.of());
 
-        var materialCosts = bulkMaterialCostRepository.findByBulkShipmentIdIn(bulkShipmentIds);
+        var materialCosts = bulkMaterialCostRepository.findByBulkShipment_IdIn(bulkShipmentIds);
         var materialCostIds = materialCosts.stream()
             .filter(mc -> mc.getFactory() != null && !Boolean.TRUE.equals(mc.getFactory().getIsOversea()))
             .map(BulkMaterialCost::getId)

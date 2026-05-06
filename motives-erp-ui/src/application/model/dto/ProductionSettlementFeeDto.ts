@@ -1,6 +1,6 @@
 export interface ProductionSettlementFeeDto {
   id?: number;
-  settlementId?: number;
+  productionSettlementId?: number;
   shipmentId?: number;
   shipmentNo?: string;
   feeType?: string;

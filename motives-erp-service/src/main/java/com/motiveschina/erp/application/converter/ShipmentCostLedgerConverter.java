@@ -1,7 +1,6 @@
 package com.motiveschina.erp.application.converter;
 
-import cn.hutool.core.bean.BeanUtil;
-import com.motiveschina.erp.application.model.dto.BulkShipmentCostSummaryItemDto;
+import com.motiveschina.erp.application.model.dto.FinancialCostReportItemDto;
 import com.motiveschina.erp.application.model.dto.ShipmentCostLedgerDto;
 import com.motiveschina.erp.domain.financial.cost.ShipmentCostLedger;
 import com.motiveschina.erp.framework.core.DomainRoot;
@@ -25,7 +24,26 @@ public class ShipmentCostLedgerConverter {
         if (entity == null) return null;
 
         var dto = new ShipmentCostLedgerDto();
-        BeanUtil.copyProperties(entity, dto);
+
+        dto.setId(entity.getId());
+
+        dto.setOwnerType(entity.getOwnerType() != null ? entity.getOwnerType().name() : null);
+        dto.setIsOverseas(entity.getIsOverseas());
+
+        dto.setCounterpartyType(entity.getCounterpartyType() != null ? entity.getCounterpartyType().name() : null);
+
+        dto.setCostType(entity.getCostType());
+        dto.setFeeType(entity.getFeeType());
+        dto.setGoodType(entity.getGoodType());
+
+        dto.setCurrency(entity.getAmount().getCurrency());
+        dto.setAmount(entity.getAmount().getAmount());
+
+        dto.setAmountUsd(entity.getAmountUsd());
+        dto.setAmountRmbWithTax(entity.getAmountWithTax());
+        dto.setAmountRmbWithoutTax(entity.getAmountWithoutTax());
+
+        dto.setCostDate(entity.getCostDate() != null ? entity.getCostDate().toString() : null);
 
         dto.setShipmentId(Optional.ofNullable(entity.getShipment())
             .map(DomainRoot::getId)
@@ -48,25 +66,6 @@ public class ShipmentCostLedgerConverter {
             .orElse(null));
 
         dto.setCounterpartyFactoryId(Optional.ofNullable(entity.getCounterpartyFactory())
-            .map(DomainRoot::getId)
-            .orElse(null));
-
-        dto.setAmountRmbWithTax(entity.getAmountWithTax());
-        dto.setAmountRmbWithoutTax(entity.getAmountWithoutTax());
-
-        return dto;
-    }
-
-    /**
-     * 实体转Summary DTO（简化转换）
-     */
-    public BulkShipmentCostSummaryItemDto toSummaryDto(ShipmentCostLedger entity) {
-        if (entity == null) return null;
-
-        var dto = new BulkShipmentCostSummaryItemDto();
-        BeanUtil.copyProperties(entity, dto);
-
-        dto.setShipmentId(Optional.ofNullable(entity.getShipment())
             .map(DomainRoot::getId)
             .orElse(null));
 

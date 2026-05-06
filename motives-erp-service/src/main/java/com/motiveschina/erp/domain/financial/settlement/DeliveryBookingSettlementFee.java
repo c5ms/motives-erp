@@ -19,7 +19,7 @@ import java.math.BigDecimal;
 public class DeliveryBookingSettlementFee extends AbstractDomainRoot {
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "settlement_id")
+    @JoinColumn(name = "delivery_booking_settlement_id")
     private DeliveryBookingSettlement settlement;
 
     @ManyToOne(fetch = FetchType.LAZY)

@@ -95,7 +95,7 @@
               <span>{{ utils.formatter.money(detail.data?.bulkOrder?.unitPrice, { currency: detail.data?.currency }) }}</span>
             </el-form-item>
             <el-form-item :rules="[{ required: true, message: '请输入出运单价' }]" label="出运单价" prop="shippingUnitPrice">
-              <el-input-number v-model="detail.data!.shippingUnitPrice" :min="0" :precision="2" controls-position="right" :disabled="!detail.isEditing"/>
+              <el-input type="number" v-model="detail.data!.shippingUnitPrice" :min="0" :precision="2" controls-position="right" :disabled="!detail.isEditing"/>
             </el-form-item>
             <el-form-item label="出货完成" prop="isFinal">
               <el-checkbox v-model="detail.data!.isFinal">最后出货</el-checkbox>

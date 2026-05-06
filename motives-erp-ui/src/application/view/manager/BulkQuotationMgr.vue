@@ -133,6 +133,7 @@ import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2
 import StyleSelectV2 from '@/application/view/support/select/StyleSelectV2.vue';
 import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 import XEUtils from 'xe-utils/ctor';
+import type {FactoryDto} from "@/application/model/dto/FactoryDto.ts";
 
 const formRef = useTemplateRef<FormInstance>('formRef');
 const editor = useDataEditor<BulkQuotationDto>();

@@ -13,7 +13,7 @@
     </template>
     <el-table :data="materialsList" border empty-text="暂无采购物料出运" row-key="id" show-overflow-tooltip>
       <el-table-column label="收料单号" width="120">
-        <template #default="{ row }">{{ row.receiptItem?.receiptNo ?? '-' }}</template>
+        <template #default="{ row }">{{ row.materialBatch?.materialReceiptNo ?? '-' }}</template>
       </el-table-column>
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="合同" prop="contract.no" min-width="110"/>
       <el-table-column label="价格条款" prop="incoterms" width="100" :formatter="appGridFormatter.dict(SysDictionary.Incoterms)"/>
@@ -102,7 +102,7 @@
       <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="合同单价" prop="contractUnitPrice" width="95"/>
       <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="结算单价" prop="settledUnitPrice" width="95"/>
       <el-table-column align="right" label="开票单价" width="95">
-        <template #default="{ row }">{{ row.receiptItem?.invoiceUnitPrice != null ? utils.formatter.number(row.receiptItem.invoiceUnitPrice, {digits: 2}) : '-' }}</template>
+        <template #default="{ row }">{{ row.materialBatch?.invoiceUnitPrice != null ? utils.formatter.number(row.materialBatch.invoiceUnitPrice, {digits: 2}) : '-' }}</template>
       </el-table-column>
       <el-table-column align="right" label="成本单价" width="95">
         <template #default="{ row }">{{ row.costUnitPrice != null ? utils.formatter.number(row.costUnitPrice, {digits: 2}) : '-' }}</template>
@@ -143,10 +143,10 @@
     <el-dialog v-model="showReceiptItemSelector" :close-on-click-modal="false" title="选择可出运的收料条目" width="1360px" >
       <p class="mb-3 text-gray-600">仅展示<strong>已生效</strong>且未完成出运的收料条目。</p>
       <el-button :icon="Refresh" :loading="availableLoading" class="mb-2" @click="loadAvailableReceiptItems">刷新</el-button>
-      <el-table ref="receiptItemTable" :data="availableReceiptItems" border empty-text="暂无可添加的收料条目" row-key="id" show-overflow-tooltip @row-click="handleReceiptItemRowClick" @selection-change="(rows: MaterialPurchaseReceiptItemDto[]) => selectedReceiptItems = rows">
+      <el-table ref="receiptItemTable" :data="availableReceiptItems" border empty-text="暂无可添加的收料条目" row-key="id" show-overflow-tooltip @row-click="handleReceiptItemRowClick" @selection-change="(rows: MaterialBatchDto[]) => selectedReceiptItems = rows">
         <el-table-column align="center" type="selection" width="55"/>
         <el-table-column label="收料单号" width="120">
-          <template #default="{ row }">{{ row.receiptNo ?? '-' }}</template>
+          <template #default="{ row }">{{ row.materialReceiptNo ?? '-' }}</template>
         </el-table-column>
         <el-table-column label="物料" min-width="160" show-overflow-tooltip>
           <template #default="{ row }">{{ materialDisplay(row.material) }}</template>
@@ -192,7 +192,7 @@ import TaxRateDetailDialog from "@/application/view/domain/delivery/TaxRateDetai
 import deliveryRequestApi from "@/application/api/deliveryRequestApi.ts";
 import type {DeliveryRequestDto} from "@/application/model/dto/DeliveryRequestDto"
 import type {MaterialShipmentDto} from "@/application/model/dto/MaterialShipmentDto.ts"
-import type {MaterialPurchaseReceiptItemDto} from "@/application/model/dto/MaterialPurchaseReceiptItemDto"
+import type {MaterialBatchDto} from "@/application/model/dto/MaterialBatchDto"
 import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import notifier from "@/framework/util/Notifier.ts";
 import {useLoading} from "@/framework/util/UseLoading.ts";
@@ -210,14 +210,14 @@ const loading = useLoading();
 const materialsList = ref<MaterialShipmentDto[]>([]);
 const isEditing = ref(false);
 const showReceiptItemSelector = ref(false);
-const availableReceiptItems = ref<MaterialPurchaseReceiptItemDto[]>([]);
+const availableReceiptItems = ref<MaterialBatchDto[]>([]);
 const availableLoading = ref(false);
-const selectedReceiptItems = ref<MaterialPurchaseReceiptItemDto[]>([]);
+const selectedReceiptItems = ref<MaterialBatchDto[]>([]);
 const receiptItemTable = useTemplateRef<TableInstance>('receiptItemTable');
 const taxRateDetailRef = useTemplateRef<InstanceType<typeof TaxRateDetailDialog>>('taxRateDetailRef');
 const deliveryRequest = ref<DeliveryRequestDto | null>(null);
 
-function materialDisplay(material: MaterialPurchaseReceiptItemDto['material']) {
+function materialDisplay(material: MaterialBatchDto['material']) {
   if (!material) return '-';
   const s = material.code || material.invoiceName || material.internalArticle || material.supplierArticle;
   return (s && String(s).trim()) || '-';
@@ -303,7 +303,7 @@ async function confirmAddMaterials() {
   }
 }
 
-const handleReceiptItemRowClick = (row: MaterialPurchaseReceiptItemDto) => {
+const handleReceiptItemRowClick = (row: MaterialBatchDto) => {
   get(receiptItemTable)?.toggleRowSelection(row);
 };
 

@@ -25,7 +25,7 @@ public class SampleProductionReportService {
 
     @Transactional(readOnly = true)
     public List<SampleProductionReportDto> listByScheduleId(Long scheduleId) {
-        return sampleProductionReportRepository.findByScheduleId(scheduleId).stream()
+        return sampleProductionReportRepository.findBySchedule_Id(scheduleId).stream()
             .map(sampleProductionReportConverter::toDto)
             .toList();
     }

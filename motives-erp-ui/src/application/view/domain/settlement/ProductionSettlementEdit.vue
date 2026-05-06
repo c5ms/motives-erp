@@ -3,7 +3,7 @@
     <hero-header :title="detail.data?.no ?? '加工费结算单'">
       <template #meta>
         <div class="space-x-1">
-          <span>{{ detail.data?.contract?.no ?? '-' }}</span>
+          <span>{{ detail.data?.productionContract?.no ?? '-' }}</span>
           <span>·</span>
           <span>{{ detail.data?.productionFactory?.shortName ?? '-' }}</span>
           <span>·</span>

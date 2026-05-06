@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.controller;
 
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptItemDto;
+import com.motiveschina.erp.application.model.dto.MaterialBatchDto;
 import com.motiveschina.erp.application.model.dto.MaterialTransferScheduleDto;
 import com.motiveschina.erp.application.model.dto.ProductionMaterialRequestDto;
 import com.motiveschina.erp.application.model.query.ProductionMaterialRequestQuery;
@@ -46,7 +46,7 @@ public class ProductionMaterialRequestController {
 
     @Operation(summary = "查询关联采购收货明细")
     @GetMapping("productionMaterialRequest.listReceiptItems")
-    public List<MaterialPurchaseReceiptItemDto> listReceiptItems(
+    public List<MaterialBatchDto> listReceiptItems(
         @Parameter(description = "物料需求ID") @RequestParam Long id) {
         return productionMaterialRequestService.listReceiptItems(id);
     }

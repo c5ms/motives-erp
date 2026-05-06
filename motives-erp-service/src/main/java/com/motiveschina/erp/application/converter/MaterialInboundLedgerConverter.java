@@ -28,9 +28,9 @@ public class MaterialInboundLedgerConverter {
         dto.setCustomerId(Optional.ofNullable(entity.getCustomer()).map(DomainRoot::getId).orElse(null));
         dto.setStyleId(Optional.ofNullable(entity.getStyle()).map(DomainRoot::getId).orElse(null));
         dto.setProductionScheduleId(Optional.ofNullable(entity.getProductionSchedule()).map(DomainRoot::getId).orElse(null));
-        dto.setReceiptItemId(Optional.ofNullable(entity.getReceiptItem()).map(DomainRoot::getId).orElse(null));
-        dto.setReceiptId(Optional.ofNullable(entity.getReceipt()).map(DomainRoot::getId).orElse(null));
-        dto.setSettlementId(Optional.ofNullable(entity.getSettlement()).map(DomainRoot::getId).orElse(null));
+        dto.setMaterialBatchId(Optional.ofNullable(entity.getMaterialBatch()).map(DomainRoot::getId).orElse(null));
+        dto.setMaterialReceiptId(Optional.ofNullable(entity.getMaterialReceipt()).map(DomainRoot::getId).orElse(null));
+        dto.setPurchaseSettlementId(Optional.ofNullable(entity.getPurchaseSettlement()).map(DomainRoot::getId).orElse(null));
         dto.setBulkOrderId(Optional.ofNullable(entity.getBulkOrder()).map(DomainRoot::getId).orElse(null));
 
         dto.setMaterial(Optional.ofNullable(entity.getMaterial())
@@ -54,8 +54,8 @@ public class MaterialInboundLedgerConverter {
         dto.setBulkOrder(Optional.ofNullable(entity.getBulkOrder())
             .map(b -> BeanUtil.copyProperties(b, BulkOrderVo.class))
             .orElse(null));
-        dto.setContract(Optional.ofNullable(entity.getContract())
-            .map(c -> BeanUtil.copyProperties(c, MaterialPurchaseContractVo.class))
+        dto.setPurchaseOrder(Optional.ofNullable(entity.getPurchaseOrder())
+            .map(c -> BeanUtil.copyProperties(c, PurchaseOrderVo.class))
             .orElse(null));
 
         dto.setBusinessDate(entity.getTransactions().stream()
@@ -85,7 +85,7 @@ public class MaterialInboundLedgerConverter {
         var dto = BeanUtil.copyProperties(entity, MaterialInboundLedgerTransactionDto.class);
 
         dto.setLedgerId(Optional.ofNullable(entity.getLedger()).map(DomainRoot::getId).orElse(null));
-        dto.setReceiptItemId(Optional.ofNullable(entity.getReceiptItem()).map(DomainRoot::getId).orElse(null));
+        dto.setMaterialBatchId(Optional.ofNullable(entity.getMaterialBatch()).map(DomainRoot::getId).orElse(null));
 
         return dto;
     }

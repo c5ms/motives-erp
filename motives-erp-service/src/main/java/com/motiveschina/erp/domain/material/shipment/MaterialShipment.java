@@ -1,8 +1,8 @@
 package com.motiveschina.erp.domain.material.shipment;
 
 import com.motiveschina.erp.domain.customs.SasNptsEmlHead;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContract;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
+import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
+import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
@@ -30,12 +30,12 @@ public class MaterialShipment extends AbstractDomainRoot {
     private Long deliveryRequestId;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "receipt_item_id", nullable = false)
-    private MaterialPurchaseReceiptItem receiptItem;
+    @JoinColumn(name = "material_batch_id", nullable = false)
+    private MaterialBatch materialBatch;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "contract_id")
-    private MaterialPurchaseContract contract;
+    @JoinColumn(name = "purchase_order_id")
+    private PurchaseOrder purchaseOrder;
 
     @Column(name = "bulk_order_id")
     private Long bulkOrderId;

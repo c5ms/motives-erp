@@ -1,4 +1,4 @@
-import type { MaterialInvoiceCounterpartRegisterItemCommand } from "@/application/model/command/MaterialInvoiceCounterpartRegisterItemCommand.ts";
+import type { MaterialInvoiceCounterpartRegisterItemCommand } from '@/application/model/command/MaterialInvoiceCounterpartRegisterItemCommand.ts';
 
 export interface MaterialInvoiceCounterpartRegisterCommand {
   id?: number;
@@ -7,9 +7,9 @@ export interface MaterialInvoiceCounterpartRegisterCommand {
   materialInvoiceAmount?: number;
   processingInvoiceAmount?: number;
   garmentInvoiceAmount?: number;
-  garmentInvoiceIds?: number[];
+  garmentInvoiceIds?: Array<number>;
   remark?: string;
-  bulkShipmentIds?: number[];
+  bulkShipmentIds?: Array<number>;
   registerDate?: string;
-  items?: MaterialInvoiceCounterpartRegisterItemCommand[];
+  items?: Array<MaterialInvoiceCounterpartRegisterItemCommand>;
 }

@@ -16,26 +16,32 @@ public class MaterialRequestVo {
     @Schema(description = "物料ID")
     private Long materialId;
 
-    @Schema(description = "物料信息")
-    private MaterialVo material;
+    @Schema(description = "物料编码")
+    private String materialCode;
+
+    @Schema(description = "物料名称")
+    private String materialName;
 
     @Schema(description = "供应商ID")
     private Long supplierId;
 
-    @Schema(description = "供应商信息")
-    private SupplierVo supplier;
+    @Schema(description = "供应商名称")
+    private String supplierName;
 
     @Schema(description = "客户ID")
     private Long customerId;
 
-    @Schema(description = "客户信息")
-    private CustomerVo customer;
+    @Schema(description = "客户名称")
+    private String customerName;
 
     @Schema(description = "款式ID")
     private Long styleId;
 
-    @Schema(description = "款式信息")
-    private StyleVo style;
+    @Schema(description = "款号")
+    private String styleNo;
+
+    @Schema(description = "款式名称")
+    private String styleName;
 
     @Schema(description = "大货订单ID")
     private Long bulkOrderId;
@@ -43,17 +49,11 @@ public class MaterialRequestVo {
     @Schema(description = "大货订单编号")
     private String bulkOrderNo;
 
-    @Schema(description = "大货订单")
-    private BulkOrderVo bulkOrder;
+    @Schema(description = "采购申请单ID")
+    private Long purchaseRequestId;
 
-    @Schema(description = "采购单ID")
-    private Long purchaseOrderId;
-
-    @Schema(description = "采购单编号")
-    private String purchaseOrderNo;
-
-    @Schema(description = "采购单")
-    private MaterialPurchaseOrderVo purchaseOrder;
+    @Schema(description = "采购申请单编号")
+    private String purchaseRequestNo;
 
     @Schema(description = "需求数量")
     private BigDecimal demandQty;

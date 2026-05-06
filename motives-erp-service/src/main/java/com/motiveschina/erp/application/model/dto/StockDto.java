@@ -64,8 +64,8 @@ public class StockDto {
     @Schema(description = "大货订单信息", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkOrderVo bulkOrder;
 
-    @Schema(description = "采购单信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private MaterialPurchaseOrderVo materialPurchaseOrder;
+    @Schema(description = "采购申请单信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private PurchaseRequestVo purchaseRequest;
 
     @Schema(description = "款式信息（样衣/成衣）", accessMode = Schema.AccessMode.READ_ONLY)
     private StyleVo style;

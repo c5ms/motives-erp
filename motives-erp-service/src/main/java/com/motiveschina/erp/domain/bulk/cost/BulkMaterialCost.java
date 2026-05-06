@@ -3,11 +3,11 @@ package com.motiveschina.erp.domain.bulk.cost;
 import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContract;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
+import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
+import com.motiveschina.erp.domain.material.receive.MaterialBatch;
+import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
-import com.motiveschina.erp.domain.financial.settlement.MaterialPurchaseSettlement;
+import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlement;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
@@ -50,7 +50,7 @@ import java.util.List;
  *   <li>关联物料出运费用分摊</li>
  * </ul>
  */
-@Table(name = "bulk_material_cost")
+@Table(name = "bulk_cost_material")
 @Entity
 @Getter
 @Setter
@@ -59,8 +59,8 @@ public class BulkMaterialCost extends AbstractDomainRoot {
 
     // 成本单
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "shipment_cost_id")
-    private BulkShipmentCost shipmentCost;
+    @JoinColumn(name = "bulk_cost_id")
+    private BulkCost bulkCost;
 
     // 出货单ID（直接字段，避免懒加载）
     @Column(name = "bulk_shipment_id", insertable = false, updatable = false)
@@ -73,18 +73,18 @@ public class BulkMaterialCost extends AbstractDomainRoot {
 
     // 收料明细，继承自 receiptItem
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "receipt_item_id")
-    private MaterialPurchaseReceiptItem receiptItem;
+    @JoinColumn(name = "material_batch_id")
+    private MaterialBatch materialBatch;
 
     // 收料单，继承自 receiptItem.receipt
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "receipt_id")
-    private MaterialPurchaseReceipt receipt;
+    @JoinColumn(name = "material_receipt_id")
+    private MaterialReceipt materialReceipt;
 
     // 结算单，继承自 receiptItem.settlement
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "settlement_id")
-    private MaterialPurchaseSettlement settlement;
+    @JoinColumn(name = "purchase_settlement_id")
+    private PurchaseSettlement purchaseSettlement;
 
     // 排产，继承自 receiptItem.productionSchedule
     @ManyToOne(fetch = FetchType.LAZY)
@@ -121,10 +121,10 @@ public class BulkMaterialCost extends AbstractDomainRoot {
     @JoinColumn(name = "bulk_order_id")
     private BulkOrder bulkOrder;
 
-    // 合同，继承自 receipt.contract
+    // 采购单，继承自 receipt.purchaseOrder
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "contract_id")
-    private MaterialPurchaseContract contract;
+    @JoinColumn(name = "purchase_order_id")
+    private PurchaseOrder purchaseOrder;
 
     // 往来账户，继承自 contract.company
     @ManyToOne(fetch = FetchType.LAZY)
@@ -152,10 +152,10 @@ public class BulkMaterialCost extends AbstractDomainRoot {
     @Column(name = "material_category", length = 20)
     private MaterialCategory materialCategory;
 
-    // 合同编号，继承自 contract.no
+    // 采购单号，继承自 purchaseOrder.no
     @Convert(converter = OrderNoJpaConverter.class)
-    @Column(name = "contract_no", length = 50)
-    private OrderNo contractNo;
+    @Column(name = "purchase_order_no", length = 50)
+    private OrderNo purchaseOrderNo;
 
     // 出货日期，在成本生效时设置
     @Column(name = "ship_date")
@@ -200,7 +200,7 @@ public class BulkMaterialCost extends AbstractDomainRoot {
      * </p>
      */
     @OneToMany(mappedBy = "materialCost", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<BulkMaterialCostFreight> freightCosts = new ArrayList<>();
+    private List<BulkFreightCost> freightCosts = new ArrayList<>();
 
     /**
      * 计算出运费用汇总（美元）
@@ -210,7 +210,7 @@ public class BulkMaterialCost extends AbstractDomainRoot {
             return BigDecimal.ZERO;
         }
         return freightCosts.stream()
-            .map(BulkMaterialCostFreight::getAllocatedAmountUsd)
+            .map(BulkFreightCost::getAllocatedAmountUsd)
             .filter(amount -> amount != null)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
     }

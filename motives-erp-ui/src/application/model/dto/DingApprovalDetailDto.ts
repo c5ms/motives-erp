@@ -1,7 +1,3 @@
-import type { CcUserDto } from '@/application/model/dto/CcUserDto.ts';
-import type { OperationRecordDto } from '@/application/model/dto/OperationRecordDto.ts';
-import type { TaskDto } from '@/application/model/dto/TaskDto.ts';
-
 export interface DingApprovalDetailDto {
   processInstanceId?: string;
   businessId?: string;
@@ -17,4 +13,34 @@ export interface DingApprovalDetailDto {
   operationRecords?: Array<OperationRecordDto>;
   tasks?: Array<TaskDto>;
   ccUsers?: Array<CcUserDto>;
+}
+
+export interface CcUserDto {
+  userId?: string;
+  userName?: string;
+  avatar?: string;
+}
+
+export interface OperationRecordDto {
+  operationType?: string;
+  userId?: string;
+  userName?: string;
+  avatar?: string;
+  deptName?: string;
+  date?: number;
+  result?: string;
+  remark?: string;
+}
+
+export interface TaskDto {
+  taskId?: string;
+  taskStatus?: string;
+  taskResult?: string;
+  dingUserId?: number;
+  userId?: string;
+  userName?: string;
+  avatar?: string;
+  deptName?: string;
+  createTime?: number;
+  finishTime?: number;
 }

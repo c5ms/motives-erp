@@ -2,8 +2,8 @@ package com.motiveschina.erp.application.manager;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.BooleanUtil;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
+import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
+import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.framework.core.BusinessException;
@@ -19,13 +19,13 @@ import java.util.ArrayList;
 public class ShipmentValidator {
 
     private final ProductionMaterialRequestRepository productionMaterialRequestRepository;
-    private final MaterialPurchaseReceiptItemRepository receiptItemRepository;
+    private final MaterialBatchRepository materialBatchRepository;
 
     public void validate(ProductionSchedule schedule) {
     }
 
     private void validateMaterialReady(ProductionSchedule schedule) {
-        var requests = productionMaterialRequestRepository.findByScheduleId(schedule.getId());
+        var requests = productionMaterialRequestRepository.findByProductionSchedule_Id(schedule.getId());
         if (CollUtil.isEmpty(requests)) {
             return;
         }
@@ -45,14 +45,14 @@ public class ShipmentValidator {
     }
 
     private void validateMaterialSettled(ProductionSchedule schedule) {
-        var items = receiptItemRepository.findByProductionScheduleId(schedule.getId());
+        var items = materialBatchRepository.findByProductionScheduleId(schedule.getId());
         if (CollUtil.isEmpty(items)) {
             return;
         }
-        var notSettledReceipts = new ArrayList<MaterialPurchaseReceipt>();
+        var notSettledReceipts = new ArrayList<MaterialReceipt>();
         for (var item : items) {
-            if (item.getReceipt() != null) {
-                var receipt = item.getReceipt();
+            if (item.getMaterialReceipt() != null) {
+                var receipt = item.getMaterialReceipt();
                 if (!BooleanUtil.isTrue(receipt.getIsSettled())) {
                     notSettledReceipts.add(receipt);
                 }

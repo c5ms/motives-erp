@@ -14,12 +14,20 @@ import org.springframework.stereotype.Component;
 
 import java.util.Optional;
 
+/**
+ * 利润率配置转换器
+ * 定位：数据转换层
+ */
 @Component
 @RequiredArgsConstructor
 public class ProfitRateConverter {
 
     private final ModelMapper modelMapper;
 
+    /**
+     * 实体转DTO
+     * 场景：查询利润率配置
+     */
     public ProfitRateDto toDto(ProfitRate entity) {
         if (entity == null) return null;
 

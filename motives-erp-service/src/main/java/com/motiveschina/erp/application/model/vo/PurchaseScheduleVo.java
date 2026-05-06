@@ -1,0 +1,73 @@
+package com.motiveschina.erp.application.model.vo;
+
+import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleStatus;
+import com.motiveschina.erp.domain.purchase.order.PurchasePurpose;
+import com.motiveschina.erp.domain.core.model.MaterialCategory;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+
+import java.math.BigDecimal;
+
+@Data
+@Schema(description = "物料采购计划简单信息")
+public class PurchaseScheduleVo {
+
+    @Schema(description = "ID")
+    private Long id;
+
+    @Schema(description = "物料需求ID")
+    private Long requestId;
+
+    @Schema(description = "客户ID")
+    private Long customerId;
+
+
+    @Schema(description = "大货订单ID")
+    private Long bulkOrderId;
+
+    @Schema(description = "大货物料ID")
+    private Long bulkMaterialId;
+
+    @Schema(description = "采购申请单ID")
+    private Long purchaseRequestId;
+
+    @Schema(description = "物料ID")
+    private Long materialId;
+
+    @Schema(description = "供应商ID")
+    private Long supplierId;
+
+    @Schema(description = "物料类别")
+    private MaterialCategory materialCategory;
+
+    @Schema(description = "是否客户指定")
+    private Boolean isCustomerSpecified;
+
+    @Schema(description = "采购数量")
+    private BigDecimal purchaseQuantity;
+
+    @Schema(description = "有效数量", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal effectiveQty;
+
+    @Schema(description = "采购单价")
+    private BigDecimal unitPrice;
+
+    @Schema(description = "采购币种", accessMode = Schema.AccessMode.READ_ONLY)
+    private String currency;
+
+    @Schema(description = "总金额")
+    private BigDecimal totalAmount;
+
+    @Schema(description = "合同ID")
+    private Long contractId;
+
+    @Schema(description = "状态", accessMode = Schema.AccessMode.READ_ONLY)
+    private PurchaseScheduleStatus status;
+
+    @Schema(description = "目的")
+    private PurchasePurpose purpose;
+
+    @Schema(description = "备注")
+    private String remark;
+}
+

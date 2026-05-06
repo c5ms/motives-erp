@@ -8,14 +8,14 @@
         </div>
         <el-table :data="receiptItems" border empty-text="暂无采购收货记录" show-overflow-tooltip size="small">
           <el-table-column label="收货单编号" min-width="120" v-slot="{ row }">
-            <material-purchase-receipt-link v-if="row.receiptId" :id="row.receiptId" :no="row.receiptNo" />
+            <material-receipt-link v-if="row.materialReceiptId" :id="row.materialReceiptId" :no="row.materialReceiptNo" />
           </el-table-column>
           <el-table-column label="收货数量" prop="receiveQty" align="right" min-width="100" :formatter="appGridFormatter.number(2)" />
-          <el-table-column label="状态" prop="receiptStatus" min-width="80" v-slot="{ row }">
-            <app-dict-render :dictionary="SysDictionary.MaterialPurchaseReceiptStatus" :value="row.receiptStatus" />
+          <el-table-column label="状态" prop="materialReceiptStatus" min-width="80" v-slot="{ row }">
+            <app-dict-render :dictionary="SysDictionary.MaterialReceiptStatus" :value="row.materialReceiptStatus" />
           </el-table-column>
           <el-table-column label="收货工厂" prop="receiveFactory.shortName" min-width="100" />
-          <el-table-column label="批次日期" prop="receiptBatchDate" min-width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
+          <el-table-column label="批次日期" prop="materialReceiptBatchDate" min-width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
         </el-table>
       </app-panel>
 
@@ -50,9 +50,9 @@ import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import utils from '@/framework/util/Utils.ts';
 import { SystemConsts } from '@/application/common/SystemConsts.ts';
 import productionMaterialRequestApi from '@/application/api/productionMaterialRequestApi.ts';
-import type { MaterialPurchaseReceiptItemDto } from '@/application/model/dto/MaterialPurchaseReceiptItemDto.ts';
+import type { MaterialBatchDto } from '@/application/model/dto/MaterialBatchDto.ts';
 import type { MaterialTransferScheduleDto } from '@/application/model/dto/MaterialTransferScheduleDto.ts';
-import MaterialPurchaseReceiptLink from '@/application/view/support/link/MaterialPurchaseReceiptLink.vue';
+import MaterialReceiptLink from '@/application/view/support/link/MaterialReceiptLink.vue';
 import StockTransferOrderLink from '@/application/view/support/link/StockTransferOrderLink.vue';
 
 const props = defineProps<{
@@ -69,12 +69,12 @@ watch(() => props.modelValue, v => (show.value = v));
 watch(show, v => emits('update:modelValue', v));
 
 const isLoading = ref(false);
-const receiptItems = ref<MaterialPurchaseReceiptItemDto[]>([]);
+const receiptItems = ref<MaterialBatchDto[]>([]);
 const transferSchedules = ref<MaterialTransferScheduleDto[]>([]);
 
 const receiptTotal = computed(() => {
   return receiptItems.value
-    .filter(item => item.receiptStatus === 'EFFECTIVE')
+    .filter(item => item.materialReceiptStatus === 'EFFECTIVE')
     .reduce((sum, item) => sum + (item.receiveQty ?? 0), 0);
 });
 

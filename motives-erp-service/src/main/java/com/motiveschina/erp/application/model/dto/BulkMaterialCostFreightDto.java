@@ -47,5 +47,5 @@ public class BulkMaterialCostFreightDto {
     private String deliveryBookingNo;
 
     @Schema(description = "收料单号")
-    private String receiptNo;
+    private String materialReceiptNo;
 }

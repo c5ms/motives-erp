@@ -164,7 +164,7 @@ const buildNotice = (settlement: ProductionSettlementDto, shipments: BulkShipmen
     buyerName,
     supplierName,
     settlementNo: s(settlement.no),
-    contractNo: s(settlement.contract?.no),
+    contractNo: s(settlement.productionContract?.no),
   };
 
   const billing = {
@@ -196,7 +196,7 @@ const buildNotice = (settlement: ProductionSettlementDto, shipments: BulkShipmen
     })),
   );
 
-  const noticeRemark = s(settlement.contract?.no) + (settlement.invoiceRemark ? '\n' + s(settlement.invoiceRemark) : '');
+  const noticeRemark = s(settlement.productionContract?.no) + (settlement.invoiceRemark ? '\n' + s(settlement.invoiceRemark) : '');
 
   return {
     header,

@@ -18,8 +18,11 @@ public class BulkTechnicVo {
     @Schema(description = "款式 ID")
     private Long styleId;
 
-    @Schema(description = "款式信息")
-    private StyleVo style;
+    @Schema(description = "款号")
+    private String styleNo;
+
+    @Schema(description = "款式名称")
+    private String styleName;
 
     @Schema(description = "备注")
     private String remark;

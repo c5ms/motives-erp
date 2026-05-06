@@ -1,15 +1,14 @@
 <template>
   <el-autocomplete
     v-model="display"
+    v-bind="$attrs"
     :debounce="300"
     :disabled="disabled === true ? true : undefined"
     :fetch-suggestions="search"
     :trigger-on-focus="false"
     :append-to="body"
     highlight-first-item
-    clearable
     @clear="clear"
-    placeholder="请选择加工厂"
     @dblclick.stop.prevent="showSelectWindow = true"
     @select="select"
   >
@@ -34,6 +33,10 @@ import FactorySelectWindow from '@/application/view/support/select/FactorySelect
 import factoryApi from '@/application/api/factoryApi.ts';
 import type { FactoryDto } from '@/application/model/dto/FactoryDto';
 import { useDebounceFn } from '@vueuse/core';
+
+defineOptions({
+  inheritAttrs: false,
+});
 
 const props = defineProps<{
   disabled?: boolean;

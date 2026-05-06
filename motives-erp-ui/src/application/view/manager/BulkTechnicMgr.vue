@@ -84,7 +84,7 @@ import useDataEditor from '@/framework/util/useDataEditor.ts';
 import useDataGridParams from '@/framework/util/useDataGridParams.ts';
 import Notifier from '@/framework/util/Notifier.ts';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
-import technicManualApi from '@/application/api/technicManualApi.ts';
+import bulkTechnicApi from '@/application/api/bulkTechnicApi.ts';
 import type { BulkTechnicDto } from '@/application/model/dto/BulkTechnicDto';
 import type { BulkTechnicQuery } from '@/application/model/query/BulkTechnicQuery';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
@@ -108,7 +108,7 @@ const queryBulkTechnic = async (reset: boolean = false) => {
   try {
     reset && bulkTechnicGridParams.reset();
     bulkTechnicGrid.startLoading();
-    const result = await technicManualApi.query(bulkTechnicGridParams.query, bulkTechnicGrid.pagination);
+    const result = await bulkTechnicApi.query(bulkTechnicGridParams.query, bulkTechnicGrid.pagination);
     bulkTechnicGrid.updatePage(result);
   } finally {
     bulkTechnicGrid.finishLoading();
@@ -122,7 +122,7 @@ const deleteBulkTechnic = async (bulkTechnic: BulkTechnicDto) => {
   await Notifier.messageConfirm('您确定要删除该大货工艺书吗？');
   try {
     bulkTechnicCreator.startWriting();
-    await technicManualApi.delete(bulkTechnic.id);
+    await bulkTechnicApi.delete(bulkTechnic.id);
     bulkTechnicCreator.addWarning('大货工艺书已删除');
     bulkTechnicCreator.close();
     await queryBulkTechnic();
@@ -148,7 +148,7 @@ const saveBulkTechnic = async () => {
   try {
     const saveData = { ...bulkTechnicCreator.data } as BulkTechnicDto;
     bulkTechnicCreator.startWriting();
-    const newBulkTechnic = await technicManualApi.save(saveData);
+    const newBulkTechnic = await bulkTechnicApi.save(saveData);
     Notifier.messageSuccess('大货工艺书已创建');
     bulkTechnicCreator.close();
     handleOpenBulkTechnic(newBulkTechnic);

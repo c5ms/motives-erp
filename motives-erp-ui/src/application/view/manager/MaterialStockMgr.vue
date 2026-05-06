@@ -3,7 +3,7 @@
     <app-grid-view :grid="stockGrid" pagination query-form-label-width="5em" show-query-form @query="queryStock">
       <template #form>
         <app-grid-param label="库存类型">
-          <app-dict-select v-model="stockGridParams.query.stockType" :dictionary="SysDictionary.MaterialStockType" clearable placeholder="全部" />
+          <app-dict-select v-model="stockGridParams.query.stockTypes" :dictionary="SysDictionary.MaterialStockType" clearable multiple collapse-tags collapse-tags-tooltip placeholder="全部" />
         </app-grid-param>
         <app-grid-param label="物料">
           <material-select-v2 v-model="stockGridParams.query.materialId" clearable placeholder="全部" />
@@ -162,12 +162,7 @@ const queryStock = async (reset = false) => {
   try {
     if (reset) stockGridParams.reset();
     stockGrid.startLoading();
-    const { stockType, ...rest } = stockGridParams.query;
-    const params: StockQuery = {
-      ...rest,
-      ...(stockType ? { stockTypes: [stockType] } : {}),
-    };
-    const result = await stockApi.queryMaterialStock(params, stockGrid.pagination);
+    const result = await stockApi.queryMaterialStock(stockGridParams.query, stockGrid.pagination);
     stockGrid.updatePage(result);
   } catch (error) {
     Notifier.messageError((error as Error).message || '查询失败');

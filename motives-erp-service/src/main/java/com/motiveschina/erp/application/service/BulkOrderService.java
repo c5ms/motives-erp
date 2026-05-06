@@ -5,6 +5,7 @@ import com.motiveschina.erp.application.converter.BulkOrderConverter;
 import com.motiveschina.erp.application.model.command.BulkOrderChangeStyleCommand;
 import com.motiveschina.erp.application.model.command.BulkOrderSaveCommand;
 import com.motiveschina.erp.application.model.dto.BulkOrderDto;
+import com.motiveschina.erp.application.model.dto.BulkOrderItemDto;
 import com.motiveschina.erp.application.model.query.BulkOrderQuery;
 import com.motiveschina.erp.application.actions.BulkOrderAction;
 import com.motiveschina.erp.application.manager.ProductionManager;
@@ -12,7 +13,7 @@ import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.bom.BulkBomRepository;
 import com.motiveschina.erp.domain.bulk.order.*;
 import com.motiveschina.erp.domain.bulk.quotation.BulkQuotationRepository;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
+import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.CompleteStatus;
@@ -49,7 +50,7 @@ public class BulkOrderService {
     private final BulkQuotationRepository bulkQuotationRepository;
     private final BulkOrderItemRepository bulkOrderItemRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
-    private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
+    private final PurchaseScheduleRepository materialPurchaseScheduleRepository;
 
     private final ProductionManager productionManager;
     private final BulkOrderConverter bulkOrderConverter;
@@ -153,11 +154,11 @@ public class BulkOrderService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public List<BulkOrderDto.BulkOrderItemDto> saveItems(Long orderId, List<BulkOrderDto.BulkOrderItemDto> itemDtos) {
+    public List<BulkOrderItemDto> saveItems(Long orderId, List<BulkOrderItemDto> itemDtos) {
         var bulkOrder = bulkOrderRepository.require(orderId);
         var saved = new ArrayList<BulkOrderItem>();
 
-        for (BulkOrderDto.BulkOrderItemDto dto : itemDtos) {
+        for (BulkOrderItemDto dto : itemDtos) {
             var item = Optional.ofNullable(dto.getId())
                 .flatMap(bulkOrder::findItem)
                 .orElseGet(bulkOrder::createNewItem);

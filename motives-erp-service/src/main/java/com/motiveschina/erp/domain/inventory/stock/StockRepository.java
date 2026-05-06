@@ -25,7 +25,7 @@ public interface StockRepository extends DomainRepository<Stock, Long> {
         Stock.Fields.customer,
         Stock.Fields.factory,
         Stock.Fields.bulkOrder,
-        Stock.Fields.materialPurchaseOrder,
+        Stock.Fields.purchaseRequest,
         Stock.Fields.style,
         Stock.Fields.sampleOrder
     })
@@ -37,7 +37,7 @@ public interface StockRepository extends DomainRepository<Stock, Long> {
         Stock.Fields.customer,
         Stock.Fields.factory,
         Stock.Fields.bulkOrder,
-        Stock.Fields.materialPurchaseOrder,
+        Stock.Fields.purchaseRequest,
         Stock.Fields.style,
         Stock.Fields.sampleOrder
     })
@@ -47,7 +47,7 @@ public interface StockRepository extends DomainRepository<Stock, Long> {
     /**
      * 按采购计划、物料、供应商、工厂查找唯一库存（采购收料合并维度）
      */
-    @Query("SELECT s FROM Stock s WHERE s.materialPurchaseSchedule.id = :purchaseId AND s.stockType = :stockType " +
+    @Query("SELECT s FROM Stock s WHERE s.purchaseSchedule.id = :purchaseId AND s.stockType = :stockType " +
            "AND (s.material.id = :materialId OR (:materialId IS NULL AND s.material IS NULL)) " +
            "AND (s.supplier.id = :supplierId OR (:supplierId IS NULL AND s.supplier IS NULL)) " +
            "AND (s.factory.id = :factoryId OR (:factoryId IS NULL AND s.factory IS NULL))")

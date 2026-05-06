@@ -4,6 +4,7 @@ import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { MaterialDto } from '@/application/model/dto/MaterialDto.ts';
 import type { MaterialRequestItemDto } from '@/application/model/dto/MaterialRequestItemDto.ts';
+import type { PurchaseRequestDto } from '@/application/model/dto/PurchaseRequestDto.ts';
 import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
 
@@ -22,6 +23,7 @@ export interface MaterialRequestDto {
   styleId?: number;
   style?: Partial<StyleDto>;
   bulkOrder?: Partial<BulkOrderDto>;
+  purchaseRequest?: Partial<PurchaseRequestDto>;
   isPurchased?: boolean;
   isCustomerSpecified?: boolean;
   category?: string;

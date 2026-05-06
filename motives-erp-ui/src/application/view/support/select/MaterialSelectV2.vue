@@ -1,15 +1,14 @@
 <template>
   <el-autocomplete
     v-model="display"
+    v-bind="$attrs"
     :debounce="300"
     :disabled="disabled === true ? true : undefined"
     :fetch-suggestions="search"
     :trigger-on-focus="false"
     :append-to="body"
     highlight-first-item
-    clearable
     @clear="clear"
-    placeholder="请选择物料"
     @dblclick.stop.prevent="showSelectWindow = true"
     @select="handleSelectItem"
   >
@@ -34,6 +33,10 @@ import MaterialSelectWindow from '@/application/view/support/select/MaterialSele
 import materialApi from '@/application/api/materialApi.ts';
 import type { MaterialDto } from '@/application/model/dto/MaterialDto';
 import { useDebounceFn } from '@vueuse/core';
+
+defineOptions({
+  inheritAttrs: false,
+});
 
 const props = defineProps<{
   disabled?: boolean;

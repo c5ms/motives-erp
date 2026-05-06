@@ -13,8 +13,8 @@ public class ProductionSettlementFeeConverter {
     public ProductionSettlementFeeDto toDto(ProductionSettlementFee fee) {
         if (fee == null) return null;
         var dto = BeanUtil.copyProperties(fee, ProductionSettlementFeeDto.class);
-        if (fee.getSettlement() != null) {
-            dto.setSettlementId(fee.getSettlement().getId());
+        if (fee.getProductionSettlement() != null) {
+            dto.setProductionSettlementId(fee.getProductionSettlement().getId());
         }
         if (fee.getShipment() != null) {
             dto.setShipmentId(fee.getShipment().getId());

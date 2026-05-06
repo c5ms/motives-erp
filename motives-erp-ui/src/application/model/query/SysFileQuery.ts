@@ -1,5 +1,5 @@
 export interface SysFileQuery {
-  directory?: string;
+  category?: string;
   name?: string;
   extension?: string;
 }

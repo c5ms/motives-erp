@@ -2,8 +2,8 @@ package com.motiveschina.erp.domain.financial.material;
 
 import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContract;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
+import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
+import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.company.Company;
@@ -117,18 +117,18 @@ public class MaterialIntercompanyLedger extends AbstractDomainRoot {
     private ProductionSchedule productionSchedule;
 
     /**
-     * 采购合同，来源：出运明细，用途：台账归属采购合同
+     * 采购单，来源：出运明细，用途：台账归属采购单
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "contract_id")
-    private MaterialPurchaseContract contract;
+    @JoinColumn(name = "purchase_order_id")
+    private PurchaseOrder purchaseOrder;
 
     /**
      * 收料批次，来源：出运明细，用途：台账归属收料批次，用于获取开票单价（成本价）
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "receipt_item_id")
-    private MaterialPurchaseReceiptItem receiptItem;
+    @JoinColumn(name = "material_batch_id")
+    private MaterialBatch materialBatch;
 
     /**
      * 出运委托ID，来源：出运明细，用途：台账归属出运委托
@@ -223,7 +223,7 @@ public class MaterialIntercompanyLedger extends AbstractDomainRoot {
     // ====== 其他字段 ======
 
     /**
-     * 币种，来源：订舱单或采购合同，用途：台账币种
+     * 币种，来源：订舱单或采购单，用途：台账币种
      */
     @Column(name = "currency", length = 20)
     private String currency;

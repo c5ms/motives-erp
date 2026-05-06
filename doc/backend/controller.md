@@ -14,61 +14,30 @@
 - 分页返回 `PageResult<Dto>`
 - 路由命名：资源.动作 ，例如：`Xxx.query`、`Xxx.search`、`Xxx.getById`、`Xxx.save`、`Xxx.delete`
 
-**典型代码**：
+**关键示例**：
 ```java
-/**
- * 采购合同控制器
- * 定位：REST入口层
- */
 @RestController
 @RequiredArgsConstructor
 public class MaterialPurchaseContractController {
 
     private final MaterialPurchaseContractService service;
 
-    @Operation(summary = "分页查询")
     @GetMapping("MaterialPurchaseContract.query")
     public PageResult<MaterialPurchaseContractDto> query(
         @ParameterObject MaterialPurchaseContractQuery query,
-        @ParameterObject @PageableDefault(sort = "id", size = 20, direction = DESC) Pageable pageable
+        @PageableDefault(sort = "id", size = 20, direction = DESC) Pageable pageable
     ) {
         var result = service.query(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements());
     }
 
-    @Operation(summary = "搜索")
-    @GetMapping("MaterialPurchaseContract.search")
-    public PageResult<MaterialPurchaseContractDto> search(
-        @Parameter(description = "搜索关键词") @RequestParam String keyword,
-        @ParameterObject @PageableDefault(sort = "id", size = 20, direction = DESC) Pageable pageable
-    ) {
-        var result = service.search(keyword, pageable);
-        return PageResult.of(result.getContent(), result.getTotalElements());
-    }
-
-    @Operation(summary = "按ID查询")
-    @GetMapping("MaterialPurchaseContract.getById")
-    public Optional<MaterialPurchaseContractDto> getById(
-        @Parameter(description = "ID") @RequestParam Long id
-    ) {
-        return service.getById(id);
-    }
-
-    @Operation(summary = "保存")
     @PostMapping("MaterialPurchaseContract.save")
     public MaterialPurchaseContractDto save(@Valid @RequestBody MaterialPurchaseContractDto dto) {
         return service.save(dto);
     }
 
-    @Operation(summary = "删除")
-    @PostMapping("MaterialPurchaseContract.delete")
-    public void delete(@Parameter(description = "ID") @RequestParam Long id) {
-        service.delete(id);
-    }
-
-    @Operation(summary = "提交")
     @PostMapping("MaterialPurchaseContract.submit")
-    public MaterialPurchaseContractDto submit(@Parameter(description = "ID") @RequestParam Long id) {
+    public MaterialPurchaseContractDto submit(@RequestParam Long id) {
         return service.submit(id);
     }
 }

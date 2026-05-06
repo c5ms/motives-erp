@@ -35,6 +35,4 @@ export interface CustomerDto {
   insuranceLimit?: number;
   remark?: string;
   status?: string;
-  groupName?: string;
-  salesman?: string;
 }

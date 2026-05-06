@@ -2,6 +2,9 @@ import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
 import type { MaterialDto } from '@/application/model/dto/MaterialDto.ts';
+import type { ProductionMaterialRequestDto } from '@/application/model/dto/ProductionMaterialRequestDto.ts';
+import type { PurchaseRequestDto } from '@/application/model/dto/PurchaseRequestDto.ts';
+import type { StockTransferOrderDto } from '@/application/model/dto/StockTransferOrderDto.ts';
 import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
 
@@ -16,9 +19,11 @@ export interface MaterialTransferScheduleDto {
   customer?: Partial<CustomerDto>;
   bulkOrderId?: number;
   bulkOrder?: Partial<BulkOrderDto>;
+  purchaseRequestId?: number;
+  purchaseRequest?: Partial<PurchaseRequestDto>;
   styleId?: number;
   style?: Partial<StyleDto>;
-  stockId?: number | null;
+  stockId?: number;
   transferQty?: number;
   effectiveQty?: number;
   transferStatus?: string;
@@ -26,21 +31,9 @@ export interface MaterialTransferScheduleDto {
   originalFactory?: Partial<FactoryDto>;
   receiveFactoryId?: number;
   receiveFactory?: Partial<FactoryDto>;
-  stockTransferOrder?: {
-    id: number;
-    no?: string;
-    status?: string;
-  };
+  stockTransferOrder?: Partial<StockTransferOrderDto>;
   productionMaterialRequestId?: number;
-  productionMaterialRequest?: {
-    id: number;
-    factory?: Partial<FactoryDto>;
-    bulkOrder?: Partial<BulkOrderDto>;
-    bulkOrderNo?: string;
-    productionDemandQty?: number;
-    purchaseDemandQty?: number;
-    receivedQty?: number;
-  };
+  productionMaterialRequest?: Partial<ProductionMaterialRequestDto>;
   currency?: string;
   unitPrice?: number;
   remark?: string;

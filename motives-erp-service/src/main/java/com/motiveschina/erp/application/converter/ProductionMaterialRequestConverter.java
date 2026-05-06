@@ -24,7 +24,7 @@ public class ProductionMaterialRequestConverter {
             dto.setVasBomItem(modelMapper.map(request.getVasBomItem(), VasBomItemVo.class));
         }
         if (request.getItems() != null) {
-            dto.setItems(request.getItems().stream().map(this::toItemDto).toList());
+            dto.setItems(request.getItems().stream().map(this::toBatchDto).toList());
         }
         return dto;
     }
@@ -33,7 +33,7 @@ public class ProductionMaterialRequestConverter {
         return requests.stream().map(this::toDto).toList();
     }
 
-    private ProductionMaterialRequestItemDto toItemDto(ProductionMaterialRequestItem item) {
+    private ProductionMaterialRequestItemDto toBatchDto(ProductionMaterialRequestItem item) {
         var dto = modelMapper.map(item, ProductionMaterialRequestItemDto.class);
         return dto;
     }

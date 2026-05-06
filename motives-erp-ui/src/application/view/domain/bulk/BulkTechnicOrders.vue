@@ -76,7 +76,7 @@ import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto';
 import type { BulkTechnicDto } from '@/application/model/dto/BulkTechnicDto';
-import technicManualApi from '@/application/api/technicManualApi.ts';
+import bulkTechnicApi from '@/application/api/bulkTechnicApi.ts';
 import Notifier from '@/framework/util/Notifier.ts';
 import { SystemConsts } from '@/application/common/SystemConsts';
 import Utils from '@/framework/util/Utils.ts';
@@ -103,7 +103,7 @@ const boundOrders = ref<BulkOrderDto[]>([]);
 const loadOrders = async () => {
   try {
     loading.startLoading();
-    boundOrders.value = await technicManualApi.listBoundOrders(props.bulkTechnic.id!);
+    boundOrders.value = await bulkTechnicApi.listBoundOrders(props.bulkTechnic.id!);
   } finally {
     loading.finishLoading();
   }
@@ -112,7 +112,7 @@ const loadOrders = async () => {
 const loadUnboundOrdersForSelector = async () => {
   try {
     orderGrid.startLoading();
-    const rows = await technicManualApi.listAvailableOrders(props.bulkTechnic.id!);
+    const rows = await bulkTechnicApi.listAvailableOrders(props.bulkTechnic.id!);
     orderGrid.updateRows(rows);
   } catch (error) {
     console.error('加载订单失败:', error);
@@ -133,7 +133,7 @@ const handleConfirmSelect = async () => {
   }
 
   try {
-    await technicManualApi.addOrders(
+    await bulkTechnicApi.addOrders(
       props.bulkTechnic.id!,
       selectedOrders.map(order => order.id!),
     );
@@ -157,7 +157,7 @@ watch(showOrderSelector, newVal => {
 
 const handleUnbindOrder = async (order: BulkOrderDto) => {
   await Notifier.messageConfirm(`确定要移除订单 ${order.no} 的绑定关系吗？`);
-  await technicManualApi.removeOrders(props.bulkTechnic.id!, [order.id!]);
+  await bulkTechnicApi.removeOrders(props.bulkTechnic.id!, [order.id!]);
   Notifier.messageSuccess('移除成功');
   await loadOrders();
   emits('orders-changed');

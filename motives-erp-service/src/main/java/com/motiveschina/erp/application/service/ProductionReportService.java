@@ -50,7 +50,7 @@ public class ProductionReportService {
     private org.springframework.data.jpa.domain.Specification<ProductionReport> buildReportSpec(ProductionReportQuery query) {
         return Specifications.query(ProductionReport.class)
             .and(Objects.nonNull(query.getBulkOrderId()), (root, q, b) -> b.equal(root.get(ProductionReport.Fields.bulkOrder).get("id"), query.getBulkOrderId()))
-            .and(Objects.nonNull(query.getContractId()), (root, q, b) -> b.equal(root.get(ProductionReport.Fields.contractId), query.getContractId()))
+            .and(Objects.nonNull(query.getOrderId()), (root, q, b) -> b.equal(root.get(ProductionReport.Fields.orderId), query.getOrderId()))
             .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(ProductionReport.Fields.customer).get("id"), query.getCustomerId()))
             .and(Objects.nonNull(query.getReportDateFrom()), (root, q, b) -> b.greaterThanOrEqualTo(root.get(ProductionReport.Fields.reportDate), query.getReportDateFrom()))
             .and(Objects.nonNull(query.getReportDateTo()), (root, q, b) -> b.lessThanOrEqualTo(root.get(ProductionReport.Fields.reportDate), query.getReportDateTo()))
@@ -69,7 +69,7 @@ public class ProductionReportService {
         if (dto.getId() != null) {
             report = productionReportRepository.require(dto.getId());
         } else {
-            var existingReport = productionReportRepository.findByBulkOrderIdAndReportDateAndFactoryIdAndScheduleId(
+            var existingReport = productionReportRepository.findByBulkOrder_IdAndReportDateAndFactoryIdAndSchedule_Id(
                 dto.getBulkOrderId(),
                 dto.getReportDate(),
                 dto.getFactoryId(),
@@ -114,7 +114,7 @@ public class ProductionReportService {
 
     @Transactional(readOnly = true)
     public List<ProductionReportDto> listByScheduleId(Long scheduleId) {
-        return productionReportRepository.findByScheduleId(scheduleId).stream()
+        return productionReportRepository.findBySchedule_Id(scheduleId).stream()
             .map(productionReportConverter::toDto)
             .toList();
     }

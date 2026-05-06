@@ -12,8 +12,8 @@ public class ProductionReportQuery {
     @Schema(description = "大货订单 ID")
     private Long bulkOrderId;
 
-    @Schema(description = "合同 ID")
-    private Long contractId;
+    @Schema(description = "采购单 ID")
+    private Long orderId;
 
     @Schema(description = "客户 ID")
     private Long customerId;

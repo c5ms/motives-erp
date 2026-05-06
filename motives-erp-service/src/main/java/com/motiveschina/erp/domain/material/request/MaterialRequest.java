@@ -4,7 +4,7 @@ import com.motiveschina.erp.domain.bulk.bom.BulkBom;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.vas.VasBom;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
+import com.motiveschina.erp.domain.purchase.schedule.PurchaseSchedule;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferSchedule;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Customer;
@@ -81,7 +81,7 @@ public class MaterialRequest extends AbstractDomainRoot {
     @Column(name = "category", length = 20)
     private MaterialRequestCategory category = MaterialRequestCategory.BULK;
 
-    @OneToMany(mappedBy = "plan", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "materialRequest", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MaterialRequestItem> items = new ArrayList<>();
 
     @Column(name = "is_purchased", columnDefinition = "boolean default false")
@@ -93,7 +93,7 @@ public class MaterialRequest extends AbstractDomainRoot {
     public MaterialRequest setItems(List<MaterialRequestItem> items) {
         this.items.clear();
         this.items.addAll(items);
-        this.items.forEach(item -> item.setPlan(this));
+        this.items.forEach(item -> item.setMaterialRequest(this));
         this.tidy();
         return this;
     }
@@ -147,14 +147,14 @@ public class MaterialRequest extends AbstractDomainRoot {
      *
      * @param purchases 已经安排所有物料采购
      */
-    public void updateQuantity(List<MaterialPurchaseSchedule> purchases) {
+    public void updateQuantity(List<PurchaseSchedule> purchases) {
         if (purchases == null || purchases.isEmpty()) {
             this.quantity = this.quantity.withPurchaseQty(BigDecimal.ZERO, this.quantity.getTransferQty());
             return;
         }
 
         var totalPurchaseQty = purchases.stream()
-            .map(MaterialPurchaseSchedule::getEffectiveQty)
+            .map(PurchaseSchedule::getEffectiveQty)
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 

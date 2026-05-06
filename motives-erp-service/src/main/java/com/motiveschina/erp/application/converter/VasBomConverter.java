@@ -43,7 +43,7 @@ public class VasBomConverter {
         fillupVos(vasBom, dto);
         dto.setAction(actionManager.getPermission(vasBom, VasBomAction.class));
         dto.setItems(CollectionUtils.emptyIfNull(vasBom.getItems()).stream()
-            .map(this::toItemDto)
+            .map(this::toBatchDto)
             .toList());
         dto.setSkus(CollectionUtils.emptyIfNull(vasBom.getSkus()).stream()
             .map(this::toSkuDto)
@@ -51,7 +51,7 @@ public class VasBomConverter {
         return dto;
     }
 
-    public VasBomItemDto toItemDto(VasBomItem item) {
+    public VasBomItemDto toBatchDto(VasBomItem item) {
         if (item == null) return null;
         var dto = BeanUtil.copyProperties(item, VasBomItemDto.class);
         dto.setVasBomId(Optional.ofNullable(item.getVasBom()).map(DomainRoot::getId).orElse(null));

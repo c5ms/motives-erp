@@ -19,7 +19,7 @@ import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.sys.file.SysFileRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
+import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleRepository;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
@@ -52,7 +52,7 @@ public class BulkBomService {
     private final BulkBomGroupRepository bulkBomGroupRepository;
     private final SysFileRepository sysFileRepository;
     private final MaterialRequestRepository materialRequestRepository;
-    private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
+    private final PurchaseScheduleRepository materialPurchaseScheduleRepository;
     private final ProductionMaterialRequestRepository productionMaterialRequestRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
 

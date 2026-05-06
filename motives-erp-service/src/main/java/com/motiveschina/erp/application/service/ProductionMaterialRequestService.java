@@ -1,15 +1,15 @@
 package com.motiveschina.erp.application.service;
 
 import cn.hutool.core.util.StrUtil;
-import com.motiveschina.erp.application.converter.MaterialPurchaseReceiptItemConverter;
+import com.motiveschina.erp.application.converter.MaterialBatchConverter;
 import com.motiveschina.erp.application.converter.MaterialTransferScheduleConverter;
 import com.motiveschina.erp.application.converter.ProductionMaterialRequestConverter;
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptItemDto;
+import com.motiveschina.erp.application.model.dto.MaterialBatchDto;
 import com.motiveschina.erp.application.model.dto.MaterialTransferScheduleDto;
 import com.motiveschina.erp.application.model.dto.ProductionMaterialRequestDto;
 import com.motiveschina.erp.application.model.query.ProductionMaterialRequestQuery;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleRepository;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
+import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
 import com.motiveschina.erp.framework.core.Specifications;
@@ -28,9 +28,9 @@ public class ProductionMaterialRequestService {
 
     private final ProductionMaterialRequestRepository productionMaterialRequestRepository;
     private final ProductionMaterialRequestConverter productionMaterialRequestConverter;
-    private final MaterialPurchaseReceiptItemRepository receiptItemRepository;
+    private final MaterialBatchRepository materialBatchRepository;
     private final MaterialTransferScheduleRepository materialTransferScheduleRepository;
-    private final MaterialPurchaseReceiptItemConverter receiptItemConverter;
+    private final MaterialBatchConverter materialBatchConverter;
     private final MaterialTransferScheduleConverter transferScheduleConverter;
 
     @Transactional(readOnly = true)
@@ -56,10 +56,10 @@ public class ProductionMaterialRequestService {
     }
 
     @Transactional(readOnly = true)
-    public List<MaterialPurchaseReceiptItemDto> listReceiptItems(Long pmrId) {
-        return receiptItemRepository.findByProductionMaterialRequestId(pmrId)
+    public List<MaterialBatchDto> listReceiptItems(Long pmrId) {
+        return materialBatchRepository.findByProductionMaterialRequestId(pmrId)
             .stream()
-            .map(receiptItemConverter::toDto)
+            .map(materialBatchConverter::toDto)
             .toList();
     }
 

@@ -16,7 +16,7 @@ export class AuthStore extends AbstractStore {
   public user: AuthedUserDto = anonymousUser;
 
   public hasPermission(permission: Permission) {
-    return this.user.permissions.includes(permission.code);
+    return this.user.permissions?.includes(permission.code) ?? false;
   }
 
   public hasNoPermission(permission: Permission) {
@@ -36,7 +36,7 @@ export class AuthStore extends AbstractStore {
   }
 
   get userId(): number | null {
-    return this.user.id;
+    return this.user.id ?? null;
   }
 
   get isAnonymous() {

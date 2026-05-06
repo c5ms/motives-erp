@@ -5,16 +5,16 @@
         <supplier-select-v2 v-model="filterSupplierId" clearable placeholder="供应商" class="w-full" />
       </div>
       <el-input v-model="filterContractNo" clearable placeholder="合同编号" style="width: 160px" @keyup.enter="loadPage(true)" />
-      <el-input v-model="filterReceiptNo" clearable placeholder="收料单编号" style="width: 160px" @keyup.enter="loadPage(true)" />
+      <el-input v-model="filterReceiptNo" clearable placeholder="收料单号" style="width: 160px" @keyup.enter="loadPage(true)" />
       <el-input v-model="filterSettlementNo" clearable placeholder="结算单号" style="width: 160px" @keyup.enter="loadPage(true)" />
       <el-input v-model="filterMaterialKeyword" clearable placeholder="物料" style="width: 160px" @keyup.enter="loadPage(true)" />
       <el-button :icon="Search" type="primary" @click="loadPage(true)">查询</el-button>
     </div>
 
-    <el-table ref="tableRef" v-loading="grid.isLoading" class="settlement-pick-table" :data="grid.rows" border empty-text="暂无结算条目数据" max-height="480" row-key="receiptItemId" @row-click="toggleRowSelection" @selection-change="onSelectionChange">
+    <el-table ref="tableRef" v-loading="grid.isLoading" class="settlement-pick-table" :data="grid.rows" border empty-text="暂无结算条目数据" max-height="480" row-key="materialBatchId" @row-click="toggleRowSelection" @selection-change="onSelectionChange">
       <el-table-column type="selection" width="48" />
       <el-table-column label="结算单号" min-width="130" prop="settlementNo" show-overflow-tooltip />
-      <el-table-column label="收料单号" min-width="130" prop="receiptNo" show-overflow-tooltip />
+      <el-table-column label="收料单号" min-width="130" prop="materialReceiptNo" show-overflow-tooltip />
       <el-table-column label="合同单号" min-width="130" prop="contractNo" show-overflow-tooltip />
       <el-table-column label="供应商" min-width="140">
         <template #default="{ row }">
@@ -73,8 +73,8 @@ import { nextTick, ref, watch } from 'vue';
 import { Search } from '@element-plus/icons-vue';
 import type { ElTable } from 'element-plus';
 import SupplierSelectV2 from '@/application/view/support/select/SupplierSelectV2.vue';
-import materialPurchaseSettlementApi from '@/application/api/materialPurchaseSettlementApi.ts';
-import type { MaterialPurchaseSettlementPickReceiptItemDto } from '@/application/model/dto/MaterialPurchaseSettlementPickReceiptItemDto.ts';
+import purchaseSettlementApi from '@/application/api/purchaseSettlementApi.ts';
+import type { PurchaseSettlementPickReceiptItemDto } from '@/application/model/dto/PurchaseSettlementPickReceiptItemDto.ts';
 import useDataGrid from '@/framework/util/useDataGrid.ts';
 import utils from '@/framework/util/Utils.ts';
 
@@ -85,7 +85,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  confirm: [rows: MaterialPurchaseSettlementPickReceiptItemDto[]];
+  confirm: [rows: PurchaseSettlementPickReceiptItemDto[]];
 }>();
 
 const filterContractNo = ref('');
@@ -93,19 +93,19 @@ const filterReceiptNo = ref('');
 const filterSettlementNo = ref('');
 const filterMaterialKeyword = ref('');
 const filterSupplierId = ref<number | undefined>(undefined);
-const pickBuffer = ref<MaterialPurchaseSettlementPickReceiptItemDto[]>([]);
-const grid = useDataGrid<MaterialPurchaseSettlementPickReceiptItemDto>();
+const pickBuffer = ref<PurchaseSettlementPickReceiptItemDto[]>([]);
+const grid = useDataGrid<PurchaseSettlementPickReceiptItemDto>();
 const tableRef = ref<InstanceType<typeof ElTable>>();
 
 const loadPage = async (reset = false) => {
   try {
     if (reset) grid.page.curr = 1;
     grid.startLoading();
-    const result = await materialPurchaseSettlementApi.queryPickReceiptItems(
+    const result = await purchaseSettlementApi.queryPickBatches(
       {
         supplierId: filterSupplierId.value,
         contractNo: filterContractNo.value.trim() || undefined,
-        receiptNo: filterReceiptNo.value.trim() || undefined,
+        materialReceiptNo: filterReceiptNo.value.trim() || undefined,
         settlementNo: filterSettlementNo.value.trim() || undefined,
         materialKeyword: filterMaterialKeyword.value.trim() || undefined,
         excludeItemIds: props.presetItemIds.length > 0 ? props.presetItemIds : undefined,
@@ -132,8 +132,8 @@ watch(
   { immediate: true },
 );
 
-const toggleRowSelection = (row: MaterialPurchaseSettlementPickReceiptItemDto) => {
-  if (!tableRef.value || !row?.receiptItemId) return;
+const toggleRowSelection = (row: PurchaseSettlementPickReceiptItemDto) => {
+  if (!tableRef.value || !row?.materialBatchId) return;
   tableRef.value.toggleRowSelection(row);
 };
 
@@ -142,14 +142,14 @@ const onClosed = () => {
   nextTick(() => tableRef.value?.clearSelection());
 };
 
-const onSelectionChange = (rows: MaterialPurchaseSettlementPickReceiptItemDto[]) => {
+const onSelectionChange = (rows: PurchaseSettlementPickReceiptItemDto[]) => {
   pickBuffer.value = rows;
 };
 
 const handleConfirm = () => {
-  const map = new Map<number, MaterialPurchaseSettlementPickReceiptItemDto>();
+  const map = new Map<number, PurchaseSettlementPickReceiptItemDto>();
   for (const x of pickBuffer.value) {
-    if (x.receiptItemId) map.set(x.receiptItemId, x);
+    if (x.materialBatchId) map.set(x.materialBatchId, x);
   }
   emit('confirm', [...map.values()]);
   visible.value = false;

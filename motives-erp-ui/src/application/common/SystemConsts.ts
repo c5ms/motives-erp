@@ -11,7 +11,7 @@ export const SystemConsts = {
   invoice_cny_money: { currency: 'CNY', digits: 2 },
 
   // ========== 快捷链接 ==========
-  quick_action_create_purchase_contract: 'quick-action-create-purchase-contract',
+  quick_action_create_purchase_order: 'quick-action-create-purchase-order',
   quick_action_create_production_contract: 'quick-action-create-production-contract',
   quick_action_create_bulk_bom: 'quick-action-create-bulk-bom',
   quick_action_create_bulk_budget: 'quick-action-create-bulk-budget',

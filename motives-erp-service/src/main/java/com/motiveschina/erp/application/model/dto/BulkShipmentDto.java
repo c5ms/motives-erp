@@ -179,13 +179,13 @@ public class BulkShipmentDto {
     private Boolean isCost;
 
     @Schema(description = "成本单ID")
-    private Long costId;
+    private Long bulkShipmentCostId;
 
     @Schema(description = "成本单编号")
-    private String costNo;
+    private String bulkShipmentCostNo;
 
     @Schema(description = "成本单状态")
-    private String costStatus;
+    private String bulkShipmentCostStatus;
 
     @Schema(description = "物料成本（美元）")
     private BigDecimal materialCostUsd;

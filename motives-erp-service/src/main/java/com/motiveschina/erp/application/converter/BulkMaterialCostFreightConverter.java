@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.BulkMaterialCostFreightDto;
-import com.motiveschina.erp.domain.bulk.cost.BulkMaterialCostFreight;
+import com.motiveschina.erp.domain.bulk.cost.BulkFreightCost;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBooking;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingRepository;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
@@ -19,7 +19,7 @@ public class BulkMaterialCostFreightConverter {
     private final DeliveryRequestRepository deliveryRequestRepository;
     private final DeliveryBookingRepository deliveryBookingRepository;
 
-    public BulkMaterialCostFreightDto toDto(BulkMaterialCostFreight entity) {
+    public BulkMaterialCostFreightDto toDto(BulkFreightCost entity) {
         if (entity == null) return null;
 
         var dto = new BulkMaterialCostFreightDto();
@@ -35,8 +35,8 @@ public class BulkMaterialCostFreightConverter {
 
         MaterialShipment shipment = entity.getMaterialShipment();
         if (shipment != null) {
-            if (shipment.getContract() != null && shipment.getContract().getNo() != null) {
-                dto.setMaterialShipmentNo(shipment.getContract().getNo().toString());
+            if (shipment.getPurchaseOrder() != null && shipment.getPurchaseOrder().getNo() != null) {
+                dto.setMaterialShipmentNo(shipment.getPurchaseOrder().getNo().toString());
             }
 
             Long deliveryRequestId = shipment.getDeliveryRequestId();
@@ -54,10 +54,10 @@ public class BulkMaterialCostFreightConverter {
                 }
             }
 
-            if (shipment.getReceiptItem() != null && shipment.getReceiptItem().getReceipt() != null) {
-                var receipt = shipment.getReceiptItem().getReceipt();
+            if (shipment.getMaterialBatch() != null && shipment.getMaterialBatch().getMaterialReceipt() != null) {
+                var receipt = shipment.getMaterialBatch().getMaterialReceipt();
                 if (receipt.getNo() != null) {
-                    dto.setReceiptNo(receipt.getNo().toString());
+                    dto.setMaterialReceiptNo(receipt.getNo().toString());
                 }
             }
         }

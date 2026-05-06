@@ -1,7 +1,9 @@
 export interface InvoiceMatchRequestBatchAllocateCommand {
-  allocations?: Array<{
-    materialPurchaseReceiptItemId: number;
-    invoiceId: number;
-    usedAmountWithTax: number;
-  }>;
+  allocations?: Array<AllocationItem>;
+}
+
+export interface AllocationItem {
+  materialBatchId?: number;
+  invoiceId?: number;
+  usedAmountWithTax?: number;
 }

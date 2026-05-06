@@ -4,8 +4,8 @@ import com.motiveschina.erp.application.model.dto.PurchasePositionDto;
 import com.motiveschina.erp.application.model.query.PurchasePositionQuery;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterialRepository;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
+import com.motiveschina.erp.domain.purchase.schedule.PurchaseSchedule;
+import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleRepository;
 import com.motiveschina.erp.domain.sys.user.position.UserPurchaseResponsibilityRepository;
 import com.motiveschina.erp.domain.sys.user.position.PurchasePosition;
 import com.motiveschina.erp.domain.sys.user.position.PurchasePositionRepository;
@@ -34,7 +34,7 @@ public class PurchasePositionService {
     private final PurchasePositionRepository purchasePositionRepository;
     private final UserPurchaseResponsibilityRepository userPurchaseResponsibilityRepository;
     private final BulkMaterialRepository bulkMaterialRepository;
-    private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
+    private final PurchaseScheduleRepository materialPurchaseScheduleRepository;
     private final ModelMapper modelMapper;
 
     @Transactional(rollbackFor = Exception.class)
@@ -62,7 +62,7 @@ public class PurchasePositionService {
     public PurchasePositionDto disable(Long id) {
         var materialCount = bulkMaterialRepository.countByPurchasePositionId(id);
         AssertionUtils.must(materialCount == 0, "该采购岗位已分配给 " + materialCount + " 个物料，请先选择替代岗位后再禁用");
-        
+
         var entity = purchasePositionRepository.require(id);
         entity.disable();
         purchasePositionRepository.save(entity);
@@ -73,21 +73,21 @@ public class PurchasePositionService {
     public PurchasePositionDto disableWithReplacement(Long id, Long replacementPositionId) {
         var entity = purchasePositionRepository.require(id);
         var replacementPosition = purchasePositionRepository.require(replacementPositionId);
-        
+
         validatePositionEnabled(replacementPosition);
-        
+
         var materials = bulkMaterialRepository.findByPurchasePositionId(id);
         for (BulkMaterial material : materials) {
             material.setPurchasePosition(replacementPosition);
         }
         bulkMaterialRepository.saveAll(materials);
-        
+
         var schedules = materialPurchaseScheduleRepository.findByBulkMaterial_IdIn(materials.stream().map(BulkMaterial::getId).toList());
-        for (MaterialPurchaseSchedule schedule : schedules) {
+        for (PurchaseSchedule schedule : schedules) {
             schedule.setPurchasePosition(replacementPosition);
         }
         materialPurchaseScheduleRepository.saveAll(schedules);
-        
+
         entity.disable();
         purchasePositionRepository.save(entity);
         return modelMapper.map(entity, PurchasePositionDto.class);

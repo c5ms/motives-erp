@@ -10,27 +10,29 @@ import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 export interface ProductionScheduleDto {
   id?: number;
   $action?: {
-    schedule: boolean;
     submit?: boolean;
-    createMaterialReturn: boolean;
-    cancelSchedule: boolean;
-    report: boolean;
+    edit?: boolean;
+    schedule?: boolean;
+    createMaterialReturn?: boolean;
+    cancelSchedule?: boolean;
+    split?: boolean;
+    createContract?: boolean;
+    delete?: boolean;
+    report?: boolean;
   };
   bulkOrderId?: number;
   factoryId?: number;
   factory?: Partial<FactoryDto>;
-  sasNptsEmlHeadId?: number;
-  sasNptsEmlHeadRcvgdEtpsNm?: string;
   customerId?: number;
   customer?: Partial<CustomerDto>;
   bulkOrder?: Partial<BulkOrderDto>;
   styleId?: number;
   style?: Partial<StyleDto>;
   scheduleQty?: number;
+  items?: Array<ProductionScheduleItemDto>;
   producedQty?: number;
   deliveredQty?: number;
   deliveryDate?: string;
-  contractNo?: string;
   actualCuttingDate?: string;
   materialReadyDate?: string;
   materialReleaseDate?: string;
@@ -51,6 +53,4 @@ export interface ProductionScheduleDto {
   teamSize?: number;
   teamOutput?: number;
   perCapitaOutput?: number;
-  /** 排产明细（按订单条目） */
-  items?: Array<ProductionScheduleItemDto>;
 }

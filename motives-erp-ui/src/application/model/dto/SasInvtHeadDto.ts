@@ -68,5 +68,5 @@ export interface SasInvtHeadDto {
   rmk?: string;
   genDecFlag?: string;
   param1?: string;
-  listItems?: SasInvtListDto[];
+  listItems?: Array<SasInvtListDto>;
 }

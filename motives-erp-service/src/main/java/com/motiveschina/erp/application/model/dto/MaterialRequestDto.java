@@ -55,8 +55,8 @@ public class MaterialRequestDto {
     @Schema(description = "大货订单信息", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkOrderVo bulkOrder;
 
-    @Schema(description = "物料采购单信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private MaterialPurchaseOrderVo purchaseOrder;
+    @Schema(description = "物料采购申请单信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private PurchaseRequestVo purchaseRequest;
 
     @Schema(description = "是否采购完成")
     private Boolean isPurchased;

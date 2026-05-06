@@ -14,8 +14,8 @@ public class ProductionSettlementFeeDto {
     @Schema(description = "ID")
     private Long id;
 
-    @Schema(description = "结算单ID")
-    private Long settlementId;
+    @Schema(description = "加工费结算单ID")
+    private Long productionSettlementId;
 
     @Schema(description = "出货单ID")
     private Long shipmentId;

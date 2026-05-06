@@ -35,9 +35,6 @@ public class StyleVo {
     @Schema(description = "款式图文件ID")
     private Long styleImageFileId;
 
-    @Schema(description = "款式图文件")
-    private SysFileVo styleImageFile;
-
     @Schema(description = "状态")
     private StyleStatus status;
 }

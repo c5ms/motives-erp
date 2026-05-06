@@ -66,12 +66,12 @@ public class GarmentInvoiceCounterpartService {
                     .orElse(List.of());
                 entity.setItems(items);
 
-                var receiptItemIds = items.stream()
-                    .map(i -> i.getMaterialCost() != null && i.getMaterialCost().getReceiptItem() != null
-                        ? i.getMaterialCost().getReceiptItem().getId() : null)
+                var materialBatchIds = items.stream()
+                    .map(i -> i.getMaterialCost() != null && i.getMaterialCost().getMaterialBatch() != null
+                        ? i.getMaterialCost().getMaterialBatch().getId() : null)
                     .filter(Objects::nonNull)
                     .toList();
-                var invoiceMatchInfoMap = buildInvoiceMatchInfo(receiptItemIds);
+                var invoiceMatchInfoMap = buildInvoiceMatchInfo(materialBatchIds);
 
                 var dto = converter.toDtoWithInvoiceMatch(entity, invoiceMatchInfoMap);
                 return dto;
@@ -89,21 +89,21 @@ public class GarmentInvoiceCounterpartService {
                     .orElse(List.of());
                 entity.setItems(items);
 
-                var receiptItemIds = items.stream()
-                    .map(i -> i.getMaterialCost() != null && i.getMaterialCost().getReceiptItem() != null
-                        ? i.getMaterialCost().getReceiptItem().getId() : null)
+                var materialBatchIds = items.stream()
+                    .map(i -> i.getMaterialCost() != null && i.getMaterialCost().getMaterialBatch() != null
+                        ? i.getMaterialCost().getMaterialBatch().getId() : null)
                     .filter(Objects::nonNull)
                     .toList();
-                var invoiceMatchInfoMap = buildInvoiceMatchInfo(receiptItemIds);
+                var invoiceMatchInfoMap = buildInvoiceMatchInfo(materialBatchIds);
 
                 return converter.toDtoWithInvoiceMatch(entity, invoiceMatchInfoMap);
             });
     }
 
-    private Map<Long, List<String>> buildInvoiceMatchInfo(List<Long> receiptItemIds) {
-        if (receiptItemIds.isEmpty()) return Map.of();
+    private Map<Long, List<String>> buildInvoiceMatchInfo(List<Long> materialBatchIds) {
+        if (materialBatchIds.isEmpty()) return Map.of();
 
-        var usageDetails = invoiceUsageDetailRepository.findAllByReceiptItemIds(receiptItemIds);
+        var usageDetails = invoiceUsageDetailRepository.findAllByReceiptItemIds(materialBatchIds);
 
         var invoiceIds = usageDetails.stream()
             .map(InvoiceUsageDetail::getInvoiceId)
@@ -117,7 +117,7 @@ public class GarmentInvoiceCounterpartService {
 
         return usageDetails.stream()
             .collect(Collectors.groupingBy(
-                d -> d.getMatchItem().getMaterialPurchaseReceiptItemId(),
+                d -> d.getMatchItem().getMaterialBatchId(),
                 Collectors.mapping(
                     d -> invoiceNoById.getOrDefault(d.getInvoiceId(), ""),
                     Collectors.toList()
@@ -238,9 +238,9 @@ public class GarmentInvoiceCounterpartService {
         counterpart.submit(operator);
 
         for (var item : counterpart.getItems()) {
-            if (item.getMaterialCost() != null && item.getMaterialCost().getReceiptItem() != null
+            if (item.getMaterialCost() != null && item.getMaterialCost().getMaterialBatch() != null
                 && item.getCounterpartAmount() != null && item.getCounterpartAmount().compareTo(BigDecimal.ZERO) > 0) {
-                financialManager.syncInvoiceInfoFromMatch(item.getMaterialCost().getReceiptItem().getId(), List.of(), item.getCounterpartAmount());
+                financialManager.syncInvoiceInfoFromMatch(item.getMaterialCost().getMaterialBatch().getId(), List.of(), item.getCounterpartAmount());
             }
         }
 
@@ -257,8 +257,8 @@ public class GarmentInvoiceCounterpartService {
         AssertionUtils.must(counterpart.canRevoke(), "只有已生效可撤销");
 
         for (var item : counterpart.getItems()) {
-            if (item.getMaterialCost() != null && item.getMaterialCost().getReceiptItem() != null) {
-                financialManager.clearInvoiceInfo(item.getMaterialCost().getReceiptItem().getId());
+            if (item.getMaterialCost() != null && item.getMaterialCost().getMaterialBatch() != null) {
+                financialManager.clearInvoiceInfo(item.getMaterialCost().getMaterialBatch().getId());
             }
         }
 

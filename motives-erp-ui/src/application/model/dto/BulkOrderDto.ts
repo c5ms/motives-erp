@@ -2,11 +2,13 @@ import type { BulkBomDto } from '@/application/model/dto/BulkBomDto.ts';
 import type { BulkBudgetDto } from '@/application/model/dto/BulkBudgetDto.ts';
 import type { BulkBudgetItemDto } from '@/application/model/dto/BulkBudgetItemDto.ts';
 import type { BulkOrderItemDto } from '@/application/model/dto/BulkOrderItemDto.ts';
+import type { BulkOrderScheduleSummaryDto } from '@/application/model/dto/BulkOrderScheduleSummaryDto.ts';
 import type { BulkQuotationDto } from '@/application/model/dto/BulkQuotationDto.ts';
 import type { BulkTechnicDto } from '@/application/model/dto/BulkTechnicDto.ts';
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
 import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
+import type { VasBomDto } from '@/application/model/dto/VasBomDto.ts';
 
 export interface BulkOrderDto {
   id?: number;
@@ -14,10 +16,10 @@ export interface BulkOrderDto {
   createAt?: string;
   updateAt?: string;
   $action?: {
-    edit: boolean;
-    submit: boolean;
-    delete: boolean;
-    revoke: boolean;
+    edit?: boolean;
+    submit?: boolean;
+    delete?: boolean;
+    revoke?: boolean;
   };
   no?: string;
   orderDate?: string;
@@ -36,11 +38,7 @@ export interface BulkOrderDto {
   bomId?: number;
   bom?: Partial<BulkBomDto>;
   vasBomId?: number;
-  vasBom?: {
-    id?: number;
-    no?: string;
-    status?: string;
-  };
+  vasBom?: Partial<VasBomDto>;
   budget?: Partial<BulkBudgetDto>;
   budgetItem?: Partial<BulkBudgetItemDto>;
   technicId?: number;
@@ -57,7 +55,6 @@ export interface BulkOrderDto {
   takingFactoryId?: number;
   takingFactory?: Partial<FactoryDto>;
   status?: string;
-  isDelivered?: boolean;
   remark?: string;
   items?: Array<BulkOrderItemDto>;
   quotationStatus?: string;
@@ -68,19 +65,5 @@ export interface BulkOrderDto {
   scheduledQty?: number;
   unscheduledQty?: number;
   productionScheduleId?: number;
-  scheduleSummary?: BulkOrderScheduleSummary;
-}
-
-export interface BulkOrderScheduleSummary {
-  totalScheduleQty?: number;
-  totalProducedQty?: number;
-  totalDeliveredQty?: number;
-  factories?: FactorySummary[];
-}
-
-export interface FactorySummary {
-  factoryId?: number;
-  factoryName?: string;
-  scheduleQty?: number;
-  status?: string;
+  scheduleSummary?: Partial<BulkOrderScheduleSummaryDto>;
 }

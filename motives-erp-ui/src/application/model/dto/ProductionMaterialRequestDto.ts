@@ -1,10 +1,10 @@
 import type { BulkBomDto } from '@/application/model/dto/BulkBomDto.ts';
 import type { BulkMaterialDto } from '@/application/model/dto/BulkMaterialDto.ts';
 import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
-import type { BulkOrderItemDto } from '@/application/model/dto/BulkOrderItemDto.ts';
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
 import type { MaterialDto } from '@/application/model/dto/MaterialDto.ts';
+import type { ProductionMaterialRequestItemDto } from '@/application/model/dto/ProductionMaterialRequestItemDto.ts';
 import type { ProductionScheduleDto } from '@/application/model/dto/ProductionScheduleDto.ts';
 import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
@@ -38,16 +38,4 @@ export interface ProductionMaterialRequestDto {
   actualConsumeQty?: number;
   businessRemark?: string;
   factoryRemark?: string;
-}
-
-export interface ProductionMaterialRequestItemDto {
-  id?: number;
-  material?: Partial<MaterialDto>;
-  supplier?: Partial<SupplierDto>;
-  demandQty?: number;
-  purchaseDemandQty?: number;
-  productionConsumption?: number;
-  purchaseConsumption?: number;
-  bulkOrderItemId?: number;
-  bulkOrderItem?: Partial<BulkOrderItemDto>;
 }

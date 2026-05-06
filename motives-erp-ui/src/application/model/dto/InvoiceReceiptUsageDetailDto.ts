@@ -1,10 +1,10 @@
 export interface InvoiceReceiptUsageDetailDto {
-  materialPurchaseSettlementId?: number;
-  materialPurchaseReceiptId?: number;
-  materialPurchaseReceiptItemId?: number;
+  settlementId?: number;
+  materialReceiptId?: number;
+  materialBatchId?: number;
   usedAmountWithTax?: number;
   createAt?: string;
   settlementNo?: string;
-  receiptNo?: string;
+  materialReceiptNo?: string;
   supplierName?: string;
 }

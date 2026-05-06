@@ -21,7 +21,7 @@ public interface ShipmentCostLedgerRepository extends DomainRepository<ShipmentC
     void deleteByShipmentId(@Param("shipmentId") Long shipmentId);
 
     @Modifying
-    @Query("DELETE FROM ShipmentCostLedger c WHERE c.shipment.shipmentCost.id = :costId")
+    @Query("DELETE FROM ShipmentCostLedger c WHERE c.shipment.bulkShipmentCost.id = :costId")
     void deleteByShipmentCostId(@Param("costId") Long costId);
 
     @Modifying

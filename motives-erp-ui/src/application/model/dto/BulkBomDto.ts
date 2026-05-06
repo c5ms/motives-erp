@@ -26,5 +26,5 @@ export interface BulkBomDto {
   colors?: Array<BulkBomColorDto>;
   pos?: Array<BulkBomPoDto>;
   groups?: Array<BulkBomGroupDto>;
-  images?: Array<Partial<SysFileDto>>;
+  images?: Array<SysFileDto>;
 }

@@ -145,7 +145,7 @@
             <template #default="{ row }">{{ row.settlementNo || '-' }}</template>
           </el-table-column>
           <el-table-column label="收料单号" min-width="120">
-            <template #default="{ row }">{{ row.receiptNo || '-' }}</template>
+            <template #default="{ row }">{{ row.materialReceiptNo || '-' }}</template>
           </el-table-column>
           <el-table-column label="供应商" min-width="140">
             <template #default="{ row }">{{ row.supplierName || '-' }}</template>

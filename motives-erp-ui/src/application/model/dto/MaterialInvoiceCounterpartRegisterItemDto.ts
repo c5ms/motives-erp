@@ -1,9 +1,9 @@
-import type { BulkMaterialCostDto } from "@/application/model/dto/BulkMaterialCostDto.ts";
+import type { BulkMaterialCostDto } from '@/application/model/dto/BulkMaterialCostDto.ts';
 
 export interface MaterialInvoiceCounterpartRegisterItemDto {
   id?: number;
   materialCostId?: number;
-  materialCost?: BulkMaterialCostDto;
+  materialCost?: Partial<BulkMaterialCostDto>;
   counterpartAmount?: number;
   remark?: string;
 }

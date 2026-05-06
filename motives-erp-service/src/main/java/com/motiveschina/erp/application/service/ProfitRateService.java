@@ -19,6 +19,18 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
+/**
+ * 利润率配置服务
+ * <p>
+ * 职责：管理利润率配置的业务用例
+ * </p>
+ *
+ * <h3>业务规则</h3>
+ * <ul>
+ *   <li>规则：同一客户+业务类型时间段不可重叠</li>
+ *   <li>规则：利润率范围 0%~99%</li>
+ * </ul>
+ */
 @Service
 @RequiredArgsConstructor
 public class ProfitRateService {
@@ -67,7 +79,7 @@ public class ProfitRateService {
         }
 
         entity.setBizType(ProfitRateBizType.valueOf(dto.getBizType()));
-        entity.setCostRate(dto.getCostRate());
+        entity.setProfitRate(dto.getProfitRate());
         entity.setEffectiveDate(dto.getEffectiveDate());
         entity.setExpiryDate(dto.getExpiryDate());
         entity.setRemark(dto.getRemark());

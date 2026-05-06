@@ -16,8 +16,8 @@ public interface InvoiceUsageDetailRepository extends DomainRepository<InvoiceUs
     @Query("""
         select d from InvoiceUsageDetail d
         join fetch d.matchItem m
-        where m.materialPurchaseReceiptItemId in :receiptItemIds
+        where m.materialBatchId in :materialBatchIds
         """)
-    List<InvoiceUsageDetail> findAllByReceiptItemIds(@Param("receiptItemIds") Collection<Long> receiptItemIds);
+    List<InvoiceUsageDetail> findAllByReceiptItemIds(@Param("materialBatchIds") Collection<Long> materialBatchIds);
 }
 

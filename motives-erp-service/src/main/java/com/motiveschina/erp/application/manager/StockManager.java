@@ -16,9 +16,9 @@ import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferSchedule;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleRepository;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleStatus;
 import com.motiveschina.erp.domain.inventory.transfer.StockTransferOrder;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
+import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleRepository;
+import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
+import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
@@ -47,7 +47,7 @@ public class StockManager {
     private final StockRepository stockRepository;
     private final StockTransactionRepository stockTransactionRepository;
     private final MaterialTransferScheduleRepository materialTransferScheduleRepository;
-    private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
+    private final PurchaseScheduleRepository materialPurchaseScheduleRepository;
     private final ProductionMaterialRequestRepository productionMaterialRequestRepository;
 
     // ==================== 库存整理 ====================
@@ -84,14 +84,14 @@ public class StockManager {
      * 流程：遍历收料明细 → 匹配采购计划 → 创建库存 → 创建入库交易 → 整理余额
      * </p>
      */
-    public void confirmMaterialPurchaseReceipt(MaterialPurchaseReceipt receipt) {
+    public void confirmMaterialReceipt(MaterialReceipt receipt) {
         if (receipt == null || CollectionUtils.isEmpty(receipt.getItems())) {
             return;
         }
 
         LocalDate batchDate = receipt.getBatchDate() != null ? receipt.getBatchDate() : LocalDate.now();
 
-        for (MaterialPurchaseReceiptItem item : receipt.getItems()) {
+        for (MaterialBatch item : receipt.getItems()) {
             BigDecimal receiveQty = item.getReceiveQty();
             // 规则：收料数量 > 0 才创建库存
             if (receiveQty == null || receiveQty.compareTo(BigDecimal.ZERO) <= 0) {
@@ -102,10 +102,10 @@ public class StockManager {
             AssertionUtils.must(receiveQty.compareTo(BigDecimal.ZERO) > 0, "收料数量必须大于 0");
 
             // 规则：仅处理备料类型的合同明细
-            if (item.getContractEntry() == null || !item.getContractEntry().isPrepareMaterial()) {
+            if (item.getPurchaseOrderEntry() == null || !item.getPurchaseOrderEntry().isPrepareMaterial()) {
                 continue;
             }
-            var schedules = materialPurchaseScheduleRepository.findByContractEntryId(item.getContractEntry().getId());
+            var schedules = materialPurchaseScheduleRepository.findByPurchaseOrderEntryId(item.getPurchaseOrderEntry().getId());
             var schedule = schedules.stream()
                 .filter(s -> s.getMaterial() != null && item.getMaterial() != null && s.getMaterial().hasTheSameId(item.getMaterial()))
                 .findFirst()
@@ -118,8 +118,8 @@ public class StockManager {
             stockRepository.save(stock);
 
             StockTransaction transaction = StockTransaction.in(stock, StockTransactionBiz.MATERIAL_PURCHASE_RECEIPT, receiveQty, batchDate);
-            transaction.setPurchaseReceipt(receipt);
-            transaction.setPurchaseReceiptItem(item);
+            transaction.setMaterialReceipt(receipt);
+            transaction.setMaterialBatch(item);
             if (item.getProductionSchedule() != null) {
                 transaction.setProductionSchedule(item.getProductionSchedule());
             }
@@ -136,11 +136,11 @@ public class StockManager {
      * 前置条件：入库后无出库记录
      * </p>
      */
-    public void cancelMaterialPurchaseReceipt(MaterialPurchaseReceipt receipt) {
+    public void cancelMaterialReceipt(MaterialReceipt receipt) {
         if (receipt == null) {
             return;
         }
-        var logs = stockTransactionRepository.findByDirectionAndBizAndPurchaseReceipt_Id(StockTransactionType.IN, StockTransactionBiz.MATERIAL_PURCHASE_RECEIPT, receipt.getId());
+        var logs = stockTransactionRepository.findByDirectionAndBizAndMaterialReceipt_Id(StockTransactionType.IN, StockTransactionBiz.MATERIAL_PURCHASE_RECEIPT, receipt.getId());
 
         for (StockTransaction tx : logs) {
             var stock = stockRepository.require(tx.getStock().getId());

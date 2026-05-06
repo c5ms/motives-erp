@@ -1,5 +1,6 @@
 import client from '@/framework/util/apiClient.ts'
-import type { MaterialIntercompanyLedgerDto, MaterialIntercompanyLedgerTransactionDto } from '@/application/model/dto/MaterialIntercompanyLedgerDto.ts'
+import type { MaterialIntercompanyLedgerDto } from '@/application/model/dto/MaterialIntercompanyLedgerDto.ts'
+import type { MaterialIntercompanyLedgerTransactionDto } from '@/application/model/dto/MaterialIntercompanyLedgerTransactionDto.ts'
 import type { MaterialIntercompanyLedgerQuery } from '@/application/model/query/MaterialIntercompanyLedgerQuery.ts'
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts'
 

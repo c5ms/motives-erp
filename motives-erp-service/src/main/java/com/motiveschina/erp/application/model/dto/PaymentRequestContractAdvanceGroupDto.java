@@ -14,8 +14,8 @@ public class PaymentRequestContractAdvanceGroupDto {
     @Schema(description = "合同ID")
     private Long contractId;
 
-    @Schema(description = "合同编号")
-    private OrderNo contractNo;
+    @Schema(description = "采购单号")
+    private String contractNo;
 
     @Schema(description = "本合同下关联结算单金额合计")
     private BigDecimal settlementTotalAmount;

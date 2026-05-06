@@ -1,15 +1,12 @@
-export interface InvoiceMatchRequestItemInvoiceUsageDetailDto {
-  invoiceId?: number;
-  usedAmountWithTax?: number;
-}
+import type { InvoiceMatchRequestItemInvoiceUsageDetailDto } from '@/application/model/dto/InvoiceMatchRequestItemInvoiceUsageDetailDto.ts';
 
 export interface InvoiceMatchRequestItemDto {
   id?: number;
   version?: number;
   createAt?: string;
   updateAt?: string;
-  materialPurchaseReceiptItemId?: number;
-  materialPurchaseReceiptId?: number;
-  materialPurchaseSettlementId?: number;
-  invoiceDetails?: InvoiceMatchRequestItemInvoiceUsageDetailDto[];
+  materialBatchId?: number;
+  materialReceiptId?: number;
+  settlementId?: number;
+  invoiceDetails?: Array<InvoiceMatchRequestItemInvoiceUsageDetailDto>;
 }

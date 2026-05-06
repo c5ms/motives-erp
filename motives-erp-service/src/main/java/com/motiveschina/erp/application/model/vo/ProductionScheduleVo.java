@@ -25,8 +25,8 @@ public class ProductionScheduleVo {
     @Schema(description = "工厂ID")
     private Long factoryId;
 
-    @Schema(description = "工厂")
-    private FactoryVo factory;
+    @Schema(description = "工厂名称")
+    private String factoryName;
 
     @Schema(description = "客户ID")
     private Long customerId;

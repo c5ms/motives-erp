@@ -2,8 +2,8 @@
   <div class="loading" v-if="visibles.loading">
     <div class="loading__icon">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="white">
-        <path opacity=".25" d="M16 0 A16 16 0 0 0 16 32 A16 16 0 0 0 16 0 M16 4 A12 12 0 0 1 16 28 A12 12 0 0 1 16 4" />
-        <path d="M16 0 A16 16 0 0 1 32 16 L28 16 A12 12 0 0 0 16 4z" />
+        <path opacity=".25" d="M16 0 A16 16 0 0 0 16 32 A16 16 0 0 0 16 0 M16 4 A12 12 0 0 1 16 28 A12 12 0 0 1 16 4"/>
+        <path d="M16 0 A16 16 0 0 1 32 16 L28 16 A12 12 0 0 0 16 4z"/>
       </svg>
     </div>
     <div>
@@ -19,7 +19,7 @@
           <div class="flex items-center space-x-4">
             <div class="app-logo">
               <router-link :to="{ path: '/' }" class="flex items-center px-2">
-                <img :src="assets.logo" class="h-6 mr-2" alt="" />
+                <img :src="assets.logo" class="h-6 mr-2" alt=""/>
                 <span class="text-sm font-medium text-white">{{ title.original }}</span>
               </router-link>
             </div>
@@ -28,7 +28,7 @@
         <template #menuUser>
           <div class="flex space-x-2 justify-center items-center hover:text-stone-200">
             <div class="font-medium flex justify-center items-center space-x-2 text-sm" v-if="!auth.isAnonymous">
-              <el-avatar :src="auth.displayAvatar" shape="square" :size="24" />
+              <el-avatar :src="auth.displayAvatar" shape="square" :size="24"/>
               <div class="text-center">
                 <p class="text-xs">{{ auth.displayName }}</p>
                 <p class="text-xs text-gray-400">{{ auth.displayDeptName }}</p>
@@ -44,10 +44,10 @@
         </template>
       </app-layout>
     </el-config-provider>
-    <login v-if="state.showLogin" />
+    <login v-if="state.showLogin"/>
   </div>
 
-  <login v-if="visibles.login" />
+  <login v-if="visibles.login"/>
 
   <el-result icon="error" v-if="visibles.error" title="服务器错误" sub-title="服务器错误,请联系技术人员">
     <template #extra>
@@ -57,11 +57,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue';
+import {computed, onMounted, reactive, ref} from 'vue';
 import application from '@/application/AppDescriptor.ts';
 import Login from '@/application/page/Login.vue';
 import bizDictionaryManager from '@/application/dictionary/BizDictionaryLoader.ts';
-import { useAuthentication } from '@/application/store/AuthStore.ts';
+import {useAuthentication} from '@/application/store/AuthStore.ts';
 import DingDingService from '@/application/service/DingDingService.ts';
 import zhCn from 'element-plus/es/locale/lang/zh-cn';
 import type Menu from '@/framework/util/Menu.ts';
@@ -113,7 +113,7 @@ const initialize = async () => {
     await auth.load();
 
     // 检查菜单权限
-    application.checkPermission(auth.user.permissions);
+    application.checkPermission(auth.user.permissions || []);
   } catch (e) {
     state.err = e;
   } finally {

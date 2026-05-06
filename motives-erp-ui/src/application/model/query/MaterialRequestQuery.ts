@@ -7,6 +7,6 @@ export interface MaterialRequestQuery {
   bulkOrderNo?: string;
   styleId?: number;
   supplierId?: number;
-  purchasePositionIds?: number[];
+  positionIds?: Array<number>;
   category?: string;
 }

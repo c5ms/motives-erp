@@ -1,5 +1,5 @@
 <template>
-  <el-input v-model="display" :disabled="disabled === true ? true : undefined" clearable placeholder="请选择加贸手册" @clear="clear" @dblclick.stop.prevent="showSelectWindow = true">
+  <el-input v-model="display" v-bind="$attrs" :disabled="disabled === true ? true : undefined" @clear="clear" @dblclick.stop.prevent="showSelectWindow = true">
     <template #suffix>
       <el-button :disabled="disabled" :icon="Search" link @click="showSelectWindow = true" />
     </template>
@@ -15,6 +15,10 @@ import sasNptsEmlApi from '@/application/api/sasNptsEmlApi.ts';
 import type { SasNptsEmlHeadDto } from '@/application/model/dto/SasNptsEmlHeadDto.ts';
 import SasNptsEmlHeadSelectWindow from '@/application/view/support/select/SasNptsEmlHeadSelectWindow.vue';
 import { useDebounceFn } from '@vueuse/core';
+
+defineOptions({
+  inheritAttrs: false,
+});
 
 defineProps<{
   disabled?: boolean;

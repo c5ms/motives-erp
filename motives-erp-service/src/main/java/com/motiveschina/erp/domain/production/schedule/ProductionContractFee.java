@@ -20,8 +20,8 @@ public class ProductionContractFee extends AbstractDomainRoot {
     private Long bulkOrderId;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "schedule_id")
-    private ProductionSchedule schedule;
+    @JoinColumn(name = "production_schedule_id")
+    private ProductionSchedule productionSchedule;
 
     @Column(name = "fee_type", length = 50)
     private String feeType;

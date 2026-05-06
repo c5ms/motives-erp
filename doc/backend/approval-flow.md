@@ -594,18 +594,14 @@ stateDiagram-v2
 ./mvnw test -f motives-erp-service/pom.xml  # 架构测试
 ```
 
-### 功能验证
+### 功能验证（核心4项）
 
 | 功能 | 验证点 |
 |------|--------|
-| 保存草稿 | 状态保持 DRAFT |
-| 提交审批 | 状态变 REVIEW，DingApproval 创建 |
-| 审批通过 | 状态变 EFFECTIVE，业务生效 |
-| 审批驳回 | 状态变 REFUSE |
-| 撤回审批（REVIEW） | 状态变 REFUSE |
-| 撤销合同（EFFECTIVE） | 状态变 REVOKED，业务回退 |
-| 重新提交 | REFUSE/REVOKED → REVIEW |
-| 按钮权限 | review/revoke 按钮按状态显示 |
+| **提交审批** | 状态变 REVIEW，DingApproval 创建 |
+| **审批通过** | 状态变 EFFECTIVE，业务生效 |
+| **审批驳回** | 状态变 REFUSE |
+| **撤销合同** | 状态变 REVOKED，业务回退 |
 
 ---
 

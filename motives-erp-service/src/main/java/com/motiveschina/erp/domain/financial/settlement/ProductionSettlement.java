@@ -37,8 +37,8 @@ public class ProductionSettlement extends AbstractDomainRoot {
     private OrderNo no;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "contract_id")
-    private ProductionContract contract;
+    @JoinColumn(name = "production_contract_id")
+    private ProductionContract productionContract;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "production_factory_id")
@@ -92,7 +92,7 @@ public class ProductionSettlement extends AbstractDomainRoot {
     @Column(name = "settler", length = 50)
     private String settler;
 
-    @OneToMany(mappedBy = "settlement", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "productionSettlement", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ProductionSettlementFee> settlementFees = new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -146,7 +146,7 @@ public class ProductionSettlement extends AbstractDomainRoot {
     }
 
     public void addSettlementFee(ProductionSettlementFee fee) {
-        fee.setSettlement(this);
+        fee.setProductionSettlement(this);
         this.settlementFees.add(fee);
     }
 
@@ -160,7 +160,7 @@ public class ProductionSettlement extends AbstractDomainRoot {
 
     public static ProductionSettlement create(ProductionContract contract) {
         var settlement = new ProductionSettlement();
-        settlement.setContract(contract);
+        settlement.setProductionContract(contract);
         settlement.setProductionFactory(contract.getProductionFactory());
         settlement.setCustomer(contract.getCustomer());
         settlement.setCompany(contract.getCompany());
@@ -180,8 +180,8 @@ public class ProductionSettlement extends AbstractDomainRoot {
         AssertionUtils.must(this.paymentRequest == null, "结算单已关联其他付款申请");
         AssertionUtils.must(this.paymentFactory != null
             && this.paymentFactory.getId().equals(paymentRequest.getFactory().getId()), "收款方不一致");
-        AssertionUtils.must(this.contract != null && this.contract.getPaymentCurrency() != null
-            && this.contract.getPaymentCurrency().equals(paymentRequest.getCurrency()), "币种不一致");
+        AssertionUtils.must(this.productionContract != null && this.productionContract.getPaymentCurrency() != null
+            && this.productionContract.getPaymentCurrency().equals(paymentRequest.getCurrency()), "币种不一致");
         this.paymentRequest = paymentRequest;
     }
 

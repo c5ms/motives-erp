@@ -16,7 +16,7 @@ public class MaterialRequestItemDto {
     private Long id;
 
     @Schema(description = "物料需求 ID")
-    private Long planId;
+    private Long materialRequestId;
 
     @Schema(description = "需求数量", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal demandQty;

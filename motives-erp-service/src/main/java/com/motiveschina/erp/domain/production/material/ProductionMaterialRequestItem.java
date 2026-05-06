@@ -27,7 +27,7 @@ public class ProductionMaterialRequestItem {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "request_id")
-    private ProductionMaterialRequest request;
+    private ProductionMaterialRequest productionMaterialRequest;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_id")

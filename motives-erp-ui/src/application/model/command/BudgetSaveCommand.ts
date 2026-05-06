@@ -1,5 +1,5 @@
 import type { BulkBudgetItemDto } from '@/application/model/dto/BulkBudgetItemDto.ts';
 
 export interface BudgetSaveCommand {
-  item?: BulkBudgetItemDto;
+  item?: Partial<BulkBudgetItemDto>;
 }

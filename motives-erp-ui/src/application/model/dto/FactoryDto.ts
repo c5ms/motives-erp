@@ -41,11 +41,4 @@ export interface FactoryDto {
   bankAccount?: string;
   swiftCode?: string;
   status?: string;
-  unifiedCode?: string;
-  fax?: string;
-  email?: string;
-  region?: string;
-  contacts?: string;
-  contactName?: string;
-  contactPhone?: string;
 }

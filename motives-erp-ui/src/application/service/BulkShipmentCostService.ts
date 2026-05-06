@@ -1,7 +1,7 @@
-import type { BulkShipmentCostDto } from '@/application/model/dto/BulkShipmentCostDto';
+import type { BulkCostDto } from '@/application/model/dto/BulkCostDto';
 
 export class BulkShipmentCostService {
-  static canSchedule(cost: BulkShipmentCostDto) {
+  static canSchedule(cost: BulkCostDto) {
     return cost?.id != null && cost?.status !== 'COMPLETED';
   }
 }

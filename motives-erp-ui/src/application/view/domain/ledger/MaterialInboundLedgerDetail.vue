@@ -5,7 +5,7 @@
       <app-panel title="台账信息" :icon="House">
         <el-descriptions :column="2" border label-width="7em">
           <el-descriptions-item label="订单号">{{ detail.data.bulkOrder?.no || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="合同编号">{{ detail.data.contract?.no || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="采购单号">{{ detail.data.purchaseOrder?.no || '-' }}</el-descriptions-item>
           <el-descriptions-item label="供应商">{{ detail.data.supplier?.shortName || '-' }}</el-descriptions-item>
           <el-descriptions-item label="客户">{{ detail.data.customer?.shortName || '-' }}</el-descriptions-item>
           <el-descriptions-item label="加工厂">{{ detail.data.factory?.shortName || '-' }}</el-descriptions-item>
@@ -82,7 +82,7 @@
       <app-panel title="发票信息" :icon="DocumentCopy">
         <el-descriptions :column="2" border label-width="7em">
           <el-descriptions-item label="开票状态">
-            <app-dict-render :dictionary="SysDictionary.MaterialPurchaseReceiptInvoiceStatus" :value="detail.data?.invoiceStatus" text />
+            <app-dict-render :dictionary="SysDictionary.MaterialReceiptInvoiceStatus" :value="detail.data?.invoiceStatus" text />
           </el-descriptions-item>
           <el-descriptions-item label="结算金额">{{ formatMoney(detail.data?.inAmount) }}</el-descriptions-item>
           <el-descriptions-item label="已开票金额">{{ formatMoney(detail.data?.invoicedAmount) }}</el-descriptions-item>

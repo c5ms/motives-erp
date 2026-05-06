@@ -27,10 +27,10 @@ public class MaterialIntercompanyLedgerConverter {
         dto.setCustomerId(Optional.ofNullable(entity.getCustomer()).map(DomainRoot::getId).orElse(null));
         dto.setStyleId(Optional.ofNullable(entity.getStyle()).map(DomainRoot::getId).orElse(null));
         dto.setBulkOrderId(Optional.ofNullable(entity.getBulkOrder()).map(DomainRoot::getId).orElse(null));
-        dto.setContractId(Optional.ofNullable(entity.getContract()).map(DomainRoot::getId).orElse(null));
+        dto.setContractId(Optional.ofNullable(entity.getPurchaseOrder()).map(DomainRoot::getId).orElse(null));
         dto.setSellerId(Optional.ofNullable(entity.getSeller()).map(DomainRoot::getId).orElse(null));
         dto.setBuyerId(Optional.ofNullable(entity.getBuyer()).map(DomainRoot::getId).orElse(null));
-        dto.setReceiptItemId(Optional.ofNullable(entity.getReceiptItem()).map(DomainRoot::getId).orElse(null));
+        dto.setMaterialBatchId(Optional.ofNullable(entity.getMaterialBatch()).map(DomainRoot::getId).orElse(null));
 
         dto.setMaterial(Optional.ofNullable(entity.getMaterial())
             .map(m -> BeanUtil.copyProperties(m, MaterialVo.class))
@@ -50,8 +50,8 @@ public class MaterialIntercompanyLedgerConverter {
         dto.setBulkOrder(Optional.ofNullable(entity.getBulkOrder())
             .map(b -> BeanUtil.copyProperties(b, BulkOrderVo.class))
             .orElse(null));
-        dto.setContract(Optional.ofNullable(entity.getContract())
-            .map(c -> BeanUtil.copyProperties(c, MaterialPurchaseContractVo.class))
+        dto.setContract(Optional.ofNullable(entity.getPurchaseOrder())
+            .map(c -> BeanUtil.copyProperties(c, PurchaseOrderVo.class))
             .orElse(null));
         dto.setSeller(Optional.ofNullable(entity.getSeller())
             .map(c -> BeanUtil.copyProperties(c, CompanyVo.class))

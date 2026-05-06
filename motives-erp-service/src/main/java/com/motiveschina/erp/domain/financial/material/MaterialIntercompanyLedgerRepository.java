@@ -13,11 +13,11 @@ import java.util.Optional;
 
 public interface MaterialIntercompanyLedgerRepository extends DomainRepository<MaterialIntercompanyLedger, Long> {
 
-    Optional<MaterialIntercompanyLedger> findByReceiptItemId(Long receiptItemId);
+    Optional<MaterialIntercompanyLedger> findByMaterialBatchId(Long materialBatchId);
 
     Optional<MaterialIntercompanyLedger> findByMaterialShipmentId(Long materialShipmentId);
 
-    List<MaterialIntercompanyLedger> findByContractIdAndMaterialId(Long contractId, Long materialId);
+    List<MaterialIntercompanyLedger> findByPurchaseOrder_IdAndMaterialId(Long contractId, Long materialId);
 
     List<MaterialIntercompanyLedger> findByProductionScheduleIdAndMaterialIdAndBalanceQtyGreaterThan(
         Long productionScheduleId, Long materialId, BigDecimal balanceQty);

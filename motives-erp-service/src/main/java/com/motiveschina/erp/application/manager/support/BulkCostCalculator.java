@@ -136,29 +136,29 @@ public class BulkCostCalculator {
      * </p>
      */
     private BulkMaterialCost buildMaterialCost(MaterialInboundLedger ledger, BigDecimal consumeQty, BigDecimal ledgerQty, BigDecimal conversionRate) {
-        var receiptItem = ledger.getReceiptItem();
-        var material = receiptItem.getMaterial();
+        var materialBatch = ledger.getMaterialBatch();
+        var material = materialBatch.getMaterial();
         if (material == null) {
             material = ledger.getMaterial();
         }
-        if (material == null && receiptItem.getContractEntry() != null) {
-            material = receiptItem.getContractEntry().getMaterial();
+        if (material == null && materialBatch.getPurchaseOrderEntry() != null) {
+            material = materialBatch.getPurchaseOrderEntry().getMaterial();
         }
-        var receipt = receiptItem.getReceipt();
-        var contract = receipt != null ? receipt.getContract() : null;
+        var receipt = materialBatch.getMaterialReceipt();
+        var contract = receipt != null ? receipt.getPurchaseOrder() : null;
 
         var cost = new BulkMaterialCost();
-        cost.setReceiptItem(receiptItem);
-        cost.setReceipt(receipt);
-        cost.setSettlement(receiptItem.getSettlement());
-        cost.setProductionSchedule(receiptItem.getProductionSchedule());
+        cost.setMaterialBatch(materialBatch);
+        cost.setMaterialReceipt(receipt);
+        cost.setPurchaseSettlement(materialBatch.getPurchaseSettlement());
+        cost.setProductionSchedule(materialBatch.getProductionSchedule());
         cost.setMaterial(material);
-        cost.setSupplier(receiptItem.getSupplier());
-        cost.setFactory(receiptItem.getReceiveFactory());
-        cost.setCustomer(receiptItem.getCustomer());
-        cost.setStyle(receiptItem.getStyle());
-        cost.setBulkOrder(receiptItem.getBulkOrder());
-        cost.setContract(contract);
+        cost.setSupplier(materialBatch.getSupplier());
+        cost.setFactory(materialBatch.getReceiveFactory());
+        cost.setCustomer(materialBatch.getCustomer());
+        cost.setStyle(materialBatch.getStyle());
+        cost.setBulkOrder(materialBatch.getBulkOrder());
+        cost.setPurchaseOrder(contract);
         cost.setCompany(contract != null ? contract.getCompany() : null);
         cost.setCurrency(contract != null ? contract.getCurrency() : null);
         cost.setTaxRate(contract != null ? contract.getTaxRate() : null);
@@ -166,14 +166,14 @@ public class BulkCostCalculator {
         cost.setMaterialColor(material != null ? material.getColor() : null);
         cost.setMaterialColorEn(material != null ? material.getColorEn() : null);
         cost.setMaterialCategory(material != null ? material.getCategory() : null);
-        cost.setContractNo(contract != null ? contract.getNo() : null);
+        cost.setPurchaseOrderNo(contract != null ? contract.getNo() : null);
 
         cost.setConversionRate(conversionRate);
         cost.setPurchaseUnit(material != null ? material.getPurchaseUnit() : null);
         cost.setBaseUnit(material != null ? material.getBaseUnit() : null);
         cost.setConsumeQty(consumeQty);
         cost.setLedgerQty(ledgerQty);
-        cost.setInvoiceUnitPrice(receiptItem.getInvoiceUnitPrice());
+        cost.setInvoiceUnitPrice(materialBatch.getInvoiceUnitPrice());
         // 规则：从台账继承收料明细的所有业务属性
         cost.calculateAmount();
 
@@ -186,7 +186,7 @@ public class BulkCostCalculator {
 
     private List<MaterialInboundLedger> findInboundLedgersSortedBySettlementDate(Long scheduleId, Long materialId) {
         return findInboundLedgers(scheduleId, materialId).stream()
-            .sorted(Comparator.comparing(ledger -> ledger.getSettlement().getSettlementDate(), Comparator.nullsLast(Comparator.naturalOrder())))
+            .sorted(Comparator.comparing(ledger -> ledger.getPurchaseSettlement().getSettlementDate(), Comparator.nullsLast(Comparator.naturalOrder())))
             .toList();
     }
 
@@ -197,7 +197,7 @@ public class BulkCostCalculator {
     private List<MaterialIntercompanyLedger> findIntercompanyLedgersSortedBySettlementDate(Long scheduleId, Long materialId) {
         return findIntercompanyLedgers(scheduleId, materialId).stream()
             .sorted(Comparator.comparing(
-                ledger -> ledger.getReceiptItem().getSettlement().getSettlementDate(),
+                ledger -> ledger.getMaterialBatch().getPurchaseSettlement().getSettlementDate(),
                 Comparator.nullsLast(Comparator.naturalOrder())))
             .toList();
     }
@@ -212,28 +212,28 @@ public class BulkCostCalculator {
      * <p>
      * 场景：物料已出口报关，台账在买方（MaterialIntercompanyLedger）
      * <br>
-     * 规则：成本单价 = receiptItem.invoiceUnitPrice（不含加价）
+     * 规则：成本单价 = materialBatch.invoiceUnitPrice（不含加价）
      * </p>
      */
     private BulkMaterialCost buildMaterialCostFromIntercompany(MaterialIntercompanyLedger ledger,
-                                                                BigDecimal consumeQty, BigDecimal ledgerQty, BigDecimal conversionRate) {
-        var receiptItem = ledger.getReceiptItem();
-        var material = receiptItem.getMaterial();
-        var receipt = receiptItem.getReceipt();
-        var contract = receipt != null ? receipt.getContract() : null;
+                                                               BigDecimal consumeQty, BigDecimal ledgerQty, BigDecimal conversionRate) {
+        var materialBatch = ledger.getMaterialBatch();
+        var material = materialBatch.getMaterial();
+        var receipt = materialBatch.getMaterialReceipt();
+        var contract = receipt != null ? receipt.getPurchaseOrder() : null;
 
         var cost = new BulkMaterialCost();
-        cost.setReceiptItem(receiptItem);
-        cost.setReceipt(receipt);
-        cost.setSettlement(receiptItem.getSettlement());
-        cost.setProductionSchedule(receiptItem.getProductionSchedule());
+        cost.setMaterialBatch(materialBatch);
+        cost.setMaterialReceipt(receipt);
+        cost.setPurchaseSettlement(materialBatch.getPurchaseSettlement());
+        cost.setProductionSchedule(materialBatch.getProductionSchedule());
         cost.setMaterial(material);
-        cost.setSupplier(receiptItem.getSupplier());
-        cost.setFactory(receiptItem.getReceiveFactory());
-        cost.setCustomer(receiptItem.getCustomer());
-        cost.setStyle(receiptItem.getStyle());
-        cost.setBulkOrder(receiptItem.getBulkOrder());
-        cost.setContract(contract);
+        cost.setSupplier(materialBatch.getSupplier());
+        cost.setFactory(materialBatch.getReceiveFactory());
+        cost.setCustomer(materialBatch.getCustomer());
+        cost.setStyle(materialBatch.getStyle());
+        cost.setBulkOrder(materialBatch.getBulkOrder());
+        cost.setPurchaseOrder(contract);
         cost.setCompany(contract != null ? contract.getCompany() : null);
         cost.setCurrency(contract != null ? contract.getCurrency() : null);
         cost.setTaxRate(contract != null ? contract.getTaxRate() : null);
@@ -241,14 +241,14 @@ public class BulkCostCalculator {
         cost.setMaterialColor(material != null ? material.getColor() : null);
         cost.setMaterialColorEn(material != null ? material.getColorEn() : null);
         cost.setMaterialCategory(material != null ? material.getCategory() : null);
-        cost.setContractNo(contract != null ? contract.getNo() : null);
+        cost.setPurchaseOrderNo(contract != null ? contract.getNo() : null);
 
         cost.setConversionRate(conversionRate);
         cost.setPurchaseUnit(material != null ? material.getPurchaseUnit() : null);
         cost.setBaseUnit(material != null ? material.getBaseUnit() : null);
         cost.setConsumeQty(consumeQty);
         cost.setLedgerQty(ledgerQty);
-        cost.setInvoiceUnitPrice(receiptItem.getInvoiceUnitPrice());
+        cost.setInvoiceUnitPrice(materialBatch.getInvoiceUnitPrice());
         cost.calculateAmount();
 
         return cost;

@@ -168,7 +168,6 @@ const addFabric = () => {
   const newMaterial: BulkBudgetMaterialDto = {
     category: MaterialCategory.FABRIC.name,
     consumption: undefined,
-    unitPrice: undefined,
     conversionRate: undefined,
     purchasePrice: undefined,
     taxRate: undefined,
@@ -181,7 +180,6 @@ const addAccessory = () => {
   const newMaterial: BulkBudgetMaterialDto = {
     category: MaterialCategory.ACCESSORY.name,
     consumption: undefined,
-    unitPrice: undefined,
     conversionRate: undefined,
     purchasePrice: undefined,
     taxRate: undefined,

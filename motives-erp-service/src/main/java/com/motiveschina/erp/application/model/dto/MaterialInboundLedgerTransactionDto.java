@@ -22,6 +22,6 @@ public class MaterialInboundLedgerTransactionDto {
     private LocalDate businessDate;
     private LocalDateTime transactionTime;
 
-    private Long receiptItemId;
+    private Long materialBatchId;
     private Long shipmentMaterialCostId;
 }

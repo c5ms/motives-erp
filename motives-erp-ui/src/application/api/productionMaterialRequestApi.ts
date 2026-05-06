@@ -1,6 +1,6 @@
 import client from '@/framework/util/apiClient.ts';
 import type { ProductionMaterialRequestDto } from '@/application/model/dto/ProductionMaterialRequestDto.ts';
-import type { MaterialPurchaseReceiptItemDto } from '@/application/model/dto/MaterialPurchaseReceiptItemDto.ts';
+import type { MaterialBatchDto } from '@/application/model/dto/MaterialBatchDto.ts';
 import type { MaterialTransferScheduleDto } from '@/application/model/dto/MaterialTransferScheduleDto.ts';
 import type { ProductionMaterialRequestQuery } from '@/application/model/query/ProductionMaterialRequestQuery.ts';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
@@ -15,7 +15,7 @@ const productionMaterialRequestApi = {
   },
 
   listReceiptItems(id: number) {
-    return client.get<MaterialPurchaseReceiptItemDto[]>('productionMaterialRequest.listReceiptItems', { id });
+    return client.get<MaterialBatchDto[]>('productionMaterialRequest.listReceiptItems', { id });
   },
 
   listTransferSchedules(id: number) {

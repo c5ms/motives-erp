@@ -1,6 +1,10 @@
 import client from '@/framework/util/apiClient.ts';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
-import type { MonthlyTaxRateSummaryDto, MonthlyTaxRateCountryDto, TaxRateMaintainCommand, TaxRateDto, TaxRateMaintainResult } from '@/application/model/dto/TaxRateDto';
+import type { TaxRateDto } from '@/application/model/dto/TaxRateDto';
+import type { MonthlyTaxRateSummaryDto } from '@/application/model/dto/MonthlyTaxRateSummaryDto';
+import type { MonthlyTaxRateCountryDto } from '@/application/model/dto/MonthlyTaxRateCountryDto';
+import type { TaxRateMaintainCommand } from '@/application/model/command/TaxRateMaintainCommand';
+import type { TaxRateMaintainResult } from '@/application/model/dto/TaxRateMaintainResult';
 
 export type TaxRateSummaryQuery = {
   country?: string | null;

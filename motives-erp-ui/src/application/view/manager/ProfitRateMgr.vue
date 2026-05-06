@@ -37,7 +37,8 @@
               <span>{{ bizTypeLabels[row.bizType] || row.bizType }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="成本率" prop="costRate" width="120" :formatter="appGridFormatter.number(4)"/>
+          <el-table-column label="利润率" prop="profitRate" width="120" :formatter="appGridFormatter.percent(2)"/>
+          <el-table-column label="成本率" prop="costRate" width="120" :formatter="appGridFormatter.percent(2)"/>
           <el-table-column label="生效日期" prop="effectiveDate" width="120" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
           <el-table-column label="失效日期" prop="expiryDate" width="120" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
           <el-table-column label="备注" prop="remark" min-width="200"/>
@@ -76,8 +77,11 @@
                   <el-option v-for="item in bizTypeOptions" :key="item.value" :label="item.label" :value="item.value"/>
                 </el-select>
               </el-form-item>
-              <el-form-item :rules="costRateRules" label="成本率" prop="costRate">
-                <el-input-number v-model="editor.data.costRate" :min="0.0001" :precision="4" :step="0.01" controls-position="right"/>
+              <el-form-item :rules="profitRateRules" label="利润率" prop="profitRate">
+                <el-input-number v-model="editor.data.profitRate" :min="0.01" :max="99.99" :precision="2" :step="1" controls-position="right" placeholder="请输入利润率（如15%）"/>
+              </el-form-item>
+              <el-form-item label="成本率">
+                <el-input-number v-model="editor.data.costRate" :precision="4" disabled controls-position="right" placeholder="自动计算"/>
               </el-form-item>
               <el-form-item :rules="[{ required: true, message: '生效日期必填' }]" label="生效日期" prop="effectiveDate">
                 <el-date-picker v-model="editor.data.effectiveDate" clearable type="date" value-format="YYYY-MM-DD"/>
@@ -127,9 +131,9 @@ const params = useDataGridParams<ProfitRateQuery>({});
 const bizTypeLabels = ProfitRateBizTypeLabels;
 const bizTypeOptions = Object.entries(ProfitRateBizTypeLabels).map(([value, label]) => ({ value, label }));
 
-const costRateRules = [
-  { required: true, message: '成本率必填' },
-  { type: 'number', min: 0.0001, max: 1, message: '成本率必须在0~1之间' }
+const profitRateRules = [
+  { required: true, message: '利润率必填' },
+  { type: 'number', min: 0.01, max: 99.99, message: '利润率必须在0.01%~99.99%之间' }
 ];
 
 const query = async (reset = false) => {

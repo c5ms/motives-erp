@@ -122,7 +122,7 @@ public class ProductionContractService {
         var contract = productionContractRepository.require(id);
         AssertionUtils.must(contract.canDelete(), "只有草稿、已驳回、已撤销状态的合同可以删除");
 
-        var schedules = productionScheduleRepository.findByContractId(contract.getId());
+        var schedules = productionScheduleRepository.findByContract_Id(contract.getId());
         productionManager.clearSchedulesFromContract(schedules);
 
         productionContractRepository.delete(contract);
@@ -136,7 +136,7 @@ public class ProductionContractService {
     @Transactional(rollbackFor = Exception.class)
     public ProductionContractDto submit(Long id) {
         var contract = productionContractRepository.require(id);
-        var schedules = productionScheduleRepository.findByContractId(contract.getId());
+        var schedules = productionScheduleRepository.findByContract_Id(contract.getId());
 
         AssertionUtils.must(!schedules.isEmpty(), "请添加排产");
         AssertionUtils.must(contract.getCustomer() != null, "客户未设置");
@@ -153,7 +153,8 @@ public class ProductionContractService {
             AssertionUtils.must(schedule.getFactory() != null && schedule.getFactory().hasTheSameId(contract.getProductionFactory()), "排产 [" + schedule.getId() + "] 的生产工厂与合同生产工厂不一致");
         }
 
-        reviewManager.startReview(contract);
+//        reviewManager.startReview(contract);
+        productionManager.effectiveContract(contract);
 
         productionContractRepository.save(contract);
         return productionContractConverter.toDto(contract);
@@ -185,7 +186,7 @@ public class ProductionContractService {
     @Transactional(readOnly = true)
     public List<ProductionScheduleDto> listSchedules(Long contractId) {
         var contract = productionContractRepository.require(contractId);
-        var schedules = productionScheduleRepository.findByContractId(contract.getId());
+        var schedules = productionScheduleRepository.findByContract_Id(contract.getId());
         return schedules.stream().map(productionScheduleConverter::toDto).toList();
     }
 
@@ -201,7 +202,7 @@ public class ProductionContractService {
             productionManager.bindScheduleToContract(schedule, contract, contract.getPaymentCurrency());
         }
 
-        var allSchedules = productionScheduleRepository.findByContractId(contract.getId());
+        var allSchedules = productionScheduleRepository.findByContract_Id(contract.getId());
         contract.tidy(allSchedules);
 
         productionContractRepository.save(contract);
@@ -217,7 +218,7 @@ public class ProductionContractService {
         AssertionUtils.must(Objects.equals(schedule.getContract().getId(), contractId), "排产必须属于指定的合同");
         productionManager.unbindScheduleFromContract(schedule);
 
-        var allSchedules = productionScheduleRepository.findByContractId(contract.getId());
+        var allSchedules = productionScheduleRepository.findByContract_Id(contract.getId());
         contract.tidy(allSchedules);
 
         productionContractRepository.save(contract);
@@ -233,7 +234,7 @@ public class ProductionContractService {
     }
 
     public void updateItems(ProductionContract contract, List<ProductionScheduleDto> itemDtos) {
-        var schedules = productionScheduleRepository.findByContractId(contract.getId());
+        var schedules = productionScheduleRepository.findByContract_Id(contract.getId());
         for (var itemDto : itemDtos) {
             if (itemDto.getId() == null) {
                 continue;
@@ -258,7 +259,7 @@ public class ProductionContractService {
                     productionScheduleRepository.save(schedule);
                 });
         }
-        var allSchedules = productionScheduleRepository.findByContractId(contract.getId());
+        var allSchedules = productionScheduleRepository.findByContract_Id(contract.getId());
         contract.tidy(allSchedules);
     }
 
@@ -296,7 +297,7 @@ public class ProductionContractService {
             .flatMap(id -> schedule.getFees().stream().filter(f -> Objects.equals(f.getId(), id)).findFirst())
             .orElseGet(() -> {
                 var newFee = new ProductionContractFee();
-                newFee.setSchedule(schedule);
+                newFee.setProductionSchedule(schedule);
                 newFee.setBulkOrderId(schedule.getBulkOrder().getId());
                 schedule.getFees().add(newFee);
                 return newFee;
@@ -310,7 +311,7 @@ public class ProductionContractService {
         productionScheduleRepository.save(schedule);
 
         if (schedule.getContract() != null) {
-            var allSchedules = productionScheduleRepository.findByContractId(schedule.getContract().getId());
+            var allSchedules = productionScheduleRepository.findByContract_Id(schedule.getContract().getId());
             schedule.getContract().tidy(allSchedules);
             productionContractRepository.save(schedule.getContract());
         }
@@ -326,7 +327,7 @@ public class ProductionContractService {
         productionScheduleRepository.save(schedule);
 
         if (schedule.getContract() != null) {
-            var allSchedules = productionScheduleRepository.findByContractId(schedule.getContract().getId());
+            var allSchedules = productionScheduleRepository.findByContract_Id(schedule.getContract().getId());
             schedule.getContract().tidy(allSchedules);
             productionContractRepository.save(schedule.getContract());
         }

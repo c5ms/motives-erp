@@ -53,16 +53,16 @@ public class ProductionSettlementConverter {
     public ProductionSettlementDto toQueryResult(ProductionSettlement entity) {
         if (entity == null) return null;
         var dto = BeanUtil.copyProperties(entity, ProductionSettlementDto.class,
-            ProductionSettlement.Fields.contract,
+            ProductionSettlement.Fields.productionContract,
             ProductionSettlement.Fields.productionFactory,
             ProductionSettlement.Fields.customer,
             ProductionSettlement.Fields.company,
             ProductionSettlement.Fields.paymentFactory,
             ProductionSettlement.Fields.settlementFees);
 
-        dto.setContractId(entity.getContract() != null ? entity.getContract().getId() : null);
-        dto.setContract(entity.getContract() != null
-            ? BeanUtil.copyProperties(entity.getContract(), ProductionContractVo.class)
+        dto.setProductionContractId(entity.getProductionContract() != null ? entity.getProductionContract().getId() : null);
+        dto.setProductionContract(entity.getProductionContract() != null
+            ? BeanUtil.copyProperties(entity.getProductionContract(), ProductionContractVo.class)
             : null);
 
         dto.setProductionFactoryId(Optional.ofNullable(entity.getProductionFactory())
@@ -104,7 +104,7 @@ public class ProductionSettlementConverter {
             dto.setShipments(Collections.emptyList());
         }
 
-        var fees = feeRepository.findBySettlementId(entity.getId());
+        var fees = feeRepository.findByProductionSettlement_Id(entity.getId());
         if (CollUtil.isNotEmpty(fees)) {
             dto.setSettlementFees(fees.stream().map(this::toSettlementFeeDto).toList());
         } else {
@@ -121,10 +121,10 @@ public class ProductionSettlementConverter {
     }
 
     private List<ProductionContractFee> loadContractFees(ProductionSettlement entity) {
-        if (entity.getContract() == null) {
+        if (entity.getProductionContract() == null) {
             return Collections.emptyList();
         }
-        return contractFeeRepository.findByScheduleContractId(entity.getContract().getId());
+        return contractFeeRepository.findByScheduleContractId(entity.getProductionContract().getId());
     }
 
     private ProductionContractFeeDto toContractFeeDto(ProductionContractFee entity) {
@@ -133,7 +133,7 @@ public class ProductionSettlementConverter {
         dto.setVersion(entity.getVersion());
         dto.setCreateAt(entity.getCreateAt());
         dto.setUpdateAt(entity.getUpdateAt());
-        dto.setScheduleId(entity.getSchedule() != null ? entity.getSchedule().getId() : null);
+        dto.setScheduleId(entity.getProductionSchedule() != null ? entity.getProductionSchedule().getId() : null);
         dto.setFeeType(entity.getFeeType());
         dto.setAmount(entity.getAmount());
         dto.setRemark(entity.getRemark());
@@ -144,8 +144,8 @@ public class ProductionSettlementConverter {
     private ProductionSettlementFeeDto toSettlementFeeDto(ProductionSettlementFee fee) {
         if (fee == null) return null;
         var dto = BeanUtil.copyProperties(fee, ProductionSettlementFeeDto.class);
-        if (fee.getSettlement() != null) {
-            dto.setSettlementId(fee.getSettlement().getId());
+        if (fee.getProductionSettlement() != null) {
+            dto.setProductionSettlementId(fee.getProductionSettlement().getId());
         }
         if (fee.getShipment() != null) {
             dto.setShipmentId(fee.getShipment().getId());
@@ -179,7 +179,7 @@ public class ProductionSettlementConverter {
         if (schedule != null) {
             dto.setProductionScheduleId(schedule.getId());
             var scheduleVo = BeanUtil.copyProperties(schedule, ProductionScheduleVo.class);
-            var producedQty = productionReportRepository.findByScheduleId(schedule.getId()).stream()
+            var producedQty = productionReportRepository.findBySchedule_Id(schedule.getId()).stream()
                 .mapToInt(report -> report.getPackagingQuantity() != null ? report.getPackagingQuantity() : 0)
                 .sum();
             scheduleVo.setProducedQty(producedQty);
@@ -208,17 +208,17 @@ public class ProductionSettlementConverter {
         dto.setEmlItemNo(shipment.getEmlItemNo());
         dto.setItemNo(shipment.getItemNo());
 
-        var cost = shipment.getShipmentCost();
+        var cost = shipment.getBulkCost();
         if (cost != null) {
             dto.setIsCost(shipment.getIsCost());
-            dto.setCostId(cost.getId());
-            dto.setCostNo(cost.getNo() != null ? cost.getNo().toString() : null);
-            dto.setCostStatus(cost.getStatus() != null ? cost.getStatus().name() : null);
+            dto.setBulkShipmentCostId(cost.getId());
+            dto.setBulkShipmentCostNo(cost.getNo() != null ? cost.getNo().toString() : null);
+            dto.setBulkShipmentCostStatus(cost.getStatus() != null ? cost.getStatus().name() : null);
         } else {
             dto.setIsCost(false);
-            dto.setCostId(null);
-            dto.setCostNo(null);
-            dto.setCostStatus(null);
+            dto.setBulkShipmentCostId(null);
+            dto.setBulkShipmentCostNo(null);
+            dto.setBulkShipmentCostStatus(null);
         }
 
         if (shipment.getItems() != null) {

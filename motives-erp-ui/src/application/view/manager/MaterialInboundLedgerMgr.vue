@@ -83,7 +83,7 @@
             </template>
           </el-table-column>
           <el-table-column label="开票状态" width="80" align="center"
-            :formatter="appGridFormatter.dict(SysDictionary.MaterialPurchaseReceiptInvoiceStatus)"/>
+            :formatter="appGridFormatter.dict(SysDictionary.MaterialReceiptInvoiceStatus)"/>
           <el-table-column label="已开票金额" width="120" align="right"
             :formatter="appGridFormatter.moneyFromRow((row: MaterialInboundLedgerDto) => row.currency, 2)"/>
           <el-table-column label="未开票金额" width="120" align="right"

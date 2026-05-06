@@ -2,7 +2,9 @@ import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
 import type { MaterialDto } from '@/application/model/dto/MaterialDto.ts';
-import type { MaterialPurchaseOrderDto } from '@/application/model/dto/MaterialPurchaseOrderDto.ts';
+import type { PurchaseRequestDto } from '@/application/model/dto/PurchaseRequestDto.ts';
+import type { SampleOrderDto } from '@/application/model/dto/SampleOrderDto.ts';
+import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
 
 export interface StockDto {
@@ -23,7 +25,7 @@ export interface StockDto {
   customer?: Partial<CustomerDto>;
   factory?: Partial<FactoryDto>;
   bulkOrder?: Partial<BulkOrderDto>;
-  materialPurchaseOrder?: Partial<MaterialPurchaseOrderDto>;
-  style?: { id?: number; styleNo?: string; styleName?: string };
-  sampleOrder?: { id?: number; no?: string; status?: string; type?: string; result?: string; customer?: { shortName?: string }; style?: { styleName?: string } };
+  purchaseRequest?: Partial<PurchaseRequestDto>;
+  style?: Partial<StyleDto>;
+  sampleOrder?: Partial<SampleOrderDto>;
 }

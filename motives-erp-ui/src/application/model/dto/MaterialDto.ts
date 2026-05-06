@@ -16,7 +16,6 @@ export interface MaterialDto {
   customerArticle?: string;
   isCustomerSpecified?: boolean;
   purchaseUnit?: string;
-  unit?: string;
   purchaseCurrency?: string;
   baseUnit?: string;
   invoiceName?: string;
@@ -27,7 +26,7 @@ export interface MaterialDto {
   compositionEn?: string;
   invoiceNameEn?: string;
   specification?: string;
-  weight?: number;
+  weight?: string;
   conversionRate?: number;
   minimumOrderQuantity?: number;
   productionCycleDays?: number;

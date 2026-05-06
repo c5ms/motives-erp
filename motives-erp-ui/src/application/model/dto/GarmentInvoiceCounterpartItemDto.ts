@@ -1,25 +1,25 @@
-import type { MaterialVo } from '@/application/model/vo/MaterialVo.ts'
-import type { SupplierVo } from '@/application/model/vo/SupplierVo.ts'
-import type { FactoryVo } from '@/application/model/vo/FactoryVo.ts'
-import type { CompanyVo } from '@/application/model/vo/CompanyVo.ts'
+import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
+import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
+import type { MaterialDto } from '@/application/model/dto/MaterialDto.ts';
+import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
 
 export interface GarmentInvoiceCounterpartItemDto {
-  id?: number
-  materialCostId?: number
-  material?: MaterialVo
-  supplier?: SupplierVo
-  factory?: FactoryVo
-  company?: CompanyVo
-  materialColor?: string
-  contractNo?: string
-  receiptNo?: string
-  currency?: string
-  qty?: number
-  unitPrice?: number
-  counterpartAmount?: number
-  counterpartUnitPrice?: number
-  invoiceStatus?: string
-  invoicedAmount?: number
-  invoiceNos?: string[]
-  remark?: string
+  id?: number;
+  materialCostId?: number;
+  material?: Partial<MaterialDto>;
+  supplier?: Partial<SupplierDto>;
+  factory?: Partial<FactoryDto>;
+  company?: Partial<CompanyDto>;
+  materialColor?: string;
+  contractNo?: string;
+  materialReceiptNo?: string;
+  currency?: string;
+  qty?: number;
+  unitPrice?: number;
+  counterpartAmount?: number;
+  counterpartUnitPrice?: number;
+  invoiceStatus?: string;
+  invoicedAmount?: number;
+  invoiceNos?: Array<string>;
+  remark?: string;
 }

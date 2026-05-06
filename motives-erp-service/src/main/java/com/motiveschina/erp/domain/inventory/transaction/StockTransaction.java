@@ -10,10 +10,10 @@ import com.motiveschina.erp.domain.inventory.collate.StockCollateOrderItem;
 import com.motiveschina.erp.domain.inventory.stock.Stock;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferSchedule;
 import com.motiveschina.erp.domain.inventory.transfer.StockTransferOrder;
-import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrder;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
+import com.motiveschina.erp.domain.purchase.request.PurchaseRequest;
+import com.motiveschina.erp.domain.purchase.schedule.PurchaseSchedule;
+import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
+import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -61,19 +61,19 @@ public class StockTransaction extends AbstractDomainRoot {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "purchase_schedule_id")
-    private MaterialPurchaseSchedule purchaseSchedule;
+    private PurchaseSchedule purchaseSchedule;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "purchase_order_id")
-    private MaterialPurchaseOrder purchaseOrder;
+    private PurchaseRequest purchaseRequest;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "purchase_receipt_id")
-    private MaterialPurchaseReceipt purchaseReceipt;
+    @JoinColumn(name = "material_receipt_id")
+    private MaterialReceipt materialReceipt;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "purchase_receipt_item_id")
-    private MaterialPurchaseReceiptItem purchaseReceiptItem;
+    @JoinColumn(name = "material_batch_id")
+    private MaterialBatch materialBatch;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "production_schedule_id")

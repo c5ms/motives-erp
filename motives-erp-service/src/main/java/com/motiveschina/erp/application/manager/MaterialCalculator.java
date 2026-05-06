@@ -11,11 +11,11 @@ import com.motiveschina.erp.domain.bulk.vas.VasBom;
 import com.motiveschina.erp.domain.bulk.vas.VasBomItem;
 import com.motiveschina.erp.domain.bulk.vas.VasBomItemRepository;
 import com.motiveschina.erp.domain.bulk.vas.VasBomSku;
-import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrder;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchasePurpose;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseScheduleRepository;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
+import com.motiveschina.erp.domain.purchase.request.PurchaseRequest;
+import com.motiveschina.erp.domain.purchase.order.PurchasePurpose;
+import com.motiveschina.erp.domain.purchase.schedule.PurchaseSchedule;
+import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleRepository;
+import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
 import com.motiveschina.erp.domain.material.request.MaterialRequestCategory;
 import com.motiveschina.erp.domain.material.request.MaterialRequestItem;
@@ -54,7 +54,7 @@ import java.util.stream.Collectors;
  *   <li>BOM生效 → calculatePurchaseDemand(BulkBom) → BulkBomService</li>
  *   <li>VAS BOM生效 → calculatePurchaseDemand(VasBom) → VasBomService</li>
  *   <li>排产确认 → calculateProductionDemandBatch → BulkBomService</li>
- *   <li>物料采购订单 → calculatePurchaseDemand(MaterialPurchaseOrder) → MaterialPurchaseOrderService</li>
+ *   <li>物料采购单 → calculatePurchaseDemand(MaterialPurchaseOrder) → MaterialPurchaseOrderService</li>
  *   <li>走货成本 → calculateMaterialConsumption → CostCalculator</li>
  *   <li>核料 → calculateExpectedConsumeQty → ProductionManager</li>
  * </ul>
@@ -73,8 +73,8 @@ public class MaterialCalculator {
     private final MaterialRepository materialRepository;
     private final MaterialRequestRepository materialRequestRepository;
     private final ProductionMaterialRequestRepository productionMaterialRequestRepository;
-    private final MaterialPurchaseReceiptItemRepository receiptItemRepository;
-    private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
+    private final MaterialBatchRepository materialBatchRepository;
+    private final PurchaseScheduleRepository materialPurchaseScheduleRepository;
     private final VasBomItemRepository vasBomItemRepository;
     private final BulkOrderRepository bulkOrderRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
@@ -274,14 +274,14 @@ public class MaterialCalculator {
     }
 
     /**
-     * 计算采购需求（物料采购订单）
+     * 计算采购需求（物料采购申请单）
      */
-    public void calculatePurchaseDemand(MaterialPurchaseOrder order) {
-        if (order.getItems() == null || order.getItems().isEmpty()) {
+    public void calculatePurchaseDemand(PurchaseRequest request) {
+        if (request.getItems() == null || request.getItems().isEmpty()) {
             return;
         }
 
-        for (var item : order.getItems()) {
+        for (var item : request.getItems()) {
             if (item.getMaterial() == null) {
                 continue;
             }
@@ -290,14 +290,14 @@ public class MaterialCalculator {
                 continue;
             }
 
-            var schedule = new MaterialPurchaseSchedule();
-            schedule.setPurchaseOrder(order);
+            var schedule = new PurchaseSchedule();
+            schedule.setPurchaseRequest(request);
             schedule.setMaterial(item.getMaterial());
             schedule.setSupplier(item.getMaterial().getSupplier());
-            schedule.setPurpose(MaterialPurchasePurpose.PREPARE);
+            schedule.setPurpose(PurchasePurpose.PREPARE);
             schedule.setPurchaseQuantity(quantity);
-            schedule.setCustomer(order.getCustomer());
-            schedule.setStyle(order.getStyle());
+            schedule.setCustomer(request.getCustomer());
+            schedule.setStyle(request.getStyle());
             schedule.setIsCustomerSpecified(item.getMaterial().getIsCustomerSpecified());
 
             materialPurchaseScheduleRepository.save(schedule);
@@ -316,10 +316,10 @@ public class MaterialCalculator {
     }
 
     /**
-     * 删除采购需求（物料采购订单维度）
+     * 删除采购需求（物料采购申请单维度）
      */
-    public void removePurchaseDemand(MaterialPurchaseOrder order) {
-        materialPurchaseScheduleRepository.deleteByPurchaseOrder_Id(order.getId());
+    public void removePurchaseDemand(PurchaseRequest request) {
+        materialPurchaseScheduleRepository.deleteByPurchaseRequest_Id(request.getId());
     }
 
     /**
@@ -531,10 +531,10 @@ public class MaterialCalculator {
         }
 
         // 1. 获取现有需求，建立索引
-        var existingRequests = productionMaterialRequestRepository.findByScheduleId(schedule.getId());
+        var existingRequests = productionMaterialRequestRepository.findByProductionSchedule_Id(schedule.getId());
         var existingMap = existingRequests.stream()
             .collect(Collectors.toMap(
-                r -> r.getSchedule().getId() + ":" + r.getBulkMaterial().getId() + ":" + r.getMaterial().getId() + ":" + (r.getSupplier() != null ? r.getSupplier().getId() : "null"),
+                r -> r.getProductionSchedule().getId() + ":" + r.getBulkMaterial().getId() + ":" + r.getMaterial().getId() + ":" + (r.getSupplier() != null ? r.getSupplier().getId() : "null"),
                 r -> r
             ));
 
@@ -575,7 +575,7 @@ public class MaterialCalculator {
                     savedRequests.add(productionMaterialRequestRepository.save(existing));
                 } else {
                     var request = new ProductionMaterialRequest();
-                    request.setSchedule(schedule);
+                    request.setProductionSchedule(schedule);
                     request.setFactory(schedule.getFactory());
                     request.setBulkOrder(bulkOrder);
                     request.setBulkBom(bulkMaterial.getBom());
@@ -596,9 +596,9 @@ public class MaterialCalculator {
         for (var entry : existingMap.entrySet()) {
             if (!processedKeys.contains(entry.getKey())) {
                 var request = entry.getValue();
-                var hasReceiptItem = receiptItemRepository.existsByProductionMaterialRequestId(request.getId());
+                var hasMaterialBatch = materialBatchRepository.existsByProductionMaterialRequestId(request.getId());
 
-                if (hasReceiptItem) {
+                if (hasMaterialBatch) {
                     request.clear();
                     productionMaterialRequestRepository.save(request);
                     clearedCount++;
@@ -750,7 +750,7 @@ public class MaterialCalculator {
                 existing.setProductionConsumption(newItem.getProductionConsumption());
                 existing.setPurchaseConsumption(newItem.getPurchaseConsumption());
             } else {
-                newItem.setRequest(request);
+                newItem.setProductionMaterialRequest(request);
                 request.getItems().add(newItem);
             }
         }
@@ -849,7 +849,7 @@ public class MaterialCalculator {
                         request.setVasBom(vasBom);
                         request.setVasBomItem(vasBomItem);
                         request.setFactory(schedule.getFactory());
-                        request.setSchedule(schedule);
+                        request.setProductionSchedule(schedule);
                         request.setBulkOrder(order);
                         request.setMaterial(vasBomItem.getMaterial());
                         request.setSupplier(vasBomItem.getMaterial().getSupplier());
@@ -868,9 +868,9 @@ public class MaterialCalculator {
         for (var entry : existingMap.entrySet()) {
             if (!processedKeys.contains(entry.getKey())) {
                 var request = entry.getValue();
-                var hasReceiptItem = receiptItemRepository.existsByProductionMaterialRequestId(request.getId());
+                var hasMaterialBatch = materialBatchRepository.existsByProductionMaterialRequestId(request.getId());
 
-                if (hasReceiptItem) {
+                if (hasMaterialBatch) {
                     request.clear();
                     productionMaterialRequestRepository.save(request);
                     clearedCount++;
@@ -945,7 +945,7 @@ public class MaterialCalculator {
     private String buildVasProductionKey(ProductionMaterialRequest request) {
         var vasBomItem = request.getVasBomItem();
         var factory = request.getFactory();
-        var schedule = request.getSchedule();
+        var schedule = request.getProductionSchedule();
         return (vasBomItem != null ? vasBomItem.getId() : "null") + ":" + (factory != null ? factory.getId() : "null") + ":" + (schedule != null ? schedule.getId() : "null");
     }
 

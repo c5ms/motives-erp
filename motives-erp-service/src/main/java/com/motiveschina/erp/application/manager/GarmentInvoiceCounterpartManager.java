@@ -24,8 +24,8 @@ import java.util.List;
  *
  * <h3>触发场景</h3>
  * <ul>
- *   <li>成本生效 → autoCreateIfNeeded → BulkShipmentCostService.submit()</li>
- *   <li>成本撤销 → checkAndDeleteDraftCounterpart → BulkShipmentCostService.revoke()</li>
+ *   <li>成本生效 → autoCreateIfNeeded → BulkCostService.submit()</li>
+ *   <li>成本撤销 → checkAndDeleteDraftCounterpart → BulkCostService.revoke()</li>
  * </ul>
  */
 @Component

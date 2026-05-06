@@ -1,8 +1,8 @@
-import type { CompanyVo } from "@/application/model/vo/CompanyVo.ts";
-import type { FactoryVo } from "@/application/model/vo/FactoryVo.ts";
-import type { InvoiceDto } from "@/application/model/dto/InvoiceDto.ts";
-import type { MaterialInvoiceCounterpartRegisterItemDto } from "@/application/model/dto/MaterialInvoiceCounterpartRegisterItemDto.ts";
-import type { AvailableShipmentDto } from "@/application/model/dto/AvailableShipmentDto.ts";
+import type { AvailableShipmentDto } from '@/application/model/dto/AvailableShipmentDto.ts';
+import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
+import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
+import type { InvoiceDto } from '@/application/model/dto/InvoiceDto.ts';
+import type { MaterialInvoiceCounterpartRegisterItemDto } from '@/application/model/dto/MaterialInvoiceCounterpartRegisterItemDto.ts';
 
 export interface MaterialInvoiceCounterpartRegisterDto {
   id?: number;
@@ -11,22 +11,22 @@ export interface MaterialInvoiceCounterpartRegisterDto {
   updateAt?: string;
   no?: string;
   companyId?: number;
-  company?: CompanyVo;
+  company?: Partial<CompanyDto>;
   paymentFactoryId?: number;
-  paymentFactory?: FactoryVo;
+  paymentFactory?: Partial<FactoryDto>;
   status?: string;
   materialInvoiceAmount?: number;
   processingInvoiceAmount?: number;
   garmentInvoiceAmount?: number;
-  garmentInvoiceIds?: number[];
-  garmentInvoices?: InvoiceDto[];
+  garmentInvoiceIds?: Array<number>;
+  garmentInvoices?: Array<InvoiceDto>;
   validationStatus?: string;
   differenceAmount?: number;
   remark?: string;
-  bulkShipmentIds?: number[];
-  bulkMaterialCostIds?: number[];
+  bulkShipmentIds?: Array<number>;
+  bulkMaterialCostIds?: Array<number>;
   registerDate?: string;
   registrant?: string;
-  items?: MaterialInvoiceCounterpartRegisterItemDto[];
-  availableShipments?: AvailableShipmentDto[];
+  items?: Array<MaterialInvoiceCounterpartRegisterItemDto>;
+  availableShipments?: Array<AvailableShipmentDto>;
 }

@@ -1,15 +1,15 @@
 <template>
   <el-autocomplete
     v-model="display"
+    v-bind="$attrs"
     :debounce="300"
     :disabled="disabled === true ? true : undefined"
     :fetch-suggestions="search"
     :trigger-on-focus="false"
     :append-to="body"
     highlight-first-item
-    clearable
-    placeholder="请选择货代公司"
     @clear="clear"
+    placeholder="请选择货代公司"
     @dblclick.stop.prevent="showSelectWindow = true"
     @select="select"
   >
@@ -34,6 +34,10 @@ import ForwarderSelectWindow from '@/application/view/support/select/ForwarderSe
 import forwarderApi from '@/application/api/forwarderApi.ts';
 import type { ForwarderDto } from '@/application/model/dto/ForwarderDto';
 import { useDebounceFn } from '@vueuse/core';
+
+defineOptions({
+  inheritAttrs: false,
+});
 
 defineProps<{
   disabled?: boolean;

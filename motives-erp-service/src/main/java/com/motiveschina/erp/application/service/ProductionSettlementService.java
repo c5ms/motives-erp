@@ -77,17 +77,17 @@ public class ProductionSettlementService {
     @Transactional(readOnly = true)
     public List<BulkShipmentDto> listAvailableShipments(Long settlementId) {
         var settlement = settlementRepository.require(settlementId);
-        if (settlement.getContract() == null) {
+        if (settlement.getProductionContract() == null) {
             return Collections.emptyList();
         }
-        var contractId = settlement.getContract().getId();
+        var contractId = settlement.getProductionContract().getId();
         var shipments = shipmentRepository.findAvailableForSettlementByContractId(contractId);
         return shipments.stream().map(shipmentConverter::toSettlementShipmentDto).toList();
     }
 
     @Transactional(readOnly = true)
     public List<BulkShipmentDto> listBoundShipments(Long settlementId) {
-        var fees = feeRepository.findBySettlementId(settlementId);
+        var fees = feeRepository.findByProductionSettlement_Id(settlementId);
         var feeMap = fees.stream()
             .filter(f -> f.getShipment() != null)
             .collect(java.util.stream.Collectors.groupingBy(f -> f.getShipment().getId()));
@@ -111,7 +111,7 @@ public class ProductionSettlementService {
         AssertionUtils.must(
             shipment.getProductionSchedule() != null
                 && shipment.getProductionSchedule().getContract() != null
-                && shipment.getProductionSchedule().getContract().hasTheSameId(settlement.getContract().getId()),
+                && shipment.getProductionSchedule().getContract().hasTheSameId(settlement.getProductionContract().getId()),
             "出货单合同与结算单不一致");
 
         var unitPrice = shipment.getProductionSchedule() != null
@@ -138,7 +138,7 @@ public class ProductionSettlementService {
         shipment.revokeSettlement();
         shipmentRepository.save(shipment);
 
-        feeRepository.deleteByShipmentId(shipmentId);
+        feeRepository.deleteByShipment_Id(shipmentId);
 
         recalculateTotalAmount(settlement);
         settlementRepository.save(settlement);
@@ -173,13 +173,13 @@ public class ProductionSettlementService {
         var shipment = shipmentRepository.require(shipmentId);
         AssertionUtils.must(shipment.getSettlementId() != null && shipment.getSettlementId().equals(settlementId), "出货单未关联该结算单");
 
-        feeRepository.deleteByShipmentId(shipmentId);
+        feeRepository.deleteByShipment_Id(shipmentId);
         settlement.removeShipmentFees(shipmentId);
 
         BigDecimal totalFeeAmount = BigDecimal.ZERO;
         for (var dto : feeDtos) {
             var fee = BeanUtil.copyProperties(dto, ProductionSettlementFee.class);
-            fee.setSettlement(settlement);
+            fee.setProductionSettlement(settlement);
             fee.setShipment(shipment);
             settlement.addSettlementFee(fee);
             if (fee.getAmount() != null) {
@@ -223,7 +223,7 @@ public class ProductionSettlementService {
     public ProductionSettlementDto submit(Long id) {
         var settlement = settlementRepository.require(id);
         AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可提交");
-        AssertionUtils.must(settlement.getContract() != null, "请先关联加工合同");
+        AssertionUtils.must(settlement.getProductionContract() != null, "请先关联加工合同");
         AssertionUtils.must(settlement.getCompany() != null
             && StrUtil.isNotBlank(settlement.getCompany().getUnifiedCode()), "请先完善公司开票信息（纳税识别号）");
         AssertionUtils.must(settlement.getSettlementDate() != null, "结算日期不能为空");
@@ -279,7 +279,7 @@ public class ProductionSettlementService {
 
         settlement.setStatus(ProductionSettlementStatus.CANCELED);
         for (var fee : settlement.getSettlementFees()) {
-            fee.setSettlement(null);
+            fee.setProductionSettlement(null);
         }
         settlement.getSettlementFees().clear();
         settlement.calculateTotalAmount(Collections.emptyList(), Collections.emptyList());
@@ -299,7 +299,7 @@ public class ProductionSettlementService {
             shipmentRepository.save(shipment);
         }
 
-        feeRepository.deleteBySettlementId(id);
+        feeRepository.deleteByProductionSettlement_Id(id);
         settlementRepository.delete(settlement);
     }
 
@@ -307,8 +307,8 @@ public class ProductionSettlementService {
     public Optional<ProductionSettlementDto> getById(Long id) {
         return settlementRepository.findById(id)
             .map(settlement -> {
-                var contractFees = settlement.getContract() != null
-                    ? contractFeeRepository.findByScheduleContractId(settlement.getContract().getId())
+                var contractFees = settlement.getProductionContract() != null
+                    ? contractFeeRepository.findByScheduleContractId(settlement.getProductionContract().getId())
                     : Collections.<ProductionContractFee>emptyList();
                 return converter.toDtoWithContractFees(settlement, contractFees);
             });
@@ -324,17 +324,17 @@ public class ProductionSettlementService {
             .and(Objects.nonNull(query.getStatus()),
                 (root, q, b) -> b.equal(root.get(ProductionSettlement.Fields.status), query.getStatus()))
             .and(Objects.nonNull(query.getContractId()),
-                (root, q, b) -> b.equal(root.get(ProductionSettlement.Fields.contract).get("id"), query.getContractId()))
+                (root, q, b) -> b.equal(root.get(ProductionSettlement.Fields.productionContract).get("id"), query.getContractId()))
             .and(StrUtil.isNotBlank(query.getContractNo()),
-                (root, q, b) -> b.like(root.get(ProductionSettlement.Fields.contract).get("no").as(String.class), "%" + query.getContractNo() + "%"))
+                (root, q, b) -> b.like(root.get(ProductionSettlement.Fields.productionContract).get("no").as(String.class), "%" + query.getContractNo() + "%"))
             .getSpec();
         return settlementRepository.findAll(spec, pageable).map(converter::toQueryResult);
     }
 
     private void recalculateTotalAmount(ProductionSettlement settlement) {
         var shipments = shipmentRepository.findBySettlementId(settlement.getId());
-        var contractFees = settlement.getContract() != null
-            ? contractFeeRepository.findByScheduleContractId(settlement.getContract().getId())
+        var contractFees = settlement.getProductionContract() != null
+            ? contractFeeRepository.findByScheduleContractId(settlement.getProductionContract().getId())
             : Collections.<ProductionContractFee>emptyList();
         settlement.calculateTotalAmount(shipments, contractFees);
     }

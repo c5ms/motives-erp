@@ -1,7 +1,9 @@
 package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.converter.SampleOrderConverter;
+import com.motiveschina.erp.application.model.dto.SampleOrderChargeDto;
 import com.motiveschina.erp.application.model.dto.SampleOrderDto;
+import com.motiveschina.erp.application.model.dto.SampleOrderItemDto;
 import com.motiveschina.erp.application.model.query.SampleOrderQuery;
 import com.motiveschina.erp.application.manager.SampleManager;
 import com.motiveschina.erp.application.infra.ServiceUtils;
@@ -62,7 +64,7 @@ public class SampleOrderService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public List<SampleOrderDto.SampleOrderItemDto> saveItems(Long orderId, List<SampleOrderDto.SampleOrderItemDto> itemDtos) {
+    public List<SampleOrderItemDto> saveItems(Long orderId, List<SampleOrderItemDto> itemDtos) {
         var order = sampleOrderRepository.require(orderId);
         var saved = new ArrayList<SampleOrderItem>();
         for (var itemDto : itemDtos) {
@@ -88,7 +90,7 @@ public class SampleOrderService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public List<SampleOrderDto.SampleOrderChargeDto> saveCharges(Long orderId, List<SampleOrderDto.SampleOrderChargeDto> chargeDtos) {
+    public List<SampleOrderChargeDto> saveCharges(Long orderId, List<SampleOrderChargeDto> chargeDtos) {
         var order = sampleOrderRepository.require(orderId);
         var saved = new ArrayList<SampleOrderCharge>();
         for (var chargeDto : chargeDtos) {

@@ -9,7 +9,7 @@
     <el-table v-loading="loading.isLoading" :data="requests" border empty-text="暂无物料需求（请先配置SKU物料，然后点击上方「计算物料需求」）" row-key="id" show-overflow-tooltip>
       <el-table-column v-slot="{ row }" type="expand" width="50">
         <div class="p-4 pl-12 bg-sky-100">
-          <MaterialRequestSchedules :request="row" />
+          <MaterialRequestSchedules :material-request="row" />
         </div>
       </el-table-column>
       <el-table-column label="#" prop="id" width="60" />
@@ -88,7 +88,7 @@
   </app-panel>
 
   <el-dialog v-model="schedulerVisible" :title="`物料采购规划 #${selectedRequest?.id || ''}`" width="1360px" top="5vh" destroy-on-close>
-    <MaterialScheduler v-if="selectedRequest" :request="selectedRequest" @saved="handleSchedulerSaved" />
+    <MaterialScheduler v-if="selectedRequest" :material-request="selectedRequest" @saved="handleSchedulerSaved" />
   </el-dialog>
 </template>
 

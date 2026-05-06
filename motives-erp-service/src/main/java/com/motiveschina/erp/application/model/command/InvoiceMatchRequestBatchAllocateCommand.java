@@ -22,9 +22,9 @@ public class InvoiceMatchRequestBatchAllocateCommand {
     @Schema(description = "分配明细项")
     public static class AllocationItem {
 
-        @NotNull(message = "收料明细ID不能为空")
-        @Schema(description = "收料明细ID")
-        private Long materialPurchaseReceiptItemId;
+        @NotNull(message = "收料批次ID不能为空")
+        @Schema(description = "收料批次ID")
+        private Long materialBatchId;
 
         @NotNull(message = "发票ID不能为空")
         @Schema(description = "发票ID")

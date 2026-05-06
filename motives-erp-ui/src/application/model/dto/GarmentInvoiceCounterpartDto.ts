@@ -1,8 +1,8 @@
-import type { CompanyVo } from "@/application/model/vo/CompanyVo.ts";
-import type { FactoryVo } from "@/application/model/vo/FactoryVo.ts";
-import type { CustomerVo } from "@/application/model/vo/CustomerVo.ts";
-import type { StyleVo } from "@/application/model/vo/StyleVo.ts";
-import type { GarmentInvoiceCounterpartItemDto } from "@/application/model/dto/GarmentInvoiceCounterpartItemDto.ts";
+import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
+import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
+import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
+import type { GarmentInvoiceCounterpartItemDto } from '@/application/model/dto/GarmentInvoiceCounterpartItemDto.ts';
+import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 
 export interface GarmentInvoiceCounterpartDto {
   id?: number;
@@ -15,10 +15,10 @@ export interface GarmentInvoiceCounterpartDto {
   settledQty?: number;
   settledUnitPrice?: number;
   totalFeeAmount?: number;
-  company?: CompanyVo;
-  outboundFactory?: FactoryVo;
-  customer?: CustomerVo;
-  style?: StyleVo;
+  company?: Partial<CompanyDto>;
+  outboundFactory?: Partial<FactoryDto>;
+  customer?: Partial<CustomerDto>;
+  style?: Partial<StyleDto>;
   status?: string;
   materialTotalAmount?: number;
   processingAmount?: number;
@@ -27,7 +27,7 @@ export interface GarmentInvoiceCounterpartDto {
   counterpartDate?: string;
   operator?: string;
   remark?: string;
-  items?: GarmentInvoiceCounterpartItemDto[];
+  items?: Array<GarmentInvoiceCounterpartItemDto>;
   canEdit?: boolean;
   canSubmit?: boolean;
   canRevoke?: boolean;

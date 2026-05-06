@@ -198,7 +198,7 @@
           </template>
         </template>
       </el-table-column>
-      <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="合同" prop="shipment.contract.no" min-width="110"/>
+      <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="采购单号" prop="shipment.purchaseOrder.no" min-width="110"/>
       <el-table-column label="物料名称" min-width="120">
         <template #default="{ row }">{{ row.shipment.material?.invoiceName ?? row.shipment.material?.code ?? '-' }}</template>
       </el-table-column>
@@ -262,7 +262,7 @@
           </template>
         </template>
       </el-table-column>
-      <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="收料数量" prop="shipment.receiptItem.receiveQty" width="95"/>
+      <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="收料数量" prop="shipment.materialBatch.receiveQty" width="95"/>
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="海关编码" prop="shipment.hsCode" width="110"/>
       <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="出运数量" prop="shipment.shipQuantity" width="95"/>
       <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="总毛重" prop="shipment.totalGrossWeight" width="90"/>
@@ -276,7 +276,7 @@
       <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="合同单价" prop="shipment.contractUnitPrice" width="95"/>
       <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="结算单价" prop="shipment.settledUnitPrice" width="95"/>
       <el-table-column align="right" label="开票单价" width="95">
-        <template #default="{ row }">{{ row.shipment.receiptItem?.invoiceUnitPrice != null ? utils.formatter.number(row.shipment.receiptItem.invoiceUnitPrice, {digits: 2}) : '-' }}</template>
+        <template #default="{ row }">{{ row.shipment.materialBatch?.invoiceUnitPrice != null ? utils.formatter.number(row.shipment.materialBatch.invoiceUnitPrice, {digits: 2}) : '-' }}</template>
       </el-table-column>
       <el-table-column align="right" label="成本单价" width="95">
         <template #default="{ row }">{{ row.shipment.costUnitPrice != null ? utils.formatter.number(row.shipment.costUnitPrice, {digits: 2}) : '-' }}</template>

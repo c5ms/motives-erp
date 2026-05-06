@@ -1,0 +1,33 @@
+package com.motiveschina.erp.application.model.query;
+
+import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleStatus;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+
+import java.util.List;
+
+@Data
+@Schema(description = "物料采购计划查询条件")
+public class PurchaseScheduleQuery {
+
+    @Schema(description = "供应商ID")
+    private Long supplierId;
+
+    @Schema(description = "大货订单ID")
+    private Long bulkOrderId;
+
+    @Schema(description = "订单编号")
+    private String bulkOrderNo;
+
+    @Schema(description = "状态")
+    private PurchaseScheduleStatus status;
+
+    @Schema(description = "款式ID")
+    private Long styleId;
+
+    @Schema(description = "采购岗位ID")
+    private Long positionId;
+
+    @Schema(description = "采购岗位ID列表")
+    private List<Long> positionIds;
+}

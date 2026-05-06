@@ -5,10 +5,9 @@ import com.motiveschina.erp.application.manager.support.BulkCostCalculator;
 import com.motiveschina.erp.application.manager.support.FinancialCostCalculator;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterialRepository;
 import com.motiveschina.erp.domain.bulk.cost.BulkMaterialCost;
-import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCost;
+import com.motiveschina.erp.domain.bulk.cost.BulkCost;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
-import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
 import com.motiveschina.erp.domain.financial.cost.ShipmentCostLedgerRepository;
 import com.motiveschina.erp.domain.financial.material.*;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeRepository;
@@ -51,9 +50,9 @@ import java.util.Objects;
  *
  * <h3>触发场景</h3>
  * <ul>
- *   <li>添加出货单 → calculateMaterialCosts → BulkShipmentCostService.addShipments()</li>
- *   <li>成本生效 → generateCostLedgers → BulkShipmentCostService.submit()</li>
- *   <li>成本撤销 → revokeCostLedgers → BulkShipmentCostService.revoke()</li>
+ *   <li>添加出货单 → calculateMaterialCosts → BulkCostService.addShipments()</li>
+ *   <li>成本生效 → generateCostLedgers → BulkCostService.submit()</li>
+ *   <li>成本撤销 → revokeCostLedgers → BulkCostService.revoke()</li>
  * </ul>
  */
 @Component
@@ -63,11 +62,10 @@ public class CostManager {
     private final ShipmentCostLedgerRepository costLedgerRepository;
     private final BulkShipmentRepository shipmentRepository;
     private final OtherFeeRepository otherFeeRepository;
-    private final DeliveryRequestRepository deliveryRequestRepository;
-    private final MaterialIntercompanyLedgerTransactionRepository intercompanyTransactionRepository;
     private final MaterialInboundLedgerRepository inboundLedgerRepository;
-    private final MaterialInboundLedgerTransactionRepository inboundTransactionRepository;
     private final MaterialIntercompanyLedgerRepository intercompanyLedgerRepository;
+    private final MaterialIntercompanyLedgerTransactionRepository intercompanyTransactionRepository;
+    private final MaterialInboundLedgerTransactionRepository inboundTransactionRepository;
     private final BulkMaterialRepository bulkMaterialRepository;
     private final MaterialCalculator materialCalculator;
     private final BulkCostCalculator bulkCostCalculator;
@@ -103,6 +101,8 @@ public class CostManager {
         return result;
     }
 
+    // ==================  影响财务成本 ==================
+
     /**
      * 生成成本账
      * <p>
@@ -111,13 +111,14 @@ public class CostManager {
      * 流程：台账扣减 → 删除旧明细 → 按出货单生成各主体费用明细 → 标记状态
      * </p>
      */
-    public void generateCostLedgers(BulkShipmentCost cost) {
+    public void submitBulkCost(BulkCost cost) {
         AssertionUtils.notNull(cost, "成本单不能为空");
 
         for (var mc : cost.getMaterialCosts()) {
             AssertionUtils.notNull(mc.getBulkShipment(), "物料出货单不能为空");
             AssertionUtils.notNull(mc.getBulkShipment().getShipDate(), "出货日期不能为空");
-            applyShipmentCost(mc, mc.getBulkShipment().getShipDate());
+            mc.setShipDate(mc.getBulkShipment().getShipDate());
+            submitBulkMaterialCost(mc);
         }
 
         costLedgerRepository.deleteByShipmentCostId(cost.getId());
@@ -125,7 +126,7 @@ public class CostManager {
         var exchangeRateList = ExchangeRateList.of(cost.getRateMap());
         var customsDate = cost.getCustomsDeclarationDate();
 
-        var shipments = shipmentRepository.findByShipmentCost_Id(cost.getId());
+        var shipments = shipmentRepository.findByBulkShipmentCost_Id(cost.getId());
         var otherFees = otherFeeRepository.findByCostId(cost.getId());
 
         var calculator = new FinancialCostCalculator(exchangeRateList, customsDate);
@@ -184,14 +185,14 @@ public class CostManager {
      * 流程：台账回退 → 删除成本账 → 还原状态
      * </p>
      */
-    public void revokeCostLedgers(BulkShipmentCost cost) {
+    public void revokeBulkCost(BulkCost cost) {
         AssertionUtils.notNull(cost, "成本单不能为空");
 
         for (var mc : cost.getMaterialCosts()) {
-            revokeShipmentCost(mc);
+            revokeBulkMaterialCost(mc);
         }
 
-        var shipments = shipmentRepository.findByShipmentCost_Id(cost.getId());
+        var shipments = shipmentRepository.findByBulkShipmentCost_Id(cost.getId());
         for (var shipment : shipments) {
             costLedgerRepository.deleteByBulkShipmentId(shipment.getId());
             shipment.clearCostLedgered();
@@ -199,23 +200,17 @@ public class CostManager {
         }
     }
 
-    private void applyShipmentCost(BulkMaterialCost cost, LocalDate shipDate) {
+    private void submitBulkMaterialCost(BulkMaterialCost cost) {
+        LocalDate shipDate = cost.getShipDate();
         var existing = inboundTransactionRepository.findByBulkMaterialCostId(cost.getId());
         AssertionUtils.must(existing.isEmpty(), "物料成本已生效，不可重复操作: " + cost.getId());
 
-        cost.setShipDate(shipDate);
-
-        var ledger = inboundLedgerRepository.findByReceiptItemId(cost.getReceiptItem().getId()).orElseThrow(() -> BusinessException.of("台账不存在，无法生效成本: 收料明细ID=" + cost.getReceiptItem().getId()));
-
-        var transaction = MaterialInboundLedgerTransaction.out(MaterialInboundBizType.BULK_SHIPMENT, cost.getLedgerQty(), cost.getConsumeAmount(), shipDate);
-        transaction.setLedger(ledger);
-        transaction.setBulkMaterialCostId(cost.getId());
-        inboundTransactionRepository.save(transaction);
+        var ledger = inboundLedgerRepository.findByMaterialBatchId(cost.getMaterialBatch().getId()).orElseThrow(() -> BusinessException.of("台账不存在，无法生效成本: 收料明细ID=" + cost.getMaterialBatch().getId()));
 
         ledger.ledgerOut(MaterialInboundBizType.BULK_SHIPMENT, cost.getLedgerQty(), shipDate, cost.getId(), null);
         inboundLedgerRepository.save(ledger);
 
-        var intercompanyLedgerOpt = intercompanyLedgerRepository.findByReceiptItemId(cost.getReceiptItem().getId());
+        var intercompanyLedgerOpt = intercompanyLedgerRepository.findByMaterialBatchId(cost.getMaterialBatch().getId());
         if (intercompanyLedgerOpt.isPresent()) {
             var intercompanyLedger = intercompanyLedgerOpt.get();
             intercompanyLedger.ledgerOutForBulkShipment(cost.getLedgerQty(), shipDate, cost.getId());
@@ -223,7 +218,7 @@ public class CostManager {
         }
     }
 
-    private void revokeShipmentCost(BulkMaterialCost cost) {
+    private void revokeBulkMaterialCost(BulkMaterialCost cost) {
         var transactions = inboundTransactionRepository.findByBulkMaterialCostId(cost.getId());
         for (var transaction : transactions) {
             var ledger = transaction.getLedger();

@@ -13,7 +13,7 @@ import com.motiveschina.erp.domain.bulk.order.BulkOrderItemRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.customs.SasNptsEmlHeadRepository;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
+import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
@@ -51,7 +51,7 @@ public class ProductionScheduleService {
     private final ProductionManager productionManager;
     private final ProductionReportRepository productionReportRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
-    private final MaterialPurchaseReceiptItemRepository materialPurchaseReceiptItemRepository;
+    private final MaterialBatchRepository materialBatchRepository;
 
     @Transactional(readOnly = true)
     public Page<ProductionScheduleDto> query(ProductionScheduleQuery query, Pageable pageable) {
@@ -88,7 +88,7 @@ public class ProductionScheduleService {
         var itemDtos = dto.getItems();
         if (itemDtos != null) {
             if (itemDtos.isEmpty()) {
-                productionMaterialRequestRepository.deleteByScheduleId(schedule.getId());
+                productionMaterialRequestRepository.deleteByProductionSchedule_Id(schedule.getId());
                 schedule.getItems().clear();
             } else {
                 var orderId = Optional.ofNullable(schedule.getBulkOrder())
@@ -117,7 +117,7 @@ public class ProductionScheduleService {
                         existingItem.get().setScheduleQty(itemDto.getScheduleQty() != null ? itemDto.getScheduleQty() : 0);
                     } else {
                         var newItem = new ProductionScheduleItem();
-                        newItem.setSchedule(schedule);
+                        newItem.setProductionSchedule(schedule);
                         newItem.setBulkOrderItem(orderItem);
                         newItem.setScheduleQty(itemDto.getScheduleQty() != null ? itemDto.getScheduleQty() : 0);
                         schedule.addItem(newItem);
@@ -162,14 +162,14 @@ public class ProductionScheduleService {
         var schedule = productionScheduleRepository.require(id);
 
         // 校验物料需求是否被采购收货单引用
-        var materialRequests = productionMaterialRequestRepository.findByScheduleId(schedule.getId());
+        var materialRequests = productionMaterialRequestRepository.findByProductionSchedule_Id(schedule.getId());
         for (var request : materialRequests) {
-            AssertionUtils.must(!materialPurchaseReceiptItemRepository.existsByProductionMaterialRequestId(request.getId()), "物料需求已被采购收货单引用，不允许取消排产。请先处理采购收货单");
+            AssertionUtils.must(!materialBatchRepository.existsByProductionMaterialRequestId(request.getId()), "物料需求已被采购收货单引用，不允许取消排产。请先处理采购收货单");
         }
 
         AssertionUtils.must(schedule.getStockStatus() == CompleteStatus.PENDING, "该排产已进入核料流程，不允许取消");
 
-        productionMaterialRequestRepository.deleteByScheduleId(schedule.getId());
+        productionMaterialRequestRepository.deleteByProductionSchedule_Id(schedule.getId());
 
         schedule.setFactory(null);
         schedule.setDeliveryDate(null);
@@ -207,14 +207,14 @@ public class ProductionScheduleService {
         AssertionUtils.must(schedule.getStatus() == ProductionScheduleStatus.DRAFT || schedule.getStatus() == ProductionScheduleStatus.EFFECTIVE, "只有草稿或生效状态的排产可以删除");
 
         // 校验物料需求是否被采购收货单引用
-        var materialRequests = productionMaterialRequestRepository.findByScheduleId(schedule.getId());
+        var materialRequests = productionMaterialRequestRepository.findByProductionSchedule_Id(schedule.getId());
         for (var request : materialRequests) {
-            AssertionUtils.must(!materialPurchaseReceiptItemRepository.existsByProductionMaterialRequestId(request.getId()), "物料需求已被采购收货单引用，不允许删除排产。请先处理采购收货单");
+            AssertionUtils.must(!materialBatchRepository.existsByProductionMaterialRequestId(request.getId()), "物料需求已被采购收货单引用，不允许删除排产。请先处理采购收货单");
         }
 
         AssertionUtils.must(schedule.getStockStatus() == CompleteStatus.PENDING, "已进入核料流程的排产不允许删除");
         AssertionUtils.must(schedule.getContract() == null, "已签合同的排产不允许删除，请先解除合同关联");
-        AssertionUtils.must(productionReportRepository.findByScheduleId(schedule.getId()).isEmpty(), "有生产记录的排产不允许删除");
+        AssertionUtils.must(productionReportRepository.findBySchedule_Id(schedule.getId()).isEmpty(), "有生产记录的排产不允许删除");
         AssertionUtils.must(!bulkShipmentRepository.existsByProductionScheduleId(schedule.getId()), "有发货记录的排产不允许删除");
 
         var bulkOrder = schedule.getBulkOrder();
@@ -223,7 +223,7 @@ public class ProductionScheduleService {
             AssertionUtils.must(scheduleCount > 1, "该订单仅剩此排产，无法删除。如需清空排产信息，请使用取消功能");
         }
 
-        productionMaterialRequestRepository.deleteByScheduleId(schedule.getId());
+        productionMaterialRequestRepository.deleteByProductionSchedule_Id(schedule.getId());
         productionScheduleRepository.delete(schedule);
     }
 
@@ -265,7 +265,7 @@ public class ProductionScheduleService {
 
     @Transactional(readOnly = true)
     public List<ProductionMaterialRequestDto> listMaterialRequests(Long scheduleId) {
-        var requests = productionMaterialRequestRepository.findByScheduleId(scheduleId);
+        var requests = productionMaterialRequestRepository.findByProductionSchedule_Id(scheduleId);
         return productionMaterialRequestConverter.toDtoList(requests);
     }
 

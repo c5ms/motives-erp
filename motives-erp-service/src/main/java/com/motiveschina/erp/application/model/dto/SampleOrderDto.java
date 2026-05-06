@@ -94,33 +94,4 @@ public class SampleOrderDto {
     @Schema(description = "收费明细")
     private List<SampleOrderChargeDto> charges;
 
-
-    @Data
-    @Schema(description = "打样条目")
-    public static class SampleOrderItemDto {
-        @Schema(description = "ID")
-        private Long id;
-        @Schema(description = "颜色")
-        private String color;
-        @Schema(description = "尺码")
-        private String size;
-        @Schema(description = "数量")
-        private Integer quantity;
-        @Schema(description = "描述")
-        private String description;
-    }
-
-    @Data
-    @Schema(description = "打样收费")
-    public static class SampleOrderChargeDto {
-        @Schema(description = "ID")
-        private Long id;
-        @Schema(description = "费用类型")
-        private String feeType;
-        @Schema(description = "金额")
-        private BigDecimal amount;
-        @Schema(description = "备注")
-        private String remark;
-    }
-
 }

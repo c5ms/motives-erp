@@ -25,19 +25,19 @@ import DeliveryType from '@/application/model/enums/DeliveryType.ts';
 import DeliveryTradeMode from '@/application/model/enums/DeliveryTradeMode.ts';
 import FeeAllocationMethod from '@/application/model/enums/FeeAllocationMethod.ts';
 import PartnerType from '@/application/model/enums/PartnerType.ts';
-import MaterialPurchaseContractStatus from '@/application/model/enums/MaterialPurchaseContractStatus.ts';
+import PurchaseOrderStatus from '@/application/model/enums/PurchaseOrderStatus.ts';
 import SettlementStatus from '@/application/model/enums/SettlementStatus.ts';
-import MaterialPurchaseScheduleStatus from '@/application/model/enums/MaterialPurchaseScheduleStatus.ts';
+import PurchaseScheduleStatus from '@/application/model/enums/PurchaseScheduleStatus.ts';
 import MaterialTransferScheduleStatus from '@/application/model/enums/MaterialTransferScheduleStatus.ts';
 import PurchaseShipmentProgress from '@/application/model/enums/PurchaseShipmentProgress.ts';
 import PurchaseShipmentDestination from '@/application/model/enums/PurchaseShipmentDestination.ts';
-import MaterialPurchaseOrderStatus from '@/application/model/enums/MaterialPurchaseOrderStatus.ts';
+import PurchaseRequestStatus from '@/application/model/enums/PurchaseRequestStatus.ts';
 import MaterialSampleOrderStatus from '@/application/model/enums/MaterialSampleOrderStatus.ts';
 import MaterialDevOrderStatus from '@/application/model/enums/MaterialDevOrderStatus.ts';
 import SettlementMethod from '@/application/model/enums/SettlementMethod.ts';
 import InvoiceType from '@/application/model/enums/InvoiceType.ts';
-import MaterialPurchasePurpose from '@/application/model/enums/MaterialPurchasePurpose.ts';
-import MaterialPurchaseReceiptStatus from '@/application/model/enums/MaterialPurchaseReceiptStatus.ts';
+import PurchasePurpose from '@/application/model/enums/PurchasePurpose.ts';
+import MaterialReceiptStatus from '@/application/model/enums/MaterialReceiptStatus.ts';
 import MaterialRegisterOrderStatus from '@/application/model/enums/MaterialRegisterOrderStatus.ts';
 import MaterialNature from '@/application/model/enums/MaterialNature.ts';
 import BulkBudgetStatus from '@/application/model/enums/BulkBudgetStatus.ts';
@@ -72,8 +72,8 @@ import ProductionTransferStatus from '@/application/model/enums/ProductionTransf
 import OtherFeeStatus from '@/application/model/enums/OtherFeeStatus.ts';
 import InvoiceStatus from '@/application/model/enums/InvoiceStatus.ts';
 import InvoiceMatchRequestStatus from '@/application/model/enums/InvoiceMatchRequestStatus.ts';
-import MaterialPurchaseSettlementStatus from '@/application/model/enums/MaterialPurchaseSettlementStatus.ts';
-import MaterialPurchaseReceiptInvoiceStatus from '@/application/model/enums/MaterialPurchaseReceiptInvoiceStatus.ts';
+import PurchaseSettlementStatus from '@/application/model/enums/PurchaseSettlementStatus.ts';
+import MaterialReceiptInvoiceStatus from '@/application/model/enums/MaterialReceiptInvoiceStatus.ts';
 import BulkShipmentCostStatus from '@/application/model/enums/BulkShipmentCostStatus.ts';
 import BusinessMode from '@/application/model/enums/BusinessMode.ts';
 import ProductionSettlementStatus from '@/application/model/enums/ProductionSettlementStatus.ts';
@@ -106,8 +106,8 @@ export default {
   VasBomStatus: Dictionary.fromObject(VasBomStatus),
   MaterialCategory: Dictionary.fromObject(MaterialCategory),
   MaterialNature: Dictionary.fromObject(MaterialNature),
-  MaterialPurchasePurpose: Dictionary.fromObject(MaterialPurchasePurpose),
-  MaterialPurchaseScheduleStatus: Dictionary.fromObject(MaterialPurchaseScheduleStatus),
+  PurchasePurpose: Dictionary.fromObject(PurchasePurpose),
+  PurchaseScheduleStatus: Dictionary.fromObject(PurchaseScheduleStatus),
   MaterialTransferScheduleStatus: Dictionary.fromObject(MaterialTransferScheduleStatus),
   MaterialStatus: Dictionary.fromObject(MaterialStatus),
   BulkMaterialStatus: Dictionary.fromObject(BulkMaterialStatus),
@@ -123,16 +123,16 @@ export default {
   DeliveryTradeMode: Dictionary.fromObject(DeliveryTradeMode),
   FeeAllocationMethod: Dictionary.fromObject(FeeAllocationMethod),
   PartnerType: Dictionary.fromObject(PartnerType),
-  MaterialPurchaseContractStatus: Dictionary.fromObject(MaterialPurchaseContractStatus),
+  PurchaseOrderStatus: Dictionary.fromObject(PurchaseOrderStatus),
   SettlementStatus: Dictionary.fromObject(SettlementStatus),
   PurchaseShipmentProgress: Dictionary.fromObject(PurchaseShipmentProgress),
   PurchaseShipmentDestination: Dictionary.fromObject(PurchaseShipmentDestination),
-  MaterialPurchaseOrderStatus: Dictionary.fromObject(MaterialPurchaseOrderStatus),
+  PurchaseRequestStatus: Dictionary.fromObject(PurchaseRequestStatus),
   MaterialSampleOrderStatus: Dictionary.fromObject(MaterialSampleOrderStatus),
   MaterialDevOrderStatus: Dictionary.fromObject(MaterialDevOrderStatus),
   SettlementMethod: Dictionary.fromObject(SettlementMethod),
   InvoiceType: Dictionary.fromObject(InvoiceType),
-  MaterialPurchaseReceiptStatus: Dictionary.fromObject(MaterialPurchaseReceiptStatus),
+  MaterialReceiptStatus: Dictionary.fromObject(MaterialReceiptStatus),
   MaterialRegisterOrderStatus: Dictionary.fromObject(MaterialRegisterOrderStatus),
   BulkBudgetStatus: Dictionary.fromObject(BulkBudgetStatus),
   BulkTechnicStatus: Dictionary.fromObject(BulkTechnicStatus),
@@ -165,8 +165,8 @@ export default {
   ProductionTransferMode: Dictionary.fromObject(ProductionTransferMode),
   ProductionTransferStatus: Dictionary.fromObject(ProductionTransferStatus),
   InvoiceMatchRequestStatus: Dictionary.fromObject(InvoiceMatchRequestStatus),
-  MaterialPurchaseSettlementStatus: Dictionary.fromObject(MaterialPurchaseSettlementStatus),
-  MaterialPurchaseReceiptInvoiceStatus: Dictionary.fromObject(MaterialPurchaseReceiptInvoiceStatus),
+  PurchaseSettlementStatus: Dictionary.fromObject(PurchaseSettlementStatus),
+  MaterialReceiptInvoiceStatus: Dictionary.fromObject(MaterialReceiptInvoiceStatus),
   BulkShipmentCostStatus: Dictionary.fromObject(BulkShipmentCostStatus),
   BusinessMode: Dictionary.fromObject(BusinessMode),
   PaymentRequestStatus: Dictionary.fromObject(PaymentRequestStatus),

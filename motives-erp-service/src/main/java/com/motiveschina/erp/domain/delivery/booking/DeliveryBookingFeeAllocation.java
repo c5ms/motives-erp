@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.delivery.booking;
 
+import com.motiveschina.erp.domain.bulk.cost.BulkCost;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -56,5 +57,5 @@ public class DeliveryBookingFeeAllocation extends AbstractDomainRoot {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "bulk_shipment_cost_id", insertable = false, updatable = false)
-    private com.motiveschina.erp.domain.bulk.cost.BulkShipmentCost bulkShipmentCost;
+    private BulkCost bulkCost;
 }

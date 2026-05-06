@@ -35,11 +35,11 @@ public class ProductionSettlementDto {
     @Schema(description = "结算单编号")
     private OrderNo no;
 
-    @Schema(description = "合同ID")
-    private Long contractId;
+    @Schema(description = "加工合同ID")
+    private Long productionContractId;
 
-    @Schema(description = "合同信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private ProductionContractVo contract;
+    @Schema(description = "加工合同信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private ProductionContractVo productionContract;
 
     @Schema(description = "加工工厂ID")
     private Long productionFactoryId;

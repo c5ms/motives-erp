@@ -34,13 +34,13 @@ public class ProductionScheduleConverter {
         }
 
         if (schedule.getItems() != null) {
-            dto.setItems(schedule.getItems().stream().map(this::toItemDto).toList());
+            dto.setItems(schedule.getItems().stream().map(this::toBatchDto).toList());
         }
 
         return dto;
     }
 
-    private ProductionScheduleItemDto toItemDto(ProductionScheduleItem item) {
+    private ProductionScheduleItemDto toBatchDto(ProductionScheduleItem item) {
         var dto = new ProductionScheduleItemDto();
         dto.setId(item.getId());
         dto.setBulkOrderItemId(item.getBulkOrderItem() != null ? item.getBulkOrderItem().getId() : null);

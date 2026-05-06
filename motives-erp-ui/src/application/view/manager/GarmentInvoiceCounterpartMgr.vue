@@ -29,7 +29,7 @@
                 <div class="mb-2 text-sm text-gray-500">物料明细</div>
                 <el-table :data="parentRow.items" border size="small" :row-key="(item: GarmentInvoiceCounterpartItemDto) => `item-${item.id}`" v-if="parentRow.items?.length">
                   <el-table-column label="收料单号" width="130">
-                    <template #default="{ row }">{{ row.receiptNo || '-' }}</template>
+                    <template #default="{ row }">{{ row.materialReceiptNo || '-' }}</template>
                   </el-table-column>
                   <el-table-column label="物料名称" width="180">
                     <template #default="{ row }">{{ row.material?.invoiceName || row.material?.name || '' }}</template>
@@ -68,7 +68,7 @@
                       <el-tag v-else-if="row.invoiceStatus === 'FULL'" type="success" size="small">{{ row.invoiceNos?.join(', ') || '-' }}</el-tag>
                     </template>
                   </el-table-column>
-                  <el-table-column label="发票状态" prop="invoiceStatus" align="center" width="90" :formatter="appGridFormatter.dict(SysDictionary.MaterialPurchaseReceiptInvoiceStatus)"/>
+                  <el-table-column label="发票状态" prop="invoiceStatus" align="center" width="90" :formatter="appGridFormatter.dict(SysDictionary.MaterialReceiptInvoiceStatus)"/>
                 </el-table>
                 <div v-else class="text-gray-400 text-center py-4">无物料明细</div>
               </div>

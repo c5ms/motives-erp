@@ -19,8 +19,8 @@ public class BulkOrderScheduleVo {
     @Schema(description = "排产工厂ID")
     private Long factoryId;
 
-    @Schema(description = "排产工厂信息")
-    private FactoryVo factory;
+    @Schema(description = "排产工厂名称")
+    private String factoryName;
 
     @Schema(description = "排产合同状态")
     private ProductionScheduleStatus status;

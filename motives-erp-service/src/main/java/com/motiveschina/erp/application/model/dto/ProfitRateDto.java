@@ -40,7 +40,10 @@ public class ProfitRateDto {
     @Schema(description = "业务类型")
     private String bizType;
 
-    @Schema(description = "成本率")
+    @Schema(description = "利润率（用户输入）")
+    private BigDecimal profitRate;
+
+    @Schema(description = "成本率（系统自动计算，只读）", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal costRate;
 
     @Schema(description = "生效日期")

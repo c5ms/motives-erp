@@ -25,14 +25,14 @@ public class DeliveryBookingVo {
     @Schema(description = "买方ID")
     private Long buyerId;
 
-    @Schema(description = "买方")
-    private CompanyVo buyer;
+    @Schema(description = "买方名称")
+    private String buyerName;
 
     @Schema(description = "卖方ID")
     private Long sellerId;
 
-    @Schema(description = "卖方")
-    private CompanyVo seller;
+    @Schema(description = "卖方名称")
+    private String sellerName;
 
     @Schema(description = "货物类型")
     private DeliveryGoodType goodType;

@@ -7,10 +7,10 @@ import com.motiveschina.erp.domain.financial.invoice.Invoice;
 import com.motiveschina.erp.domain.financial.invoice.InvoiceItem;
 import com.motiveschina.erp.domain.financial.invoice.InvoiceReceiptUsageDetail;
 import com.motiveschina.erp.domain.financial.invoice.InvoiceReceiptUsageDetailRepository;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptRepository;
-import com.motiveschina.erp.domain.financial.settlement.MaterialPurchaseSettlement;
-import com.motiveschina.erp.domain.financial.settlement.MaterialPurchaseSettlementRepository;
+import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
+import com.motiveschina.erp.domain.material.receive.MaterialReceiptRepository;
+import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlement;
+import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlementRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -25,8 +25,8 @@ import java.util.stream.Collectors;
 public class InvoiceConverter {
 
     private final InvoiceReceiptUsageDetailRepository invoiceReceiptUsageDetailRepository;
-    private final MaterialPurchaseSettlementRepository settlementRepository;
-    private final MaterialPurchaseReceiptRepository receiptRepository;
+    private final PurchaseSettlementRepository settlementRepository;
+    private final MaterialReceiptRepository receiptRepository;
 
     public InvoiceDto toDto(Invoice entity) {
         if (entity == null) {
@@ -75,28 +75,28 @@ public class InvoiceConverter {
         }
 
         var settlementIds = details.stream()
-            .map(InvoiceReceiptUsageDetail::getMaterialPurchaseSettlementId)
+            .map(InvoiceReceiptUsageDetail::getSettlementId)
             .filter(Objects::nonNull)
             .distinct()
             .toList();
         var receiptIds = details.stream()
-            .map(InvoiceReceiptUsageDetail::getMaterialPurchaseReceiptId)
+            .map(InvoiceReceiptUsageDetail::getMaterialReceiptId)
             .filter(Objects::nonNull)
             .distinct()
             .toList();
 
-        Map<Long, MaterialPurchaseSettlement> settlementMap = Map.of();
-        Map<Long, MaterialPurchaseReceipt> receiptMap = Map.of();
+        Map<Long, PurchaseSettlement> settlementMap = Map.of();
+        Map<Long, MaterialReceipt> receiptMap = Map.of();
 
         if (!settlementIds.isEmpty()) {
             settlementMap = settlementRepository.findAllById(settlementIds).stream()
                 .filter(Objects::nonNull)
-                .collect(Collectors.toMap(MaterialPurchaseSettlement::getId, s -> s, (a, b) -> a));
+                .collect(Collectors.toMap(PurchaseSettlement::getId, s -> s, (a, b) -> a));
         }
         if (!receiptIds.isEmpty()) {
             receiptMap = receiptRepository.findAllById(receiptIds).stream()
                 .filter(Objects::nonNull)
-                .collect(Collectors.toMap(MaterialPurchaseReceipt::getId, r -> r, (a, b) -> a));
+                .collect(Collectors.toMap(MaterialReceipt::getId, r -> r, (a, b) -> a));
         }
 
         final var finalSettlementMap = settlementMap;
@@ -108,21 +108,21 @@ public class InvoiceConverter {
                 continue;
             }
             var dto = new InvoiceReceiptUsageDetailDto();
-            dto.setMaterialPurchaseSettlementId(d.getMaterialPurchaseSettlementId());
-            dto.setMaterialPurchaseReceiptId(d.getMaterialPurchaseReceiptId());
-            dto.setMaterialPurchaseReceiptItemId(d.getMaterialPurchaseReceiptItemId());
+            dto.setSettlementId(d.getSettlementId());
+            dto.setMaterialReceiptId(d.getMaterialReceiptId());
+            dto.setMaterialBatchId(d.getMaterialBatchId());
             dto.setUsedAmountWithTax(d.getUsedAmountWithTax());
             dto.setCreateAt(d.getCreateAt());
 
-            var settlement = finalSettlementMap.get(d.getMaterialPurchaseSettlementId());
+            var settlement = finalSettlementMap.get(d.getSettlementId());
             if (settlement != null && settlement.getNo() != null) {
                 dto.setSettlementNo(settlement.getNo().toString());
             }
 
-            var receipt = finalReceiptMap.get(d.getMaterialPurchaseReceiptId());
+            var receipt = finalReceiptMap.get(d.getMaterialReceiptId());
             if (receipt != null) {
                 if (receipt.getNo() != null) {
-                    dto.setReceiptNo(receipt.getNo().toString());
+                    dto.setMaterialReceiptNo(receipt.getNo().toString());
                 }
                 if (receipt.getSupplier() != null) {
                     dto.setSupplierName(receipt.getSupplier().getShortName() != null

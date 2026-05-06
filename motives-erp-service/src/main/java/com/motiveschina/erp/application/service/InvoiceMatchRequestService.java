@@ -13,8 +13,8 @@ import com.motiveschina.erp.application.model.query.InvoiceMatchRequestQuery;
 import com.motiveschina.erp.application.manager.FinancialManager;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.financial.invoice.*;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
+import com.motiveschina.erp.domain.material.receive.MaterialBatch;
+import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
 import com.motiveschina.erp.framework.core.BusinessException;
@@ -39,7 +39,7 @@ public class InvoiceMatchRequestService {
     private final InvoiceMatchRequestRepository invoiceMatchRequestRepository;
     private final SupplierRepository supplierRepository;
     private final InvoiceRepository invoiceRepository;
-    private final MaterialPurchaseReceiptItemRepository materialPurchaseReceiptItemRepository;
+    private final MaterialBatchRepository materialBatchRepository;
     private final FinancialManager financialManager;
     private final InvoiceMatchRequestConverter invoiceMatchRequestConverter;
 
@@ -113,52 +113,52 @@ public class InvoiceMatchRequestService {
         AssertionUtils.must(entity.getStatus() == null || entity.getStatus() == InvoiceMatchRequestStatus.DRAFT, "已提交数据不允许修改");
         var itemDtos = Optional.ofNullable(cmd.getItems()).orElse(List.of());
 
-        var existingReceiptItemIds = entity.getItems().stream()
-            .map(InvoiceMatchRequestItem::getMaterialPurchaseReceiptItemId)
+        var existingBatchIds = entity.getItems().stream()
+            .map(InvoiceMatchRequestItem::getMaterialBatchId)
             .filter(Objects::nonNull)
             .collect(Collectors.toSet());
 
-        var newReceiptItemIds = itemDtos.stream()
-            .map(InvoiceMatchRequestItemDto::getMaterialPurchaseReceiptItemId)
+        var newBatchIds = itemDtos.stream()
+            .map(InvoiceMatchRequestItemDto::getMaterialBatchId)
             .filter(Objects::nonNull)
-            .filter(x -> !existingReceiptItemIds.contains(x))
+            .filter(x -> !existingBatchIds.contains(x))
             .distinct()
             .toList();
 
         var items = entity.getItems();
-        for (var receiptItemId : newReceiptItemIds) {
+        for (var batchId : newBatchIds) {
             var dto = itemDtos.stream()
-                .filter(x -> Objects.equals(receiptItemId, x.getMaterialPurchaseReceiptItemId()))
+                .filter(x -> Objects.equals(batchId, x.getMaterialBatchId()))
                 .findFirst().orElse(null);
             if (dto == null) continue;
 
             InvoiceMatchRequestItem invoiceMatchRequestItem = new InvoiceMatchRequestItem();
             invoiceMatchRequestItem.setRequest(entity);
-            invoiceMatchRequestItem.setMaterialPurchaseReceiptItemId(dto.getMaterialPurchaseReceiptItemId());
-            invoiceMatchRequestItem.setMaterialPurchaseReceiptId(dto.getMaterialPurchaseReceiptId());
-            invoiceMatchRequestItem.setMaterialPurchaseSettlementId(dto.getMaterialPurchaseSettlementId());
+            invoiceMatchRequestItem.setMaterialBatchId(dto.getMaterialBatchId());
+            invoiceMatchRequestItem.setMaterialReceiptId(dto.getMaterialReceiptId());
+            invoiceMatchRequestItem.setSettlementId(dto.getSettlementId());
             items.add(invoiceMatchRequestItem);
         }
 
-        var allReceiptItemIds = items.stream()
-            .map(InvoiceMatchRequestItem::getMaterialPurchaseReceiptItemId)
+        var allBatchIds = items.stream()
+            .map(InvoiceMatchRequestItem::getMaterialBatchId)
             .filter(Objects::nonNull)
             .distinct()
             .toList();
 
-        var receiptItemsForSettlement = materialPurchaseReceiptItemRepository.findAllById(allReceiptItemIds);
-        entity.setSettlementTotalAmount(MaterialPurchaseReceiptItem.sumSettlementAmount(receiptItemsForSettlement));
+        var materialBatchesForSettlement = materialBatchRepository.findAllById(allBatchIds);
+        entity.setSettlementTotalAmount(MaterialBatch.sumSettlementAmount(materialBatchesForSettlement));
         invoiceMatchRequestRepository.save(entity);
         return invoiceMatchRequestConverter.toEnrichedDto(entity);
 
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public InvoiceMatchRequestDto removeReceiptItem(Long id, Long materialPurchaseReceiptItemId) {
+    public InvoiceMatchRequestDto removeReceiptItem(Long id, Long materialBatchId) {
         var entity = invoiceMatchRequestRepository.require(id, "发票匹配请求不存在");
         AssertionUtils.must(entity.getStatus() == null || entity.getStatus() == InvoiceMatchRequestStatus.DRAFT, "已提交数据不允许修改");
-        var affectedInvoiceIds = extractInvoiceIdsByReceiptItemId(entity, materialPurchaseReceiptItemId);
-        entity.getItems().removeIf(it -> Objects.equals(materialPurchaseReceiptItemId, it.getMaterialPurchaseReceiptItemId()));
+        var affectedInvoiceIds = extractInvoiceIdsByBatchId(entity, materialBatchId);
+        entity.getItems().removeIf(it -> Objects.equals(materialBatchId, it.getMaterialBatchId()));
         entity.summaryMatchedInvoiceAmount();
         invoiceMatchRequestRepository.save(entity);
         financialManager.refreshSurplusAmountByInvoiceIds(affectedInvoiceIds);
@@ -170,11 +170,11 @@ public class InvoiceMatchRequestService {
 
     @Transactional(rollbackFor = Exception.class)
     public InvoiceMatchRequestDto saveInvoiceReceiptAllocation(Long id, InvoiceMatchRequestInvoiceReceiptAllocationCommand cmd) {
-        AssertionUtils.must(cmd != null && cmd.getMaterialPurchaseReceiptItemId() != null, "收料条目不能为空");
+        AssertionUtils.must(cmd != null && cmd.getMaterialBatchId() != null, "收料批次不能为空");
         var entity = invoiceMatchRequestRepository.require(id, "发票匹配请求不存在");
         AssertionUtils.must(entity.getStatus() == null || entity.getStatus() == InvoiceMatchRequestStatus.DRAFT, "已提交数据不允许修改");
         var item = entity.getItems().stream()
-            .filter(x -> Objects.equals(cmd.getMaterialPurchaseReceiptItemId(), x.getMaterialPurchaseReceiptItemId()))
+            .filter(x -> Objects.equals(cmd.getMaterialBatchId(), x.getMaterialBatchId()))
             .findFirst()
             .orElseThrow(() -> BusinessException.of("收料匹配行不存在"));
         invoiceMatch(item, cmd.getInvoiceDetails());
@@ -187,11 +187,11 @@ public class InvoiceMatchRequestService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public InvoiceMatchRequestDto clearInvoiceReceiptAllocation(Long id, Long materialPurchaseReceiptItemId) {
+    public InvoiceMatchRequestDto clearInvoiceReceiptAllocation(Long id, Long materialBatchId) {
         var entity = invoiceMatchRequestRepository.require(id, "发票匹配请求不存在");
         AssertionUtils.must(entity.getStatus() == null || entity.getStatus() == InvoiceMatchRequestStatus.DRAFT, "已提交数据不允许修改");
         var item = entity.getItems().stream()
-            .filter(x -> Objects.equals(materialPurchaseReceiptItemId, x.getMaterialPurchaseReceiptItemId()))
+            .filter(x -> Objects.equals(materialBatchId, x.getMaterialBatchId()))
             .findFirst()
             .orElseThrow(() -> BusinessException.of("收料匹配行不存在"));
         var affectedInvoiceIds = extractInvoiceIdsFromItem(item);
@@ -212,15 +212,15 @@ public class InvoiceMatchRequestService {
         AssertionUtils.must(!allocations.isEmpty(), "分配明细不能为空");
 
         var invoiceIds = Optional.ofNullable(entity.getInvoiceIds()).orElse(List.of());
-        var byReceiptItem = allocations.stream()
-            .filter(a -> a.getMaterialPurchaseReceiptItemId() != null)
-            .collect(Collectors.groupingBy(InvoiceMatchRequestBatchAllocateCommand.AllocationItem::getMaterialPurchaseReceiptItemId));
+        var byBatchId = allocations.stream()
+            .filter(a -> a.getMaterialBatchId() != null)
+            .collect(Collectors.groupingBy(InvoiceMatchRequestBatchAllocateCommand.AllocationItem::getMaterialBatchId));
 
         var affectedInvoiceIds = new HashSet<Long>();
 
-        for (var entry : byReceiptItem.entrySet()) {
+        for (var entry : byBatchId.entrySet()) {
             var item = entity.getItems().stream()
-                .filter(x -> Objects.equals(entry.getKey(), x.getMaterialPurchaseReceiptItemId()))
+                .filter(x -> Objects.equals(entry.getKey(), x.getMaterialBatchId()))
                 .findFirst()
                 .orElseThrow(() -> BusinessException.of("收料匹配行不存在: " + entry.getKey()));
 
@@ -243,9 +243,9 @@ public class InvoiceMatchRequestService {
 
         entity.summaryMatchedInvoiceAmount();
         invoiceMatchRequestRepository.save(entity);
-        for (var receiptItemId : byReceiptItem.keySet()) {
+        for (var batchId : byBatchId.keySet()) {
             var item = entity.getItems().stream()
-                .filter(x -> Objects.equals(receiptItemId, x.getMaterialPurchaseReceiptItemId()))
+                .filter(x -> Objects.equals(batchId, x.getMaterialBatchId()))
                 .findFirst().orElse(null);
             if (item != null) {
                 financialManager.calculateReceiptInvoicedAmount(item);
@@ -323,8 +323,8 @@ public class InvoiceMatchRequestService {
 
         if (entity.getItems() != null) {
             for (var item : entity.getItems()) {
-                if (item.getMaterialPurchaseReceiptItemId() != null) {
-                    financialManager.clearInvoiceInfo(item.getMaterialPurchaseReceiptItemId());
+                if (item.getMaterialBatchId() != null) {
+                    financialManager.clearInvoiceInfo(item.getMaterialBatchId());
                 }
             }
         }
@@ -335,11 +335,11 @@ public class InvoiceMatchRequestService {
     private void syncInvoiceInfoToLedger(InvoiceMatchRequest entity) {
         if (entity.getItems() == null) return;
 
-        var byReceiptItemId = entity.getItems().stream()
-            .filter(item -> item.getMaterialPurchaseReceiptItemId() != null)
-            .collect(Collectors.groupingBy(InvoiceMatchRequestItem::getMaterialPurchaseReceiptItemId));
+        var byBatchId = entity.getItems().stream()
+            .filter(item -> item.getMaterialBatchId() != null)
+            .collect(Collectors.groupingBy(InvoiceMatchRequestItem::getMaterialBatchId));
 
-        for (var entry : byReceiptItemId.entrySet()) {
+        for (var entry : byBatchId.entrySet()) {
             var items = entry.getValue();
 
             var invoiceIds = items.stream()
@@ -389,13 +389,13 @@ public class InvoiceMatchRequestService {
         financialManager.refreshSurplusAmountByInvoiceIds(affectedInvoiceIds);
     }
 
-    private static List<Long> extractInvoiceIdsByReceiptItemId(InvoiceMatchRequest request, Long materialPurchaseReceiptItemId) {
+    private static List<Long> extractInvoiceIdsByBatchId(InvoiceMatchRequest request, Long materialBatchId) {
         if (request == null || request.getItems() == null || request.getItems().isEmpty()) {
             return List.of();
         }
         return request.getItems().stream()
             .filter(Objects::nonNull)
-            .filter(x -> Objects.equals(materialPurchaseReceiptItemId, x.getMaterialPurchaseReceiptItemId()))
+            .filter(x -> Objects.equals(materialBatchId, x.getMaterialBatchId()))
             .filter(x -> x.getInvoiceDetails() != null)
             .flatMap(x -> x.getInvoiceDetails().stream())
             .map(InvoiceUsageDetail::getInvoiceId)

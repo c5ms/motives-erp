@@ -35,11 +35,11 @@ public class GarmentInvoiceCounterpartItemDto {
     @Schema(description = "物料颜色")
     private String materialColor;
 
-    @Schema(description = "合同编号")
+    @Schema(description = "采购单号")
     private String contractNo;
 
     @Schema(description = "收料单号")
-    private String receiptNo;
+    private String materialReceiptNo;
 
     @Schema(description = "币种")
     private String currency;

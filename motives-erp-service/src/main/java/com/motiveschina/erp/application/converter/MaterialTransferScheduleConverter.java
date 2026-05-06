@@ -3,7 +3,7 @@ package com.motiveschina.erp.application.converter;
 import com.motiveschina.erp.application.model.dto.MaterialTransferScheduleDto;
 import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
-import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrderRepository;
+import com.motiveschina.erp.domain.purchase.request.PurchaseRequestRepository;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferSchedule;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
 import lombok.RequiredArgsConstructor;
@@ -17,7 +17,7 @@ import java.util.Optional;
 public class MaterialTransferScheduleConverter {
 
     private final BulkOrderRepository bulkOrderRepository;
-    private final MaterialPurchaseOrderRepository materialPurchaseOrderRepository;
+    private final PurchaseRequestRepository purchaseRequestRepository;
     private final ProductionMaterialRequestRepository productionMaterialRequestRepository;
     private final ModelMapper modelMapper;
 

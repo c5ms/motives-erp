@@ -2,9 +2,6 @@
   <app-page>
     <app-grid-view :grid="fileGrid" pagination query-form-label-width="6em" show-query-form @query="queryFile">
       <template #form>
-        <app-grid-param label="目录">
-          <el-input v-model="fileGridParams.query.directory" clearable placeholder="请输入目录" />
-        </app-grid-param>
         <app-grid-param label="文件名">
           <el-input v-model="fileGridParams.query.name" clearable placeholder="请输入文件名" />
         </app-grid-param>

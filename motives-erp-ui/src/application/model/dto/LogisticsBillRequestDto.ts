@@ -1,16 +1,7 @@
 import type { ForwarderDto } from '@/application/model/dto/ForwarderDto.ts';
-import type { LogisticsBillRequestItemDto } from '@/application/model/dto/LogisticsBillRequestItemDto.ts';
 import type { LogisticsBillRequestDeptDto } from '@/application/model/dto/LogisticsBillRequestDeptDto.ts';
-
-export interface LogisticsBillRequestEntryDto {
-  deptId?: number;
-  deptName?: string;
-  customerId?: number;
-  customerShortName?: string;
-  type?: string;
-  amount?: number;
-  ticketCount?: number;
-}
+import type { LogisticsBillRequestEntryDto } from '@/application/model/dto/LogisticsBillRequestEntryDto.ts';
+import type { LogisticsBillRequestItemDto } from '@/application/model/dto/LogisticsBillRequestItemDto.ts';
 
 export interface LogisticsBillRequestDto {
   id?: number;
@@ -21,14 +12,14 @@ export interface LogisticsBillRequestDto {
   feeType?: string;
   totalAmount?: number;
   forwarderId?: number;
-  forwarderVo?: ForwarderDto;
+  forwarderVo?: Partial<ForwarderDto>;
   payeeType?: string;
   advancePayment?: boolean;
   remark?: string;
   currency?: string;
   status?: string;
-  paymentStatus?: string; // UNPAID | PARTIAL_PAID | PAID
   logisticsBillRequestItems?: Array<LogisticsBillRequestItemDto>;
   entries?: Array<LogisticsBillRequestEntryDto>;
   depts?: Array<LogisticsBillRequestDeptDto>;
+  paymentStatus?: string;
 }

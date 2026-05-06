@@ -3,9 +3,9 @@ package com.motiveschina.erp.domain.inventory.stock;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.develop.order.SampleOrder;
 import com.motiveschina.erp.domain.develop.receive.SampleOrderReceipt;
-import com.motiveschina.erp.domain.material.order.MaterialPurchaseOrder;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseSchedule;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchasePurpose;
+import com.motiveschina.erp.domain.purchase.request.PurchaseRequest;
+import com.motiveschina.erp.domain.purchase.schedule.PurchaseSchedule;
+import com.motiveschina.erp.domain.purchase.order.PurchasePurpose;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferSchedule;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Customer;
@@ -16,7 +16,6 @@ import com.motiveschina.erp.domain.sys.warehouse.Warehouse;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
-import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
@@ -56,11 +55,11 @@ public class Stock extends AbstractDomainRoot {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_purchase_order_id")
-    private MaterialPurchaseOrder materialPurchaseOrder;
+    private PurchaseRequest purchaseRequest;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "material_purchase_id")
-    private MaterialPurchaseSchedule materialPurchaseSchedule;
+    @JoinColumn(name = "purchase_schedule_id")
+    private PurchaseSchedule purchaseSchedule;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_transfer_id")
@@ -103,12 +102,12 @@ public class Stock extends AbstractDomainRoot {
     @Column(name = "stock_out_time")
     private LocalDateTime stockOutTime;
 
-    public static Stock createForPurchase(MaterialPurchaseSchedule schedule, Factory factory, BigDecimal unitPrice, LocalDateTime stockInTime) {
+    public static Stock createForPurchase(PurchaseSchedule schedule, Factory factory, BigDecimal unitPrice, LocalDateTime stockInTime) {
         Stock newStock = new Stock();
         newStock.status = StockStatus.NORMAL;
         newStock.stockType = toStockType(schedule.getPurpose());
         newStock.customer = schedule.getCustomer();
-        newStock.materialPurchaseSchedule = schedule;
+        newStock.purchaseSchedule = schedule;
         newStock.factory = factory;
         newStock.material = schedule.getMaterial();
         newStock.supplier = schedule.getSupplier();
@@ -122,8 +121,8 @@ public class Stock extends AbstractDomainRoot {
         if (schedule.getBulkOrder() != null) {
             newStock.bulkOrder = schedule.getBulkOrder();
         }
-        if (schedule.getPurchaseOrder() != null) {
-            newStock.materialPurchaseOrder = schedule.getPurchaseOrder();
+        if (schedule.getPurchaseRequest() != null) {
+            newStock.purchaseRequest = schedule.getPurchaseRequest();
         }
         return newStock;
     }
@@ -154,8 +153,8 @@ public class Stock extends AbstractDomainRoot {
         newStock.factory = receiveFactory;
         newStock.bulkOrder = sourceStock.getBulkOrder();
         newStock.customer = sourceStock.getCustomer();
-        newStock.materialPurchaseSchedule = sourceStock.getMaterialPurchaseSchedule();
-        newStock.materialPurchaseOrder = sourceStock.getMaterialPurchaseOrder();
+        newStock.purchaseSchedule = sourceStock.getPurchaseSchedule();
+        newStock.purchaseRequest = sourceStock.getPurchaseRequest();
         newStock.materialTransfer = schedule;
         newStock.unitPrice = schedule.getUnitPrice() != null ? schedule.getUnitPrice() : (sourceStock.getUnitPrice() != null ? sourceStock.getUnitPrice() : BigDecimal.ZERO);
         newStock.quantity = StockQty.zero();
@@ -196,7 +195,7 @@ public class Stock extends AbstractDomainRoot {
             "库存可用数量不足，需要=" + qty + "，可用=" + (this.quantity != null ? this.quantity.getAvailableQty() : BigDecimal.ZERO));
     }
 
-    public static StockType toStockType(MaterialPurchasePurpose purpose) {
+    public static StockType toStockType(PurchasePurpose purpose) {
         if (purpose == null) {
             throw new IllegalArgumentException("物料用途不能为空");
         }

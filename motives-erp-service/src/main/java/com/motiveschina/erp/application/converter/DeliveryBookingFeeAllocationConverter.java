@@ -41,8 +41,8 @@ public class DeliveryBookingFeeAllocationConverter {
 
         MaterialShipment materialShipment = entity.getMaterialShipment();
         if (materialShipment != null) {
-            if (materialShipment.getContract() != null && materialShipment.getContract().getNo() != null) {
-                dto.setInvoiceNo(materialShipment.getContract().getNo().toString());
+            if (materialShipment.getPurchaseOrder() != null && materialShipment.getPurchaseOrder().getNo() != null) {
+                dto.setInvoiceNo(materialShipment.getPurchaseOrder().getNo().toString());
             }
         }
 

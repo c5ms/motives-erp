@@ -16,14 +16,14 @@
       <el-table-column label="状态" width="100" align="center">
         <template #default="{ row }">
           <app-dict-render 
-            :dictionary="row.type === 'purchase' ? SysDictionary.MaterialPurchaseScheduleStatus : SysDictionary.MaterialTransferScheduleStatus" 
+            :dictionary="row.type === 'purchase' ? SysDictionary.PurchaseScheduleStatus : SysDictionary.MaterialTransferScheduleStatus" 
             :value="row.status" />
         </template>
       </el-table-column>
       <el-table-column label="单据" width="160">
         <template #default="{ row }">
           <template v-if="row.type === 'purchase'">
-            <purchase-contract-cell v-if="row.document" :contract="row.document" />
+            <purchase-order-cell v-if="row.document" :contract="row.document" />
             <template v-else>
               <span class="text-gray-400">未做合同</span>
               <el-button :icon="Document" link size="small" type="primary" @click="handleCreateContract(row.originalData)">做合同</el-button>
@@ -85,15 +85,15 @@
 <script lang="ts" setup>
 import { Document, List, Refresh } from '@element-plus/icons-vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
-import materialPurchaseScheduleApi from '@/application/api/materialPurchaseScheduleApi.ts';
-import type { MaterialPurchaseScheduleDto } from '@/application/model/dto/MaterialPurchaseScheduleDto';
+import purchaseScheduleApi from '@/application/api/purchaseScheduleApi.ts';
+import type { PurchaseScheduleDto } from '@/application/model/dto/PurchaseScheduleDto';
 import type { MaterialRequestDto } from '@/application/model/dto/MaterialRequestDto';
 import type { MaterialTransferScheduleDto } from '@/application/model/dto/MaterialTransferScheduleDto';
 import { computed, onMounted, ref, watch } from 'vue';
 import BizDictionary from '@/application/dictionary/BizDictionary.ts';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import utils from '@/framework/util/Utils.ts';
-import PurchaseContractCell from '@/application/view/support/cell/MaterialPurchaseContractCell.vue';
+import PurchaseOrderCell from '@/application/view/support/cell/PurchaseOrderCell.vue';
 import StockTransferOrderCell from '@/application/view/support/cell/StockTransferOrderCell.vue';
 import materialTransferScheduleApi from '@/application/api/materialTransferScheduleApi.ts';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
@@ -116,11 +116,11 @@ interface UnifiedScheduleRow {
   location?: string;
   productionLine?: any;
   remark?: string;
-  originalData: MaterialPurchaseScheduleDto | MaterialTransferScheduleDto;
+  originalData: PurchaseScheduleDto | MaterialTransferScheduleDto;
 }
 
 const props = defineProps<{
-  request: MaterialRequestDto;
+  materialRequest: MaterialRequestDto;
 }>();
 
 const emits = defineEmits<{
@@ -129,7 +129,7 @@ const emits = defineEmits<{
 
 const router = useRouter();
 
-const schedules = ref<MaterialPurchaseScheduleDto[]>([]);
+const schedules = ref<PurchaseScheduleDto[]>([]);
 const isLoading = ref(false);
 const transfers = ref<MaterialTransferScheduleDto[]>([]);
 const isTransferLoading = ref(false);
@@ -182,20 +182,20 @@ const mergedRows = computed<UnifiedScheduleRow[]>(() => {
 const querySchedules = async () => {
   try {
     isLoading.value = true;
-    schedules.value = await materialPurchaseScheduleApi.listByPlanId(props.request.id!);
+    schedules.value = await purchaseScheduleApi.listByPlanId(props.materialRequest.id!);
   } finally {
     isLoading.value = false;
   }
 };
 
 const queryTransfers = async () => {
-  if (!props.request.id) {
+  if (!props.materialRequest.id) {
     transfers.value = [];
     return;
   }
   try {
     isTransferLoading.value = true;
-    transfers.value = await materialTransferScheduleApi.listByPlanId(props.request.id);
+    transfers.value = await materialTransferScheduleApi.listByPlanId(props.materialRequest.id);
   } finally {
     isTransferLoading.value = false;
   }
@@ -206,8 +206,8 @@ const handleRefresh = async () => {
   await queryTransfers();
 };
 
-const handleCreateContract = (purchaseSchedule: MaterialPurchaseScheduleDto) => {
-  putQuickActions(SystemConsts.quick_action_create_purchase_contract, {
+const handleCreateContract = (purchaseSchedule: PurchaseScheduleDto) => {
+  putQuickActions(SystemConsts.quick_action_create_purchase_order, {
     supplierId: purchaseSchedule.supplierId ?? purchaseSchedule.supplier?.id,
     customerId: purchaseSchedule.customer?.id,
     currency: purchaseSchedule.currency,
@@ -234,7 +234,7 @@ onMounted(async () => {
 });
 
 watch(
-  () => props.request.version,
+  () => props.materialRequest.version,
   async () => {
     await querySchedules();
     await queryTransfers();

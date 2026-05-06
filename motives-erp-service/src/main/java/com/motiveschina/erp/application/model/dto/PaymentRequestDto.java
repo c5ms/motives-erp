@@ -5,7 +5,7 @@ import com.motiveschina.erp.application.actions.PaymentRequestAction;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.ForwarderVo;
-import com.motiveschina.erp.application.model.vo.MaterialPurchaseContractVo;
+import com.motiveschina.erp.application.model.vo.PurchaseOrderVo;
 import com.motiveschina.erp.application.model.vo.ProductionContractVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.financial.payment.PaymentRequestBiz;
@@ -104,11 +104,11 @@ public class PaymentRequestDto {
     @Schema(description = "备注")
     private String remark;
 
-    @Schema(description = "采购合同ID")
-    private Long materialPurchaseContractId;
+    @Schema(description = "采购单ID")
+    private Long purchaseOrderId;
 
-    @Schema(description = "采购合同", accessMode = Schema.AccessMode.READ_ONLY)
-    private MaterialPurchaseContractVo materialPurchaseContract;
+    @Schema(description = "采购单", accessMode = Schema.AccessMode.READ_ONLY)
+    private PurchaseOrderVo purchaseOrder;
 
     @Schema(description = "加工合同ID")
     private Long productionContractId;
@@ -123,7 +123,7 @@ public class PaymentRequestDto {
     private BigDecimal contractTotalAmount;
 
     @Schema(description = "关联的采购费结算单列表", accessMode = Schema.AccessMode.READ_ONLY)
-    private List<MaterialPurchaseSettlementDto> materialSettlements;
+    private List<PurchaseSettlementDto> materialSettlements;
 
     @Schema(description = "关联的加工费结算单列表", accessMode = Schema.AccessMode.READ_ONLY)
     private List<ProductionSettlementDto> productionSettlements;

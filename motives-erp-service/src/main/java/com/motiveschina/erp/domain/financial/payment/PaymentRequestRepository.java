@@ -8,7 +8,7 @@ import java.util.List;
 @Repository
 public interface PaymentRequestRepository extends DomainRepository<PaymentRequest, Long> {
 
-    List<PaymentRequest> findByBizAndStatusAndMaterialPurchaseContract_IdOrderByIdAsc(
+    List<PaymentRequest> findByBizAndStatusAndPurchaseOrder_IdOrderByIdAsc(
         PaymentRequestBiz biz, PaymentRequestStatus status, Long materialPurchaseContractId);
 
     List<PaymentRequest> findByBizAndStatusAndProductionContract_IdOrderByIdAsc(

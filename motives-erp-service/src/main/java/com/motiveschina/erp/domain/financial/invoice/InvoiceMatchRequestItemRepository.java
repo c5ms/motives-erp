@@ -13,8 +13,8 @@ public interface InvoiceMatchRequestItemRepository extends DomainRepository<Invo
     @Query("""
         select i from InvoiceMatchRequestItem i
         join fetch i.request r
-        where i.materialPurchaseSettlementId = :settlementId
+        where i.settlementId = :settlementId
         """)
-    List<InvoiceMatchRequestItem> findAllByMaterialPurchaseSettlementId(@Param("settlementId") Long settlementId);
+    List<InvoiceMatchRequestItem> findAllByPurchaseSettlementId(@Param("settlementId") Long settlementId);
 }
 

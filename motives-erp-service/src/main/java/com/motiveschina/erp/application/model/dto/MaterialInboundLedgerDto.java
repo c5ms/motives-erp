@@ -14,9 +14,9 @@ public class MaterialInboundLedgerDto {
 
     private Long id;
 
-    private Long receiptItemId;
-    private Long receiptId;
-    private Long settlementId;
+    private Long materialBatchId;
+    private Long materialReceiptId;
+    private Long purchaseSettlementId;
     private Long productionScheduleId;
     private Long materialId;
     private Long supplierId;
@@ -32,7 +32,7 @@ public class MaterialInboundLedgerDto {
     private StyleVo style;
     private ProductionScheduleVo productionSchedule;
     private BulkOrderVo bulkOrder;
-    private MaterialPurchaseContractVo contract;
+    private PurchaseOrderVo purchaseOrder;
 
     private LocalDate businessDate;
 

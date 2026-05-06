@@ -43,7 +43,7 @@ public class ProductionMaterialReturnConverter {
             var schedule = productionScheduleRepository.findById(returnDoc.getProductionScheduleId()).orElse(null);
             if (schedule != null) {
                 var scheduleVo = modelMapper.map(schedule, ProductionScheduleVo.class);
-                var producedQty = productionReportRepository.findByScheduleId(schedule.getId()).stream()
+                var producedQty = productionReportRepository.findBySchedule_Id(schedule.getId()).stream()
                     .mapToInt(r -> r.getPackagingQuantity() != null ? r.getPackagingQuantity() : 0)
                     .sum();
                 scheduleVo.setProducedQty(producedQty);

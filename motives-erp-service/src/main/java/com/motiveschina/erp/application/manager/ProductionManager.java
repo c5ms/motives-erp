@@ -11,10 +11,10 @@ import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferSchedule;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleRepository;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleStatus;
 import com.motiveschina.erp.domain.inventory.transfer.StockTransferOrder;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptStatus;
+import com.motiveschina.erp.domain.material.receive.MaterialBatch;
+import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
+import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
+import com.motiveschina.erp.domain.material.receive.MaterialReceiptStatus;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
@@ -50,7 +50,7 @@ public class ProductionManager {
     private final ProductionScheduleRepository productionScheduleRepository;
     private final ProductionScheduleItemRepository productionScheduleItemRepository;
     private final ProductionMaterialRequestRepository productionMaterialRequestRepository;
-    private final MaterialPurchaseReceiptItemRepository receiptItemRepository;
+    private final MaterialBatchRepository materialBatchRepository;
     private final MaterialTransferScheduleRepository materialTransferScheduleRepository;
     private final ProductionContractGenerator productionContractGenerator;
     private final ProductionContractRepository productionContractRepository;
@@ -167,7 +167,7 @@ public class ProductionManager {
         productionReportRepository.save(report);
 
         var schedule = report.getSchedule();
-        var allReports = productionReportRepository.findByScheduleId(schedule.getId());
+        var allReports = productionReportRepository.findBySchedule_Id(schedule.getId());
         schedule.updateProducedQuantity(allReports);
         productionScheduleRepository.save(schedule);
     }
@@ -181,7 +181,7 @@ public class ProductionManager {
         productionReportRepository.delete(report);
 
         var schedule = report.getSchedule();
-        var allReports = productionReportRepository.findByScheduleId(schedule.getId());
+        var allReports = productionReportRepository.findBySchedule_Id(schedule.getId());
         schedule.updateProducedQuantity(allReports);
         productionScheduleRepository.save(schedule);
     }
@@ -288,12 +288,12 @@ public class ProductionManager {
     /**
      * 同步物料需求收到数量（采购收货）
      */
-    public void syncMaterialRequestReceivedQty(MaterialPurchaseReceipt receipt) {
+    public void syncMaterialRequestReceivedQty(MaterialReceipt receipt) {
         if (receipt == null || receipt.getItems() == null || receipt.getItems().isEmpty()) {
             return;
         }
         var pmrIds = receipt.getItems().stream()
-            .map(MaterialPurchaseReceiptItem::getProductionMaterialRequest)
+            .map(MaterialBatch::getProductionMaterialRequest)
             .filter(pmr -> pmr != null && pmr.getId() != null)
             .map(ProductionMaterialRequest::getId)
             .distinct().toList();
@@ -323,9 +323,9 @@ public class ProductionManager {
         for (var pmrId : pmrIds) {
             var request = productionMaterialRequestRepository.require(pmrId);
 
-            var purchaseReceived = receiptItemRepository.findByProductionMaterialRequestId(pmrId)
+            var purchaseReceived = materialBatchRepository.findByProductionMaterialRequestId(pmrId)
                 .stream()
-                .filter(item -> item.getReceipt().getStatus() == MaterialPurchaseReceiptStatus.EFFECTIVE)
+                .filter(item -> item.getMaterialReceipt().getStatus() == MaterialReceiptStatus.EFFECTIVE)
                 .map(item -> item.getReceiveQty() != null ? item.getReceiveQty() : BigDecimal.ZERO)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
@@ -352,7 +352,7 @@ public class ProductionManager {
      */
     public ProductionSchedule transferSchedule(ProductionTransfer transfer, ProductionSchedule fromSchedule) {
         // 规则：已有生产记录不可全部调厂
-        AssertionUtils.must(!productionReportRepository.existsByScheduleId(fromSchedule.getId()), "已有生产记录，不可全部调厂");
+        AssertionUtils.must(!productionReportRepository.existsBySchedule_Id(fromSchedule.getId()), "已有生产记录，不可全部调厂");
         // 规则：已有走货计划需先取消后调厂
         AssertionUtils.must(!bulkShipmentRepository.existsByProductionScheduleId(fromSchedule.getId()), "已有走货计划，请先取消后调厂");
 
@@ -383,7 +383,7 @@ public class ProductionManager {
      */
     public void revokeScheduleTransfer(ProductionSchedule fromSchedule, ProductionSchedule toSchedule) {
         // 规则：新排产已有生产数据不可撤销
-        AssertionUtils.must(productionReportRepository.findByScheduleId(toSchedule.getId()).isEmpty(),
+        AssertionUtils.must(productionReportRepository.findBySchedule_Id(toSchedule.getId()).isEmpty(),
             "新排产已有生产数据，不可撤销");
         // 规则：新排产已关联合同不可撤销
         AssertionUtils.must(toSchedule.getContract() == null, "新排产已关联合同，不可撤销");
@@ -439,7 +439,7 @@ public class ProductionManager {
      * </p>
      */
     public void adjustContractForSchedules(ProductionContract contract) {
-        var schedules = productionScheduleRepository.findByContractId(contract.getId());
+        var schedules = productionScheduleRepository.findByContract_Id(contract.getId());
         for (var schedule : schedules) {
             schedule.setContract(contract);
             schedule.tidy();
@@ -507,7 +507,7 @@ public class ProductionManager {
         // 规则：排产核料状态为待核料才可发起
         AssertionUtils.must(schedule.getStockStatus() == CompleteStatus.PENDING, "该排产已核料，不可再次发起");
 
-        var requests = productionMaterialRequestRepository.findByScheduleId(schedule.getId());
+        var requests = productionMaterialRequestRepository.findByProductionSchedule_Id(schedule.getId());
         AssertionUtils.mustNot(requests.isEmpty(), "该排产无物料需求，无法核料");
 
         boolean hasValidRequest = false;

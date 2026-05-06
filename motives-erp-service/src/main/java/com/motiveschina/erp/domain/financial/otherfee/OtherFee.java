@@ -41,7 +41,6 @@ public class OtherFee extends AbstractDomainRoot {
     @Column(name = "bill_date", length = 32)
     private String billDate;
 
-    // 规则：FeeType 必须为 OtherFeeType enum 值
     @Enumerated(EnumType.STRING)
     @Column(name = "fee_type", length = 32)
     private FeeType feeType;

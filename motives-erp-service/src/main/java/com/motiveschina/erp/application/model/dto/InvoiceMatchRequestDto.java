@@ -57,5 +57,5 @@ public class InvoiceMatchRequestDto {
     private List<InvoiceMatchRequestItemDto> items = new ArrayList<>();
 
     @Schema(description = "结算条目展示行（字段与选择结算单一致）", accessMode = Schema.AccessMode.READ_ONLY)
-    private List<MaterialPurchaseSettlementPickReceiptItemDto> pickReceiptItemRows = new ArrayList<>();
+    private List<PurchaseSettlementPickReceiptItemDto> pickBatchRows = new ArrayList<>();
 }

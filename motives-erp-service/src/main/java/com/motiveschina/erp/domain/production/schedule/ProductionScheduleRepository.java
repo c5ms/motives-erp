@@ -14,13 +14,11 @@ public interface ProductionScheduleRepository extends DomainRepository<Productio
     @Query("SELECT s FROM ProductionSchedule s WHERE s.factory.id = :factoryId AND s.customer.id = :customerId AND s.contract IS NULL")
     List<ProductionSchedule> findAvailableForContract(@Param("factoryId") Long factoryId, @Param("customerId") Long customerId);
 
-    List<ProductionSchedule> findByContractId(@Param("contractId") Long contractId);
+    List<ProductionSchedule> findByContract_Id(@Param("contractId") Long contractId);
 
     boolean existsByBulkOrderId(Long bulkOrderId);
 
     List<ProductionSchedule> findByBulkOrderId(Long bulkOrderId);
-
-    Optional<ProductionSchedule> findByBulkOrderIdAndFactoryId(Long bulkOrderId, Long factoryId);
 
     List<ProductionSchedule> findByStatus(ProductionScheduleStatus status);
 

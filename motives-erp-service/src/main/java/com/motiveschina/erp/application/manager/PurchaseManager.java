@@ -2,18 +2,23 @@ package com.motiveschina.erp.application.manager;
 
 import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.StrUtil;
-import com.motiveschina.erp.application.manager.contract.MaterialPurchaseContractGenerator;
+import com.motiveschina.erp.application.manager.contract.PurchaseOrderGenerator;
 import com.motiveschina.erp.domain.bulk.bom.BulkBom;
 import com.motiveschina.erp.domain.bulk.bom.BulkBomRepository;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterialProgress;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterialRepository;
 import com.motiveschina.erp.domain.bulk.vas.VasBomItemRepository;
-import com.motiveschina.erp.domain.material.purchase.*;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptStatus;
+import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
+import com.motiveschina.erp.domain.material.receive.MaterialReceiptStatus;
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
 import com.motiveschina.erp.domain.material.request.MaterialRequestCategory;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
+import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
+import com.motiveschina.erp.domain.purchase.order.PurchaseOrderEntryRepository;
+import com.motiveschina.erp.domain.purchase.order.PurchaseOrderRepository;
+import com.motiveschina.erp.domain.purchase.schedule.PurchaseSchedule;
+import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleRepository;
+import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleStatus;
 import com.motiveschina.erp.framework.core.BusinessException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -25,7 +30,7 @@ import java.util.Objects;
 
 /**
  * 采购业务协调器
- * 职责：封装采购合同、采购计划、物料需求状态的核心业务逻辑
+ * 职责：封装采购单、采购计划、物料需求状态的核心业务逻辑
  */
 @Slf4j
 @Component
@@ -33,33 +38,33 @@ import java.util.Objects;
 public class PurchaseManager {
 
     private final MaterialRequestRepository materialRequestRepository;
-    private final MaterialPurchaseContractRepository materialPurchaseContractRepository;
-    private final MaterialPurchaseContractGenerator materialPurchaseContractGenerator;
-    private final MaterialPurchaseScheduleRepository materialPurchaseScheduleRepository;
-    private final MaterialPurchaseContractEntryRepository materialPurchaseContractEntryRepository;
-    private final MaterialPurchaseReceiptItemRepository materialPurchaseReceiptItemRepository;
+    private final PurchaseOrderRepository purchaseOrderRepository;
+    private final PurchaseOrderGenerator purchaseOrderGenerator;
+    private final PurchaseScheduleRepository purchaseScheduleRepository;
+    private final PurchaseOrderEntryRepository purchaseOrderEntryRepository;
+    private final MaterialBatchRepository materialBatchRepository;
     private final BulkBomRepository bulkBomRepository;
     private final BulkMaterialRepository bulkMaterialRepository;
     private final VasBomItemRepository vasBomItemRepository;
 
-    // ==================== 采购合同 ====================
+    // ==================== 采购单 ====================
 
     /**
-     * 生成合同文件（如果合同已完成）
-     * 1. 检查合同是否已完成
+     * 生成合同文件（如果采购单已完成）
+     * 1. 检查采购单是否已完成
      * 2. 生成合同文件并关联
      */
-    public void generateContractFileIfPossible(MaterialPurchaseContract contract) {
-        if (contract.getCompany() == null) {
+    public void generateContractIfPossible(PurchaseOrder order) {
+        if (order.getCompany() == null) {
             return;
         }
-        if (StrUtil.isBlank(contract.getClauseContent())) {
+        if (StrUtil.isBlank(order.getClauseContent())) {
             return;
         }
         try {
-            var sysFile = materialPurchaseContractGenerator.generateContract(contract);
-            contract.setContractFile(sysFile);
-            materialPurchaseContractRepository.save(contract);
+            var sysFile = purchaseOrderGenerator.generateContract(order);
+            order.setContractFile(sysFile);
+            purchaseOrderRepository.save(order);
         } catch (Exception e) {
             throw BusinessException.of("合同生成失败", e.getMessage());
         }
@@ -70,10 +75,10 @@ public class PurchaseManager {
      * 1. 更新合同状态为生效
      * 2. 同步关联计划与物料需求状态
      */
-    public void submitContract(MaterialPurchaseContract contract) {
-        contract.submit();
-        materialPurchaseContractRepository.save(contract);
-        syncContractSchedules(contract);
+    public void submitOrder(PurchaseOrder order) {
+        order.submit();
+        purchaseOrderRepository.save(order);
+        syncOrderSchedules(order);
     }
 
     /**
@@ -81,10 +86,10 @@ public class PurchaseManager {
      * 1. 更新合同状态为撤销
      * 2. 同步关联计划与物料需求状态
      */
-    public void revokeContract(MaterialPurchaseContract contract) {
+    public void revokeOrder(PurchaseOrder contract) {
         contract.revoke();
-        materialPurchaseContractRepository.save(contract);
-        syncContractSchedules(contract);
+        purchaseOrderRepository.save(contract);
+        syncOrderSchedules(contract);
     }
 
     /**
@@ -93,19 +98,21 @@ public class PurchaseManager {
      * 2. 整理计划数据
      * 3. 更新物料需求采购状态
      */
-    private void syncContractSchedules(MaterialPurchaseContract contract) {
-        var purchaseSchedules = materialPurchaseScheduleRepository.findByContractId(contract.getId());
-        for (MaterialPurchaseSchedule purchaseSchedule : purchaseSchedules) {
+    private void syncOrderSchedules(PurchaseOrder order) {
+        var purchaseSchedules = purchaseScheduleRepository.findByPurchaseOrder_Id(order.getId());
+        for (PurchaseSchedule purchaseSchedule : purchaseSchedules) {
             var request = purchaseSchedule.getRequest();
-            var allPurchaseSchedules = materialPurchaseScheduleRepository.findByRequestId(request.getId());
-            request.updateQuantity(allPurchaseSchedules);
-            materialRequestRepository.save(request);
+            if (null != request) {
+                var allPurchaseSchedules = purchaseScheduleRepository.findByRequestId(request.getId());
+                request.updateQuantity(allPurchaseSchedules);
+                materialRequestRepository.save(request);
+            }
             purchaseSchedule.tidy();
-            materialPurchaseScheduleRepository.save(purchaseSchedule);
+            purchaseScheduleRepository.save(purchaseSchedule);
         }
 
         var affectedRequests = purchaseSchedules.stream()
-            .map(MaterialPurchaseSchedule::getRequest)
+            .map(PurchaseSchedule::getRequest)
             .filter(Objects::nonNull)
             .distinct()
             .toList();
@@ -143,10 +150,10 @@ public class PurchaseManager {
         }
 
         // 规则：只有合同生效的采购计划才计入完成数量
-        var allPurchaseSchedules = materialPurchaseScheduleRepository.findByRequestId(request.getId());
+        var allPurchaseSchedules = purchaseScheduleRepository.findByRequestId(request.getId());
         var effectivePurchaseQty = allPurchaseSchedules.stream()
-            .filter(p -> p.getStatus() == MaterialPurchaseScheduleStatus.CONTRACT_EFFECTIVE)
-            .map(MaterialPurchaseSchedule::getEffectiveQty)
+            .filter(p -> p.getStatus() == PurchaseScheduleStatus.CONTRACT_EFFECTIVE)
+            .map(PurchaseSchedule::getEffectiveQty)
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
@@ -167,20 +174,20 @@ public class PurchaseManager {
      * 3. 同步物料需求状态（回退采购完成状态）
      * 4. 删除合同
      */
-    public void deleteContract(MaterialPurchaseContract contract) {
-        var purchaseSchedules = materialPurchaseScheduleRepository.findByContractId(contract.getId());
+    public void deleteContract(PurchaseOrder contract) {
+        var purchaseSchedules = purchaseScheduleRepository.findByPurchaseOrder_Id(contract.getId());
 
         var affectedRequests = purchaseSchedules.stream()
-            .map(MaterialPurchaseSchedule::getRequest)
+            .map(PurchaseSchedule::getRequest)
             .filter(Objects::nonNull)
             .distinct()
             .toList();
 
-        purchaseSchedules.forEach(MaterialPurchaseSchedule::clearContract);
-        materialPurchaseScheduleRepository.saveAll(purchaseSchedules);
+        purchaseSchedules.forEach(PurchaseSchedule::clearContract);
+        purchaseScheduleRepository.saveAll(purchaseSchedules);
 
         for (MaterialRequest request : affectedRequests) {
-            var allPurchaseSchedules = materialPurchaseScheduleRepository.findByRequestId(request.getId());
+            var allPurchaseSchedules = purchaseScheduleRepository.findByRequestId(request.getId());
             request.updateQuantity(allPurchaseSchedules);
             materialRequestRepository.save(request);
 
@@ -191,7 +198,7 @@ public class PurchaseManager {
             }
         }
 
-        materialPurchaseContractRepository.delete(contract);
+        purchaseOrderRepository.delete(contract);
     }
 
     /**
@@ -201,22 +208,22 @@ public class PurchaseManager {
      * 3. 绑定计划到合同（生成明细）
      * 4. 批量保存合同、明细、计划
      */
-    public void bindSchedulesToContract(MaterialPurchaseContract contract, List<Long> newScheduleIds) {
-        var newSchedules = materialPurchaseScheduleRepository.findAllById(newScheduleIds)
+    public void bindSchedulesToContract(PurchaseOrder contract, List<Long> newScheduleIds) {
+        var newSchedules = purchaseScheduleRepository.findAllById(newScheduleIds)
             .stream()
             .filter(contract::isMatch)
             .toList();
 
-        var allSchedules = materialPurchaseScheduleRepository.findByContractId(contract.getId());
+        var allSchedules = purchaseScheduleRepository.findByPurchaseOrder_Id(contract.getId());
         allSchedules.addAll(newSchedules);
 
         contract.bindSchedules(allSchedules);
 
-        materialPurchaseContractEntryRepository.saveAll(contract.getEntries());
-        materialPurchaseContractRepository.save(contract);
-        materialPurchaseScheduleRepository.saveAll(allSchedules);
+        purchaseOrderEntryRepository.saveAll(contract.getEntries());
+        purchaseOrderRepository.save(contract);
+        purchaseScheduleRepository.saveAll(allSchedules);
 
-        generateContractFileIfPossible(contract);
+        generateContractIfPossible(contract);
     }
 
     /**
@@ -226,28 +233,28 @@ public class PurchaseManager {
      * 3. 重新绑定剩余计划
      * 4. 同步物料需求状态
      */
-    public void removeScheduleFromContract(MaterialPurchaseContract contract, MaterialPurchaseSchedule purchaseSchedule) {
+    public void removeScheduleFromContract(PurchaseOrder contract, PurchaseSchedule purchaseSchedule) {
         var affectedRequest = purchaseSchedule.getRequest();
 
-        var allSchedules = materialPurchaseScheduleRepository.findByContractId(contract.getId());
+        var allSchedules = purchaseScheduleRepository.findByPurchaseOrder_Id(contract.getId());
 
         for (var schedule : allSchedules) {
-            schedule.setContractEntry(null);
+            schedule.setPurchaseOrderEntry(null);
             if (schedule.hasTheSameId(purchaseSchedule)) {
                 schedule.clearContract();
             }
         }
-        materialPurchaseScheduleRepository.saveAll(allSchedules);
-        materialPurchaseScheduleRepository.flush();
+        purchaseScheduleRepository.saveAll(allSchedules);
+        purchaseScheduleRepository.flush();
 
-        var remainingSchedules = materialPurchaseScheduleRepository.findByContractId(contract.getId());
+        var remainingSchedules = purchaseScheduleRepository.findByPurchaseOrder_Id(contract.getId());
 
         contract.bindSchedules(remainingSchedules);
-        materialPurchaseContractEntryRepository.saveAll(contract.getEntries());
-        materialPurchaseContractRepository.saveAndFlush(contract);
+        purchaseOrderEntryRepository.saveAll(contract.getEntries());
+        purchaseOrderRepository.saveAndFlush(contract);
 
         if (affectedRequest != null) {
-            var allPurchaseSchedules = materialPurchaseScheduleRepository.findByRequestId(affectedRequest.getId());
+            var allPurchaseSchedules = purchaseScheduleRepository.findByRequestId(affectedRequest.getId());
             affectedRequest.updateQuantity(allPurchaseSchedules);
             materialRequestRepository.save(affectedRequest);
 
@@ -258,7 +265,7 @@ public class PurchaseManager {
             }
         }
 
-        generateContractFileIfPossible(contract);
+        generateContractIfPossible(contract);
     }
 
     /**
@@ -267,18 +274,18 @@ public class PurchaseManager {
      * 2. 内存中关联明细与收货数据
      * 3. 批量更新明细汇总值
      */
-    public void refreshContractReceiptTotals(MaterialPurchaseContract contract) {
-        var entries = materialPurchaseContractEntryRepository.findByContractId(contract.getId());
-        var statuses = List.of(MaterialPurchaseReceiptStatus.DRAFT, MaterialPurchaseReceiptStatus.CANCELED, MaterialPurchaseReceiptStatus.EFFECTIVE);
-        var items = materialPurchaseReceiptItemRepository.findByContractIdAndReceiptStatusIn(contract.getId(), statuses);
+    public void refreshContractReceiptTotals(PurchaseOrder contract) {
+        var entries = purchaseOrderEntryRepository.findByPurchaseOrder_Id(contract.getId());
+        var statuses = List.of(MaterialReceiptStatus.DRAFT, MaterialReceiptStatus.CANCELED, MaterialReceiptStatus.EFFECTIVE);
+        var items = materialBatchRepository.findByOrderIdAndReceiptStatusIn(contract.getId(), statuses);
 
         for (var entry : entries) {
             var entryItems = items.stream()
-                .filter(item -> item.getContractEntry().hasTheSameId(entry))
+                .filter(item -> item.getPurchaseOrderEntry().hasTheSameId(entry))
                 .toList();
             entry.update(entryItems);
         }
-        materialPurchaseContractEntryRepository.saveAll(entries);
+        purchaseOrderEntryRepository.saveAll(entries);
     }
 
     // ==================== 采购计划 ====================
@@ -291,14 +298,14 @@ public class PurchaseManager {
      * 流程：校验物料需求有效 → 保存采购计划 → 更新物料需求数量
      * </p>
      */
-    public void createSchedule(MaterialPurchaseSchedule purchaseSchedule) {
+    public void createSchedule(PurchaseSchedule purchaseSchedule) {
         var request = purchaseSchedule.getRequest();
         // 规则：物料需求有效才允许创建采购计划
         if (!request.isEffective()) {
             throw BusinessException.of("物料采购需求已作废，不允许创建采购计划");
         }
-        materialPurchaseScheduleRepository.save(purchaseSchedule);
-        var allPurchaseSchedules = materialPurchaseScheduleRepository.findByRequestId(request.getId());
+        purchaseScheduleRepository.save(purchaseSchedule);
+        var allPurchaseSchedules = purchaseScheduleRepository.findByRequestId(request.getId());
         request.updateQuantity(allPurchaseSchedules);
         materialRequestRepository.save(request);
     }
@@ -311,12 +318,12 @@ public class PurchaseManager {
      * 流程：删除采购计划 → 更新物料需求数量 → 清理无效需求 → 同步采购完成状态
      * </p>
      */
-    public void deleteSchedule(MaterialPurchaseSchedule purchaseSchedule) {
+    public void deleteSchedule(PurchaseSchedule purchaseSchedule) {
         var request = purchaseSchedule.getRequest();
 
-        materialPurchaseScheduleRepository.delete(purchaseSchedule);
+        purchaseScheduleRepository.delete(purchaseSchedule);
 
-        var allPurchaseSchedules = materialPurchaseScheduleRepository.findByRequestId(request.getId());
+        var allPurchaseSchedules = purchaseScheduleRepository.findByRequestId(request.getId());
         request.updateQuantity(allPurchaseSchedules);
         materialRequestRepository.save(request);
 
@@ -386,7 +393,7 @@ public class PurchaseManager {
 
         if (request.getBulkMaterial() != null) {
             var bomMaterial = bulkMaterialRepository.require(request.getBulkMaterial().getId());
-            var purchaseCount = materialPurchaseScheduleRepository.countByBulkMaterial_Id(bomMaterial.getId());
+            var purchaseCount = purchaseScheduleRepository.countByBulkMaterial_Id(bomMaterial.getId());
             // 规则：有采购计划标记进行中，无采购计划标记待定
             if (purchaseCount > 0) {
                 bomMaterial.setProgress(BulkMaterialProgress.ONGOING);

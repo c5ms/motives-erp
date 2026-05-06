@@ -1,7 +1,9 @@
 package com.motiveschina.erp.application.controller;
 
+import com.motiveschina.erp.application.model.dto.SampleOrderChargeDto;
 import com.motiveschina.erp.application.model.dto.SampleOrderDeliveryDto;
 import com.motiveschina.erp.application.model.dto.SampleOrderDto;
+import com.motiveschina.erp.application.model.dto.SampleOrderItemDto;
 import com.motiveschina.erp.application.model.dto.SampleOrderReceiptDto;
 import com.motiveschina.erp.application.model.query.SampleOrderQuery;
 import com.motiveschina.erp.application.service.SampleOrderDeliveryService;
@@ -78,8 +80,8 @@ public class SampleOrderController {
 
     @Operation(summary = "保存打样条目")
     @PostMapping("sampleOrder.saveItems")
-    public List<SampleOrderDto.SampleOrderItemDto> saveItems(@Parameter(description = "打样单ID") @RequestParam Long orderId,
-                                                             @RequestBody List<SampleOrderDto.SampleOrderItemDto> itemDtos) {
+    public List<SampleOrderItemDto> saveItems(@Parameter(description = "打样单ID") @RequestParam Long orderId,
+                                                             @RequestBody List<SampleOrderItemDto> itemDtos) {
         return sampleOrderService.saveItems(orderId, itemDtos);
     }
 
@@ -92,8 +94,8 @@ public class SampleOrderController {
 
     @Operation(summary = "保存收费明细")
     @PostMapping("sampleOrder.saveCharges")
-    public List<SampleOrderDto.SampleOrderChargeDto> saveCharges(@Parameter(description = "打样单ID") @RequestParam Long orderId,
-                                                                 @RequestBody List<SampleOrderDto.SampleOrderChargeDto> chargeDtos) {
+    public List<SampleOrderChargeDto> saveCharges(@Parameter(description = "打样单ID") @RequestParam Long orderId,
+                                                                 @RequestBody List<SampleOrderChargeDto> chargeDtos) {
         return sampleOrderService.saveCharges(orderId, chargeDtos);
     }
 

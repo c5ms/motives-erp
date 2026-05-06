@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.controller;
 import com.motiveschina.erp.application.model.command.BulkOrderChangeStyleCommand;
 import com.motiveschina.erp.application.model.command.BulkOrderSaveCommand;
 import com.motiveschina.erp.application.model.dto.BulkOrderDto;
+import com.motiveschina.erp.application.model.dto.BulkOrderItemDto;
 import com.motiveschina.erp.application.model.query.BulkOrderQuery;
 import com.motiveschina.erp.application.service.BulkOrderService;
 import com.motiveschina.erp.domain.core.no.OrderNo;
@@ -80,8 +81,8 @@ public class BulkOrderController {
 
     @Operation(summary = "保存订单明细")
     @PostMapping("bulkOrder.saveItems")
-    public List<BulkOrderDto.BulkOrderItemDto> saveItems(@Parameter(description = "订单ID") @RequestParam Long orderId,
-                                                         @RequestBody List<BulkOrderDto.BulkOrderItemDto> itemDtos) {
+    public List<BulkOrderItemDto> saveItems(@Parameter(description = "订单ID") @RequestParam Long orderId,
+                                                         @RequestBody List<BulkOrderItemDto> itemDtos) {
         return bulkOrderService.saveItems(orderId, itemDtos);
     }
 

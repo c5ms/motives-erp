@@ -16,8 +16,8 @@ public class PaymentRequestAdvanceOffsetDto {
     @Schema(description = "预付款付款申请ID")
     private Long advancePaymentRequestId;
 
-    @Schema(description = "预付款关联采购合同ID")
-    private Long advanceMaterialPurchaseContractId;
+    @Schema(description = "预付款关联采购单ID")
+    private Long advancePurchaseOrderId;
 
     @Schema(description = "预付款关联加工合同ID")
     private Long advanceProductionContractId;

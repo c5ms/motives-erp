@@ -24,14 +24,14 @@ public class InvoiceMatchRequestItem extends AbstractDomainRoot {
     @JoinColumn(name = "invoice_match_request_id", nullable = false)
     private InvoiceMatchRequest request;
 
-    @Column(name = "material_purchase_settlement_id")
-    private Long materialPurchaseSettlementId;
+    @Column(name = "purchase_settlement_id")
+    private Long settlementId;
 
-    @Column(name = "material_purchase_receipt_id")
-    private Long materialPurchaseReceiptId;
+    @Column(name = "material_receipt_id")
+    private Long materialReceiptId;
 
-    @Column(name = "material_purchase_receipt_item_id")
-    private Long materialPurchaseReceiptItemId;
+    @Column(name = "material_batch_id")
+    private Long materialBatchId;
 
     @OneToMany(mappedBy = "matchItem", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<InvoiceUsageDetail> invoiceDetails = Lists.newArrayList();

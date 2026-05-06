@@ -82,7 +82,7 @@ import { useTemplateRef } from 'vue';
 import type { FormInstance } from 'element-plus';
 import { get } from '@vueuse/core';
 import type { MaterialSampleOrderDto } from '@/application/model/dto/MaterialSampleOrderDto';
-import materialSampleApi from '@/application/api/materialSampleApi.ts';
+import materialSampleOrderApi from '@/application/api/materialSampleOrderApi.ts';
 import Notifier from '@/framework/util/Notifier.ts';
 import { Back, Check, CircleCheck, Delete, Document, Edit, VideoPlay } from '@element-plus/icons-vue';
 import MaterialDevOrderService from '@/application/service/MaterialSampleOrderService.ts';
@@ -107,7 +107,7 @@ const orderForm = useTemplateRef<FormInstance>('orderForm');
 const loadOrder = async () => {
   try {
     orderDetail.startLoading();
-    const data = await materialSampleApi.getById(props.id);
+    const data = await materialSampleOrderApi.getById(props.id);
     orderDetail.load(data);
   } finally {
     orderDetail.finishLoading();
@@ -123,7 +123,7 @@ const handleSaveOrder = async () => {
   try {
     await get(orderForm)?.validate();
     orderDetail.startWriting();
-    const saved = await materialSampleApi.save(orderDetail.data!);
+    const saved = await materialSampleOrderApi.save(orderDetail.data!);
     orderDetail.merge(saved);
     orderDetail.endEdit();
     get(orderForm)?.clearValidate();
@@ -138,7 +138,7 @@ const handleSubmit = async () => {
   try {
     await Notifier.messageConfirm('确认提交该物料开发单吗？');
     orderDetail.startWriting();
-    const resp = await materialSampleApi.submit(orderDetail.data!.id!);
+    const resp = await materialSampleOrderApi.submit(orderDetail.data!.id!);
     orderDetail.merge(resp);
     Notifier.messageSuccess('已提交');
     emits('saved');
@@ -151,7 +151,7 @@ const handleStartProcess = async () => {
   try {
     await Notifier.messageConfirm('确认开始办理吗？');
     orderDetail.startWriting();
-    const resp = await materialSampleApi.startProcess(orderDetail.data!.id!);
+    const resp = await materialSampleOrderApi.startProcess(orderDetail.data!.id!);
     orderDetail.merge(resp);
     Notifier.messageSuccess('已开始办理');
     emits('saved');
@@ -164,7 +164,7 @@ const handleCompleteProcess = async () => {
   try {
     await Notifier.messageConfirm('确认完成办理吗？');
     orderDetail.startWriting();
-    const resp = await materialSampleApi.completeProcess(orderDetail.data!.id!);
+    const resp = await materialSampleOrderApi.completeProcess(orderDetail.data!.id!);
     orderDetail.merge(resp);
     Notifier.messageSuccess('已完成办理');
     emits('saved');
@@ -177,7 +177,7 @@ const handleDelete = async () => {
   try {
     await Notifier.messageConfirm('确认删除该物料开发单吗？');
     orderDetail.startWriting();
-    await materialSampleApi.delete(orderDetail.data!.id!);
+    await materialSampleOrderApi.delete(orderDetail.data!.id!);
     Notifier.messageSuccess('已删除');
     emits('deleted');
   } finally {

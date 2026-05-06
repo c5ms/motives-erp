@@ -102,8 +102,8 @@ public class GarmentInvoiceCounterpartItem extends AbstractDomainRoot {
         item.setFactory(mc.getFactory());
         item.setCompany(mc.getCompany());
         item.setMaterialColor(mc.getMaterialColor());
-        if (mc.getContractNo() != null) {
-            item.setContractNo(mc.getContractNo().toString());
+        if (mc.getPurchaseOrderNo() != null) {
+            item.setContractNo(mc.getPurchaseOrderNo().toString());
         }
         item.setCurrency(mc.getCurrency());
         item.setQty(mc.getConsumeQty());

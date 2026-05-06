@@ -11,6 +11,7 @@ import com.motiveschina.erp.application.model.vo.ForwarderVo;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBooking;
 import com.motiveschina.erp.domain.financial.settlement.DeliveryBookingSettlement;
 import com.motiveschina.erp.domain.financial.settlement.DeliveryBookingSettlementFee;
+import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.framework.core.DomainRoot;
 import com.motiveschina.erp.framework.core.action.ActionManager;
 import lombok.RequiredArgsConstructor;
@@ -89,15 +90,13 @@ public class DeliveryBookingSettlementConverter {
 
         vo.setBuyerId(Optional.ofNullable(b.getBuyer())
             .map(DomainRoot::getId).orElse(null));
-        vo.setBuyer(Optional.ofNullable(b.getBuyer())
-            .map(buyer -> BeanUtil.copyProperties(buyer, CompanyVo.class))
-            .orElse(null));
+        vo.setBuyerName(Optional.ofNullable(b.getBuyer())
+            .map(Company::getName).orElse(null));
 
         vo.setSellerId(Optional.ofNullable(b.getSellers())
             .map(DomainRoot::getId).orElse(null));
-        vo.setSeller(Optional.ofNullable(b.getSellers())
-            .map(seller -> BeanUtil.copyProperties(seller, CompanyVo.class))
-            .orElse(null));
+        vo.setSellerName(Optional.ofNullable(b.getSellers())
+            .map(Company::getName).orElse(null));
 
         return vo;
     }

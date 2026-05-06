@@ -23,7 +23,7 @@
               <el-table :data="row.settlements" border row-key="id" size="small">
                 <el-table-column fixed label="结算单编号" min-width="130">
                   <template #default="{ row: s }">
-                    <material-purchase-settlement-link v-if="paymentRequest?.biz === 'PURCHASE'" :settlement-id="s.id" :settlement-no="s.no?.toString()" />
+                    <purchase-settlement-link v-if="paymentRequest?.biz === 'PURCHASE'" :settlement-id="s.id" :settlement-no="s.no?.toString()" />
                     <production-settlement-link v-else :settlement-id="s.id" :settlement-no="s.no?.toString()" />
                   </template>
                 </el-table-column>
@@ -92,7 +92,7 @@
         </el-table-column>
         <el-table-column label="合同编号" min-width="140">
           <template #default="{ row }">
-            <purchase-contract-link v-if="paymentRequest?.biz === 'PURCHASE'" :contract-id="row.contractId" :contract-no="row.contractNo?.toString?.() ?? row.contractNo" />
+            <purchase-order-link v-if="paymentRequest?.biz === 'PURCHASE'" :contract-id="row.contractId" :contract-no="row.contractNo?.toString?.() ?? row.contractNo" />
             <production-contract-link v-else :contract-id="row.contractId" :contract-no="row.contractNo?.toString?.() ?? row.contractNo" />
           </template>
         </el-table-column>
@@ -133,7 +133,7 @@
     </div>
   </app-panel>
 
-  <MaterialPurchaseSettlementSelectWindowForPayment v-if="paymentRequest?.biz === 'PURCHASE'" v-model="showSelectWindow" :payment-request-id="paymentRequest!.id!" @change="handleSelectSettlement" />
+  <PurchaseSettlementSelectWindowForPayment v-if="paymentRequest?.biz === 'PURCHASE'" v-model="showSelectWindow" :payment-request-id="paymentRequest!.id!" @change="handleSelectSettlement" />
 
   <ProductionSettlementSelectWindowForPayment v-if="paymentRequest?.biz === 'PRODUCTION'" v-model="showSelectWindow" :payment-request-id="paymentRequest!.id!" @change="handleSelectSettlement" />
 </template>
@@ -148,20 +148,20 @@ import { SystemConsts } from '@/application/common/SystemConsts';
 import { expectedAdvanceOffsetTotal, moneyAmountEquals, netPayableBySettlementIdForContract, roundMoneyAmount } from './paymentUtils';
 import paymentRequestApi from '@/application/api/paymentRequestApi';
 import type { PaymentRequestDto } from '@/application/model/dto/PaymentRequestDto';
-import type { MaterialPurchaseSettlementDto } from '@/application/model/dto/MaterialPurchaseSettlementDto';
+import type { PurchaseSettlementDto } from '@/application/model/dto/PurchaseSettlementDto';
 import type { ProductionSettlementDto } from '@/application/model/dto/ProductionSettlementDto';
 import type { PaymentRequestContractAdvanceGroupDto } from '@/application/model/dto/PaymentRequestContractAdvanceGroupDto';
 import Notifier from '@/framework/util/Notifier';
 import utils from '@/framework/util/Utils';
 import ProductionSettlementSelectWindowForPayment from '@/application/view/support/select/ProductionSettlementSelectWindowForPayment.vue';
-import MaterialPurchaseSettlementSelectWindowForPayment from '@/application/view/support/select/MaterialPurchaseSettlementSelectWindowForPayment.vue';
-import MaterialPurchaseSettlementLink from '@/application/view/support/link/MaterialPurchaseSettlementLink.vue';
+import PurchaseSettlementSelectWindowForPayment from '@/application/view/support/select/PurchaseSettlementSelectWindowForPayment.vue';
+import PurchaseSettlementLink from '@/application/view/support/link/PurchaseSettlementLink.vue';
 import ProductionSettlementLink from '@/application/view/support/link/ProductionSettlementLink.vue';
-import PurchaseContractLink from '@/application/view/support/link/MaterialPurchaseContractLink.vue';
+import PurchaseOrderLink from '@/application/view/support/link/PurchaseOrderLink.vue';
 import ProductionContractLink from '@/application/view/support/link/ProductionContractLink.vue';
 
 type ContractRow = PaymentRequestContractAdvanceGroupDto & {
-  settlements: Array<MaterialPurchaseSettlementDto | ProductionSettlementDto>;
+  settlements: Array<PurchaseSettlementDto | ProductionSettlementDto>;
 };
 
 const props = defineProps<{
@@ -181,7 +181,7 @@ const draftAmounts = reactive<Record<number, number | undefined>>({});
 
 const settlementStatusDict = computed(() => {
   if (props.paymentRequest?.biz === 'PURCHASE') {
-    return SysDictionary.MaterialPurchaseSettlementStatus;
+    return SysDictionary.PurchaseSettlementStatus;
   }
   return SysDictionary.ProductionSettlementStatus;
 });
@@ -201,11 +201,11 @@ function buildRowsFromSettlementsOnly(): ContractRow[] {
   const list = settlements.value;
   const map = new Map<number, ContractRow>();
   for (const s of list) {
-    const cid = s.contractId!;
+    const cid = 'purchaseOrderId' in s ? s.purchaseOrderId! : ('productionContractId' in s ? s.productionContractId! : 0);
     if (!map.has(cid)) {
       map.set(cid, {
         contractId: cid,
-        contractNo: s.contract?.no?.toString(),
+        contractNo: ('purchaseOrder' in s ? s.purchaseOrder : ('productionContract' in s ? s.productionContract : undefined))?.no?.toString(),
         settlementTotalAmount: 0,
         eligibleAdvances: [],
         settlements: [],
@@ -222,7 +222,7 @@ const contractRows = computed((): ContractRow[] => {
   if (advanceGroups.value.length > 0) {
     return advanceGroups.value.map(g => ({
       ...g,
-      settlements: settlements.value.filter(s => s.contractId === g.contractId),
+      settlements: settlements.value.filter(s => ('purchaseOrderId' in s ? s.purchaseOrderId : ('productionContractId' in s ? s.productionContractId : 0)) === g.contractId),
     }));
   }
   return buildRowsFromSettlementsOnly();
@@ -288,7 +288,7 @@ function sumAdvanceOffsetsFromPaymentRequest(contractId: number): number {
   const lines = props.paymentRequest?.advanceOffsets ?? [];
   let sum = 0;
   for (const line of lines) {
-    const cid = biz === 'PURCHASE' ? line.advanceMaterialPurchaseContractId : line.advanceProductionContractId;
+    const cid = biz === 'PURCHASE' ? line.advancePurchaseOrderId : line.advanceProductionContractId;
     if (cid === contractId) {
       sum += Number(line.amount) || 0;
     }
@@ -335,7 +335,7 @@ function contractNetPayable(row: ContractRow): number {
   return v < 0 ? 0 : v;
 }
 
-function settlementNetPayableDisplay(s: MaterialPurchaseSettlementDto | ProductionSettlementDto, row: ContractRow): number {
+function settlementNetPayableDisplay(s: PurchaseSettlementDto | ProductionSettlementDto, row: ContractRow): number {
   if (!props.canEdit && s.netPayableAfterAdvanceOffset != null && s.netPayableAfterAdvanceOffset !== undefined) {
     return Number(s.netPayableAfterAdvanceOffset);
   }
@@ -353,7 +353,7 @@ function settlementNetPayableDisplay(s: MaterialPurchaseSettlementDto | Producti
   return roundMoneyAmount(Number(s.totalAmount ?? 0));
 }
 
-function settlementOffsetDisplay(s: MaterialPurchaseSettlementDto | ProductionSettlementDto, row: ContractRow): number {
+function settlementOffsetDisplay(s: PurchaseSettlementDto | ProductionSettlementDto, row: ContractRow): number {
   if (!props.canEdit && s.allocatedAdvanceOffsetAmount != null && s.allocatedAdvanceOffsetAmount !== undefined) {
     return roundMoneyAmount(Number(s.allocatedAdvanceOffsetAmount));
   }
@@ -367,7 +367,7 @@ const handleAddSettlement = () => {
   showSelectWindow.value = true;
 };
 
-const handleSelectSettlement = async (settlement: MaterialPurchaseSettlementDto | ProductionSettlementDto | null) => {
+const handleSelectSettlement = async (settlement: PurchaseSettlementDto | ProductionSettlementDto | null) => {
   if (!settlement?.id) return;
 
   try {
@@ -383,7 +383,7 @@ const handleSelectSettlement = async (settlement: MaterialPurchaseSettlementDto 
   }
 };
 
-const handleRemoveSettlement = async (settlement: MaterialPurchaseSettlementDto | ProductionSettlementDto) => {
+const handleRemoveSettlement = async (settlement: PurchaseSettlementDto | ProductionSettlementDto) => {
   await Notifier.messageConfirm('确定移除该结算单吗？');
   try {
     loading.value = true;

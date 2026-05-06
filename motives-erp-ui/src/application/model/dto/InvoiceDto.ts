@@ -7,24 +7,20 @@ export interface InvoiceDto {
   createAt?: string;
   updateAt?: string;
   status?: string;
-
   invoiceNo?: string;
   invoiceDate?: string;
   buyName?: string;
   buyNo?: string;
   sellName?: string;
   sellNo?: string;
-
   amount?: number;
   tax?: number;
   taxRate?: number;
-
-  items?: InvoiceItemDto[];
-
+  items?: Array<InvoiceItemDto>;
   totalAmount?: number;
   matchedAmount?: number;
   surplusAmount?: number;
-  usageDetails?: InvoiceReceiptUsageDetailDto[];
   remarks?: string;
   fileName?: string;
+  usageDetails?: Array<InvoiceReceiptUsageDetailDto>;
 }

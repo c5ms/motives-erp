@@ -24,9 +24,9 @@
             <span v-else>-</span>
           </el-descriptions-item>
           <el-descriptions-item label="相关业务" :span="2">
-            <div v-if="detail.data.bulkOrder || detail.data.materialPurchaseOrder" class="space-y-1">
+            <div v-if="detail.data.bulkOrder || detail.data.purchaseRequest" class="space-y-1">
               <bulk-order-cell v-if="detail.data.bulkOrder" :bulk-order="detail.data.bulkOrder" show-biz-type />
-              <material-purchase-order-cell v-if="detail.data.materialPurchaseOrder" :order="detail.data.materialPurchaseOrder" />
+              <purchase-request-cell v-if="detail.data.purchaseRequest" :order="detail.data.purchaseRequest" />
             </div>
             <span v-else>-</span>
           </el-descriptions-item>
@@ -105,7 +105,7 @@ import MaterialCell from '@/application/view/support/cell/MaterialCell.vue';
 import SupplierCell from '@/application/view/support/cell/SupplierCell.vue';
 import FactoryCell from '@/application/view/support/cell/FactoryCell.vue';
 import BulkOrderCell from '@/application/view/support/cell/BulkOrderCell.vue';
-import MaterialPurchaseOrderCell from '@/application/view/support/cell/MaterialPurchaseOrderCell.vue';
+import PurchaseRequestCell from '@/application/view/support/cell/PurchaseRequestCell.vue';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import utils from '@/framework/util/Utils.ts';
 import { SystemConsts } from '@/application/common/SystemConsts';

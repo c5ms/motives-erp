@@ -38,7 +38,7 @@ export class Application {
     app.use(this.router);
   }
 
-  public checkPermission(permissions: any[]) {
+  public checkPermission(permissions: string[]) {
     if (!this.useAuth) {
       return true;
     }

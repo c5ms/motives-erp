@@ -48,10 +48,10 @@ public class ProductionReport extends AbstractDomainRoot {
     private ProductionSchedule schedule;
 
     /**
-     * 合同 ID
+     * 采购单 ID
      */
-    @Column(name = "contract_id")
-    private Long contractId;
+    @Column(name = "order_id")
+    private Long orderId;
 
     /**
      * 客户
@@ -320,7 +320,7 @@ public class ProductionReport extends AbstractDomainRoot {
      * @param schedule 排产
      * @return 生产日报
      */
-    public ProductionReport withSchedule(ProductionSchedule schedule) {
+    public ProductionReport withProductionSchedule(ProductionSchedule schedule) {
         this.schedule = schedule;
         return this;
     }

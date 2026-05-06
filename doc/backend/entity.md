@@ -19,7 +19,7 @@
 | 金额字段 | 根据业务需要设置精度和 scale | `@Column(precision = 19, scale = 4)` |
 | 日期字段 | 使用 `LocalDate`（不含时分秒） | `private LocalDate signingDate` |
 
-### 完整示例
+### 关键示例
 
 ```java
 @Entity
@@ -27,24 +27,13 @@
 @Getter @Setter
 public class Customer extends AbstractDomainRoot {
 
-    // 用户输入 查询条件
     @Column(name = "code", length = 64, unique = true)
     private String code;
 
-    // 用户输入 必填
-    @Column(name = "name", length = 200, nullable = false)
-    private String name;
-
-    // 状态机控制 只能通过方法修改
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 32, nullable = false)
     private CustomerStatus status = CustomerStatus.DRAFT;
 
-    /**
-     * 提交客户
-     * 职责：状态流转
-     * 规则：仅草稿可提交
-     */
     public void submit() {
         AssertionUtils.must(this.status == CustomerStatus.DRAFT, "只有草稿可提交");
         this.status = CustomerStatus.ENABLED;
@@ -65,7 +54,7 @@ public class Customer extends AbstractDomainRoot {
 | 集合管理 | 主实体提供 `addItem/removeItem/findItem` | `public void addItem(MaterialPurchaseContractItem item)` |
 | 子实体命名 | Item/Entry/Fee/Schedule（不用 List/Detail） | `MaterialPurchaseContractItem` |
 
-### 完整示例
+### 关键示例
 
 ```java
 @Entity
@@ -84,18 +73,12 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
     public void removeItem(Long itemId) {
         this.items.removeIf(item -> item.hasTheSameId(itemId));
     }
-
-    public Optional<MaterialPurchaseContractItem> findItem(Long itemId) {
-        return this.items.stream()
-            .filter(item -> item.hasTheSameId(itemId))
-            .findFirst();
-    }
 }
 ```
 
 ---
 
-## 4. 生命周期方法
+## 3. 生命周期方法
 
 ### 聚合原则（先原子，后汇总）
 
@@ -123,21 +106,16 @@ public class MaterialPurchaseContract extends AbstractDomainRoot {
 | ❌ 禁止耗时操作 | 影响保存性能 | 不调用远程 API |
 | ❌ 禁止调用业务方法 | 保持职责单一 | 不调用 `submit()` |
 
-### 完整示例
+### 关键示例
 
 ```java
-/**
- * 汇总子明细数量，同步关联合同状态
- */
 @PrePersist
 @PreUpdate
 public void tidy() {
-    // 步骤1：汇总子明细数量
     this.scheduleQty = this.items.stream()
         .mapToInt(i -> i.getScheduleQty() != null ? i.getScheduleQty() : 0)
         .sum();
 
-    // 步骤2：根据关联合同状态更新自身状态
     if (this.contract != null) {
         this.status = switch (this.contract.getStatus()) {
             case DRAFT, REVOKED -> Status.CONTRACT_DRAFT;
@@ -149,7 +127,7 @@ public void tidy() {
 
 ---
 
-## 5. 上下游实体关系
+## 4. 上下游实体关系
 
 ### 规则清单（必须遵守）
 
@@ -159,22 +137,16 @@ public void tidy() {
 | 创建时从上游带出 | Customer、Style 等常用字段从上游复制 | `schedule.setCustomer(bulkOrder.getCustomer())` |
 | 提供静态工厂方法 | `public static Xxx create(上游)` | `public static ProductionSchedule create(BulkOrder bulkOrder)` |
 
-### 完整示例
+### 关键示例
 
 ```java
-/**
- * 生产排程
- * 定位：领域层核心实体
- */
 @Entity
 public class ProductionSchedule extends AbstractDomainRoot {
 
-    // 上游实体 创建时传入
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "bulk_order_id")
     private BulkOrder bulkOrder;
 
-    // 从bulkOrder继承 用来限定范围
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
     private Customer customer;

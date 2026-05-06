@@ -114,12 +114,12 @@ public class MaterialRegisterOrder extends AbstractDomainRoot {
     @Column(name = "remark")
     private String remark;
 
-    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "materialRegisterOrder", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MaterialRegisterOrderItem> items = new ArrayList<>();
 
     public MaterialRegisterOrderItem createItem() {
         var item = new MaterialRegisterOrderItem();
-        item.setOrder(this);
+        item.setMaterialRegisterOrder(this);
         this.items.add(item);
         return item;
     }

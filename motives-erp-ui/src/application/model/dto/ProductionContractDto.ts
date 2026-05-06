@@ -10,11 +10,11 @@ export interface ProductionContractDto {
   createAt?: string;
   updateAt?: string;
   $action?: {
-    edit: boolean;
-    submit: boolean;
-    delete: boolean;
-    revoke: boolean;
-    regenerateContract: boolean;
+    edit?: boolean;
+    submit?: boolean;
+    revoke?: boolean;
+    delete?: boolean;
+    regenerateContract?: boolean;
   };
   no?: string;
   productionFactoryId?: number;
@@ -22,15 +22,13 @@ export interface ProductionContractDto {
   customerId?: number;
   customer?: Partial<CustomerDto>;
   contractFileId?: number;
-  contractFile?: SysFileDto;
+  contractFile?: Partial<SysFileDto>;
   status?: string;
   totalAmountWithTax?: number;
   totalAmount?: number;
   taxAmount?: number;
   extraAmount?: number;
   productAmount?: number;
-  /** 本合同下已付款预付款单剩余可抵扣合计（创建预付款选合同时展示） */
-  advanceRemainingPoolAmount?: number;
   companyId?: number;
   company?: Partial<CompanyDto>;
   clauseId?: number;
@@ -43,7 +41,6 @@ export interface ProductionContractDto {
   paymentFactoryId?: number;
   paymentFactory?: Partial<FactoryDto>;
   paymentCurrency?: string;
-  currency?: string;
   paymentTerm?: string;
   totalQuantity?: number;
 }

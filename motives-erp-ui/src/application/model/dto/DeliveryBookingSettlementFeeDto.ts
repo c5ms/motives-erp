@@ -9,8 +9,6 @@ export interface DeliveryBookingSettlementFeeDto {
   actualAmount?: number;
   remark?: string;
   isCustom?: boolean;
-  /** 订舱费用是否已结算（仅订舱来源行） */
-  bookingFeeSettled?: boolean | null;
-  /** 所属结算单是否已付款 */
+  bookingFeeSettled?: boolean;
   settlementPaid?: boolean;
 }

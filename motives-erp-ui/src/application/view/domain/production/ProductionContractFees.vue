@@ -115,7 +115,6 @@ const saveAll = async () => {
     if (changed && changed.length > 0) {
       if (props.schedule?.id) {
         for (const item of changed) {
-          item.scheduleId = props.schedule.id;
           await productionContractApi.saveScheduleFee(props.schedule.id, item);
         }
       }
@@ -136,7 +135,6 @@ const saveAll = async () => {
 
 const handleAdd = () => {
   const newFee: ProductionContractFeeDto = {
-    scheduleId: props.schedule?.id,
     feeType: undefined,
     amount: undefined,
     remark: undefined,

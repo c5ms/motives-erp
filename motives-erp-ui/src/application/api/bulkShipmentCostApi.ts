@@ -1,28 +1,25 @@
 import client from '@/framework/util/apiClient.ts';
 import type { BulkMaterialCostDto } from '@/application/model/dto/BulkMaterialCostDto.ts';
 import type { BulkShipmentCostDetailDto } from '@/application/model/dto/BulkShipmentCostDetailDto.ts';
-import type { BulkShipmentCostDto } from '@/application/model/dto/BulkShipmentCostDto.ts';
-import type { BulkShipmentCostSummaryItemDto } from '@/application/model/dto/BulkShipmentCostSummaryItemDto.ts';
-import type { BulkShipmentCostSummaryQueryResultDto } from '@/application/model/dto/BulkShipmentCostSummaryQueryResultDto.ts';
-import type { BulkShipmentCostSummaryQuery } from '@/application/model/query/BulkShipmentCostSummaryQuery.ts';
-import type { BulkShipmentCostQuery } from '@/application/model/query/BulkShipmentCostQuery.ts';
-import type { BulkShipmentCostSaveCommand } from '@/application/model/command/BulkShipmentCostSaveCommand.ts';
+import type { BulkCostDto } from '@/application/model/dto/BulkCostDto.ts';
+import type { BulkCostQuery } from '@/application/model/query/BulkCostQuery.ts';
+import type { BulkCostSaveCommand } from '@/application/model/command/BulkCostSaveCommand.ts';
 import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto.ts';
 import type { CurrencyExchangeRateDto } from '@/application/model/dto/CurrencyExchangeRateDto.ts';
 import type { OtherFeeSimpleDto } from '@/application/model/dto/OtherFeeSimpleDto.ts';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 const bulkShipmentCostApi = {
-  query(params: BulkShipmentCostQuery, page: PageQuery) {
-    return client.get<PageResult<BulkShipmentCostDto>>('bulkShipmentCost.query', { ...params, ...page });
+  query(params: BulkCostQuery, page: PageQuery) {
+    return client.get<PageResult<BulkCostDto>>('bulkShipmentCost.query', { ...params, ...page });
   },
 
   getById(id: number) {
-    return client.get<BulkShipmentCostDto>('bulkShipmentCost.getById', { id });
+    return client.get<BulkCostDto>('bulkShipmentCost.getById', { id });
   },
 
   create(customerId: number, styleId: number) {
-    return client.post<BulkShipmentCostDto>(`bulkShipmentCost.create?customerId=${customerId}&styleId=${styleId}`);
+    return client.post<BulkCostDto>(`bulkShipmentCost.create?customerId=${customerId}&styleId=${styleId}`);
   },
 
   listAvailableShipments(customerId: number, styleId: number) {
@@ -42,35 +39,35 @@ const bulkShipmentCostApi = {
   },
 
   addShipments(costId: number, shipmentIds: number[]) {
-    return client.post<BulkShipmentCostDto>(`bulkShipmentCost.addShipments?costId=${costId}`, shipmentIds);
+    return client.post<BulkCostDto>(`bulkShipmentCost.addShipments?costId=${costId}`, shipmentIds);
   },
 
   removeShipment(costId: number, shipmentId: number) {
-    return client.post<BulkShipmentCostDto>(`bulkShipmentCost.removeShipment?costId=${costId}&shipmentId=${shipmentId}`);
+    return client.post<BulkCostDto>(`bulkShipmentCost.removeShipment?costId=${costId}&shipmentId=${shipmentId}`);
   },
 
-  save(command: BulkShipmentCostSaveCommand) {
-    return client.post<BulkShipmentCostDto>('bulkShipmentCost.save', command);
+  save(command: BulkCostSaveCommand) {
+    return client.post<BulkCostDto>('bulkShipmentCost.save', command);
   },
 
   submit(id: number) {
-    return client.post<BulkShipmentCostDto>(`bulkShipmentCost.submit?id=${id}`);
+    return client.post<BulkCostDto>(`bulkShipmentCost.submit?id=${id}`);
   },
 
   revoke(id: number) {
-    return client.post<BulkShipmentCostDto>(`bulkShipmentCost.revoke?id=${id}`);
+    return client.post<BulkCostDto>(`bulkShipmentCost.revoke?id=${id}`);
   },
 
   recalculate(costId: number) {
-    return client.post<BulkShipmentCostDto>(`bulkShipmentCost.recalculate?costId=${costId}`);
+    return client.post<BulkCostDto>(`bulkShipmentCost.recalculate?costId=${costId}`);
   },
 
   updateExchangeRates(costId: number, rates: CurrencyExchangeRateDto[]) {
-    return client.post<BulkShipmentCostDto>(`bulkShipmentCost.updateExchangeRates?costId=${costId}`, rates);
+    return client.post<BulkCostDto>(`bulkShipmentCost.updateExchangeRates?costId=${costId}`, rates);
   },
 
   updateCustomsTaxRates(costId: number, commands: { shipmentId: number; customsTaxRate: number }[]) {
-    return client.post<BulkShipmentCostDto>(`bulkShipmentCost.updateCustomsTaxRates?costId=${costId}`, commands);
+    return client.post<BulkCostDto>(`bulkShipmentCost.updateCustomsTaxRates?costId=${costId}`, commands);
   },
 
   delete(id: number) {
@@ -82,19 +79,11 @@ const bulkShipmentCostApi = {
   },
 
   linkOtherFee(costId: number, otherFeeId: number) {
-    return client.post<BulkShipmentCostDto>(`bulkShipmentCost.linkOtherFee?costId=${costId}&otherFeeId=${otherFeeId}`)
+    return client.post<BulkCostDto>(`bulkShipmentCost.linkOtherFee?costId=${costId}&otherFeeId=${otherFeeId}`)
   },
 
   unlinkOtherFee(costId: number, otherFeeId: number) {
-    return client.post<BulkShipmentCostDto>(`bulkShipmentCost.unlinkOtherFee?costId=${costId}&otherFeeId=${otherFeeId}`)
-  },
-
-  getSummary(costId: number) {
-    return client.get<BulkShipmentCostSummaryQueryResultDto>('bulkShipmentCost.getSummary', { costId });
-  },
-
-  querySummary(params: BulkShipmentCostSummaryQuery, page: PageQuery) {
-    return client.get<BulkShipmentCostSummaryQueryResultDto>('bulkShipmentCostSummary.query', { ...params, ...page });
+    return client.post<BulkCostDto>(`bulkShipmentCost.unlinkOtherFee?costId=${costId}&otherFeeId=${otherFeeId}`)
   },
 };
 

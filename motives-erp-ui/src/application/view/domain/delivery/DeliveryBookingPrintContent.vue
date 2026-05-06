@@ -10,10 +10,10 @@
             <tr>
               <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">发票号</td>
               <td class="border border-black px-1 py-1" colspan="3">{{ invoiceNosText }}</td>
-              <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">客户组</td>
-              <td class="border border-black px-1 py-1" colspan="3">{{ booking.customer?.groupName || '-' }}</td>
-              <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">业务员</td>
-              <td class="border border-black px-1 py-1" colspan="3">{{ booking.customer?.salesman || '-' }}</td>
+              <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">客户</td>
+              <td class="border border-black px-1 py-1" colspan="3">{{ booking.customer?.shortName || '-' }}</td>
+              <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">日期</td>
+              <td class="border border-black px-1 py-1" colspan="3">{{ formatDate(booking.createAt) }}</td>
             </tr>
             <tr>
               <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">订舱编号</td>

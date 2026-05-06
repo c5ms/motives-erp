@@ -41,18 +41,18 @@ public class StockCollateOrderConverter {
             .setActualEndDate(order.getActualEndDate())
             .setStatus(order.getStatus())
             .setRemark(order.getRemark())
-            .setItems(toItemDtos(order.getItems()))
+            .setItems(toBatchDtos(order.getItems()))
             .setCreateAt(order.getCreateAt())
             .setUpdateAt(order.getUpdateAt())
             ;
     }
 
-    private List<StockCollateOrderItemDto> toItemDtos(List<StockCollateOrderItem> items) {
+    private List<StockCollateOrderItemDto> toBatchDtos(List<StockCollateOrderItem> items) {
         if (items == null || items.isEmpty()) return Collections.emptyList();
-        return items.stream().map(this::toItemDto).toList();
+        return items.stream().map(this::toBatchDto).toList();
     }
 
-    public StockCollateOrderItemDto toItemDto(StockCollateOrderItem item) {
+    public StockCollateOrderItemDto toBatchDto(StockCollateOrderItem item) {
         if (item == null) return null;
         StockDto stock = item.getStockId() != null
             ? stockRepository.findById(item.getStockId()).map(this::toStockDto).orElse(null)

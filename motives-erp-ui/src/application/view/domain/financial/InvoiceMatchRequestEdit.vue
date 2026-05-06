@@ -94,7 +94,7 @@
             <el-button :disabled="!canEdit || !detail.data.supplierId" size="small" type="primary" @click="openSettlementDialog">添加结算</el-button>
           </div>
         </template>
-        <el-table ref="receiptTableRef" :data="pickReceiptItemRows" border max-height="calc(100vh - 300px)" row-key="receiptItemId" size="small" show-overflow-tooltip @selection-change="(rows: MaterialPurchaseSettlementPickReceiptItemDto[]) => (selectedReceiptItems = rows)">
+        <el-table ref="receiptTableRef" :data="pickReceiptItemRows" border max-height="calc(100vh - 300px)" row-key="materialBatchId" size="small" show-overflow-tooltip @selection-change="(rows: PurchaseSettlementPickReceiptItemDto[]) => (selectedReceiptItems = rows)">
           <el-table-column type="expand" width="40">
             <template #default="{ row }">
               <div class="p-4">
@@ -104,40 +104,40 @@
           </el-table-column>
           <el-table-column v-if="canEdit && selectedInvoices.length > 0" type="selection" width="40" />
           <el-table-column label="结算单号" prop="settlementNo" width="130" />
-          <el-table-column label="收料单号" prop="receiptNo" width="130" />
+          <el-table-column label="收料单号" prop="materialReceiptNo" width="130" />
           <el-table-column label="合同号" prop="contractNo" width="130" />
           <el-table-column label="收料日期" width="100">
-            <template #default="{ row }">{{ row.item?.receiptBatchDate || '-' }}</template>
+            <template #default="{ row }">{{ row.materialBatch?.materialReceiptBatchDate || '-' }}</template>
           </el-table-column>
           <el-table-column label="物料" min-width="240">
             <template #default="{ row }">
               <div class="text-xs leading-relaxed">
                 <div class="font-semibold flex items-center gap-1">
-                  <span v-if="row.item?.material?.id" class="text-gray-500">#{{ row.item.material.id }}</span>
-                  <span>{{ row.item?.material?.supplierArticle || '-' }}</span>
+                  <span v-if="row.materialBatch?.material?.id" class="text-gray-500">#{{ row.materialBatch.material.id }}</span>
+                  <span>{{ row.materialBatch?.material?.supplierArticle || '-' }}</span>
                 </div>
                 <div class="flex flex-wrap gap-x-3 text-gray-500">
-                  <span v-if="row.item?.material?.invoiceName">品名: {{ row.item.material.invoiceName }}</span>
-                  <span v-if="row.item?.material?.color">颜色: {{ row.item.material.color }}</span>
-                  <span v-if="row.item?.material?.specification">规格: {{ row.item.material.specification }}</span>
-                  <span v-if="row.item?.material?.composition">成分: {{ row.item.material.composition }}</span>
+                  <span v-if="row.materialBatch?.material?.invoiceName">品名: {{ row.materialBatch.material.invoiceName }}</span>
+                  <span v-if="row.materialBatch?.material?.color">颜色: {{ row.materialBatch.material.color }}</span>
+                  <span v-if="row.materialBatch?.material?.specification">规格: {{ row.materialBatch.material.specification }}</span>
+                  <span v-if="row.materialBatch?.material?.composition">成分: {{ row.materialBatch.material.composition }}</span>
                 </div>
               </div>
             </template>
           </el-table-column>
           <el-table-column align="right" label="结算数量" width="80">
-            <template #default="{ row }">{{ utils.formatter.number(row.item?.settledQty, { digits: 2 }) }}</template>
+            <template #default="{ row }">{{ utils.formatter.number(row.materialBatch?.settledQty, { digits: 2 }) }}</template>
           </el-table-column>
           <el-table-column align="right" label="结算单价" width="90">
-            <template #default="{ row }">{{ moneyCn(row.item?.settledUnitPrice) }}</template>
+            <template #default="{ row }">{{ moneyCn(row.materialBatch?.settledUnitPrice) }}</template>
           </el-table-column>
           <el-table-column align="right" label="结算金额" width="100">
-            <template #default="{ row }">{{ moneyCn(row.item?.settledAmount) }}</template>
+            <template #default="{ row }">{{ moneyCn(row.materialBatch?.settledAmount) }}</template>
           </el-table-column>
           <el-table-column label="开票情况" min-width="140">
             <template #default="{ row }">
               <div class="text-xs space-y-1">
-                <progress-line :value="invoicedAmountForRow(row)" :total="row.item?.settledAmount ?? 0" percentage-mode />
+                <progress-line :value="invoicedAmountForRow(row)" :total="row.materialBatch?.settledAmount ?? 0" percentage-mode />
                 <div v-if="rowUninvoicedAmount(row) > 0" class="text-orange-600 font-semibold">未开票: {{ moneyCn(rowUninvoicedAmount(row)) }}</div>
               </div>
             </template>
@@ -154,7 +154,7 @@
     </div>
 
     <invoice-pick-dialog v-model="invoiceDialogVisible" :exclude-invoice-ids="detail.data?.invoiceIds ?? []" :preset-invoices="selectedInvoices" @confirm="onInvoicePickConfirm" />
-    <purchase-settlement-pick-dialog v-if="settlementDialogVisible" v-model="settlementDialogVisible" :preset-item-ids="(detail.data?.items ?? []).map(x => x.materialPurchaseReceiptItemId).filter(Boolean) as number[]" @confirm="onSettlementPickConfirm" />
+    <purchase-settlement-pick-dialog v-if="settlementDialogVisible" v-model="settlementDialogVisible" :preset-item-ids="(detail.data?.items ?? []).map(x => x.materialBatchId).filter(Boolean) as number[]" @confirm="onSettlementPickConfirm" />
     <invoice-usage-pick-dialog v-model="invoiceUsageDialogVisible" :invoices="selectedInvoices" :preset-allocations="invoiceUsageDialogPreset.allocations ?? []" @confirm="onInvoiceUsageConfirm" />
     <invoice-batch-allocate-dialog v-model="batchAllocateDialogVisible" :invoices="selectedInvoices" :receipt-items="batchAllocateSelectedRows" @confirm="onBatchAllocateConfirm" />
     <el-dialog v-model="invoiceDetailsViewerVisible" destroy-on-close title="开票明细" width="600px">
@@ -176,7 +176,7 @@
     <el-dialog v-model="invoiceSurplusUsageViewerVisible" destroy-on-close title="发票分配明细" width="900px">
       <el-table :data="invoiceSurplusUsageViewerRows" border size="small">
         <el-table-column label="结算单号" prop="settlementNo" width="130" />
-        <el-table-column label="收料单号" prop="receiptNo" width="130" />
+        <el-table-column label="收料单号" prop="materialReceiptNo" width="130" />
         <el-table-column label="物料" min-width="200">
           <template #default="{ row }">
             <div class="text-xs">
@@ -217,7 +217,7 @@ import ProgressLine from '@/application/view/common/ProgressLine.vue';
 import SupplierSelectV2 from '@/application/view/support/select/SupplierSelectV2.vue';
 import invoiceMatchRequestApi from '@/application/api/invoiceMatchRequestApi.ts';
 import invoiceApi from '@/application/api/invoiceApi.ts';
-import materialPurchaseReceiptApi from '@/application/api/materialPurchaseReceiptApi.ts';
+import materialReceiptApi from '@/application/api/materialReceiptApi.ts';
 import InvoicePickDialog from '@/application/view/domain/financial/InvoicePickDialog.vue';
 import InvoiceUsagePickDialog from '@/application/view/domain/financial/InvoiceUsagePickDialog.vue';
 import InvoiceBatchAllocateDialog from '@/application/view/domain/financial/InvoiceBatchAllocateDialog.vue';
@@ -227,9 +227,9 @@ import PurchaseSettlementPickDialog from '@/application/view/domain/financial/Pu
 import type { InvoiceMatchProgressDto } from '@/application/model/dto/InvoiceMatchProgressDto.ts';
 import type { InvoiceMatchRequestBatchAllocateCommand } from '@/application/model/command/InvoiceMatchRequestBatchAllocateCommand.ts';
 import type { InvoiceMatchRequestDto } from '@/application/model/dto/InvoiceMatchRequestDto.ts';
-import type { InvoiceMatchRequestItemInvoiceUsageDetailDto } from '@/application/model/dto/InvoiceMatchRequestItemDto.ts';
+import type { InvoiceMatchRequestItemInvoiceUsageDetailDto } from '@/application/model/dto/InvoiceMatchRequestItemInvoiceUsageDetailDto.ts';
 import type { InvoiceDto } from '@/application/model/dto/InvoiceDto.ts';
-import type { MaterialPurchaseSettlementPickReceiptItemDto } from '@/application/model/dto/MaterialPurchaseSettlementPickReceiptItemDto.ts';
+import type { PurchaseSettlementPickReceiptItemDto } from '@/application/model/dto/PurchaseSettlementPickReceiptItemDto.ts';
 import type { ElTable } from 'element-plus';
 import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
@@ -246,7 +246,7 @@ const router = useRouter();
 
 const detail = useDataDetail<InvoiceMatchRequestDto>();
 const selectedInvoices = ref<InvoiceDto[]>([]);
-const pickReceiptItemRows = ref<MaterialPurchaseSettlementPickReceiptItemDto[]>([]);
+const pickReceiptItemRows = ref<PurchaseSettlementPickReceiptItemDto[]>([]);
 const prevSupplierId = ref<number | undefined>(undefined);
 
 const invoiceDialogVisible = ref(false);
@@ -259,18 +259,18 @@ const invoiceDetailsViewerRows = ref<Array<{ invoiceId?: number; invoiceNo?: str
 const invoiceSurplusUsageViewerVisible = ref(false);
 const invoiceSurplusUsageViewerRows = ref<
   Array<{
-    materialPurchaseReceiptItemId?: number;
+    materialBatchId?: number;
     usedAmountWithTax?: number;
     settlementNo?: string;
-    receiptNo?: string;
+    materialReceiptNo?: string;
     materialName?: string;
     supplierArticle?: string;
   }>
 >([]);
 const batchAllocateDialogVisible = ref(false);
-const batchAllocateSelectedRows = ref<MaterialPurchaseSettlementPickReceiptItemDto[]>([]);
+const batchAllocateSelectedRows = ref<PurchaseSettlementPickReceiptItemDto[]>([]);
 const matchProgress = ref<InvoiceMatchProgressDto | null>(null);
-const selectedReceiptItems = ref<MaterialPurchaseSettlementPickReceiptItemDto[]>([]);
+const selectedReceiptItems = ref<PurchaseSettlementPickReceiptItemDto[]>([]);
 const receiptTableRef = ref<InstanceType<typeof ElTable>>();
 
 const moneyCn = (n?: number) => utils.formatter.money(n ?? 0, SystemConsts.invoice_cny_money);
@@ -344,16 +344,16 @@ const invoiceUsageCount = (inv: InvoiceDto) => {
   return count;
 };
 
-const rowInvoiceStatusValue = (row: MaterialPurchaseSettlementPickReceiptItemDto) => {
+const rowInvoiceStatusValue = (row: PurchaseSettlementPickReceiptItemDto) => {
   const invoiced = invoicedAmountForRow(row);
-  const settled = row.item?.settledAmount ?? 0;
+  const settled = row.materialBatch?.settledAmount ?? 0;
   if (settled <= 0 || invoiced <= 0) return 'NONE';
   if (invoiced >= settled) return 'FULL';
   return 'PARTIAL';
 };
 
-const rowUninvoicedAmount = (row: MaterialPurchaseSettlementPickReceiptItemDto) => {
-  const settled = row.item?.settledAmount ?? 0;
+const rowUninvoicedAmount = (row: PurchaseSettlementPickReceiptItemDto) => {
+  const settled = row.materialBatch?.settledAmount ?? 0;
   const invoiced = invoicedAmountForRow(row);
   return Math.max(settled - invoiced, 0);
 };
@@ -379,49 +379,49 @@ const syncIdsFromRows = () => {
   if (!detail.data) return;
   detail.data.invoiceIds = selectedInvoices.value.map(r => r.id!).filter(Boolean);
   const prev = detail.data.items ?? [];
-  const prevByReceiptItemId = new Map<number, (typeof prev)[number]>();
+  const prevByBatchId = new Map<number, (typeof prev)[number]>();
   for (const x of prev) {
-    const rid = x.materialPurchaseReceiptItemId;
-    if (rid) prevByReceiptItemId.set(rid, x);
+    const rid = x.materialBatchId;
+    if (rid) prevByBatchId.set(rid, x);
   }
   detail.data.items = pickReceiptItemRows.value
     .map(r => {
-      const rid = r.receiptItemId ?? r.item?.id;
+      const rid = r.materialBatchId;
       if (!rid) return undefined;
-      const old = prevByReceiptItemId.get(rid);
+      const old = prevByBatchId.get(rid);
       return {
         ...old,
-        materialPurchaseReceiptItemId: rid,
-        materialPurchaseReceiptId: r.receiptId,
-        materialPurchaseSettlementId: r.settlementId,
+        materialBatchId: rid,
+        materialReceiptId: r.materialReceiptId,
+        settlementId: r.settlementId,
         invoiceDetails: old?.invoiceDetails?.length ? [...old.invoiceDetails] : [],
       };
     })
     .filter((x): x is NonNullable<typeof x> => x != null);
 };
 
-const invoicedAmountForRow = (row: MaterialPurchaseSettlementPickReceiptItemDto) => {
-  const rid = row.receiptItemId ?? row.item?.id;
+const invoicedAmountForRow = (row: PurchaseSettlementPickReceiptItemDto) => {
+  const rid = row.materialBatchId;
   if (!rid || !detail.data?.items) return 0;
-  const it = detail.data.items.find(x => x.materialPurchaseReceiptItemId === rid);
+  const it = detail.data.items.find(x => x.materialBatchId === rid);
   const details = it?.invoiceDetails ?? [];
   return details.reduce((sum, d) => sum + (d?.usedAmountWithTax ?? 0), 0);
 };
 
-const getRowInvoiceDetails = (row: MaterialPurchaseSettlementPickReceiptItemDto) => {
-  const rid = row.receiptItemId ?? row.item?.id;
+const getRowInvoiceDetails = (row: PurchaseSettlementPickReceiptItemDto) => {
+  const rid = row.materialBatchId;
   if (!rid || !detail.data?.items) return [];
-  const it = detail.data.items.find(x => x.materialPurchaseReceiptItemId === rid);
+  const it = detail.data.items.find(x => x.materialBatchId === rid);
   return it?.invoiceDetails ?? [];
 };
 
-const handleSaveRowDetails = async (row: MaterialPurchaseSettlementPickReceiptItemDto, details: InvoiceMatchRequestItemInvoiceUsageDetailDto[]) => {
-  const rid = row.receiptItemId ?? row.item?.id;
+const handleSaveRowDetails = async (row: PurchaseSettlementPickReceiptItemDto, details: InvoiceMatchRequestItemInvoiceUsageDetailDto[]) => {
+  const rid = row.materialBatchId;
   if (!rid || !detail.data?.id) return;
   detail.startWriting();
   try {
     const saved = await invoiceMatchRequestApi.saveInvoiceReceiptAllocation(detail.data.id, {
-      materialPurchaseReceiptItemId: rid,
+      materialBatchId: rid,
       invoiceDetails: details,
     });
     await mergeSaved(saved, true);
@@ -430,8 +430,8 @@ const handleSaveRowDetails = async (row: MaterialPurchaseSettlementPickReceiptIt
   }
 };
 
-const handleClearRowAllocation = async (row: MaterialPurchaseSettlementPickReceiptItemDto) => {
-  const rid = row.receiptItemId ?? row.item?.id;
+const handleClearRowAllocation = async (row: PurchaseSettlementPickReceiptItemDto) => {
+  const rid = row.materialBatchId;
   if (!rid || !detail.data?.id) return;
   await Notifier.messageConfirm('确认清空该行所有开票记录？');
   detail.startWriting();
@@ -450,11 +450,11 @@ const openInvoiceById = async (invoiceId: number) => {
   }
 };
 
-const openInvoiceUsageDialog = (row: MaterialPurchaseSettlementPickReceiptItemDto) => {
+const openInvoiceUsageDialog = (row: PurchaseSettlementPickReceiptItemDto) => {
   recomputeInvoiceSurplusFromDetails();
-  const rid = row.receiptItemId ?? row.item?.id;
+  const rid = row.materialBatchId;
   if (!rid || !detail.data) return;
-  const it = detail.data.items?.find(x => x.materialPurchaseReceiptItemId === rid);
+  const it = detail.data.items?.find(x => x.materialBatchId === rid);
   invoiceUsageDialogPreset.value = { rid, allocations: it?.invoiceDetails ?? [] };
   invoiceUsageDialogVisible.value = true;
 };
@@ -465,7 +465,7 @@ const onInvoiceUsageConfirm = async (allocations: InvoiceMatchRequestItemInvoice
   detail.startWriting();
   try {
     const saved = await invoiceMatchRequestApi.saveInvoiceReceiptAllocation(detail.data.id, {
-      materialPurchaseReceiptItemId: rid,
+      materialBatchId: rid,
       invoiceDetails: allocations ?? [],
     });
     await mergeSaved(saved, false);
@@ -474,10 +474,10 @@ const onInvoiceUsageConfirm = async (allocations: InvoiceMatchRequestItemInvoice
   }
 };
 
-const openInvoiceDetailsViewer = (row: MaterialPurchaseSettlementPickReceiptItemDto) => {
-  const rid = row.receiptItemId ?? row.item?.id;
+const openInvoiceDetailsViewer = (row: PurchaseSettlementPickReceiptItemDto) => {
+  const rid = row.materialBatchId;
   if (!rid || !detail.data?.items) return;
-  const it = detail.data.items.find(x => x.materialPurchaseReceiptItemId === rid);
+  const it = detail.data.items.find(x => x.materialBatchId === rid);
   const details = it?.invoiceDetails ?? [];
   invoiceDetailsViewerRows.value = details.map(d => {
     const inv = selectedInvoices.value.find(x => x.id === d.invoiceId);
@@ -493,31 +493,31 @@ const openInvoiceDetailsViewer = (row: MaterialPurchaseSettlementPickReceiptItem
 
 const openInvoiceSurplusUsageViewer = (inv: InvoiceDto) => {
   if (!inv.id || !detail.data?.items?.length) return;
-  const rowMap = new Map<number, MaterialPurchaseSettlementPickReceiptItemDto>();
+  const rowMap = new Map<number, PurchaseSettlementPickReceiptItemDto>();
   for (const r of pickReceiptItemRows.value) {
-    const rid = r.receiptItemId ?? r.item?.id;
+    const rid = r.materialBatchId;
     if (rid != null) rowMap.set(rid, r);
   }
   const rows: Array<{
-    materialPurchaseReceiptItemId?: number;
+    materialBatchId?: number;
     usedAmountWithTax?: number;
     settlementNo?: string;
-    receiptNo?: string;
+    materialReceiptNo?: string;
     materialName?: string;
     supplierArticle?: string;
   }> = [];
   for (const it of detail.data.items ?? []) {
-    if (!it?.materialPurchaseReceiptItemId || !it.invoiceDetails?.length) continue;
+    if (!it?.materialBatchId || !it.invoiceDetails?.length) continue;
     const matched = it.invoiceDetails.find((d: any) => d?.invoiceId === inv.id && (d?.usedAmountWithTax ?? 0) > 0);
     if (!matched) continue;
-    const detailRow = rowMap.get(it.materialPurchaseReceiptItemId);
+    const detailRow = rowMap.get(it.materialBatchId);
     rows.push({
-      materialPurchaseReceiptItemId: it.materialPurchaseReceiptItemId,
+      materialBatchId: it.materialBatchId,
       usedAmountWithTax: matched.usedAmountWithTax,
       settlementNo: detailRow?.settlementNo,
-      receiptNo: detailRow?.receiptNo,
-      materialName: detailRow?.item?.material?.invoiceName,
-      supplierArticle: detailRow?.item?.material?.supplierArticle,
+      materialReceiptNo: detailRow?.materialReceiptNo,
+      materialName: detailRow?.materialBatch?.material?.invoiceName,
+      supplierArticle: detailRow?.materialBatch?.material?.supplierArticle,
     });
   }
   invoiceSurplusUsageViewerRows.value = rows;
@@ -526,7 +526,7 @@ const openInvoiceSurplusUsageViewer = (inv: InvoiceDto) => {
 
 const loadDisplayRows = async (dto: InvoiceMatchRequestDto) => {
   const invIds = dto.invoiceIds || [];
-  const itemIds = (dto.items ?? []).map(x => x.materialPurchaseReceiptItemId).filter((x): x is number => x != null);
+  const itemIds = (dto.items ?? []).map(x => x.materialBatchId).filter((x): x is number => x != null);
 
   if (dto.invoices?.length) {
     selectedInvoices.value = dto.invoices;
@@ -536,13 +536,13 @@ const loadDisplayRows = async (dto: InvoiceMatchRequestDto) => {
     selectedInvoices.value = [];
   }
 
-  if (dto.pickReceiptItemRows?.length) {
-    pickReceiptItemRows.value = dto.pickReceiptItemRows;
+  if (dto.pickBatchRows?.length) {
+    pickReceiptItemRows.value = dto.pickBatchRows;
   } else if (itemIds.length) {
-    const apiAny = materialPurchaseReceiptApi as any;
+    const apiAny = materialReceiptApi as any;
     if (typeof apiAny.itemsByIds === 'function') {
       const items = await apiAny.itemsByIds(itemIds);
-      pickReceiptItemRows.value = items.filter((x: any) => x.id != null).map((x: any) => ({ receiptItemId: x.id, item: x, settlementNo: '-', receiptNo: '-' }));
+      pickReceiptItemRows.value = items.filter((x: any) => x.id != null).map((x: any) => ({ materialBatchId: x.id, materialBatch: x, settlementNo: '-', materialReceiptNo: '-' }));
     } else {
       pickReceiptItemRows.value = [];
     }
@@ -620,8 +620,8 @@ const removeInvoice = async (row: InvoiceDto) => {
   }
 };
 
-const removePickReceiptItem = async (row: MaterialPurchaseSettlementPickReceiptItemDto) => {
-  const id = row.receiptItemId ?? row.item?.id;
+const removePickReceiptItem = async (row: PurchaseSettlementPickReceiptItemDto) => {
+  const id = row.materialBatchId;
   if (!id || !detail.data?.id) return;
   await Notifier.messageConfirm('确认移除该收料明细？');
   detail.startWriting();
@@ -690,8 +690,8 @@ const openBatchAllocateDialog = async () => {
     return;
   }
 
-  const selectedItemIds = selectedReceiptItems.value.map(r => r.receiptItemId ?? r.item?.id).filter((x): x is number => x != null);
-  const savedItemIds = (detail.data.items ?? []).map(x => x.materialPurchaseReceiptItemId).filter((x): x is number => x != null);
+  const selectedItemIds = selectedReceiptItems.value.map(r => r.materialBatchId).filter((x): x is number => x != null);
+  const savedItemIds = (detail.data.items ?? []).map(x => x.materialBatchId).filter((x): x is number => x != null);
 
   const unsavedIds = selectedItemIds.filter(id => !savedItemIds.includes(id));
   if (unsavedIds.length > 0) {
@@ -751,7 +751,7 @@ const openSettlementDialog = () => {
   settlementDialogVisible.value = true;
 };
 
-const onSettlementPickConfirm = async (rows: MaterialPurchaseSettlementPickReceiptItemDto[]) => {
+const onSettlementPickConfirm = async (rows: PurchaseSettlementPickReceiptItemDto[]) => {
   pickReceiptItemRows.value = rows;
   syncIdsFromRows();
   if (!canEdit.value || !detail.data?.id) return;

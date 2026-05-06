@@ -28,16 +28,16 @@ public class MaterialShipmentDto {
     private Long deliveryRequestId;
 
     @Schema(description = "收料条目ID")
-    private Long receiptItemId;
+    private Long materialBatchId;
 
     @Schema(description = "收料条目", accessMode = Schema.AccessMode.READ_ONLY)
-    private MaterialPurchaseReceiptItemVo receiptItem;
+    private MaterialBatchVo materialBatch;
 
-    @Schema(description = "采购合同ID")
+    @Schema(description = "采购单ID")
     private Long contractId;
 
-    @Schema(description = "采购合同", accessMode = Schema.AccessMode.READ_ONLY)
-    private MaterialPurchaseContractVo contract;
+    @Schema(description = "采购单", accessMode = Schema.AccessMode.READ_ONLY)
+    private PurchaseOrderVo contract;
 
     @Schema(description = "物料", accessMode = Schema.AccessMode.READ_ONLY)
     private MaterialVo material;
@@ -129,7 +129,7 @@ public class MaterialShipmentDto {
     @Schema(description = "分票标注")
     private String splitLabel;
 
-    @Schema(description = "价格条款（取自采购合同）")
+    @Schema(description = "价格条款（取自采购单）")
     private String incoterms;
 
     @Schema(description = "品牌")

@@ -3,7 +3,8 @@ import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 import type { InvoiceMatchProgressDto } from '@/application/model/dto/InvoiceMatchProgressDto.ts';
 import type { InvoiceMatchRequestDto } from '@/application/model/dto/InvoiceMatchRequestDto.ts';
 import type { InvoiceMatchRequestBatchAllocateCommand } from '@/application/model/command/InvoiceMatchRequestBatchAllocateCommand.ts';
-import type { InvoiceMatchRequestItemDto, InvoiceMatchRequestItemInvoiceUsageDetailDto } from '@/application/model/dto/InvoiceMatchRequestItemDto.ts';
+import type { InvoiceMatchRequestItemDto } from '@/application/model/dto/InvoiceMatchRequestItemDto.ts';
+import type { InvoiceMatchRequestItemInvoiceUsageDetailDto } from '@/application/model/dto/InvoiceMatchRequestItemInvoiceUsageDetailDto.ts';
 
 export interface InvoiceMatchRequestQuery {
   no?: string;
@@ -36,16 +37,16 @@ const invoiceMatchRequestApi = {
     return client.post<InvoiceMatchRequestDto>(`invoiceMatchRequest.saveReceiptItems?id=${id}`, cmd);
   },
 
-  removeReceiptItem(id: number, materialPurchaseReceiptItemId: number) {
-    return client.post<InvoiceMatchRequestDto>(`invoiceMatchRequest.removeReceiptItem?id=${id}&materialPurchaseReceiptItemId=${materialPurchaseReceiptItemId}`, {});
+  removeReceiptItem(id: number, materialBatchId: number) {
+    return client.post<InvoiceMatchRequestDto>(`invoiceMatchRequest.removeReceiptItem?id=${id}&materialBatchId=${materialBatchId}`, {});
   },
 
-  saveInvoiceReceiptAllocation(id: number, cmd: { materialPurchaseReceiptItemId: number; invoiceDetails: InvoiceMatchRequestItemInvoiceUsageDetailDto[] }) {
+  saveInvoiceReceiptAllocation(id: number, cmd: { materialBatchId: number; invoiceDetails: InvoiceMatchRequestItemInvoiceUsageDetailDto[] }) {
     return client.post<InvoiceMatchRequestDto>(`invoiceMatchRequest.saveInvoiceReceiptAllocation?id=${id}`, cmd);
   },
 
-  clearInvoiceReceiptAllocation(id: number, materialPurchaseReceiptItemId: number) {
-    return client.post<InvoiceMatchRequestDto>(`invoiceMatchRequest.clearInvoiceReceiptAllocation?id=${id}&materialPurchaseReceiptItemId=${materialPurchaseReceiptItemId}`, {});
+  clearInvoiceReceiptAllocation(id: number, materialBatchId: number) {
+    return client.post<InvoiceMatchRequestDto>(`invoiceMatchRequest.clearInvoiceReceiptAllocation?id=${id}&materialBatchId=${materialBatchId}`, {});
   },
 
   submit(id: number) {

@@ -1,7 +1,7 @@
 package com.motiveschina.erp.domain.bulk.shipment;
 
 import cn.hutool.core.util.NumberUtil;
-import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCost;
+import com.motiveschina.erp.domain.bulk.cost.BulkCost;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.customs.SasNptsEmlHead;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
@@ -253,8 +253,8 @@ public class BulkShipment extends AbstractDomainRoot {
 
     // 成本单
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "cost_id")
-    private BulkShipmentCost shipmentCost;
+    @JoinColumn(name = "bulk_shipment_cost_id")
+    private BulkCost bulkCost;
 
     // 物料成本（美元）
     @Column(name = "material_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
@@ -397,7 +397,7 @@ public class BulkShipment extends AbstractDomainRoot {
 
     public void revoke() {
         AssertionUtils.must(this.status == BulkShipmentStatus.EFFECTIVE, "仅已走货可撤销");
-        AssertionUtils.must(this.shipmentCost == null, "已做成本单不可撤销");
+        AssertionUtils.must(this.bulkCost == null, "已做成本单不可撤销");
         AssertionUtils.must(this.deliveryBookingId == null, "已绑定订舱的走货计划不可撤销");
         this.deliveryRequestId = null;
         this.status = BulkShipmentStatus.DRAFT;

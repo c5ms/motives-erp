@@ -1,6 +1,6 @@
 <template>
   <div class="flex items-center gap-1 w-full">
-    <el-input v-model="display" :disabled="disabled" readonly clearable placeholder="请选择库存" class="flex-1" @clear="clear" @click="showSelectWindow = true">
+    <el-input v-model="display" v-bind="$attrs" :disabled="disabled" readonly class="flex-1" @clear="clear" @click="showSelectWindow = true">
       <template #suffix>
         <el-button :disabled="disabled" :icon="Search" link @click.stop="showSelectWindow = true" />
       </template>
@@ -17,6 +17,10 @@ import StockSelectWindow from '@/application/view/support/select/StockSelectWind
 import stockApi from '@/application/api/stockApi.ts';
 import type { StockDto } from '@/application/model/dto/StockDto.ts';
 import bizDictionary from '@/application/dictionary/BizDictionary.ts';
+
+defineOptions({
+  inheritAttrs: false,
+});
 
 const props = withDefaults(
   defineProps<{

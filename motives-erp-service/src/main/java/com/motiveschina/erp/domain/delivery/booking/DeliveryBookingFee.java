@@ -53,7 +53,7 @@ public class DeliveryBookingFee extends AbstractDomainRoot {
     private String remark;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "settlement_id")
+    @JoinColumn(name = "delivery_booking_settlement_id")
     private DeliveryBookingSettlement settlement;
 
     @Column(name = "is_settled", columnDefinition = "boolean default false")

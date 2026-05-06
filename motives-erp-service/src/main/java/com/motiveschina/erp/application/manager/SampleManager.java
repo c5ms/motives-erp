@@ -55,7 +55,7 @@ public class SampleManager {
      * 根据报产汇总同步排产已生产数，并同步到打样单。
      */
     public void syncProducedQuantity(SampleProductionSchedule schedule) {
-        var total = sampleProductionReportRepository.findByScheduleId(schedule.getId()).stream()
+        var total = sampleProductionReportRepository.findBySchedule_Id(schedule.getId()).stream()
             .map(SampleProductionReport::getQuantity)
             .filter(Objects::nonNull)
             .reduce(0, Integer::sum);

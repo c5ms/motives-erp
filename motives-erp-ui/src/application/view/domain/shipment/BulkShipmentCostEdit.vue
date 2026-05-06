@@ -21,10 +21,14 @@
         <hero-stat label="状态">
           <app-dict-render :dictionary="SysDictionary.BulkShipmentCostStatus" :value="detail.data?.status" text/>
         </hero-stat>
-        <hero-stat label="出货单数">{{ detail.data?.totalShipQuantity ?? detail.data?.shipments?.length ?? 0 }}</hero-stat>
-        <hero-stat label="总数量">{{ utils.formatter.number(detail.data?.totalShipQuantity, {digits: 0}) }}</hero-stat>
-        <hero-stat label="总成本">{{ utils.formatter.money(detail.data?.totalCostUsd, {digits: 2}) }} USD</hero-stat>
-        <hero-stat label="单位成本">{{ utils.formatter.money(detail.data?.totalCostUsd && detail.data?.totalShipQuantity ? detail.data.totalCostUsd / detail.data.totalShipQuantity : 0, {digits: 2}) }} USD</hero-stat>
+        <hero-stat label="出货单数">{{ detail.data?.shipments?.length ?? 0 }} 单</hero-stat>
+        <hero-stat label="总数量">{{ utils.formatter.number(detail.data?.totalShipQuantity, {digits: 0}) }} 件</hero-stat>
+        <hero-stat label="收汇金额">{{ utils.formatter.money(detail.data?.foreignExchangeAmount, {currency: 'USD'}) }}</hero-stat>
+        <hero-stat label="利润">
+          <span :class="profitClass">{{ utils.formatter.money(detail.data?.profit, {currency: 'USD'}) }}</span>
+          <span class="text-xs ml-1">({{ utils.formatter.number(detail.data?.profitRate, {digits: 1}) }}%)</span>
+        </hero-stat>
+        <hero-stat label="总成本">{{ utils.formatter.money(detail.data?.totalCostUsd, {digits: 2}) }}</hero-stat>
       </template>
     </hero-header>
 
@@ -49,17 +53,10 @@
           </el-button-group>
         </template>
 
-        <el-form ref="costForm" :disabled="!detail.isEditing" :model="detail.data" class="grid grid-cols-4" label-width="7em">
+        <el-form ref="costForm" :disabled="!detail.isEditing" :model="detail.data" class="grid grid-cols-4" label-width="8em">
           <el-form-item label="出口报关日期" prop="customsDeclarationDate">
             <span v-if="!detail.isEditing">{{ detail.data?.customsDeclarationDate ? utils.formatter.date(detail.data.customsDeclarationDate, SystemConsts.format_date) : '-' }}</span>
-            <el-date-picker
-              v-else
-              v-model="detail.data!.customsDeclarationDate"
-              placeholder="选择日期"
-              style="width: 100%"
-              type="date"
-              value-format="YYYY-MM-DD"
-            />
+            <el-date-picker v-else v-model="detail.data!.customsDeclarationDate" placeholder="选择日期" style="width: 100%" type="date" value-format="YYYY-MM-DD"/>
           </el-form-item>
           <el-form-item label="美金成本合计">
             <span v-if="!detail.isEditing">{{ utils.formatter.money(detail.data?.coreCostUsd, {currency: 'USD'}) }} (不含税)</span>
@@ -67,10 +64,19 @@
               <template #append>USD(不含税)</template>
             </el-input>
           </el-form-item>
+          <el-form-item label="总成本">
+            <span v-if="!detail.isEditing">{{ utils.formatter.money(detail.data?.totalCostUsd, {currency: 'USD'}) }} (含税)</span>
+            <el-input v-else :model-value="detail.data?.totalCostUsd" disabled>
+              <template #append>USD(含税)</template>
+            </el-input>
+          </el-form-item>
+          <el-form-item label="税金成本">
+            <span>{{ utils.formatter.money(detail.data?.taxCostUsd, {currency: 'USD'}) }} (自动汇总)</span>
+          </el-form-item>
           <el-form-item label="物料成本">
             <span v-if="!detail.isEditing">{{ utils.formatter.money(detail.data?.materialCostUsd, {currency: 'USD'}) }} (不含税)</span>
             <el-input v-else :model-value="detail.data?.materialCostUsd" disabled>
-              <template #append>USD(含税)</template>
+              <template #append>USD(不含税)</template>
             </el-input>
           </el-form-item>
           <el-form-item label="加工成本">
@@ -85,79 +91,28 @@
               <template #append>USD(不含税)</template>
             </el-input>
           </el-form-item>
-          <el-form-item label="税金成本">
-            <span>{{ utils.formatter.money(detail.data?.taxCostUsd, {currency: 'USD'}) }} (自动汇总)</span>
+          <el-form-item label="物料出口费用">
+            <span v-if="!detail.isEditing">{{ utils.formatter.money(detail.data?.materialExportCostUsd, {currency: 'USD'}) }} (不含税)</span>
+            <el-input v-else :model-value="detail.data?.materialExportCostUsd" disabled>
+              <template #append>USD(不含税)</template>
+            </el-input>
           </el-form-item>
           <el-form-item :rules="[{type: 'number', min: 0, max: 100, message: '请输入0-100之间的比例'}]" label="佣金比例1" prop="commissionRate1">
             <span v-if="!detail.isEditing">{{ detail.data?.commissionRate1 ?? 0 }}%</span>
-            <el-input-number v-else v-model="detail.data!.commissionRate1" :min="0" :max="100" :precision="2" controls-position="right">
-              <template #append>%</template>
-            </el-input-number>
+            <el-input-number v-else v-model="detail.data!.commissionRate1" :min="0" :max="100" :precision="2" controls-position="right"/>
           </el-form-item>
           <el-form-item label="佣金成本1">
             <span>{{ utils.formatter.money(calculatedCommissionCost1, {currency: 'USD'}) }} (自动计算)</span>
           </el-form-item>
           <el-form-item :rules="[{type: 'number', min: 0, max: 100, message: '请输入0-100之间的比例'}]" label="佣金比例2" prop="commissionRate2">
             <span v-if="!detail.isEditing">{{ detail.data?.commissionRate2 ?? 0 }}%</span>
-            <el-input-number v-else v-model="detail.data!.commissionRate2" :min="0" :max="100" :precision="2" controls-position="right">
-              <template #append>%</template>
-            </el-input-number>
+            <el-input-number v-else v-model="detail.data!.commissionRate2" :min="0" :max="100" :precision="2" controls-position="right"/>
           </el-form-item>
           <el-form-item label="佣金成本2">
             <span>{{ utils.formatter.money(calculatedCommissionCost2, {currency: 'USD'}) }} (自动计算)</span>
           </el-form-item>
-<el-form-item label="其他杂费">
-              <span>{{ utils.formatter.money(detail.data?.otherCost ?? 0, {currency: 'USD'}) }}</span>
-            </el-form-item>
-            <el-form-item label="其他费用">
-              <span>{{ utils.formatter.money(detail.data?.otherCost ?? 0, {currency: 'USD'}) }}</span>
-            </el-form-item>
-           <el-form-item label="物料出口费用">
-             <span v-if="!detail.isEditing">{{ utils.formatter.money(detail.data?.materialExportCostUsd, {currency: 'USD'}) }} (不含税)</span>
-             <el-input v-else :model-value="detail.data?.materialExportCostUsd" disabled>
-               <template #append>USD(不含税)</template>
-             </el-input>
-           </el-form-item>
-          <el-form-item label="总成本">
-            <span v-if="!detail.isEditing">{{ utils.formatter.money(detail.data?.totalCostUsd, {currency: 'USD'}) }} (含税)</span>
-            <el-input v-else :model-value="detail.data?.totalCostUsd" disabled>
-              <template #append>USD(含税)</template>
-            </el-input>
-          </el-form-item>
-        </el-form>
-      </app-panel>
-
-      <app-panel :icon="Coin" title="收汇利润">
-        <el-form :disabled="!detail.isEditing" :model="detail.data" class="grid grid-cols-4" label-width="7em">
-          <el-form-item label="出货数量">
-            <span v-if="!detail.isEditing">{{ detail.data?.totalShipQuantity ?? '-' }} 件</span>
-            <el-input v-else :model-value="detail.data?.totalShipQuantity" disabled>
-              <template #append>件</template>
-            </el-input>
-          </el-form-item>
-          <el-form-item label="收汇金额">
-            <span v-if="!detail.isEditing">{{ utils.formatter.money(detail.data?.foreignExchangeAmount, {currency: 'USD'}) }}</span>
-            <el-input v-else :model-value="detail.data?.foreignExchangeAmount" disabled>
-              <template #append>USD</template>
-            </el-input>
-          </el-form-item>
-          <el-form-item label="利润">
-            <span v-if="!detail.isEditing">{{ utils.formatter.money(detail.data?.profit, {currency: 'USD'}) }}</span>
-            <el-input v-else :model-value="detail.data?.profit" disabled>
-              <template #append>USD</template>
-            </el-input>
-          </el-form-item>
-          <el-form-item label="利润率">
-            <span v-if="!detail.isEditing">{{ utils.formatter.number(detail.data?.profitRate, {digits: 2}) }} %</span>
-            <el-input v-else :model-value="detail.data?.profitRate" disabled>
-              <template #append>%</template>
-            </el-input>
-          </el-form-item>
-          <el-form-item label="美金成本合计">
-            <span v-if="!detail.isEditing">{{ utils.formatter.money(totalUsdCost, {currency: 'USD'}) }}</span>
-            <el-input v-else :model-value="totalUsdCost" disabled>
-              <template #append>USD</template>
-            </el-input>
+          <el-form-item label="其他费用">
+            <span>{{ utils.formatter.money(detail.data?.otherCost ?? 0, {currency: 'USD'}) }}</span>
           </el-form-item>
         </el-form>
       </app-panel>
@@ -194,13 +149,13 @@
            <el-table-column label="发票号" prop="invoiceNo" width="140"/>
            <el-table-column label="出货单号" prop="no" width="140"/>
            <el-table-column label="订单号" width="130">
-             <template #default="{row}">{{ row.productionSchedule?.bulkOrder?.no ?? '-' }}</template>
+             <template #default="{row}">{{ row.bulkOrder?.no ?? '-' }}</template>
            </el-table-column>
            <el-table-column label="客户订单号" width="120">
-             <template #default="{row}">{{ [row.productionSchedule?.bulkOrder?.po, row.productionSchedule?.bulkOrder?.poItem].filter(Boolean).join('-') || '-' }}</template>
+             <template #default="{row}">{{ [row.bulkOrder?.po, row.bulkOrder?.poItem].filter(Boolean).join('-') || '-' }}</template>
            </el-table-column>
            <el-table-column label="排产工厂" width="100">
-             <template #default="{row}">{{ row.productionSchedule?.factory?.shortName }}</template>
+             <template #default="{row}">{{ row.outboundFactory?.shortName ?? '-' }}</template>
            </el-table-column>
            <el-table-column label="出货日期" prop="shipDate" width="100" align="center" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
            <el-table-column label="出货数量" prop="shipQuantity" width="100" align="right" :formatter="appGridFormatter.number(0)"/>
@@ -313,18 +268,12 @@
                        <app-dict-render :dictionary="SysDictionary.FeeType" :value="row.feeType"/>
                      </template>
                    </el-table-column>
-                   <el-table-column label="费用类别" width="100" align="center">
-                     <template #default="{row}">
-                       <span v-if="row.feeTypeCate">{{ row.feeTypeCate }}</span>
-                       <span v-else class="text-gray-400">-</span>
-                     </template>
-                   </el-table-column>
 
                    <el-table-column label="订舱单号" width="140">
                      <template #default="{row}">{{ row.deliveryBookingNo ?? '-' }}</template>
                    </el-table-column>
                    <el-table-column label="收料单号" width="120">
-                     <template #default="{row}">{{ row.receiptNo ?? '-' }}</template>
+                     <template #default="{row}">{{ row.materialReceiptNo ?? '-' }}</template>
                    </el-table-column>
                   <el-table-column label="币种" width="80" align="center">
                     <template #default="{row}">
@@ -360,10 +309,10 @@
             <template #default="{row}">{{ row.factory?.shortName }}</template>
           </el-table-column>
           <el-table-column label="发票号" width="140">
-            <template #default="{row}">{{ row.shipment?.invoiceNo ?? '-' }}</template>
+            <template #default="{row}">{{ row.bulkShipment?.invoiceNo ?? '-' }}</template>
           </el-table-column>
           <el-table-column label="出货日期" width="100" align="center">
-            <template #default="{row}">{{ row.shipment?.shipDate ? utils.formatter.date(row.shipment.shipDate, SystemConsts.format_date) : '-' }}</template>
+            <template #default="{row}">{{ row.bulkShipment?.shipDate ? utils.formatter.date(row.bulkShipment.shipDate, SystemConsts.format_date) : '-' }}</template>
           </el-table-column>
           <el-table-column label="物料名称" min-width="180">
             <template #default="{row}">
@@ -378,15 +327,15 @@
             </template>
           </el-table-column>
           <el-table-column label="大货订单" width="130">
-            <template #default="{row}">{{ row.order?.no ?? '-' }}</template>
+            <template #default="{row}">{{ row.bulkOrder?.no ?? '-' }}</template>
           </el-table-column>
           <el-table-column label="收料单号" width="120">
-            <template #default="{row}">{{ row.receipt?.no ?? '-' }}</template>
+            <template #default="{row}">{{ row.materialReceipt?.no ?? '-' }}</template>
           </el-table-column>
-          <el-table-column label="合同编号" width="140">
-            <template #default="{row}">{{ row.contractNo ?? '-' }}</template>
+          <el-table-column label="采购单号" width="140">
+            <template #default="{row}">{{ row.purchaseOrderNo ?? '-' }}</template>
           </el-table-column>
-          <el-table-column label="最后走货" prop="shipment.isFinal" width="85" align="center" :formatter="appGridFormatter.yesOrNo('最后走货', '分批走货')"/>
+          <el-table-column label="最后走货" prop="bulkShipment.isFinal" width="85" align="center" :formatter="appGridFormatter.yesOrNo('最后走货', '分批走货')"/>
           <el-table-column label="消耗数量" width="140" align="right">
             <template #default="{row}">
               <div class="text-right">
@@ -439,10 +388,10 @@
           <el-table-column label="发票号" prop="invoiceNo" width="120"/>
           <el-table-column label="走货日期" prop="shipDate" width="90" align="center" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
           <el-table-column label="订单编号" width="120">
-            <template #default="{row}">{{ row.productionSchedule?.bulkOrder?.no ?? '-' }}</template>
+            <template #default="{row}">{{ row.bulkOrder?.no ?? '-' }}</template>
           </el-table-column>
           <el-table-column label="客户PO" width="110">
-            <template #default="{row}">{{ [row.productionSchedule?.bulkOrder?.po, row.productionSchedule?.bulkOrder?.poItem].filter(Boolean).join('-') || '-' }}</template>
+            <template #default="{row}">{{ [row.bulkOrder?.po, row.bulkOrder?.poItem].filter(Boolean).join('-') || '-' }}</template>
           </el-table-column>
           <el-table-column label="款号" width="90">
             <template #default="{row}">{{ row.style?.styleNo ?? '-' }}</template>
@@ -498,9 +447,6 @@
                        <app-dict-render v-if="row.feeType" :dictionary="SysDictionary.FeeType" :value="row.feeType" text/>
                      </template>
                    </el-table-column>
-                      <el-table-column label="费用类别" width="100" align="center">
-                      <template #default="{row}">{{ row.feeTypeCate ?? '-' }}</template>
-                    </el-table-column>
                   <el-table-column label="币种" width="70" align="center">
                     <template #default="{row}">
                       <app-dict-render v-if="row.currency" :dictionary="BizDictionary.Currency" :value="row.currency" text/>
@@ -633,7 +579,7 @@ import { SystemConsts } from '@/application/common/SystemConsts'
 import bulkShipmentCostApi from '@/application/api/bulkShipmentCostApi'
 import type { BulkMaterialCostDto } from '@/application/model/dto/BulkMaterialCostDto'
 import type { BulkShipmentCostDetailDto } from '@/application/model/dto/BulkShipmentCostDetailDto'
-import type { BulkShipmentCostDto } from '@/application/model/dto/BulkShipmentCostDto'
+import type { BulkCostDto } from '@/application/model/dto/BulkCostDto'
 import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto'
 import type { CurrencyExchangeRateDto } from '@/application/model/dto/CurrencyExchangeRateDto'
 import type { OtherFeeSimpleDto } from '@/application/model/dto/OtherFeeSimpleDto'
@@ -641,7 +587,7 @@ import { get } from '@vueuse/core'
 
 const props = defineProps<{ id: number }>()
 const emits = defineEmits(['deleted'])
-const detail = useDataDetail<BulkShipmentCostDto>()
+const detail = useDataDetail<BulkCostDto>()
 const costForm = useTemplateRef<FormInstance>('costForm')
 const materialCosts = ref<BulkMaterialCostDto[]>([])
 const shippingCostDetails = ref<BulkShipmentCostDetailDto[]>([])
@@ -675,9 +621,11 @@ const canRemoveShipment = computed(() => !!detail.data?.$action?.edit)
 const canEditCost = computed(() => !!detail.data?.$action?.edit)
 const canRecalculate = computed(() => !!detail.data?.$action?.edit && (detail.data?.shipments?.length ?? 0) > 0)
 
-const totalUsdCost = computed(() => {
-  const total = (detail.data?.totalCostUsd ?? 0) + (detail.data?.otherCost ?? 0)
-  return total
+const profitClass = computed(() => {
+  const profit = detail.data?.profit ?? 0
+  if (profit > 0) return 'text-green-600 font-bold'
+  if (profit < 0) return 'text-red-600 font-bold'
+  return 'text-gray-500'
 })
 
 const calculatedCommissionCost1 = computed(() => {
@@ -783,7 +731,7 @@ watch(() => showOtherFeeSelector.value, async (show) => {
   }
 })
 
-watch(() => detail.data?.version, () => {
+watch(() => detail.data?.id, () => {
   loadMaterialCosts()
   loadShippingCostDetails()
 })

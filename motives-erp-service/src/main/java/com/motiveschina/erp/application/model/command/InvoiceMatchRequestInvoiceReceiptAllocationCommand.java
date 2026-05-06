@@ -9,7 +9,7 @@ import java.util.List;
 @Data
 public class InvoiceMatchRequestInvoiceReceiptAllocationCommand {
 
-    private Long materialPurchaseReceiptItemId;
+    private Long materialBatchId;
 
     private List<InvoiceMatchRequestItemInvoiceUsageDetailDto> invoiceDetails = new ArrayList<>();
 }

@@ -2,7 +2,7 @@ package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.OtherFeeDto;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFee;
-import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCostRepository;
+import com.motiveschina.erp.domain.bulk.cost.BulkCostRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.sys.company.Company;
@@ -25,7 +25,7 @@ public class OtherFeeConverter {
     private final DingUserRepository dingUserRepository;
     private final DingDeptRepository dingDeptRepository;
     private final BulkOrderRepository bulkOrderRepository;
-    private final BulkShipmentCostRepository bulkShipmentCostRepository;
+    private final BulkCostRepository bulkCostRepository;
 
     public OtherFeeDto toDto(OtherFee entity) {
         if (entity == null) {
@@ -58,7 +58,7 @@ public class OtherFeeConverter {
         }
 
         if (entity.getCostId() != null) {
-            var cost = bulkShipmentCostRepository.findById(entity.getCostId()).orElse(null);
+            var cost = bulkCostRepository.findById(entity.getCostId()).orElse(null);
             if (cost != null && cost.getNo() != null) {
                 dto.setCostNo(cost.getNo().toString());
             }

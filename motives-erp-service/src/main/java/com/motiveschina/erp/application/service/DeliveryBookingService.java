@@ -12,26 +12,20 @@ import com.motiveschina.erp.application.model.query.DeliveryBookingQuery;
 import com.motiveschina.erp.application.service.support.*;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
-import com.motiveschina.erp.domain.core.model.Money;
-import com.motiveschina.erp.domain.sys.profit.ProfitRate;
-import com.motiveschina.erp.domain.sys.profit.ProfitRateBizType;
-import com.motiveschina.erp.domain.sys.profit.ProfitRateRepository;
-import com.motiveschina.erp.domain.customs.*;
-import com.motiveschina.erp.domain.delivery.booking.*;
-import com.motiveschina.erp.domain.delivery.core.DeliveryTradeMode;
-import com.motiveschina.erp.domain.delivery.core.FeeAllocationMethod;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.DeliveryGoodType;
 import com.motiveschina.erp.domain.core.model.DeliveryTradeMode;
 import com.motiveschina.erp.domain.core.model.FeeAllocationMethod;
+import com.motiveschina.erp.domain.core.model.Money;
+import com.motiveschina.erp.domain.customs.*;
+import com.motiveschina.erp.domain.delivery.booking.*;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestStatus;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
+import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipmentRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
-import com.motiveschina.erp.domain.core.constants.DomainConstants;
-import com.motiveschina.erp.domain.shared.model.DeliveryGoodType;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.exchange.MonthlyExchangeRate;
 import com.motiveschina.erp.domain.sys.exchange.MonthlyExchangeRateRepository;
@@ -85,7 +79,7 @@ public class DeliveryBookingService {
     private final DeliveryRequestRepository deliveryRequestRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
     private final MaterialShipmentRepository materialShipmentRepository;
-    private final MaterialPurchaseReceiptItemRepository materialPurchaseReceiptItemRepository;
+    private final MaterialBatchRepository materialBatchRepository;
     private final DeliveryBookingFileRepository deliveryBookingFileRepository;
     private final LedgerManager ledgerManager;
     private final ProductionManager productionManager;
@@ -111,6 +105,10 @@ public class DeliveryBookingService {
     private final MonthlyExchangeRateRepository monthlyExchangeRateRepository;
     private final PriceCalculator priceCalculator;
     private final TaxRateProvider taxRateProvider;
+    private final DeliveryBookingExportAggregator deliveryBookingExportAggregator;
+    private final DeliveryBookingFeeAllocator deliveryBookingFeeAllocator;
+    private final DeliveryBookingExcelFiller deliveryBookingExcelFiller;
+    private final DeliveryBookingDocumentBuilder deliveryBookingDocumentBuilder;
 
 
     @Transactional(rollbackFor = Exception.class)
@@ -182,7 +180,9 @@ public class DeliveryBookingService {
         return page.map(deliveryBookingConverter::toDto);
     }
 
-    /** 订舱单据列表：返回该订舱下所有类型单据（发票/箱单/合同/报关单） */
+    /**
+     * 订舱单据列表：返回该订舱下所有类型单据（发票/箱单/合同/报关单）
+     */
     @Transactional(readOnly = true)
     public List<DeliveryBookingFileDto> listDocuments(Long bookingId) {
         var files = deliveryBookingFileRepository.findByDeliveryBookingId(bookingId);
@@ -242,7 +242,7 @@ public class DeliveryBookingService {
         if (booking.getGoodType() == DeliveryGoodType.BULK) {
             productionManager.syncDeliveryStatus(booking);
         } else if (booking.getGoodType() == DeliveryGoodType.MATERIAL) {
-            markMaterialReceiptItemsShipped(booking);
+            markMaterialBatchesShipped(booking);
             if (booking.getTradeMode() == DeliveryTradeMode.EXPORT) {
                 ledgerManager.createIntercompanyLedgerForBooking(booking);
             }
@@ -316,7 +316,7 @@ public class DeliveryBookingService {
             .filter(Objects::nonNull)
             .filter(r -> r.getStatus() == DeliveryRequestStatus.PENDING)
             .filter(r -> r.getCustomer() != null && booking.getCustomer() != null
-                && Objects.equals(r.getCustomer().getId(), booking.getCustomer().getId()))
+                         && Objects.equals(r.getCustomer().getId(), booking.getCustomer().getId()))
             .filter(r -> Objects.equals(r.getGoodType(), booking.getGoodType()))
             .toList();
 
@@ -332,8 +332,8 @@ public class DeliveryBookingService {
             && !Objects.equals(booking.getSellers().getId(), distinctSellerCompanyIds.get(0))) {
             AssertionUtils.must(false,
                 "该订舱涉及多个卖方公司抬头：当前订舱卖方为「" + booking.getSellers().getName()
-                    + "」，本次选择卖方为「" + companyName(distinctSellerCompanyIds.get(0))
-                    + "」。请检查并拆分订舱/委托后再添加。");
+                + "」，本次选择卖方为「" + companyName(distinctSellerCompanyIds.get(0))
+                + "」。请检查并拆分订舱/委托后再添加。");
         }
         if (booking.getSellers() == null && distinctSellerCompanyIds.size() == 1) {
             booking.setSellers(companyRepository.require(distinctSellerCompanyIds.get(0)));
@@ -357,7 +357,7 @@ public class DeliveryBookingService {
                 && !Objects.equals(booking.getBuyer().getId(), distinctBuyerIds.get(0))) {
                 AssertionUtils.must(false,
                     "委托买方与订舱买方不一致。当前订舱买方为「" + booking.getBuyer().getName()
-                        + "」，本次选择买方为「" + companyName(distinctBuyerIds.get(0)) + "」");
+                    + "」，本次选择买方为「" + companyName(distinctBuyerIds.get(0)) + "」");
             }
             if (booking.getBuyer() == null && distinctBuyerIds.size() == 1) {
                 booking.setBuyer(companyRepository.require(distinctBuyerIds.get(0)));
@@ -480,7 +480,7 @@ public class DeliveryBookingService {
             }
 
             if (shipment.getCustomsUnitPrice() != null) {
-                if (!updateList.contains(shipment)){
+                if (!updateList.contains(shipment)) {
                     updateList.add(shipment);
                 }
             }
@@ -551,13 +551,15 @@ public class DeliveryBookingService {
         return ids.stream().map(id -> map.getOrDefault(id, String.valueOf(id))).collect(Collectors.joining("、"));
     }
 
-    /** 添加委托用：严格解析卖方 companyId。多卖方时直接抛出提示，阻止添加。 */
+    /**
+     * 添加委托用：严格解析卖方 companyId。多卖方时直接抛出提示，阻止添加。
+     */
     private Long resolveSellerCompanyIdFromRequestStrict(DeliveryRequest request) {
         if (request == null || request.getId() == null) return null;
         if (request.getGoodType() == DeliveryGoodType.MATERIAL) {
             var companyIds = resolveSellerCompanyIdsFromRequest(request);
             if (companyIds.isEmpty()) return null;
-            AssertionUtils.must(companyIds.size() == 1, "该出运委托涉及多个采购合同公司抬头（卖方不一致），请先拆分委托/订舱");
+            AssertionUtils.must(companyIds.size() == 1, "该出运委托涉及多个采购单公司抬头（卖方不一致），请先拆分委托/订舱");
             return companyIds.get(0);
         }
         if (request.getGoodType() == DeliveryGoodType.BULK) {
@@ -705,13 +707,15 @@ public class DeliveryBookingService {
         dto.setSeller(companyConverter.toVo(company));
     }
 
-    /** 列表展示用：解析委托涉及的卖方 companyId 列表（允许多值）。 */
+    /**
+     * 列表展示用：解析委托涉及的卖方 companyId 列表（允许多值）。
+     */
     private List<Long> resolveSellerCompanyIdsFromRequest(DeliveryRequest request) {
         if (request == null || request.getId() == null) return List.of();
         Long requestId = request.getId();
         if (request.getGoodType() == DeliveryGoodType.MATERIAL) {
             return materialShipmentRepository.findByDeliveryRequestId(requestId).stream()
-                .map(MaterialShipment::getContract)
+                .map(MaterialShipment::getPurchaseOrder)
                 .filter(Objects::nonNull)
                 .map(c -> c.getCompany() != null ? c.getCompany().getId() : null)
                 .filter(Objects::nonNull)
@@ -747,104 +751,15 @@ public class DeliveryBookingService {
             .map(DeliveryRequest::getId)
             .filter(Objects::nonNull)
             .toList();
-        return requestIds.stream()
-            .flatMap(rid -> materialShipmentRepository.findByDeliveryRequestId(rid).stream())
+        if (requestIds.isEmpty()) return List.of();
+        return materialShipmentRepository.findByDeliveryRequestIdIn(requestIds).stream()
             .map(materialShipmentConverter::toDto)
             .toList();
     }
 
-    private String buildMaterialGroupKey(Long bookingId, DeliveryRequest request, MaterialShipment shipment) {
-        // 规则：物料分组键 = bookingId:MATERIAL:invoiceNo:splitLabel，同发票号+分票标注合并
-        var invoiceNo = Optional.ofNullable(request.getInvoiceNo()).orElse("");
-        var split = Optional.ofNullable(shipment.getSplitLabel()).orElse("");
-        return bookingId + ":MATERIAL:" + invoiceNo + ":" + split;
-    }
-
-    private String buildBulkGroupKey(Long bookingId, BulkShipment shipment) {
-        // 规则：成衣分组键 = bookingId:BULK:emlHeadId，同加贸手册合并
-        Long emlHeadId = shipment.getEmlHead() != null ? shipment.getEmlHead().getId() : null;
-        if (emlHeadId == null) {
-            return null;
-        }
-        return bookingId + ":BULK:" + emlHeadId;
-    }
-
-    private Map<String, List<MaterialShipment>> buildMaterialGroups(Long bookingId) {
-        var requests = deliveryRequestRepository.findByDeliveryBookingId(bookingId);
-        var requestMap = requests.stream()
-            .filter(r -> r.getId() != null)
-            .collect(Collectors.toMap(DeliveryRequest::getId, Function.identity()));
-        var requestIds = requestMap.keySet();
-        Map<String, List<MaterialShipment>> groups = new HashMap<>();
-        for (Long rid : requestIds) {
-            var req = requestMap.get(rid);
-            var shipments = materialShipmentRepository.findByDeliveryRequestId(rid);
-            for (var s : shipments) {
-                if (Boolean.TRUE.equals(s.getSupplierCustoms())) {
-                    continue;
-                }
-                var key = buildMaterialGroupKey(bookingId, req, s);
-                groups.computeIfAbsent(key, k -> new ArrayList<>()).add(s);
-            }
-        }
-        return groups;
-    }
-
-    private Map<String, List<BulkShipment>> buildBulkGroups(Long bookingId) {
-        var shipments = bulkShipmentRepository.findByDeliveryBookingId(bookingId);
-        Map<String, List<BulkShipment>> groups = new HashMap<>();
-        for (var s : shipments) {
-            var key = buildBulkGroupKey(bookingId, s);
-            if (key == null) continue;
-            groups.computeIfAbsent(key, k -> new ArrayList<>()).add(s);
-        }
-        return groups;
-    }
-
-    private DeliveryBookingFileDto buildFileDtoFromMaterialGroup(List<MaterialShipment> group) {
-        if (group == null || group.isEmpty()) return null;
-        var first = group.get(0);
-        var request = deliveryRequestRepository.require(first.getDeliveryRequestId());
-        var dto = new DeliveryBookingFileDto();
-        dto.setDeliveryBookingId(request.getDeliveryBookingId());
-        dto.setGoodType(DeliveryGoodType.MATERIAL);
-        dto.setGroupInvoiceNo(request.getInvoiceNo());
-        dto.setGroupSplitLabel(first.getSplitLabel());
-        dto.setGroupEmlHeadId(first.getEmlHead() != null ? first.getEmlHead().getId() : null);
-        dto.setInvoiceNo(request.getInvoiceNo());
-        return dto;
-    }
-
-    private DeliveryBookingFileDto buildFileDtoFromBulkGroup(List<BulkShipment> group) {
-        if (group == null || group.isEmpty()) return null;
-        var first = group.get(0);
-        var dto = new DeliveryBookingFileDto();
-        dto.setDeliveryBookingId(first.getDeliveryBookingId());
-        dto.setGoodType(DeliveryGoodType.BULK);
-        dto.setGroupInvoiceNo(first.getInvoiceNo());
-        dto.setGroupSplitLabel(null);
-        dto.setGroupEmlHeadId(first.getEmlHead() != null ? first.getEmlHead().getId() : null);
-        dto.setInvoiceNo(first.getInvoiceNo());
-        return dto;
-    }
-
-    private String docKey(String sourceType, String groupInvoiceNo, String groupSplitLabel, Long groupEmlHeadId) {
-        return (sourceType != null ? sourceType : "") + "|"
-            + (groupInvoiceNo != null ? groupInvoiceNo : "") + "|"
-            + (groupSplitLabel != null ? groupSplitLabel : "") + "|"
-            + (groupEmlHeadId != null ? groupEmlHeadId : 0L);
-    }
-
-    private Map<String, DeliveryBookingFile> buildFileDocMap(List<DeliveryBookingFile> docs) {
-        Map<String, DeliveryBookingFile> docMap = new HashMap<>();
-        for (var d : docs) {
-            String sourceType = d.getGoodType() != null ? d.getGoodType().name() : null;
-            docMap.put(docKey(sourceType, d.getGroupInvoiceNo(), d.getGroupSplitLabel(), d.getGroupEmlHeadId()), d);
-        }
-        return docMap;
-    }
-
-    /** 订舱单据生成：根据出运明细重新生成订舱发票（订舱单据）记录 ，并同步写入 CusDeclareHead/CusDeclareGood 表结构*/
+    /**
+     * 订舱单据生成：根据出运明细重新生成订舱发票（订舱单据）记录 ，并同步写入 CusDeclareHead/CusDeclareGood 表结构
+     */
     // 规则：物料订舱单据按 invoiceNo + splitLabel 分组，同组合并为一份报关单
     // 规则：成衣订舱单据按 emlHeadId（加贸手册）分组，同组合并为一份报关单
     // 规则：物料出运明细 supplierCustoms=true 时跳过（供应商自报关）
@@ -865,12 +780,12 @@ public class DeliveryBookingService {
         List<DeliveryBookingFileDto> result;
         // 按订舱货物类型生成对应单据，避免物料/大货混在一起导致数量不准确
         if (booking.getGoodType() == DeliveryGoodType.MATERIAL) {
-            var materialGroups = buildMaterialGroups(bookingId);
+            var materialGroups = deliveryBookingDocumentBuilder.buildMaterialGroups(bookingId);
             for (var entry : materialGroups.entrySet()) {
                 var group = entry.getValue();
-                var dto = buildFileDtoFromMaterialGroup(group);
+                var dto = deliveryBookingDocumentBuilder.buildFileDtoFromMaterialGroup(group);
                 if (dto == null) continue;
-                var head = buildCusDeclareHeadFromMaterialGroup(booking, group, requests);
+                var head = deliveryBookingDocumentBuilder.buildCusDeclareHeadFromMaterialGroup(booking, group, requests);
                 head = cusDeclareHeadRepository.save(head);
                 var entity = new DeliveryBookingFile();
                 entity.setDeliveryBooking(booking);
@@ -884,12 +799,12 @@ public class DeliveryBookingService {
                 saveList.add(entity);
             }
         } else if (booking.getGoodType() == DeliveryGoodType.BULK) {
-            var bulkGroups = buildBulkGroups(bookingId);
+            var bulkGroups = deliveryBookingDocumentBuilder.buildBulkGroups(bookingId);
             for (var entry : bulkGroups.entrySet()) {
                 var group = entry.getValue();
-                var dto = buildFileDtoFromBulkGroup(group);
+                var dto = deliveryBookingDocumentBuilder.buildFileDtoFromBulkGroup(group);
                 if (dto == null) continue;
-                var head = buildCusDeclareHeadFromBulkGroup(booking, group, requests);
+                var head = deliveryBookingDocumentBuilder.buildCusDeclareHeadFromBulkGroup(booking, group, requests);
                 head = cusDeclareHeadRepository.save(head);
                 var entity = new DeliveryBookingFile();
                 entity.setDeliveryBooking(booking);
@@ -909,162 +824,29 @@ public class DeliveryBookingService {
         return result;
     }
 
-    /** 从物料出运分组构建 CusDeclareHead + CusDeclareGoods（表头+表体），用于订舱单据落库 */
-    private CusDeclareHead buildCusDeclareHeadFromMaterialGroup(
-        DeliveryBooking booking,
-        List<MaterialShipment> group,
-        List<DeliveryRequest> requests
-    ) {
-        if (group == null || group.isEmpty()) {
-            return new CusDeclareHead();
-        }
-        List<MaterialExportAgg> aggs = buildMaterialExportAggs(group);
-        var first = aggs.isEmpty() ? group.get(0) : aggs.get(0).first();
-        var request = deliveryRequestRepository.require(first.getDeliveryRequestId());
-        var supplier = first.getSupplier();
-        var head = new CusDeclareHead();
-        head.setInvNo(request.getInvoiceNo());
-        head.setTradeName(supplier != null ? supplier.getName() : null);
-        head.setFeeCurr(booking.getCurrency());
-        head.setIeDate(LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
-        if (requests != null && !requests.isEmpty()) {
-            head.setGoodsPlace(requests.stream()
-                .map(DeliveryRequest::getPortOfLoading)
-                .filter(s -> s != null && !s.isBlank())
-                .distinct()
-                .sorted()
-                .reduce((a, b) -> a + "/" + b)
-                .orElse(null));
-        }
-        BigDecimal totalPack = BigDecimal.ZERO;
-        BigDecimal totalGross = BigDecimal.ZERO;
-        BigDecimal totalNet = BigDecimal.ZERO;
-        for (int i = 0; i < aggs.size(); i++) {
-            var a = aggs.get(i);
-            var s = a.first();
-            var mat = s.getMaterial();
-            var item = s.getReceiptItem();
-            var good = new CusDeclareGood();
-            good.setCusDeclareHead(head);
-            good.setRegisterNo(String.valueOf(i + 1));
-            good.setGdsNo(i + 1);
-            good.setGdsName(mat != null ? (StringUtils.isNotBlank(mat.getInvoiceName()) ? mat.getInvoiceName() : mat.getCode()) : null);
-            good.setGdsHsCode(s.getHsCode());
-            good.setDeclQty(a.shipQty().compareTo(BigDecimal.ZERO) > 0 ? a.shipQty() : null);
-            good.setDeclUnit(mat != null ? mat.getBaseUnit() : null);
-            good.setDeclCurr(booking.getCurrency());
-            good.setDeclPrice(item != null ? item.getContractUnitPrice() : null);
-            good.setDeclPriceTotal(s.getTotalAmount());
-            BigDecimal declUnitPrice = null;
-            if (a.shipQty().compareTo(BigDecimal.ZERO) > 0 && a.totalAmount().compareTo(BigDecimal.ZERO) > 0) {
-                declUnitPrice = a.totalAmount().divide(a.shipQty(), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-            } else if (item != null) {
-                declUnitPrice = item.getContractUnitPrice();
-            }
-            good.setDeclPrice(declUnitPrice);
-            good.setDeclPriceTotal(a.totalAmount().compareTo(BigDecimal.ZERO) > 0 ? a.totalAmount() : null);
-            good.setOriginCountry(supplier != null ? supplier.getCountry() : null);
-            good.setStuff(mat != null ? mat.getComposition() : null);
-            good.setGdsModelDesc(mat != null ? mat.getSpecification() : null);
-            good.setMaterialId(mat != null ? mat.getId() : null);
-            head.getCusDeclareGoods().add(good);
-            totalPack = totalPack.add(a.shipQty());
-            totalGross = totalGross.add(a.totalGross());
-            totalNet = totalNet.add(a.totalNet());
-        }
-        head.setPackNm(totalPack.compareTo(BigDecimal.ZERO) == 0 ? null : totalPack);
-        head.setGrossWet(totalGross.compareTo(BigDecimal.ZERO) == 0 ? null : totalGross);
-        head.setNetWt(totalNet.compareTo(BigDecimal.ZERO) == 0 ? null : totalNet);
-        return head;
-    }
-
-    /** 从大货出运分组构建 CusDeclareHead + CusDeclareGoods */
-    private CusDeclareHead buildCusDeclareHeadFromBulkGroup(
-        DeliveryBooking booking,
-        List<BulkShipment> group,
-        List<DeliveryRequest> requests
-    ) {
-        if (group == null || group.isEmpty()) {
-            return new CusDeclareHead();
-        }
-        List<BulkExportAgg> aggs = buildBulkExportAggs(group);
-        var first = aggs.isEmpty() ? group.get(0) : aggs.get(0).first();
-        var factory = first.getOutboundFactory();
-        var head = new CusDeclareHead();
-        head.setInvNo(first.getInvoiceNo());
-        head.setTradeName(factory != null ? factory.getName() : null);
-        head.setFeeCurr(booking.getCurrency());
-        head.setIeDate(LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
-        head.setTransMode(first.getIncoterms());
-        if (requests != null && !requests.isEmpty()) {
-            head.setGoodsPlace(requests.stream()
-                .map(DeliveryRequest::getPortOfLoading)
-                .filter(s -> s != null && !s.isBlank())
-                .distinct()
-                .sorted()
-                .reduce((a, b) -> a + "/" + b)
-                .orElse(null));
-        }
-        BigDecimal totalPack = BigDecimal.ZERO;
-        BigDecimal totalGross = BigDecimal.ZERO;
-        BigDecimal totalNet = BigDecimal.ZERO;
-        for (int i = 0; i < aggs.size(); i++) {
-            var a = aggs.get(i);
-            var s = a.first();
-            var style = s.getStyle();
-            var order = s.getBulkOrder();
-            var good = new CusDeclareGood();
-            good.setCusDeclareHead(head);
-            good.setRegisterNo(String.valueOf(i + 1));
-            good.setGdsNo(i + 1);
-            good.setGdsName(style != null ? (StringUtils.isNotBlank(style.getStyleDescription()) ? style.getStyleDescription() : style.getStyleName()) : null);
-            good.setDeclQty(a.shipQty() > 0 ? BigDecimal.valueOf(a.shipQty()) : null);
-            good.setDeclUnit(style != null ? style.getGarmentUnit() : null);
-            good.setDeclCurr(booking.getCurrency());
-            BigDecimal declUnitPrice = null;
-            if (a.shipQty() > 0 && a.totalAmount().compareTo(BigDecimal.ZERO) > 0) {
-                declUnitPrice = a.totalAmount().divide(BigDecimal.valueOf(a.shipQty()), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-            } else if (order != null) {
-                declUnitPrice = order.getUnitPrice();
-            }
-            good.setDeclPrice(declUnitPrice);
-            good.setDeclPriceTotal(a.totalAmount().compareTo(BigDecimal.ZERO) > 0 ? a.totalAmount() : null);
-            good.setOriginCountry(factory != null ? factory.getCountry() : null);
-            good.setStyleId(style != null ? style.getId() : null);
-            head.getCusDeclareGoods().add(good);
-            if (a.shipQty() > 0) totalPack = totalPack.add(BigDecimal.valueOf(a.shipQty()));
-            totalGross = totalGross.add(a.totalGross());
-            totalNet = totalNet.add(a.totalNet());
-        }
-        head.setPackNm(totalPack.compareTo(BigDecimal.ZERO) == 0 ? null : totalPack);
-        head.setGrossWet(totalGross.compareTo(BigDecimal.ZERO) == 0 ? null : totalGross);
-        head.setNetWt(totalNet.compareTo(BigDecimal.ZERO) == 0 ? null : totalNet);
-        return head;
-    }
-
     @Transactional(readOnly = true)
     public List<DeliveryBookingFileDto> getBookingFiles(Long bookingId) {
-        var materialGroups = buildMaterialGroups(bookingId);
-        var bulkGroups = buildBulkGroups(bookingId);
+        var materialGroups = deliveryBookingDocumentBuilder.buildMaterialGroups(bookingId);
+        var bulkGroups = deliveryBookingDocumentBuilder.buildBulkGroups(bookingId);
         List<DeliveryBookingFileDto> baseList = new ArrayList<>();
         materialGroups.forEach((k, v) -> {
-            var dto = buildFileDtoFromMaterialGroup(v);
+            var dto = deliveryBookingDocumentBuilder.buildFileDtoFromMaterialGroup(v);
             if (dto != null) {
                 baseList.add(dto);
             }
         });
         bulkGroups.forEach((k, v) -> {
-            var dto = buildFileDtoFromBulkGroup(v);
+            var dto = deliveryBookingDocumentBuilder.buildFileDtoFromBulkGroup(v);
             if (dto != null) {
                 baseList.add(dto);
             }
         });
 
         var docs = deliveryBookingFileRepository.findByDeliveryBookingId(bookingId);
-        Map<String, DeliveryBookingFile> docMap = buildFileDocMap(docs);
+        Map<String, DeliveryBookingFile> docMap = deliveryBookingDocumentBuilder.buildFileDocMap(docs);
 
         for (var dto : baseList) {
-            String key = docKey(dto.getGoodType() != null ? dto.getGoodType().name() : null, dto.getGroupInvoiceNo(), dto.getGroupSplitLabel(), dto.getGroupEmlHeadId());
+            String key = deliveryBookingDocumentBuilder.docKey(dto.getGoodType() != null ? dto.getGoodType().name() : null, dto.getGroupInvoiceNo(), dto.getGroupSplitLabel(), dto.getGroupEmlHeadId());
             var d = docMap.get(key);
             if (d != null) {
                 dto.setId(d.getId());
@@ -1078,7 +860,9 @@ public class DeliveryBookingService {
     }
 
 
-    /** 按订舱发票分组获取导出用表头与表体行数据。 */
+    /**
+     * 按订舱发票分组获取导出用表头与表体行数据。
+     */
     @Transactional(readOnly = true)
     public DeliveryBookingExportContext getInvoiceExportContext(Long invoiceId) {
         DeliveryBookingFileDto dto = getInvoiceForExport(invoiceId);
@@ -1087,10 +871,10 @@ public class DeliveryBookingService {
         Long bookingId = booking.getId();
 
         var requests = deliveryRequestRepository.findByDeliveryBookingId(bookingId);
-        var requestAgg = aggregateRequestHeader(requests);
+        var requestAgg = deliveryBookingExportAggregator.aggregateRequestHeader(requests);
 
-        var materialGroups = buildMaterialGroups(bookingId);
-        var bulkGroups = buildBulkGroups(bookingId);
+        var materialGroups = deliveryBookingDocumentBuilder.buildMaterialGroups(bookingId);
+        var bulkGroups = deliveryBookingDocumentBuilder.buildBulkGroups(bookingId);
 
         GroupBuildResult groupResult = DeliveryGoodType.MATERIAL.equals(file.getGoodType())
             ? buildFromMaterialGroup(bookingId, file, materialGroups)
@@ -1188,125 +972,18 @@ public class DeliveryBookingService {
     }
 
 
-    private RequestHeaderAgg aggregateRequestHeader(List<DeliveryRequest> requests) {
-        if (requests == null || requests.isEmpty()) {
-            return new RequestHeaderAgg(null, null, null);
-        }
-        String shipFrom = requests.stream()
-            .map(DeliveryRequest::getPortOfLoading)
-            .filter(s -> s != null && !s.isBlank())
-            .distinct()
-            .sorted()
-            .reduce((a, b) -> a + "/" + b)
-            .orElse(null);
-        String destination = requests.stream()
-            .map(DeliveryRequest::getPortOfDestination)
-            .filter(s -> s != null && !s.isBlank())
-            .distinct()
-            .sorted()
-            .reduce((a, b) -> a + "/" + b)
-            .orElse(null);
-        String transportMode = requests.stream()
-            .map(DeliveryRequest::getTransportType)
-            .filter(Objects::nonNull)
-            .map(Enum::name)
-            .distinct()
-            .sorted()
-            .reduce((a, b) -> a + "/" + b)
-            .orElse(null);
-        return new RequestHeaderAgg(shipFrom, destination, transportMode);
-    }
-
-
-    private List<MaterialExportAgg> buildMaterialExportAggs(List<MaterialShipment> group) {
-        if (group == null || group.isEmpty()) {
-            return List.of();
-        }
-        boolean anyItemNo = group.stream().anyMatch(s -> s.getItemNo() != null);
-        List<MaterialShipment> sorted = new ArrayList<>(group);
-        if (anyItemNo) {
-            sorted.sort(Comparator
-                .comparing((MaterialShipment s) -> s.getItemNo() != null ? 0 : 1)
-                .thenComparing(MaterialShipment::getItemNo, Comparator.nullsLast(Integer::compareTo))
-                .thenComparing(s -> s.getId() != null ? s.getId() : 0L));
-        }
-        List<MaterialExportAgg> aggs = new ArrayList<>();
-        MaterialExportAgg current = null;
-        for (MaterialShipment s : sorted) {
-            if (!anyItemNo || s.getItemNo() == null) {
-                if (current != null) {
-                    aggs.add(current);
-                    current = null;
-                }
-                aggs.add(MaterialExportAgg.from(s));
-                continue;
-            }
-            if (current == null) {
-                current = MaterialExportAgg.from(s);
-            } else if (Objects.equals(current.itemNo(), s.getItemNo())) {
-                current = current.merge(s);
-            } else {
-                aggs.add(current);
-                current = MaterialExportAgg.from(s);
-            }
-        }
-        if (current != null) {
-            aggs.add(current);
-        }
-        return aggs;
-    }
-
-
-    private List<BulkExportAgg> buildBulkExportAggs(List<BulkShipment> group) {
-        if (group == null || group.isEmpty()) {
-            return List.of();
-        }
-        boolean anyItemNo = group.stream().anyMatch(s -> s.getItemNo() != null);
-        List<BulkShipment> sorted = new ArrayList<>(group);
-        if (anyItemNo) {
-            sorted.sort(Comparator
-                .comparing((BulkShipment s) -> s.getItemNo() != null ? 0 : 1)
-                .thenComparing(BulkShipment::getItemNo, Comparator.nullsLast(Integer::compareTo))
-                .thenComparing(s -> s.getId() != null ? s.getId() : 0L));
-        }
-        List<BulkExportAgg> aggs = new ArrayList<>();
-        BulkExportAgg current = null;
-        for (BulkShipment s : sorted) {
-            if (!anyItemNo || s.getItemNo() == null) {
-                if (current != null) {
-                    aggs.add(current);
-                    current = null;
-                }
-                aggs.add(BulkExportAgg.from(s));
-                continue;
-            }
-            if (current == null) {
-                current = BulkExportAgg.from(s);
-            } else if (Objects.equals(current.itemNo(), s.getItemNo())) {
-                current = current.merge(s);
-            } else {
-                aggs.add(current);
-                current = BulkExportAgg.from(s);
-            }
-        }
-        if (current != null) {
-            aggs.add(current);
-        }
-        return aggs;
-    }
-
     private GroupBuildResult buildFromMaterialGroup(Long bookingId, DeliveryBookingFile file, Map<String, List<MaterialShipment>> materialGroups) {
         // MATERIAL 分组 key：与 buildMaterialGroupKey 一致 = bookingId + ":MATERIAL:" + invoiceNo + ":" + splitLabel
         String key = bookingId + ":MATERIAL:"
-            + Optional.ofNullable(file.getGroupInvoiceNo()).orElse("")
-            + ":"
-            + Optional.ofNullable(file.getGroupSplitLabel()).orElse("");
+                     + Optional.ofNullable(file.getGroupInvoiceNo()).orElse("")
+                     + ":"
+                     + Optional.ofNullable(file.getGroupSplitLabel()).orElse("");
         var group = materialGroups.get(key);
         if (group == null || group.isEmpty()) {
             return new GroupBuildResult(null, null, null, null, null, new ArrayList<>(), new ArrayList<>(), "", "", "", "");
         }
 
-        List<MaterialExportAgg> aggs = buildMaterialExportAggs(group);
+        List<MaterialExportAgg> aggs = deliveryBookingExportAggregator.buildMaterialExportAggs(group);
         var headerSrc = aggs.isEmpty() ? group.get(0) : aggs.get(0).first();
         var supplier = headerSrc.getSupplier();
         String supplierName = supplier != null ? supplier.getName() : null;
@@ -1324,23 +1001,23 @@ public class DeliveryBookingService {
             var a = aggs.get(i);
             var s = a.first();
             var mat = s.getMaterial();
-            var item = s.getReceiptItem();
+            var item = s.getMaterialBatch();
             String itemNoStr = Objects.nonNull(s.getItemNo()) ? String.valueOf(s.getItemNo()) : String.valueOf(i + 1);
             String desc = mat != null ? (StringUtils.isNotBlank(mat.getInvoiceName()) ? mat.getInvoiceName() : mat.getCode()) : "";
             String spec = mat != null ? mat.getSpecification() : null;
             String comp = mat != null ? mat.getComposition() : null;
             String hs = s.getHsCode();
             String country = supplier != null ? supplier.getCountry() : null;
-            String qty = a.shipQty().compareTo(BigDecimal.ZERO) > 0 ? formatDecimal(a.shipQty(), 2) : null;
+            String qty = a.shipQty().compareTo(BigDecimal.ZERO) > 0 ? deliveryBookingExcelFiller.formatDecimal(a.shipQty(), 2) : null;
             String unitCode = mat != null ? mat.getBaseUnit() : null;
-            String unit = getUnitLabel(unitCode);
+            String unit = deliveryBookingExcelFiller.getUnitLabel(unitCode);
             String unitPrice = null;
             if (a.shipQty().compareTo(BigDecimal.ZERO) > 0 && a.totalAmount().compareTo(BigDecimal.ZERO) > 0) {
                 unitPrice = a.totalAmount().divide(a.shipQty(), 2, RoundingMode.HALF_UP).toPlainString();
             } else if (item != null && item.getContractUnitPrice() != null) {
-                unitPrice = formatDecimal(item.getContractUnitPrice(), 2);
+                unitPrice = deliveryBookingExcelFiller.formatDecimal(item.getContractUnitPrice(), 2);
             }
-            String total = a.totalAmount().compareTo(BigDecimal.ZERO) > 0 ? formatDecimal(a.totalAmount(), 2) : null;
+            String total = a.totalAmount().compareTo(BigDecimal.ZERO) > 0 ? deliveryBookingExcelFiller.formatDecimal(a.totalAmount(), 2) : null;
             String customsName = mat != null ? mat.getInvoiceName() : null;
             String domesticSource = supplier != null ? supplier.getAddress() : null;
             lineRows.add(new String[]{
@@ -1349,9 +1026,9 @@ public class DeliveryBookingService {
 
             // 箱单表体：货物名称/幅宽/成分/出口数量/计量单位/净重/毛重/体积/箱数
             String width = spec;
-            String netW = a.totalNet().compareTo(BigDecimal.ZERO) > 0 ? formatDecimal(a.totalNet(), 2) : null;
-            String grossW = a.totalGross().compareTo(BigDecimal.ZERO) > 0 ? formatDecimal(a.totalGross(), 2) : null;
-            String vol = a.totalVol().compareTo(BigDecimal.ZERO) > 0 ? formatDecimal(a.totalVol(), 3) : null;
+            String netW = a.totalNet().compareTo(BigDecimal.ZERO) > 0 ? deliveryBookingExcelFiller.formatDecimal(a.totalNet(), 2) : null;
+            String grossW = a.totalGross().compareTo(BigDecimal.ZERO) > 0 ? deliveryBookingExcelFiller.formatDecimal(a.totalGross(), 2) : null;
+            String vol = a.totalVol().compareTo(BigDecimal.ZERO) > 0 ? deliveryBookingExcelFiller.formatDecimal(a.totalVol(), 3) : null;
             packingRows.add(new String[]{desc, width, comp, qty, unit, netW, grossW, vol, null});
             packingNetTotal = packingNetTotal.add(a.totalNet());
             packingGrossTotal = packingGrossTotal.add(a.totalGross());
@@ -1366,9 +1043,9 @@ public class DeliveryBookingService {
             null,
             lineRows,
             packingRows,
-            formatDecimal(packingNetTotal, 2),
-            formatDecimal(packingGrossTotal, 2),
-            formatDecimal(packingVolumeTotal, 3),
+            deliveryBookingExcelFiller.formatDecimal(packingNetTotal, 2),
+            deliveryBookingExcelFiller.formatDecimal(packingGrossTotal, 2),
+            deliveryBookingExcelFiller.formatDecimal(packingVolumeTotal, 3),
             ""
         );
     }
@@ -1381,7 +1058,7 @@ public class DeliveryBookingService {
             return new GroupBuildResult(null, null, null, null, null, new ArrayList<>(), new ArrayList<>(), "", "", "", "");
         }
 
-        List<BulkExportAgg> bulkAggs = buildBulkExportAggs(group);
+        List<BulkExportAgg> bulkAggs = deliveryBookingExportAggregator.buildBulkExportAggs(group);
         var headerBulk = bulkAggs.isEmpty() ? group.get(0) : bulkAggs.get(0).first();
         var factory = headerBulk.getOutboundFactory();
         String supplierName = factory != null ? factory.getName() : null;
@@ -1405,23 +1082,23 @@ public class DeliveryBookingService {
             String itemNoStr = Objects.nonNull(s.getItemNo()) ? String.valueOf(s.getItemNo()) : String.valueOf(i + 1);
             String desc = style != null ? (StringUtils.isNotBlank(style.getStyleDescription()) ? style.getStyleDescription() : style.getStyleName()) : "";
             String unitCode = style != null ? style.getGarmentUnit() : null;
-            String unit = getUnitLabel(unitCode);
+            String unit = deliveryBookingExcelFiller.getUnitLabel(unitCode);
             String qty = a.shipQty() > 0 ? String.valueOf(a.shipQty()) : null;
             String unitPrice = null;
             if (a.shipQty() > 0 && a.totalAmount().compareTo(BigDecimal.ZERO) > 0) {
                 unitPrice = a.totalAmount().divide(BigDecimal.valueOf(a.shipQty()), 2, RoundingMode.HALF_UP).toPlainString();
             } else if (order != null && order.getUnitPrice() != null) {
-                unitPrice = formatDecimal(order.getUnitPrice(), 2);
+                unitPrice = deliveryBookingExcelFiller.formatDecimal(order.getUnitPrice(), 2);
             }
-            String total = a.totalAmount().compareTo(BigDecimal.ZERO) > 0 ? formatDecimal(a.totalAmount(), 2) : null;
+            String total = a.totalAmount().compareTo(BigDecimal.ZERO) > 0 ? deliveryBookingExcelFiller.formatDecimal(a.totalAmount(), 2) : null;
             lineRows.add(new String[]{
                 itemNoStr, desc, "", "", "", factory != null ? factory.getCountry() : null, qty, unit, unitPrice, total, desc, unit, factory != null ? factory.getAddress() : null
             });
 
             // 箱单表体：货物名称/幅宽/成分/出口数量/计量单位/净重/毛重/体积/箱数
-            String netW = a.totalNet().compareTo(BigDecimal.ZERO) > 0 ? formatDecimal(a.totalNet(), 2) : null;
-            String grossW = a.totalGross().compareTo(BigDecimal.ZERO) > 0 ? formatDecimal(a.totalGross(), 2) : null;
-            String vol = a.totalVol().compareTo(BigDecimal.ZERO) > 0 ? formatDecimal(a.totalVol(), 3) : null;
+            String netW = a.totalNet().compareTo(BigDecimal.ZERO) > 0 ? deliveryBookingExcelFiller.formatDecimal(a.totalNet(), 2) : null;
+            String grossW = a.totalGross().compareTo(BigDecimal.ZERO) > 0 ? deliveryBookingExcelFiller.formatDecimal(a.totalGross(), 2) : null;
+            String vol = a.totalVol().compareTo(BigDecimal.ZERO) > 0 ? deliveryBookingExcelFiller.formatDecimal(a.totalVol(), 3) : null;
             String cartons = a.cartonQty() > 0 ? String.valueOf(a.cartonQty()) : null;
             packingRows.add(new String[]{desc, null, null, qty, unit, netW, grossW, vol, cartons});
             packingNetTotal = packingNetTotal.add(a.totalNet());
@@ -1438,14 +1115,16 @@ public class DeliveryBookingService {
             paymentMethod,
             lineRows,
             packingRows,
-            formatDecimal(packingNetTotal, 2),
-            formatDecimal(packingGrossTotal, 2),
-            formatDecimal(packingVolumeTotal, 3),
-            formatDecimal(packingCartonTotal, 0)
+            deliveryBookingExcelFiller.formatDecimal(packingNetTotal, 2),
+            deliveryBookingExcelFiller.formatDecimal(packingGrossTotal, 2),
+            deliveryBookingExcelFiller.formatDecimal(packingVolumeTotal, 3),
+            deliveryBookingExcelFiller.formatDecimal(packingCartonTotal, 0)
         );
     }
 
-    /** 校验并在内存中生成发票 Excel，返回字节数组。根据报关模式和业务类型选择模板。 */
+    /**
+     * 校验并在内存中生成发票 Excel，返回字节数组。根据报关模式和业务类型选择模板。
+     */
     @Transactional(readOnly = true)
     public byte[] buildInvoiceExcelBytes(Long invoiceId, DeliveryTradeMode tradeMode) throws IOException {
         DeliveryBookingExportContext ctx = getInvoiceExportContext(invoiceId);
@@ -1458,20 +1137,20 @@ public class DeliveryBookingService {
             }
             try (Workbook workbook = ExcelUtils.readWorkbook(templateStream)) {
                 if (tradeMode == DeliveryTradeMode.IMPORT) {
-                    fillImportInvoiceSheet(ctx, workbook.getSheet("发票"));
-                    fillImportPackingSheet(ctx, workbook.getSheet("箱单"));
-                    fillImportContractSheet(ctx, workbook.getSheet("合同"));
+                    deliveryBookingExcelFiller.fillImportInvoiceSheet(ctx, workbook.getSheet("发票"));
+                    deliveryBookingExcelFiller.fillImportPackingSheet(ctx, workbook.getSheet("箱单"));
+                    deliveryBookingExcelFiller.fillImportContractSheet(ctx, workbook.getSheet("合同"));
                 } else if (ctx.goodType() == DeliveryGoodType.BULK) {
-                    fillBulkInvoiceSheet(ctx, workbook.getSheet("发票"));
-                    fillBulkPackingSheet(ctx, workbook.getSheet("箱单"));
-                    fillBulkContractSheet(ctx, workbook.getSheet("合同"));
+                    deliveryBookingExcelFiller.fillBulkInvoiceSheet(ctx, workbook.getSheet("发票"));
+                    deliveryBookingExcelFiller.fillBulkPackingSheet(ctx, workbook.getSheet("箱单"));
+                    deliveryBookingExcelFiller.fillBulkContractSheet(ctx, workbook.getSheet("合同"));
                 } else {
-                    fillInvoiceSheet(ctx, workbook.getSheet("发票"));
-                    fillPackingSheet(ctx, workbook.getSheet("箱单"));
-                    fillContractSheet(ctx, workbook.getSheet("合同"));
+                    deliveryBookingExcelFiller.fillInvoiceSheet(ctx, workbook.getSheet("发票"));
+                    deliveryBookingExcelFiller.fillPackingSheet(ctx, workbook.getSheet("箱单"));
+                    deliveryBookingExcelFiller.fillContractSheet(ctx, workbook.getSheet("合同"));
                 }
-                fillDeclareSheet(ctx, workbook.getSheet("报关单"));
-                fillDeclarationElementSheet(ctx, workbook.getSheet("申报要素"), tradeMode, ctx.goodType());
+                deliveryBookingExcelFiller.fillDeclareSheet(ctx, workbook.getSheet("报关单"));
+                deliveryBookingExcelFiller.fillDeclarationElementSheet(ctx, workbook.getSheet("申报要素"), tradeMode, ctx.goodType());
 
                 var baos = new ByteArrayOutputStream();
                 workbook.write(baos);
@@ -1491,560 +1170,9 @@ public class DeliveryBookingService {
         }
     }
 
-    private void fillInvoiceSheet(DeliveryBookingExportContext ctx, Sheet sheet) {
-        if (sheet == null) return;
-
-        setCellValue(sheet, 0, 0, ctx.sellerNameEn());     // A1: 卖方英文名
-        setCellValue(sheet, 1, 0, ctx.sellerAddressEn());  // A2: 卖方地址
-
-        setCellValue(sheet, 3, 2, ctx.supplierName());     // C4: Importer Name
-        setCellValue(sheet, 3, 6, ctx.invoiceDate());      // G4: Date
-        setCellValue(sheet, 4, 2, ctx.supplierTaxNo());    // C5: Importer's TIN
-        setCellValue(sheet, 4, 8, ctx.incoterms());        // I5: Terms of Sale
-        setCellValue(sheet, 5, 2, ctx.supplierAddress());  // C6: Importer's Full address
-        setCellValue(sheet, 6, 7, ctx.paymentMethod());    // H7: Terms of payment
-        setCellValue(sheet, 7, 2, ctx.invoiceNo());        // C8: Invoice No and Date
-        setCellValue(sheet, 7, 7, ctx.currency());         // H8: Invoice Currency
-        setCellValue(sheet, 8, 6, ctx.buyerNameEn());      // G9: Buyer
-        setCellValue(sheet, 10, 2, ctx.shipFrom());        // C11: Place of Consignment
-        setCellValue(sheet, 10, 4, ctx.destination());     // E11: Final Destination
-        setCellValue(sheet, 10, 9, ctx.transportMode());   // J11: Mode of Shipment
-
-        int bodyStartRow = 15;
-        writeTableRows(sheet, bodyStartRow, 0, ctx.lineRows(), 32, null);
-
-        var totalAmount = sumLine(ctx.lineRows(), 9);
-        setCellValue(sheet, 54, 9, formatDecimal(totalAmount, 2));
-    }
-
-    private void fillPackingSheet(DeliveryBookingExportContext ctx, Sheet sheet) {
-        if (sheet == null) return;
-
-        setCellValue(sheet, 0, 1, ctx.sellerNameEn());     // B1: 卖方英文名
-        setCellValue(sheet, 1, 1, ctx.sellerAddressEn());  // B2: 卖方地址
-        setCellValue(sheet, 3, 2, ctx.supplierName());     // C4: Importer Name
-        setCellValue(sheet, 4, 8, ctx.incoterms());        // I5: Terms of Sale
-        setCellValue(sheet, 5, 2, ctx.supplierAddress());  // C6: Importer's Full address
-        setCellValue(sheet, 6, 7, ctx.paymentMethod());    // H7: Terms of payment
-        setCellValue(sheet, 7, 2, ctx.invoiceNo());        // C8: Invoice No and Date
-        setCellValue(sheet, 7, 7, ctx.currency());         // H8: Invoice Currency
-        setCellValue(sheet, 8, 6, ctx.buyerNameEn());      // G9: Buyer
-
-        // Place of Consignment :CN  Final Desitination: US  Mode of Shipment:SEA
-        setCellValue(sheet, 10, 1, "Place of Consignment :" + ctx.shipFrom() + "  Final Desitination: " + ctx.destination() + "  Mode of Shipment:" + ctx.transportMode());        // C11: Place of Consignment
-
-        int bodyStartRow = 14;
-
-        for (int i = 0; i < ctx.packingRows().size(); i++) {
-            Row row = getOrCreateRow(sheet, bodyStartRow + i);
-            String[] line = ctx.packingRows().get(i);
-            String[] invoiceLine = i < ctx.lineRows().size() ? ctx.lineRows().get(i) : null;
-            String idx = getIdxFromLine(invoiceLine, 0, i + 1);
-            setCellValue(row, 0, idx);
-            for (int c = 0; c < line.length && c < 9; c++) {
-                setCellValue(row, 1 + c, line[c]);
-            }
-        }
-
-        setCellValue(sheet, 46, 6, ctx.packingTotalNetWeight());
-        setCellValue(sheet, 46, 7, ctx.packingTotalGrossWeight());
-        setCellValue(sheet, 46, 8, ctx.packingTotalVolume());
-        setCellValue(sheet, 46, 9, ctx.packingTotalCartonQty());
-
-        setCellValue(sheet, 48, 2, ctx.supplierName());
-        setCellValue(sheet, 49, 2, ctx.supplierAddress());
-        setCellValue(sheet, 50, 2, ctx.packingTotalNetWeight());
-        setCellValue(sheet, 51, 2, ctx.packingTotalGrossWeight());
-        setCellValue(sheet, 53, 2, ctx.packingTotalVolume());
-        setCellValue(sheet, 52, 2, ctx.packingTotalCartonQty());
-    }
-
-    private void fillContractSheet(DeliveryBookingExportContext ctx, Sheet sheet) {
-        if (sheet == null) return;
-
-        setCellValue(sheet, 2, 2, ctx.invoiceNo());        // B3: CONTRACT NO.
-        setCellValue(sheet, 2, 5, ctx.invoiceDate());      // E3: Date
-        setCellValue(sheet, 3, 2, ctx.sellerNameEn());     // C4: SELLERS
-        setCellValue(sheet, 4, 2, ctx.buyerNameEn());      // C5: BUYER
-        setCellValue(sheet, 9, 4, ctx.incoterms());
-
-        int bodyStartRow = 11;
-
-        for (int i = 0; i < ctx.lineRows().size(); i++) {
-            Row row = getOrCreateRow(sheet, bodyStartRow + i);
-            String[] line = ctx.lineRows().get(i);
-            String idx = getIdxFromLine(line, 0, i + 1);
-            setCellValue(row, 0, idx);
-            setCellValue(row, 1, getLineValueOrEmpty(line, 1));
-            setCellValue(row, 2, getLineValue(line, 6));
-            setCellValue(row, 3, getLineValue(line, 7));
-            setCellValue(row, 4, getLineValue(line, 8));
-            setCellValue(row, 5, getLineValue(line, 9));
-        }
-
-        var contractTotalAmount = sumLine(ctx.lineRows(), 9);
-        setCellValue(sheet, 44, 5, formatDecimal(contractTotalAmount, 2));
-        setCellValue(sheet, 46, 2, ctx.incoterms());     // B1: 卖方英文名
-        setCellValue(sheet, 48, 2, ctx.shipFrom());     // C4: Importer Name
-        setCellValue(sheet, 49, 2, ctx.destination());
-        setCellValue(sheet, 53, 1, ctx.sellerNameEn());
-        setCellValue(sheet, 53, 4, ctx.buyerNameEn());
-    }
-
-    private void fillBulkInvoiceSheet(DeliveryBookingExportContext ctx, Sheet sheet) {
-        if (sheet == null) return;
-
-        setCellValue(sheet, 3, 0, ctx.sellerNameEn());     // A4: Shipper
-        setCellValue(sheet, 3, 3, ctx.invoiceNo());        // D4: Invoice No
-        setCellValue(sheet, 3, 6, ctx.invoiceDate());      // G4: Date
-        setCellValue(sheet, 4, 0, ctx.sellerAddressEn());  // A5: Shipper address
-        setCellValue(sheet, 5, 4, ctx.invoiceNo());        // E6: 合同号
-        setCellValue(sheet, 7, 0, ctx.buyerNameEn());      // A8: Buyer
-        setCellValue(sheet, 7, 3, ctx.buyerNameEn());      // D8: Consignee
-        setCellValue(sheet, 11, 0, ctx.shipFrom());        // A12: Port of Loading
-        setCellValue(sheet, 11, 2, ctx.destination());     // C12: Port of Destination
-        setCellValue(sheet, 13, 0, ctx.transportMode());   // A14: Vessel Name
-        setCellValue(sheet, 13, 2, ctx.paymentMethod());   // C14: Payment Term
-        setCellValue(sheet, 15, 0, ctx.invoiceDate());     // A16: ON BOARD DATE
-        setCellValue(sheet, 17, 4, ctx.incoterms());
-
-        int bodyStartRow = 18;
-        int bodyEndRow = 18;
-        for (int i = 0; i < ctx.lineRows().size(); i++) {
-            int currentRow = bodyStartRow + i + 1;
-            Row row = getOrCreateRow(sheet, currentRow);
-            String[] line = ctx.lineRows().get(i);
-            String idx = getIdxFromLine(line, 0, i + 1);
-            setCellValue(row, 0, idx + "、");
-            setCellValue(row, 1, getLineValueOrEmpty(line, 10));
-            setCellValue(row, 3, getLineValue(line, 6));
-            setCellValue(row, 4, getLineValue(line, 7));
-            setCellValue(row, 5, getLineValue(line, 8));
-            setCellValue(row, 6, getLineValue(line, 9));
-
-            Row detailRow1 = getOrCreateRow(sheet, currentRow + 1);
-            setCellValue(detailRow1, 1, getLineValue(line, 3));
-
-            Row detailRow2 = getOrCreateRow(sheet, currentRow + 2);
-            setCellValue(detailRow2, 1, "PO:" + getLineValue(line, 2));
-
-            Row detailRow3 = getOrCreateRow(sheet, currentRow + 3);
-            setCellValue(detailRow3, 1, "BRAND: " + getLineValueOrEmpty(line, 1));
-
-            bodyStartRow = currentRow + 3;
-            if (i == ctx.lineRows().size() - 1){
-                bodyEndRow = currentRow + 3;
-            }
-        }
-
-        var totalQty = sumLine(ctx.lineRows(), 6);
-        var totalAmount = sumLine(ctx.lineRows(), 9);
-        setCellValue(sheet, bodyEndRow + 2, 1, "Total");
-        setCellValue(sheet, bodyEndRow + 2, 3, formatDecimal(totalQty, 2));
-        setCellValue(sheet, bodyEndRow + 2, 6, formatDecimal(totalAmount, 2));
-    }
-
-    private void fillBulkPackingSheet(DeliveryBookingExportContext ctx, Sheet sheet) {
-        if (sheet == null) return;
-
-        setCellValue(sheet, 3, 0, ctx.sellerNameEn());     // A4: Shipper
-        setCellValue(sheet, 3, 3, ctx.invoiceNo());        // D4: Invoice No
-        setCellValue(sheet, 3, 6, ctx.invoiceDate());      // G4: Date
-        setCellValue(sheet, 7, 0, ctx.buyerNameEn());      // A8: Buyer
-        setCellValue(sheet, 7, 3, ctx.buyerNameEn());      // D8: Consignee
-        setCellValue(sheet, 11, 0, ctx.shipFrom());        // A12: Port of loading
-        setCellValue(sheet, 11, 2, ctx.destination());     // C12: Port of Destination
-        setCellValue(sheet, 13, 0, ctx.transportMode());   // A14: Vessel Name
-        setCellValue(sheet, 13, 2, ctx.paymentMethod());   // C14: Payment Term
-        setCellValue(sheet, 15, 0, ctx.invoiceDate());     // A16: ON BOARD DATE
-        setCellValue(sheet, 17, 4, ctx.incoterms());
-
-        int bodyStartRow = 18;
-        int bodyEndRow = 18;
-
-        for (int i = 0; i < ctx.packingRows().size(); i++) {
-            int currentRow = bodyStartRow + i + 1;
-            Row row = getOrCreateRow(sheet, currentRow);
-            String[] line = ctx.packingRows().get(i);
-            String[] invoiceLine = ctx.lineRows().get(i);
-            String idx = getIdxFromLine(invoiceLine, 0, i + 1);
-            setCellValue(row, 0, idx + "、");
-            setCellValue(row, 1, getLineValueOrEmpty(invoiceLine, 10));
-            setCellValue(row, 3, getLineValueOrEmpty(line, 3));
-            setCellValue(row, 5, getLineValueOrEmpty(line, 5));
-            setCellValue(row, 6, getLineValueOrEmpty(line, 6));
-
-            Row detailRow1 = getOrCreateRow(sheet, currentRow + 1);
-            setCellValue(detailRow1, 1, getLineValueOrEmpty(invoiceLine, 3));
-
-            Row detailRow2 = getOrCreateRow(sheet, currentRow + 2);
-            setCellValue(detailRow2, 1, "PO:" + getLineValueOrEmpty(line, 2));
-
-            Row detailRow3 = getOrCreateRow(sheet, currentRow + 3);
-            setCellValue(detailRow3, 1, "BRAND: " + getLineValueOrEmpty(invoiceLine, 1));
-            bodyStartRow = currentRow + 3;
-            if (i == ctx.lineRows().size() - 1){
-                bodyEndRow = currentRow + 3;
-            }
-        }
-
-
-        var totalQty = sumLine(ctx.lineRows(), 6);
-        setCellValue(sheet, bodyEndRow + 2, 1, "Total");
-        setCellValue(sheet, bodyEndRow + 2, 3, formatDecimal(totalQty, 2));
-        setCellValue(sheet, bodyEndRow + 2, 5, ctx.packingTotalNetWeight());
-        setCellValue(sheet, bodyEndRow + 2, 6, ctx.packingTotalGrossWeight());
-
-        setCellValue(sheet, bodyEndRow + 4, 1, "Q.TTL:");
-        setCellValue(sheet, bodyEndRow + 5, 1, "G.TTL:  GW:");
-        setCellValue(sheet, bodyEndRow + 5, 2, ctx.packingTotalGrossWeight());
-        setCellValue(sheet, bodyEndRow + 6, 1, " NW:");
-        setCellValue(sheet, bodyEndRow + 6, 2, ctx.packingTotalNetWeight());
-    }
-
-    private void fillBulkContractSheet(DeliveryBookingExportContext ctx, Sheet sheet) {
-        if (sheet == null) return;
-
-        setCellValue(sheet, 1, 6, ctx.invoiceNo());        // G2: NO.
-        setCellValue(sheet, 2, 6, ctx.invoiceDate());      // G3: DATE
-        setCellValue(sheet, 2, 2, ctx.sellerNameCn());
-        setCellValue(sheet, 3, 2, ctx.sellerNameEn());
-        setCellValue(sheet, 4, 2, ctx.sellerAddressEn());
-        setCellValue(sheet, 6, 2, ctx.buyerNameEn());      // C7: BUYERS
-
-        int bodyStartRow = 11;
-
-        for (int i = 0; i < ctx.lineRows().size(); i++) {
-            Row row = getOrCreateRow(sheet, bodyStartRow + i);
-            String[] line = ctx.lineRows().get(i);
-            setCellValue(row, 1, getLineValueOrEmpty(line, 10));
-            setCellValue(row, 2, getLineValue(line, 2));
-            setCellValue(row, 3, getLineValue(line, 6));
-            setCellValue(row, 4, getLineValue(line, 7));
-            setCellValue(row, 5, getLineValue(line, 8));
-            setCellValue(row, 7, getLineValue(line, 9));
-        }
-
-        var totalQty = sumLine(ctx.lineRows(), 6);
-        var totalAmount = sumLine(ctx.lineRows(), 9);
-        int totalRow = bodyStartRow + ctx.lineRows().size() + 1;
-        setCellValue(sheet, totalRow, 1, "TOTAL");
-        setCellValue(sheet, totalRow, 3, formatDecimal(totalQty, 0));
-        setCellValue(sheet, totalRow, 4, "PCS");
-        setCellValue(sheet, totalRow, 7, formatDecimal(totalAmount, 2));
-
-        setCellValue(sheet, totalRow + 3, 1, "(5)TIME OF SHIPMENT,LOADING PORT & DESTINATION:");
-        setCellValue(sheet, totalRow + 4, 1, "    FROM " + ctx.shipFrom() + " TO "+ ctx.destination() +" FROM ");
-        setCellValue(sheet, totalRow + 5, 1, "(6)INSURANCE:");
-        setCellValue(sheet, totalRow + 5, 4, "TO BE EFFECTED BY THE BUYER.");
-        setCellValue(sheet, totalRow + 6, 1, "(7)TERMS OF PAYMENT:");
-        setCellValue(sheet, totalRow + 6, 4, ctx.paymentMethod());
-        setCellValue(sheet, totalRow + 7, 1, "(8)TERMS OF PRICE:");
-        setCellValue(sheet, totalRow + 7, 4, ctx.incoterms());
-        setCellValue(sheet, totalRow + 9, 1, "SELLERS：");
-        setCellValue(sheet, totalRow + 9, 4, "BUYERS:");
-        setCellValue(sheet, totalRow + 10, 1, ctx.sellerNameEn());
-        setCellValue(sheet, totalRow + 10, 4, ctx.buyerNameEn());
-    }
-
-    private void fillDeclareSheet(DeliveryBookingExportContext ctx, Sheet declareSheet) {
-        if (declareSheet == null) return;
-
-        // 表头（0-based）
-        setCellValue(declareSheet, 5, 4, ctx.transportMode());             // E6
-        setCellValue(declareSheet, 9, 0, ctx.invoiceNo());                 // A10
-        setCellValue(declareSheet, 9, 4, ctx.shipFrom());                  // E10（贸易国：当前用起运港/发货地点聚合口径）
-        setCellValue(declareSheet, 9, 6, ctx.destination());               // G10（运抵国：当前用目的港/最终目的地聚合口径）
-        setCellValue(declareSheet, 11, 4, ctx.packingTotalCartonQty());    // E12
-        setCellValue(declareSheet, 11, 5, ctx.packingTotalGrossWeight());  // F12
-        setCellValue(declareSheet, 11, 6, ctx.packingTotalNetWeight());    // G12
-        setCellValue(declareSheet, 11, 9, ctx.incoterms());                // J12（成交方式）
-
-        // 表体预留行：Excel 19~31（共 13 行），数据从第 19 行开始写入（0-based 18）
-        int bodyStartRow = 18;
-        int reservedCount = 13;
-        shiftFixedAreaIfOverflow(declareSheet, bodyStartRow, reservedCount, ctx.lineRows().size());
-
-        for (int i = 0; i < ctx.lineRows().size(); i++) {
-            Row row = getOrCreateRow(declareSheet, bodyStartRow + i);
-            String[] line = ctx.lineRows().get(i);
-            String idx = getIdxFromLine(line, 0, i + 1);
-            setCellValue(row, 0, idx);
-            setCellValue(row, 1, getLineValue(line, 4));
-            setCellValue(row, 3, getLineValue(line, 1));
-            setCellValue(row, 6, getLineValue(line, 6));
-            setCellValue(row, 7, getLineValue(line, 7));
-            setCellValue(row, 8, getLineValue(line, 8));
-            setCellValue(row, 9, getLineValue(line, 9));
-            setCellValue(row, 10, ctx.currency());
-            setCellValue(row, 11, getLineValue(line, 5));
-            setCellValue(row, 12, ctx.destination());
-            setCellValue(row, 14, getLineValue(line, 12));
-            setCellValue(row, 17, null);
-            setCellValue(row, 18, getLineValue(line, 3));
-        }
-    }
-
-    private void fillImportInvoiceSheet(DeliveryBookingExportContext ctx, Sheet sheet) {
-        if (sheet == null) return;
-
-        setCellValue(sheet, 2, 1, ctx.sellerNameEn());     // B3: Shipper/Exporter
-        setCellValue(sheet, 2, 6, ctx.invoiceNo());        // G3: No. & date invoice
-        setCellValue(sheet, 2, 10, ctx.invoiceDate());     // K3: 日期
-        setCellValue(sheet, 3, 1, ctx.sellerAddressEn());
-        setCellValue(sheet, 7, 1, ctx.buyerNameEn());      // B8: To Applicant
-        setCellValue(sheet, 8, 1, ctx.buyerAddressEn());
-        setCellValue(sheet, 16, 1, ctx.shipFrom());        // B17: Port of loading
-        setCellValue(sheet, 16, 4, ctx.destination());     // E17: Port of discharge
-        setCellValue(sheet, 18, 1, null);                  // B19: Vessel/Voyage no.
-        setCellValue(sheet, 18, 4, LocalDate.now().plusDays(19).format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));                  // E19: Sailing on or about
-
-        int bodyStartRow = 22;
-
-        for (int i = 0; i < ctx.lineRows().size(); i++) {
-            Row row = getOrCreateRow(sheet, bodyStartRow + i);
-            String[] line = ctx.lineRows().get(i);
-            String idx = getIdxFromLine(line, 0, i + 1);
-            setCellValue(row, 2, idx);
-            setCellValue(row, 3, getLineValueOrEmpty(line, 1));
-            setCellValue(row, 7, getLineValue(line, 6));
-            setCellValue(row, 9, getLineValue(line, 8));
-            setCellValue(row, 10, getLineValue(line, 9));
-        }
-
-        var totalQty = sumLine(ctx.lineRows(), 6);
-        var totalAmount = sumLine(ctx.lineRows(), 9);
-        int sumIdx = 22 + ctx.lineRows().size() + 1;
-        setCellValue(sheet, sumIdx, 3, "TTL:");
-        setCellValue(sheet, sumIdx, 7, formatDecimal(totalQty, 0));
-        setCellValue(sheet, sumIdx, 10, formatDecimal(totalAmount, 2));
-    }
-
-    private void fillImportPackingSheet(DeliveryBookingExportContext ctx, Sheet sheet) {
-        if (sheet == null) return;
-        setCellValue(sheet, 2, 1, ctx.sellerNameEn());     // B3: Shipper/Exporter
-        setCellValue(sheet, 2, 6, ctx.invoiceNo());        // G3: No. & date invoice
-        setCellValue(sheet, 2, 10, ctx.invoiceDate());     // K3: 日期
-        setCellValue(sheet, 3, 1, ctx.sellerAddressEn());
-        setCellValue(sheet, 7, 1, ctx.buyerNameEn());      // B8: To Applicant
-        setCellValue(sheet, 8, 1, ctx.buyerAddressEn());
-        setCellValue(sheet, 16, 1, ctx.shipFrom());        // B17: Port of loading
-        setCellValue(sheet, 16, 4, ctx.destination());     // E17: Port of discharge
-        setCellValue(sheet, 18, 1, null);                  // B19: Vessel/Voyage no.
-        setCellValue(sheet, 18, 4, LocalDate.now().plusDays(19).format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));                  // E19: Sailing on or about
-
-        int bodyStartRow = 22;
-
-        for (int i = 0; i < ctx.packingRows().size(); i++) {
-            Row row = getOrCreateRow(sheet, bodyStartRow + i);
-            String[] line = ctx.packingRows().get(i);
-            String[] invoiceLine = i < ctx.lineRows().size() ? ctx.lineRows().get(i) : null;
-            String idx = getIdxFromLine(invoiceLine, 0, i + 1);
-            setCellValue(row, 2, idx);
-            setCellValue(row, 3, getLineValueOrEmpty(line, 0));
-            setCellValue(row, 4, getLineValueOrEmpty(line, 1));
-            setCellValue(row, 5, getLineValueOrEmpty(line, 2));
-            setCellValue(row, 7, getLineValue(line, 3));
-            setCellValue(row, 8, getLineValue(line, 4));
-            setCellValue(row, 9, getLineValue(line, 5));
-            setCellValue(row, 11, getLineValue(line, 6));
-        }
-
-        var totalQty = sumLine(ctx.packingRows(), 3);
-        var totalNetWeight = sumLine(ctx.packingRows(), 5);
-        var totalGrossWeight = sumLine(ctx.packingRows(), 6);
-        int sumIdx = 22 + ctx.lineRows().size() + 1;
-        setCellValue(sheet, sumIdx, 3, "TTL:");
-        setCellValue(sheet, sumIdx, 7, formatDecimal(totalQty, 0));
-        setCellValue(sheet, sumIdx, 9, formatDecimal(totalNetWeight, 2));
-        setCellValue(sheet, sumIdx, 11, formatDecimal(totalGrossWeight, 2));
-    }
-
-    private void fillImportContractSheet(DeliveryBookingExportContext ctx, Sheet sheet) {
-        if (sheet == null) return;
-
-        setCellValue(sheet, 3, 3, ctx.invoiceNo());        // D4: 合同编号
-        setCellValue(sheet, 3, 10, ctx.invoiceDate());     // K4: 日期
-        setCellValue(sheet, 5, 2, ctx.sellerNameEn());
-        setCellValue(sheet, 5, 7, ctx.buyerNameCn());
-        setCellValue(sheet, 7, 2, ctx.sellerNameEn());
-        setCellValue(sheet, 9, 3, ctx.buyerNameEn());
-
-        int bodyStartRow = 17;
-        int reservedCount = 14;
-        int extra = shiftFixedAreaIfOverflow(sheet, bodyStartRow, reservedCount, ctx.lineRows().size());
-
-        for (int i = 0; i < ctx.lineRows().size(); i++) {
-            Row row = getOrCreateRow(sheet, bodyStartRow + i);
-            String[] line = ctx.lineRows().get(i);
-            setCellValue(row, 2, getLineValueOrEmpty(line, 1));
-            setCellValue(row, 5, getLineValue(line, 6));
-            setCellValue(row, 6, getLineValue(line, 7));
-            setCellValue(row, 8, getLineValue(line, 8));
-            setCellValue(row, 9, getLineValue(line, 9));
-        }
-
-        var contractTotalAmount = sumLine(ctx.lineRows(), 9);
-        setCellValue(sheet, 32 + extra, 9, formatDecimal(contractTotalAmount, 2));
-    }
-
-    private void fillDeclarationElementSheet(DeliveryBookingExportContext ctx, Sheet sheet, DeliveryTradeMode tradeMode, DeliveryGoodType goodType) {
-        if (sheet == null) return;
-
-        var goods = ctx.cusDeclareGoods();
-        if (goods == null || goods.isEmpty()) return;
-
-        if (goodType == DeliveryGoodType.BULK) {
-            fillBulkExportDeclarationElementSheet(sheet, goods);
-        } else {
-            fillMaterialDeclarationElementSheet(sheet, goods);
-        }
-    }
-
-    private void fillMaterialDeclarationElementSheet(Sheet sheet, List<CusDeclareGood> goods) {
-        int startRow = 3;
-        for (int i = 0; i < goods.size(); i++) {
-            CusDeclareGood good = goods.get(i);
-            Row row = sheet.getRow(startRow + i);
-            if (row == null) row = sheet.createRow(startRow + i);
-
-            setCellValue(row, 0, String.valueOf(i + 1));
-            setCellValue(row, 1, good.getGdsHsCode());
-            setCellValue(row, 2, good.getGdsName());
-            setCellValue(row, 3, good.getDeclarationElement());
-            setCellValue(row, 4, good.getDeclUnit());
-            setCellValue(row, 5, good.getDestPlaceCode());
-        }
-    }
-
-    private void fillBulkExportDeclarationElementSheet(Sheet sheet, List<CusDeclareGood> goods) {
-        int currentRow = 1;
-        for (int i = 0; i < goods.size(); i++) {
-            CusDeclareGood good = goods.get(i);
-
-            setCellValue(sheet, currentRow, 1, "申报要素 第" + (i + 1) + "项：" + (good.getDeclQty() != null ? good.getDeclQty().intValue() : "") + "件");
-            currentRow++;
-
-            setCellValue(sheet, currentRow, 1, "HS编码:");
-            setCellValue(sheet, currentRow, 2, good.getGdsHsCode());
-            currentRow++;
-
-            setCellValue(sheet, currentRow, 1, "1：中文品名：");
-            setCellValue(sheet, currentRow, 2, good.getGdsName());
-            currentRow++;
-
-            String declarationElement = good.getDeclarationElement();
-            if (declarationElement != null && !declarationElement.isBlank()) {
-                String[] elements = declarationElement.split("\n");
-                for (String s : elements) {
-                    String element = s.trim();
-                    if (!element.isEmpty()) {
-                        setCellValue(sheet, currentRow, 1, element.split(";")[0] + ";");
-                        String[] parts = element.split(";");
-                        if (parts.length > 1) {
-                            setCellValue(sheet, currentRow, 2, parts[1].trim());
-                        }
-                        currentRow++;
-                    }
-                }
-            }
-
-            currentRow += 2;
-        }
-    }
-
-    /** 明细超出预留行时，下移固定区并返回下移行数（extra）。 */
-    private int shiftFixedAreaIfOverflow(Sheet sheet, int bodyStartRow, int reservedCount, int actualCount) {
-        int extra = Math.max(0, actualCount - reservedCount);
-        if (extra <= 0) return 0;
-        int fixedStartRow = bodyStartRow + reservedCount; // 从预留区后第一行开始视为固定区
-        sheet.shiftRows(fixedStartRow, sheet.getLastRowNum(), extra, true, false);
-        return extra;
-    }
-
     /**
-     * 写入表体行数据。
-     *
-     * @param startRow    起始行（0-based）
-     * @param dataStartCol 数据起始列（0-based）
-     * @param rows        行数据
-     * @param maxCols     每行最多写入列数
-     * @param indexCol    序号列（0-based），为空则不写序号
+     * 校验并获取导出发票数据（供其他处复用）
      */
-    private void writeTableRows(Sheet sheet, int startRow, int dataStartCol, List<String[]> rows, int maxCols, Integer indexCol) {
-        for (int i = 0; i < rows.size(); i++) {
-            Row row = sheet.getRow(startRow + i);
-            if (row == null) row = sheet.createRow(startRow + i);
-            if (indexCol != null) {
-                setCellValue(row, indexCol, String.valueOf(i + 1));
-            }
-            String[] line = rows.get(i);
-            for (int c = 0; c < line.length && c < maxCols; c++) {
-                setCellValue(row, dataStartCol + c, line[c]);
-            }
-        }
-    }
-
-    private BigDecimal sumLine(List<String[]> rows, int colIndex) {
-        BigDecimal total = BigDecimal.ZERO;
-        for (String[] line : rows) {
-            if (line.length <= colIndex) continue;
-            String v = line[colIndex];
-            if (v == null || v.isBlank()) continue;
-            total = total.add(new BigDecimal(v.trim()));
-        }
-        return total;
-    }
-
-    private void setCellValue(Sheet sheet, int rowIndex, int colIndex, String value) {
-        Row row = sheet.getRow(rowIndex);
-        if (row == null) row = sheet.createRow(rowIndex);
-        setCellValue(row, colIndex, value);
-    }
-
-    private void setCellValue(Row row, int colIndex, String value) {
-        Cell cell = row.getCell(colIndex);
-        if (cell == null) cell = row.createCell(colIndex);
-        cell.setCellValue(value != null ? value : "");
-    }
-
-    private String formatDecimal(BigDecimal value, int scale) {
-        if (value == null || value.compareTo(BigDecimal.ZERO) == 0) return null;
-        return value.setScale(scale, RoundingMode.HALF_UP).toPlainString();
-    }
-
-    private String getUnitLabel(String unitCode) {
-        if (unitCode == null || unitCode.isBlank()) return null;
-        String label = dictionaryReader.getLabelIfExist("MaterialUnit", unitCode);
-        return label != null && !label.isBlank() ? label : unitCode;
-    }
-
-    private String getLineValue(String[] line, int index) {
-        if (line == null || index < 0 || index >= line.length) return null;
-        return line[index];
-    }
-
-    private String getLineValueOrEmpty(String[] line, int index) {
-        String value = getLineValue(line, index);
-        return value != null ? value : "";
-    }
-
-    private String getIdxFromLine(String[] line, int index) {
-        String idx = getLineValue(line, index);
-        return idx != null && !idx.isBlank() ? idx : null;
-    }
-
-    private String getIdxFromLine(String[] line, int index, int fallbackIndex) {
-        String idx = getIdxFromLine(line, index);
-        return idx != null ? idx : String.valueOf(fallbackIndex);
-    }
-
-    private Row getOrCreateRow(Sheet sheet, int rowIndex) {
-        Row row = sheet.getRow(rowIndex);
-        return row != null ? row : sheet.createRow(rowIndex);
-    }
-
-    /** 校验并获取导出发票数据（供其他处复用） */
     @Transactional(readOnly = true)
     public DeliveryBookingFileDto getInvoiceForExport(Long invoiceId) {
         var file = deliveryBookingFileRepository.require(invoiceId);
@@ -2053,15 +1181,17 @@ public class DeliveryBookingService {
         Long bookingId = Objects.requireNonNull(booking).getId();
         var list = getBookingFiles(bookingId);
         DeliveryBookingFileDto dto = list.stream().filter(d -> Objects.equals(d.getGoodType(), file.getGoodType())
-            && Objects.equals(d.getGroupInvoiceNo(), file.getGroupInvoiceNo())
-            && Objects.equals(d.getGroupSplitLabel(), file.getGroupSplitLabel())
-            && Objects.equals(d.getGroupEmlHeadId(), file.getGroupEmlHeadId()))
+                                                               && Objects.equals(d.getGroupInvoiceNo(), file.getGroupInvoiceNo())
+                                                               && Objects.equals(d.getGroupSplitLabel(), file.getGroupSplitLabel())
+                                                               && Objects.equals(d.getGroupEmlHeadId(), file.getGroupEmlHeadId()))
             .findFirst().orElse(null);
         AssertionUtils.must(dto != null, "未找到对应分组发票数据，请先生成发票或检查出运明细");
         return dto;
     }
 
-    /** 订舱单据导出：根据报关模式选择模板，文件名「出运订舱_走货发票号.xlsx」 */
+    /**
+     * 订舱单据导出：根据报关模式选择模板，文件名「出运订舱_走货发票号.xlsx」
+     */
     @Transactional(readOnly = true)
     public DocumentExportResult exportDocument(Long id) throws IOException {
         var file = deliveryBookingFileRepository.require(id);
@@ -2077,20 +1207,23 @@ public class DeliveryBookingService {
         return new DocumentExportResult("出运订舱_" + invNo + ".xlsx", bytes);
     }
 
-    private void markMaterialReceiptItemsShipped(DeliveryBooking booking) {
+    private void markMaterialBatchesShipped(DeliveryBooking booking) {
         var requests = deliveryRequestRepository.findByDeliveryBookingId(booking.getId());
-        var affectedItemIds = requests.stream()
+        var requestIds = requests.stream()
             .map(DeliveryRequest::getId)
             .filter(Objects::nonNull)
-            .flatMap(rid -> materialShipmentRepository.findByDeliveryRequestId(rid).stream())
-            .map(s -> s.getReceiptItem() != null ? s.getReceiptItem().getId() : null)
+            .toList();
+        if (requestIds.isEmpty()) return;
+
+        var affectedItemIds = materialShipmentRepository.findByDeliveryRequestIdIn(requestIds).stream()
+            .map(s -> s.getMaterialBatch() != null ? s.getMaterialBatch().getId() : null)
             .filter(Objects::nonNull)
             .distinct()
             .toList();
         if (!affectedItemIds.isEmpty()) {
-            var items = materialPurchaseReceiptItemRepository.findAllById(affectedItemIds);
+            var items = materialBatchRepository.findAllById(affectedItemIds);
             items.forEach(item -> item.setIsShipped(true));
-            materialPurchaseReceiptItemRepository.saveAll(items);
+            materialBatchRepository.saveAll(items);
         }
     }
 
@@ -2128,195 +1261,13 @@ public class DeliveryBookingService {
         feeAllocationRepository.deleteByDeliveryBookingId(bookingId);
 
         if (booking.getGoodType() == DeliveryGoodType.BULK) {
-            allocateForBulkShipments(booking);
+            deliveryBookingFeeAllocator.allocateForBulkShipments(booking);
         } else if (booking.getGoodType() == DeliveryGoodType.MATERIAL) {
-            allocateForMaterialShipments(booking);
+            deliveryBookingFeeAllocator.allocateForMaterialShipments(booking);
         }
 
         booking = deliveryBookingRepository.save(booking);
         return deliveryBookingConverter.toDto(booking);
-    }
-
-    private void allocateForBulkShipments(DeliveryBooking booking) {
-        var shipments = bulkShipmentRepository.findByDeliveryBookingId(booking.getId());
-        if (shipments.isEmpty()) return;
-
-        var fees = booking.getFees();
-
-        // 规则：费用预计为空时，清除出运明细的分摊费用字段并重新计算成本单价
-        if (fees == null || fees.isEmpty()) {
-            for (var shipment : shipments) {
-                shipment.setShippingCost(BigDecimal.ZERO);
-                shipment.setShippingCostUsd(BigDecimal.ZERO);
-                priceCalculator.calculateBulkShipmentPricesWithStoredCostRate(shipment);
-            }
-            bulkShipmentRepository.saveAll(shipments);
-            return;
-        }
-
-        var method = booking.getFeeAllocationMethod();
-        var weights = shipments.stream()
-            .map(s -> getAllocationWeight(s, method))
-            .toList();
-
-        BigDecimal totalWeight = weights.stream().reduce(BigDecimal.ZERO, BigDecimal::add);
-        if (totalWeight.compareTo(BigDecimal.ZERO) == 0) return;
-
-        // 规则：获取当月汇率用于美元转换
-        YearMonth ym = YearMonth.now();
-        var usdRateOpt = monthlyExchangeRateRepository.findByYearAndMonthAndCurrency(ym.getYear(), ym.getMonthValue(), Money.USD);
-        BigDecimal usdRate = usdRateOpt.map(MonthlyExchangeRate::getRate).orElse(null);
-
-        // 规则：费用分摊确认后，按出运明细汇总分摊费用
-        // 公式：分摊费用（原币）= Σ(fee.expectedAmount × 权重 / 总权重)，按出运明细汇总
-        // 公式：分摊费用（美元）= 分摊费用（原币）÷ 汇率（若原币为美元则直接使用原金额）
-        Map<Long, BigDecimal> shipmentCostMap = new HashMap<>();
-        Map<Long, BigDecimal> shipmentCostUsdMap = new HashMap<>();
-
-        for (var fee : fees) {
-            if (fee.getExpectedAmount() == null || fee.getExpectedAmount().compareTo(BigDecimal.ZERO) == 0) continue;
-
-            BigDecimal allocated = BigDecimal.ZERO;
-            for (int i = 0; i < shipments.size(); i++) {
-                var shipment = shipments.get(i);
-                var weight = weights.get(i);
-
-                BigDecimal share;
-                if (i == shipments.size() - 1) {
-                    share = fee.getExpectedAmount().subtract(allocated).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-                } else {
-                    share = fee.getExpectedAmount().multiply(weight)
-                        .divide(totalWeight, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-                    allocated = allocated.add(share);
-                }
-
-                // 创建并保存分摊记录
-                var allocation = new DeliveryBookingFeeAllocation();
-                allocation.setDeliveryBooking(booking);
-                allocation.setDeliveryBookingFee(fee);
-                allocation.setBulkShipment(shipment);
-                allocation.setCurrency(fee.getCurrency());
-                allocation.setAllocatedAmount(share);
-                feeAllocationRepository.save(allocation);
-
-                // 汇总原币金额到出运明细
-                shipmentCostMap.merge(shipment.getId(), share, BigDecimal::add);
-
-// 转换为美元金额
-                BigDecimal shareUsd;
-                if (Money.isUsd(fee.getCurrency())) {
-                    shareUsd = share;
-                    shipmentCostUsdMap.merge(shipment.getId(), shareUsd, BigDecimal::add);
-                } else if (usdRate != null && usdRate.compareTo(BigDecimal.ZERO) > 0) {
-                    shareUsd = share.divide(usdRate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-                    shipmentCostUsdMap.merge(shipment.getId(), shareUsd, BigDecimal::add);
-                }
-                // 规则：汇率不可用时跳过美元金额汇总，原币金额正常汇总
-            }
-        }
-
-        // 规则：写入出运明细的分摊费用字段，并使用已存储的成本率计算成本单价
-        for (var shipment : shipments) {
-            var cost = shipmentCostMap.getOrDefault(shipment.getId(), BigDecimal.ZERO);
-            var costUsd = shipmentCostUsdMap.getOrDefault(shipment.getId(), BigDecimal.ZERO);
-            shipment.setShippingCost(cost);
-            shipment.setShippingCostUsd(costUsd);
-            priceCalculator.calculateBulkShipmentPricesWithStoredCostRate(shipment);
-        }
-        bulkShipmentRepository.saveAll(shipments);
-    }
-
-    private void allocateForMaterialShipments(DeliveryBooking booking) {
-        var requestIds = deliveryRequestRepository.findByDeliveryBookingId(booking.getId())
-            .stream().map(DeliveryRequest::getId).filter(Objects::nonNull).toList();
-        if (requestIds.isEmpty()) return;
-
-        var shipments = materialShipmentRepository.findByDeliveryRequestIdIn(requestIds);
-        if (shipments.isEmpty()) return;
-
-        var fees = booking.getFees();
-
-        // 规则：费用预计为空时，清除出运明细的分摊费用字段并重新计算成本单价
-        if (fees == null || fees.isEmpty()) {
-            for (var shipment : shipments) {
-                shipment.setAllocatedShippingCost(null);
-                shipment.setAllocatedShippingCostUsd(null);
-                priceCalculator.calculateMaterialPurchaseShipmentPricesWithStoredCostRate(shipment);
-            }
-            materialShipmentRepository.saveAll(shipments);
-            return;
-        }
-
-        var method = booking.getFeeAllocationMethod();
-        var weights = shipments.stream()
-            .map(s -> getMaterialAllocationWeight(s, method))
-            .toList();
-
-        BigDecimal totalWeight = weights.stream().reduce(BigDecimal.ZERO, BigDecimal::add);
-        if (totalWeight.compareTo(BigDecimal.ZERO) == 0) return;
-
-        // 规则：获取当月汇率用于美元转换
-        YearMonth ym = YearMonth.now();
-        var usdRateOpt = monthlyExchangeRateRepository.findByYearAndMonthAndCurrency(ym.getYear(), ym.getMonthValue(), Money.USD);
-        BigDecimal usdRate = usdRateOpt.map(MonthlyExchangeRate::getRate).orElse(null);
-
-        // 规则：费用分摊确认后，按出运明细汇总分摊费用
-        // 公式：分摊费用（原币）= Σ(fee.expectedAmount × 权重 / 总权重)，按出运明细汇总
-        // 公式：分摊费用（美元）= 分摊费用（原币）÷ 汇率（若原币为美元则直接使用原金额）
-        Map<Long, BigDecimal> shipmentCostMap = new HashMap<>();
-        Map<Long, BigDecimal> shipmentCostUsdMap = new HashMap<>();
-
-        for (var fee : fees) {
-            if (fee.getExpectedAmount() == null || fee.getExpectedAmount().compareTo(BigDecimal.ZERO) == 0) continue;
-
-            BigDecimal allocated = BigDecimal.ZERO;
-            for (int i = 0; i < shipments.size(); i++) {
-                var shipment = shipments.get(i);
-                var weight = weights.get(i);
-
-                BigDecimal share;
-                if (i == shipments.size() - 1) {
-                    share = fee.getExpectedAmount().subtract(allocated).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-                } else {
-                    share = fee.getExpectedAmount().multiply(weight)
-                        .divide(totalWeight, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-                    allocated = allocated.add(share);
-                }
-
-                // 创建并保存分摊记录
-                var allocation = new DeliveryBookingFeeAllocation();
-                allocation.setDeliveryBooking(booking);
-                allocation.setDeliveryBookingFee(fee);
-                allocation.setMaterialShipment(shipment);
-                allocation.setCurrency(fee.getCurrency());
-                allocation.setAllocatedAmount(share);
-                feeAllocationRepository.save(allocation);
-
-                // 汇总原币金额到出运明细
-                shipmentCostMap.merge(shipment.getId(), share, BigDecimal::add);
-
-                // 转换为美元金额
-                BigDecimal shareUsd;
-                if (Money.isUsd(fee.getCurrency())) {
-                    shareUsd = share;
-                    shipmentCostUsdMap.merge(shipment.getId(), shareUsd, BigDecimal::add);
-                } else if (usdRate != null && usdRate.compareTo(BigDecimal.ZERO) > 0) {
-                    shareUsd = share.divide(usdRate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-                    shipmentCostUsdMap.merge(shipment.getId(), shareUsd, BigDecimal::add);
-                }
-                // 规则：汇率不可用时跳过美元金额汇总，原币金额正常汇总
-            }
-        }
-
-        // 规则：写入出运明细的分摊费用字段，并使用已存储的成本率计算成本单价
-        for (var shipment : shipments) {
-            var cost = shipmentCostMap.getOrDefault(shipment.getId(), BigDecimal.ZERO);
-            var costUsd = shipmentCostUsdMap.getOrDefault(shipment.getId(), BigDecimal.ZERO);
-            shipment.setAllocatedShippingCost(cost);
-            shipment.setAllocatedShippingCostUsd(costUsd);
-            priceCalculator.calculateMaterialPurchaseShipmentPricesWithStoredCostRate(shipment);
-        }
-        materialShipmentRepository.saveAll(shipments);
     }
 
     @Transactional(readOnly = true)
@@ -2371,38 +1322,6 @@ public class DeliveryBookingService {
         return allocations.stream()
             .map(feeAllocationConverter::toDto)
             .collect(Collectors.groupingBy(DeliveryBookingFeeAllocationDto::getMaterialShipmentId));
-    }
-
-    private BigDecimal getAllocationWeight(BulkShipment shipment, FeeAllocationMethod method) {
-        return switch (method) {
-            case QUANTITY -> shipment.getShipQuantity() != null
-                ? BigDecimal.valueOf(shipment.getShipQuantity()) : BigDecimal.ZERO;
-            case GROSS_WEIGHT -> shipment.getTotalGrossWeight() != null
-                ? shipment.getTotalGrossWeight() : BigDecimal.ZERO;
-            case NET_WEIGHT -> shipment.getTotalNetWeight() != null
-                ? shipment.getTotalNetWeight() : BigDecimal.ZERO;
-            case VOLUME -> shipment.getTotalVolume() != null
-                ? shipment.getTotalVolume() : BigDecimal.ZERO;
-            case VALUE -> shipment.getTotalAmount() != null
-                ? shipment.getTotalAmount() : BigDecimal.ZERO;
-            default -> BigDecimal.ZERO;
-        };
-    }
-
-    private BigDecimal getMaterialAllocationWeight(MaterialShipment shipment, FeeAllocationMethod method) {
-        return switch (method) {
-            case QUANTITY -> shipment.getShipQuantity() != null
-                ? shipment.getShipQuantity() : BigDecimal.ZERO;
-            case GROSS_WEIGHT -> shipment.getTotalGrossWeight() != null
-                ? shipment.getTotalGrossWeight() : BigDecimal.ZERO;
-            case NET_WEIGHT -> shipment.getTotalNetWeight() != null
-                ? shipment.getTotalNetWeight() : BigDecimal.ZERO;
-            case VOLUME -> shipment.getTotalVolume() != null
-                ? shipment.getTotalVolume() : BigDecimal.ZERO;
-            case VALUE -> shipment.getTotalAmount() != null
-                ? shipment.getTotalAmount() : BigDecimal.ZERO;
-            default -> BigDecimal.ZERO;
-        };
     }
 
     public void updateDeclarationElement(DeclarationElementUpdateCommand command) {
@@ -2522,7 +1441,7 @@ public class DeliveryBookingService {
         if (shipments.isEmpty()) return;
 
         YearMonth ym = YearMonth.now();
-        var cnyRateOpt = monthlyExchangeRateRepository.findByYearAndMonthAndCurrency(ym.getYear(), ym.getMonthValue(), Currency.CNY);
+        var cnyRateOpt = monthlyExchangeRateRepository.findByYearAndMonthAndCurrency(ym.getYear(), ym.getMonthValue(), Money.CNY);
         BigDecimal cnyRate = cnyRateOpt.map(MonthlyExchangeRate::getRate).orElse(null);
 
         var firstRequest = requests.stream().findFirst().orElse(null);

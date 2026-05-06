@@ -1,14 +1,13 @@
+import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
 import type { SasNptsEmlConsumeDto } from '@/application/model/dto/SasNptsEmlConsumeDto.ts';
 import type { SasNptsEmlExgDto } from '@/application/model/dto/SasNptsEmlExgDto.ts';
 import type { SasNptsEmlImgDto } from '@/application/model/dto/SasNptsEmlImgDto.ts';
-import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
 
 export interface SasNptsEmlHeadDto {
   id?: number;
   version?: number;
   createAt?: string;
   updateAt?: string;
-  no?: string;
   factoryId?: number;
   factory?: Partial<FactoryDto>;
   status?: string;

@@ -64,7 +64,7 @@
 import { ref, useTemplateRef, watch } from 'vue';
 import AppPage from '@/framework/layout/AppPage.vue';
 import type { BulkTechnicDto } from '@/application/model/dto/BulkTechnicDto';
-import technicManualApi from '@/application/api/technicManualApi.ts';
+import bulkTechnicApi from '@/application/api/bulkTechnicApi.ts';
 import Notifier from '@/framework/util/Notifier.ts';
 import { Back, Check, Delete, Document, Edit } from '@element-plus/icons-vue';
 import BulkTechnicService from '@/application/service/BulkTechnicService.ts';
@@ -94,7 +94,7 @@ const descriptionContent = ref<string>('');
 const loadTechnicManual = async () => {
   try {
     technicManualDetail.startLoading();
-    const technicManual = await technicManualApi.getById(props.id);
+    const technicManual = await bulkTechnicApi.getById(props.id);
     technicManualDetail.load(technicManual);
     descriptionContent.value = technicManual.description || '';
   } catch (error) {
@@ -119,7 +119,7 @@ const handleFilesChange = async (fileIds: number[]) => {
   technicManualDetail.data!.fileIds = fileIds;
   if (technicManualDetail.data!.id) {
     try {
-      const saved = await technicManualApi.saveFiles(technicManualDetail.data!.id, fileIds);
+      const saved = await bulkTechnicApi.saveFiles(technicManualDetail.data!.id, fileIds);
       technicManualDetail.merge(saved);
     } catch (e) {
       console.error('保存文件失败:', e);
@@ -134,7 +134,7 @@ const handleSaveTechnicManual = async () => {
 
     technicManualDetail.data!.description = descriptionContent.value;
     technicManualDetail.startWriting();
-    const saved = await technicManualApi.save(technicManualDetail.data);
+    const saved = await bulkTechnicApi.save(technicManualDetail.data);
     technicManualDetail.merge(saved);
     descriptionContent.value = saved.description || '';
     technicManualDetail.endEdit();
@@ -153,7 +153,7 @@ const handleSubmit = async () => {
   try {
     await Notifier.messageConfirm('确认提交该大货工艺书吗？');
     technicManualDetail.startWriting();
-    const resp = await technicManualApi.submit(technicManualDetail.data!.id!);
+    const resp = await bulkTechnicApi.submit(technicManualDetail.data!.id!);
     technicManualDetail.merge(resp);
     technicManualDetail.endEdit();
     Notifier.messageSuccess('大货工艺书提交成功');
@@ -169,7 +169,7 @@ const handleDelete = async () => {
   try {
     await Notifier.messageConfirm('确认删除该大货工艺书吗？');
     technicManualDetail.startWriting();
-    await technicManualApi.delete(technicManualDetail.data!.id!);
+    await bulkTechnicApi.delete(technicManualDetail.data!.id!);
     Notifier.messageSuccess('大货工艺书删除成功');
     emits('deleted');
   } catch (error) {

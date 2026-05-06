@@ -28,7 +28,7 @@ public class MaterialRequestItem {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "plan_id")
-    private MaterialRequest plan;
+    private MaterialRequest materialRequest;
 
     @NonNull
     @ManyToOne(fetch = FetchType.LAZY)
@@ -73,11 +73,11 @@ public class MaterialRequestItem {
         return item;
     }
 
-    public MaterialRequestItem setPlan(MaterialRequest plan) {
-        this.plan = plan;
-        this.bulkMaterial = plan.getBulkMaterial();
-        this.bulkOrder = plan.getBulkOrder();
-        this.customer = plan.getCustomer();
+    public MaterialRequestItem setMaterialRequest(MaterialRequest materialRequest) {
+        this.materialRequest = materialRequest;
+        this.bulkMaterial = materialRequest.getBulkMaterial();
+        this.bulkOrder = materialRequest.getBulkOrder();
+        this.customer = materialRequest.getCustomer();
         return this;
     }
 

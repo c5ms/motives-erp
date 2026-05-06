@@ -3,12 +3,12 @@ package com.motiveschina.erp.application.converter;
 import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.application.model.dto.MaterialShipmentDto;
 import com.motiveschina.erp.application.model.vo.*;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractEntry;
+import com.motiveschina.erp.domain.purchase.order.PurchaseOrderEntry;
 import com.motiveschina.erp.domain.core.model.Money;
+import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.domain.sys.profit.ProfitRateRepository;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.exchange.MonthlyExchangeRateRepository;
 import lombok.RequiredArgsConstructor;
@@ -31,23 +31,23 @@ public class MaterialShipmentConverter {
 
     public MaterialShipmentDto toDto(MaterialShipment shipment) {
         if (shipment == null) return null;
-        var receiptItem = shipment.getReceiptItem();
-        var contract = Optional.ofNullable(shipment.getContract())
+        var receiptItem = shipment.getMaterialBatch();
+        var contract = Optional.ofNullable(shipment.getPurchaseOrder())
             .or(() -> Optional.ofNullable(receiptItem)
-                .map(MaterialPurchaseReceiptItem::getContractEntry)
-                .map(MaterialPurchaseContractEntry::getContract))
+                .map(MaterialBatch::getPurchaseOrderEntry)
+                .map(PurchaseOrderEntry::getPurchaseOrder))
             .orElse(null);
         var dto = modelMapper.map(shipment, MaterialShipmentDto.class)
-            .setReceiptItemId(receiptItem != null ? receiptItem.getId() : null)
-            .setReceiptItem(Optional.ofNullable(receiptItem).map(d -> {
-                var vo = modelMapper.map(d, MaterialPurchaseReceiptItemVo.class);
-                if (d.getReceipt() != null && d.getReceipt().getNo() != null) {
-                    vo.setReceiptNo(d.getReceipt().getNo().toString());
+            .setMaterialBatchId(receiptItem != null ? receiptItem.getId() : null)
+            .setMaterialBatch(Optional.ofNullable(receiptItem).map(d -> {
+                var vo = modelMapper.map(d, MaterialBatchVo.class);
+                if (d.getMaterialReceipt() != null && d.getMaterialReceipt().getNo() != null) {
+                    vo.setMaterialReceiptNo(d.getMaterialReceipt().getNo().toString());
                 }
                 return vo;
             }).orElse(null))
             .setContractId(contract != null ? contract.getId() : null)
-            .setContract(Optional.ofNullable(contract).map(c -> modelMapper.map(c, MaterialPurchaseContractVo.class)).orElse(null))
+            .setContract(Optional.ofNullable(contract).map(c -> modelMapper.map(c, PurchaseOrderVo.class)).orElse(null))
             .setBulkOrder(Optional.ofNullable(shipment.getBulkOrderId()).flatMap(bulkOrderRepository::findById).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null));
 
         if (shipment.getEmlHead() != null) {

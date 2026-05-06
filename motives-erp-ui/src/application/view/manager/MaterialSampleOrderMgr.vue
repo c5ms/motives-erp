@@ -110,7 +110,7 @@ import bizDictionary from '@/application/dictionary/BizDictionary.ts';
 import { SystemConsts } from '@/application/common/SystemConsts';
 import type { MaterialSampleOrderDto } from '@/application/model/dto/MaterialSampleOrderDto';
 import type { MaterialSampleOrderQuery } from '@/application/model/query/MaterialSampleOrderQuery';
-import materialSampleApi from '@/application/api/materialSampleApi.ts';
+import materialSampleOrderApi from '@/application/api/materialSampleOrderApi.ts';
 import MaterialSampleOrderService from '@/application/service/MaterialSampleOrderService.ts';
 import MaterialSampleOrderStatus from '@/application/model/enums/MaterialSampleOrderStatus.ts';
 import { useOpenById } from '@/framework/util/useOpenById.ts';
@@ -129,7 +129,7 @@ const queryOrder = async (reset = false) => {
   try {
     reset && orderGridParams.reset();
     orderGrid.startLoading();
-    const result = await materialSampleApi.query(orderGridParams.query, orderGrid.pagination);
+    const result = await materialSampleOrderApi.query(orderGridParams.query, orderGrid.pagination);
     orderGrid.updatePage(result);
   } finally {
     orderGrid.finishLoading();
@@ -151,7 +151,7 @@ const saveCreate = async () => {
   await orderCreateFormRef.value?.validate();
   try {
     orderCreator.startWriting();
-    const response = await materialSampleApi.save(orderCreator.data);
+    const response = await materialSampleOrderApi.save(orderCreator.data);
     Notifier.messageSuccess('已创建，请填写明细');
     orderCreator.close();
     handleOpenOrder(response);
@@ -167,7 +167,7 @@ const deleteOrder = async (row: MaterialSampleOrderDto) => {
   await Notifier.messageConfirm('确定要删除该物料开发单吗？');
   try {
     orderCreator.startWriting();
-    await materialSampleApi.delete(row.id);
+    await materialSampleOrderApi.delete(row.id);
     await queryOrder();
     orderCreator.addWarning('已删除');
     orderCreator.close();
@@ -183,7 +183,7 @@ const handleSubmit = async (row: MaterialSampleOrderDto) => {
   await Notifier.messageConfirm('确定要提交该物料开发单吗？');
   try {
     orderCreator.startWriting();
-    await materialSampleApi.submit(row.id);
+    await materialSampleOrderApi.submit(row.id);
     orderCreator.addSuccess('已提交');
     await queryOrder();
   } catch (e) {
@@ -198,7 +198,7 @@ const handleStartProcess = async (row: MaterialSampleOrderDto) => {
   await Notifier.messageConfirm('确定要开始办理吗？');
   try {
     orderCreator.startWriting();
-    await materialSampleApi.startProcess(row.id);
+    await materialSampleOrderApi.startProcess(row.id);
     orderCreator.addSuccess('已开始办理');
     await queryOrder();
   } catch (e) {
@@ -213,7 +213,7 @@ const handleCompleteProcess = async (row: MaterialSampleOrderDto) => {
   await Notifier.messageConfirm('确定要完成办理吗？');
   try {
     orderCreator.startWriting();
-    await materialSampleApi.completeProcess(row.id);
+    await materialSampleOrderApi.completeProcess(row.id);
     orderCreator.addSuccess('已完成办理');
     await queryOrder();
   } catch (e) {

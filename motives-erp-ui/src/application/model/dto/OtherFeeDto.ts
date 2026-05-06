@@ -28,12 +28,12 @@ export interface OtherFeeDto {
   thirdPartyCompanyName?: string;
   remark?: string;
   status?: string;
-  userName?: string;
-  deptName?: string;
   paymentRequestId?: number;
   paymentRequestNo?: string;
   isPaid?: boolean;
   costStatus?: string;
   costId?: number;
   costNo?: string;
+  userName?: string;
+  deptName?: string;
 }

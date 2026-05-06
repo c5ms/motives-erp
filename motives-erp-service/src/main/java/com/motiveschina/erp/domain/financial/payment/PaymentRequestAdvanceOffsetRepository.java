@@ -31,14 +31,14 @@ public interface PaymentRequestAdvanceOffsetRepository extends DomainRepository<
 
     /** 仅查 ID，避免加载实体后 bulk DELETE 导致会话中残留托管抵扣行引发 flush 异常 */
     @Query("SELECT DISTINCT o.advancePaymentRequest.id FROM PaymentRequestAdvanceOffset o WHERE o.settlementPaymentRequest.id = :sid AND "
-        + "( (o.advancePaymentRequest.materialPurchaseContract IS NOT NULL AND o.advancePaymentRequest.materialPurchaseContract.id = :cid) "
+        + "( (o.advancePaymentRequest.purchaseOrder IS NOT NULL AND o.advancePaymentRequest.purchaseOrder.id = :cid) "
         + "OR (o.advancePaymentRequest.productionContract IS NOT NULL AND o.advancePaymentRequest.productionContract.id = :cid) )")
     List<Long> findAdvancePaymentRequestIdsBySettlementPaymentRequestIdAndContractId(@Param("sid") Long settlementPaymentRequestId,
                                                                                       @Param("cid") Long contractId);
 
 @Modifying
     @Query("DELETE FROM PaymentRequestAdvanceOffset o WHERE o.settlementPaymentRequest.id = :sid AND "
-        + "( (o.advancePaymentRequest.materialPurchaseContract IS NOT NULL AND o.advancePaymentRequest.materialPurchaseContract.id = :cid) "
+        + "( (o.advancePaymentRequest.purchaseOrder IS NOT NULL AND o.advancePaymentRequest.purchaseOrder.id = :cid) "
         + "OR (o.advancePaymentRequest.productionContract IS NOT NULL AND o.advancePaymentRequest.productionContract.id = :cid) )")
     void deleteBySettlementPaymentRequestIdAndContractId(@Param("sid") Long settlementPaymentRequestId,
                                                           @Param("cid") Long contractId);

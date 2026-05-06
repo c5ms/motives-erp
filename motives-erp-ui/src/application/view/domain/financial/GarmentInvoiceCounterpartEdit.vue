@@ -57,7 +57,7 @@
             v-loading="loading"
           >
             <el-table-column label="收料单号" min-width="100">
-              <template #default="{ row }">{{ row.receiptNo || '-' }}</template>
+              <template #default="{ row }">{{ row.materialReceiptNo || '-' }}</template>
             </el-table-column>
             <el-table-column label="物料编码" min-width="100">
               <template #default="{ row }">{{ row.material?.code || '' }}</template>

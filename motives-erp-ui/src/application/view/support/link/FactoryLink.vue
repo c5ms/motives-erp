@@ -11,27 +11,13 @@
         <el-descriptions-item label="状态">
           <app-dict-render :dictionary="SysDictionary.PartnerStatus" :value="factoryDetail.data.status" />
         </el-descriptions-item>
-        <el-descriptions-item label="统一信用代码">{{ factoryDetail.data.unifiedCode || '-' }}</el-descriptions-item>
         <el-descriptions-item label="地址">{{ factoryDetail.data.address || '-' }}</el-descriptions-item>
         <el-descriptions-item label="电话">{{ factoryDetail.data.phone || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="传真">{{ factoryDetail.data.fax || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="邮箱">{{ factoryDetail.data.email || '-' }}</el-descriptions-item>
         <el-descriptions-item label="所属国家">{{ factoryDetail.data.country || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="所属地区">{{ factoryDetail.data.region || '-' }}</el-descriptions-item>
         <el-descriptions-item label="开户银行">{{ factoryDetail.data.bank || '-' }}</el-descriptions-item>
         <el-descriptions-item label="银行账号">{{ factoryDetail.data.bankAccount || '-' }}</el-descriptions-item>
         <el-descriptions-item :span="2" label="备注">{{ factoryDetail.data.remark || '-' }}</el-descriptions-item>
       </el-descriptions>
-      <div v-if="factoryDetail.data.contacts && factoryDetail.data.contacts.length > 0">
-        <div class="text-lg font-semibold mb-2 border-b border-b-gray-300">联系人信息</div>
-        <el-table :data="factoryDetail.data.contacts" border>
-          <el-table-column label="联系人姓名" prop="contactName" width="180" />
-          <el-table-column label="联系电话" prop="contactPhone" width="180" />
-          <el-table-column label="传真" prop="contactFax" width="180" />
-          <el-table-column label="邮箱" prop="contactEmail" width="200" />
-          <el-table-column label="备注" min-width="200" prop="contactRemark" />
-        </el-table>
-      </div>
     </div>
     <div v-else-if="!factoryDetail.isLoading" class="text-center py-8 text-gray-500">工厂不存在</div>
   </app-window>

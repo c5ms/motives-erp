@@ -113,7 +113,7 @@
               <th class="border border-black px-1 py-1 font-semibold text-right">入库单价</th>
               <th class="border border-black px-1 py-1 font-semibold text-right">入库金额</th>
               <th class="border border-black px-1 py-1 font-semibold text-center">入库时间</th>
-              <th class="border border-black px-1 py-1 font-semibold text-center">采购合同号</th>
+              <th class="border border-black px-1 py-1 font-semibold text-center">采购单号</th>
               <th class="border border-black px-1 py-1 font-semibold text-center">收料工厂</th>
             </tr>
           </thead>
@@ -177,24 +177,24 @@ import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 
 import { Tickets } from '@element-plus/icons-vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
-import materialPurchaseContractApi from '@/application/api/materialPurchaseContractApi';
-import materialPurchaseSettlementApi from '@/application/api/materialPurchaseSettlementApi';
-import type { MaterialPurchaseContractDto } from '@/application/model/dto/MaterialPurchaseContractDto';
+import purchaseOrderApi from '@/application/api/purchaseOrderApi';
+import purchaseSettlementApi from '@/application/api/purchaseSettlementApi';
+import type { PurchaseOrderDto } from '@/application/model/dto/PurchaseOrderDto';
 import type { MaterialDto } from '@/application/model/dto/MaterialDto';
-import type { MaterialPurchaseReceiptItemDto } from '@/application/model/dto/MaterialPurchaseReceiptItemDto';
-import type { MaterialPurchaseSettlementDto } from '@/application/model/dto/MaterialPurchaseSettlementDto';
+import type { MaterialBatchDto } from '@/application/model/dto/MaterialBatchDto';
+import type { PurchaseSettlementDto } from '@/application/model/dto/PurchaseSettlementDto';
 import HtmlPrintUtil from '@/framework/util/UseHtmlPrint.ts';
 import utils from '@/framework/util/Utils';
 import BizDictionary from '@/application/dictionary/BizDictionary';
 import Notifier from '@/framework/util/Notifier';
 
 const props = defineProps<{
-  settlement?: MaterialPurchaseSettlementDto | null;
+  settlement?: PurchaseSettlementDto | null;
 }>();
 
 const loading = ref(false);
-const contract = ref<MaterialPurchaseContractDto | null>(null);
-const receiptItems = ref<MaterialPurchaseReceiptItemDto[]>([]);
+const contract = ref<PurchaseOrderDto | null>(null);
+const receiptItems = ref<MaterialBatchDto[]>([]);
 const printRootRef = ref<HTMLElement | null>(null);
 
 type NoticeBilling = { name: string; taxId: string; addressPhone: string; bankAccount: string };
@@ -255,7 +255,7 @@ const materialSpec = (m?: Partial<MaterialDto>) => ({
   unit: s(m?.purchaseUnit ?? m?.baseUnit),
 });
 
-const buildNotice = (settlement: MaterialPurchaseSettlementDto, c: MaterialPurchaseContractDto | null, items: MaterialPurchaseReceiptItemDto[]): Notice => {
+const buildNotice = (settlement: PurchaseSettlementDto, c: PurchaseOrderDto | null, items: MaterialBatchDto[]): Notice => {
   const company = c?.company;
   const buyerName = s(company?.name);
   const supplierName = s(settlement.supplier?.shortName);
@@ -285,12 +285,12 @@ const buildNotice = (settlement: MaterialPurchaseSettlementDto, c: MaterialPurch
   const mainTotalAmount = mainRows.reduce((sum, r) => sum + n(r.amountWithTax), 0);
 
   const contractNo = s(c?.no);
-  const contractRows: ContractRow[] = items.map((it: MaterialPurchaseReceiptItemDto) => {
+  const contractRows: ContractRow[] = items.map((it: MaterialBatchDto) => {
     const spec = materialSpec(it.material);
     const qty = n(it.settledQty ?? it.receiveQty);
     const invoicePrice = n(it.invoiceUnitPrice);
     const totalAmt = n(it.settledAmount) + n(it.totalFeeAmount);
-    const batch = it.receiptBatchDate ?? it.batchDate ?? '';
+    const batch = it.materialReceiptBatchDate ?? '';
     const storageTime = batch ? utils.formatter.date(batch, 'YYYY/M/D') : '';
     return {
       ...spec,
@@ -333,16 +333,16 @@ const buildNotice = (settlement: MaterialPurchaseSettlementDto, c: MaterialPurch
 const notice = computed<Notice | null>(() => (props.settlement ? buildNotice(props.settlement, contract.value, receiptItems.value) : null));
 
 watch(
-  () => [props.settlement?.id, props.settlement?.contractId, props.settlement?.version] as const,
-  async ([settlementId, contractId]) => {
-    if (contractId == null) {
+  () => [props.settlement?.id, props.settlement?.purchaseOrderId, props.settlement?.version] as const,
+  async ([settlementId, purchaseOrderId]) => {
+    if (purchaseOrderId == null) {
       contract.value = null;
       receiptItems.value = [];
       return;
     }
     try {
       loading.value = true;
-      const [c, items] = await Promise.all([materialPurchaseContractApi.getById(contractId), settlementId ? materialPurchaseSettlementApi.listBoundReceiptItems(settlementId) : Promise.resolve([])]);
+      const [c, items] = await Promise.all([purchaseOrderApi.getById(purchaseOrderId), settlementId ? purchaseSettlementApi.listBoundBatches(settlementId) : Promise.resolve([])]);
       contract.value = c;
       receiptItems.value = items;
     } catch {

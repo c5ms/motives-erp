@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.converter;
 
 import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.model.dto.BulkOrderDto;
+import com.motiveschina.erp.application.model.dto.BulkOrderItemDto;
 import com.motiveschina.erp.application.model.vo.BulkOrderScheduleSummaryVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.VasBomVo;
@@ -43,9 +44,9 @@ public class BulkOrderConverter {
         return dto;
     }
 
-    public BulkOrderDto.BulkOrderItemDto toDto(BulkOrderItem item) {
+    public BulkOrderItemDto toDto(BulkOrderItem item) {
         if (item == null) return null;
-        return BeanUtil.copyProperties(item, BulkOrderDto.BulkOrderItemDto.class);
+        return BeanUtil.copyProperties(item, BulkOrderItemDto.class);
     }
 
     private void enrichId(BulkOrder bulkOrder, BulkOrderDto dto) {

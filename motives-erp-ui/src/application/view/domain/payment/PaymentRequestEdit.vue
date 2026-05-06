@@ -261,11 +261,12 @@ const otherFeeNoFilter = ref('');
 const payeeDisplayName = computed(() => {
   const partner = detail.data?.supplier ?? detail.data?.factory ?? detail.data?.forwarder;
   if (!partner) return '-';
-  return partner.shortName ? `${partner.shortName} (${partner.code ?? ''})` : (partner.name ?? '-');
+  const code = 'code' in partner ? partner.code : '';
+  return partner.shortName ? `${partner.shortName} (${code ?? ''})` : (partner.name ?? '-');
 });
 
 const payeeContactInfo = computed(() => {
-  const partner = detail.data?.supplier ?? detail.data?.factory;
+  const partner = detail.data?.supplier;
   if (!partner) return '';
   const parts: string[] = [];
   if (partner.contactName) parts.push(`联系人: ${partner.contactName}`);
@@ -315,7 +316,7 @@ const advanceOffsetTotalAmount = computed(() => {
 });
 
 const contractNo = computed(() => {
-  return detail.data?.materialPurchaseContract?.no ?? detail.data?.productionContract?.no ?? '';
+  return detail.data?.purchaseOrder?.no ?? detail.data?.productionContract?.no ?? '';
 });
 
 const load = async () => {
@@ -375,7 +376,7 @@ const handleSubmit = async () => {
       const pool = g.eligiblePrepaymentTotalAmount ?? poolFromAdvances;
       const expected = g.expectedOffsetTotalAmount ?? expectedAdvanceOffsetTotal(need, pool);
       const biz = detail.data?.biz;
-      const sum = (detail.data?.advanceOffsets ?? []).filter(o => (biz === 'PURCHASE' ? o.advanceMaterialPurchaseContractId === g.contractId : o.advanceProductionContractId === g.contractId)).reduce((s, r) => s + (Number(r.amount) || 0), 0);
+      const sum = (detail.data?.advanceOffsets ?? []).filter(o => (biz === 'PURCHASE' ? o.advancePurchaseOrderId === g.contractId : o.advanceProductionContractId === g.contractId)).reduce((s, r) => s + (Number(r.amount) || 0), 0);
       if (!moneyAmountEquals(sum, expected)) {
         const zeroHint = expected === 0 ? '。应抵扣为 0 时，表示本合同下「已付款」预付款的剩余可抵扣合计为 0（或无可抵预付），此时已抵扣也应为 0' : '';
         Notifier.messageWarning(`合同「${g.contractNo ?? g.contractId}」预付款抵扣须满足规则（应抵扣 ${expected}）${zeroHint}，请保存后再提交`);

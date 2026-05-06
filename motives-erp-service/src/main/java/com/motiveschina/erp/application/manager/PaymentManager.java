@@ -9,7 +9,7 @@ import com.motiveschina.erp.domain.financial.payment.PaymentRequest;
 import com.motiveschina.erp.domain.financial.payment.PaymentRequestAdvanceOffsetRepository;
 import com.motiveschina.erp.domain.financial.payment.PaymentRequestBiz;
 import com.motiveschina.erp.domain.financial.settlement.DeliveryBookingSettlementRepository;
-import com.motiveschina.erp.domain.financial.settlement.MaterialPurchaseSettlementRepository;
+import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlementRepository;
 import com.motiveschina.erp.domain.financial.settlement.ProductionSettlementRepository;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import lombok.RequiredArgsConstructor;
@@ -28,7 +28,7 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class PaymentManager {
 
-    private final MaterialPurchaseSettlementRepository materialSettlementRepository;
+    private final PurchaseSettlementRepository materialSettlementRepository;
     private final ProductionSettlementRepository productionSettlementRepository;
     private final DeliveryBookingSettlementRepository deliveryBookingSettlementRepository;
     private final LogisticsBillRequestRepository logisticsBillRequestRepository;

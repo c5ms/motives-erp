@@ -11,5 +11,5 @@ import java.util.List;
 public interface SampleProductionReportRepository extends DomainRepository<SampleProductionReport, Long> {
 
     @Query("SELECT r FROM SampleProductionReport r WHERE r.schedule.id = :scheduleId ORDER BY r.id")
-    List<SampleProductionReport> findByScheduleId(@Param("scheduleId") Long scheduleId);
+    List<SampleProductionReport> findBySchedule_Id(@Param("scheduleId") Long scheduleId);
 }

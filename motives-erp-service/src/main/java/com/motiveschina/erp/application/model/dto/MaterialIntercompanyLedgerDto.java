@@ -23,7 +23,7 @@ public class MaterialIntercompanyLedgerDto {
     private Long contractId;
     private Long sellerId;
     private Long buyerId;
-    private Long receiptItemId;
+    private Long materialBatchId;
 
     private MaterialVo material;
     private SupplierVo supplier;
@@ -31,7 +31,7 @@ public class MaterialIntercompanyLedgerDto {
     private CustomerVo customer;
     private StyleVo style;
     private BulkOrderVo bulkOrder;
-    private MaterialPurchaseContractVo contract;
+    private PurchaseOrderVo contract;
     private CompanyVo seller;
     private CompanyVo buyer;
 

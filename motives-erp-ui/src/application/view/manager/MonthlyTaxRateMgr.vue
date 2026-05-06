@@ -115,7 +115,6 @@ import { SystemConsts } from '@/application/common/SystemConsts.ts';
 import BizDictionary from '@/application/dictionary/BizDictionary.ts';
 import monthlyTaxRateApi from '@/application/api/monthlyTaxRateApi.ts';
 import type { TaxRateSummaryQuery } from '@/application/api/monthlyTaxRateApi.ts';
-import type { MonthlyTaxRateSummaryDto } from '@/application/model/dto/TaxRateDto';
 
 interface EditorData {
   id?: string;
@@ -131,8 +130,16 @@ interface RateRow {
   ratePercent: number;
 }
 
+interface MonthlyTaxRateSummaryData {
+  id?: string;
+  country?: string;
+  effectiveDate?: string;
+  expiryDate?: string;
+  rates?: Array<{ taxType: string; ratePercent: number }>;
+}
+
 const formRef = useTemplateRef<FormInstance>('formRef');
-const grid = useDataGrid<MonthlyTaxRateSummaryDto>();
+const grid = useDataGrid<MonthlyTaxRateSummaryData>();
 const editor = useDataEditor<EditorData>();
 const params = useDataGridParams<TaxRateSummaryQuery>({});
 
@@ -160,7 +167,7 @@ const handleCreate = () => {
   editor.edit({ country: '', effectiveDate: '', expiryDate: '', rates: [{ taxType: '', ratePercent: 0 }] });
 };
 
-const handleEdit = async (row: MonthlyTaxRateSummaryDto) => {
+const handleEdit = async (row: MonthlyTaxRateSummaryData) => {
   editor.open();
   try {
     const detail = await monthlyTaxRateApi.getByCountryAndDateRange(row.country!, row.effectiveDate!, row.expiryDate!);
@@ -181,7 +188,7 @@ const handleEdit = async (row: MonthlyTaxRateSummaryDto) => {
   }
 };
 
-const handleCopy = (row?: MonthlyTaxRateSummaryDto | EditorData) => {
+const handleCopy = (row?: MonthlyTaxRateSummaryData | EditorData) => {
   if (!row) return;
   const cloned = XEUtils.clone(row, true) as EditorData;
   delete cloned.id;
@@ -223,7 +230,7 @@ const save = async () => {
   }
 };
 
-const handleDelete = async (row?: MonthlyTaxRateSummaryDto | EditorData) => {
+const handleDelete = async (row?: MonthlyTaxRateSummaryData | EditorData) => {
   await Notifier.messageConfirm('确定删除该税率配置？');
   try {
     editor.startWriting();

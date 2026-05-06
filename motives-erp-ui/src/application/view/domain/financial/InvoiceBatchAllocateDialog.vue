@@ -28,7 +28,7 @@
     <div class="mb-2 text-xs text-gray-500">预览分配结果:</div>
     <el-table :data="previewRows" border max-height="320" size="small">
       <el-table-column type="index" label="#" width="40" align="center" />
-      <el-table-column label="收料明细ID" prop="receiptItemId" width="100" align="center" />
+      <el-table-column label="收料明细ID" prop="materialBatchId" width="100" align="center" />
       <el-table-column label="物料" min-width="160">
         <template #default="{ row }">
           <div class="text-xs">
@@ -71,7 +71,7 @@
 <script lang="ts" setup>
 import { computed, ref, watch } from 'vue';
 import type { InvoiceDto } from '@/application/model/dto/InvoiceDto.ts';
-import type { MaterialPurchaseSettlementPickReceiptItemDto } from '@/application/model/dto/MaterialPurchaseSettlementPickReceiptItemDto.ts';
+import type { PurchaseSettlementPickReceiptItemDto } from '@/application/model/dto/PurchaseSettlementPickReceiptItemDto.ts';
 import { SystemConsts } from '@/application/common/SystemConsts';
 import utils from '@/framework/util/Utils.ts';
 import type { InvoiceMatchRequestBatchAllocateCommand } from '@/application/model/command/InvoiceMatchRequestBatchAllocateCommand.ts';
@@ -80,7 +80,7 @@ const visible = defineModel<boolean>({ default: false });
 
 const props = defineProps<{
   invoices: InvoiceDto[];
-  receiptItems: MaterialPurchaseSettlementPickReceiptItemDto[];
+  receiptItems: PurchaseSettlementPickReceiptItemDto[];
 }>();
 
 const emit = defineEmits<{
@@ -93,7 +93,7 @@ const selectedInvoiceId = ref<number | undefined>(undefined);
 const allocateMode = ref<'RATIO' | 'EQUAL'>('RATIO');
 const previewRows = ref<
   Array<{
-    receiptItemId: number;
+    materialBatchId: number;
     materialName?: string;
     supplierArticle?: string;
     settledAmount: number;
@@ -103,7 +103,7 @@ const previewRows = ref<
 
 const selectedInvoice = computed(() => props.invoices.find(x => x.id === selectedInvoiceId.value));
 
-const totalSettlementAmount = computed(() => props.receiptItems.reduce((sum, item) => sum + (item.item?.settledAmount ?? 0), 0));
+const totalSettlementAmount = computed(() => props.receiptItems.reduce((sum, item) => sum + (item.materialBatch?.settledAmount ?? 0), 0));
 
 const totalAllocateAmount = computed(() => previewRows.value.reduce((sum, row) => sum + (row.allocateAmount ?? 0), 0));
 
@@ -127,7 +127,7 @@ const buildPreviewRows = () => {
   const total = totalSettlementAmount.value;
 
   previewRows.value = items.map(item => {
-    const settledAmount = item.item?.settledAmount ?? 0;
+    const settledAmount = item.materialBatch?.settledAmount ?? 0;
     let allocateAmount = 0;
 
     if (allocateMode.value === 'RATIO' && total > 0) {
@@ -137,9 +137,9 @@ const buildPreviewRows = () => {
     }
 
     return {
-      receiptItemId: item.receiptItemId ?? item.item?.id ?? 0,
-      materialName: item.item?.material?.invoiceName,
-      supplierArticle: item.item?.material?.supplierArticle,
+      materialBatchId: item.materialBatchId ?? 0,
+      materialName: item.materialBatch?.material?.invoiceName,
+      supplierArticle: item.materialBatch?.material?.supplierArticle,
       settledAmount,
       allocateAmount,
     };
@@ -159,7 +159,7 @@ const handleConfirm = () => {
     allocations: previewRows.value
       .filter(row => row.allocateAmount > 0)
       .map(row => ({
-        materialPurchaseReceiptItemId: row.receiptItemId,
+        materialBatchId: row.materialBatchId,
         invoiceId: selectedInvoiceId.value!,
         usedAmountWithTax: row.allocateAmount,
       })),

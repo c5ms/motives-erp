@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue';
 import { Check, Close, Refresh } from '@element-plus/icons-vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import type { VasBomDto } from '@/application/model/dto/VasBomDto';
-import type { VasBomItemStatus, VasBomSkuDto } from '@/application/model/dto/VasBomSkuDto';
+import type { VasBomSkuDto } from '@/application/model/dto/VasBomSkuDto';
 import type { VasBomItemDto } from '@/application/model/dto/VasBomItemDto';
 import type { MaterialDto } from '@/application/model/dto/MaterialDto';
 import vasBomApi from '@/application/api/vasBomApi';
@@ -70,7 +70,7 @@ interface TreeNode {
   materialCount?: number;
   isSku: boolean;
   material?: MaterialDto;
-  status?: VasBomItemStatus;
+  status?: string;
   purpose?: string;
   quantity?: number;
   remark?: string;
@@ -79,19 +79,19 @@ interface TreeNode {
   isEditing?: boolean;
 }
 
-const canConfirm = (material?: MaterialDto, status?: VasBomItemStatus) => {
+const canConfirm = (material?: MaterialDto, status?: string) => {
   return material && status !== 'CONFIRMED';
 };
 
-const canRevoke = (status?: VasBomItemStatus, isPurchased?: boolean) => {
+const canRevoke = (status?: string, isPurchased?: boolean) => {
   return status === 'CONFIRMED' && !isPurchased;
 };
 
-const canModify = (status?: VasBomItemStatus, isPurchased?: boolean) => {
+const canModify = (status?: string, isPurchased?: boolean) => {
   return !isPurchased && status !== 'CONFIRMED';
 };
 
-const canDelete = (status?: VasBomItemStatus, isPurchased?: boolean) => {
+const canDelete = (status?: string, isPurchased?: boolean) => {
   return !isPurchased && status !== 'CONFIRMED';
 };
 

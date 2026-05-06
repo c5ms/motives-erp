@@ -3,7 +3,7 @@
     <app-grid-view :grid="contractGrid" pagination query-form-label-width="5em" show-query-form @query="queryContract">
       <template #form>
         <app-grid-param label="生产工厂">
-          <factory-select-v2 v-model="contractGridParams.query.productionFactoryId" clearable placeholder="全部" />
+          <factory-select-v2 v-model="contractGridParams.query.factoryId" clearable placeholder="全部" />
         </app-grid-param>
         <app-grid-param label="客户">
           <customer-select-v2 v-model="contractGridParams.query.customerId" clearable placeholder="全部" />

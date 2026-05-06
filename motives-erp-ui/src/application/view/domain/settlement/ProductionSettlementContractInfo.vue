@@ -45,7 +45,7 @@ const loading = ref(false);
 const contract = ref<ProductionContractDto | null>(null);
 
 watch(
-  () => [props.settlement?.contractId, props.settlement?.version] as const,
+  () => [props.settlement?.productionContractId, props.settlement?.version] as const,
   async ([contractId]) => {
     if (contractId == null) {
       contract.value = null;

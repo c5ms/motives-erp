@@ -1,15 +1,14 @@
-import type { StyleVo } from '@/application/model/vo/StyleVo';
-import type { MaterialVo } from '@/application/model/vo/MaterialVo';
-import DeclarationElementType from '@/application/model/enums/DeclarationElementType';
+import type { MaterialDto } from '@/application/model/dto/MaterialDto.ts';
+import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 
 export interface DeclarationElementDto {
   id?: number;
   version?: number;
   type?: string;
   styleId?: number;
-  style?: StyleVo;
+  style?: Partial<StyleDto>;
   materialId?: number;
-  material?: MaterialVo;
+  material?: Partial<MaterialDto>;
   hsCode?: string;
   declarationName?: string;
   declarationElement?: string;

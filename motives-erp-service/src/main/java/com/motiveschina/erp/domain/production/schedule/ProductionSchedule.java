@@ -1,11 +1,11 @@
 package com.motiveschina.erp.domain.production.schedule;
 
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
-import com.motiveschina.erp.domain.customs.SasNptsEmlHead;
-import com.motiveschina.erp.domain.production.report.ProductionReport;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.CompleteStatus;
 import com.motiveschina.erp.domain.core.model.ContractAmount;
+import com.motiveschina.erp.domain.customs.SasNptsEmlHead;
+import com.motiveschina.erp.domain.production.report.ProductionReport;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.style.Style;
@@ -153,7 +153,7 @@ public class ProductionSchedule extends AbstractDomainRoot {
 
     /**
      * 排产状态
-     *
+     * <p>
      * 状态流转规则：
      * - DRAFT → EFFECTIVE：用户提交排产（submitSchedule）
      * - EFFECTIVE → CONTRACTED：合同生效后（在 tidy 中自动变更）
@@ -188,13 +188,13 @@ public class ProductionSchedule extends AbstractDomainRoot {
     /**
      * 附加费用
      */
-    @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "productionSchedule", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ProductionContractFee> fees = new ArrayList<>();
 
     /**
      * 排产明细（针对订单条目的排产数量）
      */
-    @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "productionSchedule", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ProductionScheduleItem> items = new ArrayList<>();
 
     /**
@@ -235,7 +235,7 @@ public class ProductionSchedule extends AbstractDomainRoot {
         schedule.setStyle(bulkOrder.getStyle());
         for (var orderItem : bulkOrder.getItems()) {
             var item = new ProductionScheduleItem();
-            item.setSchedule(schedule);
+            item.setProductionSchedule(schedule);
             item.setBulkOrderItem(orderItem);
             item.setScheduleQty(orderItem.getTotalQuantity() != null ? orderItem.getTotalQuantity() : 0);
             schedule.getItems().add(item);
@@ -311,7 +311,7 @@ public class ProductionSchedule extends AbstractDomainRoot {
     public void addItem(ProductionScheduleItem item) {
         if (!this.items.contains(item)) {
             this.items.add(item);
-            item.setSchedule(this);
+            item.setProductionSchedule(this);
         }
     }
 
@@ -323,13 +323,13 @@ public class ProductionSchedule extends AbstractDomainRoot {
     public Optional<ProductionScheduleItem> findItemByBulkOrderItemId(Long bulkOrderItemId) {
         return this.items.stream()
             .filter(item -> item.getBulkOrderItem() != null
-                && item.getBulkOrderItem().getId().equals(bulkOrderItemId))
+                            && item.getBulkOrderItem().getId().equals(bulkOrderItemId))
             .findFirst();
     }
 
     public void removeItemByBulkOrderItemId(Long bulkOrderItemId) {
         this.items.removeIf(item -> item.getBulkOrderItem() != null
-            && item.getBulkOrderItem().getId().equals(bulkOrderItemId));
+                                    && item.getBulkOrderItem().getId().equals(bulkOrderItemId));
     }
 
     /**

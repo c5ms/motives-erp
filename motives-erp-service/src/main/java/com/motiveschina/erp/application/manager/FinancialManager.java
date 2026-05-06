@@ -4,8 +4,8 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.financial.invoice.*;
 import com.motiveschina.erp.domain.financial.material.MaterialInboundLedgerRepository;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptInvoiceStatus;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItemRepository;
+import com.motiveschina.erp.domain.core.model.InvoiceProgress;
+import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,7 +25,7 @@ public class FinancialManager {
     private final InvoiceRepository invoiceRepository;
     private final InvoiceUsageDetailRepository invoiceUsageDetailRepository;
     private final InvoiceReceiptUsageDetailRepository invoiceReceiptUsageDetailRepository;
-    private final MaterialPurchaseReceiptItemRepository materialPurchaseReceiptItemRepository;
+    private final MaterialBatchRepository materialBatchRepository;
     private final MaterialInboundLedgerRepository ledgerRepository;
 
     // ==================== 发票剩余金额计算 ====================
@@ -68,9 +68,9 @@ public class FinancialManager {
         var invoice = new Invoice();
         invoice.setId(usageDetail.getInvoiceId());
         u.setInvoice(invoice);
-        u.setMaterialPurchaseSettlementId(item.getMaterialPurchaseSettlementId());
-        u.setMaterialPurchaseReceiptId(item.getMaterialPurchaseReceiptId());
-        u.setMaterialPurchaseReceiptItemId(item.getMaterialPurchaseReceiptItemId());
+        u.setSettlementId(item.getSettlementId());
+        u.setMaterialReceiptId(item.getMaterialReceiptId());
+        u.setMaterialBatchId(item.getMaterialBatchId());
         u.setUsedAmountWithTax(usageDetail.getUsedAmountWithTax());
         return u;
     }
@@ -151,8 +151,8 @@ public class FinancialManager {
      */
     @Transactional(rollbackFor = Exception.class)
     public void calculateReceiptInvoicedAmount(InvoiceMatchRequestItem matchItem) {
-        if (matchItem == null || matchItem.getMaterialPurchaseReceiptItemId() == null) return;
-        var receiptItem = materialPurchaseReceiptItemRepository.findById(matchItem.getMaterialPurchaseReceiptItemId()).orElse(null);
+        if (matchItem == null || matchItem.getMaterialBatchId() == null) return;
+        var receiptItem = materialBatchRepository.findById(matchItem.getMaterialBatchId()).orElse(null);
         if (receiptItem == null) return;
 
         // 累计开票金额
@@ -170,7 +170,7 @@ public class FinancialManager {
         var settled = NumberUtil.nullToZero(receiptItem.getSettledAmount());
         receiptItem.setInvoiceStatus(determineInvoiceStatus(invoiced, settled));
 
-        materialPurchaseReceiptItemRepository.save(receiptItem);
+        materialBatchRepository.save(receiptItem);
     }
 
     /**
@@ -184,13 +184,13 @@ public class FinancialManager {
     public void syncInvoiceInfoFromMatch(Long receiptItemId, List<Long> invoiceIds, BigDecimal invoicedAmount) {
         if (receiptItemId == null) return;
 
-        var ledger = ledgerRepository.findByReceiptItemId(receiptItemId).orElse(null);
+        var ledger = ledgerRepository.findByMaterialBatchId(receiptItemId).orElse(null);
         if (ledger == null) return;
 
         if (CollUtil.isEmpty(invoiceIds)) {
             ledger.setInvoiceNos(List.of());
             ledger.setInvoicedAmount(BigDecimal.ZERO);
-            ledger.setInvoiceStatus(MaterialPurchaseReceiptInvoiceStatus.NONE);
+            ledger.setInvoiceStatus(InvoiceProgress.NONE);
             ledgerRepository.save(ledger);
             return;
         }
@@ -220,31 +220,31 @@ public class FinancialManager {
     public void clearInvoiceInfo(Long receiptItemId) {
         if (receiptItemId == null) return;
 
-        var ledger = ledgerRepository.findByReceiptItemId(receiptItemId).orElse(null);
+        var ledger = ledgerRepository.findByMaterialBatchId(receiptItemId).orElse(null);
         if (ledger == null) return;
 
         ledger.setInvoiceNos(List.of());
         ledger.setInvoicedAmount(BigDecimal.ZERO);
-        ledger.setInvoiceStatus(MaterialPurchaseReceiptInvoiceStatus.NONE);
+        ledger.setInvoiceStatus(InvoiceProgress.NONE);
         ledgerRepository.save(ledger);
     }
 
     /**
      * 确定开票状态
      */
-    private MaterialPurchaseReceiptInvoiceStatus determineInvoiceStatus(BigDecimal invoicedAmount, BigDecimal settledAmount) {
+    private InvoiceProgress determineInvoiceStatus(BigDecimal invoicedAmount, BigDecimal settledAmount) {
         // 规则：开票金额 ≤ 0 或 结算金额 ≤ 0 → NONE
         if (NumberUtil.isLessOrEqual(NumberUtil.nullToZero(invoicedAmount), BigDecimal.ZERO)) {
-            return MaterialPurchaseReceiptInvoiceStatus.NONE;
+            return InvoiceProgress.NONE;
         }
         if (NumberUtil.isLessOrEqual(NumberUtil.nullToZero(settledAmount), BigDecimal.ZERO)) {
-            return MaterialPurchaseReceiptInvoiceStatus.NONE;
+            return InvoiceProgress.NONE;
         }
         // 规则：开票金额 ≈ 结算金额（误差≤0.01元）视为全额开票 → FULL
         if (NumberUtil.sub(invoicedAmount, settledAmount).abs().compareTo(BigDecimal.valueOf(0.01)) <= 0) {
-            return MaterialPurchaseReceiptInvoiceStatus.FULL;
+            return InvoiceProgress.FULL;
         }
         // 规则：其他情况 → PARTIAL
-        return MaterialPurchaseReceiptInvoiceStatus.PARTIAL;
+        return InvoiceProgress.PARTIAL;
     }
 }

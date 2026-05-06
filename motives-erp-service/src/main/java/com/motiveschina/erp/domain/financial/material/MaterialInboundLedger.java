@@ -3,11 +3,11 @@ package com.motiveschina.erp.domain.financial.material;
 import cn.hutool.core.util.NumberUtil;
 import com.google.common.collect.Lists;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
-import com.motiveschina.erp.domain.financial.settlement.MaterialPurchaseSettlement;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContract;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptInvoiceStatus;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
+import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlement;
+import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
+import com.motiveschina.erp.domain.material.receive.MaterialBatch;
+import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
+import com.motiveschina.erp.domain.core.model.InvoiceProgress;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.material.Material;
@@ -53,22 +53,22 @@ public class MaterialInboundLedger extends AbstractDomainRoot {
      * 收料批次，来源：收料单明细，用途：台账与收料批次一一对应
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "receipt_item_id", unique = true)
-    private MaterialPurchaseReceiptItem receiptItem;
+    @JoinColumn(name = "material_batch_id", unique = true)
+    private MaterialBatch materialBatch;
 
     /**
      * 收料单，来源：收料单，用途：台账归属收料单
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "receipt_id")
-    private MaterialPurchaseReceipt receipt;
+    @JoinColumn(name = "material_receipt_id")
+    private MaterialReceipt materialReceipt;
 
     /**
      * 结算单，来源：采购结算单，用途：台账归属结算单，结算生效时生成台账
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "settlement_id")
-    private MaterialPurchaseSettlement settlement;
+    @JoinColumn(name = "purchase_settlement_id")
+    private PurchaseSettlement purchaseSettlement;
 
     /**
      * 生产计划，来源：收料批次，用途：台账归属生产计划
@@ -120,11 +120,11 @@ public class MaterialInboundLedger extends AbstractDomainRoot {
     private BulkOrder bulkOrder;
 
     /**
-     * 采购合同，来源：收料单，用途：台账归属采购合同
+     * 采购单，来源：收料单，用途：台账归属采购单
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "contract_id")
-    private MaterialPurchaseContract contract;
+    @JoinColumn(name = "purchase_order_id")
+    private PurchaseOrder purchaseOrder;
 
     // ====== 价格字段 ======
 
@@ -141,7 +141,7 @@ public class MaterialInboundLedger extends AbstractDomainRoot {
     private BigDecimal invoiceUnitPrice;
 
     /**
-     * 币种，来源：采购合同，用途：台账币种
+     * 币种，来源：采购单，用途：台账币种
      */
     @Column(name = "currency", length = 20)
     private String currency;
@@ -208,16 +208,16 @@ public class MaterialInboundLedger extends AbstractDomainRoot {
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "invoice_status", length = 20)
-    private MaterialPurchaseReceiptInvoiceStatus invoiceStatus;
+    private InvoiceProgress invoiceStatus;
 
     @OneToMany(mappedBy = "ledger", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MaterialInboundLedgerTransaction> transactions = new ArrayList<>();
 
-    public void syncFromReceiptItem(MaterialPurchaseReceiptItem item) {
+    public void syncFromMaterialBatch(MaterialBatch item) {
         AssertionUtils.must(item != null, "收料批次不能为空");
-        this.receipt = item.getReceipt();
-        this.receiptItem = item;
-        this.settlement = item.getSettlement();
+        this.materialReceipt = item.getMaterialReceipt();
+        this.materialBatch = item;
+        this.purchaseSettlement = item.getPurchaseSettlement();
         this.productionSchedule = item.getProductionSchedule();
         this.material = item.getMaterial();
         this.supplier = item.getSupplier();
@@ -227,10 +227,10 @@ public class MaterialInboundLedger extends AbstractDomainRoot {
         this.bulkOrder = item.getBulkOrder();
         this.settledUnitPrice = item.getSettledUnitPrice();
         this.invoiceUnitPrice = item.getInvoiceUnitPrice();
-        this.currency = item.getReceipt() != null && item.getReceipt().getContract() != null
-            ? item.getReceipt().getContract().getCurrency()
+        this.currency = item.getMaterialReceipt() != null && item.getMaterialReceipt().getPurchaseOrder() != null
+            ? item.getMaterialReceipt().getPurchaseOrder().getCurrency()
             : null;
-        this.contract = item.getReceipt() != null ? item.getReceipt().getContract() : null;
+        this.purchaseOrder = item.getMaterialReceipt() != null ? item.getMaterialReceipt().getPurchaseOrder() : null;
     }
 
     public void addTransaction(MaterialInboundLedgerTransaction tx) {
@@ -239,9 +239,9 @@ public class MaterialInboundLedger extends AbstractDomainRoot {
     }
 
     public void ledgerIn(MaterialInboundBizType bizType, BigDecimal qty,
-                         BigDecimal amount, LocalDate businessDate, MaterialPurchaseReceiptItem item) {
+                         BigDecimal amount, LocalDate businessDate, MaterialBatch item) {
         var tx = MaterialInboundLedgerTransaction.in(bizType, qty, amount, businessDate);
-        tx.setReceiptItem(item);
+        tx.setMaterialBatch(item);
         this.addTransaction(tx);
         this.recalculateBalance();
     }
@@ -256,8 +256,7 @@ public class MaterialInboundLedger extends AbstractDomainRoot {
      * 公式：出账金额 = 出账数量 × 入账单价
      * </p>
      */
-    public void ledgerOut(MaterialInboundBizType bizType, BigDecimal qty,
-                          LocalDate businessDate, Long bulkMaterialCostId, Long materialShipmentId) {
+    public void ledgerOut(MaterialInboundBizType bizType, BigDecimal qty, LocalDate businessDate, Long bulkMaterialCostId, Long materialShipmentId) {
         var unitPrice = NumberUtil.nullToZero(this.invoiceUnitPrice);
         var amount = NumberUtil.mul(qty, unitPrice);
         var tx = MaterialInboundLedgerTransaction.out(bizType, qty, amount, businessDate);

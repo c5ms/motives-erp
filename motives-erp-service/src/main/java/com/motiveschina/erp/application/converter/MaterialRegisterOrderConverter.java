@@ -49,7 +49,7 @@ public class MaterialRegisterOrderConverter {
             .setMinimumOrderQuantity(order.getMinimumOrderQuantity())
             .setProductionCycleDays(order.getProductionCycleDays())
             .setRemark(order.getRemark())
-            .setItems(order.getItems().stream().map(this::toItemDto).toList())
+            .setItems(order.getItems().stream().map(this::toBatchDto).toList())
             .setSupplierId(order.getSupplier() != null ? order.getSupplier().getId() : null)
             .setSupplier(Optional.ofNullable(order.getSupplier()).map(s -> modelMapper.map(s, SupplierVo.class)).orElse(null))
             .setCustomerId(order.getCustomer() != null ? order.getCustomer().getId() : null)
@@ -58,7 +58,7 @@ public class MaterialRegisterOrderConverter {
 
 
 
-    public MaterialRegisterOrderItemDto toItemDto(MaterialRegisterOrderItem item) {
+    public MaterialRegisterOrderItemDto toBatchDto(MaterialRegisterOrderItem item) {
         if (item == null) {
             return null;
         }

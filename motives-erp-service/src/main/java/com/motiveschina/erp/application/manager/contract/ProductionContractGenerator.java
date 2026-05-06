@@ -89,7 +89,7 @@ public class ProductionContractGenerator {
             this.currencyLabel = dictionaryReader.getLabelIfExist(SystemConstants.DICTIONARY_CURRENCY, contract.getPaymentCurrency());
             this.paymentMethodLabel = dictionaryReader.getLabelIfExist(SystemConstants.DICTIONARY_PAYMENT_METHOD, contract.getPaymentMethod());
 
-            var schedules = productionScheduleRepository.findByContractId(contract.getId());
+            var schedules = productionScheduleRepository.findByContract_Id(contract.getId());
 
             Map<Long, ProductionSchedule> scheduleMap = schedules.stream()
                 .collect(Collectors.toMap(ProductionSchedule::getId, s -> s));

@@ -55,13 +55,13 @@
 import { ref, watch } from 'vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import type { InvoiceDto } from '@/application/model/dto/InvoiceDto.ts';
-import type { InvoiceMatchRequestItemInvoiceUsageDetailDto } from '@/application/model/dto/InvoiceMatchRequestItemDto.ts';
-import type { MaterialPurchaseSettlementPickReceiptItemDto } from '@/application/model/dto/MaterialPurchaseSettlementPickReceiptItemDto.ts';
+import type { InvoiceMatchRequestItemInvoiceUsageDetailDto } from '@/application/model/dto/InvoiceMatchRequestItemInvoiceUsageDetailDto.ts';
+import type { PurchaseSettlementPickReceiptItemDto } from '@/application/model/dto/PurchaseSettlementPickReceiptItemDto.ts';
 import { SystemConsts } from '@/application/common/SystemConsts';
 import utils from '@/framework/util/Utils.ts';
 
 const props = defineProps<{
-  row: MaterialPurchaseSettlementPickReceiptItemDto;
+  row: PurchaseSettlementPickReceiptItemDto;
   invoices: InvoiceDto[];
   canEdit: boolean;
   detailItems?: InvoiceMatchRequestItemInvoiceUsageDetailDto[];

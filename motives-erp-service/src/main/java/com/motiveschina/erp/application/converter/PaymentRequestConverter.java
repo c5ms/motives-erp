@@ -2,16 +2,16 @@ package com.motiveschina.erp.application.converter;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
-import com.motiveschina.erp.application.actions.MaterialPurchaseSettlementAction;
+import com.motiveschina.erp.application.actions.PurchaseSettlementAction;
 import com.motiveschina.erp.application.actions.PaymentRequestAction;
 import com.motiveschina.erp.application.actions.ProductionSettlementAction;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentItemDto;
 import com.motiveschina.erp.application.model.dto.DeliveryBookingSettlementDto;
 import com.motiveschina.erp.application.model.dto.DeliveryBookingSettlementFeeDto;
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseReceiptItemDto;
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseSettlementDto;
-import com.motiveschina.erp.application.model.dto.MaterialPurchaseSettlementFeeDto;
+import com.motiveschina.erp.application.model.dto.MaterialBatchDto;
+import com.motiveschina.erp.application.model.dto.PurchaseSettlementDto;
+import com.motiveschina.erp.application.model.dto.PurchaseSettlementFeeDto;
 import com.motiveschina.erp.application.model.dto.PaymentRequestAdvanceOffsetDto;
 import com.motiveschina.erp.application.model.dto.OtherFeeDto;
 import com.motiveschina.erp.application.model.dto.PaymentRequestDto;
@@ -29,8 +29,8 @@ import com.motiveschina.erp.application.model.vo.DeliveryBookingVo;
 import com.motiveschina.erp.application.model.vo.DeliveryRequestVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.ForwarderVo;
-import com.motiveschina.erp.application.model.vo.MaterialPurchaseContractVo;
-import com.motiveschina.erp.application.model.vo.MaterialPurchaseReceiptVo;
+import com.motiveschina.erp.application.model.vo.PurchaseOrderVo;
+import com.motiveschina.erp.application.model.vo.MaterialReceiptVo;
 import com.motiveschina.erp.application.model.vo.MaterialVo;
 import com.motiveschina.erp.application.model.vo.ProductionContractVo;
 import com.motiveschina.erp.application.model.vo.ProductionMaterialRequestVo;
@@ -47,11 +47,11 @@ import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequestDept;
 import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequestDeptRepository;
 import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequestRepository;
 import com.motiveschina.erp.domain.financial.payment.PaymentRequestSettlementOffset;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContract;
-import com.motiveschina.erp.domain.material.purchase.MaterialPurchaseContractFeeRepository;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceipt;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptItem;
-import com.motiveschina.erp.domain.material.receive.MaterialPurchaseReceiptRepository;
+import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
+import com.motiveschina.erp.domain.purchase.order.PurchaseOrderFeeRepository;
+import com.motiveschina.erp.domain.material.receive.MaterialBatch;
+import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
+import com.motiveschina.erp.domain.material.receive.MaterialReceiptRepository;
 import com.motiveschina.erp.domain.financial.payment.PaymentRequest;
 import com.motiveschina.erp.domain.financial.payment.PaymentRequestAdvanceOffset;
 import com.motiveschina.erp.domain.financial.payment.PaymentRequestAdvanceOffsetRepository;
@@ -65,10 +65,10 @@ import com.motiveschina.erp.domain.financial.settlement.DeliveryBookingSettlemen
 import com.motiveschina.erp.domain.financial.settlement.DeliveryBookingSettlementFee;
 import com.motiveschina.erp.domain.financial.settlement.DeliveryBookingSettlementFeeRepository;
 import com.motiveschina.erp.domain.financial.settlement.DeliveryBookingSettlementRepository;
-import com.motiveschina.erp.domain.financial.settlement.MaterialPurchaseSettlement;
-import com.motiveschina.erp.domain.financial.settlement.MaterialPurchaseSettlementFee;
-import com.motiveschina.erp.domain.financial.settlement.MaterialPurchaseSettlementFeeRepository;
-import com.motiveschina.erp.domain.financial.settlement.MaterialPurchaseSettlementRepository;
+import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlement;
+import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlementFee;
+import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlementFeeRepository;
+import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlementRepository;
 import com.motiveschina.erp.domain.financial.settlement.ProductionSettlement;
 import com.motiveschina.erp.domain.financial.settlement.ProductionSettlementFee;
 import com.motiveschina.erp.domain.financial.settlement.ProductionSettlementFeeRepository;
@@ -98,14 +98,14 @@ public class PaymentRequestConverter {
 
     private final PaymentRequestAdvanceOffsetRepository advanceOffsetRepository;
     private final PaymentRequestSettlementOffsetRepository settlementOffsetRepository;
-    private final MaterialPurchaseSettlementRepository materialSettlementRepository;
+    private final PurchaseSettlementRepository materialSettlementRepository;
     private final ProductionSettlementRepository productionSettlementRepository;
     private final DeliveryBookingSettlementRepository deliveryBookingSettlementRepository;
     private final LogisticsBillRequestRepository logisticsBillRequestRepository;
     private final LogisticsBillRequestDeptRepository logisticsBillRequestDeptRepository;
-    private final MaterialPurchaseReceiptRepository materialPurchaseReceiptRepository;
-    private final MaterialPurchaseSettlementFeeRepository materialPurchaseSettlementFeeRepository;
-    private final MaterialPurchaseContractFeeRepository materialPurchaseContractFeeRepository;
+    private final MaterialReceiptRepository materialReceiptRepository;
+    private final PurchaseSettlementFeeRepository purchaseSettlementFeeRepository;
+    private final PurchaseOrderFeeRepository materialPurchaseContractFeeRepository;
     private final ProductionSettlementFeeRepository productionSettlementFeeRepository;
     private final ProductionContractFeeRepository productionContractFeeRepository;
     private final DeliveryBookingSettlementFeeRepository deliveryBookingSettlementFeeRepository;
@@ -123,7 +123,7 @@ public class PaymentRequestConverter {
             PaymentRequest.Fields.supplier,
             PaymentRequest.Fields.factory,
             PaymentRequest.Fields.forwarder,
-            PaymentRequest.Fields.materialPurchaseContract,
+            PaymentRequest.Fields.purchaseOrder,
             PaymentRequest.Fields.productionContract);
 
         dto.setCompanyId(entity.getCompany() != null ? entity.getCompany().getId() : null);
@@ -152,11 +152,11 @@ public class PaymentRequestConverter {
             dto.setPayeeName(getPayeeNameByType(entity));
         }
 
-        if (entity.getMaterialPurchaseContract() != null) {
-            var contractVo = new MaterialPurchaseContractVo();
-            contractVo.setId(entity.getMaterialPurchaseContract().getId());
-            contractVo.setNo(entity.getMaterialPurchaseContract().getNo());
-            dto.setMaterialPurchaseContract(contractVo);
+        if (entity.getPurchaseOrder() != null) {
+            var contractVo = new PurchaseOrderVo();
+            contractVo.setId(entity.getPurchaseOrder().getId());
+            contractVo.setNo(entity.getPurchaseOrder().getNo());
+            dto.setPurchaseOrder(contractVo);
         }
 
         if (entity.getProductionContract() != null) {
@@ -283,7 +283,7 @@ public class PaymentRequestConverter {
 
     private Long advanceContractIdOf(PaymentRequest advance, PaymentRequestBiz settlementBiz) {
         if (settlementBiz == PaymentRequestBiz.PURCHASE) {
-            return advance.getMaterialPurchaseContract() != null ? advance.getMaterialPurchaseContract().getId() : null;
+            return advance.getPurchaseOrder() != null ? advance.getPurchaseOrder().getId() : null;
         }
         return advance.getProductionContract() != null ? advance.getProductionContract().getId() : null;
     }
@@ -302,14 +302,14 @@ public class PaymentRequestConverter {
         return v.setScale(2, RoundingMode.HALF_UP);
     }
 
-    private void distributeNetPayableForMaterial(List<MaterialPurchaseSettlementDto> settlements, Map<Long, BigDecimal> offsetByContract) {
+    private void distributeNetPayableForMaterial(List<PurchaseSettlementDto> settlements, Map<Long, BigDecimal> offsetByContract) {
         if (settlements == null || settlements.isEmpty()) {
             return;
         }
-        var byContract = settlements.stream().collect(Collectors.groupingBy(MaterialPurchaseSettlementDto::getContractId));
+        var byContract = settlements.stream().collect(Collectors.groupingBy(PurchaseSettlementDto::getPurchaseOrderId));
         for (var e : byContract.entrySet()) {
             var rows = new ArrayList<>(e.getValue());
-            rows.sort(Comparator.comparing(MaterialPurchaseSettlementDto::getId, Comparator.nullsLast(Comparator.naturalOrder())));
+            rows.sort(Comparator.comparing(PurchaseSettlementDto::getId, Comparator.nullsLast(Comparator.naturalOrder())));
             BigDecimal pool = offsetByContract.getOrDefault(e.getKey(), BigDecimal.ZERO);
             BigDecimal gross = rows.stream().map(r -> roundMoney(r.getTotalAmount())).reduce(BigDecimal.ZERO, BigDecimal::add);
             allocateNetPayableMaterial(rows, gross, pool);
@@ -320,7 +320,7 @@ public class PaymentRequestConverter {
         if (settlements == null || settlements.isEmpty()) {
             return;
         }
-        var byContract = settlements.stream().collect(Collectors.groupingBy(ProductionSettlementDto::getContractId));
+        var byContract = settlements.stream().collect(Collectors.groupingBy(ProductionSettlementDto::getProductionContractId));
         for (var e : byContract.entrySet()) {
             var rows = new ArrayList<>(e.getValue());
             rows.sort(Comparator.comparing(ProductionSettlementDto::getId, Comparator.nullsLast(Comparator.naturalOrder())));
@@ -330,9 +330,9 @@ public class PaymentRequestConverter {
         }
     }
 
-    private void allocateNetPayableMaterial(List<MaterialPurchaseSettlementDto> rows, BigDecimal gross, BigDecimal pool) {
+    private void allocateNetPayableMaterial(List<PurchaseSettlementDto> rows, BigDecimal gross, BigDecimal pool) {
         if (gross.compareTo(BigDecimal.ZERO) <= 0) {
-            for (MaterialPurchaseSettlementDto r : rows) {
+            for (PurchaseSettlementDto r : rows) {
                 r.setAllocatedAdvanceOffsetAmount(roundMoney(BigDecimal.ZERO));
                 r.setNetPayableAfterAdvanceOffset(roundMoney(r.getTotalAmount()));
             }
@@ -340,7 +340,7 @@ public class PaymentRequestConverter {
         }
         BigDecimal allocated = BigDecimal.ZERO;
         for (int i = 0; i < rows.size(); i++) {
-            MaterialPurchaseSettlementDto r = rows.get(i);
+            PurchaseSettlementDto r = rows.get(i);
             BigDecimal amt = roundMoney(r.getTotalAmount());
             boolean last = i == rows.size() - 1;
             BigDecimal share = last
@@ -410,8 +410,8 @@ public class PaymentRequestConverter {
         dto.setId(o.getId());
         var adv = o.getAdvancePaymentRequest();
         dto.setAdvancePaymentRequestId(adv.getId());
-        dto.setAdvanceMaterialPurchaseContractId(
-            adv.getMaterialPurchaseContract() != null ? adv.getMaterialPurchaseContract().getId() : null);
+        dto.setAdvancePurchaseOrderId(
+            adv.getPurchaseOrder() != null ? adv.getPurchaseOrder().getId() : null);
         dto.setAdvanceProductionContractId(
             adv.getProductionContract() != null ? adv.getProductionContract().getId() : null);
         dto.setAdvancePaymentNo(adv.getNo());
@@ -436,24 +436,24 @@ public class PaymentRequestConverter {
         return dto;
     }
 
-    private MaterialPurchaseSettlementDto toMaterialSettlementDto(MaterialPurchaseSettlement settlement) {
+    private PurchaseSettlementDto toMaterialSettlementDto(PurchaseSettlement settlement) {
         if (settlement == null) return null;
-        var dto = BeanUtil.copyProperties(settlement, MaterialPurchaseSettlementDto.class,
-            MaterialPurchaseSettlement.Fields.supplier,
-            MaterialPurchaseSettlement.Fields.contract,
-            MaterialPurchaseSettlement.Fields.settlementFees);
+        var dto = BeanUtil.copyProperties(settlement, PurchaseSettlementDto.class,
+            PurchaseSettlement.Fields.supplier,
+            PurchaseSettlement.Fields.purchaseOrder,
+            PurchaseSettlement.Fields.settlementFees);
 
         dto.setSupplierId(Optional.ofNullable(settlement.getSupplier()).map(DomainRoot::getId).orElse(null));
         dto.setSupplier(Optional.ofNullable(settlement.getSupplier())
             .map(s -> BeanUtil.copyProperties(s, SupplierVo.class))
             .orElse(null));
 
-        dto.setContractId(Optional.ofNullable(settlement.getContract()).map(DomainRoot::getId).orElse(null));
-        dto.setContract(Optional.ofNullable(settlement.getContract()).map(this::toMaterialContractVo).orElse(null));
+        dto.setPurchaseOrderId(Optional.ofNullable(settlement.getPurchaseOrder()).map(DomainRoot::getId).orElse(null));
+        dto.setPurchaseOrder(Optional.ofNullable(settlement.getPurchaseOrder()).map(this::toMaterialContractVo).orElse(null));
 
-        var receipts = materialPurchaseReceiptRepository.findBySettlementId(settlement.getId());
+        var receipts = materialReceiptRepository.findByPurchaseSettlement_Id(settlement.getId());
         dto.setReceipts(receipts.stream()
-            .map(r -> BeanUtil.copyProperties(r, MaterialPurchaseReceiptVo.class))
+            .map(r -> BeanUtil.copyProperties(r, MaterialReceiptVo.class))
             .toList());
 
         dto.setReceiptGroups(buildMaterialReceiptGroups(receipts));
@@ -462,33 +462,33 @@ public class PaymentRequestConverter {
             ? settlement.getSettlementFees().stream().map(this::toMaterialSettlementFeeDto).toList()
             : Collections.emptyList());
 
-        dto.setAction(actionManager.getPermission(settlement, MaterialPurchaseSettlementAction.class));
+        dto.setAction(actionManager.getPermission(settlement, PurchaseSettlementAction.class));
 
         return dto;
     }
 
-    private MaterialPurchaseContractVo toMaterialContractVo(MaterialPurchaseContract contract) {
-        var vo = BeanUtil.copyProperties(contract, MaterialPurchaseContractVo.class);
+    private PurchaseOrderVo toMaterialContractVo(PurchaseOrder contract) {
+        var vo = BeanUtil.copyProperties(contract, PurchaseOrderVo.class);
         if (contract.getAmount() != null) {
             BeanUtil.copyProperties(contract.getAmount(), vo);
         }
         return vo;
     }
 
-    private List<SettlementReceiptGroupDto> buildMaterialReceiptGroups(List<MaterialPurchaseReceipt> receipts) {
+    private List<SettlementReceiptGroupDto> buildMaterialReceiptGroups(List<MaterialReceipt> receipts) {
         if (CollUtil.isEmpty(receipts)) {
             return Collections.emptyList();
         }
         return receipts.stream().map(receipt -> {
             var group = new SettlementReceiptGroupDto();
-            group.setReceipt(BeanUtil.copyProperties(receipt, MaterialPurchaseReceiptVo.class));
+            group.setReceipt(BeanUtil.copyProperties(receipt, MaterialReceiptVo.class));
             if (CollUtil.isNotEmpty(receipt.getItems())) {
                 var itemDtos = receipt.getItems().stream()
-                    .map(this::toMaterialReceiptItemDto)
+                    .map(this::toMaterialBatchDto)
                     .toList();
                 group.setItems(itemDtos);
                 group.setTotalSettledAmount(itemDtos.stream()
-                    .map(MaterialPurchaseReceiptItemDto::getSettledAmount)
+                    .map(MaterialBatchDto::getSettledAmount)
                     .filter(java.util.Objects::nonNull)
                     .reduce(BigDecimal.ZERO, BigDecimal::add));
             } else {
@@ -499,26 +499,26 @@ public class PaymentRequestConverter {
         }).toList();
     }
 
-    private MaterialPurchaseSettlementFeeDto toMaterialSettlementFeeDto(MaterialPurchaseSettlementFee fee) {
+    private PurchaseSettlementFeeDto toMaterialSettlementFeeDto(PurchaseSettlementFee fee) {
         if (fee == null) return null;
-        var dto = BeanUtil.copyProperties(fee, MaterialPurchaseSettlementFeeDto.class);
-        if (fee.getSettlement() != null) {
-            dto.setSettlementId(fee.getSettlement().getId());
+        var dto = BeanUtil.copyProperties(fee, PurchaseSettlementFeeDto.class);
+        if (fee.getPurchaseSettlement() != null) {
+            dto.setPurchaseSettlementId(fee.getPurchaseSettlement().getId());
         }
-        if (fee.getReceipt() != null) {
-            dto.setReceiptId(fee.getReceipt().getId());
+        if (fee.getMaterialReceipt() != null) {
+            dto.setMaterialReceiptId(fee.getMaterialReceipt().getId());
         }
-        if (fee.getItem() != null) {
-            dto.setItemId(fee.getItem().getId());
+        if (fee.getMaterialBatch() != null) {
+            dto.setItemId(fee.getMaterialBatch().getId());
         }
         return dto;
     }
 
-    private MaterialPurchaseReceiptItemDto toMaterialReceiptItemDto(MaterialPurchaseReceiptItem item) {
+    private MaterialBatchDto toMaterialBatchDto(MaterialBatch item) {
         if (item == null) return null;
-        var dto = BeanUtil.copyProperties(item, MaterialPurchaseReceiptItemDto.class);
-        if (item.getContractEntry() != null) {
-            dto.setContractEntryId(item.getContractEntry().getId());
+        var dto = BeanUtil.copyProperties(item, MaterialBatchDto.class);
+        if (item.getPurchaseOrderEntry() != null) {
+            dto.setPurchaseOrderEntryId(item.getPurchaseOrderEntry().getId());
         }
         if (item.getMaterial() != null) {
             dto.setMaterialId(item.getMaterial().getId());
@@ -528,10 +528,10 @@ public class PaymentRequestConverter {
             dto.setSupplierId(item.getSupplier().getId());
             dto.setSupplier(BeanUtil.copyProperties(item.getSupplier(), SupplierVo.class));
         }
-        if (item.getReceipt() != null) {
-            dto.setReceiptId(item.getReceipt().getId());
-            dto.setReceiptNo(item.getReceipt().getNo() != null ? item.getReceipt().getNo().toString() : null);
-            dto.setReceiptBatchDate(item.getReceipt().getBatchDate());
+        if (item.getMaterialReceipt() != null) {
+            dto.setMaterialReceiptId(item.getMaterialReceipt().getId());
+            dto.setMaterialReceiptNo(item.getMaterialReceipt().getNo() != null ? item.getMaterialReceipt().getNo().toString() : null);
+            dto.setMaterialReceiptBatchDate(item.getMaterialReceipt().getBatchDate());
         }
         if (item.getProductionMaterialRequest() != null) {
             dto.setProductionMaterialRequestId(item.getProductionMaterialRequest().getId());
@@ -571,7 +571,7 @@ public class PaymentRequestConverter {
             dto.setShipments(Collections.emptyList());
         }
 
-        var fees = productionSettlementFeeRepository.findBySettlementId(entity.getId());
+        var fees = productionSettlementFeeRepository.findByProductionSettlement_Id(entity.getId());
         if (CollUtil.isNotEmpty(fees)) {
             dto.setSettlementFees(fees.stream().map(this::toProductionSettlementFeeDto).toList());
         } else {
@@ -591,16 +591,16 @@ public class PaymentRequestConverter {
     private ProductionSettlementDto toProductionSettlementQueryResult(ProductionSettlement entity) {
         if (entity == null) return null;
         var dto = BeanUtil.copyProperties(entity, ProductionSettlementDto.class,
-            ProductionSettlement.Fields.contract,
+            ProductionSettlement.Fields.productionContract,
             ProductionSettlement.Fields.productionFactory,
             ProductionSettlement.Fields.customer,
             ProductionSettlement.Fields.company,
             ProductionSettlement.Fields.paymentFactory,
             ProductionSettlement.Fields.settlementFees);
 
-        dto.setContractId(entity.getContract() != null ? entity.getContract().getId() : null);
-        dto.setContract(entity.getContract() != null
-            ? BeanUtil.copyProperties(entity.getContract(), ProductionContractVo.class)
+        dto.setProductionContractId(entity.getProductionContract() != null ? entity.getProductionContract().getId() : null);
+        dto.setProductionContract(entity.getProductionContract() != null
+            ? BeanUtil.copyProperties(entity.getProductionContract(), ProductionContractVo.class)
             : null);
 
         dto.setProductionFactoryId(Optional.ofNullable(entity.getProductionFactory())
@@ -629,10 +629,10 @@ public class PaymentRequestConverter {
     }
 
     private List<ProductionContractFee> loadProductionContractFees(ProductionSettlement entity) {
-        if (entity.getContract() == null) {
+        if (entity.getProductionContract() == null) {
             return Collections.emptyList();
         }
-        return productionContractFeeRepository.findByScheduleContractId(entity.getContract().getId());
+        return productionContractFeeRepository.findByScheduleContractId(entity.getProductionContract().getId());
     }
 
     private ProductionContractFeeDto toProductionContractFeeDto(ProductionContractFee entity) {
@@ -641,7 +641,7 @@ public class PaymentRequestConverter {
         dto.setVersion(entity.getVersion());
         dto.setCreateAt(entity.getCreateAt());
         dto.setUpdateAt(entity.getUpdateAt());
-        dto.setScheduleId(entity.getSchedule() != null ? entity.getSchedule().getId() : null);
+        dto.setScheduleId(entity.getProductionSchedule() != null ? entity.getProductionSchedule().getId() : null);
         dto.setFeeType(entity.getFeeType());
         dto.setAmount(entity.getAmount());
         dto.setRemark(entity.getRemark());
@@ -652,8 +652,8 @@ public class PaymentRequestConverter {
     private ProductionSettlementFeeDto toProductionSettlementFeeDto(ProductionSettlementFee fee) {
         if (fee == null) return null;
         var dto = BeanUtil.copyProperties(fee, ProductionSettlementFeeDto.class);
-        if (fee.getSettlement() != null) {
-            dto.setSettlementId(fee.getSettlement().getId());
+        if (fee.getProductionSettlement() != null) {
+            dto.setProductionSettlementId(fee.getProductionSettlement().getId());
         }
         if (fee.getShipment() != null) {
             dto.setShipmentId(fee.getShipment().getId());
@@ -687,7 +687,7 @@ public class PaymentRequestConverter {
         if (schedule != null) {
             dto.setProductionScheduleId(schedule.getId());
             var scheduleVo = BeanUtil.copyProperties(schedule, ProductionScheduleVo.class);
-            var producedQty = productionReportRepository.findByScheduleId(schedule.getId()).stream()
+            var producedQty = productionReportRepository.findBySchedule_Id(schedule.getId()).stream()
                 .mapToInt(report -> report.getPackagingQuantity() != null ? report.getPackagingQuantity() : 0)
                 .sum();
             scheduleVo.setProducedQty(producedQty);
@@ -716,17 +716,17 @@ public class PaymentRequestConverter {
         dto.setEmlItemNo(shipment.getEmlItemNo());
         dto.setItemNo(shipment.getItemNo());
 
-        var cost = shipment.getShipmentCost();
+        var cost = shipment.getBulkCost();
         if (cost != null) {
             dto.setIsCost(shipment.getIsCost());
-            dto.setCostId(cost.getId());
-            dto.setCostNo(cost.getNo() != null ? cost.getNo().toString() : null);
-            dto.setCostStatus(cost.getStatus() != null ? cost.getStatus().name() : null);
+            dto.setBulkShipmentCostId(cost.getId());
+            dto.setBulkShipmentCostNo(cost.getNo() != null ? cost.getNo().toString() : null);
+            dto.setBulkShipmentCostStatus(cost.getStatus() != null ? cost.getStatus().name() : null);
         } else {
             dto.setIsCost(false);
-            dto.setCostId(null);
-            dto.setCostNo(null);
-            dto.setCostStatus(null);
+            dto.setBulkShipmentCostId(null);
+            dto.setBulkShipmentCostNo(null);
+            dto.setBulkShipmentCostStatus(null);
         }
 
         if (shipment.getItems() != null) {
@@ -764,7 +764,7 @@ public class PaymentRequestConverter {
             dto.setDeliveryBooking(BeanUtil.copyProperties(entity.getDeliveryBooking(), DeliveryBookingVo.class));
         }
 
-        var fees = deliveryBookingSettlementFeeRepository.findBySettlementId(entity.getId());
+        var fees = deliveryBookingSettlementFeeRepository.findBySettlement_Id(entity.getId());
         if (CollUtil.isNotEmpty(fees)) {
             dto.setSettlementFees(fees.stream().map(this::toDeliveryBookingSettlementFeeDto).toList());
         } else {

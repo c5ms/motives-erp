@@ -4,7 +4,7 @@
       <app-grid-view :grid="stockGrid" pagination query-form-label-width="6em" show-query-form @query="queryStocks">
         <template #form>
           <app-grid-param label="库存类型">
-            <app-dict-select v-model="stockGridParams.query.stockType" :dictionary="SysDictionary.MaterialStockType" clearable placeholder="全部" />
+            <app-dict-select v-model="stockGridParams.query.stockTypes" :dictionary="SysDictionary.MaterialStockType" clearable multiple collapse-tags collapse-tags-tooltip placeholder="全部" />
           </app-grid-param>
           <app-grid-param label="物料品号">
             <el-input v-model.trim="stockGridParams.query.materialCodeKeyword" clearable placeholder="按物料品号/编码筛选" @keyup.enter="queryStocks()" />
@@ -14,9 +14,6 @@
           </app-grid-param>
           <app-grid-param label="工厂">
             <factory-select-v2 v-model="stockGridParams.query.factoryId" clearable placeholder="全部" />
-          </app-grid-param>
-          <app-grid-param label="客户">
-            <customer-select-v2 v-model="stockGridParams.query.customerId" clearable placeholder="全部" />
           </app-grid-param>
           <app-grid-param label="订单编号">
             <el-input v-model.trim="stockGridParams.query.bulkOrderNo" clearable placeholder="请输入大货订单号" />
@@ -152,12 +149,7 @@ const queryStocks = async (reset = false) => {
   try {
     if (reset) stockGridParams.reset();
     stockGrid.startLoading();
-    const { stockType, ...rest } = stockGridParams.query;
-    const params: StockQuery = {
-      ...rest,
-      ...(stockType ? { stockTypes: [stockType] } : {}),
-    };
-    const result = await stockApi.queryForSelect(params, stockGrid.pagination);
+    const result = await stockApi.queryForSelect(stockGridParams.query, stockGrid.pagination);
     stockGrid.updatePage(result);
   } catch (e) {
     stockGrid.clear();

@@ -1,6 +1,4 @@
-import type { MaterialDto } from '@/application/model/dto/MaterialDto';
-
-export type VasBomItemStatus = 'DRAFT' | 'CONFIRMED' | 'CANCELED';
+import type { MaterialDto } from '@/application/model/dto/MaterialDto.ts';
 
 export interface VasBomItemDto {
   id?: number;
@@ -9,7 +7,7 @@ export interface VasBomItemDto {
   skuCode?: string;
   materialId?: number;
   material?: Partial<MaterialDto>;
-  status?: VasBomItemStatus;
+  status?: string;
   purpose?: string;
   quantity?: number;
   isPurchased?: boolean;

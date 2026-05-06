@@ -13,9 +13,9 @@ import java.util.Optional;
 
 public interface MaterialInboundLedgerRepository extends DomainRepository<MaterialInboundLedger, Long> {
 
-    Optional<MaterialInboundLedger> findByReceiptItemId(Long receiptItemId);
+    Optional<MaterialInboundLedger> findByMaterialBatchId(Long materialBatchId);
 
-    List<MaterialInboundLedger> findByContractIdAndMaterialIdAndReceiptItemIdNotNull(Long contractId, Long materialId);
+    List<MaterialInboundLedger> findByPurchaseOrder_IdAndMaterialIdAndMaterialBatchIdNotNull(Long contractId, Long materialId);
 
     List<MaterialInboundLedger> findByProductionScheduleIdAndMaterialIdAndBalanceQtyGreaterThan(
         Long productionScheduleId, Long materialId, BigDecimal balanceQty);

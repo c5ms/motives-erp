@@ -16,27 +16,11 @@
       <el-table-column label="颜色" prop="item.color" width="80" v-slot="{ row }">
         <rich-cell-editor v-model="row.item.color" :is-editing="row.isEditing && canEdit" @change="() => onItemChanged(row)" />
       </el-table-column>
-      <el-table-column label="样衣件数" prop="item.sampleQty" align="right" width="90" v-slot="{ row }">
-        <rich-cell-editor v-model="row.item.sampleQty" :is-editing="row.isEditing && canEdit" :precision="0" type="number" @change="() => onItemChanged(row)" />
-      </el-table-column>
-      <el-table-column label="打样单耗" prop="item.unitConsumption" align="right" width="90" v-slot="{ row }">
-        <rich-cell-editor v-model="row.item.unitConsumption" :is-editing="row.isEditing && canEdit" type="number" @change="() => onItemChanged(row)" />
-      </el-table-column>
-      <el-table-column label="使用单位" prop="item.useUnit" width="70" v-slot="{ row }">
-        <rich-cell-editor v-model="row.item.useUnit" :is-editing="row.isEditing && canEdit" @change="() => onItemChanged(row)" />
-      </el-table-column>
-      <el-table-column label="需求数量" prop="item.demandQty" align="right" width="90" v-slot="{ row }">
-        <span>{{ computedDemandQty(row.item) ?? '-' }}</span>
-      </el-table-column>
       <el-table-column label="申请数量" prop="item.applyQty" align="right" width="90" v-slot="{ row }">
         <rich-cell-editor v-model="row.item.applyQty" :is-editing="row.isEditing && canEdit" type="number" @change="() => onItemChanged(row)" />
       </el-table-column>
       <el-table-column label="样品类别" prop="item.sampleCategory" width="90" v-slot="{ row }">
         <rich-cell-editor v-model="row.item.sampleCategory" :is-editing="row.isEditing && canEdit" @change="() => onItemChanged(row)" />
-      </el-table-column>
-      <el-table-column label="供应商" prop="item.supplier" width="130" v-slot="{ row }">
-        <supplier-select-v2 v-if="row.isEditing && canHandle" v-model="row.item.supplierId" class="w-full" @select="s => onSupplierSelect(row, s)" />
-        <span v-else>{{ row.item.supplier?.shortName || '-' }}</span>
       </el-table-column>
       <el-table-column label="交期" prop="item.deliveryDate" width="100" v-slot="{ row }">
         <el-date-picker v-if="row.isEditing && canHandle" v-model="row.item.deliveryDate" value-format="YYYY-MM-DD" placeholder="交期" size="small" type="date" @change="() => onItemChanged(row)" />
@@ -109,7 +93,7 @@
 import { computed } from 'vue';
 import { Back, Check, CopyDocument, Delete, Edit, Plus, Tickets } from '@element-plus/icons-vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
-import materialSampleApi from '@/application/api/materialSampleApi.ts';
+import materialSampleOrderApi from '@/application/api/materialSampleOrderApi.ts';
 import type { MaterialSampleOrderDto } from '@/application/model/dto/MaterialSampleOrderDto';
 import type { MaterialDevRequirementDto } from '@/application/model/dto/MaterialDevRequirementDto';
 import Notifier from '@/framework/util/Notifier.ts';
@@ -119,14 +103,12 @@ import XEUtils from 'xe-utils/ctor';
 import MaterialDevOrderService from '@/application/service/MaterialSampleOrderService.ts';
 import AppArrayEditorState from '@/framework/component/AppArrayEditorState.vue';
 import RichCellEditor from '@/application/view/common/RichCellEditor.vue';
-import SupplierSelectV2 from '@/application/view/support/select/SupplierSelectV2.vue';
 import AppDictSelect from '@/framework/component/AppDictSelect.vue';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import BizDictionary from '@/application/dictionary/BizDictionary.ts';
 import { SystemConsts } from '@/application/common/SystemConsts';
 import Utils from '@/framework/util/Utils.ts';
-import type { SupplierDto } from '@/application/model/dto/SupplierDto';
 
 const props = defineProps<{
   order: MaterialSampleOrderDto;
@@ -142,23 +124,7 @@ const canHandle = computed(() => MaterialDevOrderService.canHandle(props.order))
 
 const { markChanged, markDeleted, startEdit, startEditAll, addItem, insertItem, getChangedItems, merge, restore, editableItems, isAnyEditing, isAnyChange } = useArrayEditor<MaterialDevRequirementDto>(itemList);
 
-function computedDemandQty(item: MaterialDevRequirementDto): number | undefined {
-  const u = item.unitConsumption;
-  const q = item.sampleQty;
-  if (u != null && q != null) return Number(u) * Number(q);
-  return item.demandQty;
-}
-
 const onItemChanged = (row: EditableItem<MaterialDevRequirementDto>) => {
-  markChanged(row);
-};
-
-const onSupplierSelect = (row: EditableItem<MaterialDevRequirementDto>, supplier: SupplierDto | null) => {
-  if (supplier) {
-    row.item.supplier = { id: supplier.id, shortName: supplier.shortName, name: supplier.name };
-  } else {
-    row.item.supplier = undefined;
-  }
   markChanged(row);
 };
 
@@ -176,11 +142,11 @@ const saveAll = async () => {
 
     if (deleted.length > 0) {
       const ids = deleted.map(item => item!.id!).filter(id => id != null);
-      await materialSampleApi.deleteItems(props.order.id!, ids);
+      await materialSampleOrderApi.deleteItems(props.order.id!, ids);
     }
 
     if (changed.length > 0) {
-      const savedItems = await materialSampleApi.saveItems(props.order.id!, changed);
+      const savedItems = await materialSampleOrderApi.saveItems(props.order.id!, changed);
       XEUtils.merge(changed!, savedItems);
     }
 
