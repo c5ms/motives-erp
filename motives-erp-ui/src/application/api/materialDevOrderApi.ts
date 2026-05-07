@@ -2,7 +2,7 @@ import client from '@/framework/util/apiClient.ts';
 import type { MaterialDevOrderQuery } from '@/application/model/query/MaterialDevOrderQuery';
 import type { MaterialDevOrderDto } from '@/application/model/dto/MaterialDevOrderDto';
 import type { MaterialDevRequirementDto } from '@/application/model/dto/MaterialDevRequirementDto';
-import type { MaterialDevRecordDto } from '@/application/model/dto/MaterialDevRecordDto';
+import type { MaterialDevDetailDto } from '@/application/model/dto/MaterialDevDetailDto';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 const materialDevOrderApi = {
@@ -16,6 +16,10 @@ const materialDevOrderApi = {
 
   save(dto: MaterialDevOrderDto) {
     return client.post<MaterialDevOrderDto>('materialDevOrder.save', dto);
+  },
+
+  createFromBom(sampleOrderId: number, sampleBomId: number, dto: MaterialDevOrderDto) {
+    return client.post<MaterialDevOrderDto>(`materialDevOrder.createFromBom?sampleOrderId=${sampleOrderId}&sampleBomId=${sampleBomId}`, dto);
   },
 
   delete(id: number) {
@@ -34,6 +38,10 @@ const materialDevOrderApi = {
     return client.post<MaterialDevOrderDto>(`materialDevOrder.complete?id=${id}`);
   },
 
+  withdraw(id: number) {
+    return client.post<MaterialDevOrderDto>(`materialDevOrder.withdraw?id=${id}`);
+  },
+
   saveRequirements(orderId: number, requirements: MaterialDevRequirementDto[]) {
     return client.post<MaterialDevRequirementDto[]>(`materialDevOrder.saveRequirements?orderId=${orderId}`, requirements);
   },
@@ -42,12 +50,12 @@ const materialDevOrderApi = {
     return client.post<void>(`materialDevOrder.deleteRequirements?orderId=${orderId}`, requirementIds);
   },
 
-  saveRecords(orderId: number, records: MaterialDevRecordDto[]) {
-    return client.post<MaterialDevRecordDto[]>(`materialDevOrder.saveRecords?orderId=${orderId}`, records);
+  saveDetails(orderId: number, details: MaterialDevDetailDto[]) {
+    return client.post<MaterialDevDetailDto[]>(`materialDevOrder.saveDetails?orderId=${orderId}`, details);
   },
 
-  deleteRecords(orderId: number, recordIds: number[]) {
-    return client.post<void>(`materialDevOrder.deleteRecords?orderId=${orderId}`, recordIds);
+  deleteDetails(orderId: number, detailIds: number[]) {
+    return client.post<void>(`materialDevOrder.deleteDetails?orderId=${orderId}`, detailIds);
   },
 };
 

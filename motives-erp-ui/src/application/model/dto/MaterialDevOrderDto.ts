@@ -1,5 +1,5 @@
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
-import type { MaterialDevRecordDto } from '@/application/model/dto/MaterialDevRecordDto.ts';
+import type { MaterialDevDetailDto } from '@/application/model/dto/MaterialDevDetailDto.ts';
 import type { MaterialDevRequirementDto } from '@/application/model/dto/MaterialDevRequirementDto.ts';
 import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 
@@ -15,10 +15,12 @@ export interface MaterialDevOrderDto {
   styleId?: number;
   style?: Partial<StyleDto>;
   season?: string;
+  sampleBomId?: number;
+  sampleOrderId?: number;
   remark?: string;
   status?: string;
   acceptedAt?: string;
   completedAt?: string;
   requirements?: Array<MaterialDevRequirementDto>;
-  records?: Array<MaterialDevRecordDto>;
+  details?: Array<MaterialDevDetailDto>;
 }

@@ -22,6 +22,13 @@ function canComplete(row: MaterialDevOrderDto) {
   return allTrue([isExisting(row?.id), isStatusEqual(row?.status, MaterialDevOrderStatus.ONGOING)]);
 }
 
+function canWithdraw(row: MaterialDevOrderDto) {
+  return anyTrue([
+    isStatusEqual(row?.status, MaterialDevOrderStatus.PENDING),
+    isStatusEqual(row?.status, MaterialDevOrderStatus.COMPLETED)
+  ]);
+}
+
 function canHandle(row: MaterialDevOrderDto) {
   return isStatusEqual(row?.status, MaterialDevOrderStatus.ONGOING);
 }
@@ -32,5 +39,6 @@ export default {
   canSubmit,
   canStart,
   canComplete,
+  canWithdraw,
   canHandle,
 };

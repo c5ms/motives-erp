@@ -18,7 +18,9 @@ public class SampleOrderConverter {
 
     public SampleOrderDto toDto(SampleOrder order) {
         if (order == null) return null;
-        return modelMapper.map(order, SampleOrderDto.class);
+        var dto = modelMapper.map(order, SampleOrderDto.class);
+        dto.setIsAllBomReady(order.isAllBomReady());
+        return dto;
     }
 
     public SampleOrderItemDto toDto(SampleOrderItem item) {

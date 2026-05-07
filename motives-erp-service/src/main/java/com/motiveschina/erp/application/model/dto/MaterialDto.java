@@ -136,6 +136,12 @@ public class MaterialDto {
     @Schema(description = "状态")
     private MaterialStatus status;
 
+    @Schema(description = "物料开发单ID")
+    private Long materialDevOrderId;
+
+    @Schema(description = "物料开发单编号", accessMode = Schema.AccessMode.READ_ONLY)
+    private String materialDevOrderNo;
+
     @Schema(description = "供应商信息", accessMode = Schema.AccessMode.READ_ONLY)
     private SupplierVo supplier;
 

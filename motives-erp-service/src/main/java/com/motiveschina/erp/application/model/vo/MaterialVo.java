@@ -114,5 +114,8 @@ public class MaterialVo {
     @Schema(description = "状态")
     private MaterialStatus status;
 
+    @Schema(description = "供应商信息")
+    private SupplierVo supplier;
+
 }
 

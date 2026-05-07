@@ -86,6 +86,9 @@ const props = defineProps<{
   category?: string;
   supplierId?: number;
   customerId?: number;
+  status?: string;
+  materialDevOrderId?: number;
+  unboundOnly?: boolean;
 }>();
 
 const emits = defineEmits<{
@@ -97,7 +100,9 @@ const visible = defineModel<boolean>();
 const materialGrid = useDataGrid<MaterialDto>();
 const materialGridParams = useDataGridParams<MaterialQuery>({
   supplierId: props.supplierId,
-  status: MaterialStatus.ENABLED.name,
+  status: props.status || MaterialStatus.ENABLED.name,
+  materialDevOrderId: props.materialDevOrderId,
+  unboundOnly: props.unboundOnly,
 });
 const materialTypeCascaderOptions = ref<any[]>([]);
 
@@ -145,7 +150,9 @@ const queryMaterial = async (reset: boolean = false) => {
     if (reset) {
       materialGridParams.query.supplierId = props.supplierId;
     }
-    materialGridParams.query.status = MaterialStatus.ENABLED.name;
+    materialGridParams.query.status = props.status || MaterialStatus.ENABLED.name;
+    materialGridParams.query.materialDevOrderId = props.materialDevOrderId;
+    materialGridParams.query.unboundOnly = props.unboundOnly;
     materialGrid.startLoading();
     const result = await materialApi.query(materialGridParams.query, materialGrid.pagination);
     materialGrid.updatePage(result);

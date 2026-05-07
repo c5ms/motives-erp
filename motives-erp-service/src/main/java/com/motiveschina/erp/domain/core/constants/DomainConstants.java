@@ -89,5 +89,7 @@ public class DomainConstants {
     public static final String BIZ_MATERIAL_INVOICE_COUNTERPART_REGISTER = "WLFK";
     // 成衣发票对开记录
     public static final String BIZ_GARMENT_INVOICE_COUNTERPART = "CYDK";
+    // 物料我司品号
+    public static final String BIZ_MATERIAL_INTERNAL_ARTICLE = "JTL";
 
 }

@@ -49,6 +49,12 @@ public class MaterialDevOrderDto {
     @Schema(description = "款季")
     private String season;
 
+    @Schema(description = "来源 BOM ID")
+    private Long sampleBomId;
+
+    @Schema(description = "来源打样单 ID")
+    private Long sampleOrderId;
+
     @Schema(description = "备注")
     private String remark;
 
@@ -67,6 +73,6 @@ public class MaterialDevOrderDto {
     private List<MaterialDevRequirementDto> requirements;
 
     @Valid
-    @Schema(description = "采购记录列表")
-    private List<MaterialDevRecordDto> records;
+    @Schema(description = "调放样明细列表")
+    private List<MaterialDevDetailDto> details;
 }

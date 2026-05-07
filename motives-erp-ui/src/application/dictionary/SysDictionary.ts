@@ -32,7 +32,7 @@ import MaterialTransferScheduleStatus from '@/application/model/enums/MaterialTr
 import PurchaseShipmentProgress from '@/application/model/enums/PurchaseShipmentProgress.ts';
 import PurchaseShipmentDestination from '@/application/model/enums/PurchaseShipmentDestination.ts';
 import PurchaseRequestStatus from '@/application/model/enums/PurchaseRequestStatus.ts';
-import MaterialSampleOrderStatus from '@/application/model/enums/MaterialSampleOrderStatus.ts';
+
 import MaterialDevOrderStatus from '@/application/model/enums/MaterialDevOrderStatus.ts';
 import SettlementMethod from '@/application/model/enums/SettlementMethod.ts';
 import InvoiceType from '@/application/model/enums/InvoiceType.ts';
@@ -71,6 +71,7 @@ import LogisticsBillPaymentStatus from '@/application/model/enums/LogisticsBillP
 import ProductionTransferMode from '@/application/model/enums/ProductionTransferMode.ts';
 import ProductionTransferStatus from '@/application/model/enums/ProductionTransferStatus.ts';
 import OtherFeeStatus from '@/application/model/enums/OtherFeeStatus.ts';
+import FeeRelationType from '@/application/model/enums/FeeRelationType.ts';
 import InvoiceStatus from '@/application/model/enums/InvoiceStatus.ts';
 import InvoiceMatchRequestStatus from '@/application/model/enums/InvoiceMatchRequestStatus.ts';
 import PurchaseSettlementStatus from '@/application/model/enums/PurchaseSettlementStatus.ts';
@@ -93,6 +94,9 @@ import OtherFeeCostStatus from '@/application/model/enums/OtherFeeCostStatus.ts'
 import Incoterms from '@/application/model/enums/Incoterms.ts';
 import FeeType from '@/application/model/enums/FeeType.ts';
 import Region from '@/application/model/enums/Region.ts';
+import SampleBomAcquireType from '@/application/model/enums/SampleBomAcquireType.ts';
+import SampleMaterialRequestStatus from '@/application/model/enums/SampleMaterialRequestStatus.ts';
+import SampleMaterialRequestType from '@/application/model/enums/SampleMaterialRequestType.ts';
 
 export default {
   MaterialStockType: Dictionary.fromObject(MaterialStockType),
@@ -131,7 +135,6 @@ export default {
   PurchaseShipmentProgress: Dictionary.fromObject(PurchaseShipmentProgress),
   PurchaseShipmentDestination: Dictionary.fromObject(PurchaseShipmentDestination),
   PurchaseRequestStatus: Dictionary.fromObject(PurchaseRequestStatus),
-  MaterialSampleOrderStatus: Dictionary.fromObject(MaterialSampleOrderStatus),
   MaterialDevOrderStatus: Dictionary.fromObject(MaterialDevOrderStatus),
   SettlementMethod: Dictionary.fromObject(SettlementMethod),
   InvoiceType: Dictionary.fromObject(InvoiceType),
@@ -165,6 +168,7 @@ export default {
   LogisticsBillRequestItemStatus: Dictionary.fromObject(LogisticsBillRequestItemStatus),
   LogisticsBillPaymentStatus: Dictionary.fromObject(LogisticsBillPaymentStatus),
   OtherFeeStatus: Dictionary.fromObject(OtherFeeStatus),
+  FeeRelationType: Dictionary.fromObject(FeeRelationType),
   InvoiceStatus: Dictionary.fromObject(InvoiceStatus),
   ProductionTransferMode: Dictionary.fromObject(ProductionTransferMode),
   ProductionTransferStatus: Dictionary.fromObject(ProductionTransferStatus),
@@ -189,4 +193,7 @@ export default {
   Incoterms: Dictionary.fromObject(Incoterms),
   FeeType: Dictionary.fromObject(FeeType),
   Region: Dictionary.fromObject(Region),
+  SampleBomAcquireType: Dictionary.fromObject(SampleBomAcquireType),
+  SampleMaterialRequestStatus: Dictionary.fromObject(SampleMaterialRequestStatus),
+  SampleMaterialRequestType: Dictionary.fromObject(SampleMaterialRequestType),
 };

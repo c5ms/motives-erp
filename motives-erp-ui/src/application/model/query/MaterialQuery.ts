@@ -7,4 +7,6 @@ export interface MaterialQuery {
   internalArticle?: string;
   keyword?: string;
   status?: string;
+  materialDevOrderId?: number;
+  unboundOnly?: boolean;
 }

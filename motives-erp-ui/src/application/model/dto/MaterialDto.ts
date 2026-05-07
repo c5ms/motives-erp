@@ -37,6 +37,8 @@ export interface MaterialDto {
   specialPrice?: boolean;
   exclusivePrice?: boolean;
   status?: string;
+  materialDevOrderId?: number;
+  materialDevOrderNo?: string;
   supplier?: Partial<SupplierDto>;
   customer?: Partial<CustomerDto>;
 }

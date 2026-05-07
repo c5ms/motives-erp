@@ -23,7 +23,7 @@
     </template>
   </el-autocomplete>
 
-  <material-select-window v-model="showSelectWindow" :category="category" :supplier-id="supplierId" :customer-id="customerId" @change="select" />
+  <material-select-window v-model="showSelectWindow" :category="category" :supplier-id="supplierId" :customer-id="customerId" :status="status" :material-dev-order-id="materialDevOrderId" :unbound-only="unboundOnly" @change="select" />
 </template>
 
 <script lang="ts" setup>
@@ -44,6 +44,9 @@ const props = defineProps<{
   supplierId?: number;
   customerId?: number;
   showDetail?: boolean;
+  status?: string;
+  materialDevOrderId?: number;
+  unboundOnly?: boolean;
 }>();
 
 const body = window.document.body;
@@ -99,7 +102,7 @@ const search = async (queryString: string, cb: (list: MaterialDto[]) => void) =>
   }
   try {
     loading.value = true;
-    const res = await materialApi.search(queryString.trim(), props.category, props.supplierId, props.customerId);
+    const res = await materialApi.search(queryString.trim(), props.category, props.supplierId, props.customerId, props.status, props.materialDevOrderId, props.unboundOnly);
     cb(res?.items ?? []);
   } catch {
     cb([]);

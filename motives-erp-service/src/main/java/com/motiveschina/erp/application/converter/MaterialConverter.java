@@ -20,7 +20,9 @@ public class MaterialConverter {
 
     public MaterialDto toDto(Material material) {
         if (material == null) return null;
-        return modelMapper.map(material, MaterialDto.class);
+        var dto = modelMapper.map(material, MaterialDto.class);
+        dto.setMaterialDevOrderId(material.getMaterialDevOrder() != null ? material.getMaterialDevOrder().getId() : null);
+        return dto;
     }
 
     public MaterialVo toVo(Material material) {

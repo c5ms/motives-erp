@@ -12,6 +12,9 @@ public class MaterialDevRequirementDto {
     @Schema(description = "ID")
     private Long id;
 
+    @Schema(description = "物料名称（必填）", required = true)
+    private String materialName;
+
     @Schema(description = "服装款式")
     private String garmentStyle;
 

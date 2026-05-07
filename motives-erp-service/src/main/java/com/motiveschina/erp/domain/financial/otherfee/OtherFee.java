@@ -57,6 +57,15 @@ public class OtherFee extends AbstractDomainRoot {
     @Column(name = "bulk_order_id")
     private Long bulkOrderId;
 
+    // 用户选择 关联类型（关联大货/关联客户）
+    @Enumerated(EnumType.STRING)
+    @Column(name = "fee_relation_type", length = 32)
+    private FeeRelationType feeRelationType;
+
+    // 归属客户ID 直接存储，不做关联查询
+    @Column(name = "owned_customer_id")
+    private Long ownedCustomerId;
+
     // 用户选择 业务人员
     @Column(name = "user_id")
     private Long userId;
@@ -64,6 +73,10 @@ public class OtherFee extends AbstractDomainRoot {
     // 系统带出 根据userId自动获取
     @Column(name = "dept_id")
     private Long deptId;
+
+    // 系统带出 根据userId自动获取部门名称
+    @Column(name = "dept_name", length = 100)
+    private String deptName;
 
     // 用户选择 付款方
     @ManyToOne(fetch = FetchType.LAZY)

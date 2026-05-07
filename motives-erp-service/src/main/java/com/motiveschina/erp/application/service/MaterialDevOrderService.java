@@ -2,13 +2,18 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.converter.MaterialDevOrderConverter;
 import com.motiveschina.erp.application.model.dto.MaterialDevOrderDto;
-import com.motiveschina.erp.application.model.dto.MaterialDevRecordDto;
+import com.motiveschina.erp.application.model.dto.MaterialDevDetailDto;
 import com.motiveschina.erp.application.model.dto.MaterialDevRequirementDto;
 import com.motiveschina.erp.application.model.query.MaterialDevOrderQuery;
 import com.motiveschina.erp.application.infra.ServiceUtils;
+import com.motiveschina.erp.domain.develop.bom.SampleBomRepository;
+import com.motiveschina.erp.domain.develop.order.SampleOrderRepository;
 import com.motiveschina.erp.domain.material.develop.*;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.no.OrderNo;
+import com.motiveschina.erp.domain.sys.material.Material;
+import com.motiveschina.erp.domain.sys.material.MaterialRepository;
+import com.motiveschina.erp.domain.sys.material.MaterialStatus;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
 import com.motiveschina.erp.domain.sys.style.StyleRepository;
@@ -36,7 +41,10 @@ public class MaterialDevOrderService {
     private final CustomerRepository customerRepository;
     private final SupplierRepository supplierRepository;
     private final StyleRepository styleRepository;
+    private final MaterialRepository materialRepository;
     private final MaterialDevOrderRepository materialDevOrderRepository;
+    private final SampleBomRepository sampleBomRepository;
+    private final SampleOrderRepository sampleOrderRepository;
 
     private final MaterialDevOrderConverter materialDevOrderConverter;
 
@@ -49,11 +57,11 @@ public class MaterialDevOrderService {
 
         order.setCategory(dto.getCategory());
         order.setStyle(Optional.ofNullable(dto.getStyleId()).map(styleRepository::require).orElse(null));
-        if (order.getStyle() != null) {
-        }
         order.setSeason(dto.getSeason());
         order.setCustomer(dto.getCustomerId() != null ? customerRepository.require(dto.getCustomerId()) : null);
         order.setRemark(dto.getRemark());
+        order.setSampleBomId(dto.getSampleBomId());
+        order.setSampleOrderId(dto.getSampleOrderId());
 
         if (order.isNew()) {
             order.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_MATERIAL_DEV_ORDER));
@@ -61,9 +69,28 @@ public class MaterialDevOrderService {
         }
 
         materialDevOrderRepository.save(order);
+
         return materialDevOrderRepository.findByIdWithRequirements(order.getId())
             .map(materialDevOrderConverter::toDto)
             .orElseThrow();
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public MaterialDevOrderDto createFromBom(Long sampleOrderId, Long sampleBomId, MaterialDevOrderDto dto) {
+        var sampleOrder = sampleOrderRepository.require(sampleOrderId);
+
+        dto.setSampleOrderId(sampleOrderId);
+        dto.setSampleBomId(sampleBomId);
+
+        if (sampleOrder.getCustomer() != null) {
+            dto.setCustomerId(sampleOrder.getCustomer().getId());
+        }
+        if (sampleOrder.getStyle() != null) {
+            dto.setStyleId(sampleOrder.getStyle().getId());
+            dto.setSeason(sampleOrder.getStyle().getStyleSeason());
+        }
+
+        return save(dto);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -92,7 +119,7 @@ public class MaterialDevOrderService {
         AssertionUtils.must(order.getStatus() == MaterialDevOrderStatus.DRAFT, "非草稿不可提交");
         order.submit();
         materialDevOrderRepository.save(order);
-        return materialDevOrderRepository.findByIdWithRequirements(id)
+        return materialDevOrderRepository.findByIdWithDetails(id)
             .map(materialDevOrderConverter::toDto)
             .orElseThrow();
     }
@@ -120,9 +147,26 @@ public class MaterialDevOrderService {
     }
 
     @Transactional(rollbackFor = Exception.class)
+    public MaterialDevOrderDto withdraw(Long id) {
+        var order = materialDevOrderRepository.require(id);
+        // 规则：根据当前状态执行对应撤回
+        if (order.getStatus() == MaterialDevOrderStatus.PENDING) {
+            order.withdrawToDraft();
+        } else if (order.getStatus() == MaterialDevOrderStatus.COMPLETED) {
+            order.withdrawToOngoing();
+        } else {
+            throw BusinessException.of("当前状态不可撤回");
+        }
+        materialDevOrderRepository.save(order);
+        return materialDevOrderRepository.findByIdWithRequirements(id)
+            .map(materialDevOrderConverter::toDto)
+            .orElseThrow();
+    }
+
+    @Transactional(rollbackFor = Exception.class)
     public List<MaterialDevRequirementDto> saveRequirements(Long orderId, List<MaterialDevRequirementDto> requirementDtos) {
         var order = materialDevOrderRepository.findByIdWithRequirements(orderId).orElseThrow(() -> BusinessException.of("开发单不存在"));
-        AssertionUtils.must(order.getStatus() == MaterialDevOrderStatus.DRAFT || order.getStatus() == MaterialDevOrderStatus.ONGOING, "仅草稿或开发中可保存开发需求");
+        AssertionUtils.must(order.getStatus() == MaterialDevOrderStatus.DRAFT, "仅草稿可保存开发需求");
         if (requirementDtos == null) {
             requirementDtos = new ArrayList<>();
         }
@@ -131,6 +175,9 @@ public class MaterialDevOrderService {
             var req = Optional.ofNullable(dto.getId())
                 .flatMap(order::findRequirement)
                 .orElseGet(order::createRequirement);
+            // 规则：物料名称必填
+            AssertionUtils.must(StringUtils.isNotBlank(dto.getMaterialName()), "物料名称不能为空");
+            req.setMaterialName(dto.getMaterialName());
             req.setGarmentStyle(dto.getGarmentStyle());
             req.setUsePart(dto.getUsePart());
             req.setFactoryCountryRegion(dto.getFactoryCountryRegion());
@@ -152,37 +199,78 @@ public class MaterialDevOrderService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteRequirements(Long orderId, List<Long> requirementIds) {
         var order = materialDevOrderRepository.require(orderId);
-        AssertionUtils.must(order.getStatus() == MaterialDevOrderStatus.DRAFT || order.getStatus() == MaterialDevOrderStatus.ONGOING, "仅草稿或开发中可删除开发需求");
+        AssertionUtils.must(order.getStatus() == MaterialDevOrderStatus.DRAFT, "仅草稿可删除开发需求");
         order.removeRequirements(requirementIds);
         materialDevOrderRepository.save(order);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public List<MaterialDevRecordDto> saveRecords(Long orderId, List<MaterialDevRecordDto> recordDtos) {
-        var order = materialDevOrderRepository.findByIdWithRecords(orderId).orElseThrow(() -> BusinessException.of("开发单不存在"));
-        AssertionUtils.must(order.getStatus() == MaterialDevOrderStatus.ONGOING, "仅开发中可保存采购记录");
-        if (recordDtos == null) {
-            recordDtos = new ArrayList<>();
+    public List<MaterialDevDetailDto> saveDetails(Long orderId, List<MaterialDevDetailDto> detailDtos) {
+        var order = materialDevOrderRepository.findByIdWithDetails(orderId).orElseThrow(() -> BusinessException.of("开发单不存在"));
+        // 规则：仅待办或开发中可保存采购明细
+        AssertionUtils.must(order.getStatus() == MaterialDevOrderStatus.PENDING || order.getStatus() == MaterialDevOrderStatus.ONGOING, "仅待办或开发中可保存采购明细");
+        if (detailDtos == null) {
+            detailDtos = new ArrayList<>();
         }
-        var saved = new ArrayList<MaterialDevRecord>();
-        for (MaterialDevRecordDto dto : recordDtos) {
-            var record = Optional.ofNullable(dto.getId())
-                .flatMap(order::findRecord)
-                .orElseGet(order::createRecord);
-            record.setSupplier(dto.getSupplierId() != null ? supplierRepository.require(dto.getSupplierId()) : null);
-            record.setDevCategory(dto.getDevCategory());
-            record.setSituationRemark(dto.getSituationRemark());
-            saved.add(record);
+        var saved = new ArrayList<MaterialDevDetail>();
+        for (MaterialDevDetailDto dto : detailDtos) {
+            var detail = Optional.ofNullable(dto.getId())
+                .flatMap(order::findDetail)
+                .orElseGet(order::createDetail);
+
+            // 绑定物料逻辑
+            if (dto.getMaterialId() != null) {
+                var material = materialRepository.require(dto.getMaterialId());
+                
+                // 规则：只能选择草稿状态的物料
+                AssertionUtils.must(material.getStatus() == MaterialStatus.DRAFT, "只能选择草稿状态的物料");
+                
+                // 规则：物料必须未绑定，或已绑定到当前开发单（允许修改现有明细）
+                AssertionUtils.must(
+                    material.getMaterialDevOrder() == null || Objects.equals(material.getMaterialDevOrder().getId(), orderId), 
+                    "物料已被其他开发单绑定，不能重复使用"
+                );
+                
+                // 绑定物料到当前开发单
+                material.bindToDevOrder(order);
+                materialRepository.save(material);
+                
+                detail.setMaterial(material);
+            } else {
+                // 解绑物料（如果明细清空了物料）
+                if (detail.getMaterial() != null) {
+                    var oldMaterial = detail.getMaterial();
+                    oldMaterial.unbindFromDevOrder();
+                    materialRepository.save(oldMaterial);
+                    detail.setMaterial(null);
+                }
+            }
+
+            detail.setSupplier(dto.getSupplierId() != null ? supplierRepository.require(dto.getSupplierId()) : null);
+            detail.setDevCategory(dto.getDevCategory());
+            detail.setSituationDescription(dto.getSituationDescription());
+            saved.add(detail);
         }
         materialDevOrderRepository.save(order);
-        return saved.stream().map(materialDevOrderConverter::toRecordDto).toList();
+        return saved.stream().map(materialDevOrderConverter::toDetailDto).toList();
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public void deleteRecords(Long orderId, List<Long> recordIds) {
+    public void deleteDetails(Long orderId, List<Long> detailIds) {
         var order = materialDevOrderRepository.require(orderId);
-        AssertionUtils.must(order.getStatus() == MaterialDevOrderStatus.ONGOING, "仅开发中可删除采购记录");
-        order.removeRecords(recordIds);
+        // 规则：仅待办或开发中可删除采购明细
+        AssertionUtils.must(order.getStatus() == MaterialDevOrderStatus.PENDING || order.getStatus() == MaterialDevOrderStatus.ONGOING, "仅待办或开发中可删除采购明细");
+        
+        // 解绑物料
+        var removedDetails = order.removeDetails(detailIds);
+        for (MaterialDevDetail detail : removedDetails) {
+            if (detail.getMaterial() != null) {
+                var material = detail.getMaterial();
+                material.unbindFromDevOrder();
+                materialRepository.save(material);
+            }
+        }
+        
         materialDevOrderRepository.save(order);
     }
 

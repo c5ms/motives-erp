@@ -47,5 +47,8 @@ public class OtherFeeQuery {
 
     @Schema(description = "大货订单ID")
     private Long bulkOrderId;
+
+    @Schema(description = "归属客户ID")
+    private Long ownedCustomerId;
 }
 

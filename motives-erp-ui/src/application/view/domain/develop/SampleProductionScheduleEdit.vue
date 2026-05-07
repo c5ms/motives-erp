@@ -14,7 +14,11 @@
 
     <template #buttons>
       <el-button-group>
-        <el-button v-if="SampleProductionScheduleService.canComplete(detail.data!)" :icon="CircleCheck" :loading="detail.isWriting" type="warning" @click="handleComplete">完成</el-button>
+        <el-button v-if="SampleProductionScheduleService.canStartReceiving(detail.data!)" :icon="Download" :loading="detail.isWriting" type="primary" @click="handleStartReceiving">开始收料</el-button>
+        <el-button v-if="SampleProductionScheduleService.canConfirmReceive(detail.data!)" :icon="Check" :loading="detail.isWriting" type="success" @click="handleConfirmReceive">确认收料</el-button>
+        <el-button v-if="SampleProductionScheduleService.canStartProduction(detail.data!)" :icon="Promotion" :loading="detail.isWriting" type="warning" @click="handleStartProduction">开始生产</el-button>
+        <el-button v-if="SampleProductionScheduleService.canQualityCheck(detail.data!)" :icon="Search" :loading="detail.isWriting" type="info" @click="handleQualityCheck">质检</el-button>
+        <el-button v-if="SampleProductionScheduleService.canComplete(detail.data!)" :icon="CircleCheck" :loading="detail.isWriting" type="success" @click="handleComplete">完成</el-button>
       </el-button-group>
     </template>
 
@@ -67,7 +71,7 @@
 
 <script lang="ts" setup>
 import { computed, ref, useTemplateRef, watch } from 'vue';
-import { Back, Calendar, CircleCheck, Edit } from '@element-plus/icons-vue';
+import { Back, Calendar, CircleCheck, Edit, Download, Check, Promotion, Search } from '@element-plus/icons-vue';
 import HeroStat from '@/application/view/common/HeroStat.vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
@@ -159,6 +163,58 @@ const handleComplete = async () => {
     const saved = await sampleProductionScheduleApi.complete(props.id);
     detail.load(saved);
     Notifier.messageSuccess('已完成');
+    emits('saved');
+  } finally {
+    detail.finishWriting();
+  }
+};
+
+const handleStartReceiving = async () => {
+  await Notifier.messageConfirm('确认开始收料？');
+  try {
+    detail.startWriting();
+    const saved = await sampleProductionScheduleApi.startReceiving(props.id);
+    detail.load(saved);
+    Notifier.messageSuccess('已开始收料');
+    emits('saved');
+  } finally {
+    detail.finishWriting();
+  }
+};
+
+const handleConfirmReceive = async () => {
+  await Notifier.messageConfirm('确认收料完成？');
+  try {
+    detail.startWriting();
+    const saved = await sampleProductionScheduleApi.confirmReceive(props.id);
+    detail.load(saved);
+    Notifier.messageSuccess('已确认收料');
+    emits('saved');
+  } finally {
+    detail.finishWriting();
+  }
+};
+
+const handleStartProduction = async () => {
+  await Notifier.messageConfirm('确认开始生产？');
+  try {
+    detail.startWriting();
+    const saved = await sampleProductionScheduleApi.startProduction(props.id);
+    detail.load(saved);
+    Notifier.messageSuccess('已开始生产');
+    emits('saved');
+  } finally {
+    detail.finishWriting();
+  }
+};
+
+const handleQualityCheck = async () => {
+  await Notifier.messageConfirm('确认开始质检？');
+  try {
+    detail.startWriting();
+    const saved = await sampleProductionScheduleApi.qualityCheck(props.id);
+    detail.load(saved);
+    Notifier.messageSuccess('已开始质检');
     emits('saved');
   } finally {
     detail.finishWriting();

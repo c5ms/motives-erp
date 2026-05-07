@@ -17,6 +17,9 @@ public interface MaterialDevOrderRepository extends DomainRepository<MaterialDev
     @Query("SELECT o FROM MaterialDevOrder o LEFT JOIN FETCH o.requirements LEFT JOIN FETCH o.customer WHERE o.id = :id")
     Optional<MaterialDevOrder> findByIdWithRequirements(@Param("id") Long id);
 
-    @Query("SELECT o FROM MaterialDevOrder o LEFT JOIN FETCH o.records WHERE o.id = :id")
-    Optional<MaterialDevOrder> findByIdWithRecords(@Param("id") Long id);
+    @Query("SELECT o FROM MaterialDevOrder o LEFT JOIN FETCH o.details WHERE o.id = :id")
+    Optional<MaterialDevOrder> findByIdWithDetails(@Param("id") Long id);
+
+    @Query("SELECT o FROM MaterialDevOrder o LEFT JOIN FETCH o.details d LEFT JOIN FETCH d.material WHERE o.id = :id")
+    Optional<MaterialDevOrder> findByIdWithDetailsAndMaterial(@Param("id") Long id);
 }

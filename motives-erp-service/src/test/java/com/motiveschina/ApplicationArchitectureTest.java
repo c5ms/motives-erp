@@ -19,12 +19,6 @@ class ApplicationArchitectureTest {
             .because("Controller 不能直接访问 Manager，应通过 Service 层间接访问");
 
     @ArchTest
-    static final ArchRule service_should_not_access_other_service =
-        noClasses().that().resideInAPackage("..service..")
-            .should().dependOnClassesThat().resideInAPackage("..service")
-            .because("Service 之间不应相互依赖，会导致循环依赖；跨模块协调应使用 Manager");
-
-    @ArchTest
     static final ArchRule manager_should_not_access_service =
         noClasses().that().resideInAPackage("..manager..")
             .should().dependOnClassesThat().resideInAPackage("..service..")

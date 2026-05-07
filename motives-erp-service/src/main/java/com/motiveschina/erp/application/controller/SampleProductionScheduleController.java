@@ -50,4 +50,28 @@ public class SampleProductionScheduleController {
     public SampleProductionScheduleDto complete(@Parameter(description = "排产ID") @RequestParam Long id) {
         return sampleProductionScheduleService.complete(id);
     }
+
+    @Operation(summary = "开始收料")
+    @PostMapping("sampleProductionSchedule.startReceiving")
+    public SampleProductionScheduleDto startReceiving(@Parameter(description = "排产ID") @RequestParam Long id) {
+        return sampleProductionScheduleService.startReceiving(id);
+    }
+
+    @Operation(summary = "确认收料")
+    @PostMapping("sampleProductionSchedule.confirmReceive")
+    public SampleProductionScheduleDto confirmReceive(@Parameter(description = "排产ID") @RequestParam Long id) {
+        return sampleProductionScheduleService.confirmReceive(id);
+    }
+
+    @Operation(summary = "开始生产")
+    @PostMapping("sampleProductionSchedule.startProduction")
+    public SampleProductionScheduleDto startProduction(@Parameter(description = "排产ID") @RequestParam Long id) {
+        return sampleProductionScheduleService.startProduction(id);
+    }
+
+    @Operation(summary = "质检")
+    @PostMapping("sampleProductionSchedule.qualityCheck")
+    public SampleProductionScheduleDto qualityCheck(@Parameter(description = "排产ID") @RequestParam Long id) {
+        return sampleProductionScheduleService.qualityCheck(id);
+    }
 }

@@ -15,8 +15,8 @@ const materialApi = {
     return client.get<PageResult<MaterialDto>>('material.query', { ...params, ...page });
   },
 
-  search(keyword: string, category?: string, supplierId?: number, customerId?: number) {
-    return client.get<PageResult<MaterialDto>>('material.search', { keyword: keyword || '', category, supplierId, customerId });
+  search(keyword: string, category?: string, supplierId?: number, customerId?: number, status?: string, materialDevOrderId?: number, unboundOnly?: boolean) {
+    return client.get<PageResult<MaterialDto>>('material.search', { keyword: keyword || '', category, supplierId, customerId, status, materialDevOrderId, unboundOnly });
   },
 
   listSimilar(params: MaterialSimilarQuery) {
@@ -45,6 +45,10 @@ const materialApi = {
 
   disable(id: number) {
     return client.post<MaterialDto>(`material.disable?id=${id}`);
+  },
+
+  generateInternalArticle() {
+    return client.post<string>('material.generateInternalArticle');
   },
 };
 

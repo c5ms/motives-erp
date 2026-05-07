@@ -6,8 +6,9 @@ import com.motiveschina.erp.domain.bulk.cost.BulkCostRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.sys.company.Company;
+import com.motiveschina.erp.domain.sys.partner.Customer;
+import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
-import com.motiveschina.erp.domain.sys.user.identity.DingDeptRepository;
 import com.motiveschina.erp.domain.sys.user.identity.DingUserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -23,9 +24,9 @@ import org.springframework.stereotype.Component;
 public class OtherFeeConverter {
 
     private final DingUserRepository dingUserRepository;
-    private final DingDeptRepository dingDeptRepository;
     private final BulkOrderRepository bulkOrderRepository;
     private final BulkCostRepository bulkCostRepository;
+    private final CustomerRepository customerRepository;
 
     public OtherFeeDto toDto(OtherFee entity) {
         if (entity == null) {
@@ -42,11 +43,14 @@ public class OtherFeeConverter {
         dto.setAmount(entity.getAmount());
         dto.setCurrency(entity.getCurrency());
         dto.setBulkOrderId(entity.getBulkOrderId());
+        dto.setFeeRelationType(entity.getFeeRelationType());
+        dto.setOwnedCustomerId(entity.getOwnedCustomerId());
         dto.setUserId(entity.getUserId());
         dto.setDeptId(entity.getDeptId());
         dto.setPayeeType(entity.getPayeeType());
         dto.setRemark(entity.getRemark());
         dto.setStatus(entity.getStatus());
+        dto.setDeptName(entity.getDeptName());
 
         dto.setIsPaid(entity.getIsPaid());
         dto.setCostStatus(entity.getCostStatus());
@@ -64,14 +68,19 @@ public class OtherFeeConverter {
             }
         }
 
+        // 设置大货订单信息
         if (entity.getBulkOrderId() != null) {
             BulkOrder bulkOrder = bulkOrderRepository.findById(entity.getBulkOrderId()).orElse(null);
             if (bulkOrder != null && bulkOrder.getNo() != null) {
                 dto.setBulkOrderNo(bulkOrder.getNo().toString());
             }
-            if (bulkOrder != null && bulkOrder.getCustomer() != null) {
-                var customer = bulkOrder.getCustomer();
-                dto.setBulkOrderCustomerName(customer.getShortName() != null ? customer.getShortName() : customer.getName());
+        }
+
+        // 设置归属客户名称（直接查询，不做关联）
+        if (entity.getOwnedCustomerId() != null) {
+            Customer ownedCustomer = customerRepository.findById(entity.getOwnedCustomerId()).orElse(null);
+            if (ownedCustomer != null) {
+                dto.setOwnedCustomerName(ownedCustomer.getShortName() != null ? ownedCustomer.getShortName() : ownedCustomer.getName());
             }
         }
 
@@ -110,10 +119,6 @@ public class OtherFeeConverter {
         if (entity.getUserId() != null) {
             dingUserRepository.findById(entity.getUserId())
                 .ifPresent(user -> dto.setUserName(user.getName()));
-        }
-        if (entity.getDeptId() != null) {
-            dingDeptRepository.findByDeptId(entity.getDeptId())
-                .ifPresent(dept -> dto.setDeptName(dept.getName()));
         }
 
         return dto;

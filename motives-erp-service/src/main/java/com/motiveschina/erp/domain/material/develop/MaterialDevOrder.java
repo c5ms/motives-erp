@@ -6,6 +6,7 @@ import com.motiveschina.erp.domain.core.model.MaterialCategory;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -16,6 +17,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+
+import static jakarta.persistence.CascadeType.ALL;
+import static jakarta.persistence.FetchType.LAZY;
 
 @Entity
 @Table(name = "material_dev_order")
@@ -43,6 +47,12 @@ public class MaterialDevOrder extends AbstractDomainRoot {
     @Column(name = "season", length = 50)
     private String season;
 
+    @Column(name = "sample_bom_id")
+    private Long sampleBomId;
+
+    @Column(name = "sample_order_id")
+    private Long sampleOrderId;
+
     @Column(name = "remark", length = 1000)
     private String remark;
 
@@ -56,11 +66,12 @@ public class MaterialDevOrder extends AbstractDomainRoot {
     @Column(name = "completed_at")
     private LocalDateTime completedAt;
 
-    @OneToMany(mappedBy = "materialDevOrder", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "materialDevOrder", cascade = ALL, orphanRemoval = true)
     private List<MaterialDevRequirement> requirements = new ArrayList<>();
 
-    @OneToMany(mappedBy = "materialDevOrder", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<MaterialDevRecord> records = new ArrayList<>();
+    @OneToMany(mappedBy = "materialDevOrder", cascade = ALL, orphanRemoval = true)
+    @OrderBy("id")
+    private List<MaterialDevDetail> details = new ArrayList<>();
 
     public MaterialDevRequirement createRequirement() {
         var req = new MaterialDevRequirement();
@@ -69,11 +80,11 @@ public class MaterialDevOrder extends AbstractDomainRoot {
         return req;
     }
 
-    public MaterialDevRecord createRecord() {
-        var record = new MaterialDevRecord();
-        record.setMaterialDevOrder(this);
-        this.records.add(record);
-        return record;
+    public MaterialDevDetail createDetail() {
+        var detail = new MaterialDevDetail();
+        detail.setMaterialDevOrder(this);
+        this.details.add(detail);
+        return detail;
     }
 
     public Optional<MaterialDevRequirement> findRequirement(Long requirementId) {
@@ -85,12 +96,12 @@ public class MaterialDevOrder extends AbstractDomainRoot {
             .findFirst();
     }
 
-    public Optional<MaterialDevRecord> findRecord(Long recordId) {
-        if (recordId == null) {
+    public Optional<MaterialDevDetail> findDetail(Long detailId) {
+        if (detailId == null) {
             return Optional.empty();
         }
-        return records.stream()
-            .filter(r -> Objects.equals(r.getId(), recordId))
+        return details.stream()
+            .filter(d -> Objects.equals(d.getId(), detailId))
             .findFirst();
     }
 
@@ -102,11 +113,11 @@ public class MaterialDevOrder extends AbstractDomainRoot {
         return removed;
     }
 
-    public List<MaterialDevRecord> removeRecords(List<Long> recordIds) {
-        var removed = records.stream()
-            .filter(r -> recordIds != null && recordIds.contains(r.getId()))
+    public List<MaterialDevDetail> removeDetails(List<Long> detailIds) {
+        var removed = details.stream()
+            .filter(d -> detailIds != null && detailIds.contains(d.getId()))
             .toList();
-        this.records.removeAll(removed);
+        this.details.removeAll(removed);
         return removed;
     }
 
@@ -114,6 +125,7 @@ public class MaterialDevOrder extends AbstractDomainRoot {
         return status == MaterialDevOrderStatus.DRAFT;
     }
 
+    // 规则：提交时不再自动生成采购明细，由采购人员在待办/开发中状态手动填写
     public void submit() {
         this.status = MaterialDevOrderStatus.PENDING;
     }
@@ -126,5 +138,17 @@ public class MaterialDevOrder extends AbstractDomainRoot {
     public void completeProcess(LocalDateTime completedAt) {
         this.status = MaterialDevOrderStatus.COMPLETED;
         this.completedAt = completedAt;
+    }
+
+    // 规则：PENDING状态可撤回到DRAFT
+    public void withdrawToDraft() {
+        AssertionUtils.must(this.status == MaterialDevOrderStatus.PENDING, "仅待办可撤回");
+        this.status = MaterialDevOrderStatus.DRAFT;
+    }
+
+    // 规则：COMPLETED状态可撤回到ONGOING
+    public void withdrawToOngoing() {
+        AssertionUtils.must(this.status == MaterialDevOrderStatus.COMPLETED, "仅已完成可撤回");
+        this.status = MaterialDevOrderStatus.ONGOING;
     }
 }

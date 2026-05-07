@@ -1,5 +1,5 @@
 import {markRaw} from "vue";
-import {Coin, CreditCard, HomeFilled, House, Operation, Setting, Ship, ShoppingCart, Stamp, Tickets, Tools} from "@element-plus/icons-vue";
+import {Coin, CreditCard, HomeFilled, House, Operation, Setting, Ship, ShoppingCart, Stamp, Tickets, Tools, DataAnalysis} from "@element-plus/icons-vue";
 
 import Analysis from "@/application/view/analysis/Analysis.vue";
 import {createApplication} from "@/framework/util/Application.ts";
@@ -51,14 +51,14 @@ import DeliveryBookingMgr from "@/application/view/manager/DeliveryBookingMgr.vu
 import DeliveryRequestMgr from "@/application/view/manager/DeliveryRequestMgr.vue";
 import MaterialReceiptMgr from "@/application/view/manager/MaterialReceiptMgr.vue";
 import MaterialTypeMgr from "@/application/view/manager/MaterialTypeMgr.vue";
-import MaterialSampleOrderMgr from "@/application/view/manager/MaterialSampleOrderMgr.vue";
+
 import MaterialDevOrderMgr from "@/application/view/manager/MaterialDevOrderMgr.vue";
 import MaterialRegisterOrderMgr from "@/application/view/manager/MaterialRegisterOrderMgr.vue";
 import SampleOrderMgr from "@/application/view/manager/SampleOrderMgr.vue";
+import SampleMaterialRequestMgr from "@/application/view/manager/SampleMaterialRequestMgr.vue";
 import SampleUsageMgr from "@/application/view/manager/SampleUsageMgr.vue";
 import SampleProductionScheduleMgr from "@/application/view/manager/SampleProductionScheduleMgr.vue";
 import BulkTechnicMgr from "@/application/view/manager/BulkTechnicMgr.vue";
-
 
 import StockTransferOrderMgr from "@/application/view/manager/StockTransferOrderMgr.vue";
 import SasNptsEmlMgr from "@/application/view/manager/SasNptsEmlMgr.vue";
@@ -77,6 +77,7 @@ import ExchangeRateMgr from "@/application/view/manager/ExchangeRateMgr.vue";
 import MonthlyTaxRateMgr from "@/application/view/manager/MonthlyTaxRateMgr.vue";
 import DeclarationElementMgr from "@/application/view/manager/DeclarationElementMgr.vue";
 import ProfitRateMgr from "@/application/view/manager/ProfitRateMgr.vue";
+import PurchaseTestingFeeReport from "@/application/view/manager/PurchaseTestingFeeReport.vue";
 
 export default createApplication({
   useAuth: import.meta.env.PROD,
@@ -114,8 +115,7 @@ export default createApplication({
         {label: "物料档案", name: SystemPages.material_mgr, path: "/MaterialMgr", component: MaterialMgr},
         {label: "物料登记", name: SystemPages.material_register_order_mgr, path: "/MaterialRegisterOrderMgr", component: MaterialRegisterOrderMgr},
 
-        {label: "物料开发单", name: SystemPages.material_dev_order_mgr, path: "/MaterialDevOrderMgr", component: MaterialDevOrderMgr},
-        {label: "物料调放样", name: SystemPages.material_sample_order_mgr, path: "/MaterialSampleOrderMgr", component: MaterialSampleOrderMgr}
+        {label: "物料开发单", name: SystemPages.material_dev_order_mgr, path: "/MaterialDevOrderMgr", component: MaterialDevOrderMgr}
       ]
     },
 
@@ -124,9 +124,10 @@ export default createApplication({
       icon: markRaw(Tools),
       children: [
         {label: "款式", name: SystemPages.style_mgr, path: "/StyleMgr", component: StyleMgr},
-        {label: "打样单", name: SystemPages.sample_order_mgr, path: "/SampleOrderMgr", component: SampleOrderMgr},
-        {label: "打样排产", name: SystemPages.sample_schedule_mgr, path: "/SampleProductionScheduleMgr", component: SampleProductionScheduleMgr},
-        {label: "样衣领用", name: SystemPages.sample_usage_mgr, path: "/SampleUsageMgr", component: SampleUsageMgr},
+        // {label: "打样单", name: SystemPages.sample_order_mgr, path: "/SampleOrderMgr", component: SampleOrderMgr},
+        // {label: "样料采购单", name: SystemPages.sample_material_request_mgr, path: "/SampleMaterialRequestMgr", component: SampleMaterialRequestMgr},
+        // {label: "打样排产", name: SystemPages.sample_schedule_mgr, path: "/SampleProductionScheduleMgr", component: SampleProductionScheduleMgr},
+        // {label: "样衣领用", name: SystemPages.sample_usage_mgr, path: "/SampleUsageMgr", component: SampleUsageMgr},
       ]
     },
     {
@@ -211,6 +212,14 @@ export default createApplication({
       ]
     },
 
+
+    {
+      label: "报表",
+      icon: markRaw(DataAnalysis),
+      children: [
+        {label: "采购检测费统计表", name: SystemPages.purchase_testing_fee_report, path: "/PurchaseTestingFeeReport", component: PurchaseTestingFeeReport},
+      ]
+    },
 
     {
       label: "审批",

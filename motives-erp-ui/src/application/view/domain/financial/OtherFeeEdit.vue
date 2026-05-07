@@ -15,8 +15,14 @@
           <el-form-item label="币种" prop="currency" :rules="[{ required: true, message: '币种必选' }]">
             <app-dict-select v-model="editor.data.currency" :dictionary="BizDictionary.Currency" clearable placeholder="请选择币种" class="w-full" />
           </el-form-item>
-          <el-form-item label="大货订单" prop="bulkOrderId">
-            <bulk-order-select v-model="editor.data.bulkOrderId" clearable placeholder="可选，关联大货订单" class="w-full" @select="handleBulkOrderSelect" @clear="handleBulkOrderClear" />
+          <el-form-item label="关联类型" prop="feeRelationType" :rules="[{ required: true, message: '关联类型必选' }]">
+            <app-dict-select v-model="editor.data.feeRelationType" :dictionary="SysDictionary.FeeRelationType" clearable placeholder="请选择关联类型" class="w-full" @change="handleFeeRelationTypeChange" />
+          </el-form-item>
+          <el-form-item v-if="editor.data.feeRelationType === 'BULK_ORDER'" label="大货订单" prop="bulkOrderId" :rules="[{ required: true, message: '大货订单必选' }]">
+            <bulk-order-select v-model="editor.data.bulkOrderId" clearable placeholder="关联大货订单" class="w-full" @select="handleBulkOrderSelect" @clear="handleBulkOrderClear" />
+          </el-form-item>
+          <el-form-item v-if="editor.data.feeRelationType === 'CUSTOMER'" label="归属客户" prop="ownedCustomerId" :rules="[{ required: true, message: '归属客户必选' }]">
+            <customer-select-v2 v-model="editor.data.ownedCustomerId" clearable placeholder="请选择归属客户" class="w-full" />
           </el-form-item>
           <el-form-item label="付款方" prop="payerCompanyId" :rules="[{ required: true, message: '付款方必选' }]">
             <company-select v-model="editor.data.payerCompanyId" clearable placeholder="请选择付款方" class="w-full" />
@@ -47,7 +53,7 @@
         </el-form>
       </app-panel>
       <div class="text-center pb-2">
-        <el-button v-if="!editor.data?.id" :icon="Check" :loading="editor.isWriting" type="primary" @click="onSave">保存</el-button>
+        <el-button v-if="!editor.data?.id || editor.data?.status === OtherFeeStatus.DRAFT.name" :icon="Check" :loading="editor.isWriting" type="primary" @click="onSave">保存</el-button>
         <el-button v-if="canSubmit" :icon="CircleCheck" :loading="submitting" type="success" @click="onSubmit">提交</el-button>
         <el-button v-if="editor.data?.id" @click="onClose">关闭</el-button>
       </div>
@@ -215,6 +221,16 @@ const handlePayeeTypeChange = () => {
   props.editor.data.thirdPartyCompanyId = undefined;
 };
 
+const handleFeeRelationTypeChange = () => {
+  if (props.editor.data.feeRelationType === 'CUSTOMER') {
+    props.editor.data.bulkOrderId = undefined;
+    bulkOrder.value = null;
+    existingFees.value = [];
+  } else if (props.editor.data.feeRelationType === 'BULK_ORDER') {
+    props.editor.data.ownedCustomerId = undefined;
+  }
+};
+
 const loadUsers = async () => {
   if (userOptions.value.length > 0 || userLoading.value) return;
   try {
@@ -255,6 +271,9 @@ const handleBulkOrderSelect = () => {
   if (bulkOrderId) {
     loadBulkOrder(bulkOrderId);
     loadExistingFees(bulkOrderId);
+    if (props.editor.data.feeRelationType === 'BULK_ORDER') {
+      props.editor.data.ownedCustomerId = bulkOrder.value?.customer?.id;
+    }
   }
 };
 

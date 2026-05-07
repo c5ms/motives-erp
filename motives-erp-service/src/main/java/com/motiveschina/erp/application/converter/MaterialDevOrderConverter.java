@@ -1,13 +1,14 @@
 package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.MaterialDevOrderDto;
-import com.motiveschina.erp.application.model.dto.MaterialDevRecordDto;
+import com.motiveschina.erp.application.model.dto.MaterialDevDetailDto;
 import com.motiveschina.erp.application.model.dto.MaterialDevRequirementDto;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.StyleVo;
+import com.motiveschina.erp.application.model.vo.MaterialVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.material.develop.MaterialDevOrder;
-import com.motiveschina.erp.domain.material.develop.MaterialDevRecord;
+import com.motiveschina.erp.domain.material.develop.MaterialDevDetail;
 import com.motiveschina.erp.domain.material.develop.MaterialDevRequirement;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
@@ -31,7 +32,7 @@ public class MaterialDevOrderConverter {
             .setStyleId(order.getStyle() != null ? order.getStyle().getId() : null)
             .setStyle(Optional.ofNullable(order.getStyle()).map(s -> modelMapper.map(s, StyleVo.class)).orElse(null))
             .setRequirements(toRequirementDtos(order.getRequirements()))
-            .setRecords(toRecordDtos(order.getRecords()));
+            .setDetails(toDetailDtos(order.getDetails()));
     }
 
     private List<MaterialDevRequirementDto> toRequirementDtos(List<MaterialDevRequirement> requirements) {
@@ -44,15 +45,18 @@ public class MaterialDevOrderConverter {
         return modelMapper.map(req, MaterialDevRequirementDto.class);
     }
 
-    private List<MaterialDevRecordDto> toRecordDtos(List<MaterialDevRecord> records) {
-        if (records == null || records.isEmpty()) return Collections.emptyList();
-        return records.stream().map(this::toRecordDto).toList();
+    private List<MaterialDevDetailDto> toDetailDtos(List<MaterialDevDetail> details) {
+        if (details == null || details.isEmpty()) return Collections.emptyList();
+        return details.stream().map(this::toDetailDto).toList();
     }
 
-    public MaterialDevRecordDto toRecordDto(MaterialDevRecord record) {
-        if (record == null) return null;
-        return modelMapper.map(record, MaterialDevRecordDto.class)
-            .setSupplierId(record.getSupplier() != null ? record.getSupplier().getId() : null)
-            .setSupplier(Optional.ofNullable(record.getSupplier()).map(s -> modelMapper.map(s, SupplierVo.class)).orElse(null));
+    // 规则：供应商信息独立保存，采购人员手动选择
+    public MaterialDevDetailDto toDetailDto(MaterialDevDetail detail) {
+        if (detail == null) return null;
+        return modelMapper.map(detail, MaterialDevDetailDto.class)
+            .setMaterialId(detail.getMaterial() != null ? detail.getMaterial().getId() : null)
+            .setMaterial(Optional.ofNullable(detail.getMaterial()).map(m -> modelMapper.map(m, MaterialVo.class)).orElse(null))
+            .setSupplierId(detail.getSupplier() != null ? detail.getSupplier().getId() : null)
+            .setSupplier(Optional.ofNullable(detail.getSupplier()).map(s -> modelMapper.map(s, SupplierVo.class)).orElse(null));
     }
 }

@@ -36,9 +36,13 @@ public enum FeeType implements DomainEnum {
 
     // 其他费用（财务科目：OTHER）
     INSPECTION_FEE("检品费", CostType.OTHER),
-    TESTING_FEE("测试费", CostType.OTHER),
     EXPRESS_FEE("快递费", CostType.OTHER),
-    OTHER("其他费用", CostType.OTHER);
+    OTHER("其他费用", CostType.OTHER),
+
+    // 采购检测费用（财务科目：OTHER）
+    GARMENT_TESTING_FEE("成衣检测费", CostType.OTHER),
+    FABRIC_TESTING_FEE("面料检测费", CostType.OTHER),
+    ACCESSORY_TESTING_FEE("辅料检测费", CostType.OTHER);
 
     private final String label;
     private final CostType costType;

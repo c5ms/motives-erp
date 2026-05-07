@@ -71,8 +71,44 @@ public class SampleProductionScheduleService {
     public SampleProductionScheduleDto complete(Long scheduleId) {
         var schedule = sampleProductionScheduleRepository.findByIdWithOrderAndReports(scheduleId)
             .orElseThrow(() -> BusinessException.of("排产记录不存在"));
-        AssertionUtils.must(schedule.getStatus() == SampleProductionScheduleStatus.SCHEDULED, "只有已排产状态才能完成");
+        AssertionUtils.must(schedule.getStatus() == SampleProductionScheduleStatus.QUALITY_CHECK, "只有质检中状态才能完成");
         schedule.complete();
+        return sampleProductionScheduleConverter.toDto(sampleProductionScheduleRepository.save(schedule));
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public SampleProductionScheduleDto startReceiving(Long scheduleId) {
+        var schedule = sampleProductionScheduleRepository.findByIdWithOrderAndReports(scheduleId)
+            .orElseThrow(() -> BusinessException.of("排产记录不存在"));
+        AssertionUtils.must(schedule.getStatus() == SampleProductionScheduleStatus.SCHEDULED, "只有已排产状态才能开始收料");
+        schedule.startReceiving();
+        return sampleProductionScheduleConverter.toDto(sampleProductionScheduleRepository.save(schedule));
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public SampleProductionScheduleDto confirmReceive(Long scheduleId) {
+        var schedule = sampleProductionScheduleRepository.findByIdWithOrderAndReports(scheduleId)
+            .orElseThrow(() -> BusinessException.of("排产记录不存在"));
+        AssertionUtils.must(schedule.getStatus() == SampleProductionScheduleStatus.RECEIVING, "只有收料中状态才能确认收料");
+        schedule.confirmReceive();
+        return sampleProductionScheduleConverter.toDto(sampleProductionScheduleRepository.save(schedule));
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public SampleProductionScheduleDto startProduction(Long scheduleId) {
+        var schedule = sampleProductionScheduleRepository.findByIdWithOrderAndReports(scheduleId)
+            .orElseThrow(() -> BusinessException.of("排产记录不存在"));
+        AssertionUtils.must(schedule.getStatus() == SampleProductionScheduleStatus.RECEIVED, "只有已收料状态才能开始生产");
+        schedule.startProduction();
+        return sampleProductionScheduleConverter.toDto(sampleProductionScheduleRepository.save(schedule));
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public SampleProductionScheduleDto qualityCheck(Long scheduleId) {
+        var schedule = sampleProductionScheduleRepository.findByIdWithOrderAndReports(scheduleId)
+            .orElseThrow(() -> BusinessException.of("排产记录不存在"));
+        AssertionUtils.must(schedule.getStatus() == SampleProductionScheduleStatus.IN_PRODUCTION, "只有生产中状态才能质检");
+        schedule.qualityCheck();
         return sampleProductionScheduleConverter.toDto(sampleProductionScheduleRepository.save(schedule));
     }
 }

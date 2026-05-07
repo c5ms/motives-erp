@@ -1,5 +1,5 @@
 <template>
-  <app-panel :icon="List" title="开发需求（业务填写）">
+  <app-panel :icon="List" title="开发需求(业务填写)">
     <template #buttons>
       <el-button v-if="isAnyEditing" :icon="Check" :loading="loading.isLoading" type="primary" @click="saveAll">保存</el-button>
       <el-button v-if="!isAnyEditing && canEdit" :icon="Edit" :loading="loading.isLoading" type="primary" @click="startEditAll">编辑</el-button>
@@ -7,6 +7,9 @@
       <el-button v-if="MaterialDevOrderService.canEdit(order)" :icon="Plus" :loading="loading.isLoading" type="primary" @click="addNew">添加</el-button>
     </template>
     <el-table :data="editableItems" :row-class-name="getRowClass" border empty-text="暂无开发需求" show-overflow-tooltip @row-dblclick="handleRowDblClick">
+      <el-table-column label="物料名称" prop="item.materialName" min-width="150" v-slot="{ row }">
+        <rich-cell-editor v-model="row.item.materialName" :is-editing="row.isEditing && canEdit" :required="true" @change="() => onItemChanged(row)" />
+      </el-table-column>
       <el-table-column label="服装款式" prop="item.garmentStyle" min-width="100" v-slot="{ row }">
         <rich-cell-editor v-model="row.item.garmentStyle" :is-editing="row.isEditing && canEdit" @change="() => onItemChanged(row)" />
       </el-table-column>
@@ -77,7 +80,7 @@ const loading = useLoading();
 const emits = defineEmits(['saved']);
 
 const itemList = computed(() => props.order?.requirements ?? []);
-const canEdit = computed(() => MaterialDevOrderService.canEdit(props.order) || MaterialDevOrderService.canHandle(props.order));
+const canEdit = computed(() => MaterialDevOrderService.canEdit(props.order));
 
 const { markChanged, markDeleted, startEdit, startEditAll, addItem, insertItem, getChangedItems, merge, restore, editableItems, isAnyEditing, isAnyChange } = useArrayEditor<MaterialDevRequirementDto>(itemList);
 

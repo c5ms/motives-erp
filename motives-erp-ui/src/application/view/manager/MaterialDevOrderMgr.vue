@@ -132,7 +132,7 @@ const handleCreate = () => {
   orderCreator.edit({
     status: MaterialDevOrderStatus.DRAFT.name,
     requirements: [],
-    records: [],
+    details: [],
   });
 };
 
@@ -145,7 +145,7 @@ const saveCreate = async () => {
   try {
     orderCreator.startWriting();
     const response = await materialDevOrderApi.save(orderCreator.data);
-    Notifier.messageSuccess('已创建，请填写开发需求与采购记录');
+    Notifier.messageSuccess('已创建，请填写开发需求与调放样明细');
     orderCreator.close();
     handleOpenOrder(response);
   } catch (e) {
