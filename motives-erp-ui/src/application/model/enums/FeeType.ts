@@ -22,7 +22,11 @@ export default {
 
   // 其他费用（财务科目：OTHER）
   INSPECTION_FEE: { name: 'INSPECTION_FEE', label: '检品费', costType: 'OTHER' },
-  TESTING_FEE: { name: 'TESTING_FEE', label: '测试费', costType: 'OTHER' },
   EXPRESS_FEE: { name: 'EXPRESS_FEE', label: '快递费', costType: 'OTHER' },
   OTHER: { name: 'OTHER', label: '其他费用', costType: 'OTHER' },
+
+  // 采购检测费用（财务科目：OTHER）
+  GARMENT_TESTING_FEE: { name: 'GARMENT_TESTING_FEE', label: '成衣检测费', costType: 'OTHER' },
+  FABRIC_TESTING_FEE: { name: 'FABRIC_TESTING_FEE', label: '面料检测费', costType: 'OTHER' },
+  ACCESSORY_TESTING_FEE: { name: 'ACCESSORY_TESTING_FEE', label: '辅料检测费', costType: 'OTHER' },
 };

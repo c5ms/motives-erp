@@ -9,6 +9,9 @@ export interface OtherFeeDto {
   amount?: number;
   currency?: string;
   bulkOrderId?: number;
+  feeRelationType?: string;
+  ownedCustomerId?: number;
+  ownedCustomerName?: string;
   bulkOrderNo?: string;
   bulkOrderCustomerName?: string;
   userId?: number;

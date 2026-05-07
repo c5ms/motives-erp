@@ -48,6 +48,22 @@ public class SampleProductionSchedule extends AbstractDomainRoot {
         this.status = SampleProductionScheduleStatus.SCHEDULED;
     }
 
+    public void startReceiving() {
+        this.status = SampleProductionScheduleStatus.RECEIVING;
+    }
+
+    public void confirmReceive() {
+        this.status = SampleProductionScheduleStatus.RECEIVED;
+    }
+
+    public void startProduction() {
+        this.status = SampleProductionScheduleStatus.IN_PRODUCTION;
+    }
+
+    public void qualityCheck() {
+        this.status = SampleProductionScheduleStatus.QUALITY_CHECK;
+    }
+
     public void complete() {
         this.status = SampleProductionScheduleStatus.COMPLETED;
     }

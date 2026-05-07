@@ -1,4 +1,5 @@
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
+import type { SampleBomDto } from '@/application/model/dto/SampleBomDto.ts';
 import type { SampleOrderChargeDto } from '@/application/model/dto/SampleOrderChargeDto.ts';
 import type { SampleOrderItemDto } from '@/application/model/dto/SampleOrderItemDto.ts';
 import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
@@ -27,4 +28,6 @@ export interface SampleOrderDto {
   deliveredQuantity?: number;
   items?: Array<SampleOrderItemDto>;
   charges?: Array<SampleOrderChargeDto>;
+  boms?: Array<SampleBomDto>;
+  isAllBomReady?: boolean;
 }

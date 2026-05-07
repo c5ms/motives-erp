@@ -76,7 +76,7 @@
 </template>
 
 <script lang="ts" setup>
-import { nextTick, ref, useTemplateRef } from 'vue';
+import { nextTick, ref, useTemplateRef, watch } from 'vue';
 import type { MaterialDto } from '@/application/model/dto/MaterialDto';
 import bizDictionary from '@/application/dictionary/BizDictionary.ts';
 import MaterialSelectWindow from '@/application/view/support/select/MaterialSelectWindow.vue';
@@ -110,6 +110,19 @@ const emits = defineEmits<{
   'update:materialId': [material: number | null];
   select: [material: MaterialDto | null];
 }>();
+
+watch(() => props.materialId, async (newId) => {
+  if (newId && !props.material && !loading.value) {
+    try {
+      loading.value = true;
+      const material = await materialApi.getById(newId);
+      emits('update:material', material);
+    } catch (error) {
+    } finally {
+      loading.value = false;
+    }
+  }
+}, { immediate: true });
 
 const handleMaterialChange = (mat: MaterialDto | null) => {
   emits('update:material', mat as MaterialDto | null);

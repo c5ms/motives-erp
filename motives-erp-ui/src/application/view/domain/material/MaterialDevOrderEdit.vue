@@ -3,6 +3,7 @@
     <template #buttons>
       <el-button-group>
         <el-button v-if="MaterialDevOrderService.canSubmit(orderDetail.data!)" :icon="CircleCheck" :loading="orderDetail.isWriting" type="success" @click="handleSubmit">提交</el-button>
+        <el-button v-if="MaterialDevOrderService.canWithdraw(orderDetail.data!)" :icon="RefreshLeft" :loading="orderDetail.isWriting" type="warning" @click="handleWithdraw">撤回</el-button>
         <el-button v-if="MaterialDevOrderService.canStart(orderDetail.data!)" :icon="VideoPlay" :loading="orderDetail.isWriting" type="primary" @click="handleStartProcess">开始办理</el-button>
         <el-button v-if="MaterialDevOrderService.canComplete(orderDetail.data!)" :icon="Check" :loading="orderDetail.isWriting" type="primary" @click="handleCompleteProcess">完成办理</el-button>
         <el-button v-if="MaterialDevOrderService.canDelete(orderDetail.data!)" :icon="Delete" :loading="orderDetail.isWriting" type="danger" @click="handleDelete">删除</el-button>
@@ -59,7 +60,7 @@
         </div>
       </app-panel>
       <material-dev-requirements :order="orderDetail.data!" @saved="loadOrder" />
-      <material-dev-records :order="orderDetail.data!" @saved="loadOrder" />
+      <material-dev-details ref="detailsRef" :order="orderDetail.data!" @saved="loadOrder" />
     </div>
   </app-page>
 </template>
@@ -71,14 +72,14 @@ import { get } from '@vueuse/core';
 import type { MaterialDevOrderDto } from '@/application/model/dto/MaterialDevOrderDto';
 import materialDevOrderApi from '@/application/api/materialDevOrderApi.ts';
 import Notifier from '@/framework/util/Notifier.ts';
-import { Back, Check, CircleCheck, Delete, Document, Edit, VideoPlay } from '@element-plus/icons-vue';
+import { Back, Check, CircleCheck, Delete, Document, Edit, RefreshLeft, VideoPlay } from '@element-plus/icons-vue';
 import MaterialDevOrderService from '@/application/service/MaterialDevOrderService.ts';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
 import AppPage from '@/framework/layout/AppPage.vue';
 import MaterialDevRequirements from '@/application/view/domain/material/MaterialDevRequirements.vue';
-import MaterialDevRecords from '@/application/view/domain/material/MaterialDevRecords.vue';
+import MaterialDevDetails from '@/application/view/domain/material/MaterialDevDetails.vue';
 import useDataDetail from '@/framework/util/useDataDetail.ts';
 import Utils from '@/framework/util/Utils.ts';
 import { SystemConsts } from '@/application/common/SystemConsts';
@@ -92,6 +93,7 @@ const emits = defineEmits(['saved', 'deleted']);
 
 const orderDetail = useDataDetail<MaterialDevOrderDto>();
 const orderForm = useTemplateRef<FormInstance>('orderForm');
+const detailsRef = useTemplateRef<InstanceType<typeof MaterialDevDetails>>('detailsRef');
 
 const loadOrder = async () => {
   try {
@@ -131,6 +133,7 @@ const handleSubmit = async () => {
     orderDetail.merge(resp);
     Notifier.messageSuccess('已提交');
     emits('saved');
+    await detailsRef.value?.load();
   } finally {
     orderDetail.finishWriting();
   }
@@ -156,6 +159,20 @@ const handleCompleteProcess = async () => {
     const resp = await materialDevOrderApi.complete(orderDetail.data!.id!);
     orderDetail.merge(resp);
     Notifier.messageSuccess('已完成办理');
+    emits('saved');
+  } finally {
+    orderDetail.finishWriting();
+  }
+};
+
+const handleWithdraw = async () => {
+  const targetStatus = orderDetail.data!.status === 'PENDING' ? '草稿' : '开发中';
+  try {
+    await Notifier.messageConfirm(`撤回将退回到${targetStatus}状态，确认撤回吗？`);
+    orderDetail.startWriting();
+    const resp = await materialDevOrderApi.withdraw(orderDetail.data!.id!);
+    orderDetail.merge(resp);
+    Notifier.messageSuccess('已撤回');
     emits('saved');
   } finally {
     orderDetail.finishWriting();

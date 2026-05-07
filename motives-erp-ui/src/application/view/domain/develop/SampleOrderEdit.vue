@@ -14,7 +14,6 @@
     <template #buttons>
       <el-button-group>
         <el-button :disabled="!SampleOrderService.canSubmit(detail.data!)" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSubmit">提交</el-button>
-        <el-button :disabled="!SampleOrderService.canComplete(detail.data!)" :icon="Check" :loading="detail.isWriting" type="warning" @click="handleComplete">完成</el-button>
         <el-button :disabled="!SampleOrderService.canDelete(detail.data!)" :icon="Delete" :loading="detail.isWriting" type="danger" @click="handleDelete">删除</el-button>
       </el-button-group>
     </template>
@@ -34,7 +33,7 @@
             <el-date-picker v-model="detail.data!.deliveryDate" :format="SystemConsts.format_date" :value-format="SystemConsts.format_date" clearable placeholder="选择日期" style="width: 100%" type="date" />
           </el-form-item>
           <el-form-item label="收费币种" prop="chargeCurrency">
-            <el-input v-model="detail.data!.chargeCurrency" clearable placeholder="请输入币种" />
+            <app-dict-select v-model="detail.data!.chargeCurrency" :dictionary="BizDictionary.Currency" clearable placeholder="请选择币种" />
           </el-form-item>
           <el-form-item class="col-span-4" label="客户要求" prop="requirement">
             <el-input v-model="detail.data!.requirement" :rows="2" clearable type="textarea" />
@@ -47,6 +46,9 @@
       <el-tabs class="min-h-100" type="border-card">
         <el-tab-pane label="打样条目">
           <sample-order-items :sample-order="detail.data" @saved="load" />
+        </el-tab-pane>
+        <el-tab-pane label="样品BOM">
+          <sample-bom-items :sample-order="detail.data" @saved="load" />
         </el-tab-pane>
         <el-tab-pane label="收费明细">
           <sample-order-charges :sample-order="detail.data" @saved="load" />
@@ -67,6 +69,7 @@ import { computed, useTemplateRef } from 'vue';
 import { Back, Check, Delete, Document, Edit } from '@element-plus/icons-vue';
 import HeroStat from '@/application/view/common/HeroStat.vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
+import AppDictSelect from '@/framework/component/AppDictSelect.vue';
 import sampleOrderApi from '@/application/api/sampleOrderApi.ts';
 import type { SampleOrderDto } from '@/application/model/dto/SampleOrderDto';
 import Notifier from '@/framework/util/Notifier.ts';
@@ -77,11 +80,13 @@ import useDataDetail from '@/framework/util/useDataDetail.ts';
 import type { FormInstance } from 'element-plus';
 import { get } from '@vueuse/core';
 import SampleOrderItems from '@/application/view/domain/develop/SampleOrderItems.vue';
+import SampleBomItems from '@/application/view/domain/develop/SampleBomItems.vue';
 import SampleOrderCharges from '@/application/view/domain/develop/SampleOrderCharges.vue';
 import SampleOrderReceipts from '@/application/view/domain/develop/SampleOrderReceipts.vue';
 import SampleOrderDeliveries from '@/application/view/domain/develop/SampleOrderDeliveries.vue';
 import AppPage from '@/framework/layout/AppPage.vue';
 import HeroHeader from '@/application/view/common/HeroHeader.vue';
+import BizDictionary from '@/application/dictionary/BizDictionary.ts';
 
 const props = defineProps<{ id: number }>();
 const emits = defineEmits(['deleted']);
@@ -116,25 +121,13 @@ const handleCancelEdit = () => {
 };
 
 const handleSubmit = async () => {
-  await Notifier.messageConfirm('确认提交？提交后将自动生成排产。');
+  await Notifier.messageConfirm('确认提交？提交后将自动生成排产计划。');
   try {
     detail.startWriting();
     const saved = await sampleOrderApi.submit(detail.data!.id!);
     detail.merge(saved);
     detail.endEdit();
-    Notifier.messageSuccess('已提交，排产已生成');
-  } finally {
-    detail.finishWriting();
-  }
-};
-
-const handleComplete = async () => {
-  await Notifier.messageConfirm('确认完成打样单？完成后不允许执行其他操作。');
-  try {
-    detail.startWriting();
-    const saved = await sampleOrderApi.complete(detail.data!.id!);
-    detail.merge(saved);
-    Notifier.messageSuccess('打样单已完成');
+    Notifier.messageSuccess('已提交');
   } finally {
     detail.finishWriting();
   }

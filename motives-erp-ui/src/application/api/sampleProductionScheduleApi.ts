@@ -20,5 +20,21 @@ const sampleProductionScheduleApi = {
   complete(id: number) {
     return client.post<SampleProductionScheduleDto>(`sampleProductionSchedule.complete?id=${id}`);
   },
+
+  startReceiving(id: number) {
+    return client.post<SampleProductionScheduleDto>(`sampleProductionSchedule.startReceiving?id=${id}`);
+  },
+
+  confirmReceive(id: number) {
+    return client.post<SampleProductionScheduleDto>(`sampleProductionSchedule.confirmReceive?id=${id}`);
+  },
+
+  startProduction(id: number) {
+    return client.post<SampleProductionScheduleDto>(`sampleProductionSchedule.startProduction?id=${id}`);
+  },
+
+  qualityCheck(id: number) {
+    return client.post<SampleProductionScheduleDto>(`sampleProductionSchedule.qualityCheck?id=${id}`);
+  },
 };
 export default sampleProductionScheduleApi;

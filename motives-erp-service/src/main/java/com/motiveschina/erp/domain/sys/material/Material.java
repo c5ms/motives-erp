@@ -2,15 +2,18 @@ package com.motiveschina.erp.domain.sys.material;
 
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.MaterialCategory;
+import com.motiveschina.erp.domain.material.develop.MaterialDevOrder;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
+import java.util.Objects;
 
 @Entity
 @Table(name = "sys_material")
@@ -127,12 +130,26 @@ public class Material extends AbstractDomainRoot {
     @Column(name = "exclusive_price")
     private Boolean exclusivePrice = false;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "material_dev_order_id")
+    private MaterialDevOrder materialDevOrder;
+
     public void enable() {
         this.status = MaterialStatus.ENABLED;
     }
 
     public void disable() {
         this.status = MaterialStatus.DISABLED;
+    }
+
+    public void bindToDevOrder(MaterialDevOrder devOrder) {
+        AssertionUtils.must(this.materialDevOrder == null || Objects.equals(this.materialDevOrder.getId(), devOrder.getId()), 
+            "该物料已被其他开发单绑定");
+        this.materialDevOrder = devOrder;
+    }
+
+    public void unbindFromDevOrder() {
+        this.materialDevOrder = null;
     }
 
 }

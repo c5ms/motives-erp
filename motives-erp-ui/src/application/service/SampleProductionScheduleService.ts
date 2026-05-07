@@ -9,8 +9,24 @@ function isScheduled(schedule: SampleProductionScheduleDto) {
   return schedule?.status === SampleProductionScheduleStatus.SCHEDULED.name;
 }
 
-function canComplete(schedule: SampleProductionScheduleDto) {
+function canStartReceiving(schedule: SampleProductionScheduleDto) {
   return schedule?.status === SampleProductionScheduleStatus.SCHEDULED.name;
+}
+
+function canConfirmReceive(schedule: SampleProductionScheduleDto) {
+  return schedule?.status === SampleProductionScheduleStatus.RECEIVING.name;
+}
+
+function canStartProduction(schedule: SampleProductionScheduleDto) {
+  return schedule?.status === SampleProductionScheduleStatus.RECEIVED.name;
+}
+
+function canQualityCheck(schedule: SampleProductionScheduleDto) {
+  return schedule?.status === SampleProductionScheduleStatus.IN_PRODUCTION.name;
+}
+
+function canComplete(schedule: SampleProductionScheduleDto) {
+  return schedule?.status === SampleProductionScheduleStatus.QUALITY_CHECK.name;
 }
 
 function canReport(schedule: SampleProductionScheduleDto) {
@@ -24,6 +40,10 @@ function showReportPanel(schedule: SampleProductionScheduleDto) {
 export default {
   canEdit,
   isScheduled,
+  canStartReceiving,
+  canConfirmReceive,
+  canStartProduction,
+  canQualityCheck,
   canComplete,
   canReport,
   showReportPanel,

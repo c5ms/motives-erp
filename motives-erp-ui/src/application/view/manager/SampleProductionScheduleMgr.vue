@@ -1,6 +1,6 @@
 <template>
-  <app-page>
-    <app-grid-view v-show="!id" :grid="scheduleGrid" pagination show-query-form @query="querySchedule">
+  <app-page v-show="!id">
+    <app-grid-view :grid="scheduleGrid" pagination show-query-form @query="querySchedule">
       <template #form>
         <app-grid-param label="客户">
           <customer-select-v2 v-model="scheduleGridParams.query.customerId" clearable placeholder="全部" />
@@ -48,20 +48,39 @@
           <el-table-column label="打样单类型" prop="sampleOrder.type" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.SampleOrderType)" />
           <el-table-column label="状态" prop="status" align="center" width="90" :formatter="appGridFormatter.dict(SysDictionary.SampleProductionScheduleStatus)" />
           <el-table-column label="备注" prop="sampleOrder.remark" width="200" :formatter="appGridFormatter.onEmpty('-')" />
-          <el-table-column label="操作" width="100" align="center" fixed="right">
+          <el-table-column label="操作" width="180" align="center" fixed="right">
             <template #default="{ row }">
-              <el-button :icon="Edit" type="primary" @click="handleOpen(row)">查看</el-button>
+              <el-button-group>
+                <el-button v-if="row.status === SampleProductionScheduleStatus.PENDING.name" type="success" size="small" @click="handleOpenScheduleDialog(row)">排产</el-button>
+                <el-button type="primary" size="small" @click="handleOpen(row)">查看</el-button>
+              </el-button-group>
             </template>
           </el-table-column>
         </el-table>
       </template>
     </app-grid-view>
 
+    <el-dialog v-model="scheduleDialogVisible" title="快速排产" width="500px" destroy-on-close @close="handleCloseScheduleDialog">
+      <el-form ref="scheduleFormRef" :model="scheduleForm" label-width="8em" @submit.prevent>
+        <el-form-item :rules="[{ required: true, message: '请选择加工厂' }]" label="加工厂" prop="factoryId">
+          <factory-select-v2 v-model="scheduleForm.factoryId" placeholder="请选择加工厂" />
+        </el-form-item>
+        <el-form-item :rules="[{ required: true, message: '请选择要求交期' }]" label="要求交期" prop="requiredDeliveryDate">
+          <el-date-picker v-model="scheduleForm.requiredDeliveryDate" :format="SystemConsts.format_date" :value-format="SystemConsts.format_date" placeholder="选择日期" style="width: 100%" type="date" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="scheduleDialogVisible = false">取消</el-button>
+        <el-button :loading="scheduleSubmitting" type="primary" @click="handleQuickSchedule">确定排产</el-button>
+      </template>
+    </el-dialog>
+
     <sample-production-schedule-edit v-if="id" :id="id" @back="backToList" @deleted="backToList" @saved="handleSaved" />
   </app-page>
 </template>
 
 <script lang="ts" setup>
+import { ref, useTemplateRef } from 'vue';
 import { Calendar, Edit, RefreshLeft, Search } from '@element-plus/icons-vue';
 import AppPage from '@/framework/layout/AppPage.vue';
 import AppGridView from '@/framework/component/AppGridView.vue';
@@ -73,18 +92,28 @@ import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import sampleProductionScheduleApi from '@/application/api/sampleProductionScheduleApi.ts';
 import type { SampleProductionScheduleDto } from '@/application/model/dto/SampleProductionScheduleDto';
 import type { SampleProductionScheduleQuery } from '@/application/model/query/SampleProductionScheduleQuery.ts';
+import type { SampleProductionScheduleCommand } from '@/application/model/command/SampleProductionScheduleCommand';
 import AppIcon from '@/framework/component/AppIcon.vue';
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
 import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.vue';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
+import SampleProductionScheduleStatus from '@/application/model/enums/SampleProductionScheduleStatus.ts';
 import { SystemConsts } from '@/application/common/SystemConsts';
 import utils from '@/framework/util/Utils.ts';
 import { useOpenById } from '@/framework/util/useOpenById.ts';
 import SampleProductionScheduleEdit from '@/application/view/domain/develop/SampleProductionScheduleEdit.vue';
+import Notifier from '@/framework/util/Notifier.ts';
+import type { FormInstance } from 'element-plus';
 
 const scheduleGrid = useDataGrid<SampleProductionScheduleDto>();
 const scheduleGridParams = useDataGridParams<SampleProductionScheduleQuery>({});
 const { id, backToList, openById } = useOpenById();
+
+const scheduleDialogVisible = ref(false);
+const scheduleSubmitting = ref(false);
+const scheduleFormRef = useTemplateRef<FormInstance>('scheduleFormRef');
+const scheduleForm = ref<SampleProductionScheduleCommand>({});
+const currentScheduleRow = ref<SampleProductionScheduleDto | null>(null);
 
 const querySchedule = async (reset: boolean = false) => {
   try {
@@ -100,6 +129,34 @@ const querySchedule = async (reset: boolean = false) => {
 const handleOpen = (row: SampleProductionScheduleDto) => openById(row.id!);
 
 const handleSaved = () => querySchedule();
+
+const handleOpenScheduleDialog = (row: SampleProductionScheduleDto) => {
+  currentScheduleRow.value = row;
+  scheduleForm.value = {
+    sampleOrderId: row.sampleOrderId,
+    factoryId: undefined,
+    requiredDeliveryDate: undefined,
+  };
+  scheduleDialogVisible.value = true;
+};
+
+const handleCloseScheduleDialog = () => {
+  scheduleFormRef.value?.clearValidate();
+  currentScheduleRow.value = null;
+};
+
+const handleQuickSchedule = async () => {
+  await scheduleFormRef.value?.validate();
+  try {
+    scheduleSubmitting.value = true;
+    await sampleProductionScheduleApi.schedule(scheduleForm.value);
+    Notifier.messageSuccess('排产成功');
+    scheduleDialogVisible.value = false;
+    querySchedule();
+  } finally {
+    scheduleSubmitting.value = false;
+  }
+};
 
 querySchedule();
 </script>

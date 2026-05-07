@@ -1,5 +1,6 @@
 export interface MaterialDevRequirementDto {
   id?: number;
+  materialName?: string;
   garmentStyle?: string;
   usePart?: string;
   factoryCountryRegion?: string;

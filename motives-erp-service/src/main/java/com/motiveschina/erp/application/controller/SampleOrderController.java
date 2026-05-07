@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.dto.SampleOrderChargeDto;
+import com.motiveschina.erp.application.model.dto.SampleBomDto;
 import com.motiveschina.erp.application.model.dto.SampleOrderDeliveryDto;
 import com.motiveschina.erp.application.model.dto.SampleOrderDto;
 import com.motiveschina.erp.application.model.dto.SampleOrderItemDto;
@@ -70,6 +71,24 @@ public class SampleOrderController {
     @PostMapping("sampleOrder.submit")
     public SampleOrderDto submit(@Parameter(description = "ID") @RequestParam Long id) {
         return sampleOrderService.submit(id);
+    }
+
+    @Operation(summary = "排产")
+    @PostMapping("sampleOrder.schedule")
+    public SampleOrderDto schedule(@Parameter(description = "ID") @RequestParam Long id) {
+        return sampleOrderService.schedule(id);
+    }
+
+    @Operation(summary = "开始生产")
+    @PostMapping("sampleOrder.startProduction")
+    public SampleOrderDto startProduction(@Parameter(description = "ID") @RequestParam Long id) {
+        return sampleOrderService.startProduction(id);
+    }
+
+    @Operation(summary = "质检")
+    @PostMapping("sampleOrder.qualityCheck")
+    public SampleOrderDto qualityCheck(@Parameter(description = "ID") @RequestParam Long id) {
+        return sampleOrderService.qualityCheck(id);
     }
 
     @Operation(summary = "完成")
@@ -176,5 +195,46 @@ public class SampleOrderController {
     @PostMapping("sampleOrder.deleteDelivery")
     public void deleteDelivery(@Parameter(description = "交付记录ID") @RequestParam Long id) {
         sampleOrderDeliveryService.delete(id);
+    }
+
+    @Operation(summary = "查询BOM明细列表")
+    @GetMapping("sampleOrder.listBoms")
+    public List<SampleBomDto> listBoms(@Parameter(description = "打样单ID") @RequestParam Long orderId) {
+        return sampleOrderService.getBoms(orderId);
+    }
+
+    @Operation(summary = "保存单个BOM明细")
+    @PostMapping("sampleOrder.saveBom")
+    public SampleBomDto saveBom(@Parameter(description = "打样单ID") @RequestParam Long orderId,
+                                @Validated @RequestBody SampleBomDto dto) {
+        return sampleOrderService.saveBom(orderId, dto);
+    }
+
+    @Operation(summary = "批量保存BOM明细")
+    @PostMapping("sampleOrder.saveBoms")
+    public List<SampleBomDto> saveBoms(@Parameter(description = "打样单ID") @RequestParam Long orderId,
+                                       @RequestBody List<SampleBomDto> bomDtos) {
+        return sampleOrderService.saveBoms(orderId, bomDtos);
+    }
+
+    @Operation(summary = "删除BOM明细")
+    @PostMapping("sampleOrder.deleteBoms")
+    public void deleteBoms(@Parameter(description = "打样单ID") @RequestParam Long orderId,
+                           @RequestBody List<Long> bomIds) {
+        sampleOrderService.deleteBoms(orderId, bomIds);
+    }
+
+    @Operation(summary = "标记BOM已齐备")
+    @PostMapping("sampleOrder.markBomReady")
+    public SampleBomDto markBomReady(@Parameter(description = "打样单ID") @RequestParam Long orderId,
+                                     @Parameter(description = "BOM明细ID") @RequestParam Long bomId) {
+        return sampleOrderService.markBomReady(orderId, bomId);
+    }
+
+    @Operation(summary = "取消BOM齐备标记")
+    @PostMapping("sampleOrder.cancelBomReady")
+    public SampleBomDto cancelBomReady(@Parameter(description = "打样单ID") @RequestParam Long orderId,
+                                       @Parameter(description = "BOM明细ID") @RequestParam Long bomId) {
+        return sampleOrderService.cancelBomReady(orderId, bomId);
     }
 }

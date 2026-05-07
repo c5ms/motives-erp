@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.dto.MaterialDevOrderDto;
-import com.motiveschina.erp.application.model.dto.MaterialDevRecordDto;
+import com.motiveschina.erp.application.model.dto.MaterialDevDetailDto;
 import com.motiveschina.erp.application.model.dto.MaterialDevRequirementDto;
 import com.motiveschina.erp.application.model.query.MaterialDevOrderQuery;
 import com.motiveschina.erp.application.service.MaterialDevOrderService;
@@ -32,6 +32,14 @@ public class MaterialDevOrderController {
     @PostMapping("materialDevOrder.save")
     public MaterialDevOrderDto save(@Validated @RequestBody MaterialDevOrderDto dto) {
         return materialDevOrderService.save(dto);
+    }
+
+    @Operation(summary = "从BOM创建物料开发单")
+    @PostMapping("materialDevOrder.createFromBom")
+    public MaterialDevOrderDto createFromBom(@Parameter(description = "打样单ID") @RequestParam Long sampleOrderId,
+                                             @Parameter(description = "BOM ID") @RequestParam Long sampleBomId,
+                                             @Validated @RequestBody MaterialDevOrderDto dto) {
+        return materialDevOrderService.createFromBom(sampleOrderId, sampleBomId, dto);
     }
 
     @Operation(summary = "根据ID获取")
@@ -78,6 +86,12 @@ public class MaterialDevOrderController {
         return materialDevOrderService.complete(id);
     }
 
+    @Operation(summary = "撤回")
+    @PostMapping("materialDevOrder.withdraw")
+    public MaterialDevOrderDto withdraw(@Parameter(description = "ID") @RequestParam Long id) {
+        return materialDevOrderService.withdraw(id);
+    }
+
     @Operation(summary = "保存开发需求")
     @PostMapping("materialDevOrder.saveRequirements")
     public List<MaterialDevRequirementDto> saveRequirements(
@@ -94,19 +108,19 @@ public class MaterialDevOrderController {
         materialDevOrderService.deleteRequirements(orderId, requirementIds);
     }
 
-    @Operation(summary = "保存采购记录")
-    @PostMapping("materialDevOrder.saveRecords")
-    public List<MaterialDevRecordDto> saveRecords(
+    @Operation(summary = "保存调放样明细")
+    @PostMapping("materialDevOrder.saveDetails")
+    public List<MaterialDevDetailDto> saveDetails(
         @Parameter(description = "开发单ID") @RequestParam Long orderId,
-        @Validated @RequestBody List<MaterialDevRecordDto> recordDtos) {
-        return materialDevOrderService.saveRecords(orderId, recordDtos);
+        @Validated @RequestBody List<MaterialDevDetailDto> detailDtos) {
+        return materialDevOrderService.saveDetails(orderId, detailDtos);
     }
 
-    @Operation(summary = "删除采购记录")
-    @PostMapping("materialDevOrder.deleteRecords")
-    public void deleteRecords(
+    @Operation(summary = "删除调放样明细")
+    @PostMapping("materialDevOrder.deleteDetails")
+    public void deleteDetails(
         @Parameter(description = "开发单ID") @RequestParam Long orderId,
-        @RequestBody List<Long> recordIds) {
-        materialDevOrderService.deleteRecords(orderId, recordIds);
+        @RequestBody List<Long> detailIds) {
+        materialDevOrderService.deleteDetails(orderId, detailIds);
     }
 }

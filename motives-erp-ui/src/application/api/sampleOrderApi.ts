@@ -1,4 +1,5 @@
 import client from '@/framework/util/apiClient.ts';
+import type { SampleBomDto } from '@/application/model/dto/SampleBomDto';
 import type { SampleOrderDto } from '@/application/model/dto/SampleOrderDto';
 import type { SampleOrderDeliveryDto } from '@/application/model/dto/SampleOrderDeliveryDto';
 import type { SampleOrderReceiptDto } from '@/application/model/dto/SampleOrderReceiptDto';
@@ -30,6 +31,18 @@ const sampleOrderApi = {
 
   submit(id: number) {
     return client.post<SampleOrderDto>(`sampleOrder.submit?id=${id}`);
+  },
+
+  schedule(id: number) {
+    return client.post<SampleOrderDto>(`sampleOrder.schedule?id=${id}`);
+  },
+
+  startProduction(id: number) {
+    return client.post<SampleOrderDto>(`sampleOrder.startProduction?id=${id}`);
+  },
+
+  qualityCheck(id: number) {
+    return client.post<SampleOrderDto>(`sampleOrder.qualityCheck?id=${id}`);
   },
 
   complete(id: number) {
@@ -98,6 +111,30 @@ const sampleOrderApi = {
 
   deleteDelivery(id: number) {
     return client.post(`sampleOrder.deleteDelivery?id=${id}`);
+  },
+
+  listBoms(orderId: number) {
+    return client.get<SampleBomDto[]>(`sampleOrder.listBoms?orderId=${orderId}`);
+  },
+
+  saveBom(orderId: number, bom: SampleBomDto) {
+    return client.post<SampleBomDto>(`sampleOrder.saveBom?orderId=${orderId}`, bom);
+  },
+
+  saveBoms(orderId: number, boms: SampleBomDto[]) {
+    return client.post<SampleBomDto[]>(`sampleOrder.saveBoms?orderId=${orderId}`, boms);
+  },
+
+  deleteBoms(orderId: number, bomIds: number[]) {
+    return client.post(`sampleOrder.deleteBoms?orderId=${orderId}`, bomIds);
+  },
+
+  markBomReady(orderId: number, bomId: number) {
+    return client.post<SampleBomDto>(`sampleOrder.markBomReady?orderId=${orderId}&bomId=${bomId}`);
+  },
+
+  cancelBomReady(orderId: number, bomId: number) {
+    return client.post<SampleBomDto>(`sampleOrder.cancelBomReady?orderId=${orderId}&bomId=${bomId}`);
   },
 };
 

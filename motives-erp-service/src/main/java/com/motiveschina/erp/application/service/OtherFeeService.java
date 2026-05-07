@@ -7,8 +7,11 @@ import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFee;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeRepository;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeStatus;
+import com.motiveschina.erp.domain.financial.otherfee.FeeRelationType;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeCostStatus;
+import com.motiveschina.erp.domain.bulk.order.BulkOrder;
+import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
@@ -17,6 +20,7 @@ import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
 import com.motiveschina.erp.domain.sys.partner.ThirdCompanyRepository;
 import com.motiveschina.erp.domain.sys.user.identity.DingUser;
 import com.motiveschina.erp.domain.sys.user.identity.DingUserRepository;
+import com.motiveschina.erp.domain.sys.user.identity.DingDeptRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -46,6 +50,8 @@ public class OtherFeeService {
     private final ForwarderRepository forwarderRepository;
     private final ThirdCompanyRepository thirdPartyCompanyRepository;
     private final DingUserRepository dingUserRepository;
+    private final DingDeptRepository dingDeptRepository;
+    private final BulkOrderRepository bulkOrderRepository;
     private final OtherFeeConverter converter;
 
     /**
@@ -68,6 +74,7 @@ public class OtherFeeService {
             .and(query.getUserId() != null, (root, q, b) -> b.equal(root.get(OtherFee.Fields.userId), query.getUserId()))
             .and(query.getDeptId() != null, (root, q, b) -> b.equal(root.get(OtherFee.Fields.deptId), query.getDeptId()))
             .and(query.getBulkOrderId() != null, (root, q, b) -> b.equal(root.get(OtherFee.Fields.bulkOrderId), query.getBulkOrderId()))
+            .and(query.getOwnedCustomerId() != null, (root, q, b) -> b.equal(root.get(OtherFee.Fields.ownedCustomerId), query.getOwnedCustomerId()))
             .getSpec();
         return otherFeeRepository.findAll(spec, pageable).map(converter::toDto);
     }
@@ -104,15 +111,34 @@ public class OtherFeeService {
         entity.setAmount(dto.getAmount());
         entity.setCurrency(dto.getCurrency());
         entity.setBulkOrderId(dto.getBulkOrderId());
+        entity.setFeeRelationType(dto.getFeeRelationType());
         entity.setRemark(dto.getRemark());
         entity.setFeeType(dto.getFeeType());
         entity.setUserId(dto.getUserId());
 
+        // 步骤：设置归属客户（根据关联类型）
+        if (dto.getFeeRelationType() == FeeRelationType.BULK_ORDER && dto.getBulkOrderId() != null) {
+            BulkOrder bulkOrder = bulkOrderRepository.require(dto.getBulkOrderId());
+            entity.setOwnedCustomerId(bulkOrder.getCustomer() != null ? bulkOrder.getCustomer().getId() : null);
+        } else if (dto.getFeeRelationType() == FeeRelationType.CUSTOMER) {
+            entity.setOwnedCustomerId(dto.getOwnedCustomerId());
+            entity.setBulkOrderId(null);
+        } else {
+            entity.setOwnedCustomerId(null);
+        }
+
         if (dto.getUserId() != null) {
             DingUser dingUser = dingUserRepository.require(dto.getUserId());
             entity.setDeptId(dingUser.getDeptId());
+            // 设置部门名称
+            dingDeptRepository.findByDeptId(dingUser.getDeptId())
+                .ifPresentOrElse(
+                    dept -> entity.setDeptName(dept.getName()),
+                    () -> entity.setDeptName(null)
+                );
         } else {
             entity.setDeptId(null);
+            entity.setDeptName(null);
         }
 
         entity.setPayeeType(dto.getPayeeType());

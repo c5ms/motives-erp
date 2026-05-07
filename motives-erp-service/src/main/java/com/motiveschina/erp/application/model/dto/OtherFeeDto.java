@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeCostStatus;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeStatus;
+import com.motiveschina.erp.domain.financial.otherfee.FeeRelationType;
 import com.motiveschina.erp.domain.core.model.PayeeType;
 import com.motiveschina.erp.domain.core.model.FeeType;
 
@@ -48,6 +49,15 @@ public class OtherFeeDto {
 
     @Schema(description = "大货订单ID")
     private Long bulkOrderId;
+
+    @Schema(description = "关联类型")
+    private FeeRelationType feeRelationType;
+
+    @Schema(description = "归属客户ID")
+    private Long ownedCustomerId;
+
+    @Schema(description = "归属客户名称", accessMode = Schema.AccessMode.READ_ONLY)
+    private String ownedCustomerName;
 
     @Schema(description = "大货订单编号", accessMode = Schema.AccessMode.READ_ONLY)
     private String bulkOrderNo;

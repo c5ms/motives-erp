@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.develop.order;
 
+import com.motiveschina.erp.domain.develop.bom.SampleBom;
 import com.motiveschina.erp.domain.develop.delivery.SampleOrderDelivery;
 import com.motiveschina.erp.domain.develop.receive.SampleOrderReceipt;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
@@ -101,6 +102,10 @@ public class SampleOrder extends AbstractDomainRoot {
     @OneToMany(mappedBy = "sampleOrder", cascade = ALL, orphanRemoval = true)
     private List<SampleOrderReceipt> receipts = new ArrayList<>();
 
+    @OrderBy("id")
+    @OneToMany(mappedBy = "sampleOrder", cascade = ALL, orphanRemoval = true)
+    private List<SampleBom> boms = new ArrayList<>();
+
     public Optional<SampleOrderItem> findItem(Long itemId) {
         return items.stream().filter(item -> item.hasTheSameId(itemId)).findFirst();
     }
@@ -137,10 +142,6 @@ public class SampleOrder extends AbstractDomainRoot {
         return charge;
     }
 
-    public void submit() {
-        this.status = SampleOrderStatus.ONGOING;
-    }
-
     public void complete() {
         AssertionUtils.must(this.status != SampleOrderStatus.CANCELED, "已取消的打样单不能完成");
         this.status = SampleOrderStatus.COMPLETED;
@@ -158,6 +159,43 @@ public class SampleOrder extends AbstractDomainRoot {
         receipt.setSampleOrder(this);
         receipts.add(receipt);
         return receipt;
+    }
+
+    public SampleBom createBom() {
+        var bom = new SampleBom();
+        bom.setSampleOrder(this);
+        boms.add(bom);
+        return bom;
+    }
+
+    public Optional<SampleBom> findBom(Long bomId) {
+        return boms.stream().filter(bom -> bom.hasTheSameId(bomId)).findFirst();
+    }
+
+    public List<SampleBom> removeBoms(List<Long> bomIds) {
+        var removed = boms.stream().filter(bom -> bomIds.contains(bom.getId())).collect(Collectors.toList());
+        boms.removeAll(removed);
+        return removed;
+    }
+
+    public void submitNew() {
+        this.status = SampleOrderStatus.SUBMITTED;
+    }
+
+    public void schedule() {
+        this.status = SampleOrderStatus.SCHEDULED;
+    }
+
+    public void startProduction() {
+        this.status = SampleOrderStatus.IN_PRODUCTION;
+    }
+
+    public void qualityCheck() {
+        this.status = SampleOrderStatus.QUALITY_CHECK;
+    }
+
+    public boolean isAllBomReady() {
+        return boms.stream().allMatch(bom -> Boolean.TRUE.equals(bom.getIsReady()));
     }
 
     @PrePersist

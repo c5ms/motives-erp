@@ -132,7 +132,11 @@
             </div>
             <div class="grid grid-cols-2">
               <el-form-item label="我司品号" prop="internalArticle">
-                <el-input v-model.trim="materialEditor.data.internalArticle" clearable maxlength="100" />
+                <el-input v-model.trim="materialEditor.data.internalArticle" clearable maxlength="100">
+                  <template #append>
+                    <el-button type="success" :icon="Refresh" class="internal-article-gen-btn" @click="handleGenerateInternalArticle">生成</el-button>
+                  </template>
+                </el-input>
               </el-form-item>
             </div>
             <el-form-item label="备注" prop="remark">
@@ -233,7 +237,7 @@
 
 <script lang="ts" setup>
 import { onMounted, ref, useTemplateRef } from 'vue';
-import { Check, CircleCheck, CircleClose, CopyDocument, Delete, Plus, RefreshLeft, Search } from '@element-plus/icons-vue';
+import { Check, CircleCheck, CircleClose, CopyDocument, Delete, Plus, RefreshLeft, Search, Refresh } from '@element-plus/icons-vue';
 import type { FormInstance } from 'element-plus';
 import AppPage from '@/framework/layout/AppPage.vue';
 import AppGridView from '@/framework/component/AppGridView.vue';
@@ -350,6 +354,7 @@ const handleCopyMaterial = (material: MaterialDto) => {
     const copy = XEUtils.clone(material, true) as MaterialDto;
     delete copy.id;
     delete copy.status;
+    delete copy.internalArticle;
     materialEditor.edit(copy);
   } catch (e) {
     materialEditor.addError(e as Error);
@@ -424,8 +429,32 @@ const saveMaterial = async (material: MaterialDto) => {
   }
 };
 
+const handleGenerateInternalArticle = async () => {
+  try {
+    materialEditor.startWriting();
+    const generatedNo = await materialApi.generateInternalArticle();
+    materialEditor.data.internalArticle = generatedNo;
+  } catch (e) {
+    materialEditor.addError(e as Error);
+  } finally {
+    materialEditor.finishWriting();
+  }
+};
+
 onMounted(() => {
   loadMaterialTypes();
   queryMaterial();
 });
 </script>
+
+<style scoped>
+.internal-article-gen-btn {
+  background-color: #67c23a;
+  border-color: #67c23a;
+  color: #fff;
+}
+.internal-article-gen-btn:hover {
+  background-color: #85ce61;
+  border-color: #85ce61;
+}
+</style>

@@ -19,9 +19,9 @@ export const SystemPages = {
   material_type_mgr: 'material.type',
   material_mgr: 'material',
   material_register_order_mgr: 'material.register-order',
-  material_sample_order_mgr: 'material.sample-order',
   material_dev_order_mgr: 'material.dev-order',
   sample_order_mgr: 'develop.sample-order',
+  sample_material_request_mgr: 'develop.sample-material-request',
   sample_schedule_mgr: 'develop.sample-schedule',
   sample_usage_mgr: 'develop.sample-usage',
   bulk_quotation_mgr: 'bulk.quotation',
@@ -71,6 +71,9 @@ export const SystemPages = {
   payment_request_mgr: 'finance.payment-request',
   counterpart_report: 'finance.counterpart-report',
   garment_invoice_counterpart_mgr: 'finance.garment-invoice-counterpart',
+  
+  
+  purchase_testing_fee_report: 'report.purchase-testing-fee',
   
   
   purchase_approval_mgr: 'approval.purchase',

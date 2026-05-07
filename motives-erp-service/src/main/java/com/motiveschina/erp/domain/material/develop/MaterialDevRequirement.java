@@ -20,6 +20,13 @@ public class MaterialDevRequirement extends AbstractDomainRoot {
     @JoinColumn(name = "material_dev_order_id")
     private MaterialDevOrder materialDevOrder;
 
+    /**
+     * 物料名称（必填）
+     * 开发人员填写的期望物料名称，提交后自动生成调放样明细
+     */
+    @Column(name = "material_name", length = 200, nullable = false)
+    private String materialName;
+
     @Column(name = "garment_style", length = 200)
     private String garmentStyle;
 

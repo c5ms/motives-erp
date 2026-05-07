@@ -99,6 +99,7 @@
               {{ utils.formatter.money(row.amount ?? 0, { currency: row.currency || SystemConsts.currency_usd }) }}
             </span>
           </el-table-column>
+          <el-table-column label="币种" prop="currency" width="80" align="center" :formatter="appGridFormatter.dict(BizDictionary.Currency)" />
           <el-table-column label="付款方" prop="payerCompanyName" min-width="140" />
           <el-table-column label="收款方" min-width="160">
             <template #default="{ row }">
@@ -116,16 +117,16 @@
               <span v-else>-</span>
             </template>
           </el-table-column>
-          <el-table-column label="客户" prop="bulkOrderCustomerName" min-width="120">
+          <el-table-column label="客户" prop="ownedCustomerName" min-width="120">
             <template #default="{ row }">
-              <span>{{ row.bulkOrderCustomerName || '-' }}</span>
+              <span>{{ row.ownedCustomerName || '-' }}</span>
             </template>
           </el-table-column>
+          <el-table-column label="业务部门" prop="deptName" width="100" />
           <el-table-column label="业务人员" prop="userName" width="100" />
           <el-table-column label="备注" prop="remark" min-width="160" show-overflow-tooltip />
-          <el-table-column label="操作" v-slot="{ row }" align="center" fixed="right" width="180">
+          <el-table-column label="操作" v-slot="{ row }" align="center" fixed="right" width="150">
              <el-button-group>
-               <el-button v-if="canCreatePayment(row)" :icon="Money" type="primary" @click="handleCreatePayment(row)" />
                <el-button :icon="CopyDocument" @click="handleCopy(row)" />
                <el-button
                  :disabled="!OtherFeeService.canSubmit(row)"
@@ -155,7 +156,7 @@
 
 <script lang="ts" setup>
 import { onMounted, ref } from "vue";
-import { CircleCheck, CopyDocument, Delete, Money, Plus, RefreshLeft, Search } from "@element-plus/icons-vue";
+import { CircleCheck, CopyDocument, Delete, Plus, RefreshLeft, Search } from "@element-plus/icons-vue";
 import AppPage from "@/framework/layout/AppPage.vue";
 import AppTag from "@/framework/component/AppTag.vue";
 import AppGridView from "@/framework/component/AppGridView.vue";
@@ -301,27 +302,6 @@ const handleSubmit = async (row: OtherFeeDto) => {
     editor.merge(res);
     editor.addSuccess('费用登记已提交');
     await query();
-  } finally {
-    editor.finishWriting();
-  }
-};
-
-const canCreatePayment = (row: OtherFeeDto): boolean => {
-  return OtherFeeStatus.SUBMITTED.name === row.status
-    && !row.isPaid
-    && !row.paymentRequestId;
-};
-
-const handleCreatePayment = async (row: OtherFeeDto) => {
-  if (!row?.id) return;
-  await Notifier.messageConfirm("确定发起付款申请？");
-  try {
-    editor.startWriting();
-    // TODO: 调用付款申请API创建OTHER_FEE类型付款申请
-    editor.addSuccess("付款申请已创建");
-    await query();
-  } catch (e) {
-    editor.addError(e as Error);
   } finally {
     editor.finishWriting();
   }

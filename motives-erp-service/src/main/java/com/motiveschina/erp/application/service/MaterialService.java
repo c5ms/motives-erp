@@ -1,8 +1,10 @@
 package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.converter.MaterialConverter;
+import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.model.dto.MaterialDto;
 import com.motiveschina.erp.application.model.query.MaterialQuery;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
 import com.motiveschina.erp.domain.sys.material.MaterialStatus;
@@ -128,12 +130,14 @@ public class MaterialService {
             .and(StringUtils.isNotBlank(query.getInternalArticle()), (root, q, b) -> b.like(root.get("internalArticle"), "%" + query.getInternalArticle() + "%"))
             .and(StringUtils.isNotBlank(query.getKeyword()), (root, q, b) -> b.or(b.like(root.get("supplierArticle"), "%" + query.getKeyword() + "%"), b.like(root.get("internalArticle"), "%" + query.getKeyword() + "%")))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get("status"), query.getStatus()))
+            .and(Boolean.TRUE.equals(query.getUnboundOnly()), (root, q, b) -> b.isNull(root.get("materialDevOrder")))
+            .and(!Boolean.TRUE.equals(query.getUnboundOnly()) && Objects.nonNull(query.getMaterialDevOrderId()), (root, q, b) -> b.equal(root.get("materialDevOrder").get("id"), query.getMaterialDevOrderId()))
             .getSpec();
         return materialRepository.findAll(spec, pageable).map(materialConverter::toDto);
     }
 
     @Transactional(readOnly = true)
-    public Page<MaterialDto> search(String keyword, String category, Long supplierId, Long customerId, Pageable pageable) {
+    public Page<MaterialDto> search(String keyword, String category, Long supplierId, Long customerId, MaterialStatus status, Long materialDevOrderId, Boolean unboundOnly, Pageable pageable) {
         var spec = Specifications.query(Material.class)
             .and((root, q, b) -> b.or(
                 b.like(root.get("supplierArticle"), "%" + keyword + "%"),
@@ -144,7 +148,10 @@ public class MaterialService {
             .and(Objects.nonNull(category), (root, q, b) -> b.equal(root.get("materialType").get("code"), category))
             .and(Objects.nonNull(supplierId), (root, q, b) -> b.equal(root.get("supplier").get("id"), supplierId))
             .and(Objects.nonNull(customerId), (root, q, b) -> b.equal(root.get("customer").get("id"), customerId))
-            .and((root, q, b) -> b.equal(root.get("status"), MaterialStatus.ENABLED))
+            .and(Objects.nonNull(status), (root, q, b) -> b.equal(root.get("status"), status))
+            .and(Objects.isNull(status), (root, q, b) -> b.equal(root.get("status"), MaterialStatus.ENABLED))
+            .and(Boolean.TRUE.equals(unboundOnly), (root, q, b) -> b.isNull(root.get("materialDevOrder")))
+            .and(!Boolean.TRUE.equals(unboundOnly) && Objects.nonNull(materialDevOrderId), (root, q, b) -> b.equal(root.get("materialDevOrder").get("id"), materialDevOrderId))
             .getSpec();
         return materialRepository.findAll(spec, pageable).map(materialConverter::toDto);
     }
@@ -163,6 +170,10 @@ public class MaterialService {
         return materialRepository.findAll(spec, PageRequest.of(0, Integer.MAX_VALUE)).getContent().stream()
             .map(materialConverter::toDto)
             .toList();
+    }
+
+    public String generateInternalArticle() {
+        return ServiceUtils.nextNo(DomainConstants.BIZ_MATERIAL_INTERNAL_ARTICLE).toString();
     }
 
 }

@@ -31,5 +31,11 @@ public class MaterialQuery {
 
     @Schema(description = "状态")
     private MaterialStatus status;
+
+    @Schema(description = "物料开发单ID")
+    private Long materialDevOrderId;
+
+    @Schema(description = "是否未绑定开发单")
+    private Boolean unboundOnly;
 }
 
