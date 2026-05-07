@@ -113,9 +113,9 @@ export default createApplication({
         {label: "物料分类", name: SystemPages.material_type_mgr, path: "/MaterialTypeMgr", component: MaterialTypeMgr},
         {label: "物料档案", name: SystemPages.material_mgr, path: "/MaterialMgr", component: MaterialMgr},
         {label: "物料登记", name: SystemPages.material_register_order_mgr, path: "/MaterialRegisterOrderMgr", component: MaterialRegisterOrderMgr},
-        
-        {label: "物料调放样", name: SystemPages.material_sample_order_mgr, path: "/MaterialSampleOrderMgr", component: MaterialSampleOrderMgr},
-        {label: "物料开发单", name: SystemPages.material_dev_order_mgr, path: "/MaterialDevOrderMgr", component: MaterialDevOrderMgr}
+
+        {label: "物料开发单", name: SystemPages.material_dev_order_mgr, path: "/MaterialDevOrderMgr", component: MaterialDevOrderMgr},
+        {label: "物料调放样", name: SystemPages.material_sample_order_mgr, path: "/MaterialSampleOrderMgr", component: MaterialSampleOrderMgr}
       ]
     },
 
@@ -172,7 +172,7 @@ export default createApplication({
         {label: "出运委托", name: SystemPages.delivery_request_mgr, path: "/DeliveryRequestMgr", component: DeliveryRequestMgr},
         {label: "出运订舱", name: SystemPages.delivery_booking_mgr, path: "/DeliveryBookingMgr", component: DeliveryBookingMgr},
         {label: "申报要素", name: SystemPages.declaration_element_mgr, path: "/DeclarationElementMgr", component: DeclarationElementMgr},
-        
+
         {label: "加贸手册", name: SystemPages.sas_npts_eml_mgr, path: "/SasNptsEmlMgr", component: SasNptsEmlMgr},
         {label: "核注清单", name: SystemPages.sas_invt_head_mgr, path: "/SasInvtHeadMgr", component: SasInvtHeadMgr},
       ]
@@ -207,11 +207,11 @@ export default createApplication({
         {label: "发票登记", name: SystemPages.invoice_match_request_mgr, path: "/InvoiceMatchRequestMgr", component: InvoiceMatchRequestMgr},
         {label: "付款申请", name: SystemPages.payment_request_mgr, path: "/PaymentRequestMgr", component: PaymentRequestMgr},
         {label: "成衣发票对开", name: SystemPages.garment_invoice_counterpart_mgr, path: "/GarmentInvoiceCounterpartMgr", component: GarmentInvoiceCounterpartMgr, detailPath: "/GarmentInvoiceCounterpartEdit", detailComponent: GarmentInvoiceCounterpartEdit},
-        
+
       ]
     },
 
-    
+
     {
       label: "审批",
       icon: markRaw(Stamp),
@@ -219,6 +219,6 @@ export default createApplication({
         {label: "采购审批", name: SystemPages.purchase_approval_mgr, path: "/PurchaseApprovalMgr", component: PurchaseApprovalMgr},
       ]
     },
-    
+
   ]
 })
