@@ -83,7 +83,6 @@
       </el-table-column>
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="包装方式" prop="packing" width="90" />
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="备注" min-width="100" prop="remark" show-overflow-tooltip />
-      <el-table-column :formatter="appGridFormatter.dict(SysDictionary.BulkShipmentStatus)" align="center" label="运输状态" prop="status" width="90" />
       <el-table-column v-if="canEdit" align="center" fixed="right" label="操作" width="100">
         <template #default="{ row }">
           <el-button :icon="Delete" link type="danger" @click="handleRemove(row)">移除</el-button>

@@ -51,7 +51,7 @@
           <el-table-column label="结算状态" prop="isSettled" align="center" width="85" fixed="left" :formatter="appGridFormatter.yesOrNo('已结算', '未结算')" />
           <el-table-column label="最后出货" prop="isFinal" align="center" width="85" fixed="left" :formatter="appGridFormatter.yesOrNo('最后出货', '分批出货')" />
           <el-table-column label="成本单号" prop="bulkCost.no" width="130" fixed="left" />
-          <el-table-column label="成本单状态" prop="bulkCost.status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.BulkCostStatus)" />
+          <el-table-column label="成本状态" prop="bulkCost.status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.BulkCostStatus)" />
           <el-table-column label="客户" prop="customer.shortName" width="100" />
           <el-table-column label="款号" prop="style.styleNo" width="100" />
           <el-table-column label="款名" prop="style.styleName" width="120" />
