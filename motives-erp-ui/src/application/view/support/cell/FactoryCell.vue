@@ -5,9 +5,9 @@
         <app-tag v-if="showBizType" plain>加工厂</app-tag>
         <span>{{ props.factory?.shortName }}</span>
         <app-dict-render 
-          v-if="showRegion && factory?.isOversea !== undefined" 
+          v-if="showRegion && factory?.region" 
           :dictionary="SysDictionary.Region" 
-          :value="factory.isOversea ? 'OVERSEAS' : 'DOMESTIC'" 
+          :value="factory.region" 
         />
       </div>
       <el-button v-if="selectable" :icon="Search" link type="primary" @click="openSelect" />

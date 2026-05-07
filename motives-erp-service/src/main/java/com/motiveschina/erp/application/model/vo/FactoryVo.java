@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.vo;
 
+import com.motiveschina.erp.domain.core.model.Region;
 import com.motiveschina.erp.domain.sys.partner.PartnerStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -100,8 +101,8 @@ public class FactoryVo {
     @Schema(description = "全额成衣发票说明")
     private String fullGarmentInvoiceRemark;
 
-    @Schema(description = "是否海外")
-    private Boolean isOversea;
+    @Schema(description = "地域")
+    private Region region;
 
     @Schema(description = "付款方式")
     private String paymentMethod;

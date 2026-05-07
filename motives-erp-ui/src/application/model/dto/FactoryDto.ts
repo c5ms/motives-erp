@@ -20,7 +20,7 @@ export interface FactoryDto {
   mainProductTypes?: string;
   auditQualificationExpiry?: string;
   country?: string;
-  isOversea?: boolean;
+  region?: string;
   canProcessTradeManual?: boolean;
   isSampleFactory?: boolean;
   canAcceptFullGarmentInvoice?: boolean;

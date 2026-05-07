@@ -17,6 +17,7 @@ import com.motiveschina.erp.domain.financial.invoice.MaterialInvoiceCounterpartR
 import com.motiveschina.erp.domain.financial.invoice.MaterialInvoiceCounterpartRegisterRepository;
 import com.motiveschina.erp.domain.financial.invoice.MaterialInvoiceCounterpartRegisterStatus;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.model.Region;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.framework.core.Specifications;
@@ -177,7 +178,7 @@ public class MaterialInvoiceCounterpartRegisterService {
 
         var spec = Specifications.query(BulkShipment.class)
             .and((root, q, b) -> b.equal(root.get("settlementCompany").get("id"), query.getCompanyId()))
-            .and((root, q, b) -> b.equal(root.get("outboundFactory").get("isOversea"), false))
+            .and((root, q, b) -> b.equal(root.get("outboundFactory").get("region"), Region.DOMESTIC))
             .and((root, q, b) -> b.equal(root.get("isSettled"), true))
             .and((root, q, b) -> b.equal(root.get("isCost"), true))
             .and(StringUtils.isNotBlank(query.getNo()), (root, q, b) -> b.like(root.get("no").as(String.class), "%" + query.getNo().trim() + "%"))

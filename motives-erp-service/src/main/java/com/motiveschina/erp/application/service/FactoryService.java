@@ -55,7 +55,7 @@ public class FactoryService {
         factory.setMainProductTypes(dto.getMainProductTypes());
         factory.setAuditQualificationExpiry(dto.getAuditQualificationExpiry());
         factory.setCountry(dto.getCountry());
-        factory.setIsOversea(dto.getIsOversea());
+        factory.setRegion(dto.getRegion());
         factory.setCanProcessTradeManual(dto.getCanProcessTradeManual());
         factory.setIsSampleFactory(dto.getIsSampleFactory());
         factory.setCanAcceptFullGarmentInvoice(dto.getCanAcceptFullGarmentInvoice());

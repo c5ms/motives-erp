@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.motiveschina.erp.domain.core.model.Region;
 import com.motiveschina.erp.domain.sys.partner.PartnerStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
@@ -93,8 +94,8 @@ public class FactoryDto {
     @Schema(description = "所在国家")
     private String country;
 
-    @Schema(description = "是否海外")
-    private Boolean isOversea;
+    @Schema(description = "地域")
+    private Region region;
 
     @Schema(description = "加工贸易手册")
     private Boolean canProcessTradeManual;

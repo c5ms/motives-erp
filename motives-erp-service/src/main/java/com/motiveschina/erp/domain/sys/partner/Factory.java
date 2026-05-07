@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.sys.partner;
 
+import com.motiveschina.erp.domain.core.model.Region;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -184,10 +185,11 @@ public class Factory extends AbstractDomainRoot {
     private String fullGarmentInvoiceRemark;
 
     /**
-     * 是否海外
+     * 地域
      */
-    @Column(name = "is_oversea")
-    private Boolean isOversea = false;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "region", length = 20)
+    private Region region = Region.DOMESTIC;
 
     /**
      * 付款方式（审批流属性：付款方式）

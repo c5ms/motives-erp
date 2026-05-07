@@ -36,7 +36,7 @@
           <el-table-column label="国家" prop="country" width="100" :formatter="appGridFormatter.dict(bizDictionary.Country)" />
           <el-table-column label="电话" prop="phone" width="130" />
           <el-table-column label="人数" prop="employeeNumber" align="right" width="80" />
-          <el-table-column label="海外" prop="isOversea" align="center" width="70" :formatter="appGridFormatter.onTrue('是', 'success')" />
+          <el-table-column label="地域" prop="region" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.Region)" />
           <el-table-column label="进出口权" prop="hasImportExportRight" align="center" width="80" :formatter="appGridFormatter.onTrue('有', 'success')" />
           <el-table-column label="加贸手册" prop="canProcessTradeManual" align="center" width="80" :formatter="appGridFormatter.onTrue('可办', 'success')" />
           <el-table-column label="样品" prop="isSampleFactory" align="center" width="70" :formatter="appGridFormatter.onTrue('可做', 'success')" />
@@ -96,8 +96,8 @@
                     <el-form-item :rules="[{ required: true, message: '国家必填' }]" label="国家" prop="country">
                       <app-dict-select v-model="factoryEditor.data.country" :dictionary="bizDictionary.Country" clearable placeholder="请选择" />
                     </el-form-item>
-                    <el-form-item label="海外" prop="isOversea">
-                      <el-checkbox v-model="factoryEditor.data.isOversea" />
+                    <el-form-item :rules="[{ required: true, message: '地域必填' }]" label="地域" prop="region">
+                      <app-dict-select v-model="factoryEditor.data.region" :dictionary="SysDictionary.Region" clearable placeholder="请选择" />
                     </el-form-item>
                   </div>
                   <el-form-item label="电话" prop="phone">
