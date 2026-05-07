@@ -21,8 +21,8 @@
       <el-table-column v-slot="{ row }" label="款式" min-width="100">
         <style-cell :style="row.style" border />
       </el-table-column>
-      <el-table-column v-slot="{ row }" label="加工工厂" min-width="150">
-        <factory-cell v-if="row.factory" :factory="row.factory" border />
+      <el-table-column v-slot="{ row }" label="加工工厂" min-width="170">
+        <factory-cell v-if="row.factory" :factory="row.factory" border show-region />
       </el-table-column>
       <el-table-column v-slot="{ row }" label="客户" min-width="150">
         <customer-cell v-if="row.customer" :customer="row.customer" border />

@@ -48,8 +48,8 @@
           <el-table-column label="款式" v-slot="{ row }" width="200">
             <style-cell :style="row.style" border />
           </el-table-column>
-          <el-table-column label="排产工厂" v-slot="{ row }" width="200">
-            <factory-cell v-if="row.factory" :factory="row.factory" border />
+          <el-table-column label="排产工厂" v-slot="{ row }" width="220">
+            <factory-cell v-if="row.factory" :factory="row.factory" border show-region />
             <div v-else class="rich-cell-box">
               <span class="text-gray-500">尚未排产</span>
             </div>
