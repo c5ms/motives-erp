@@ -44,6 +44,7 @@ export interface ProductionScheduleDto {
   productionAmount?: number;
   contract?: Partial<ProductionContractDto>;
   status?: string;
+  region?: string;
   stockStatus?: string;
   deliveryStatus?: string;
   fees?: Array<ProductionContractFeeDto>;

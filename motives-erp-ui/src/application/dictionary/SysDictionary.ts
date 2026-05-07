@@ -92,6 +92,7 @@ import GarmentInvoiceCounterpartStatus from '@/application/model/enums/GarmentIn
 import OtherFeeCostStatus from '@/application/model/enums/OtherFeeCostStatus.ts';
 import Incoterms from '@/application/model/enums/Incoterms.ts';
 import FeeType from '@/application/model/enums/FeeType.ts';
+import Region from '@/application/model/enums/Region.ts';
 
 export default {
   MaterialStockType: Dictionary.fromObject(MaterialStockType),
@@ -187,4 +188,5 @@ export default {
   OtherFeeCostStatus: Dictionary.fromObject(OtherFeeCostStatus),
   Incoterms: Dictionary.fromObject(Incoterms),
   FeeType: Dictionary.fromObject(FeeType),
+  Region: Dictionary.fromObject(Region),
 };

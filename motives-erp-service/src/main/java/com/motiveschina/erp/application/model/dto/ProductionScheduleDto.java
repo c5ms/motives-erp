@@ -10,6 +10,7 @@ import com.motiveschina.erp.application.model.vo.SasNptsEmlHeadVo;
 import com.motiveschina.erp.application.model.vo.StyleVo;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleStatus;
 import com.motiveschina.erp.domain.core.model.CompleteStatus;
+import com.motiveschina.erp.domain.core.model.Region;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -100,6 +101,9 @@ public class ProductionScheduleDto {
 
     @Schema(description = "排产状态")
     private ProductionScheduleStatus status;
+
+    @Schema(description = "生产地域")
+    private Region region;
 
     @Schema(description = "核料状态")
     private CompleteStatus stockStatus;

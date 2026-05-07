@@ -11,6 +11,9 @@
         <app-grid-param label="排产状态">
           <app-dict-select v-model="scheduleGridParams.query.status" :dictionary="SysDictionary.ProductionScheduleStatus" clearable placeholder="全部" />
         </app-grid-param>
+        <app-grid-param label="生产地域">
+          <app-dict-select v-model="scheduleGridParams.query.region" :dictionary="SysDictionary.Region" clearable placeholder="全部" />
+        </app-grid-param>
         <app-grid-param label="客户">
           <customer-select-v2 v-model="scheduleGridParams.query.customerId" clearable placeholder="全部" />
         </app-grid-param>

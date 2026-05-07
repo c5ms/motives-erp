@@ -4,6 +4,7 @@ import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.CompleteStatus;
 import com.motiveschina.erp.domain.core.model.ContractAmount;
+import com.motiveschina.erp.domain.core.model.Region;
 import com.motiveschina.erp.domain.customs.SasNptsEmlHead;
 import com.motiveschina.erp.domain.production.report.ProductionReport;
 import com.motiveschina.erp.domain.sys.partner.Customer;
@@ -164,6 +165,13 @@ public class ProductionSchedule extends AbstractDomainRoot {
     @Enumerated(EnumType.STRING)
     @Column(name = "status")
     private ProductionScheduleStatus status = ProductionScheduleStatus.DRAFT;
+
+    /**
+     * 生产地域：标记生产所在地，从 factory.isOversea 推断，用于查询筛选和统计报表
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "production_region", length = 20)
+    private Region region = Region.DOMESTIC;
 
     /**
      * 核料状态

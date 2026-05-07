@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.model.query;
 
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleStatus;
 import com.motiveschina.erp.domain.core.model.CompleteStatus;
+import com.motiveschina.erp.domain.core.model.Region;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -32,6 +33,9 @@ public class ProductionScheduleQuery {
 
     @Schema(description = "排产状态")
     private ProductionScheduleStatus status;
+
+    @Schema(description = "生产地域")
+    private Region region;
 
     @Schema(description = "合同 ID")
     private Long contractId;

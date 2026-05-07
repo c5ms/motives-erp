@@ -7,5 +7,6 @@ export interface ProductionScheduleQuery {
   po?: string;
   contractStatus?: string;
   status?: string;
+  region?: string;
   contractId?: number;
 }

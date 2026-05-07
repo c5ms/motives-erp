@@ -218,8 +218,10 @@ public class FinancialCostCalculator {
         var amount = shipment.getProcessingCost();
         var paymentFactory = shipment.getPaymentFactory();
 
-        var productionRegion = inferProductionRegion(shipment);
-        var ledger = productionRegion == Region.DOMESTIC
+        var region = shipment.getProductionSchedule() != null 
+            ? shipment.getProductionSchedule().getRegion() 
+            : Region.DOMESTIC;
+        var ledger = region == Region.DOMESTIC
             ? ShipmentCostLedger.ofDomestic()
             : ShipmentCostLedger.ofOverseas();
 
@@ -267,8 +269,10 @@ public class FinancialCostCalculator {
         var company = shipment.getSettlementCompany();
         var amountUsd = shipment.getAllocatedTaxCostUsd();
 
-        var productionRegion = inferProductionRegion(shipment);
-        var ledger = productionRegion == Region.DOMESTIC
+        var region = shipment.getProductionSchedule() != null 
+            ? shipment.getProductionSchedule().getRegion() 
+            : Region.DOMESTIC;
+        var ledger = region == Region.DOMESTIC
             ? ShipmentCostLedger.ofDomestic()
             : ShipmentCostLedger.ofOverseas();
 
@@ -310,13 +314,15 @@ public class FinancialCostCalculator {
 
         var company = shipment.getSettlementCompany();
 
-        var productionRegion = inferProductionRegion(shipment);
+        var region = shipment.getProductionSchedule() != null 
+            ? shipment.getProductionSchedule().getRegion() 
+            : Region.DOMESTIC;
 
         var commissionAmounts = List.of(shipment.getCommissionCost1Usd(), shipment.getCommissionCost2Usd());
         for (var commissionAmount : commissionAmounts) {
             if (NumberUtil.isLessOrEqual(commissionAmount, BigDecimal.ZERO)) continue;
 
-            var ledger = productionRegion == Region.DOMESTIC
+            var ledger = region == Region.DOMESTIC
                 ? ShipmentCostLedger.ofDomestic()
                 : ShipmentCostLedger.ofOverseas();
 
@@ -458,8 +464,10 @@ public class FinancialCostCalculator {
         return materialCostAggregates.stream()
             .filter(MaterialCostAggregate::hasAmount)
             .map(agg -> {
-                var productionRegion = inferProductionRegion(agg.shipment);
-                var ledger = productionRegion == Region.DOMESTIC
+                var region = agg.shipment.getProductionSchedule() != null 
+                    ? agg.shipment.getProductionSchedule().getRegion() 
+                    : Region.DOMESTIC;
+                var ledger = region == Region.DOMESTIC
                     ? ShipmentCostLedger.ofDomestic()
                     : ShipmentCostLedger.ofOverseas();
 
@@ -492,8 +500,10 @@ public class FinancialCostCalculator {
     }
 
     private ShipmentCostLedger buildShippingLedger(ShippingCostAggregate agg) {
-        var productionRegion = inferProductionRegion(agg.shipment);
-        var ledger = productionRegion == Region.DOMESTIC
+        var region = agg.shipment.getProductionSchedule() != null 
+            ? agg.shipment.getProductionSchedule().getRegion() 
+            : Region.DOMESTIC;
+        var ledger = region == Region.DOMESTIC
             ? ShipmentCostLedger.ofDomestic()
             : ShipmentCostLedger.ofOverseas();
 
@@ -520,8 +530,10 @@ public class FinancialCostCalculator {
         return markupAggregates.stream()
             .filter(IntercompanyMarkupAggregate::hasAmount)
             .map(agg -> {
-                var productionRegion = inferProductionRegion(agg.shipment);
-                var ledger = productionRegion == Region.DOMESTIC
+                var region = agg.shipment.getProductionSchedule() != null 
+                    ? agg.shipment.getProductionSchedule().getRegion() 
+                    : Region.DOMESTIC;
+                var ledger = region == Region.DOMESTIC
                     ? ShipmentCostLedger.ofDomestic()
                     : ShipmentCostLedger.ofOverseas();
 
@@ -778,25 +790,5 @@ public class FinancialCostCalculator {
                 // 暂不处理：业务确认不使用
             }
         }
-    }
-
-    /**
-     * 推断生产地域
-     * <p>
-     * 规则：从 shipment.getProductionSchedule().getFactory().isOverseas() 判断
-     * <br>
-     * 规则：工厂 isOverseas=true → OVERSEAS，否则 DOMESTIC
-     * <br>
-     * 规则：无法推断时默认 DOMESTIC
-     * </p>
-     */
-    private Region inferProductionRegion(BulkShipment shipment) {
-        if (shipment.getProductionSchedule() == null
-            || shipment.getProductionSchedule().getFactory() == null) {
-            return Region.DOMESTIC;
-        }
-
-        var factory = shipment.getProductionSchedule().getFactory();
-        return BooleanUtil.isTrue(factory.getIsOversea()) ? Region.OVERSEAS : Region.DOMESTIC;
     }
 }

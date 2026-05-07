@@ -21,6 +21,7 @@ import com.motiveschina.erp.domain.production.schedule.ProductionScheduleItem;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleStatus;
 import com.motiveschina.erp.domain.core.model.CompleteStatus;
+import com.motiveschina.erp.domain.core.model.Region;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -64,6 +65,7 @@ public class ProductionScheduleService {
             .and(StrUtil.isNotBlank(query.getPo()), (root, q, b) -> b.like(root.get(ProductionSchedule.Fields.bulkOrder).get("po"), "%" + query.getPo() + "%"))
             .and(Objects.nonNull(query.getContractId()), (root, q, b) -> b.equal(root.get(ProductionSchedule.Fields.contract).get("id"), query.getContractId()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(ProductionSchedule.Fields.status), query.getStatus()))
+            .and(Objects.nonNull(query.getRegion()), (root, q, b) -> b.equal(root.get(ProductionSchedule.Fields.region), query.getRegion()))
             .getSpec();
         var page = productionScheduleRepository.findAll(spec, pageable);
         return page.map(productionScheduleConverter::toDto);
@@ -79,7 +81,9 @@ public class ProductionScheduleService {
         AssertionUtils.must(schedule.getStockStatus() == CompleteStatus.PENDING,
             "该排产已进入核料流程，不允许修改");
 
-        schedule.setFactory(factoryRepository.require(dto.getFactoryId()));
+        var factory = factoryRepository.require(dto.getFactoryId());
+        schedule.setFactory(factory);
+        schedule.setRegion(factory.getIsOversea() ? Region.OVERSEAS : Region.DOMESTIC);
         schedule.setDeliveryDate(dto.getDeliveryDate());
         schedule.setUnitPrice(dto.getUnitPrice());
         schedule.setCurrency(dto.getCurrency());
