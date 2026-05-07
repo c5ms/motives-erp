@@ -257,7 +257,7 @@ public class BulkCostConverter {
             dto.setBulkOrder(BeanUtil.copyProperties(entity.getBulkOrder(), BulkOrderVo.class));
         }
 
-        // 出运费用分摊明细
+        // 出运运输成本分摊明细
         if (entity.getFreightCosts() != null && !entity.getFreightCosts().isEmpty()) {
             dto.setFreightCosts(entity.getFreightCosts().stream()
                 .map(this::toFreightCostDto)

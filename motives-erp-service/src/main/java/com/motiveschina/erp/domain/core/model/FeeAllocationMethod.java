@@ -3,7 +3,7 @@ package com.motiveschina.erp.domain.core.model;
 import com.motiveschina.erp.framework.core.DomainEnum;
 
 /**
- * 费用分摊方式
+ * 运输成本分摊方式
  */
 public enum FeeAllocationMethod implements DomainEnum {
     /**

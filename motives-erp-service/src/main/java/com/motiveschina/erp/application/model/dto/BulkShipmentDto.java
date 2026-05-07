@@ -229,7 +229,7 @@ public class BulkShipmentDto {
     @Schema(description = "报关税金(USD) = 报关单价 × 税率 × 数量（成本核算统一用美元）")
     private BigDecimal customsTaxAmount;
 
-    @Schema(description = "物料出口费用分摊(USD)")
+    @Schema(description = "物料出口运输成本分摊(USD)")
     private BigDecimal allocatedMaterialExportCostUsd;
 
     @Schema(description = "成本单价（美元）")

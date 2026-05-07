@@ -47,7 +47,7 @@ import java.util.List;
  *   <li>追溯收料明细、结算单、合同来源</li>
  *   <li>FIFO扣减台账余额</li>
  *   <li>计算物料消耗成本（原币/USD）</li>
- *   <li>关联物料出运费用分摊</li>
+ *   <li>关联物料出运运输成本分摊</li>
  * </ul>
  */
 @Table(name = "bulk_cost_material")
@@ -194,7 +194,7 @@ public class BulkMaterialCost extends AbstractDomainRoot {
     private BigDecimal consumeAmountUsd = BigDecimal.ZERO;
 
     /**
-     * 出运费用分摊明细集合
+     * 出运运输成本分摊明细集合
      * <p>
      * 物料出运产生的船务费用（海运费、报关费、港杂费等）分摊到本物料成本明细
      * </p>

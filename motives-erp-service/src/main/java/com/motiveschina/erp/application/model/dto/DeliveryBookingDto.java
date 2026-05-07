@@ -58,7 +58,7 @@ public class DeliveryBookingDto {
     @Schema(description = "报关模式")
     private DeliveryTradeMode tradeMode;
 
-    @Schema(description = "费用分摊方式")
+    @Schema(description = "运输成本分摊方式")
     private FeeAllocationMethod feeAllocationMethod;
 
     @Schema(description = "备注")
@@ -92,7 +92,7 @@ public class DeliveryBookingDto {
     private DeliveryBookingStatus status;
 
     @Valid
-    @Schema(description = "费用预计")
+    @Schema(description = "运输成本预计")
     private List<DeliveryBookingFeeDto> fees;
 
 

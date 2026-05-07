@@ -70,7 +70,7 @@ public class DeliveryBookingVo {
     @Schema(description = "发票号列表")
     private List<String> invoiceNos;
 
-    @Schema(description = "费用分摊方式")
+    @Schema(description = "运输成本分摊方式")
     private FeeAllocationMethod feeAllocationMethod;
 
     @Schema(description = "状态")
