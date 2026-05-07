@@ -228,7 +228,7 @@ public class FinancialCostCalculator {
         ledger.setShipment(shipment);
         ledger.setOwnerCompany(company);
         ledger.setOwnerType(OwnerType.COMPANY);
-        ledger.setIsOverseas(company.getIsOverseas());
+        ledger.setOwnerRegion(company.getRegion());
         ledger.setCounterpartyFactory(paymentFactory);
         ledger.setCounterpartyType(paymentFactory != null ? CounterpartyType.FACTORY : null);
         ledger.setCostType(CostType.PROCESSING_RAW);
@@ -279,7 +279,7 @@ public class FinancialCostCalculator {
         ledger.setShipment(shipment);
         ledger.setOwnerCompany(company);
         ledger.setOwnerType(OwnerType.COMPANY);
-        ledger.setIsOverseas(company.getIsOverseas());
+        ledger.setOwnerRegion(company.getRegion());
         ledger.setCostType(CostType.TAX);
         ledger.setGoodType(DeliveryGoodType.BULK);
         ledger.setAmount(Money.of(Money.USD, amountUsd));
@@ -329,7 +329,7 @@ public class FinancialCostCalculator {
             ledger.setShipment(shipment);
             ledger.setOwnerCompany(company);
             ledger.setOwnerType(OwnerType.COMPANY);
-            ledger.setIsOverseas(company.getIsOverseas());
+            ledger.setOwnerRegion(company.getRegion());
             ledger.setCostType(CostType.COMMISSION);
             ledger.setGoodType(DeliveryGoodType.BULK);
             ledger.setAmount(Money.of(Money.USD, commissionAmount));
@@ -380,7 +380,7 @@ public class FinancialCostCalculator {
         ledger.setShipment(null);
         ledger.setOwnerCompany(payerCompany);
         ledger.setOwnerType(OwnerType.COMPANY);
-        ledger.setIsOverseas(payerCompany.getIsOverseas());
+        ledger.setOwnerRegion(payerCompany.getRegion());
         ledger.setCostType(CostType.OTHER);
         ledger.setGoodType(DeliveryGoodType.BULK);
         ledger.setAmount(Money.of(currency, otherFee.getAmount()));
@@ -474,7 +474,7 @@ public class FinancialCostCalculator {
                 ledger.setShipment(agg.shipment);
                 ledger.setOwnerCompany(agg.company);
                 ledger.setOwnerType(OwnerType.COMPANY);
-                ledger.setIsOverseas(agg.company.getIsOverseas());
+                ledger.setOwnerRegion(agg.company.getRegion());
                 ledger.setCounterpartySupplier(agg.supplier);
                 ledger.setCounterpartyType(agg.supplier != null ? CounterpartyType.SUPPLIER : null);
                 ledger.setCostType(agg.category == MaterialCategory.FABRIC
@@ -510,7 +510,7 @@ public class FinancialCostCalculator {
         ledger.setShipment(agg.shipment);
         ledger.setOwnerCompany(agg.payer);
         ledger.setOwnerType(OwnerType.COMPANY);
-        ledger.setIsOverseas(agg.payer.getIsOverseas());
+        ledger.setOwnerRegion(agg.payer.getRegion());
         ledger.setCounterpartyType(CounterpartyType.FORWARDER);
         ledger.setCounterpartyForwarder(agg.forwarder);
         ledger.setIncoterms(parseIncoterms(agg.shipment.getIncoterms()));
@@ -540,7 +540,7 @@ public class FinancialCostCalculator {
                 ledger.setShipment(agg.shipment);
                 ledger.setOwnerCompany(agg.buyer);
                 ledger.setOwnerType(OwnerType.COMPANY);
-                ledger.setIsOverseas(agg.buyer.getIsOverseas());
+                ledger.setOwnerRegion(agg.buyer.getRegion());
                 ledger.setCounterpartyType(CounterpartyType.COMPANY);
                 ledger.setCounterpartyCompany(agg.seller);
                 ledger.setCostType(agg.category == MaterialCategory.FABRIC

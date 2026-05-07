@@ -28,7 +28,7 @@ public class ShipmentCostLedgerConverter {
         dto.setId(entity.getId());
 
         dto.setOwnerType(entity.getOwnerType() != null ? entity.getOwnerType().name() : null);
-        dto.setIsOverseas(entity.getIsOverseas());
+        dto.setOwnerRegion(entity.getOwnerRegion() != null ? entity.getOwnerRegion().name() : null);
 
         dto.setCounterpartyType(entity.getCounterpartyType() != null ? entity.getCounterpartyType().name() : null);
 

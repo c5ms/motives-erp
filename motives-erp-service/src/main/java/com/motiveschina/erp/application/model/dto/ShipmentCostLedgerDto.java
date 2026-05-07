@@ -32,8 +32,8 @@ public class ShipmentCostLedgerDto {
     @Schema(description = "归属主体名称")
     private String ownerName;
 
-    @Schema(description = "是否国外主体")
-    private Boolean isOverseas;
+    @Schema(description = "主体地域")
+    private String ownerRegion;
 
     @Schema(description = "交易对手-公司ID")
     private Long counterpartyCompanyId;

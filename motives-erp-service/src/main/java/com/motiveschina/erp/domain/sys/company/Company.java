@@ -101,6 +101,10 @@ public class Company extends AbstractDomainRoot {
         return this.region == Region.OVERSEAS;
     }
 
+    public Boolean getIsOverseas() {
+        return this.region == Region.OVERSEAS;
+    }
+
     public void enable() {
         AssertionUtils.must(this.status == CompanyStatus.DISABLED, "公司状态无效");
         this.status = CompanyStatus.ENABLED;

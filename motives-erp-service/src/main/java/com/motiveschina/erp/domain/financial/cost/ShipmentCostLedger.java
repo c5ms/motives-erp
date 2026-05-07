@@ -86,9 +86,10 @@ public class ShipmentCostLedger extends AbstractDomainRoot {
     @Column(name = "is_internal")
     private Boolean isInternal;
 
-    // 海外主体标记：冗余字段，从 ownerCompany.isOverseas 继承，用于快速筛选国内/海外主体成本账
-    @Column(name = "is_overseas")
-    private Boolean isOverseas;
+    // 主体地域：标记成本归属主体的地域，从 ownerCompany.region 继承，用于快速筛选国内/海外主体成本账
+    @Enumerated(EnumType.STRING)
+    @Column(name = "owner_region", length = 20)
+    private Region ownerRegion = Region.DOMESTIC;
 
     // 成本类型：财务视角下的成本分类，财务报表查询的主要维度
     @Enumerated(EnumType.STRING)
@@ -105,10 +106,10 @@ public class ShipmentCostLedger extends AbstractDomainRoot {
     @Column(name = "good_type", length = 20)
     private DeliveryGoodType goodType;
 
-    // 生产地域：标记生产所在地，从 shipment.factory.isOversea 推断，影响汇率和币种计算规则
+    // 生产地域：标记生产所在地，从 shipment.factory.region 推断，影响汇率和币种计算规则
     @Enumerated(EnumType.STRING)
     @Column(name = "production_region", length = 20)
-    private Region region;
+    private Region productionRegion = Region.DOMESTIC;
 
     // 价格条款：国际贸易条款，标记费用分摊规则
     @Enumerated(EnumType.STRING)
@@ -213,7 +214,7 @@ public class ShipmentCostLedger extends AbstractDomainRoot {
     /**
      * 创建国内生产成本账
      * <p>
-     * 场景：国内工厂生产（工厂 isOverseas=false）
+     * 场景：国内工厂生产（工厂 region=DOMESTIC）
      * <br>
      * 规则：物料成本、加工费多为人民币，汇率必需
      * <br>
@@ -222,14 +223,14 @@ public class ShipmentCostLedger extends AbstractDomainRoot {
      */
     public static ShipmentCostLedger ofDomestic() {
         var ledger = new ShipmentCostLedger();
-        ledger.setRegion(Region.DOMESTIC);
+        ledger.setProductionRegion(Region.DOMESTIC);
         return ledger;
     }
 
     /**
      * 创建海外生产成本账
      * <p>
-     * 场景：海外工厂生产（工厂 isOverseas=true）
+     * 场景：海外工厂生产（工厂 region=OVERSEAS）
      * <br>
      * 规则：物料成本、加工费多为美金，汇率可选
      * <br>
@@ -238,7 +239,7 @@ public class ShipmentCostLedger extends AbstractDomainRoot {
      */
     public static ShipmentCostLedger ofOverseas() {
         var ledger = new ShipmentCostLedger();
-        ledger.setRegion(Region.OVERSEAS);
+        ledger.setProductionRegion(Region.OVERSEAS);
         return ledger;
     }
 

@@ -167,7 +167,7 @@ public class ProductionSchedule extends AbstractDomainRoot {
     private ProductionScheduleStatus status = ProductionScheduleStatus.DRAFT;
 
     /**
-     * 生产地域：标记生产所在地，从 factory.isOversea 推断，用于查询筛选和统计报表
+     * 生产地域：标记生产所在地，从 factory.region 推断，用于查询筛选和统计报表
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "production_region", length = 20)

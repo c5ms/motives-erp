@@ -19,6 +19,7 @@ import com.motiveschina.erp.domain.material.shipment.MaterialShipmentRepository;
 import com.motiveschina.erp.domain.core.model.BusinessMode;
 import com.motiveschina.erp.domain.core.model.CounterpartyType;
 import com.motiveschina.erp.domain.core.model.OwnerType;
+import com.motiveschina.erp.domain.core.model.Region;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -196,10 +197,10 @@ public class ProfitManager {
         // 规则：从 Repository 读取成本账
         var costLedgers = costLedgerRepository.findByShipmentId(shipment.getId());
 
-        // 公式：国内成本 = Σ(costLedgers WHERE isOverseas=false)
+        // 公式：国内成本 = Σ(costLedgers WHERE ownerRegion=DOMESTIC)
         var domesticCostUsd = sumDomesticCosts(costLedgers);
 
-        // 公式：国外成本 = Σ(costLedgers WHERE isOverseas=true)
+        // 公式：国外成本 = Σ(costLedgers WHERE ownerRegion=OVERSEAS)
         var overseasCostUsd = sumOverseasCosts(costLedgers);
 
         // 公式：全部成本 = Σ(costLedgers)
@@ -442,12 +443,12 @@ public class ProfitManager {
     /**
      * 汇总国内成本
      * <p>
-     * 公式：国内成本 = Σ(costLedgers WHERE isOverseas=false)
+     * 公式：国内成本 = Σ(costLedgers WHERE ownerRegion=DOMESTIC)
      * </p>
      */
     private BigDecimal sumDomesticCosts(List<ShipmentCostLedger> costLedgers) {
         return costLedgers.stream()
-            .filter(c -> !Boolean.TRUE.equals(c.getIsOverseas()))
+            .filter(c -> c.getOwnerRegion() == Region.DOMESTIC)
             .map(c -> c.getAmountUsd() != null ? c.getAmountUsd() : BigDecimal.ZERO)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
@@ -455,12 +456,12 @@ public class ProfitManager {
     /**
      * 汇总国外成本
      * <p>
-     * 公式：国外成本 = Σ(costLedgers WHERE isOverseas=true)
+     * 公式：国外成本 = Σ(costLedgers WHERE ownerRegion=OVERSEAS)
      * </p>
      */
     private BigDecimal sumOverseasCosts(List<ShipmentCostLedger> costLedgers) {
         return costLedgers.stream()
-            .filter(c -> Boolean.TRUE.equals(c.getIsOverseas()))
+            .filter(c -> c.getOwnerRegion() == Region.OVERSEAS)
             .map(c -> c.getAmountUsd() != null ? c.getAmountUsd() : BigDecimal.ZERO)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
     }

@@ -83,7 +83,7 @@ public class ProductionScheduleService {
 
         var factory = factoryRepository.require(dto.getFactoryId());
         schedule.setFactory(factory);
-        schedule.setRegion(factory.getIsOversea() ? Region.OVERSEAS : Region.DOMESTIC);
+        schedule.setRegion(factory.getRegion());
         schedule.setDeliveryDate(dto.getDeliveryDate());
         schedule.setUnitPrice(dto.getUnitPrice());
         schedule.setCurrency(dto.getCurrency());

@@ -210,7 +210,7 @@ public class MaterialInvoiceCounterpartRegisterService {
 
         var materialCosts = bulkMaterialCostRepository.findByBulkShipment_IdIn(bulkShipmentIds);
         var materialCostIds = materialCosts.stream()
-            .filter(mc -> mc.getFactory() != null && !Boolean.TRUE.equals(mc.getFactory().getIsOversea()))
+            .filter(mc -> mc.getFactory() != null && mc.getFactory().getRegion() == Region.DOMESTIC)
             .map(BulkMaterialCost::getId)
             .filter(Objects::nonNull)
             .collect(Collectors.toList());
@@ -218,7 +218,7 @@ public class MaterialInvoiceCounterpartRegisterService {
 
         entity.getItems().clear();
         for (var mc : materialCosts) {
-            if (mc.getFactory() == null || Boolean.TRUE.equals(mc.getFactory().getIsOversea())) continue;
+            if (mc.getFactory() == null || mc.getFactory().getRegion() == Region.OVERSEAS) continue;
             var item = new MaterialInvoiceCounterpartRegisterItem();
             item.setRegister(entity);
             item.setMaterialCost(mc);

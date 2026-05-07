@@ -5,7 +5,7 @@ export interface ShipmentCostLedgerDto {
   ownerFactoryId?: number;
   ownerType?: string;
   ownerName?: string;
-  isOverseas?: boolean;
+  ownerRegion?: string;
   counterpartyCompanyId?: number;
   counterpartySupplierId?: number;
   counterpartyFactoryId?: number;

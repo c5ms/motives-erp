@@ -8,6 +8,7 @@ import com.motiveschina.erp.domain.financial.invoice.GarmentInvoiceCounterpartIt
 import com.motiveschina.erp.domain.financial.invoice.GarmentInvoiceCounterpartRepository;
 import com.motiveschina.erp.domain.financial.invoice.GarmentInvoiceCounterpartStatus;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.model.Region;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -73,7 +74,7 @@ public class GarmentInvoiceCounterpartManager {
      * 检查出货单是否满足对开条件
      */
     private boolean canCreateCounterpart(BulkShipment shipment) {
-        if (shipment.getOutboundFactory() == null || Boolean.TRUE.equals(shipment.getOutboundFactory().getIsOversea())) {
+        if (shipment.getOutboundFactory() == null || shipment.getOutboundFactory().getRegion() == Region.OVERSEAS) {
             return false;
         }
         if (!Boolean.TRUE.equals(shipment.getIsSettled())) {

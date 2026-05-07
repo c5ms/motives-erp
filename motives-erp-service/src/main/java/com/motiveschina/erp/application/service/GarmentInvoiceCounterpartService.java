@@ -17,6 +17,7 @@ import com.motiveschina.erp.domain.financial.invoice.InvoiceRepository;
 import com.motiveschina.erp.domain.financial.invoice.InvoiceUsageDetail;
 import com.motiveschina.erp.domain.financial.invoice.InvoiceUsageDetailRepository;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.model.Region;
 import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -141,7 +142,7 @@ public class GarmentInvoiceCounterpartService {
             .orElseThrow(() -> BusinessException.of("出货单不存在"));
 
         AssertionUtils.must(!repository.existsByShipmentId(shipmentId), "出货单已存在对开记录");
-        AssertionUtils.must(shipment.getOutboundFactory() != null && !Boolean.TRUE.equals(shipment.getOutboundFactory().getIsOversea()), "出货工厂必须是国内工厂");
+        AssertionUtils.must(shipment.getOutboundFactory() != null && shipment.getOutboundFactory().getRegion() == Region.DOMESTIC, "出货工厂必须是国内工厂");
         AssertionUtils.must(Boolean.TRUE.equals(shipment.getIsSettled()), "出货单未结算");
         AssertionUtils.must(Boolean.TRUE.equals(shipment.getIsCost()), "出货单未做成本");
 
@@ -320,7 +321,7 @@ public class GarmentInvoiceCounterpartService {
 
     // 规则：出货工厂为国内工厂 + 已结算 + 已做成本 + 加工合同币种为CNY，方可创建对开记录
     private boolean canCreateCounterpart(BulkShipment shipment) {
-        if (shipment.getOutboundFactory() == null || Boolean.TRUE.equals(shipment.getOutboundFactory().getIsOversea())) {
+        if (shipment.getOutboundFactory() == null || shipment.getOutboundFactory().getRegion() == Region.OVERSEAS) {
             return false;
         }
         if (!Boolean.TRUE.equals(shipment.getIsSettled())) {

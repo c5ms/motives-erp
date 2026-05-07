@@ -13,6 +13,7 @@ import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
 import com.motiveschina.erp.domain.core.model.CostType;
 import com.motiveschina.erp.domain.core.model.Money;
+import com.motiveschina.erp.domain.core.model.Region;
 import com.motiveschina.erp.domain.financial.cost.ShipmentCostLedger;
 import com.motiveschina.erp.domain.financial.cost.ShipmentCostLedgerRepository;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
@@ -245,31 +246,31 @@ public class FinancialCostReportService {
     }
 
     private boolean isDomesticUsdFabricCost(ShipmentCostLedger ledger) {
-        return !Boolean.TRUE.equals(ledger.getIsOverseas())
+        return ledger.getOwnerRegion() == Region.DOMESTIC
             && !Money.isRmb(ledger.getAmount().getCurrency())
             && ledger.getCostType() == CostType.FABRIC_RAW;
     }
 
     private boolean isDomesticUsdAccessoryCost(ShipmentCostLedger ledger) {
-        return !Boolean.TRUE.equals(ledger.getIsOverseas())
+        return ledger.getOwnerRegion() == Region.DOMESTIC
             && !Money.isRmb(ledger.getAmount().getCurrency())
             && ledger.getCostType() == CostType.ACCESSORY_RAW;
     }
 
     private boolean isDomesticRmbFabricCost(ShipmentCostLedger ledger) {
-        return !Boolean.TRUE.equals(ledger.getIsOverseas())
+        return ledger.getOwnerRegion() == Region.DOMESTIC
             && Money.isRmb(ledger.getAmount().getCurrency())
             && ledger.getCostType() == CostType.FABRIC_RAW;
     }
 
     private boolean isDomesticRmbAccessoryCost(ShipmentCostLedger ledger) {
-        return !Boolean.TRUE.equals(ledger.getIsOverseas())
+        return ledger.getOwnerRegion() == Region.DOMESTIC
             && Money.isRmb(ledger.getAmount().getCurrency())
             && ledger.getCostType() == CostType.ACCESSORY_RAW;
     }
 
     private boolean isDomesticRmbProcessingCost(ShipmentCostLedger ledger) {
-        return !Boolean.TRUE.equals(ledger.getIsOverseas())
+        return ledger.getOwnerRegion() == Region.DOMESTIC
             && Money.isRmb(ledger.getAmount().getCurrency())
             && ledger.getCostType() == CostType.PROCESSING_RAW;
     }
