@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.vo;
 
+import com.motiveschina.erp.domain.core.model.Region;
 import com.motiveschina.erp.domain.sys.company.CompanyStatus;
 import lombok.Data;
 
@@ -21,7 +22,7 @@ public class CompanyVo {
     private String bankAddress;
     private String swiftCode;
     private String bankAccount;
-    private Boolean isOverseas;
+    private Region region;
     private CompanyStatus status;
 }
 

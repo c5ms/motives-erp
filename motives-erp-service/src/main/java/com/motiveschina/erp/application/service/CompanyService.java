@@ -48,7 +48,7 @@ public class CompanyService {
         company.setBankAddress(dto.getBankAddress());
         company.setSwiftCode(dto.getSwiftCode());
         company.setBankAccount(dto.getBankAccount());
-company.setIsOverseas(dto.getIsOverseas());
+        company.setRegion(dto.getRegion());
         company.setDisplayOrder(dto.getDisplayOrder() != null ? dto.getDisplayOrder() : 0);
 
         companyRepository.save(company);

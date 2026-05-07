@@ -37,7 +37,7 @@
           <el-table-column label="电话" prop="phone" width="130" />
           <el-table-column label="大货" prop="isBulk" align="center" width="70" :formatter="appGridFormatter.onTrue('是', 'success')" />
           <el-table-column label="样品" prop="isSample" align="center" width="70" :formatter="appGridFormatter.onTrue('是', 'success')" />
-          <el-table-column label="海外" prop="isOversea" align="center" width="70" :formatter="appGridFormatter.onTrue('是', 'success')" />
+          <el-table-column label="地域" prop="region" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.Region)" />
           <el-table-column label="面料" prop="isFabric" align="center" width="70" :formatter="appGridFormatter.onTrue('是', 'success')" />
           <el-table-column label="辅料" prop="isAccessory" align="center" width="70" :formatter="appGridFormatter.onTrue('是', 'success')" />
           <el-table-column label="预付定金" prop="requiresAdvancePayment" align="center" width="80" :formatter="appGridFormatter.onTrue('需要', 'success')" />
@@ -108,8 +108,8 @@
                   <el-form-item label="电话" prop="phone">
                     <el-input v-model.trim="supplierEditor.data.phone" clearable maxlength="50" />
                   </el-form-item>
-                  <el-form-item label="海外" prop="isOversea">
-                    <el-checkbox v-model="supplierEditor.data.isOversea" />
+                  <el-form-item :rules="[{ required: true, message: '地域必填' }]" label="地域" prop="region">
+                    <app-dict-select v-model="supplierEditor.data.region" :dictionary="SysDictionary.Region" clearable placeholder="请选择" />
                   </el-form-item>
                   <el-form-item label="GRS认证" prop="isGrsCertification">
                     <el-checkbox v-model="supplierEditor.data.isGrsCertification" />

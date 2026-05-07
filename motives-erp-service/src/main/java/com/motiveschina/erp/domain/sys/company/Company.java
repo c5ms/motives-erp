@@ -1,6 +1,6 @@
 package com.motiveschina.erp.domain.sys.company;
 
-import cn.hutool.core.util.BooleanUtil;
+import com.motiveschina.erp.domain.core.model.Region;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
@@ -79,14 +79,12 @@ public class Company extends AbstractDomainRoot {
     @Column(name = "bank_account", length = 100)
     private String bankAccount;
 
-/**
-     * 是否为国外公司
-     * <p>
-     * 用于物料台账筛选：当出运订舱的买方为国外公司时，记录物料出口出运台账
-     * </p>
+    /**
+     * 地域
      */
-    @Column(name = "is_overseas", columnDefinition = "boolean default false")
-    private Boolean isOverseas = false;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "region", length = 20)
+    private Region region = Region.DOMESTIC;
 
     @Column(name = "display_order")
     private Integer displayOrder = 0;
@@ -96,11 +94,11 @@ public class Company extends AbstractDomainRoot {
     private CompanyStatus status = CompanyStatus.DRAFT;
 
     public boolean isDomestic() {
-        return BooleanUtil.isFalse(this.isOverseas);
+        return this.region == Region.DOMESTIC;
     }
 
     public boolean isOverseas() {
-        return BooleanUtil.isTrue(this.isOverseas);
+        return this.region == Region.OVERSEAS;
     }
 
     public void enable() {

@@ -64,7 +64,7 @@ public class SupplierService {
         supplier.setPaymentTerm(dto.getPaymentTerm());
         supplier.setSettlementCurrency(dto.getSettlementCurrency());
         supplier.setCountry(dto.getCountry());
-        supplier.setIsOversea(dto.getIsOversea());
+        supplier.setRegion(dto.getRegion());
         supplier.setBank(dto.getBank());
         supplier.setBankAddress(dto.getBankAddress());
         supplier.setBankAccount(dto.getBankAccount());

@@ -355,7 +355,7 @@ const props = defineProps<{
 }>();
 
 const isMaterial = computed(() => props.booking?.goodType === 'MATERIAL');
-const isOverseasBooking = computed(() => props.booking?.buyer?.isOverseas === true);
+const isOverseasBooking = computed(() => props.booking?.buyer?.region === 'OVERSEAS');
 const shipments = ref<BulkCostDto[]>([]);
 const materialShipments = ref<MaterialShipmentDto[]>([]);
 const feeAllocations = ref<Record<number, DeliveryBookingFeeAllocationDto[]>>({});

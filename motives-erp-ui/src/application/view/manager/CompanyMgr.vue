@@ -37,12 +37,7 @@
           <el-table-column label="签约地" prop="signingLocation"/>
           <el-table-column label="银行名称" prop="bankName"/>
           <el-table-column label="联系人" prop="contactPerson" width="100"/>
-          <el-table-column label="是否国外" prop="isOverseas" align="center" width="80">
-            <template #default="{row}">
-              <el-tag v-if="row.isOverseas" type="success" size="small">是</el-tag>
-              <el-tag v-else type="info" size="small">否</el-tag>
-            </template>
-          </el-table-column>
+          <el-table-column label="地域" prop="region" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.Region)"/>
           <el-table-column label="排序" prop="displayOrder" align="center" width="80"/>
           <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.CompanyStatus)"/>
           <el-table-column label="操作" v-slot="{row}" align="center" fixed="right" width="130">
@@ -119,8 +114,8 @@
               <el-form-item label="银行账号" prop="bankAccount">
                 <el-input v-model.trim="companyEditor.data.bankAccount" clearable maxlength="100"/>
               </el-form-item>
-              <el-form-item label="是否国外公司" prop="isOverseas">
-                <el-switch v-model="companyEditor.data.isOverseas"/>
+              <el-form-item :rules="[{ required: true, message: '地域必填' }]" label="地域" prop="region">
+                <app-dict-select v-model="companyEditor.data.region" :dictionary="SysDictionary.Region" clearable placeholder="请选择" />
               </el-form-item>
               <el-form-item label="显示排序" prop="displayOrder">
                 <el-input-number v-model="companyEditor.data.displayOrder" :min="0" :max="9999" controls-position="right"/>

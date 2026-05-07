@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.motiveschina.erp.domain.core.model.Region;
 import com.motiveschina.erp.domain.sys.company.CompanyStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
@@ -80,8 +81,8 @@ public class CompanyDto {
     @Schema(description = "是否默认")
     private Boolean isDefault;
 
-    @Schema(description = "是否国外公司")
-    private Boolean isOverseas;
+    @Schema(description = "地域")
+    private Region region;
 
     @Schema(description = "显示排序")
     private Integer displayOrder;

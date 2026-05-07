@@ -16,7 +16,7 @@ export interface CompanyDto {
   swiftCode?: string;
   bankAccount?: string;
   isDefault?: boolean;
-  isOverseas?: boolean;
+  region?: string;
   displayOrder?: number;
   status?: string;
 }

@@ -31,7 +31,7 @@ export interface SupplierDto {
   paymentTerm?: string;
   settlementCurrency?: string;
   country?: string;
-  isOversea?: boolean;
+  region?: string;
   bank?: string;
   bankAddress?: string;
   bankAccount?: string;
