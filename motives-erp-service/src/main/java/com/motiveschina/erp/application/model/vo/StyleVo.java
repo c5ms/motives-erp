@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.vo;
 
+import com.motiveschina.erp.domain.core.model.StyleCategory;
 import com.motiveschina.erp.domain.sys.style.StyleStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -31,6 +32,9 @@ public class StyleVo {
 
     @Schema(description = "备注")
     private String remark;
+
+    @Schema(description = "款式分类")
+    private StyleCategory styleCategory;
 
     @Schema(description = "款式图文件ID")
     private Long styleImageFileId;

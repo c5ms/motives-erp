@@ -28,6 +28,9 @@
         <app-grid-param label="状态">
           <app-dict-select v-model="styleGridParams.query.status" :dictionary="SysDictionary.StyleStatus" clearable placeholder="全部" />
         </app-grid-param>
+        <app-grid-param label="款式分类">
+          <app-dict-select v-model="styleGridParams.query.styleCategory" :dictionary="SysDictionary.StyleCategory" clearable placeholder="全部" />
+        </app-grid-param>
       </template>
       <template #title>
         <el-button :icon="Plus" type="primary" @click="handleCreateStyle()">新建</el-button>
@@ -62,6 +65,10 @@
                 <div class="flex items-center gap-1">
                   <span class="text-gray-500 w-18 shrink-0">季节/年份：</span>
                   <span class="font-medium text-gray-800 truncate">{{ style.styleSeason || '-' }} / {{ style.styleYear || '-' }}</span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <span class="text-gray-500 w-18 shrink-0">分类：</span>
+                  <app-dict-render :dictionary="SysDictionary.StyleCategory" :value="style.styleCategory" />
                 </div>
                 <div v-if="style.garmentUnit" class="flex items-center gap-1">
                   <span class="text-gray-500 w-18 shrink-0">成衣单位：</span>
@@ -113,7 +120,10 @@
               <el-form-item :rules="[{ required: true, message: '款式年份必填' }]" label="款式年份" prop="styleYear">
                 <el-input type="number" v-model="styleEditor.data.styleYear" :controls="false" :min="2000" :max="2100" placeholder="如2025" />
               </el-form-item>
-              <el-form-item :rules="[{ required: true, message: '款式名称必填' }]" label="款式名称" prop="styleName" class="col-span-2">
+              <el-form-item :rules="[{ required: true, message: '款式分类必填' }]" label="款式分类" prop="styleCategory">
+                <app-dict-select v-model="styleEditor.data.styleCategory" :dictionary="SysDictionary.StyleCategory" placeholder="请选择款式分类" />
+              </el-form-item>
+              <el-form-item :rules="[{ required: true, message: '款式名称必填' }]" label="款式名称" prop="styleName" >
                 <el-input v-model.trim="styleEditor.data.styleName" clearable maxlength="200" />
               </el-form-item>
               <el-form-item label="成衣单位" prop="garmentUnit">

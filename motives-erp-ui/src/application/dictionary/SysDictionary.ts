@@ -53,6 +53,7 @@ import StockTransactionType from '@/application/model/enums/StockTransactionType
 import StockTransactionBiz from '@/application/model/enums/StockTransactionBiz.ts';
 import StockTransferOrderStatus from '@/application/model/enums/StockTransferOrderStatus.ts';
 import StyleStatus from '@/application/model/enums/StyleStatus.ts';
+import StyleCategory from '@/application/model/enums/StyleCategory.ts';
 import SampleOrderStatus from '@/application/model/enums/SampleOrderStatus.ts';
 import SampleOrderType from '@/application/model/enums/SampleOrderType.ts';
 import SampleOrderResult from '@/application/model/enums/SampleOrderResult.ts';
@@ -147,6 +148,7 @@ export default {
   StockTransactionBiz: Dictionary.fromObject(StockTransactionBiz),
   StockTransferOrderStatus: Dictionary.fromObject(StockTransferOrderStatus),
   StyleStatus: Dictionary.fromObject(StyleStatus),
+  StyleCategory: Dictionary.fromObject(StyleCategory),
   SampleOrderStatus: Dictionary.fromObject(SampleOrderStatus),
   SampleOrderType: Dictionary.fromObject(SampleOrderType),
   SampleOrderResult: Dictionary.fromObject(SampleOrderResult),

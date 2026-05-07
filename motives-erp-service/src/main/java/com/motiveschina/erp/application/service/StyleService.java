@@ -1,8 +1,10 @@
 package com.motiveschina.erp.application.service;
+
 import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.converter.StyleConverter;
 import com.motiveschina.erp.application.model.dto.StyleDto;
 import com.motiveschina.erp.application.model.query.StyleQuery;
+import com.motiveschina.erp.domain.core.model.StyleCategory;
 import com.motiveschina.erp.domain.sys.file.SysFileRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.style.Style;
@@ -41,6 +43,7 @@ public class StyleService {
                 .and(StringUtils.isNotBlank(query.getStyleName()), (r, q, b) -> b.like(r.get(Style.Fields.styleName), "%" + query.getStyleName() + "%"))
                 .and(StringUtils.isNotBlank(query.getStyleSeason()), (r, q, b) -> b.like(r.get(Style.Fields.styleSeason), "%" + query.getStyleSeason() + "%"))
                 .and(Objects.nonNull(query.getStyleYear()), (r, q, b) -> b.equal(r.get(Style.Fields.styleYear), query.getStyleYear()))
+                .and(Objects.nonNull(query.getStyleCategory()), (r, q, b) -> b.equal(r.get(Style.Fields.styleCategory), query.getStyleCategory()))
                 .and(Objects.nonNull(query.getStatus()), (r, q, b) -> b.equal(r.get(Style.Fields.status), query.getStatus()))
                 .getSpec();
         return styleRepository.findAll(spec, pageable).map(styleConverter::toDto);
@@ -63,6 +66,7 @@ public class StyleService {
         style.setStyleName(dto.getStyleName());
         style.setStyleSeason(dto.getStyleSeason());
         style.setStyleYear(dto.getStyleYear());
+        style.setStyleCategory(dto.getStyleCategory());
         style.setGarmentUnit(dto.getGarmentUnit());
         style.setStyleDescription(dto.getStyleDescription());
         style.setRemark(dto.getRemark());

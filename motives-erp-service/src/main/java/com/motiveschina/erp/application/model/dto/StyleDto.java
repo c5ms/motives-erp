@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.SysFileVo;
+import com.motiveschina.erp.domain.core.model.StyleCategory;
 import com.motiveschina.erp.domain.sys.style.StyleStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
@@ -54,6 +55,10 @@ public class StyleDto {
     @Size(max = 20)
     @Schema(description = "成衣单位")
     private String garmentUnit;
+
+    @NotNull(message = "款式分类不能为空")
+    @Schema(description = "款式分类")
+    private StyleCategory styleCategory;
 
     @Schema(description = "状态", accessMode = Schema.AccessMode.READ_ONLY)
     private StyleStatus status;

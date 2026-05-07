@@ -112,31 +112,6 @@ public class PriceCalculator {
     }
 
     /**
-     * bu
-     * 计算出口金额（用于预览/检查）
-     * <p>
-     * 公式：出口金额 = 基础单价 / 成本率 × 出运数量
-     * </p>
-     */
-    public BigDecimal calculateAdjustedAmount(MaterialShipment shipment, BigDecimal costRate) {
-        AssertionUtils.must(NumberUtil.isGreater(costRate, BigDecimal.ZERO), "成本率必须大于0");
-
-        var baseUnitPrice = getBaseUnitPrice(shipment);
-        if (baseUnitPrice == null || NumberUtil.isLessOrEqual(baseUnitPrice, BigDecimal.ZERO)) {
-            return null;
-        }
-
-        if (shipment.getShipQuantity() == null || NumberUtil.isLessOrEqual(shipment.getShipQuantity(), BigDecimal.ZERO)) {
-            return null;
-        }
-
-        // 公式：出口金额 = 基础单价 / 成本率 × 出运数量
-        var adjustedUnitPrice = baseUnitPrice.divide(costRate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-        return adjustedUnitPrice.multiply(shipment.getShipQuantity())
-            .setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-    }
-
-    /**
      * 计算成衣单件平均成本
      * <p>
      * 场景：查询出货单列表时，计算单件平均成本用于展示

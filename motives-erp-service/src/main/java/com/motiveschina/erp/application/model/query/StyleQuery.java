@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.query;
 
+import com.motiveschina.erp.domain.core.model.StyleCategory;
 import com.motiveschina.erp.domain.sys.style.StyleStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -22,6 +23,9 @@ public class StyleQuery {
 
     @Schema(description = "款式年份")
     private Integer styleYear;
+
+    @Schema(description = "款式分类")
+    private StyleCategory styleCategory;
 
     @Schema(description = "状态")
     private StyleStatus status;

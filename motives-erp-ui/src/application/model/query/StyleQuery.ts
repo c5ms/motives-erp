@@ -4,5 +4,6 @@ export interface StyleQuery {
   styleName?: string;
   styleSeason?: string;
   styleYear?: number;
+  styleCategory?: string;
   status?: string;
 }

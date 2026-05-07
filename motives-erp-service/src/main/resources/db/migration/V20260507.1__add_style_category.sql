@@ -1,0 +1,1 @@
+ALTER TABLE sys_style ADD COLUMN style_category VARCHAR(20) NOT NULL DEFAULT 'SUIT';

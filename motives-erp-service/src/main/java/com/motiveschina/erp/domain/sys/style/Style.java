@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.sys.style;
 
+import com.motiveschina.erp.domain.core.model.StyleCategory;
 import com.motiveschina.erp.domain.sys.file.SysFile;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -47,6 +48,10 @@ public class Style extends AbstractDomainRoot {
     @ManyToOne(fetch = LAZY)
     @JoinColumn(name = "style_image_file_id")
     private SysFile styleImageFile;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "style_category", length = 20)
+    private StyleCategory styleCategory = StyleCategory.SUIT;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
