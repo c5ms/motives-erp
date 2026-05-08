@@ -10,9 +10,9 @@
         <span>品名: <b>{{ entry.material?.invoiceName || '-' }}</b></span>
       </div>
       <div class="flex items-center gap-4 text-sm mt-2">
-        <span>合同数量: <b class="text-blue-700">{{ fmtNum(entry.purchaseQty ?? 0) }}</b></span>
-        <span>已收数量: <b class="text-green-600">{{ fmtNum(entry.settledQty ?? 0) }}</b></span>
-        <span>待收数量: <b class="text-orange-600">{{ fmtNum((entry.effectivePurchaseQty ?? 0) - (entry.settledQty ?? 0)) }}</b></span>
+        <span>合同数量: <b class="text-blue-700">{{ fmtNum(getBaseUnitQty(entry.purchaseQty, entry.material?.conversionRate)) }}</b> {{ getBaseUnit(entry.material) }}</span>
+        <span>已收数量: <b class="text-green-600">{{ fmtNum(entry.settledQty ?? 0) }}</b> {{ getBaseUnit(entry.material) }}</span>
+        <span>待收数量: <b class="text-orange-600">{{ fmtNum(getBaseUnitQty(entry.purchaseQty, entry.material?.conversionRate) - (entry.settledQty ?? 0)) }}</b> {{ getBaseUnit(entry.material) }}</span>
       </div>
     </div>
 
@@ -80,6 +80,7 @@ import useDataGrid from "@/framework/util/useDataGrid";
 import materialReceiptApi from "@/application/api/materialReceiptApi";
 import Notifier from "@/framework/util/Notifier";
 import utils from "@/framework/util/Utils";
+import BizDictionary from "@/application/dictionary/BizDictionary";
 import type {PurchaseOrderEntryDto} from "@/application/model/dto/PurchaseOrderEntryDto";
 import type {ProductionMaterialRequestDto} from "@/application/model/dto/ProductionMaterialRequestDto";
 
@@ -109,6 +110,16 @@ const requestGrid = useDataGrid<ProductionMaterialRequestDto & {dispatchQty?: nu
 const totalDispatchQty = ref<number>();
 
 const fmtNum = (v: number) => utils.formatter.number(v, {digits: 2});
+
+const getBaseUnit = (material?: any) => {
+  return BizDictionary.MaterialUnit.findLabel(material?.baseUnit) || material?.baseUnit || '-';
+};
+
+const getBaseUnitQty = (purchaseQty: number | undefined, conversionRate: number | undefined) => {
+  const qty = purchaseQty ?? 0;
+  const rate = conversionRate ?? 1;
+  return qty * rate;
+};
 
 const isBulkBomRequest = (row: ProductionMaterialRequestDto) => {
   return row.bulkBom != null;

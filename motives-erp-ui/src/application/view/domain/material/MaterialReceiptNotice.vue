@@ -302,7 +302,7 @@ const supplierGroups = computed<SupplierNoticeGroup[]>(() => {
       invoiceName: s(item.material?.invoiceName),
       specification: s(item.material?.specification),
       composition: s(item.material?.composition),
-      unit: BizDictionary.MaterialUnit.findLabel(item.material?.purchaseUnit) || s(item.material?.purchaseUnit),
+      unit: BizDictionary.MaterialUnit.findLabel(item.material?.baseUnit) || s(item.material?.baseUnit),
       dispatchQty: n(item.dispatchQty),
     });
     group.totalQty += n(item.dispatchQty);
@@ -319,7 +319,7 @@ const factoryGroups = computed<FactoryNoticeGroup[]>(() => {
   for (const item of props.receipt.items) {
     const factoryId = item.receiveFactory?.id || 0;
     const factoryName = item.receiveFactory?.shortName || item.receiveFactory?.name || '未知工厂';
-    const unit = BizDictionary.MaterialUnit.findLabel(item.material?.purchaseUnit) || s(item.material?.purchaseUnit);
+    const unit = BizDictionary.MaterialUnit.findLabel(item.material?.baseUnit) || s(item.material?.baseUnit);
 
     if (!factoryMap.has(factoryId)) {
       factoryMap.set(factoryId, { factoryId, factoryName, items: [], totalQty: 0, unit });
@@ -348,7 +348,7 @@ const totalDispatchQty = computed(() => {
 
 const totalUnit = computed(() => {
   if (!props.receipt?.items || props.receipt.items.length === 0) return '';
-  const unit = props.receipt.items[0].material?.purchaseUnit;
+  const unit = props.receipt.items[0].material?.baseUnit;
   return BizDictionary.MaterialUnit.findLabel(unit) || s(unit);
 });
 

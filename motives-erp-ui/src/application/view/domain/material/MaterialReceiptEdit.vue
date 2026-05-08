@@ -87,8 +87,16 @@
           <el-table-column label="颜色" prop="material.color" width="100"/>
           <el-table-column label="规格" prop="material.specification" width="120"/>
           <el-table-column label="成分" prop="material.composition" width="120"/>
-          <el-table-column label="采购数量" prop="purchaseQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
-          <el-table-column label="结算数量" prop="settledQty" width="100" align="right" :formatter="appGridFormatter.number(2)"/>
+          <el-table-column label="采购数量" width="120" align="right">
+          <template #default="{row}">
+            {{ fmtNum((row.purchaseQty ?? 0) * (row.material?.conversionRate ?? 1)) }} {{ getBaseUnit(row.material) }}
+          </template>
+        </el-table-column>
+        <el-table-column label="结算数量" width="120" align="right">
+          <template #default="{row}">
+            {{ fmtNum(row.settledQty ?? 0) }} {{ getBaseUnit(row.material) }}
+          </template>
+        </el-table-column>
           <el-table-column label="收料情况" width="350" fixed="right">
             <template #default="{row}">
               <div class="flex items-center gap-2">
@@ -176,6 +184,12 @@ const emits = defineEmits(['saved', 'deleted']);
 
 const detail = useDataDetail<MaterialReceiptDto>();
 const entriesGrid = useDataGrid<PurchaseOrderEntryDto>();
+
+const fmtNum = (v: number) => utils.formatter.number(v, {digits: 2});
+
+const getBaseUnit = (material?: any) => {
+  return BizDictionary.MaterialUnit.findLabel(material?.baseUnit) || material?.baseUnit || '-';
+};
 
 const contract = ref<PurchaseOrderDto | null>(null);
 const contractLoading = ref(false);
