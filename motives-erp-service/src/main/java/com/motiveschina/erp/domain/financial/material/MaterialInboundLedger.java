@@ -155,7 +155,7 @@ public class MaterialInboundLedger extends AbstractDomainRoot {
     private BigDecimal inQty = BigDecimal.ZERO;
 
     /**
-     * 入账金额，公式：入账数量 × 开票单价，用途：采购成本入账金额
+     * 入账金额，公式：入账数量 × 开票单价（基本单位单价），用途：采购成本入账金额
      */
     @Column(name = "in_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal inAmount = BigDecimal.ZERO;
@@ -253,7 +253,7 @@ public class MaterialInboundLedger extends AbstractDomainRoot {
      * <br>
      * 规则：出账金额由入账单价计算
      * <br>
-     * 公式：出账金额 = 出账数量 × 入账单价
+     * 公式：出账金额 = 出账数量 × 入账单价（基本单位单价）
      * </p>
      */
     public void ledgerOut(MaterialInboundBizType bizType, BigDecimal qty, LocalDate businessDate, Long bulkMaterialCostId, Long materialShipmentId) {

@@ -231,10 +231,14 @@ public class MaterialReceiptService {
             var dispatchQty = item.getDispatchQty() != null ? item.getDispatchQty() : BigDecimal.ZERO;
             batch.setExpectedQty(dispatchQty);
             batch.setDispatchQty(dispatchQty);
-            batch.setContractUnitPrice(contractUnitPrice);
+            // 公式：基本单位单价 = 采购单位单价 / 换算率
+            var conversionRate = productionMaterialRequest.getMaterial().getConversionRate();
+            var baseUnitPrice = NumberUtil.div(contractUnitPrice, conversionRate);
+            batch.setContractUnitPrice(baseUnitPrice);
             batch.setSettledQty(dispatchQty);
-            batch.setSettledUnitPrice(contractUnitPrice);
-            batch.setSettledAmount(NumberUtil.mul(dispatchQty, contractUnitPrice));
+            batch.setSettledUnitPrice(baseUnitPrice);
+            // 公式：结算金额 = 发料数量 × 基本单位单价
+            batch.setSettledAmount(NumberUtil.mul(dispatchQty, baseUnitPrice));
 
             receipt.getItems().add(batch);
         }
@@ -264,10 +268,14 @@ public class MaterialReceiptService {
         batch.setExpectedQty(command.getReceiveQty());
         batch.setDispatchQty(command.getReceiveQty());
         batch.setReceiveQty(command.getReceiveQty());
-        batch.setContractUnitPrice(contractUnitPrice);
+        // 公式：基本单位单价 = 采购单位单价 / 换算率
+        var conversionRate = purchaseOrderEntry.getMaterial().getConversionRate();
+        var baseUnitPrice = NumberUtil.div(contractUnitPrice, conversionRate);
+        batch.setContractUnitPrice(baseUnitPrice);
         batch.setSettledQty(command.getReceiveQty());
-        batch.setSettledUnitPrice(contractUnitPrice);
-        batch.setSettledAmount(NumberUtil.mul(command.getReceiveQty(), contractUnitPrice));
+        batch.setSettledUnitPrice(baseUnitPrice);
+        // 公式：结算金额 = 收料数量 × 基本单位单价
+        batch.setSettledAmount(NumberUtil.mul(command.getReceiveQty(), baseUnitPrice));
 
         receipt.getItems().add(batch);
         var saved = materialReceiptRepository.save(receipt);

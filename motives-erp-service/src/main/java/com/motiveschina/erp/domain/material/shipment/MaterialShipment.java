@@ -179,7 +179,7 @@ public class MaterialShipment extends AbstractDomainRoot {
     @PrePersist
     @PreUpdate
     public void tidy() {
-        // 公式：总金额 = 报关单价 × 出运数量
+        // 公式：总金额 = 出运数量 × 报关单价（基本单位单价）
         if (customsUnitPrice != null && shipQuantity != null && shipQuantity.compareTo(BigDecimal.ZERO) > 0) {
             totalAmount = customsUnitPrice.multiply(shipQuantity).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
         } else {

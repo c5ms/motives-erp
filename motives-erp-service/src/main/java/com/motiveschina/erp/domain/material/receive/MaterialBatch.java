@@ -155,6 +155,7 @@ public class MaterialBatch extends AbstractDomainRoot {
         BigDecimal totalSettledAmount = NumberUtil.add(this.settledAmount, this.totalFeeAmount);
 
         if (settledQty != null && settledQty.compareTo(BigDecimal.ZERO) > 0 && totalSettledAmount != null) {
+            // 公式：开票单价 = 总结算金额 / 结算数量（基本单位单价）
             this.invoiceUnitPrice = totalSettledAmount.divide(settledQty, DomainConstants.INVOICE_UNIT_PRICE_SCALE, java.math.RoundingMode.DOWN);
         } else {
             this.invoiceUnitPrice = null;
@@ -166,6 +167,7 @@ public class MaterialBatch extends AbstractDomainRoot {
         this.settledUnitPrice = settledUnitPrice;
         this.totalFeeAmount = totalFeeAmount != null ? totalFeeAmount : BigDecimal.ZERO;
         this.settlementRemark = settlementRemark;
+        // 公式：结算金额 = 结算数量 × 结算单价（基本单位单价）
         this.settledAmount = NumberUtil.mul(settledQty, settledUnitPrice);
         tidy();
     }

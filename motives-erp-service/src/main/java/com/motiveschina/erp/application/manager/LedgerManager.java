@@ -69,7 +69,7 @@ public class LedgerManager {
 
                 var inboundLedger = new MaterialInboundLedger();
                 inboundLedger.syncFromMaterialBatch(item);
-                // 公式：成本台账入账金额 = 结算数量 × 开票单价
+                // 公式：成本台账入账金额 = 结算数量 × 开票单价（基本单位单价）
                 var inAmount = NumberUtil.mul(item.getSettledQty(), item.getInvoiceUnitPrice());
                 inboundLedger.ledgerIn(MaterialInboundBizType.SETTLEMENT, item.getSettledQty(), inAmount, settlement.getSettlementDate(), item);
 
@@ -210,11 +210,11 @@ public class LedgerManager {
         }
 
         var qty = NumberUtil.nullToZero(shipment.getShipQuantity());
-        // 公式：成本金额 = 出运数量 × 开票单价
+        // 公式：成本金额 = 出运数量 × 开票单价（基本单位单价）
         var invoiceUnitPrice = receiptItem != null ? NumberUtil.nullToZero(receiptItem.getInvoiceUnitPrice()) : BigDecimal.ZERO;
         var originalAmount = NumberUtil.mul(qty, invoiceUnitPrice);
 
-        // 公式：出口金额 = 出运数量 × 报关单价
+        // 公式：出口金额 = 出运数量 × 报关单价（基本单位单价）
         var customsUnitPrice = NumberUtil.nullToZero(shipment.getCustomsUnitPrice());
         var exportAmount = NumberUtil.mul(qty, customsUnitPrice);
 
