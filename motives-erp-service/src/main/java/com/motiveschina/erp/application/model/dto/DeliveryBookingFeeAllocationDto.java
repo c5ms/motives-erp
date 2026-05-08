@@ -7,7 +7,7 @@ import lombok.Data;
 import java.math.BigDecimal;
 
 @Data
-@Schema(description = "费用分摊明细")
+@Schema(description = "运输成本分摊明细")
 public class DeliveryBookingFeeAllocationDto {
 
     @Schema(description = "ID")

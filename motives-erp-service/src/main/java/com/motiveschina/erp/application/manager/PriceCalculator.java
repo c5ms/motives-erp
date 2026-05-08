@@ -25,13 +25,13 @@ import java.util.stream.Collectors;
  *
  * <h3>核心概念</h3>
  * <ul>
- *   <li>公式：物料成本单价 = (开票单价 > 0 ? 开票单价 : 合同单价) + 分摊费用单价</li>
- *   <li>公式：分摊费用单价 = 分摊费用总额 / 出运数量</li>
+ *   <li>公式：物料成本单价 = (开票单价 > 0 ? 开票单价 : 合同单价) + 运输成本单价</li>
+ *   <li>公式：运输成本单价 = 运输成本总额 / 出运数量</li>
  *   <li>公式：报关单价 = 成本单价 / 成本率</li>
  *   <li>公式：清关单价 = 成本单价</li>
- *   <li>公式：单件成衣成本 = Σ(物料单价 × 大货单耗 / 换算率) + 加工费单价 + 分摊费用单价</li>
+ *   <li>公式：单件成衣成本 = Σ(物料单价 × 大货单耗 / 换算率) + 加工费单价 + 运输成本单价</li>
  *   <li>规则：开票单价优先，合同单价兜底</li>
- *   <li>规则：分摊费用为空或出运数量为0时不计入成本单价</li>
+ *   <li>规则：运输成本为空或出运数量为0时不计入成本单价</li>
  * </ul>
  *
  * <h3>触发场景</h3>
@@ -68,11 +68,11 @@ public class PriceCalculator {
     }
 
     /**
-     * 计算分摊费用单价（物料出运）
+     * 计算运输成本单价（物料出运）
      * <p>
-     * 公式：分摊费用单价 = 分摊费用总额 / 出运数量
+     * 公式：运输成本单价 = 运输成本总额 / 出运数量
      * <br>
-     * 规则：分摊费用为空或出运数量为0时返回 null
+     * 规则：运输成本为空或出运数量为0时返回 null
      * </p>
      */
     public BigDecimal getAllocatedShippingCostUnitPrice(MaterialShipment shipment) {
@@ -90,11 +90,11 @@ public class PriceCalculator {
     }
 
     /**
-     * 计算分摊费用单价（成衣出运）
+     * 计算运输成本单价（成衣出运）
      * <p>
-     * 公式：分摊费用单价 = 分摊费用总额 / 出运数量
+     * 公式：运输成本单价 = 运输成本总额 / 出运数量
      * <br>
-     * 规则：分摊费用为空或出运数量为0时返回 null
+     * 规则：运输成本为空或出运数量为0时返回 null
      * </p>
      */
     public BigDecimal getAllocatedShippingCostUnitPrice(BulkShipment shipment) {
@@ -295,9 +295,9 @@ public class PriceCalculator {
      * <br>
      * 公式：基础成本单价 = 成本单存在 ? calculateBulkShipmentCostUnitPrice : calculateBulkShipmentEstimatedCostUnitPrice
      * <br>
-     * 公式：分摊费用单价 = 分摊费用总额 / 出运数量（分摊费用为空时为 0）
+     * 公式：运输成本单价 = 运输成本总额 / 出运数量（运输成本为空时为 0）
      * <br>
-     * 公式：成本单价 = 基础成本单价 + 分摊费用单价
+     * 公式：成本单价 = 基础成本单价 + 运输成本单价
      * <br>
      * 公式：报关单价 = 成本单价 / 成本率（成本率缺失时为 null）
      * <br>
@@ -315,10 +315,10 @@ public class PriceCalculator {
             baseCostUnitPrice = calculateBulkShipmentEstimatedCostUnitPrice(shipment);
         }
 
-        // 公式：分摊费用单价 = 分摊费用总额 / 出运数量
+        // 公式：运输成本单价 = 运输成本总额 / 出运数量
         var allocatedCostUnitPrice = getAllocatedShippingCostUnitPrice(shipment);
 
-        // 公式：成本单价 = 基础成本单价 + 分摊费用单价
+        // 公式：成本单价 = 基础成本单价 + 运输成本单价
         var costUnitPrice = baseCostUnitPrice;
         if (allocatedCostUnitPrice != null && NumberUtil.isGreater(allocatedCostUnitPrice, BigDecimal.ZERO)) {
             if (costUnitPrice != null) {
@@ -359,9 +359,9 @@ public class PriceCalculator {
      * <p>
      * 场景：出运委托添加物料时、出运订舱添加出运委托时
      * <br>
-     * 公式：成本单价 = (开票单价 > 0 ? 开票单价 : 合同单价) + 分摊费用单价
+     * 公式：成本单价 = (开票单价 > 0 ? 开票单价 : 合同单价) + 运输成本单价
      * <br>
-     * 公式：分摊费用单价 = 分摊费用总额 / 出运数量（分摊费用为空时为 0）
+     * 公式：运输成本单价 = 运输成本总额 / 出运数量（运输成本为空时为 0）
      * <br>
      * 规则：成本单价为空时强制校验报错
      * <br>
@@ -379,10 +379,10 @@ public class PriceCalculator {
         var baseUnitPrice = getBaseUnitPrice(shipment);
         AssertionUtils.must(NumberUtil.isGreater(baseUnitPrice, BigDecimal.ZERO), "成本单价不能为空，请确认物料的开票单价或合同单价已配置");
 
-        // 公式：分摊费用单价 = 分摊费用总额 / 出运数量
+        // 公式：运输成本单价 = 运输成本总额 / 出运数量
         var allocatedCostUnitPrice = getAllocatedShippingCostUnitPrice(shipment);
 
-        // 公式：成本单价 = 基础单价 + 分摊费用单价
+        // 公式：成本单价 = 基础单价 + 运输成本单价
         var costUnitPrice = baseUnitPrice;
         if (allocatedCostUnitPrice != null && NumberUtil.isGreater(allocatedCostUnitPrice, BigDecimal.ZERO)) {
             costUnitPrice = costUnitPrice.add(allocatedCostUnitPrice)
@@ -420,9 +420,9 @@ public class PriceCalculator {
     /**
      * 计算物料出运的成本单价（使用已存储的 costRate）
      * <p>
-     * 场景：费用分摊确认时
+     * 场景：运输成本分摊确认时
      * <br>
-     * 公式：成本单价 = 基础单价 + 分摊费用单价
+     * 公式：成本单价 = 基础单价 + 运输成本单价
      * <br>
      * 公式：报关单价 = 成本单价 / 已存储的成本率
      * <br>
@@ -436,10 +436,10 @@ public class PriceCalculator {
         var baseUnitPrice = getBaseUnitPrice(shipment);
         AssertionUtils.must(NumberUtil.isGreater(baseUnitPrice, BigDecimal.ZERO), "成本单价不能为空，请确认物料的开票单价或合同单价已配置");
 
-        // 公式：分摊费用单价 = 分摊费用总额 / 出运数量
+        // 公式：运输成本单价 = 运输成本总额 / 出运数量
         var allocatedCostUnitPrice = getAllocatedShippingCostUnitPrice(shipment);
 
-        // 公式：成本单价 = 基础单价 + 分摊费用单价
+        // 公式：成本单价 = 基础单价 + 运输成本单价
         var costUnitPrice = baseUnitPrice;
         if (allocatedCostUnitPrice != null && NumberUtil.isGreater(allocatedCostUnitPrice, BigDecimal.ZERO)) {
             costUnitPrice = costUnitPrice.add(allocatedCostUnitPrice)
@@ -472,9 +472,9 @@ public class PriceCalculator {
     /**
      * 计算成衣出货单的成本单价（使用已存储的 costRate）
      * <p>
-     * 场景：费用分摊确认时
+     * 场景：运输成本分摊确认时
      * <br>
-     * 公式：成本单价 = 基础成本单价 + 分摊费用单价
+     * 公式：成本单价 = 基础成本单价 + 运输成本单价
      * <br>
      * 公式：报关单价 = 成本单价 / 已存储的成本率
      * <br>
@@ -490,10 +490,10 @@ public class PriceCalculator {
             baseCostUnitPrice = calculateBulkShipmentEstimatedCostUnitPrice(shipment);
         }
 
-        // 公式：分摊费用单价 = 分摊费用总额 / 出运数量
+        // 公式：运输成本单价 = 运输成本总额 / 出运数量
         var allocatedCostUnitPrice = getAllocatedShippingCostUnitPrice(shipment);
 
-        // 公式：成本单价 = 基础成本单价 + 分摊费用单价
+        // 公式：成本单价 = 基础成本单价 + 运输成本单价
         var costUnitPrice = baseCostUnitPrice;
         if (allocatedCostUnitPrice != null && NumberUtil.isGreater(allocatedCostUnitPrice, BigDecimal.ZERO)) {
             if (costUnitPrice != null) {

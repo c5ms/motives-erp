@@ -202,7 +202,7 @@ public class DeliveryBookingService {
                 .anyMatch(f -> f.getExpectedAmount() != null && f.getExpectedAmount().compareTo(BigDecimal.ZERO) > 0);
             if (hasFeeWithAmount) {
                 var allocations = feeAllocationRepository.findByDeliveryBookingId(id);
-                AssertionUtils.must(!allocations.isEmpty(), "请先执行费用分摊后再提交");
+                AssertionUtils.must(!allocations.isEmpty(), "请先执行运输成本分摊后再提交");
             }
         }
 
@@ -644,9 +644,9 @@ public class DeliveryBookingService {
     @Transactional(rollbackFor = Exception.class)
     public DeliveryBookingDto updateFees(Long bookingId, List<DeliveryBookingFeeDto> feeDtos) {
         var booking = deliveryBookingRepository.require(bookingId);
-        AssertionUtils.must(booking.getStatus() == DeliveryBookingStatus.DRAFT, "只有草稿状态可维护费用预计");
+        AssertionUtils.must(booking.getStatus() == DeliveryBookingStatus.DRAFT, "只有草稿状态可维护运输成本预计");
 
-        // 规则：删除费用分摊记录（费用预计变更后需要重新分摊）
+        // 规则：删除运输成本分摊记录（运输成本预计变更后需要重新分摊）
         for (var fee : booking.getFees()) {
             if (fee.getId() != null) {
                 feeAllocationRepository.deleteByDeliveryBookingFeeId(fee.getId());
@@ -1270,7 +1270,7 @@ public class DeliveryBookingService {
     @Transactional(rollbackFor = Exception.class)
     public DeliveryBookingDto allocateShippingCost(Long bookingId) {
         var booking = deliveryBookingRepository.require(bookingId);
-        AssertionUtils.must(booking.getStatus() == DeliveryBookingStatus.DRAFT, "只有草稿状态可执行费用分摊");
+        AssertionUtils.must(booking.getStatus() == DeliveryBookingStatus.DRAFT, "只有草稿状态可执行运输成本分摊");
 
         feeAllocationRepository.deleteByDeliveryBookingId(bookingId);
 

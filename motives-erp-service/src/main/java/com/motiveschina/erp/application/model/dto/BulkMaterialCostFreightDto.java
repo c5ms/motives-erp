@@ -7,7 +7,7 @@ import lombok.Data;
 import java.math.BigDecimal;
 
 @Data
-@Schema(description = "物料成本出运费用分摊明细")
+@Schema(description = "物料成本出运运输成本分摊明细")
 public class BulkMaterialCostFreightDto {
 
     @Schema(description = "ID")

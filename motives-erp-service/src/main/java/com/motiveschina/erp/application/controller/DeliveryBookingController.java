@@ -133,7 +133,7 @@ public class DeliveryBookingController {
             .setContentLength((long) result.bytes().length);
     }
 
-    @Operation(summary = "更新订舱费用预计")
+    @Operation(summary = "更新订舱运输成本预计")
     @PostMapping("deliveryBooking.updateFees")
     public DeliveryBookingDto updateFees(@Parameter(description = "订舱ID") @RequestParam Long bookingId,
                                          @RequestBody List<DeliveryBookingFeeDto> fees) {
@@ -166,41 +166,41 @@ public class DeliveryBookingController {
         deliveryBookingService.updateMaterialShipmentEmlItemNo(materialShipmentId, emlHeadId, emlItemNo, splitLabel, itemNo);
     }
 
-    @Operation(summary = "计算费用分摊")
+    @Operation(summary = "计算运输成本分摊")
     @PostMapping("deliveryBooking.allocateShippingCost")
     public DeliveryBookingDto allocateShippingCost(@Parameter(description = "订舱ID") @RequestParam Long bookingId) {
         return deliveryBookingService.allocateShippingCost(bookingId);
     }
 
-    @Operation(summary = "查询费用分摊明细")
+    @Operation(summary = "查询运输成本分摊明细")
     @GetMapping("deliveryBooking.listFeeAllocations")
     public List<DeliveryBookingFeeAllocationDto> listFeeAllocations(
         @Parameter(description = "订舱ID") @RequestParam Long bookingId) {
         return deliveryBookingService.listFeeAllocations(bookingId);
     }
 
-    @Operation(summary = "查询出货单费用分摊明细")
+    @Operation(summary = "查询出货单运输成本分摊明细")
     @GetMapping("deliveryBooking.listShipmentFeeAllocations")
     public List<DeliveryBookingFeeAllocationDto> listShipmentFeeAllocations(
         @Parameter(description = "出货单ID") @RequestParam Long shipmentId) {
         return deliveryBookingService.listShipmentFeeAllocations(shipmentId);
     }
 
-    @Operation(summary = "查询订舱下所有出货单的费用分摊明细")
+    @Operation(summary = "查询订舱下所有出货单的运输成本分摊明细")
     @GetMapping("deliveryBooking.listShipmentFeeAllocationsByBooking")
     public Map<Long, List<DeliveryBookingFeeAllocationDto>> listShipmentFeeAllocationsByBooking(
         @Parameter(description = "订舱ID") @RequestParam Long bookingId) {
         return deliveryBookingService.listShipmentFeeAllocationsByBooking(bookingId);
     }
 
-    @Operation(summary = "查询物料出运费用分摊明细")
+    @Operation(summary = "查询物料出运运输成本分摊明细")
     @GetMapping("deliveryBooking.listMaterialShipmentFeeAllocations")
     public List<DeliveryBookingFeeAllocationDto> listMaterialShipmentFeeAllocations(
         @Parameter(description = "物料出运ID") @RequestParam Long materialShipmentId) {
         return deliveryBookingService.listMaterialShipmentFeeAllocations(materialShipmentId);
     }
 
-    @Operation(summary = "查询订舱下所有物料出运的费用分摊明细")
+    @Operation(summary = "查询订舱下所有物料出运的运输成本分摊明细")
     @GetMapping("deliveryBooking.listMaterialShipmentFeeAllocationsByBooking")
     public Map<Long, List<DeliveryBookingFeeAllocationDto>> listMaterialShipmentFeeAllocationsByBooking(
         @Parameter(description = "订舱ID") @RequestParam Long bookingId) {

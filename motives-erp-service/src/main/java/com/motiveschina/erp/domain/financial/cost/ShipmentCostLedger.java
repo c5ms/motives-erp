@@ -111,7 +111,7 @@ public class ShipmentCostLedger extends AbstractDomainRoot {
     @Column(name = "production_region", length = 20)
     private Region productionRegion = Region.DOMESTIC;
 
-    // 价格条款：国际贸易条款，标记费用分摊规则
+    // 价格条款：国际贸易条款，标记运输成本分摊规则
     @Enumerated(EnumType.STRING)
     @Column(name = "incoterms", length = 10)
     private Incoterms incoterms;

@@ -152,11 +152,11 @@ public class MaterialShipment extends AbstractDomainRoot {
     @Column(name = "item_no")
     private Integer itemNo;
 
-    // 公式：分摊费用（原币）= Σ(feeAllocation.allocatedAmount)，费用分摊确认后写入
+    // 公式：运输成本（原币）= Σ(feeAllocation.allocatedAmount)，运输成本分摊确认后写入
     @Column(name = "allocated_shipping_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal allocatedShippingCost;
 
-    // 公式：分摊费用（美元）= 分摊费用（原币）÷ 汇率，用于成本核算统一计算
+    // 公式：运输成本（美元）= 运输成本（原币）÷ 汇率，用于成本核算统一计算
     @Column(name = "allocated_shipping_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal allocatedShippingCostUsd;
 

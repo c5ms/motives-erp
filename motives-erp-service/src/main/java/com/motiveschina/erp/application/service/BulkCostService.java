@@ -243,7 +243,7 @@ public class BulkCostService {
             mc.setBulkShipment(null);
         }
 
-        // 释放占用的费用分摊
+        // 释放占用的运输成本分摊
         feeAllocationRepository.releaseByBulkShipmentCostId(id);
 
         costRepository.delete(cost);
@@ -960,7 +960,7 @@ public class BulkCostService {
             .filter(Objects::nonNull)
             .toList();
 
-        // 3. 查询物料出运的费用分摊（过滤已占用或已被当前成本单占用）
+        // 3. 查询物料出运的运输成本分摊（过滤已占用或已被当前成本单占用）
         var allocations = feeAllocationRepository.findByMaterialShipmentIdInWithFeeAndNotUsed(materialShipmentIds, cost.getId());
         if (allocations.isEmpty()) {
             return;
@@ -977,7 +977,7 @@ public class BulkCostService {
             .filter(s -> s.getMaterialBatch() != null)
             .collect(Collectors.groupingBy(s -> s.getMaterialBatch().getId()));
 
-        // 6. 按 materialShipmentId 分组费用分摊
+        // 6. 按 materialShipmentId 分组运输成本分摊
         Map<Long, List<DeliveryBookingFeeAllocation>> allocationsByShipment = allocations.stream()
             .collect(Collectors.groupingBy(DeliveryBookingFeeAllocation::getMaterialShipmentId));
 
@@ -986,7 +986,7 @@ public class BulkCostService {
             .filter(mc -> mc.getMaterialBatch() != null)
             .collect(Collectors.groupingBy(mc -> mc.getMaterialBatch().getId()));
 
-        // 8. 分摊计算（每条费用分摊记录单独处理，不合并）
+        // 8. 分摊计算（每条运输成本分摊记录单独处理，不合并）
         for (var entry : mcByReceiptItem.entrySet()) {
             var receiptItemId = entry.getKey();
             var materialCosts = entry.getValue();
@@ -1011,7 +1011,7 @@ public class BulkCostService {
                 .anyMatch(mc -> mc.getBulkShipment() != null
                                 && Boolean.TRUE.equals(mc.getBulkShipment().getIsFinal()));
 
-            // 遍历每条费用分摊记录，单独进行二次分摊
+            // 遍历每条运输成本分摊记录，单独进行二次分摊
             for (var shipment : relatedShipments) {
                 var shipmentAllocations = allocationsByShipment.get(shipment.getId());
                 if (shipmentAllocations == null) continue;
@@ -1097,7 +1097,7 @@ public class BulkCostService {
             }
         }
 
-        // 9. 设置费用分摊的占用标记
+        // 9. 设置运输成本分摊的占用标记
         if (!allocations.isEmpty()) {
             var usedAllocationIds = allocations.stream()
                 .map(DeliveryBookingFeeAllocation::getId)
@@ -1107,10 +1107,10 @@ public class BulkCostService {
         }
     }
 
-    /**
-     * 自动汇总物料出运费用分摊到物料出口费用
-     * <p>
-     * 将所有物料成本明细的出运费用分摊汇总，设置到 materialExportCostUsd 字段
+/**
+     * 自动汇总物料出运运输成本分摊到物料出口成本
+     *
+     * 将所有物料成本明细的出运运输成本分摊汇总，设置到 materialExportCostUsd 字段
      * </p>
      */
     private void calculateMaterialExportCost(BulkCost cost) {

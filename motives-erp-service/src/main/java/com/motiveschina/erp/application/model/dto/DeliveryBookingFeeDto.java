@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Data
-@Schema(description = "订舱费用预计")
+@Schema(description = "订舱运输成本预计")
 public class DeliveryBookingFeeDto {
 
     @Schema(description = "ID")

@@ -47,7 +47,7 @@ public class DeliveryBookingFeeAllocator {
 
         var fees = booking.getFees();
 
-        // 规则：费用预计为空时，清除出运明细的分摊费用字段并重新计算成本单价
+        // 规则：运输成本预计为空时，清除出运明细的运输成本字段并重新计算成本单价
         if (fees == null || fees.isEmpty()) {
             for (var shipment : shipments) {
                 shipment.setShippingCost(BigDecimal.ZERO);
@@ -71,9 +71,9 @@ public class DeliveryBookingFeeAllocator {
         var usdRateOpt = monthlyExchangeRateRepository.findByYearAndMonthAndCurrency(ym.getYear(), ym.getMonthValue(), Money.USD);
         BigDecimal usdRate = usdRateOpt.map(MonthlyExchangeRate::getRate).orElse(null);
 
-        // 规则：费用分摊确认后，按出运明细汇总分摊费用
-        // 公式：分摊费用（原币）= Σ(fee.expectedAmount × 权重 / 总权重)，按出运明细汇总
-        // 公式：分摊费用（美元）= 分摊费用（原币）÷ 汇率（若原币为美元则直接使用原金额）
+// 规则：运输成本分摊确认后，按出运明细汇总运输成本
+        // 公式：运输成本（原币）= Σ(fee.expectedAmount × 权重 / 总权重），按出运明细汇总
+        // 公式：运输成本（美元）= 运输成本（原币）÷ 汇率（若原币为美元则直接使用原金额）
         Map<Long, BigDecimal> shipmentCostMap = new HashMap<>();
         Map<Long, BigDecimal> shipmentCostUsdMap = new HashMap<>();
         List<DeliveryBookingFeeAllocation> allocationsToSave = new ArrayList<>();
@@ -123,7 +123,7 @@ public class DeliveryBookingFeeAllocator {
         // 批量保存分摊记录
         feeAllocationRepository.saveAll(allocationsToSave);
 
-        // 规则：写入出运明细的分摊费用字段，并使用已存储的成本率计算成本单价
+        // 规则：写入出运明细的运输成本字段，并使用已存储的成本率计算成本单价
         for (var shipment : shipments) {
             var cost = shipmentCostMap.getOrDefault(shipment.getId(), BigDecimal.ZERO);
             var costUsd = shipmentCostUsdMap.getOrDefault(shipment.getId(), BigDecimal.ZERO);
@@ -145,7 +145,7 @@ public class DeliveryBookingFeeAllocator {
 
         var fees = booking.getFees();
 
-        // 规则：费用预计为空时，清除出运明细的分摊费用字段并重新计算成本单价
+        // 规则：运输成本预计为空时，清除出运明细的运输成本字段并重新计算成本单价
         if (fees == null || fees.isEmpty()) {
             for (var shipment : shipments) {
                 shipment.setAllocatedShippingCost(null);
@@ -169,9 +169,9 @@ public class DeliveryBookingFeeAllocator {
         var usdRateOpt = monthlyExchangeRateRepository.findByYearAndMonthAndCurrency(ym.getYear(), ym.getMonthValue(), Money.USD);
         BigDecimal usdRate = usdRateOpt.map(MonthlyExchangeRate::getRate).orElse(null);
 
-        // 规则：费用分摊确认后，按出运明细汇总分摊费用
-        // 公式：分摊费用（原币）= Σ(fee.expectedAmount × 权重 / 总权重)，按出运明细汇总
-        // 公式：分摊费用（美元）= 分摊费用（原币）÷ 汇率（若原币为美元则直接使用原金额）
+// 规则：运输成本分摊确认后，按出运明细汇总运输成本
+        // 公式：运输成本（原币）= Σ(fee.expectedAmount × 权重 / 总权重），按出运明细汇总
+        // 公式：运输成本（美元）= 运输成本（原币）÷ 汇率（若原币为美元则直接使用原金额）
         Map<Long, BigDecimal> shipmentCostMap = new HashMap<>();
         Map<Long, BigDecimal> shipmentCostUsdMap = new HashMap<>();
         List<DeliveryBookingFeeAllocation> allocationsToSave = new ArrayList<>();
@@ -221,7 +221,7 @@ public class DeliveryBookingFeeAllocator {
         // 批量保存分摊记录
         feeAllocationRepository.saveAll(allocationsToSave);
 
-        // 规则：写入出运明细的分摊费用字段，并使用已存储的成本率计算成本单价
+        // 规则：写入出运明细的运输成本字段，并使用已存储的成本率计算成本单价
         for (var shipment : shipments) {
             var cost = shipmentCostMap.getOrDefault(shipment.getId(), BigDecimal.ZERO);
             var costUsd = shipmentCostUsdMap.getOrDefault(shipment.getId(), BigDecimal.ZERO);

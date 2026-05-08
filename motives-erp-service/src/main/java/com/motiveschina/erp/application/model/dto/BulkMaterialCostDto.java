@@ -114,7 +114,7 @@ public class BulkMaterialCostDto {
     @Schema(description = "大货订单信息", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkOrderVo bulkOrder;
 
-    @Schema(description = "出运费用分摊明细", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "出运运输成本分摊明细", accessMode = Schema.AccessMode.READ_ONLY)
     private java.util.List<BulkMaterialCostFreightDto> freightCosts;
 
     @Schema(description = "出运费用汇总（美元）", accessMode = Schema.AccessMode.READ_ONLY)

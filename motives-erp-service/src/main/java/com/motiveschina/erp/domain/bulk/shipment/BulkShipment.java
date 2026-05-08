@@ -320,7 +320,7 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "customs_tax_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal customsTaxAmount = BigDecimal.ZERO;
 
-    // 物料出口费用分摊（美元）
+    // 物料出口运输成本分摊（美元）
     @Column(name = "allocated_material_export_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal allocatedMaterialExportCostUsd = BigDecimal.ZERO;
 
