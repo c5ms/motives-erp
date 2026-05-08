@@ -37,8 +37,16 @@
               <span>{{ bizTypeLabels[row.bizType] || row.bizType }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="利润率" prop="profitRate" width="120" :formatter="appGridFormatter.percent(2)"/>
-          <el-table-column label="成本率" prop="costRate" width="120" :formatter="appGridFormatter.percent(2)"/>
+          <el-table-column label="利润率" width="120" align="right">
+            <template #default="{ row }">
+              {{ row.profitRate != null ? utils.formatter.number(row.profitRate * 100, { digits: 2 }) + '%' : '-' }}
+            </template>
+          </el-table-column>
+          <el-table-column label="成本率" width="120" align="right">
+            <template #default="{ row }">
+              {{ row.costRate != null ? utils.formatter.number(row.costRate * 100, { digits: 2 }) + '%' : '-' }}
+            </template>
+          </el-table-column>
           <el-table-column label="生效日期" prop="effectiveDate" width="120" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
           <el-table-column label="失效日期" prop="expiryDate" width="120" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
           <el-table-column label="备注" prop="remark" min-width="200"/>
@@ -115,6 +123,7 @@ import useDataEditor from '@/framework/util/useDataEditor.ts';
 import useDataGridParams from '@/framework/util/useDataGridParams.ts';
 import Notifier from '@/framework/util/Notifier.ts';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
+import utils from '@/framework/util/Utils.ts';
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
 import DingDeptSelect from '@/application/view/support/select/DingDeptSelect.vue';
 import profitRateApi from '@/application/api/profitRateApi.ts';
