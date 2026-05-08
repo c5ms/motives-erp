@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
  *   <li>公式：运输成本单价 = 运输成本总额 / 出运数量</li>
  *   <li>公式：报关单价 = 成本单价 / 成本率</li>
  *   <li>公式：清关单价 = 成本单价</li>
- *   <li>公式：单件成衣成本 = Σ(物料单价 × 大货单耗) + 加工费单价 + 运输成本单价</li>
+ *   <li>公式：单件成衣成本 = Σ(物料单价 × 大货单耗 / 换算率) + 加工费单价 + 运输成本单价</li>
  *   <li>规则：开票单价优先，合同单价兜底</li>
  *   <li>规则：运输成本为空或出运数量为0时不计入成本单价</li>
  * </ul>
@@ -145,7 +145,7 @@ public class PriceCalculator {
      * <p>
      * 场景：成本单未生成时，用物料单价 × 大货单耗 + 加工费单价预估成衣成本
      * <br>
-     * 公式：单件成衣成本 = Σ(物料单价 × 大货单耗) + 加工费单价
+     * 公式：单件成衣成本 = Σ(物料单价 × 大货单耗 / 换算率) + 加工费单价
      * <br>
      * 规则：物料单价 = 开票单价 > 0 ? 开票单价 : 合同单价（与物料出口逻辑一致）
      * <br>
@@ -187,7 +187,9 @@ public class PriceCalculator {
     /**
      * 计算物料成本
      * <p>
-     * 公式：物料成本 = Σ(物料单价 × 大货单耗)
+     * 公式：物料成本 = Σ(物料单价 × 大货单耗 / 换算率)
+     * <br>
+     * 规则：物料单价为采购单位单价，大货单耗为基本单位单耗，换算率用于单位转换
      * </p>
      */
     private BigDecimal calculateMaterialCost(BulkShipment shipment, ProductionSchedule productionSchedule) {
@@ -208,7 +210,6 @@ public class PriceCalculator {
             return null;
         }
 
-        // 构建物料ID -> 单价映射（开票单价优先，合同单价兜底）
         Map<Long, BigDecimal> materialPriceMap = materialBatches.stream()
             .filter(item -> item.getMaterial() != null)
             .collect(Collectors.groupingBy(
@@ -218,7 +219,6 @@ public class PriceCalculator {
                     item -> {
                         var invoiceUnitPrice = item.getInvoiceUnitPrice();
                         var contractUnitPrice = item.getContractUnitPrice();
-                        // 规则：开票单价优先，合同单价兜底
                         return (invoiceUnitPrice != null && NumberUtil.isGreater(invoiceUnitPrice, BigDecimal.ZERO))
                             ? invoiceUnitPrice
                             : (contractUnitPrice != null ? contractUnitPrice : BigDecimal.ZERO);
@@ -246,9 +246,13 @@ public class PriceCalculator {
                 continue;
             }
 
-            // 公式：物料成本 = 物料单价 × 大货单耗
+            var conversionRate = material.getConversionRate();
+            if (conversionRate == null || NumberUtil.isLessOrEqual(conversionRate, BigDecimal.ZERO)) {
+                conversionRate = BigDecimal.ONE;
+            }
+
             var materialCost = unitPrice.multiply(consumption)
-                .setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+                .divide(conversionRate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
             totalMaterialCost = totalMaterialCost.add(materialCost);
         }
 
