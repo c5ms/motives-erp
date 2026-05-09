@@ -5,6 +5,7 @@ import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.model.dto.MaterialDto;
 import com.motiveschina.erp.application.model.query.MaterialQuery;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
 import com.motiveschina.erp.domain.sys.material.MaterialStatus;
@@ -12,6 +13,7 @@ import com.motiveschina.erp.domain.sys.material.MaterialTypeRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
 import com.motiveschina.erp.framework.core.Specifications;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
@@ -20,6 +22,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -33,6 +36,7 @@ public class MaterialService {
     private final SupplierRepository supplierRepository;
     private final CustomerRepository customerRepository;
     private final MaterialConverter materialConverter;
+    private final MaterialBatchRepository materialBatchRepository;
 
     @Transactional(rollbackFor = Exception.class)
     public MaterialDto save(MaterialDto dto) {
@@ -42,6 +46,24 @@ public class MaterialService {
 
         var supplier = supplierRepository.require(dto.getSupplierId());
         var materialType = materialTypeRepository.require(dto.getTypeId());
+
+        // 规则：换算率变更校验 - 禁止修改已有采购记录的物料换算率
+        if (!material.isNew() && dto.getConversionRate() != null) {
+            var oldConversionRate = material.getConversionRate();
+            var newConversionRate = dto.getConversionRate();
+            if (oldConversionRate != null && newConversionRate.compareTo(oldConversionRate) != 0) {
+                var hasPurchaseRecords = materialBatchRepository.existsByMaterialId(material.getId());
+                AssertionUtils.must(!hasPurchaseRecords, "该物料已有采购记录，禁止修改换算率");
+            }
+        }
+
+        // 规则：单位一致性校验 - purchaseUnit与baseUnit不同时，conversionRate不能为1
+        if (dto.getPurchaseUnit() != null && dto.getBaseUnit() != null 
+            && !dto.getPurchaseUnit().equals(dto.getBaseUnit()) 
+            && dto.getConversionRate() != null 
+            && dto.getConversionRate().compareTo(BigDecimal.ONE) == 0) {
+            AssertionUtils.must(false, "采购单位与基本单位不同时，换算率不能为1");
+        }
 
         material.setType(materialType);
         material.setCategory(materialType.getCategory());

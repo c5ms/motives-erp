@@ -56,4 +56,11 @@ public interface MaterialBatchRepository extends DomainRepository<MaterialBatch,
 
     @Query("SELECT CASE WHEN COUNT(i) > 0 THEN true ELSE false END FROM MaterialBatch i WHERE i.productionMaterialRequest.id = :requestId")
     boolean existsByProductionMaterialRequestId(@Param("requestId") Long requestId);
+
+    /**
+     * 检查是否有收料记录使用指定物料
+     * 场景：物料换算率变更校验，禁止修改已有采购记录的物料换算率
+     */
+    @Query("SELECT CASE WHEN COUNT(i) > 0 THEN true ELSE false END FROM MaterialBatch i WHERE i.material.id = :materialId")
+    boolean existsByMaterialId(@Param("materialId") Long materialId);
 }
