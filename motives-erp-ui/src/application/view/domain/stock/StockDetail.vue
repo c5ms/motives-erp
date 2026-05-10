@@ -15,33 +15,67 @@
             <app-tag v-if="detail.data.status === 'EMPTY'" type="warning">已出清</app-tag>
             <app-tag v-else type="success">未出清</app-tag>
           </el-descriptions-item>
-          <el-descriptions-item label="供应商">
+          <!-- 样衣库存特殊字段 -->
+          <el-descriptions-item v-if="detail.data.stockType === 'SAMPLE_GARMENT'" label="入库单号">
+            <el-button v-if="detail.data.inboundNo" type="primary" link @click="openInboundDetail">{{ detail.data.inboundNo }}</el-button>
+            <span v-else>-</span>
+          </el-descriptions-item>
+          <el-descriptions-item v-if="detail.data.stockType === 'SAMPLE_GARMENT'" label="款式">
+            {{ detail.data.style?.styleName || '-' }}
+          </el-descriptions-item>
+          <el-descriptions-item v-if="detail.data.stockType === 'SAMPLE_GARMENT'" label="颜色">
+            {{ detail.data.color || '-' }}
+          </el-descriptions-item>
+          <el-descriptions-item v-if="detail.data.stockType === 'SAMPLE_GARMENT'" label="尺码">
+            {{ detail.data.size || '-' }}
+          </el-descriptions-item>
+          <el-descriptions-item v-if="detail.data.stockType === 'SAMPLE_GARMENT'" label="成分描述" :span="2">
+            {{ detail.data.composition || '-' }}
+          </el-descriptions-item>
+          <el-descriptions-item v-if="detail.data.stockType === 'SAMPLE_GARMENT'" label="样衣类型">
+            <app-dict-render :dictionary="SysDictionary.SampleGarmentType" :value="detail.data.sampleGarmentType" />
+          </el-descriptions-item>
+          <el-descriptions-item v-if="detail.data.stockType === 'SAMPLE_GARMENT'" label="客户">
+            {{ detail.data.customer?.shortName || '-' }}
+          </el-descriptions-item>
+          <el-descriptions-item v-if="detail.data.stockType === 'SAMPLE_GARMENT'" label="存放位置">
+            {{ detail.data.warehouse?.name || '-' }}
+          </el-descriptions-item>
+          <!-- 物料库存字段 -->
+          <el-descriptions-item v-if="detail.data.stockType !== 'SAMPLE_GARMENT'" label="供应商">
             <supplier-cell v-if="detail.data.supplier" :supplier="detail.data.supplier" />
             <span v-else>-</span>
           </el-descriptions-item>
-          <el-descriptions-item label="工厂">
+          <el-descriptions-item v-if="detail.data.stockType !== 'SAMPLE_GARMENT'" label="工厂">
             <factory-cell v-if="detail.data.factory" :factory="detail.data.factory" />
             <span v-else>-</span>
           </el-descriptions-item>
-          <el-descriptions-item label="相关业务" :span="2">
+          <el-descriptions-item v-if="detail.data.stockType !== 'SAMPLE_GARMENT'" label="相关业务" :span="2">
             <div v-if="detail.data.bulkOrder || detail.data.purchaseRequest" class="space-y-1">
               <bulk-order-cell v-if="detail.data.bulkOrder" :bulk-order="detail.data.bulkOrder" show-biz-type />
               <purchase-request-cell v-if="detail.data.purchaseRequest" :order="detail.data.purchaseRequest" />
             </div>
             <span v-else>-</span>
           </el-descriptions-item>
-          <el-descriptions-item label="物料" :span="2">
+          <el-descriptions-item v-if="detail.data.stockType !== 'SAMPLE_GARMENT'" label="物料" :span="2">
             <material-cell v-if="detail.data.material" :material="detail.data.material" :columns="2" show-main show-others />
             <span v-else>-</span>
           </el-descriptions-item>
-          <el-descriptions-item label="总数量">
+          <el-descriptions-item v-if="detail.data.stockType !== 'SAMPLE_GARMENT'" label="总数量">
             <span class="font-semibold">{{ formatNumber(detail.data.totalQty) }}{{ unitLabel(detail.data.material?.purchaseUnit) }}</span>
           </el-descriptions-item>
-          <el-descriptions-item label="可用数量">
+          <el-descriptions-item v-if="detail.data.stockType !== 'SAMPLE_GARMENT'" label="可用数量">
             <span class="font-semibold text-orange-600">{{ formatNumber(detail.data.availableQty) }}{{ unitLabel(detail.data.material?.purchaseUnit) }}</span>
           </el-descriptions-item>
-          <el-descriptions-item label="总量(基本)">
+          <el-descriptions-item v-if="detail.data.stockType !== 'SAMPLE_GARMENT'" label="总量(基本)">
             <span>{{ formatNumber((detail.data.totalQty ?? 0) * (detail.data.material?.conversionRate ?? 1)) }}{{ unitLabel(detail.data.material?.baseUnit) }}</span>
+          </el-descriptions-item>
+          <!-- 样衣库存数量 -->
+          <el-descriptions-item v-if="detail.data.stockType === 'SAMPLE_GARMENT'" label="总数量">
+            <span class="font-semibold">{{ formatNumber(detail.data.totalQty) }}</span>
+          </el-descriptions-item>
+          <el-descriptions-item v-if="detail.data.stockType === 'SAMPLE_GARMENT'" label="可用数量">
+            <span class="font-semibold text-orange-600">{{ formatNumber(detail.data.availableQty) }}</span>
           </el-descriptions-item>
           <el-descriptions-item label="成本价">{{ formatMoney(detail.data.unitPrice) }}</el-descriptions-item>
           <el-descriptions-item label="总成本">{{ formatMoney(detail.data.totalValue) }}</el-descriptions-item>
@@ -88,6 +122,8 @@
       </app-panel>
     </div>
     <div v-else-if="!detail.isLoading" class="text-center py-12 text-gray-500">库存不存在</div>
+
+    <sample-garment-inbound-detail v-model="showInboundDetail" :inbound-id="selectedInboundId" />
   </app-window>
 </template>
 
@@ -111,6 +147,7 @@ import utils from '@/framework/util/Utils.ts';
 import { SystemConsts } from '@/application/common/SystemConsts';
 import bizDictionary from '@/application/dictionary/BizDictionary.ts';
 import AppTag from '@/framework/component/AppTag.vue';
+import SampleGarmentInboundDetail from '@/application/view/domain/stock/components/SampleGarmentInboundDetail.vue';
 
 const props = defineProps<{
   modelValue: boolean;
@@ -130,6 +167,15 @@ watch(show, v => emits('update:modelValue', v));
 
 const detail = useDataDetail<StockDto>();
 const transactionRows = ref<StockTransactionDto[]>([]);
+const showInboundDetail = ref(false);
+const selectedInboundId = ref<number | undefined>();
+
+const openInboundDetail = () => {
+  if (detail.data?.inboundId) {
+    selectedInboundId.value = detail.data.inboundId;
+    showInboundDetail.value = true;
+  }
+};
 
 const formatMoney = (amount?: number | null) => {
   if (amount == null) return '-';

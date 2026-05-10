@@ -5,7 +5,6 @@ import com.motiveschina.erp.domain.core.model.MaterialCategory;
 import com.motiveschina.erp.domain.develop.order.SampleOrder;
 import com.motiveschina.erp.domain.develop.order.SampleOrderItem;
 import com.motiveschina.erp.domain.develop.material.SampleMaterialRequest;
-import com.motiveschina.erp.domain.develop.material.SampleMaterialRequestStatus;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -125,7 +124,7 @@ import static jakarta.persistence.FetchType.LAZY;
 
     /**
      * 计算齐备状态（基于样料申请单）
-     * 规则：所有样料申请单状态为COMPLETED时齐备
+     * 规则：所有样料申请单收货状态为COMPLETED时齐备
      * 场景：无样料申请单时保留当前isReady值（可能已手动标记）
      *
      * @param requests 样料申请单列表
@@ -137,7 +136,7 @@ import static jakarta.persistence.FetchType.LAZY;
         }
 
         boolean allCompleted = requests.stream()
-            .allMatch(r -> r.getStatus() == SampleMaterialRequestStatus.COMPLETED);
+            .allMatch(r -> r.isCompleted());
 
         if (allCompleted) {
             this.readySource = ReadySource.COMPLETED.name();

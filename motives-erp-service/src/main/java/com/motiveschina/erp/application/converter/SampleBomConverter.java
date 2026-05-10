@@ -8,7 +8,6 @@ import com.motiveschina.erp.domain.develop.bom.SampleBom;
 import com.motiveschina.erp.domain.develop.bom.SampleBomSkuConfig;
 import com.motiveschina.erp.domain.develop.material.SampleMaterialRequest;
 import com.motiveschina.erp.domain.develop.material.SampleMaterialRequestRepository;
-import com.motiveschina.erp.domain.develop.material.SampleMaterialRequestStatus;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
 import com.motiveschina.erp.framework.core.DomainRoot;
 import org.modelmapper.ModelMapper;
@@ -58,7 +57,7 @@ public class SampleBomConverter {
         dto.setTotalRequestCount(requests.size());
         dto.setCompletedRequestCount(
             (int) requests.stream()
-                .filter(r -> r.getStatus() == SampleMaterialRequestStatus.COMPLETED)
+                .filter(r -> r.isCompleted())
                 .count()
         );
 

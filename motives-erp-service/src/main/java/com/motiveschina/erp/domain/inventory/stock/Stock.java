@@ -13,6 +13,8 @@ import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.domain.sys.warehouse.Warehouse;
+import com.motiveschina.erp.domain.inventory.sample.SampleGarmentInboundItem;
+import com.motiveschina.erp.domain.inventory.sample.SampleGarmentType;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
@@ -101,6 +103,13 @@ public class Stock extends AbstractDomainRoot {
 
     @Column(name = "stock_out_time")
     private LocalDateTime stockOutTime;
+
+    @Embedded
+    private SampleGarmentSpec sampleSpec;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "sample_garment_inbound_item_id")
+    private SampleGarmentInboundItem sampleGarmentInboundItem;
 
     public static Stock createForPurchase(PurchaseSchedule schedule, Factory factory, BigDecimal unitPrice, LocalDateTime stockInTime) {
         Stock newStock = new Stock();
@@ -222,5 +231,30 @@ public class Stock extends AbstractDomainRoot {
         newStock.stockInTime = stockInTime != null ? stockInTime : LocalDateTime.now();
         newStock.stockOutTime = null;
         return newStock;
+    }
+
+    public static Stock createForSampleGarmentInbound(SampleGarmentInboundItem item) {
+        Stock stock = new Stock();
+        stock.status = StockStatus.NORMAL;
+        stock.stockType = StockType.SAMPLE_GARMENT;
+        stock.style = item.getStyle();
+        
+        // 使用样衣规格值对象
+        SampleGarmentSpec spec = new SampleGarmentSpec();
+        spec.setColor(item.getColor());
+        spec.setSize(item.getSize());
+        spec.setSampleGarmentType(item.getSampleGarmentType());
+        spec.setComposition(item.getComposition());
+        stock.sampleSpec = spec;
+        
+        // 规则：客户从款号关联获取
+        stock.customer = item.getStyle() != null ? item.getStyle().getCustomer() : null;
+        stock.warehouse = item.getInbound() != null ? item.getInbound().getWarehouse() : null;
+        stock.sampleGarmentInboundItem = item;
+        stock.unitPrice = item.getUnitPrice() != null ? item.getUnitPrice() : BigDecimal.ZERO;
+        stock.quantity = StockQty.of(BigDecimal.valueOf(item.getQty()));
+        stock.totalValue = stock.quantity.calculateTotalValue(stock.unitPrice);
+        stock.stockInTime = LocalDateTime.now();
+        return stock;
     }
 }

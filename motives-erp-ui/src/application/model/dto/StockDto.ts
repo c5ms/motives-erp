@@ -6,6 +6,7 @@ import type { PurchaseRequestDto } from '@/application/model/dto/PurchaseRequest
 import type { SampleOrderDto } from '@/application/model/dto/SampleOrderDto.ts';
 import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
+import type { WarehouseDto } from '@/application/model/dto/WarehouseDto.ts';
 
 export interface StockDto {
   id?: number;
@@ -20,10 +21,18 @@ export interface StockDto {
   locked?: boolean;
   stockInTime?: string;
   stockOutTime?: string;
+  color?: string;
+  size?: string;
+  composition?: string;
+  sampleGarmentType?: string;
+  sampleGarmentInboundItemId?: number;
+  inboundId?: number;
+  inboundNo?: string;
   material?: Partial<MaterialDto>;
   supplier?: Partial<SupplierDto>;
   customer?: Partial<CustomerDto>;
   factory?: Partial<FactoryDto>;
+  warehouse?: Partial<WarehouseDto>;
   bulkOrder?: Partial<BulkOrderDto>;
   purchaseRequest?: Partial<PurchaseRequestDto>;
   style?: Partial<StyleDto>;

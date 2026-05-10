@@ -3,7 +3,8 @@ package com.motiveschina.erp.application.controller;
 import com.motiveschina.erp.application.model.dto.SampleMaterialRequestDto;
 import com.motiveschina.erp.application.service.SampleMaterialRequestService;
 import com.motiveschina.erp.domain.core.model.MaterialCategory;
-import com.motiveschina.erp.domain.develop.material.SampleMaterialRequestStatus;
+import com.motiveschina.erp.domain.develop.material.SampleMaterialPurchaseStatus;
+import com.motiveschina.erp.domain.develop.material.SampleMaterialReceiveStatus;
 import com.motiveschina.erp.domain.develop.material.SampleMaterialRequestType;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
@@ -60,9 +61,10 @@ public class SampleMaterialRequestController {
     public PageResult<SampleMaterialRequestDto> query(
         @Parameter(description = "关键字") @RequestParam(required = false) String keyword,
         @Parameter(description = "物料分类") @RequestParam(required = false) MaterialCategory category,
-        @Parameter(description = "状态") @RequestParam(required = false) SampleMaterialRequestStatus status,
+        @Parameter(description = "采购状态") @RequestParam(required = false) SampleMaterialPurchaseStatus purchaseStatus,
+        @Parameter(description = "收货状态") @RequestParam(required = false) SampleMaterialReceiveStatus receiveStatus,
         @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
-        var result = sampleMaterialRequestService.query(keyword, category, status, pageable);
+        var result = sampleMaterialRequestService.query(keyword, category, purchaseStatus, receiveStatus, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements());
     }
 
@@ -74,10 +76,30 @@ public class SampleMaterialRequestController {
         return sampleMaterialRequestService.updatePurchaseQty(id, purchaseQty);
     }
 
-    @Operation(summary = "标记完成")
-    @PostMapping("sampleMaterialRequest.confirmCompleted")
-    public SampleMaterialRequestDto confirmCompleted(@Parameter(description = "ID") @RequestParam Long id) {
-        return sampleMaterialRequestService.confirmCompleted(id);
+    @Operation(summary = "标记已采购")
+    @PostMapping("sampleMaterialRequest.markPurchased")
+    public SampleMaterialRequestDto markPurchased(@Parameter(description = "ID") @RequestParam Long id) {
+        return sampleMaterialRequestService.markPurchased(id);
+    }
+
+    @Operation(summary = "标记已收货")
+    @PostMapping("sampleMaterialRequest.markReceived")
+    public SampleMaterialRequestDto markReceived(
+        @Parameter(description = "ID") @RequestParam Long id,
+        @Parameter(description = "收货数量") @RequestParam BigDecimal receivedQty) {
+        return sampleMaterialRequestService.markReceived(id, receivedQty);
+    }
+
+    @Operation(summary = "标记已完成")
+    @PostMapping("sampleMaterialRequest.markCompleted")
+    public SampleMaterialRequestDto markCompleted(@Parameter(description = "ID") @RequestParam Long id) {
+        return sampleMaterialRequestService.markCompleted(id);
+    }
+
+    @Operation(summary = "快速完成")
+    @PostMapping("sampleMaterialRequest.quickComplete")
+    public SampleMaterialRequestDto quickComplete(@Parameter(description = "ID") @RequestParam Long id) {
+        return sampleMaterialRequestService.quickComplete(id);
     }
 
     @Operation(summary = "取消完成")

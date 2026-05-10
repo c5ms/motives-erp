@@ -1,6 +1,7 @@
 import client from '@/framework/util/apiClient.ts'
 import type { SampleMaterialRequestDto } from '@/application/model/dto/SampleMaterialRequestDto'
-import type { SampleMaterialRequestType, SampleMaterialRequestStatus, MaterialCategory } from '@/application/model/dto/SampleMaterialRequestDto'
+import type { SampleMaterialRequestType, MaterialCategory } from '@/application/model/dto/SampleMaterialRequestDto'
+import type { SampleMaterialPurchaseStatus, SampleMaterialReceiveStatus } from '@/application/model/enums/SampleMaterialPurchaseStatus'
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts'
 
 const sampleMaterialRequestApi = {
@@ -20,16 +21,28 @@ const sampleMaterialRequestApi = {
     return client.get<SampleMaterialRequestDto[]>(`sampleMaterialRequest.getBySampleOrderId?sampleOrderId=${sampleOrderId}`)
   },
 
-  query(keyword: string | undefined, category: MaterialCategory | undefined, status: SampleMaterialRequestStatus | undefined, page: PageQuery) {
-    return client.get<PageResult<SampleMaterialRequestDto>>('sampleMaterialRequest.query', { keyword, category, status, ...page })
+  query(keyword: string | undefined, category: MaterialCategory | undefined, purchaseStatus: SampleMaterialPurchaseStatus | undefined, receiveStatus: SampleMaterialReceiveStatus | undefined, page: PageQuery) {
+    return client.get<PageResult<SampleMaterialRequestDto>>('sampleMaterialRequest.query', { keyword, category, purchaseStatus, receiveStatus, ...page })
   },
 
   updatePurchaseQty(id: number, purchaseQty: number) {
     return client.post<SampleMaterialRequestDto>(`sampleMaterialRequest.updatePurchaseQty?id=${id}&purchaseQty=${purchaseQty}`)
   },
 
-  confirmCompleted(id: number) {
-    return client.post<SampleMaterialRequestDto>(`sampleMaterialRequest.confirmCompleted?id=${id}`)
+  markPurchased(id: number) {
+    return client.post<SampleMaterialRequestDto>(`sampleMaterialRequest.markPurchased?id=${id}`)
+  },
+
+  markReceived(id: number, receivedQty: number) {
+    return client.post<SampleMaterialRequestDto>(`sampleMaterialRequest.markReceived?id=${id}&receivedQty=${receivedQty}`)
+  },
+
+  markCompleted(id: number) {
+    return client.post<SampleMaterialRequestDto>(`sampleMaterialRequest.markCompleted?id=${id}`)
+  },
+
+  quickComplete(id: number) {
+    return client.post<SampleMaterialRequestDto>(`sampleMaterialRequest.quickComplete?id=${id}`)
   },
 
   cancelCompleted(id: number) {

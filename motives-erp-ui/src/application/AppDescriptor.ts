@@ -41,6 +41,9 @@ import PurchaseRoleAuthMgr from "@/application/view/manager/PurchaseRoleAuthMgr.
 import MaterialStockMgr from "@/application/view/manager/MaterialStockMgr.vue";
 import GarmentStockMgr from "@/application/view/manager/GarmentStockMgr.vue";
 import SampleGarmentStockMgr from "@/application/view/manager/SampleGarmentStockMgr.vue";
+import SampleGarmentInboundMgr from "@/application/view/manager/SampleGarmentInboundMgr.vue";
+import SampleGarmentOutboundMgr from "@/application/view/manager/SampleGarmentOutboundMgr.vue";
+import SampleGarmentBorrowMgr from "@/application/view/manager/SampleGarmentBorrowMgr.vue";
 import PurchaseRequestMgr from "@/application/view/manager/PurchaseRequestMgr.vue";
 import ProductionSettlementMgr from "@/application/view/manager/ProductionSettlementMgr.vue";
 import LogisticsBillRequestMgr from "@/application/view/manager/LogisticsBillRequestMgr.vue";
@@ -51,15 +54,8 @@ import DeliveryBookingMgr from "@/application/view/manager/DeliveryBookingMgr.vu
 import DeliveryRequestMgr from "@/application/view/manager/DeliveryRequestMgr.vue";
 import MaterialReceiptMgr from "@/application/view/manager/MaterialReceiptMgr.vue";
 import MaterialTypeMgr from "@/application/view/manager/MaterialTypeMgr.vue";
-
 import MaterialDevOrderMgr from "@/application/view/manager/MaterialDevOrderMgr.vue";
 import MaterialRegisterOrderMgr from "@/application/view/manager/MaterialRegisterOrderMgr.vue";
-import SampleOrderMgr from "@/application/view/manager/SampleOrderMgr.vue";
-import SampleMaterialRequestMgr from "@/application/view/manager/SampleMaterialRequestMgr.vue";
-import SampleUsageMgr from "@/application/view/manager/SampleUsageMgr.vue";
-import SampleProductionScheduleMgr from "@/application/view/manager/SampleProductionScheduleMgr.vue";
-import BulkTechnicMgr from "@/application/view/manager/BulkTechnicMgr.vue";
-
 import StockTransferOrderMgr from "@/application/view/manager/StockTransferOrderMgr.vue";
 import SasNptsEmlMgr from "@/application/view/manager/SasNptsEmlMgr.vue";
 import SasInvtHeadMgr from "@/application/view/manager/SasInvtHeadMgr.vue";
@@ -185,6 +181,9 @@ export default createApplication({
         {label: "物料库存", name: SystemPages.material_stock_mgr, path: "/MaterialStockMgr", component: MaterialStockMgr},
         {label: "成衣库存", name: SystemPages.garment_stock_mgr, path: "/GarmentStock", component: GarmentStockMgr},
         {label: "样衣库存", name: SystemPages.sample_garment_stock_mgr, path: "/SampleGarmentStock", component: SampleGarmentStockMgr},
+        {label: "样衣入库", name: SystemPages.sample_garment_inbound_mgr, path: "/SampleGarmentInboundMgr", component: SampleGarmentInboundMgr},
+        {label: "样衣出库", name: SystemPages.sample_garment_outbound_mgr, path: "/SampleGarmentOutboundMgr", component: SampleGarmentOutboundMgr},
+        {label: "样衣借样", name: SystemPages.sample_garment_borrow_mgr, path: "/SampleGarmentBorrowMgr", component: SampleGarmentBorrowMgr},
         {label: "调拨跟踪", name: SystemPages.material_transfer_schedule_mgr, path: "/MaterialTransferScheduleMgr", component: MaterialTransferScheduleMgr},
         {label: "库存调拨", name: SystemPages.stock_transfer_order_mgr, path: "/StockTransferOrder", component: StockTransferOrderMgr},
         {label: "库存盘点", name: SystemPages.stock_collate_order_mgr, path: "/StockCollateOrder", component: StockCollateOrderMgr},

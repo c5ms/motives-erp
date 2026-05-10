@@ -24,10 +24,17 @@ public interface StockRepository extends DomainRepository<Stock, Long> {
         Stock.Fields.supplier,
         Stock.Fields.customer,
         Stock.Fields.factory,
+        Stock.Fields.warehouse,
         Stock.Fields.bulkOrder,
         Stock.Fields.purchaseRequest,
         Stock.Fields.style,
-        Stock.Fields.sampleOrder
+        Stock.Fields.sampleOrder,
+        Stock.Fields.sampleGarmentInboundItem,
+        "sampleGarmentInboundItem.inbound",
+        "sampleGarmentInboundItem.customer",
+        "sampleGarmentInboundItem.style",
+        Stock.Fields.style + ".customer",
+        "sampleGarmentInboundItem.style.customer"
     })
     Page<Stock> findAll(Specification<Stock> spec, @NonNull Pageable pageable);
 
@@ -36,10 +43,17 @@ public interface StockRepository extends DomainRepository<Stock, Long> {
         Stock.Fields.supplier,
         Stock.Fields.customer,
         Stock.Fields.factory,
+        Stock.Fields.warehouse,
         Stock.Fields.bulkOrder,
         Stock.Fields.purchaseRequest,
         Stock.Fields.style,
-        Stock.Fields.sampleOrder
+        Stock.Fields.sampleOrder,
+        Stock.Fields.sampleGarmentInboundItem,
+        "sampleGarmentInboundItem.inbound",
+        "sampleGarmentInboundItem.customer",
+        "sampleGarmentInboundItem.style",
+        Stock.Fields.style + ".customer",
+        "sampleGarmentInboundItem.style.customer"
     })
     @Query("SELECT s FROM Stock s WHERE s.id = :id")
     Optional<Stock> findByIdForDetail(@Param("id") Long id);

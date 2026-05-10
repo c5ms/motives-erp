@@ -11,6 +11,9 @@
     <template #default>
       <slot name="default" />
     </template>
+    <template #footer>
+      <slot name="footer" />
+    </template>
   </app-window>
 </template>
 

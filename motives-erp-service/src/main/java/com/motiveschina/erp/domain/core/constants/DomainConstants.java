@@ -65,6 +65,12 @@ public class DomainConstants {
     public static final String BIZ_SAMPLE_GARMENT_RECEIPT = "YGL";
     // 样衣交付单
     public static final String BIZ_SAMPLE_DELIVERY = "SD";
+    // 样衣入库单
+    public static final String BIZ_SAMPLE_GARMENT_INBOUND = "YRK";
+    // 样衣出库单
+    public static final String BIZ_SAMPLE_GARMENT_OUTBOUND = "YCK";
+    // 样衣借样单
+    public static final String BIZ_SAMPLE_GARMENT_BORROW = "YJY";
     // 共享账单
     public static final String BIZ_LOGISTICS_BILL_ORDER = "LBO";
     // 共享账单

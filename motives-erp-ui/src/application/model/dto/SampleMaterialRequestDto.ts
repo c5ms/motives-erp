@@ -1,5 +1,6 @@
+import type { SampleMaterialPurchaseStatus, SampleMaterialReceiveStatus } from '../enums/SampleMaterialPurchaseStatus'
+
 export type SampleMaterialRequestType = 'SAMPLE_BUY' | 'SAMPLE_CUSTOM' | 'CUSTOMER_PROVIDED'
-export type SampleMaterialRequestStatus = 'PENDING' | 'COMPLETED'
 export type MaterialCategory = 'FABRIC' | 'ACCESSORY'
 
 export interface SampleMaterialRequestDto {
@@ -28,6 +29,7 @@ export interface SampleMaterialRequestDto {
   expectedDate?: string
   purchaseDate?: string
   receivedDate?: string
-  status?: SampleMaterialRequestStatus
+  purchaseStatus?: SampleMaterialPurchaseStatus
+  receiveStatus?: SampleMaterialReceiveStatus
   remark?: string
 }

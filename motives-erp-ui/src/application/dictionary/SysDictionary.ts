@@ -95,8 +95,13 @@ import Incoterms from '@/application/model/enums/Incoterms.ts';
 import FeeType from '@/application/model/enums/FeeType.ts';
 import Region from '@/application/model/enums/Region.ts';
 import SampleBomAcquireType from '@/application/model/enums/SampleBomAcquireType.ts';
-import SampleMaterialRequestStatus from '@/application/model/enums/SampleMaterialRequestStatus.ts';
+import { SampleMaterialPurchaseStatusDisplay, SampleMaterialReceiveStatusDisplay } from '@/application/model/enums/SampleMaterialPurchaseStatus.ts';
 import SampleMaterialRequestType from '@/application/model/enums/SampleMaterialRequestType.ts';
+import BorrowObjectType from '@/application/model/enums/BorrowObjectType.ts';
+import SampleGarmentType from '@/application/model/enums/SampleGarmentType.ts';
+import SampleGarmentInboundStatus from '@/application/model/enums/SampleGarmentInboundStatus.ts';
+import SampleGarmentOutboundStatus from '@/application/model/enums/SampleGarmentOutboundStatus.ts';
+import SampleGarmentBorrowStatus from '@/application/model/enums/SampleGarmentBorrowStatus.ts';
 
 export default {
   MaterialStockType: Dictionary.fromObject(MaterialStockType),
@@ -194,6 +199,12 @@ export default {
   FeeType: Dictionary.fromObject(FeeType),
   Region: Dictionary.fromObject(Region),
   SampleBomAcquireType: Dictionary.fromObject(SampleBomAcquireType),
-  SampleMaterialRequestStatus: Dictionary.fromObject(SampleMaterialRequestStatus),
+  SampleMaterialPurchaseStatus: Dictionary.fromObject(SampleMaterialPurchaseStatusDisplay),
+  SampleMaterialReceiveStatus: Dictionary.fromObject(SampleMaterialReceiveStatusDisplay),
   SampleMaterialRequestType: Dictionary.fromObject(SampleMaterialRequestType),
+SampleGarmentType: Dictionary.fromObject(SampleGarmentType),
+  SampleGarmentInboundStatus: Dictionary.fromObject(SampleGarmentInboundStatus),
+  SampleGarmentOutboundStatus: Dictionary.fromObject(SampleGarmentOutboundStatus),
+  BorrowObjectType: Dictionary.fromObject(BorrowObjectType),
+  SampleGarmentBorrowStatus: Dictionary.fromObject(SampleGarmentBorrowStatus),
 };

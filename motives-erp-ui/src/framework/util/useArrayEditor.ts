@@ -96,12 +96,18 @@ export function useArrayEditor<T>(items: MaybeRef<T[]>) {
   };
 
   const addItem = (newItem: T) => {
-    const newEditableItem = createItem(newItem);
+    const newEditableItem = reactive(new EditableItem(newItem)) as EditableItem<T>;
+    newEditableItem.isNew = true;
+    newEditableItem.isEditing = true;
+    newEditableItem.isChanged = true;
     editableItems.push(newEditableItem);
   };
 
   const insertItem = (idx: number, newItem: T) => {
-    const newEditableItem = createItem(newItem);
+    const newEditableItem = reactive(new EditableItem(newItem)) as EditableItem<T>;
+    newEditableItem.isNew = true;
+    newEditableItem.isEditing = true;
+    newEditableItem.isChanged = true;
     editableItems.splice(idx, 0, newEditableItem);
   };
 
@@ -178,7 +184,7 @@ export function useArrayEditor<T>(items: MaybeRef<T[]>) {
   const initial = (initialItems: MaybeRef<T[]>) => {
     originalItems = toValue(initialItems);
     editableItems.splice(0, editableItems.length);
-    editableItems.push(...originalItems.map(item => new EditableItem(item)));
+    editableItems.push(...originalItems.map(item => reactive(new EditableItem(item)) as EditableItem<T>));
   };
 
   initial(items);
