@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.*;
+import com.motiveschina.erp.domain.inventory.sample.SampleGarmentType;
 import com.motiveschina.erp.domain.inventory.stock.StockStatus;
 import com.motiveschina.erp.domain.inventory.stock.StockType;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -49,6 +50,27 @@ public class StockDto {
     @Schema(description = "出库时间")
     private LocalDateTime stockOutTime;
 
+    @Schema(description = "颜色")
+    private String color;
+
+    @Schema(description = "尺码")
+    private String size;
+
+    @Schema(description = "成分描述")
+    private String composition;
+
+    @Schema(description = "样衣类型")
+    private SampleGarmentType sampleGarmentType;
+
+    @Schema(description = "样衣入库明细ID")
+    private Long sampleGarmentInboundItemId;
+
+    @Schema(description = "入库单ID（样衣入库）")
+    private Long inboundId;
+
+    @Schema(description = "入库单号（样衣入库）")
+    private String inboundNo;
+
     @Schema(description = "物料信息", accessMode = Schema.AccessMode.READ_ONLY)
     private MaterialVo material;
 
@@ -60,6 +82,9 @@ public class StockDto {
 
     @Schema(description = "工厂信息", accessMode = Schema.AccessMode.READ_ONLY)
     private FactoryVo factory;
+
+    @Schema(description = "仓库信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private WarehouseVo warehouse;
 
     @Schema(description = "大货订单信息", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkOrderVo bulkOrder;

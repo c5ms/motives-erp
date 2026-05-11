@@ -11,7 +11,9 @@ public interface SampleMaterialRequestRepository extends DomainRepository<Sample
 
     List<SampleMaterialRequest> findBySampleBomId(Long sampleBomId);
 
-    Optional<SampleMaterialRequest> findBySampleBomIdAndStatusNot(Long sampleBomId, SampleMaterialRequestStatus status);
+    Optional<SampleMaterialRequest> findBySampleBomIdAndReceiveStatusNot(Long sampleBomId, SampleMaterialReceiveStatus receiveStatus);
 
-    List<SampleMaterialRequest> findByStatus(SampleMaterialRequestStatus status);
+    List<SampleMaterialRequest> findByPurchaseStatus(SampleMaterialPurchaseStatus purchaseStatus);
+
+    List<SampleMaterialRequest> findByReceiveStatus(SampleMaterialReceiveStatus receiveStatus);
 }

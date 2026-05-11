@@ -74,4 +74,10 @@ public interface StockTransactionRepository extends DomainRepository<StockTransa
         @Param("factoryId") Long factoryId,
         @Param("materialId") Long materialId,
         @Param("bulkOrderId") Long bulkOrderId);
+
+    List<StockTransaction> findByDirectionAndBizAndSampleGarmentOutbound_Id(StockTransactionType direction, StockTransactionBiz biz, Long outboundId);
+
+    List<StockTransaction> findByDirectionAndBizAndSampleGarmentBorrow_Id(StockTransactionType direction, StockTransactionBiz biz, Long borrowId);
+
+    List<StockTransaction> findByDirectionAndBizAndSampleGarmentInbound_Id(StockTransactionType direction, StockTransactionBiz biz, Long inboundId);
 }

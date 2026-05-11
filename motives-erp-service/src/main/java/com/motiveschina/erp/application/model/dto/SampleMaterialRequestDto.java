@@ -3,7 +3,8 @@ package com.motiveschina.erp.application.model.dto;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.motiveschina.erp.application.model.vo.MaterialVo;
 import com.motiveschina.erp.domain.core.model.MaterialCategory;
-import com.motiveschina.erp.domain.develop.material.SampleMaterialRequestStatus;
+import com.motiveschina.erp.domain.develop.material.SampleMaterialPurchaseStatus;
+import com.motiveschina.erp.domain.develop.material.SampleMaterialReceiveStatus;
 import com.motiveschina.erp.domain.develop.material.SampleMaterialRequestType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -94,8 +95,11 @@ public class SampleMaterialRequestDto {
     @Schema(description = "收货日期")
     private LocalDate receivedDate;
 
-    @Schema(description = "状态")
-    private SampleMaterialRequestStatus status;
+    @Schema(description = "采购状态")
+    private SampleMaterialPurchaseStatus purchaseStatus;
+
+    @Schema(description = "收货状态")
+    private SampleMaterialReceiveStatus receiveStatus;
 
     @Schema(description = "备注")
     private String remark;

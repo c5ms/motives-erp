@@ -106,8 +106,12 @@ public class SampleMaterialRequest extends AbstractDomainRoot {
     private LocalDate receivedDate;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "status", length = 20)
-    private SampleMaterialRequestStatus status = SampleMaterialRequestStatus.PENDING;
+    @Column(name = "purchase_status", length = 20)
+    private SampleMaterialPurchaseStatus purchaseStatus = SampleMaterialPurchaseStatus.PENDING_PURCHASE;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "receive_status", length = 20)
+    private SampleMaterialReceiveStatus receiveStatus = SampleMaterialReceiveStatus.PENDING_RECEIVE;
 
     @Column(name = "remark", length = 500)
     private String remark;
@@ -140,5 +144,60 @@ public class SampleMaterialRequest extends AbstractDomainRoot {
             return material.getCode();
         }
         return materialCode;
+    }
+
+    /**
+     * 标记已采购
+     * 规则：只有待采购状态可标记已采购
+     */
+    public void markPurchased() {
+        if (this.purchaseStatus != SampleMaterialPurchaseStatus.PENDING_PURCHASE) {
+            throw new IllegalStateException("只有待采购状态可标记已采购");
+        }
+        this.purchaseStatus = SampleMaterialPurchaseStatus.PURCHASED;
+        this.purchaseDate = LocalDate.now();
+    }
+
+    /**
+     * 标记已收货
+     * 规则：只有待收货状态可标记已收货
+     */
+    public void markReceived(BigDecimal receivedQty) {
+        if (this.receiveStatus != SampleMaterialReceiveStatus.PENDING_RECEIVE) {
+            throw new IllegalStateException("只有待收货状态可标记已收货");
+        }
+        this.receiveStatus = SampleMaterialReceiveStatus.RECEIVED;
+        this.receivedQty = receivedQty;
+        this.receivedDate = LocalDate.now();
+    }
+
+    /**
+     * 标记已完成
+     * 规则：只有已收货状态可标记已完成
+     */
+    public void markCompleted() {
+        if (this.receiveStatus != SampleMaterialReceiveStatus.RECEIVED) {
+            throw new IllegalStateException("只有已收货状态可标记已完成");
+        }
+        this.receiveStatus = SampleMaterialReceiveStatus.COMPLETED;
+    }
+
+    /**
+     * 取消采购
+     * 规则：只有待采购状态可取消
+     */
+    public void cancelPurchase() {
+        if (this.purchaseStatus != SampleMaterialPurchaseStatus.PENDING_PURCHASE) {
+            throw new IllegalStateException("只有待采购状态可取消");
+        }
+        this.purchaseStatus = SampleMaterialPurchaseStatus.CANCELLED;
+    }
+
+    /**
+     * 是否已完成
+     * 规则：收货状态为已完成时表示整个流程结束
+     */
+    public boolean isCompleted() {
+        return this.receiveStatus == SampleMaterialReceiveStatus.COMPLETED;
     }
 }

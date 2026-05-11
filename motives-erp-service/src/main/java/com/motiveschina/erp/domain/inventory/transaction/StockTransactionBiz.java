@@ -39,6 +39,30 @@ public enum StockTransactionBiz implements DomainEnum {
      * 样衣交付出库
      */
     SAMPLE_GARMENT_DELIVERY,
+    /**
+     * 样衣入库
+     */
+    SAMPLE_GARMENT_STOCK_IN,
+    /**
+     * 样衣出库
+     */
+    SAMPLE_GARMENT_STOCK_OUT,
+    /**
+     * 样衣借出
+     */
+    SAMPLE_GARMENT_BORROW_OUT,
+    /**
+     * 样衣退回
+     */
+    SAMPLE_GARMENT_BORROW_RETURN_BACK,
+    /**
+     * 样衣归还
+     */
+    SAMPLE_GARMENT_BORROW_RETURN,
+    /**
+     * 样衣丢失
+     */
+    SAMPLE_GARMENT_BORROW_LOST,
 
     // ========== 生产 ==========
     /**

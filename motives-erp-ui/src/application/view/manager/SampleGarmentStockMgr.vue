@@ -35,20 +35,22 @@
           <el-table-column label="客户" v-slot="{ row }" width="100" show-overflow-tooltip>
             {{ row.customer?.shortName ?? '-' }}
           </el-table-column>
-          <el-table-column label="打样单号" v-slot="{ row }" width="120" show-overflow-tooltip>
-            {{ row.sampleOrder?.no ?? '-' }}
-          </el-table-column>
-          <el-table-column label="打样单状态" v-slot="{ row }" width="100">
-            <app-dict-render :dictionary="SysDictionary.SampleOrderStatus" :value="row.sampleOrder?.status" />
-          </el-table-column>
-          <el-table-column label="打样单类型" v-slot="{ row }" width="100">
-            <app-dict-render :dictionary="SysDictionary.SampleOrderType" :value="row.sampleOrder?.type" />
-          </el-table-column>
-          <el-table-column label="打样单结果" v-slot="{ row }" width="100">
-            <app-dict-render :dictionary="SysDictionary.SampleOrderResult" :value="row.sampleOrder?.result" />
+          <el-table-column label="入库单号" width="120" show-overflow-tooltip>
+            <template #default="{ row }">
+              <el-button v-if="row.inboundNo" type="primary" link @click="openInboundDetail(row)">{{ row.inboundNo }}</el-button>
+              <span v-else>-</span>
+            </template>
           </el-table-column>
           <el-table-column label="款式" v-slot="{ row }" width="150" show-overflow-tooltip>
             {{ row.sampleOrder?.style?.styleName ?? row.style?.styleName ?? '-' }}
+          </el-table-column>
+          <el-table-column label="颜色" prop="color" width="80" show-overflow-tooltip />
+          <el-table-column label="尺码" prop="size" width="80" show-overflow-tooltip />
+          <el-table-column label="成分描述" prop="composition" width="150" show-overflow-tooltip />
+          <el-table-column label="样衣类型" width="100">
+            <template #default="{ row }">
+              <app-dict-render :dictionary="SysDictionary.SampleGarmentType" :value="row.sampleGarmentType" />
+            </template>
           </el-table-column>
           <el-table-column label="总数量" prop="totalQty" width="90" align="right">
             <template #default="{ row }">{{ formatNumber(row.totalQty) }}</template>
@@ -65,11 +67,10 @@
           <el-table-column label="总价值" width="90" align="right" v-slot="{ row }">
             {{ formatMoney(row.totalValue) }}
           </el-table-column>
-          <el-table-column label="工厂" v-slot="{ row }" width="120" show-overflow-tooltip>
-            {{ row.factory?.shortName }}
-          </el-table-column>
-          <el-table-column label="供应商" v-slot="{ row }" width="120" show-overflow-tooltip>
-            {{ row.supplier?.shortName ?? '-' }}
+          <el-table-column label="存放位置" width="120" show-overflow-tooltip>
+            <template #default="{ row }">
+              {{ row.warehouse?.name ?? row.factory?.shortName ?? '-' }}
+            </template>
           </el-table-column>
           <el-table-column label="入库时间" prop="stockInTime" width="150">
             <template #default="{ row }">
@@ -91,6 +92,7 @@
     </app-grid-view>
 
     <stock-detail v-model="showDetail" :stock-id="selectedStockId" />
+    <sample-garment-inbound-detail v-model="showInboundDetail" :inbound-id="selectedInboundId" />
   </app-page>
 </template>
 
@@ -114,15 +116,27 @@ import utils from '@/framework/util/Utils.ts';
 import { SystemConsts } from '@/application/common/SystemConsts';
 import StyleSelectV2 from '@/application/view/support/select/StyleSelectV2.vue';
 import StockDetail from '@/application/view/domain/stock/StockDetail.vue';
+import SampleGarmentInboundDetail from '@/application/view/domain/stock/components/SampleGarmentInboundDetail.vue';
 
 const stockGrid = useDataGrid<StockDto>();
 const stockGridParams = useDataGridParams<StockQuery>({});
 const showDetail = ref(false);
 const selectedStockId = ref<number | undefined>();
+const showInboundDetail = ref(false);
+const selectedInboundId = ref<number | undefined>();
 
 const openDetail = (row: StockDto) => {
   selectedStockId.value = row.id;
   showDetail.value = true;
+};
+
+const openInboundDetail = (row: StockDto) => {
+  if (!row.inboundId) {
+    Notifier.messageError('入库单ID不存在');
+    return;
+  }
+  selectedInboundId.value = row.inboundId;
+  showInboundDetail.value = true;
 };
 
 const formatMoney = (amount?: number | null) => {

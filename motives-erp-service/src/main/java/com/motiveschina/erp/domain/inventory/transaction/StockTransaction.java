@@ -7,6 +7,9 @@ import com.motiveschina.erp.domain.develop.receive.SampleOrderReceipt;
 import com.motiveschina.erp.domain.develop.usage.SampleUsage;
 import com.motiveschina.erp.domain.inventory.collate.StockCollateOrder;
 import com.motiveschina.erp.domain.inventory.collate.StockCollateOrderItem;
+import com.motiveschina.erp.domain.inventory.sample.SampleGarmentBorrow;
+import com.motiveschina.erp.domain.inventory.sample.SampleGarmentInbound;
+import com.motiveschina.erp.domain.inventory.sample.SampleGarmentOutbound;
 import com.motiveschina.erp.domain.inventory.stock.Stock;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferSchedule;
 import com.motiveschina.erp.domain.inventory.transfer.StockTransferOrder;
@@ -117,6 +120,27 @@ public class StockTransaction extends AbstractDomainRoot {
 
     @Column(name = "sample_usage_item_id")
     private Long sampleUsageItemId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "sample_garment_outbound_id")
+    private SampleGarmentOutbound sampleGarmentOutbound;
+
+    @Column(name = "sample_garment_outbound_item_id")
+    private Long sampleGarmentOutboundItemId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "sample_garment_borrow_id")
+    private SampleGarmentBorrow sampleGarmentBorrow;
+
+    @Column(name = "sample_garment_borrow_item_id")
+    private Long sampleGarmentBorrowItemId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "sample_garment_inbound_id")
+    private SampleGarmentInbound sampleGarmentInbound;
+
+    @Column(name = "sample_garment_inbound_item_id")
+    private Long sampleGarmentInboundItemId;
 
     public static StockTransaction in(Stock stock, StockTransactionBiz biz, BigDecimal qty){
         return in(stock, biz, qty, null);

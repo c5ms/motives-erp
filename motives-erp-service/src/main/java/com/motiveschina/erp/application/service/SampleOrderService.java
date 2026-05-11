@@ -16,7 +16,8 @@ import com.motiveschina.erp.domain.develop.bom.SampleBomRepository;
 import com.motiveschina.erp.domain.develop.bom.SampleBomSkuConfig;
 import com.motiveschina.erp.domain.develop.material.SampleMaterialRequest;
 import com.motiveschina.erp.domain.develop.material.SampleMaterialRequestRepository;
-import com.motiveschina.erp.domain.develop.material.SampleMaterialRequestStatus;
+import com.motiveschina.erp.domain.develop.material.SampleMaterialPurchaseStatus;
+import com.motiveschina.erp.domain.develop.material.SampleMaterialReceiveStatus;
 import com.motiveschina.erp.domain.develop.material.SampleMaterialRequestType;
 import com.motiveschina.erp.domain.develop.order.*;
 import com.motiveschina.erp.domain.develop.production.SampleProductionScheduleRepository;
@@ -320,7 +321,7 @@ public class SampleOrderService {
         // 规则2：检查是否有未完成的样料申请单
         var requests = sampleMaterialRequestRepository.findBySampleBomId(bomId);
         var hasUnfinishedRequests = requests.stream()
-            .anyMatch(r -> r.getStatus() == SampleMaterialRequestStatus.PENDING);
+            .anyMatch(r -> !r.isCompleted());
 
         AssertionUtils.must(!hasUnfinishedRequests || requests.isEmpty(),
             "存在未完成的样料申请单，请先标记完成");
@@ -395,7 +396,8 @@ public class SampleOrderService {
                     request.setSampleOrderId(order.getId());
                     request.setSampleBomId(bom.getId());
                     request.setRequestType(SampleMaterialRequestType.SAMPLE_BUY);
-                    request.setStatus(SampleMaterialRequestStatus.PENDING);
+                    request.setPurchaseStatus(SampleMaterialPurchaseStatus.PENDING_PURCHASE);
+                    request.setReceiveStatus(SampleMaterialReceiveStatus.PENDING_RECEIVE);
 
                     request.setMaterial(bom.getMaterial());
                     request.setMaterialName(bom.getMaterial().getInvoiceName());
@@ -424,7 +426,8 @@ public class SampleOrderService {
                         request.setSampleOrderId(order.getId());
                         request.setSampleBomId(bom.getId());
                         request.setRequestType(SampleMaterialRequestType.SAMPLE_BUY);
-                        request.setStatus(SampleMaterialRequestStatus.PENDING);
+                        request.setPurchaseStatus(SampleMaterialPurchaseStatus.PENDING_PURCHASE);
+                        request.setReceiveStatus(SampleMaterialReceiveStatus.PENDING_RECEIVE);
 
                         request.setMaterial(material);
                         request.setMaterialName(material.getInvoiceName());
