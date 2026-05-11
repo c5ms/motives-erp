@@ -7,14 +7,14 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
-import java.util.Optional;
 
 @Repository
 public interface ProductionMaterialRequestRepository extends DomainRepository<ProductionMaterialRequest, Long> {
 
-    List<ProductionMaterialRequest> findByProductionSchedule_Id(Long scheduleId);
+    @Query("SELECT r FROM ProductionMaterialRequest r LEFT JOIN FETCH r.material LEFT JOIN FETCH r.bulkMaterial LEFT JOIN FETCH r.vasBomItem WHERE r.productionSchedule.id = :scheduleId")
+    List<ProductionMaterialRequest> findByProductionSchedule_Id(@Param("scheduleId") Long scheduleId);
 
-    @Query("SELECT r FROM ProductionMaterialRequest r WHERE r.returnDoc.id = :returnId")
+    @Query("SELECT r FROM ProductionMaterialRequest r LEFT JOIN FETCH r.material LEFT JOIN FETCH r.bulkMaterial LEFT JOIN FETCH r.vasBomItem WHERE r.returnDoc.id = :returnId")
     List<ProductionMaterialRequest> findByReturnId(@Param("returnId") Long returnId);
 
     void deleteByProductionSchedule_Id(Long scheduleId);

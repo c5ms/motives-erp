@@ -53,6 +53,12 @@
           <el-table-column label="品号" prop="material.internalArticle" min-width="120" v-slot="{ row }">
             <span>{{ row.material?.internalArticle || row.material?.name || '-' }}</span>
           </el-table-column>
+          <el-table-column label="开票品名" prop="material.invoiceName" min-width="120" v-slot="{ row }">
+            <span>{{ row.material?.invoiceName || '-' }}</span>
+          </el-table-column>
+          <el-table-column label="用途" prop="purpose" min-width="100" v-slot="{ row }">
+            <span>{{ row.purpose || '-' }}</span>
+          </el-table-column>
           <el-table-column label="规格" prop="material.specification" width="100" v-slot="{ row }">
             <span>{{ row.material?.specification || '-' }}</span>
           </el-table-column>

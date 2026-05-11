@@ -90,4 +90,7 @@ public class ProductionMaterialRequestDto {
 
     @Schema(description = "工厂备注")
     private String factoryRemark;
+
+    @Schema(description = "用途（物料清单中的用途）")
+    private String purpose;
 }

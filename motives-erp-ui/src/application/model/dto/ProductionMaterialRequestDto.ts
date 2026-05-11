@@ -38,4 +38,5 @@ export interface ProductionMaterialRequestDto {
   actualConsumeQty?: number;
   businessRemark?: string;
   factoryRemark?: string;
+  purpose?: string;
 }
