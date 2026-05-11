@@ -61,7 +61,7 @@
       </template>
     </app-grid-view>
 
-    <app-editor-window :editor="editor" title="利润率配置" width="600px">
+    <app-editor-window :editor="editor" title="利润率配置" width="600px" height="520px">
       <app-editor-view :editor="editor" @save="save">
         <template #buttons>
           <el-button-group>
@@ -85,11 +85,11 @@
                   <el-option v-for="item in bizTypeOptions" :key="item.value" :label="item.label" :value="item.value"/>
                 </el-select>
               </el-form-item>
-              <el-form-item :rules="profitRateRules" label="利润率" prop="profitRate">
-                <el-input-number v-model="editor.data.profitRate" :min="0.01" :max="99.99" :precision="2" :step="1" controls-position="right" placeholder="请输入利润率（如15%）"/>
+              <el-form-item :rules="profitRateRules" label="利润率(%)" prop="profitRate">
+                <el-input-number v-model="profitRatePercent" :min="0.01" :max="99.99" :precision="2" :step="1" controls-position="right" placeholder="请输入利润率（如15表示15%）"/>
               </el-form-item>
-              <el-form-item label="成本率">
-                <el-input-number v-model="editor.data.costRate" :precision="4" disabled controls-position="right" placeholder="自动计算"/>
+              <el-form-item label="成本率(%)">
+                <el-input-number :model-value="costRatePercent" :precision="2" disabled controls-position="right" placeholder="自动计算"/>
               </el-form-item>
               <el-form-item :rules="[{ required: true, message: '生效日期必填' }]" label="生效日期" prop="effectiveDate">
                 <el-date-picker v-model="editor.data.effectiveDate" clearable type="date" value-format="YYYY-MM-DD"/>
@@ -109,7 +109,7 @@
 </template>
 
 <script lang="ts" setup>
-import { onMounted, useTemplateRef } from 'vue';
+import { computed, onMounted, useTemplateRef } from 'vue';
 import { Plus, Search, RefreshLeft, Edit, Delete, CopyDocument } from '@element-plus/icons-vue';
 import type { FormInstance } from 'element-plus';
 import XEUtils from 'xe-utils/ctor';
@@ -142,8 +142,23 @@ const bizTypeOptions = Object.entries(ProfitRateBizTypeLabels).map(([value, labe
 
 const profitRateRules = [
   { required: true, message: '利润率必填' },
-  { type: 'number', min: 0.01, max: 99.99, message: '利润率必须在0.01%~99.99%之间' }
+  { type: 'number', min: 0.0001, max: 0.9999, message: '利润率必须在0.01%~99.99%之间' }
 ];
+
+const profitRatePercent = computed({
+  get: () => editor.data?.profitRate != null ? Number((editor.data.profitRate * 100).toFixed(2)) : undefined,
+  set: (val: number | undefined) => {
+    if (val != null) {
+      editor.data.profitRate = val / 100;
+      editor.data.costRate = 1 - val / 100;
+    } else {
+      editor.data.profitRate = undefined;
+      editor.data.costRate = undefined;
+    }
+  }
+});
+
+const costRatePercent = computed(() => editor.data?.costRate != null ? Number((editor.data.costRate * 100).toFixed(2)) : undefined);
 
 const query = async (reset = false) => {
   try {
