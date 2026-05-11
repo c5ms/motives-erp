@@ -74,16 +74,27 @@
           <el-table-column label="颜色" prop="material.color" width="100" v-slot="{ row }">
             <span>{{ row.material?.color || '-' }}</span>
           </el-table-column>
-          <el-table-column label="领料数量" prop="receivedQty" align="right" width="100" :formatter="appGridFormatter.number(2)" />
-          <el-table-column label="理论消耗" prop="expectedConsumeQty" align="right" width="100" :formatter="appGridFormatter.number(2)" />
-          <el-table-column label="理论余料" prop="expectedRemainQty" align="right" width="100" :formatter="appGridFormatter.number(2)" />
-          <el-table-column label="实际余料" align="right" width="120">
+          <el-table-column label="领料数量" align="right" width="140" v-slot="{ row }">
+            <span>{{ formatDualUnitQty(row.receivedQty, row.material, true) }}</span>
+          </el-table-column>
+          <el-table-column label="理论消耗" align="right" width="140" v-slot="{ row }">
+            <span class="text-orange-600">{{ formatDualUnitQty(row.expectedConsumeQty, row.material, true) }}</span>
+          </el-table-column>
+          <el-table-column label="理论余料" align="right" width="140" v-slot="{ row }">
+            <span class="text-red-600">{{ formatDualUnitQty(row.expectedRemainQty, row.material, true) }}</span>
+          </el-table-column>
+          <el-table-column label="实际余料" align="right" width="160">
             <template v-slot="{ row }">
-              <el-input-number v-if="permissions.canEdit()" v-model="row.actualRemainQty" :min="0" :precision="2" :controls="false" size="small" class="w-full" />
-              <span v-else>{{ formatQty(row.actualRemainQty) }}</span>
+              <div v-if="permissions.canEdit()" class="flex items-center space-x-1">
+                <el-input-number v-model="row.actualRemainQty" :min="0" :precision="2" :controls="false" size="small" class="flex-1" />
+                <span class="text-xs text-gray-500">{{ BizDictionary.MaterialUnit.findLabel(row.material?.purchaseUnit || '') || row.material?.purchaseUnit }}</span>
+              </div>
+              <span v-else>{{ formatDualUnitQty(row.actualRemainQty, row.material, false) }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="实际消耗" prop="actualConsumeQty" align="right" width="100" :formatter="appGridFormatter.number(2)" />
+          <el-table-column label="实际消耗" align="right" width="140" v-slot="{ row }">
+            <span>{{ formatDualUnitQty(row.actualConsumeQty, row.material, false) }}</span>
+          </el-table-column>
           <el-table-column label="业务备注" min-width="120">
             <template v-slot="{ row }">
               <el-input v-if="permissions.canEdit()" v-model="row.businessRemark" type="textarea" :autosize="{ minRows: 1, maxRows: 3 }" size="small" />
@@ -108,10 +119,12 @@ import { Check, Close, DataLine, Delete, List } from '@element-plus/icons-vue';
 import AppPage from '@/framework/layout/AppPage.vue';
 import type { ProductionMaterialReturnDto } from '@/application/model/dto/ProductionMaterialReturnDto';
 import type { ProductionMaterialRequestDto } from '@/application/model/dto/ProductionMaterialRequestDto';
+import type { MaterialDto } from '@/application/model/dto/MaterialDto';
 import productionMaterialReturnApi from '@/application/api/productionMaterialReturnApi.ts';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
+import BizDictionary from '@/application/dictionary/BizDictionary.ts';
 import useDataDetail from '@/framework/util/useDataDetail.ts';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import BulkOrderLink from '@/application/view/support/link/BulkOrderLink.vue';
@@ -144,6 +157,46 @@ const permissions = {
 
 const formatQty = (val?: number | null) => (val != null ? utils.formatter.number(val, { digits: 2 }) : '-');
 
+/**
+ * 格式化双单位数量显示
+ * @param qty 数量值
+ * @param material 物料信息
+ * @param isBaseUnit true=基本单位数量, false=采购单位数量
+ */
+const formatDualUnitQty = (qty?: number | null, material?: Partial<MaterialDto>, isBaseUnit: boolean = true) => {
+  if (qty == null || qty === 0) return '-';
+  
+  const baseUnitCode = material?.baseUnit || '';
+  const purchaseUnitCode = material?.purchaseUnit || '';
+  const conversionRate = material?.conversionRate || 1;
+  
+  const baseUnit = BizDictionary.MaterialUnit.findLabel(baseUnitCode) || baseUnitCode;
+  const purchaseUnit = BizDictionary.MaterialUnit.findLabel(purchaseUnitCode) || purchaseUnitCode;
+  
+  if (conversionRate === 1 || !purchaseUnitCode || baseUnitCode === purchaseUnitCode) {
+    const qtyStr = utils.formatter.number(qty, { digits: 2 });
+    return `${qtyStr} ${baseUnit}`;
+  }
+  
+  // 计算双单位数量
+  let baseQty: number, purchaseQty: number;
+  if (isBaseUnit) {
+    // 输入是基本单位数量，需要转换为采购单位
+    baseQty = qty;
+    purchaseQty = qty / conversionRate;
+  } else {
+    // 输入是采购单位数量，需要转换为基本单位
+    purchaseQty = qty;
+    baseQty = qty * conversionRate;
+  }
+  
+  const purchaseQtyStr = utils.formatter.number(purchaseQty, { digits: 2 });
+  const baseQtyStr = utils.formatter.number(baseQty, { digits: 2 });
+  
+  // 展示格式：采购单位优先，附带基本单位
+  return `${purchaseQtyStr} ${purchaseUnit} (${baseQtyStr} ${baseUnit})`;
+};
+
 const loadOrder = async () => {
   try {
     orderDetail.startLoading();
@@ -172,6 +225,11 @@ const handleSaveItems = async () => {
     orderDetail.startWriting();
     const saved = await productionMaterialReturnApi.updateItems(props.id, payload);
     orderDetail.merge(saved);
+    
+    // 重新加载明细数据，刷新实际消耗等计算字段
+    const requestList = await productionMaterialReturnApi.getRequests(props.id);
+    requests.value = requestList;
+    
     Notifier.messageSuccess('明细已保存');
     emits('saved');
   } finally {

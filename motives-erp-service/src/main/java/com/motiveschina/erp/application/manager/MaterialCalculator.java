@@ -11,10 +11,6 @@ import com.motiveschina.erp.domain.bulk.vas.VasBom;
 import com.motiveschina.erp.domain.bulk.vas.VasBomItem;
 import com.motiveschina.erp.domain.bulk.vas.VasBomItemRepository;
 import com.motiveschina.erp.domain.bulk.vas.VasBomSku;
-import com.motiveschina.erp.domain.purchase.request.PurchaseRequest;
-import com.motiveschina.erp.domain.purchase.order.PurchasePurpose;
-import com.motiveschina.erp.domain.purchase.schedule.PurchaseSchedule;
-import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
 import com.motiveschina.erp.domain.material.request.MaterialRequestCategory;
@@ -26,6 +22,10 @@ import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleItem;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
+import com.motiveschina.erp.domain.purchase.order.PurchasePurpose;
+import com.motiveschina.erp.domain.purchase.request.PurchaseRequest;
+import com.motiveschina.erp.domain.purchase.schedule.PurchaseSchedule;
+import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleRepository;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
 import lombok.RequiredArgsConstructor;
@@ -374,7 +374,7 @@ public class MaterialCalculator {
                 continue;
             }
 
-            // 公式：itemConsumeQty = deliveredQty × productionConsumption
+            // 公式：itemConsumeQty = deliveredQty × productionConsumption（基本单位数量）
             BigDecimal itemConsumeQty = BigDecimal.valueOf(deliveredQty).multiply(consumption);
             totalConsumeQty = totalConsumeQty.add(itemConsumeQty);
         }

@@ -5,8 +5,8 @@ import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.vas.VasBom;
 import com.motiveschina.erp.domain.bulk.vas.VasBomItem;
-import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
@@ -20,6 +20,7 @@ import lombok.experimental.FieldNameConstants;
 import org.apache.commons.collections4.CollectionUtils;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -166,7 +167,16 @@ public class ProductionMaterialRequest extends AbstractDomainRoot {
 
     public void tidyReturn() {
         if (receivedQty != null && actualRemainQty != null) {
-            this.actualConsumeQty = receivedQty.subtract(actualRemainQty);
+            var conversionRate = material != null ? material.getConversionRate() : null;
+
+            if (conversionRate != null && conversionRate.compareTo(BigDecimal.ZERO) > 0) {
+                // 公式：receivedQty（基本单位）转换为采购单位后，再减去actualRemainQty（采购单位）
+                var receivedQtyInPurchaseUnit = receivedQty.divide(conversionRate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+                this.actualConsumeQty = receivedQtyInPurchaseUnit.subtract(actualRemainQty);
+            } else {
+                // 换算率无效时，直接相减（单位相同）
+                this.actualConsumeQty = receivedQty.subtract(actualRemainQty);
+            }
         }
     }
 }
