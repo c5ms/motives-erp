@@ -49,9 +49,8 @@
           <el-table-column label="借样日期" prop="borrowDate" width="120" />
           <el-table-column label="归还日期" prop="returnDueDate" width="120" />
           <el-table-column label="原因" prop="reason" min-width="150" show-overflow-tooltip />
-          <el-table-column label="操作" width="380" align="center" fixed="right">
+          <el-table-column label="操作" width="350" align="center" fixed="right">
             <template #default="{ row }">
-              <el-button type="primary" link @click="edit(row)" v-if="SampleGarmentBorrowService.canEdit(row)">编辑</el-button>
               <el-button type="success" link @click="submit(row)" v-if="SampleGarmentBorrowService.canSubmit(row)">提交</el-button>
               <el-button type="primary" link @click="showCompleteDialog(row)" v-if="SampleGarmentBorrowService.canComplete(row)">办结</el-button>
               <el-button type="success" link @click="showReceivedDialog(row)" v-if="SampleGarmentBorrowService.canConfirmReceived(row)">签收确认</el-button>
@@ -65,7 +64,7 @@
       </template>
     </app-grid-view>
 
-    <app-editor-window :editor="editor" :title="editor.data.id ? '编辑样衣借样单' : '创建样衣借样单'" width="1100px" height="600px">
+    <app-editor-window :editor="editor" :title="editor.data.id ? '编辑样衣借样单' : '创建样衣借样单'" width="1200px" height="600px">
       <app-editor-view :editor="editor">
         <template #buttons>
           <el-button-group>
@@ -84,8 +83,10 @@
 
         <template #default>
           <div class="px-1">
-            <el-form ref="formRef" :model="editor.data" :rules="rules" label-width="8em" @submit.prevent>
-              <div class="space-y-1 pr-24">
+            <el-tabs v-model="activeTab">
+              <el-tab-pane label="基本信息" name="basic">
+                <el-form ref="formRef" :model="editor.data" :rules="rules" label-width="8em" @submit.prevent>
+                  <div class="space-y-1 pr-24">
                 <el-divider content-position="left">基本信息</el-divider>
                 <div class="grid grid-cols-3">
                   <el-form-item label="单号" v-if="editor.data.id">
@@ -144,14 +145,20 @@
                   </div>
                 </div>
 
-                <div v-if="editor.data.lostQty && editor.data.lostQty > 0">
-                  <el-divider content-position="left">丢失信息</el-divider>
-                  <div class="grid grid-cols-2">
-                    <el-form-item label="丢失数量">
-                      <span>{{ editor.data.lostQty }}</span>
+                <div v-if="editor.data.status && editor.data.status !== 'DRAFT'">
+                  <el-divider content-position="left">数量统计</el-divider>
+                  <div class="grid grid-cols-4">
+                    <el-form-item label="借出数量">
+                      <span>{{ editor.data.borrowQty || 0 }}</span>
                     </el-form-item>
-                    <el-form-item label="丢失备注">
-                      <span class="whitespace-pre-wrap">{{ editor.data.lostRemark || '-' }}</span>
+                    <el-form-item label="已归还">
+                      <span>{{ editor.data.returnedQty || 0 }}</span>
+                    </el-form-item>
+                    <el-form-item label="已丢失">
+                      <span>{{ editor.data.lostQty || 0 }}</span>
+                    </el-form-item>
+                    <el-form-item label="剩余待归还">
+                      <span>{{ (editor.data.borrowQty || 0) - (editor.data.returnedQty || 0) - (editor.data.lostQty || 0) }}</span>
                     </el-form-item>
                   </div>
                 </div>
@@ -211,6 +218,24 @@
                     </template>
                   </el-table-column>
 
+                  <el-table-column label="已归还" width="100" align="center">
+                    <template #default="{ row }">
+                      <span>{{ row.item.returnedQty || 0 }}</span>
+                    </template>
+                  </el-table-column>
+
+                  <el-table-column label="已丢失" width="100" align="center">
+                    <template #default="{ row }">
+                      <span>{{ row.item.lostQty || 0 }}</span>
+                    </template>
+                  </el-table-column>
+
+                  <el-table-column label="剩余归还数量" width="120" align="center">
+                    <template #default="{ row }">
+                      <span>{{ (row.item.borrowQty || 0) - (row.item.returnedQty || 0) - (row.item.lostQty || 0) }}</span>
+                    </template>
+                  </el-table-column>
+
                   <el-table-column label="物流单号" min-width="150">
                     <template #default="{ row }">
                       <span>{{ row.item.trackingNumber || '-' }}</span>
@@ -229,8 +254,14 @@
                 </el-table>
               </div>
             </el-form>
-          </div>
-        </template>
+          </el-tab-pane>
+
+          <el-tab-pane label="操作记录" name="records" v-if="editor.data.id">
+            <sample-garment-borrow-records-tab ref="recordsTabRef" :borrow-id="editor.data.id" />
+          </el-tab-pane>
+        </el-tabs>
+      </div>
+    </template>
       </app-editor-view>
     </app-editor-window>
 
@@ -306,6 +337,7 @@ import SampleGarmentBorrowReceivedDialog from '@/application/view/domain/stock/c
 import SampleGarmentBorrowGiveBackDialog from '@/application/view/domain/stock/components/SampleGarmentBorrowGiveBackDialog.vue';
 import SampleGarmentBorrowLostDialog from '@/application/view/domain/stock/components/SampleGarmentBorrowLostDialog.vue';
 import SampleGarmentBorrowExtendDialog from '@/application/view/domain/stock/components/SampleGarmentBorrowExtendDialog.vue';
+import SampleGarmentBorrowRecordsTab from '@/application/view/domain/stock/components/SampleGarmentBorrowRecordsTab.vue';
 import SampleGarmentBorrowService from '@/application/service/SampleGarmentBorrowService.ts';
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
 import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.vue';
@@ -315,6 +347,8 @@ const grid = useDataGrid<SampleGarmentBorrowDto>();
 const gridParams = useDataGridParams<SampleGarmentBorrowQuery>({});
 const editor = useDataEditor<SampleGarmentBorrowDto>();
 const formRef = useTemplateRef<FormInstance>('formRef');
+const recordsTabRef = useTemplateRef<{ loadRecords: () => void }>('recordsTabRef');
+const activeTab = ref('basic');
 
 const { markChanged, markDeleted, startEdit, startEditAll, addItem, getChangedItems, merge, restore, editableItems, initial, isAnyEditing, isAnyChange } = useArrayEditor<SampleGarmentBorrowItemDto>([]);
 
@@ -667,6 +701,7 @@ const handleGiveBackSuccess = async () => {
       initial(updated.items || []);
     }
     editor.merge(updated);
+    recordsTabRef.value?.loadRecords();
   }
 };
 
@@ -679,6 +714,7 @@ const handleLostSuccess = async () => {
       initial(updated.items || []);
     }
     editor.merge(updated);
+    recordsTabRef.value?.loadRecords();
   }
 };
 

@@ -101,7 +101,7 @@ public class StockService {
 
     @Transactional(readOnly = true)
     public List<StockTransactionDto> listTransactions(Long stockId) {
-        return stockTransactionRepository.findByStock_IdOrderByIdAsc(stockId).stream()
+        return stockTransactionRepository.findByStock_IdOrderByIdDesc(stockId).stream()
             .map(stockTransactionConverter::toDto)
             .toList();
     }

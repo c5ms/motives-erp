@@ -44,6 +44,7 @@ import SampleGarmentStockMgr from "@/application/view/manager/SampleGarmentStock
 import SampleGarmentInboundMgr from "@/application/view/manager/SampleGarmentInboundMgr.vue";
 import SampleGarmentOutboundMgr from "@/application/view/manager/SampleGarmentOutboundMgr.vue";
 import SampleGarmentBorrowMgr from "@/application/view/manager/SampleGarmentBorrowMgr.vue";
+import SampleGarmentBorrowTrackingMgr from "@/application/view/manager/SampleGarmentBorrowTrackingMgr.vue";
 import PurchaseRequestMgr from "@/application/view/manager/PurchaseRequestMgr.vue";
 import ProductionSettlementMgr from "@/application/view/manager/ProductionSettlementMgr.vue";
 import LogisticsBillRequestMgr from "@/application/view/manager/LogisticsBillRequestMgr.vue";
@@ -184,6 +185,7 @@ export default createApplication({
         {label: "样衣入库", name: SystemPages.sample_garment_inbound_mgr, path: "/SampleGarmentInboundMgr", component: SampleGarmentInboundMgr},
         {label: "样衣出库", name: SystemPages.sample_garment_outbound_mgr, path: "/SampleGarmentOutboundMgr", component: SampleGarmentOutboundMgr},
         {label: "样衣借样", name: SystemPages.sample_garment_borrow_mgr, path: "/SampleGarmentBorrowMgr", component: SampleGarmentBorrowMgr},
+        {label: "借样跟踪", name: SystemPages.sample_garment_borrow_tracking_mgr, path: "/SampleGarmentBorrowTrackingMgr", component: SampleGarmentBorrowTrackingMgr},
         {label: "调拨跟踪", name: SystemPages.material_transfer_schedule_mgr, path: "/MaterialTransferScheduleMgr", component: MaterialTransferScheduleMgr},
         {label: "库存调拨", name: SystemPages.stock_transfer_order_mgr, path: "/StockTransferOrder", component: StockTransferOrderMgr},
         {label: "库存盘点", name: SystemPages.stock_collate_order_mgr, path: "/StockCollateOrder", component: StockCollateOrderMgr},

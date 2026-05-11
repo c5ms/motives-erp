@@ -30,7 +30,7 @@ public interface StockTransactionRepository extends DomainRepository<StockTransa
 
     Optional<StockTransaction> findTopByStock_IdAndDirectionOrderByIdDesc(Long stockId, StockTransactionType direction);
 
-    List<StockTransaction> findByStock_IdOrderByIdAsc(Long stockId);
+    List<StockTransaction> findByStock_IdOrderByIdDesc(Long stockId);
 
     /** 按库存 v2 调拨单查询调拨出库交易（用于调拨撤销） */
     List<StockTransaction> findByDirectionAndBizAndStockTransferOrder_Id(StockTransactionType direction, StockTransactionBiz biz, Long stockTransferOrderId);

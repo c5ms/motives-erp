@@ -36,5 +36,8 @@ public class SampleGarmentBorrowGiveBackCommand {
         @NotNull(message = "归还数量不能为空")
         @Schema(description = "归还数量", requiredMode = Schema.RequiredMode.REQUIRED)
         private Integer returnQty;
+
+        @Schema(description = "本次归还备注")
+        private String remark;
     }
 }

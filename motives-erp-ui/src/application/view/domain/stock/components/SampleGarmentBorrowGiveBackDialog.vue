@@ -1,7 +1,6 @@
 <template>
-  <el-dialog v-model="visible" title="归还样衣" width="900px" @close="handleClose">
+  <el-dialog v-model="visible" title="归还样衣" width="1000px" @close="handleClose">
     <el-table :data="tableData" border>
-      <el-table-column label="库存ID" prop="stockId" width="100" />
       <el-table-column label="款号" width="150">
         <template #default="{ row }">
           <span v-if="row.stock?.style">{{ row.stock.style.styleNo }}</span>
@@ -23,7 +22,7 @@
       <el-table-column label="借出数量" prop="borrowQty" width="100" align="center" />
       <el-table-column label="已归还" prop="returnedQty" width="80" align="center" />
       <el-table-column label="已丢失" prop="lostQty" width="80" align="center" />
-      <el-table-column label="可归还" width="80" align="center">
+      <el-table-column label="剩余归还数量" width="120" align="center">
         <template #default="{ row }">
           <span>{{ row.unreturnedQty || 0 }}</span>
         </template>
@@ -40,21 +39,16 @@
           />
         </template>
       </el-table-column>
+      <el-table-column label="本次归还备注" min-width="150">
+        <template #default="{ row }">
+          <el-input v-model="row.remark" placeholder="备注（选填）" maxlength="500" size="small" />
+        </template>
+      </el-table-column>
     </el-table>
 
     <div class="mt-4 text-right">
       <span class="text-gray-600">总归还数量：</span>
       <span class="text-lg font-bold text-primary">{{ totalReturnQty }}</span>
-    </div>
-
-    <div class="mt-4">
-      <el-input
-        v-model="form.returnRemark"
-        type="textarea"
-        :rows="2"
-        placeholder="归还备注（选填）"
-        maxlength="500"
-      />
     </div>
 
     <template #footer>
@@ -82,13 +76,11 @@ const emit = defineEmits<{
 }>();
 
 const visible = ref(props.modelValue);
-const form = ref({
-  returnRemark: '',
-});
 
 interface TableDataRow extends SampleGarmentBorrowItemDto {
   unreturnedQty?: number;
   currentReturnQty?: number;
+  remark?: string;
 }
 
 const tableData = ref<TableDataRow[]>([]);
@@ -106,8 +98,8 @@ watch(
         ...item,
         unreturnedQty: (item.borrowQty || 0) - (item.returnedQty || 0) - (item.lostQty || 0),
         currentReturnQty: 0,
+        remark: '',
       }));
-      form.value.returnRemark = '';
     }
   }
 );
@@ -133,12 +125,12 @@ const handleGiveBack = async () => {
       .map(row => ({
         itemId: row.id!,
         returnQty: row.currentReturnQty!,
+        remark: row.remark,
       }));
 
     await sampleGarmentBorrowApi.giveBack({
       borrowId: props.borrowId,
       items: items,
-      returnRemark: form.value.returnRemark,
     });
     Notifier.notifySuccess('归还成功');
     emit('success');
@@ -151,7 +143,7 @@ const handleGiveBack = async () => {
 };
 
 const handleClose = () => {
-  form.value.returnRemark = '';
+  tableData.value = [];
   visible.value = false;
 };
 </script>

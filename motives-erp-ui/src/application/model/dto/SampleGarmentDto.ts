@@ -141,14 +141,50 @@ export interface SampleGarmentBorrowCommand {
 
 export interface SampleGarmentBorrowGiveBackCommand {
   borrowId: number;
+  items: SampleGarmentBorrowGiveBackItemCommand[];
+}
+
+export interface SampleGarmentBorrowGiveBackItemCommand {
+  itemId: number;
   returnQty: number;
-  returnRemark?: string;
+  remark?: string;
 }
 
 export interface SampleGarmentBorrowLostCommand {
   borrowId: number;
+  items: SampleGarmentBorrowLostItemCommand[];
+}
+
+export interface SampleGarmentBorrowLostItemCommand {
+  itemId: number;
   lostQty: number;
-  lostRemark?: string;
+  remark?: string;
+}
+
+export interface SampleGarmentBorrowRecordDto {
+  id: number;
+  borrowId: number;
+  borrowNo: string;
+  borrower: string;
+  borrowItemId: number;
+  stockId: number;
+  styleNo: string;
+  color: string;
+  size: string;
+  operationType: string;
+  qty: number;
+  remark?: string;
+  operationTime: string;
+  operatorName: string;
+}
+
+export interface SampleGarmentBorrowRecordQuery {
+  borrowNoKeyword?: string;
+  styleNoKeyword?: string;
+  borrowerKeyword?: string;
+  operationTimeFrom?: string;
+  operationTimeTo?: string;
+  operationType?: string;
 }
 
 export interface SampleGarmentBorrowRejectCommand {

@@ -102,6 +102,7 @@ import SampleGarmentType from '@/application/model/enums/SampleGarmentType.ts';
 import SampleGarmentInboundStatus from '@/application/model/enums/SampleGarmentInboundStatus.ts';
 import SampleGarmentOutboundStatus from '@/application/model/enums/SampleGarmentOutboundStatus.ts';
 import SampleGarmentBorrowStatus from '@/application/model/enums/SampleGarmentBorrowStatus.ts';
+import SampleGarmentBorrowRecordType from '@/application/model/enums/SampleGarmentBorrowRecordType.ts';
 
 export default {
   MaterialStockType: Dictionary.fromObject(MaterialStockType),
@@ -207,4 +208,5 @@ SampleGarmentType: Dictionary.fromObject(SampleGarmentType),
   SampleGarmentOutboundStatus: Dictionary.fromObject(SampleGarmentOutboundStatus),
   BorrowObjectType: Dictionary.fromObject(BorrowObjectType),
   SampleGarmentBorrowStatus: Dictionary.fromObject(SampleGarmentBorrowStatus),
+  SampleGarmentBorrowRecordType: Dictionary.fromObject(SampleGarmentBorrowRecordType),
 };
