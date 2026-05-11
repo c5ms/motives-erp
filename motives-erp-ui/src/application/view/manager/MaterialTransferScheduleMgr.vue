@@ -41,7 +41,9 @@
           <el-table-column label="颜色" prop="material.color" width="80" show-overflow-tooltip />
           <el-table-column label="调出位置" prop="originalFactory.shortName" width="120" show-overflow-tooltip />
           <el-table-column label="调入位置" prop="receiveFactory.shortName" width="120" show-overflow-tooltip />
-<el-table-column label="调拨数量" prop="transferQty" width="100" align="right" :formatter="appGridFormatter.number(2)" />
+<el-table-column label="调拨数量" width="140" align="right" v-slot="{ row }">
+            <span>{{ formatDualUnitQty(row.transferQty, row.material, false) }}</span>
+          </el-table-column>
           <el-table-column label="调拨单" min-width="160" v-slot="{ row }">
             <stock-transfer-order-link v-if="row.stockTransferOrder?.id" :id="row.stockTransferOrder.id" :no="row.stockTransferOrder.no" />
             <div v-else class="flex items-center space-x-2">
@@ -84,6 +86,7 @@ import StockTransferOrderLink from '@/application/view/support/link/StockTransfe
 import { putQuickActions } from '@/framework/util/QuickActions.ts';
 import { SystemConsts } from '@/application/common/SystemConsts.ts';
 import { SystemPages } from '@/application/common/SystemPages.ts';
+import { formatDualUnitQty } from '@/application/util/MaterialQtyFormatter.ts';
 
 const router = useRouter();
 const transferGrid = useDataGrid<MaterialTransferScheduleDto>();

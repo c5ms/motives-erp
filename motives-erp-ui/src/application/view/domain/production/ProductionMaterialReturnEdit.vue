@@ -114,25 +114,24 @@
 </template>
 
 <script lang="ts" setup>
-import { onMounted, ref } from 'vue';
-import { Check, Close, DataLine, Delete, List } from '@element-plus/icons-vue';
+import {onMounted, ref} from 'vue';
+import {Check, Close, DataLine, Delete, List} from '@element-plus/icons-vue';
 import AppPage from '@/framework/layout/AppPage.vue';
-import type { ProductionMaterialReturnDto } from '@/application/model/dto/ProductionMaterialReturnDto';
-import type { ProductionMaterialRequestDto } from '@/application/model/dto/ProductionMaterialRequestDto';
-import type { MaterialDto } from '@/application/model/dto/MaterialDto';
+import type {ProductionMaterialReturnDto} from '@/application/model/dto/ProductionMaterialReturnDto';
+import type {ProductionMaterialRequestDto} from '@/application/model/dto/ProductionMaterialRequestDto';
 import productionMaterialReturnApi from '@/application/api/productionMaterialReturnApi.ts';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import BizDictionary from '@/application/dictionary/BizDictionary.ts';
 import useDataDetail from '@/framework/util/useDataDetail.ts';
-import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import BulkOrderLink from '@/application/view/support/link/BulkOrderLink.vue';
 import HeroHeader from '@/application/view/common/HeroHeader.vue';
 import HeroStat from '@/application/view/common/HeroStat.vue';
 import Notifier from '@/framework/util/Notifier.ts';
 import utils from '@/framework/util/Utils.ts';
 import ProductionMaterialReturnService from '@/application/service/ProductionMaterialReturnService.ts';
+import {formatDualUnitQty} from '@/application/util/MaterialQtyFormatter.ts';
 
 const props = defineProps<{ id: number }>();
 const emits = defineEmits(['deleted', 'saved']);
@@ -156,46 +155,6 @@ const permissions = {
 };
 
 const formatQty = (val?: number | null) => (val != null ? utils.formatter.number(val, { digits: 2 }) : '-');
-
-/**
- * 格式化双单位数量显示
- * @param qty 数量值
- * @param material 物料信息
- * @param isBaseUnit true=基本单位数量, false=采购单位数量
- */
-const formatDualUnitQty = (qty?: number | null, material?: Partial<MaterialDto>, isBaseUnit: boolean = true) => {
-  if (qty == null || qty === 0) return '-';
-  
-  const baseUnitCode = material?.baseUnit || '';
-  const purchaseUnitCode = material?.purchaseUnit || '';
-  const conversionRate = material?.conversionRate || 1;
-  
-  const baseUnit = BizDictionary.MaterialUnit.findLabel(baseUnitCode) || baseUnitCode;
-  const purchaseUnit = BizDictionary.MaterialUnit.findLabel(purchaseUnitCode) || purchaseUnitCode;
-  
-  if (conversionRate === 1 || !purchaseUnitCode || baseUnitCode === purchaseUnitCode) {
-    const qtyStr = utils.formatter.number(qty, { digits: 2 });
-    return `${qtyStr} ${baseUnit}`;
-  }
-  
-  // 计算双单位数量
-  let baseQty: number, purchaseQty: number;
-  if (isBaseUnit) {
-    // 输入是基本单位数量，需要转换为采购单位
-    baseQty = qty;
-    purchaseQty = qty / conversionRate;
-  } else {
-    // 输入是采购单位数量，需要转换为基本单位
-    purchaseQty = qty;
-    baseQty = qty * conversionRate;
-  }
-  
-  const purchaseQtyStr = utils.formatter.number(purchaseQty, { digits: 2 });
-  const baseQtyStr = utils.formatter.number(baseQty, { digits: 2 });
-  
-  // 展示格式：采购单位优先，附带基本单位
-  return `${purchaseQtyStr} ${purchaseUnit} (${baseQtyStr} ${baseUnit})`;
-};
 
 const loadOrder = async () => {
   try {

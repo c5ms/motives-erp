@@ -23,23 +23,25 @@
         <span v-if="row.productionMaterialRequest">{{ row.productionMaterialRequest.factory?.shortName ?? '-' }}</span>
         <span v-else class="text-orange-500">未分配</span>
       </el-table-column>
-      <el-table-column label="生产需求" width="90" align="right" v-slot="{ row }">
-        <span v-if="row.productionMaterialRequest">{{ row.productionMaterialRequest.productionDemandQty ?? 0 }}</span>
+      <el-table-column label="生产需求" width="140" align="right" v-slot="{ row }">
+        <span v-if="row.productionMaterialRequest">{{ formatDualUnitQty(row.productionMaterialRequest.productionDemandQty, row.material, true) }}</span>
         <span v-else>-</span>
       </el-table-column>
-      <el-table-column label="采购需求" width="90" align="right" v-slot="{ row }">
-        <span v-if="row.productionMaterialRequest">{{ row.productionMaterialRequest.purchaseDemandQty ?? 0 }}</span>
+      <el-table-column label="采购需求" width="140" align="right" v-slot="{ row }">
+        <span v-if="row.productionMaterialRequest">{{ formatDualUnitQty(row.productionMaterialRequest.purchaseDemandQty, row.material, true) }}</span>
         <span v-else>-</span>
       </el-table-column>
-      <el-table-column label="已收数量" width="90" align="right" v-slot="{ row }">
-        <span v-if="row.productionMaterialRequest">{{ row.productionMaterialRequest.receivedQty ?? 0 }}</span>
+      <el-table-column label="已收数量" width="140" align="right" v-slot="{ row }">
+        <span v-if="row.productionMaterialRequest">{{ formatDualUnitQty(row.productionMaterialRequest.receivedQty, row.material, true) }}</span>
         <span v-else>-</span>
       </el-table-column>
-      <el-table-column label="待收数量" width="90" align="right" v-slot="{ row }">
-        <span v-if="row.productionMaterialRequest">{{ ((row.productionMaterialRequest.purchaseDemandQty ?? 0) - (row.productionMaterialRequest.receivedQty ?? 0)).toFixed(2) }}</span>
+      <el-table-column label="待收数量" width="140" align="right" v-slot="{ row }">
+        <span v-if="row.productionMaterialRequest">{{ formatDualUnitQty((row.productionMaterialRequest.purchaseDemandQty ?? 0) - (row.productionMaterialRequest.receivedQty ?? 0), row.material, true) }}</span>
         <span v-else>-</span>
       </el-table-column>
-      <el-table-column label="调拨数量" prop="transferQty" width="100" align="right" :formatter="appGridFormatter.number(2)" />
+      <el-table-column label="调拨数量" width="140" align="right" v-slot="{ row }">
+        <span>{{ formatDualUnitQty(row.transferQty, row.material, false) }}</span>
+      </el-table-column>
       <el-table-column label="单价" width="100" align="right" v-slot="{ row }">
         {{ row.unitPrice ?? '-' }} {{ row.currency ?? '' }}
       </el-table-column>
@@ -75,7 +77,9 @@
         <el-table-column label="成分" prop="material.composition" min-width="100" />
         <el-table-column label="调出工厂" prop="originalFactory.shortName" width="100" />
         <el-table-column label="调入工厂" prop="receiveFactory.shortName" width="100" />
-        <el-table-column label="调拨数量" prop="transferQty" width="100" align="right" :formatter="appGridFormatter.number(2)" />
+        <el-table-column label="调拨数量" width="140" align="right" v-slot="{ row }">
+        <span>{{ formatDualUnitQty(row.transferQty, row.material, false) }}</span>
+      </el-table-column>
         <el-table-column label="单价" width="100" align="right" v-slot="{ row }">
           {{ row.unitPrice ?? '-' }} {{ row.currency ?? '' }}
         </el-table-column>
@@ -99,14 +103,20 @@
       </div>
       <el-table :data="pmrList" border empty-text="暂无可选的产线物料需求" highlight-current-row height="300" show-overflow-tooltip
         :loading="pmrLoading" @current-change="handlePmrSelect">
-        <el-table-column label="工厂" prop="factory.shortName" width="80" />
-        <el-table-column label="大货订单" prop="bulkOrder.no" width="120" />
-        <el-table-column label="生产需求" prop="productionDemandQty" width="90" align="right" :formatter="appGridFormatter.number(2)" />
-        <el-table-column label="采购需求" prop="purchaseDemandQty" width="90" align="right" :formatter="appGridFormatter.number(2)" />
-        <el-table-column label="已收数量" prop="receivedQty" width="90" align="right" :formatter="appGridFormatter.number(2)" />
-        <el-table-column label="待收数量" width="90" align="right" v-slot="{ row }">
-          {{ ((row.purchaseDemandQty ?? 0) - (row.receivedQty ?? 0)).toFixed(2) }}
-        </el-table-column>
+<el-table-column label="工厂" prop="factory.shortName" width="80" />
+      <el-table-column label="大货订单" prop="bulkOrder.no" width="120" />
+      <el-table-column label="生产需求" width="140" align="right" v-slot="{ row }">
+        <span>{{ formatDualUnitQty(row.productionDemandQty, currentSchedule?.material, true) }}</span>
+      </el-table-column>
+      <el-table-column label="采购需求" width="140" align="right" v-slot="{ row }">
+        <span>{{ formatDualUnitQty(row.purchaseDemandQty, currentSchedule?.material, true) }}</span>
+      </el-table-column>
+      <el-table-column label="已收数量" width="140" align="right" v-slot="{ row }">
+        <span>{{ formatDualUnitQty(row.receivedQty, currentSchedule?.material, true) }}</span>
+      </el-table-column>
+      <el-table-column label="待收数量" width="140" align="right" v-slot="{ row }">
+        <span>{{ formatDualUnitQty((row.purchaseDemandQty ?? 0) - (row.receivedQty ?? 0), currentSchedule?.material, true) }}</span>
+      </el-table-column>
       </el-table>
       <template #footer>
         <div class="flex gap-2">
@@ -119,19 +129,20 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, watch } from 'vue';
-import { Delete, List, Plus, Refresh } from '@element-plus/icons-vue';
+import {ref, watch} from 'vue';
+import {List, Plus, Refresh} from '@element-plus/icons-vue';
 import stockTransferOrderApi from '@/application/api/stockTransferOrderApi.ts';
 import materialTransferScheduleApi from '@/application/api/materialTransferScheduleApi.ts';
-import type { MaterialTransferScheduleDto } from '@/application/model/dto/MaterialTransferScheduleDto.ts';
-import type { ProductionMaterialRequestDto } from '@/application/model/dto/ProductionMaterialRequestDto.ts';
+import type {MaterialTransferScheduleDto} from '@/application/model/dto/MaterialTransferScheduleDto.ts';
+import type {ProductionMaterialRequestDto} from '@/application/model/dto/ProductionMaterialRequestDto.ts';
 import useDataGrid from '@/framework/util/useDataGrid.ts';
-import { useLoading } from '@/framework/util/UseLoading.ts';
+import {useLoading} from '@/framework/util/UseLoading.ts';
 import Notifier from '@/framework/util/Notifier.ts';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import BulkOrderLink from '@/application/view/support/link/BulkOrderLink.vue';
+import {formatDualUnitQty} from '@/application/util/MaterialQtyFormatter.ts';
 
 const props = defineProps<{
   orderId: number;

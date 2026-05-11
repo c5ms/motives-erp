@@ -270,7 +270,7 @@
             <el-form-item label="调拨数量" required>
               <el-input v-model="transferEditor.data.transferQty" :min="0" :precision="2" placeholder="调拨数量" type="number">
                 <template #suffix>
-                  {{ bizDictionary.MaterialUnit.findLabel(props.materialRequest.material?.baseUnit!) }}
+                  {{ bizDictionary.MaterialUnit.findLabel(props.materialRequest.material?.purchaseUnit!) }}
                 </template>
               </el-input>
             </el-form-item>
