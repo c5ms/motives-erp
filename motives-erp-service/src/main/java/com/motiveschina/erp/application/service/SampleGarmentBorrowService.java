@@ -12,6 +12,9 @@ import com.motiveschina.erp.domain.inventory.sample.SampleGarmentBorrowRepositor
 import com.motiveschina.erp.domain.inventory.sample.SampleGarmentBorrowStatus;
 import com.motiveschina.erp.domain.inventory.sample.SampleGarmentBorrowItem;
 import com.motiveschina.erp.domain.inventory.sample.SampleGarmentBorrowItemRepository;
+import com.motiveschina.erp.domain.inventory.sample.SampleGarmentBorrowRecord;
+import com.motiveschina.erp.domain.inventory.sample.SampleGarmentBorrowRecordRepository;
+import com.motiveschina.erp.domain.inventory.sample.SampleGarmentBorrowRecordType;
 import com.motiveschina.erp.domain.inventory.stock.StockRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
@@ -37,6 +40,7 @@ public class SampleGarmentBorrowService {
     private final SampleGarmentBorrowRepository repository;
     private final SampleGarmentBorrowConverter converter;
     private final SampleGarmentBorrowItemRepository itemRepository;
+    private final SampleGarmentBorrowRecordRepository recordRepository;
     private final StockRepository stockRepository;
     private final CustomerRepository customerRepository;
     private final FactoryRepository factoryRepository;
@@ -212,7 +216,7 @@ public class SampleGarmentBorrowService {
                 java.util.function.Function.identity()
             ));
         
-        Integer totalReturnQty = 0;
+        List<StockManager.ItemReturnInfo> returnInfos = new java.util.ArrayList<>();
         for (SampleGarmentBorrowGiveBackCommand.ItemGiveBack itemGiveBack : command.getItems()) {
             AssertionUtils.must(itemGiveBack.getReturnQty() != null && itemGiveBack.getReturnQty() > 0, 
                 "归还数量必须大于0: 明细ID=" + itemGiveBack.getItemId());
@@ -234,13 +238,27 @@ public class SampleGarmentBorrowService {
             item.setReturnedQty(itemReturnedQty + itemGiveBack.getReturnQty());
             itemRepository.save(item);
             
-            totalReturnQty += itemGiveBack.getReturnQty();
+            // 5. 创建归还操作记录
+            var currentUser = ServiceUtils.getCurrentUser();
+            SampleGarmentBorrowRecord record = new SampleGarmentBorrowRecord();
+            record.setBorrowId(entity.getId());
+            record.setBorrowItemId(item.getId());
+            record.setOperationType(SampleGarmentBorrowRecordType.RETURN);
+            record.setQty(itemGiveBack.getReturnQty());
+            record.setRemark(itemGiveBack.getRemark());
+            record.setOperationTime(LocalDateTime.now());
+            record.setOperatorId(currentUser.getId());
+            record.setOperatorName(currentUser.getName());
+            recordRepository.save(record);
+            
+            // 6. 收集明细归还信息
+            returnInfos.add(new StockManager.ItemReturnInfo(item.getId(), itemGiveBack.getReturnQty()));
         }
         
-        // 5. 恢复库存并生成交易记录
-        stockManager.recordSampleGarmentBorrowReturn(entity, totalReturnQty);
+        // 7. 恢复库存并生成交易记录
+        stockManager.recordSampleGarmentBorrowReturn(entity, returnInfos);
         
-        // 6. 检查完成状态
+        // 7. 检查完成状态
         checkCompletion(entity);
         repository.save(entity);
     }
@@ -254,32 +272,48 @@ public class SampleGarmentBorrowService {
         // 规则：只有已签收状态可确认丢失
         AssertionUtils.must(entity.getStatus() == SampleGarmentBorrowStatus.RECEIVED, "只有已签收状态可确认丢失");
         
-        // 3. 校验丢失数量
-        // 规则：丢失数量不能超过未归还数量，且必须为整数
-        Integer maxLostQty = entity.getUnreturnedQty();
-        AssertionUtils.must(command.getLostQty() != null && command.getLostQty() > 0, "丢失数量必须大于0");
-        AssertionUtils.must(command.getLostQty() <= maxLostQty, "丢失数量不能超过未归还数量");
+        // 3. 校验丢失明细
+        // 规则：每条丢失明细的数量必须大于0，且不能超过该明细的剩余归还数量
+        var itemMap = entity.getItems().stream()
+            .collect(java.util.stream.Collectors.toMap(
+                SampleGarmentBorrowItem::getId,
+                java.util.function.Function.identity()
+            ));
         
-        // 4. 更新明细的丢失数量（主单数量通过明细汇总自动计算）
-        // 规则：丢失时更新明细的 lostQty，主单自动汇总
-        // 简化实现：平均分配丢失数量到各明细
-        Integer remainingQty = command.getLostQty();
-        for (SampleGarmentBorrowItem item : entity.getItems()) {
-            if (remainingQty <= 0) break;
+        for (SampleGarmentBorrowLostCommand.ItemLost itemLost : command.getItems()) {
+            AssertionUtils.must(itemLost.getLostQty() != null && itemLost.getLostQty() > 0, 
+                "丢失数量必须大于0: 明细ID=" + itemLost.getItemId());
+            
+            var item = itemMap.get(itemLost.getItemId());
+            AssertionUtils.must(item != null, 
+                "明细不存在: " + itemLost.getItemId());
+            
             Integer itemBorrowQty = item.getBorrowQty() != null ? item.getBorrowQty() : 0;
             Integer itemReturnedQty = item.getReturnedQty() != null ? item.getReturnedQty() : 0;
             Integer itemLostQty = item.getLostQty() != null ? item.getLostQty() : 0;
-            Integer itemUnreturned = itemBorrowQty - itemReturnedQty - itemLostQty;
-            if (itemUnreturned <= 0) continue;
+            Integer remainingQty = itemBorrowQty - itemReturnedQty - itemLostQty;
             
-            Integer itemLostQtyInt = Math.min(remainingQty, itemUnreturned);
-            item.setLostQty(itemLostQty + itemLostQtyInt);
+            AssertionUtils.must(itemLost.getLostQty() <= remainingQty, 
+                "丢失数量不能超过该明细剩余归还数量: 明细ID=" + itemLost.getItemId() 
+                + ", 剩余归还数量=" + remainingQty + ", 丢失数量=" + itemLost.getLostQty());
+            
+            // 4. 更新明细的丢失数量
+            item.setLostQty(itemLostQty + itemLost.getLostQty());
             itemRepository.save(item);
-            remainingQty -= itemLostQtyInt;
+            
+            // 5. 创建丢失操作记录
+            var currentUser = ServiceUtils.getCurrentUser();
+            SampleGarmentBorrowRecord record = new SampleGarmentBorrowRecord();
+            record.setBorrowId(entity.getId());
+            record.setBorrowItemId(item.getId());
+            record.setOperationType(SampleGarmentBorrowRecordType.LOST);
+            record.setQty(itemLost.getLostQty());
+            record.setRemark(itemLost.getRemark());
+            record.setOperationTime(LocalDateTime.now());
+            record.setOperatorId(currentUser.getId());
+            record.setOperatorName(currentUser.getName());
+            recordRepository.save(record);
         }
-        
-        // 5. 保存丢失备注
-        entity.setLostRemark(command.getLostRemark());
         
         // 6. 检查完成状态
         checkCompletion(entity);

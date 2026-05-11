@@ -723,35 +723,57 @@ tidyStock(stock);
         }
     }
 
+/**
+     * 明细归还信息
+     */
+    public static class ItemReturnInfo {
+        private Long borrowItemId;
+        private Integer returnQty;
+
+        public ItemReturnInfo(Long borrowItemId, Integer returnQty) {
+            this.borrowItemId = borrowItemId;
+            this.returnQty = returnQty;
+        }
+
+        public Long getBorrowItemId() { return borrowItemId; }
+        public Integer getReturnQty() { return returnQty; }
+    }
+
     /**
      * 记录样衣归还交易
      * 注意：必须在事务中调用，依赖调用方的事务边界
      * 公式：新库存 = 原库存 + 归还数量
+     * 规则：每个明细的归还数量记录到对应的库存上
      */
-    public void recordSampleGarmentBorrowReturn(SampleGarmentBorrow borrow, Integer returnQty) {
-        if (borrow == null || returnQty == null || returnQty <= 0) {
+    public void recordSampleGarmentBorrowReturn(SampleGarmentBorrow borrow, List<ItemReturnInfo> returnInfos) {
+        if (borrow == null || CollectionUtils.isEmpty(returnInfos)) {
             return;
         }
-        BigDecimal remaining = BigDecimal.valueOf(returnQty);
-        for (SampleGarmentBorrowItem item : borrow.getItems()) {
-            if (remaining.compareTo(BigDecimal.ZERO) <= 0) break;
-            if (item.getStock() == null || item.getBorrowQty() == null) continue;
+        
+        var itemMap = borrow.getItems().stream()
+            .collect(java.util.stream.Collectors.toMap(
+                SampleGarmentBorrowItem::getId,
+                java.util.function.Function.identity()
+            ));
+        
+        for (ItemReturnInfo info : returnInfos) {
+            if (info.getReturnQty() == null || info.getReturnQty() <= 0) continue;
+            
+            SampleGarmentBorrowItem item = itemMap.get(info.getBorrowItemId());
+            if (item == null || item.getStock() == null) continue;
             
             Stock stock = stockRepository.require(item.getStock().getId());
-            Integer maxReturnForItem = item.getBorrowQty();
-            Integer itemReturnQtyInt = remaining.min(BigDecimal.valueOf(maxReturnForItem)).intValue();
-            BigDecimal itemReturnQty = BigDecimal.valueOf(itemReturnQtyInt);
+            BigDecimal qty = BigDecimal.valueOf(info.getReturnQty());
             
-            stock.getQuantity().setTotalQty(stock.getQuantity().getTotalQty().add(itemReturnQty));
-            stock.getQuantity().setAvailableQty(stock.getQuantity().getAvailableQty().add(itemReturnQty));
+            stock.getQuantity().setTotalQty(stock.getQuantity().getTotalQty().add(qty));
+            stock.getQuantity().setAvailableQty(stock.getQuantity().getAvailableQty().add(qty));
             
-            var transaction = StockTransaction.in(stock, StockTransactionBiz.SAMPLE_GARMENT_BORROW_RETURN, itemReturnQty);
+            var transaction = StockTransaction.in(stock, StockTransactionBiz.SAMPLE_GARMENT_BORROW_RETURN, qty);
             transaction.setSampleGarmentBorrow(borrow);
             transaction.setSampleGarmentBorrowItemId(item.getId());
             stockTransactionRepository.save(transaction);
             
             tidyStock(stock);
-            remaining = remaining.subtract(itemReturnQty);
         }
     }
 

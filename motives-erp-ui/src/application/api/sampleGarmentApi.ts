@@ -1,6 +1,6 @@
 import client from '@/framework/util/apiClient.ts';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
-import type { SampleGarmentInboundDto, SampleGarmentOutboundDto, SampleGarmentBorrowDto } from '@/application/model/dto/SampleGarmentDto.ts';
+import type { SampleGarmentInboundDto, SampleGarmentOutboundDto, SampleGarmentBorrowDto, SampleGarmentBorrowRecordDto, SampleGarmentBorrowRecordQuery } from '@/application/model/dto/SampleGarmentDto.ts';
 
 export interface SampleGarmentInboundQuery {
   noKeyword?: string;
@@ -109,6 +109,12 @@ const sampleGarmentBorrowApi = {
   },
   queryByStockId(stockId: number) {
     return client.get<SampleGarmentBorrowDto[]>(`sampleGarmentBorrow.queryByStockId?stockId=${stockId}`);
+  },
+  getRecords(borrowId: number) {
+    return client.get<SampleGarmentBorrowRecordDto[]>(`sampleGarmentBorrow.getRecords?borrowId=${borrowId}`);
+  },
+  queryRecords(params: SampleGarmentBorrowRecordQuery, page: PageQuery) {
+    return client.get<PageResult<SampleGarmentBorrowRecordDto>>('sampleGarmentBorrow.queryRecords', { ...params, ...page });
   },
 };
 

@@ -1,17 +1,23 @@
 package com.motiveschina.erp.application.controller;
 
+import com.motiveschina.erp.application.converter.SampleGarmentBorrowRecordConverter;
 import com.motiveschina.erp.application.model.command.*;
 import com.motiveschina.erp.application.model.dto.SampleGarmentBorrowDto;
+import com.motiveschina.erp.application.model.dto.SampleGarmentBorrowRecordDto;
 import com.motiveschina.erp.application.model.query.SampleGarmentBorrowQuery;
+import com.motiveschina.erp.application.model.query.SampleGarmentBorrowRecordQuery;
 import com.motiveschina.erp.application.service.SampleGarmentBorrowService;
+import com.motiveschina.erp.domain.inventory.sample.SampleGarmentBorrowRecordRepository;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 import java.util.List;
@@ -22,6 +28,8 @@ import java.util.List;
 public class SampleGarmentBorrowController {
 
     private final SampleGarmentBorrowService service;
+    private final SampleGarmentBorrowRecordRepository recordRepository;
+    private final SampleGarmentBorrowRecordConverter recordConverter;
 
     @Operation(summary = "保存")
     @PostMapping("sampleGarmentBorrow.save")
@@ -89,5 +97,30 @@ public class SampleGarmentBorrowController {
     @GetMapping("sampleGarmentBorrow.queryByStockId")
     public List<SampleGarmentBorrowDto> queryByStockId(@RequestParam Long stockId) {
         return service.queryByStockId(stockId);
+    }
+
+    @Operation(summary = "查询操作记录")
+    @GetMapping("sampleGarmentBorrow.getRecords")
+    @Transactional(readOnly = true)
+    public List<SampleGarmentBorrowRecordDto> getRecords(@RequestParam Long borrowId) {
+        var records = recordRepository.findByBorrowIdOrderByOperationTimeDesc(borrowId);
+        return recordConverter.toDtoList(records);
+    }
+
+    @Operation(summary = "借样跟踪查询")
+    @GetMapping("sampleGarmentBorrow.queryRecords")
+    @Transactional(readOnly = true)
+    public PageResult<SampleGarmentBorrowRecordDto> queryRecords(@ParameterObject SampleGarmentBorrowRecordQuery query,
+                                                                   @ParameterObject @PageableDefault(sort = "operationTime", direction = Sort.Direction.DESC) Pageable pageable) {
+        var page = recordRepository.queryRecords(
+            StringUtils.isNotBlank(query.getBorrowNoKeyword()) ? query.getBorrowNoKeyword() : null,
+            StringUtils.isNotBlank(query.getStyleNoKeyword()) ? query.getStyleNoKeyword() : null,
+            StringUtils.isNotBlank(query.getBorrowerKeyword()) ? query.getBorrowerKeyword() : null,
+            query.getOperationTimeFrom(),
+            query.getOperationTimeTo(),
+            query.getOperationType(),
+            pageable
+        );
+        return PageResult.of(recordConverter.toDtoList(page.getContent()), page.getTotalElements());
     }
 }

@@ -55,6 +55,7 @@ export const SystemPages = {
   sample_garment_inbound_mgr: 'stock.sample-garment-inbound',
   sample_garment_outbound_mgr: 'stock.sample-garment-outbound',
   sample_garment_borrow_mgr: 'stock.sample-garment-borrow',
+  sample_garment_borrow_tracking_mgr: 'stock.sample-garment-borrow-tracking',
   material_transfer_schedule_mgr: 'stock.transfer-schedule',
   stock_transfer_order_mgr: 'stock.transfer-order',
   stock_collate_order_mgr: 'stock.collate-order',

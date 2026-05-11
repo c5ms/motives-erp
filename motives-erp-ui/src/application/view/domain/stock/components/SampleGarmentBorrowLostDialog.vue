@@ -1,45 +1,67 @@
 <template>
-  <el-dialog v-model="visible" title="确认丢失" width="500px" @close="handleClose">
-    <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
-      <el-form-item label="借出数量">
-        <span>{{ borrowData?.borrowQty || '-' }}</span>
-      </el-form-item>
-      <el-form-item label="已归还">
-        <span>{{ borrowData?.returnedQty || '-' }}</span>
-      </el-form-item>
-      <el-form-item label="已丢失">
-        <span>{{ borrowData?.lostQty || '-' }}</span>
-      </el-form-item>
-      <el-form-item label="可丢失数量">
-        <span>{{ maxLostQty }}</span>
-      </el-form-item>
-      <el-form-item label="丢失数量" prop="lostQty">
-        <el-input-number
-          v-model="form.lostQty"
-          :min="1"
-          :max="maxLostQty"
-          :precision="0"
-          controls-position="right"
-          style="width: 200px"
-        />
-      </el-form-item>
-      <el-form-item label="丢失备注">
-        <el-input v-model="form.lostRemark" type="textarea" :rows="2" placeholder="丢失备注（选填）" maxlength="500" />
-      </el-form-item>
-    </el-form>
+  <el-dialog v-model="visible" title="确认丢失" width="1000px" @close="handleClose">
+    <el-table :data="tableData" border>
+      <el-table-column label="款号" width="150">
+        <template #default="{ row }">
+          <span v-if="row.stock?.style">{{ row.stock.style.styleNo }}</span>
+          <span v-else>-</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="颜色" width="100">
+        <template #default="{ row }">
+          <span v-if="row.stock">{{ row.stock.color }}</span>
+          <span v-else>-</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="尺码" width="80">
+        <template #default="{ row }">
+          <span v-if="row.stock">{{ row.stock.size }}</span>
+          <span v-else>-</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="借出数量" prop="borrowQty" width="100" align="center" />
+      <el-table-column label="已归还" prop="returnedQty" width="80" align="center" />
+      <el-table-column label="已丢失" prop="lostQty" width="80" align="center" />
+      <el-table-column label="剩余归还数量" width="120" align="center">
+        <template #default="{ row }">
+          <span>{{ row.remainingQty || 0 }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="本次丢失" width="150" align="center">
+        <template #default="{ row }">
+          <el-input-number
+            v-model="row.currentLostQty"
+            :min="0"
+            :max="row.remainingQty || 0"
+            :precision="0"
+            controls-position="right"
+            size="small"
+          />
+        </template>
+      </el-table-column>
+      <el-table-column label="本次丢失备注" min-width="150">
+        <template #default="{ row }">
+          <el-input v-model="row.remark" placeholder="备注（选填）" maxlength="500" size="small" />
+        </template>
+      </el-table-column>
+    </el-table>
+
+    <div class="mt-4 text-right">
+      <span class="text-gray-600">总丢失数量：</span>
+      <span class="text-lg font-bold text-danger">{{ totalLostQty }}</span>
+    </div>
 
     <template #footer>
       <el-button @click="handleClose">取消</el-button>
-      <el-button type="danger" @click="handleConfirmLost">确认丢失</el-button>
+      <el-button type="danger" :disabled="totalLostQty === 0" @click="handleConfirmLost">确认丢失</el-button>
     </template>
   </el-dialog>
 </template>
 
 <script lang="ts" setup>
-import { ref, watch, computed, useTemplateRef } from 'vue';
-import type { FormInstance, FormRules } from 'element-plus';
+import { ref, watch, computed } from 'vue';
+import type { SampleGarmentBorrowDto, SampleGarmentBorrowItemDto } from '@/application/model/dto/SampleGarmentDto';
 import { sampleGarmentBorrowApi } from '@/application/api/sampleGarmentApi';
-import type { SampleGarmentBorrowDto } from '@/application/model/dto/SampleGarmentDto';
 import Notifier from '@/framework/util/Notifier';
 
 const props = defineProps<{
@@ -54,42 +76,30 @@ const emit = defineEmits<{
 }>();
 
 const visible = ref(props.modelValue);
-const formRef = useTemplateRef<FormInstance>('formRef');
-const form = ref({
-  lostQty: 0,
-  lostRemark: '',
-});
 
-const maxLostQty = computed(() => {
-  if (!props.borrowData) return 0;
-  return props.borrowData.borrowQty - props.borrowData.returnedQty - props.borrowData.lostQty;
-});
+interface TableDataRow extends SampleGarmentBorrowItemDto {
+  remainingQty?: number;
+  currentLostQty?: number;
+  remark?: string;
+}
 
-const rules = computed<FormRules>(() => ({
-  lostQty: [
-    { required: true, message: '丢失数量不能为空', trigger: 'change' },
-    {
-      validator: (rule, value, callback) => {
-        if (!value || value <= 0) {
-          callback(new Error('丢失数量必须大于0'));
-        } else if (value > maxLostQty.value) {
-          callback(new Error('丢失数量不能超过可丢失数量'));
-        } else {
-          callback();
-        }
-      },
-      trigger: 'change',
-    },
-  ],
-}));
+const tableData = ref<TableDataRow[]>([]);
+
+const totalLostQty = computed(() => {
+  return tableData.value.reduce((sum, row) => sum + (row.currentLostQty || 0), 0);
+});
 
 watch(
   () => props.modelValue,
   (val) => {
     visible.value = val;
-    if (val) {
-      form.value.lostQty = 0;
-      form.value.lostRemark = '';
+    if (val && props.borrowData?.items) {
+      tableData.value = props.borrowData.items.map(item => ({
+        ...item,
+        remainingQty: (item.borrowQty || 0) - (item.returnedQty || 0) - (item.lostQty || 0),
+        currentLostQty: 0,
+        remark: '',
+      }));
     }
   }
 );
@@ -104,12 +114,23 @@ const handleConfirmLost = async () => {
     return;
   }
 
+  if (totalLostQty.value === 0) {
+    Notifier.messageError('丢失数量不能为0');
+    return;
+  }
+
   try {
-    await formRef.value?.validate();
+    const items = tableData.value
+      .filter(row => row.currentLostQty && row.currentLostQty > 0)
+      .map(row => ({
+        itemId: row.id!,
+        lostQty: row.currentLostQty!,
+        remark: row.remark,
+      }));
+
     await sampleGarmentBorrowApi.confirmLost({
       borrowId: props.borrowId,
-      lostQty: form.value.lostQty,
-      lostRemark: form.value.lostRemark,
+      items: items,
     });
     Notifier.notifySuccess('确认丢失成功');
     emit('success');
@@ -122,8 +143,7 @@ const handleConfirmLost = async () => {
 };
 
 const handleClose = () => {
-  form.value.lostQty = 0;
-  form.value.lostRemark = '';
+  tableData.value = [];
   visible.value = false;
 };
 </script>
