@@ -1,3 +1,4 @@
+import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { MaterialBatchDto } from '@/application/model/dto/MaterialBatchDto.ts';
 import type { PurchaseOrderDto } from '@/application/model/dto/PurchaseOrderDto.ts';
@@ -16,9 +17,14 @@ export interface MaterialReceiptDto {
   supplier?: Partial<SupplierDto>;
   customerId?: number;
   customer?: Partial<CustomerDto>;
+  companyId?: number;
+  company?: Partial<CompanyDto>;
   materialCategory?: string;
   purpose?: string;
   status?: string;
+  receiveStatus?: string;
+  shipmentStatus?: string;
+  isOwnTransport?: boolean;
   isSettled?: boolean;
   invoicedAmount?: number;
   invoiceStatus?: string;
@@ -32,6 +38,7 @@ export interface MaterialReceiptDto {
     submit?: boolean;
     delete?: boolean;
     revoke?: boolean;
+    receive?: boolean;
   };
 }
 

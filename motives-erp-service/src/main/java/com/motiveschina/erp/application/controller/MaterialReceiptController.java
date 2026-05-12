@@ -102,6 +102,12 @@ public class MaterialReceiptController {
         return materialReceiptService.revoke(id);
     }
 
+    @Operation(summary = "收货")
+    @PostMapping("materialReceipt.receive")
+    public MaterialReceiptDto receive(@Parameter(description = "ID") @RequestParam Long id) {
+        return materialReceiptService.receive(id);
+    }
+
     @Operation(summary = "查询可选的产线物料需求")
     @GetMapping("materialReceipt.listAvailableProductionMaterialRequests")
     public List<ProductionMaterialRequestDto> listAvailableProductionMaterialRequests(

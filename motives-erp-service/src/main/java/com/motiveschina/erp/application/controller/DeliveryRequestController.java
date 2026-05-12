@@ -137,4 +137,10 @@ public class DeliveryRequestController {
                                                   @RequestBody List<BulkShipmentDto> list) {
         return deliveryRequestService.updateBulkShipments(requestId, list);
     }
+
+    @Operation(summary = "重新计算价格（成本单价、报关单价、清关单价、税率、税金）")
+    @PostMapping("deliveryRequest.recalculatePrices")
+    public DeliveryRequestDto recalculatePrices(@Parameter(description = "出运委托ID") @RequestParam Long requestId) {
+        return deliveryRequestService.recalculatePrices(requestId);
+    }
 }

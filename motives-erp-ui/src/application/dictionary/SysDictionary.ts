@@ -38,6 +38,7 @@ import SettlementMethod from '@/application/model/enums/SettlementMethod.ts';
 import InvoiceType from '@/application/model/enums/InvoiceType.ts';
 import PurchasePurpose from '@/application/model/enums/PurchasePurpose.ts';
 import MaterialReceiptStatus from '@/application/model/enums/MaterialReceiptStatus.ts';
+import MaterialReceiptReceiveStatus from '@/application/model/enums/MaterialReceiptReceiveStatus.ts';
 import MaterialRegisterOrderStatus from '@/application/model/enums/MaterialRegisterOrderStatus.ts';
 import MaterialNature from '@/application/model/enums/MaterialNature.ts';
 import BulkBudgetStatus from '@/application/model/enums/BulkBudgetStatus.ts';
@@ -102,6 +103,7 @@ import SampleGarmentType from '@/application/model/enums/SampleGarmentType.ts';
 import SampleGarmentInboundStatus from '@/application/model/enums/SampleGarmentInboundStatus.ts';
 import SampleGarmentOutboundStatus from '@/application/model/enums/SampleGarmentOutboundStatus.ts';
 import SampleGarmentBorrowStatus from '@/application/model/enums/SampleGarmentBorrowStatus.ts';
+import CustomsDeclarationStatus from '@/application/model/enums/CustomsDeclarationStatus.ts';
 import SampleGarmentBorrowRecordType from '@/application/model/enums/SampleGarmentBorrowRecordType.ts';
 
 export default {
@@ -131,6 +133,7 @@ export default {
   BulkShipmentStatus: Dictionary.fromObject(BulkShipmentStatus),
   BulkShipmentMaterialRemainStatus: Dictionary.fromObject(BulkShipmentMaterialRemainStatus),
   DeliveryBookingStatus: Dictionary.fromObject(DeliveryBookingStatus),
+  CustomsDeclarationStatus: Dictionary.fromObject(CustomsDeclarationStatus),
   DeliveryRequestStatus: Dictionary.fromObject(DeliveryRequestStatus),
   DeliveryType: Dictionary.fromObject(DeliveryType),
   DeliveryTradeMode: Dictionary.fromObject(DeliveryTradeMode),
@@ -145,6 +148,7 @@ export default {
   SettlementMethod: Dictionary.fromObject(SettlementMethod),
   InvoiceType: Dictionary.fromObject(InvoiceType),
   MaterialReceiptStatus: Dictionary.fromObject(MaterialReceiptStatus),
+  MaterialReceiptReceiveStatus: Dictionary.fromObject(MaterialReceiptReceiveStatus),
   MaterialRegisterOrderStatus: Dictionary.fromObject(MaterialRegisterOrderStatus),
   BulkBudgetStatus: Dictionary.fromObject(BulkBudgetStatus),
   BulkTechnicStatus: Dictionary.fromObject(BulkTechnicStatus),

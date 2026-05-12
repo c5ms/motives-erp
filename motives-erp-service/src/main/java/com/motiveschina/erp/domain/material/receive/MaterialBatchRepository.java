@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.material.receive;
 
+import com.motiveschina.erp.domain.core.model.CompleteStatus;
 import com.motiveschina.erp.framework.core.DomainRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.domain.Page;
@@ -40,19 +41,26 @@ public interface MaterialBatchRepository extends DomainRepository<MaterialBatch,
         where i.id in :ids
         """)
     List<MaterialBatch> findAllByIdInWithSettlementAndReceipt(@Param("ids") Collection<Long> ids);
+
     @Query("SELECT i FROM MaterialBatch i " +
            "JOIN FETCH i.materialReceipt r " +
-           "JOIN FETCH i.purchaseOrderEntry ce " +
-           "JOIN FETCH ce.purchaseOrder c " +
            "LEFT JOIN FETCH i.material " +
            "LEFT JOIN FETCH i.supplier " +
-           "WHERE r.status = :status " +
+           "WHERE r.status IN :statuses " +
            "AND i.materialShipment IS NULL " +
-           "AND c.company.id = :sellerId")
-    List<MaterialBatch> findItemsForShipment(@Param("status") MaterialReceiptStatus status, @Param("sellerId") Long sellerId);
+           "AND i.shipmentStatus = :shipmentStatus " +
+           "AND i.company.id = :sellerId")
+    List<MaterialBatch> findItemsForShipment(
+        @Param("statuses") List<MaterialReceiptStatus> statuses,
+        @Param("shipmentStatus") CompleteStatus shipmentStatus,
+        @Param("sellerId") Long sellerId
+    );
 
     List<MaterialBatch> findByProductionScheduleId(Long productionScheduleId);
     List<MaterialBatch> findByProductionMaterialRequestId(Long productionMaterialRequestId);
+
+    @Query("SELECT b FROM MaterialBatch b JOIN b.materialReceipt r WHERE b.productionMaterialRequest.id = :pmrId AND r.receiveStatus = :receiveStatus")
+    List<MaterialBatch> findByPmrIdAndReceiveStatus(@Param("pmrId") Long pmrId, @Param("receiveStatus") MaterialReceiptReceiveStatus receiveStatus);
 
     @Query("SELECT CASE WHEN COUNT(i) > 0 THEN true ELSE false END FROM MaterialBatch i WHERE i.productionMaterialRequest.id = :requestId")
     boolean existsByProductionMaterialRequestId(@Param("requestId") Long requestId);

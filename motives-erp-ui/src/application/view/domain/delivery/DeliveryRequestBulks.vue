@@ -13,6 +13,7 @@
         <el-button v-if="canEdit" :icon="Edit" :loading="loading.isLoading" type="primary" @click="handleStartEdit">编辑</el-button>
         <el-button v-if="canEdit" :icon="Plus" :loading="loading.isLoading" type="primary" @click="showBulkSelector = true">添加走货计划</el-button>
       </template>
+      <el-button :icon="Operation" :loading="loading.isLoading" type="warning" @click="handleRecalculatePrices">重新计算价格</el-button>
       <el-button :icon="Refresh" :loading="loading.isLoading" @click="loadBulks">刷新</el-button>
     </template>
     <el-table :data="bulksList" border empty-text="暂无走货计划" row-key="id" show-overflow-tooltip native-scrollbar>
@@ -52,34 +53,22 @@
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="纸箱箱型" prop="cartonType" width="90" />
       <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="纸箱数量" prop="cartonQuantity" width="85" />
       <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="总价" prop="totalAmount" width="95" />
-      <el-table-column align="right" label="分摊费用" width="95">
+      <el-table-column align="right" label="运输成本" width="95">
         <template #default="{ row }">
           <span v-if="row.shippingCost != null && row.shippingCost > 0">{{ utils.formatter.number(row.shippingCost, {digits: 2}) }}</span>
           <span v-else>--</span>
         </template>
       </el-table-column>
-      <el-table-column align="right" label="成本价" width="95">
-        <template #default="{ row }">{{ row.costUnitPrice != null ? utils.formatter.number(row.costUnitPrice, {digits: 2}) : '--' }}</template>
-      </el-table-column>
-      <el-table-column align="right" label="成本率" width="80">
-        <template #default="{ row }">{{ row.costRate != null ? utils.formatter.number(row.costRate, {digits: 4}) : '--' }}</template>
-      </el-table-column>
-      <el-table-column align="right" label="报关单价" width="95">
-        <template #default="{ row }">{{ row.customsUnitPrice != null ? utils.formatter.number(row.customsUnitPrice, {digits: 2}) : '--' }}</template>
-      </el-table-column>
-      <el-table-column align="right" label="清关单价" width="95">
-        <template #default="{ row }">{{ row.clearanceUnitPrice != null ? utils.formatter.number(row.clearanceUnitPrice, {digits: 2}) : '--' }}</template>
-      </el-table-column>
       <el-table-column align="right" label="税率(%)" width="80">
         <template #default="{ row }">
-          <el-button v-if="row.customsTaxRate != null && row.customsTaxRate > 0" link type="primary" @click="showTaxRateDetail(row)">
-            {{ (row.customsTaxRate * 100).toFixed(2) }}
+          <el-button v-if="row.tariffRate != null && row.tariffRate > 0" link type="primary" @click="showTaxRateDetail(row)">
+            {{ (row.tariffRate * 100).toFixed(2) }}
           </el-button>
-          <span v-else>{{ row.customsTaxRate != null ? (row.customsTaxRate * 100).toFixed(2) : '--' }}</span>
+          <span v-else>{{ row.tariffRate != null ? (row.tariffRate * 100).toFixed(2) : '--' }}</span>
         </template>
-      </el-table-column>
-      <el-table-column align="right" label="税金(USD)" width="95">
-        <template #default="{ row }">{{ row.customsTaxAmount != null ? utils.formatter.money(row.customsTaxAmount, {currency: 'USD', digits: 2}) : '--' }}</template>
+        </el-table-column>
+        <el-table-column align="right" label="税金(USD)" width="95">
+          <template #default="{ row }">{{ row.tariffAmount != null ? utils.formatter.money(row.tariffAmount, {currency: 'USD', digits: 2}) : '--' }}</template>
       </el-table-column>
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="包装方式" prop="packing" width="90" />
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="备注" min-width="100" prop="remark" show-overflow-tooltip />
@@ -129,7 +118,7 @@
 
 <script lang="ts" setup>
 import { ref, useTemplateRef, watch } from 'vue';
-import { Back, Check, Delete, Edit, Plus, Refresh } from '@element-plus/icons-vue';
+import { Back, Check, Delete, Edit, Operation, Plus, Refresh } from '@element-plus/icons-vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import utils from '@/framework/util/Utils.ts';
@@ -269,6 +258,21 @@ const showTaxRateDetail = (row: BulkCostDto) => {
   }
   taxRateDetailRef.value?.open(deliveryRequest.value.portOfDestination, deliveryRequest.value.shipDate);
 };
+
+async function handleRecalculatePrices() {
+  if (!props.requestId) return;
+  try {
+    await notifier.messageConfirm('确认重新计算所有走货计划的价格（成本单价、报关单价、清关单价、税率、税金）？');
+    loading.startLoading();
+    const saved = await deliveryRequestApi.recalculatePrices(props.requestId);
+    await loadBulks();
+    notifier.messageSuccess('价格已重新计算');
+    emit('updated', saved);
+  } catch {
+  } finally {
+    loading.finishLoading();
+  }
+}
 
 watch(
   () => props.requestId,

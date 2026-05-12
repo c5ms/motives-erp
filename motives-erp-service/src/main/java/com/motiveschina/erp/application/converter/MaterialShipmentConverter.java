@@ -47,7 +47,7 @@ public class MaterialShipmentConverter {
                 return vo;
             }).orElse(null))
             .setContractId(contract != null ? contract.getId() : null)
-            .setContract(Optional.ofNullable(contract).map(c -> modelMapper.map(c, PurchaseOrderVo.class)).orElse(null))
+            .setPurchaseOrder(Optional.ofNullable(contract).map(c -> modelMapper.map(c, PurchaseOrderVo.class)).orElse(null))
             .setBulkOrder(Optional.ofNullable(shipment.getBulkOrderId()).flatMap(bulkOrderRepository::findById).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null));
 
         if (shipment.getEmlHead() != null) {
@@ -61,7 +61,6 @@ public class MaterialShipmentConverter {
         }
         dto.setEmlItemNo(shipment.getEmlItemNo());
         dto.setSplitLabel(shipment.getSplitLabel());
-        dto.setIncoterms(shipment.getIncoterms());
         dto.setCompany(Optional.ofNullable(contract).map(c -> c.getCompany() != null ? c.getCompany() : null).map(c -> modelMapper.map(c, CompanyVo.class)).orElse(null));
         dto.setItemNo(shipment.getItemNo());
 
@@ -84,27 +83,6 @@ public class MaterialShipmentConverter {
             dto.setCurrency(shipment.getCurrency());
         } else if (contract != null) {
             dto.setCurrency(contract.getCurrency());
-        }
-
-        YearMonth ym = YearMonth.now();
-        var cnyRateOpt = monthlyExchangeRateRepository.findByYearAndMonthAndCurrency(
-            ym.getYear(), ym.getMonthValue(), Money.CNY);
-
-        if (shipment.getCnyExchangeRate() != null) {
-            dto.setCnyExchangeRate(shipment.getCnyExchangeRate());
-        } else if (cnyRateOpt.isPresent() && cnyRateOpt.get().getRate() != null) {
-            dto.setCnyExchangeRate(cnyRateOpt.get().getRate());
-        }
-
-        if (Money.isRmb(dto.getCurrency())) {
-            dto.setCnyAmount(shipment.getTotalAmount());
-        } else if (shipment.getTotalAmount() != null && shipment.getExchangeRate() != null
-            && NumberUtil.isGreater(shipment.getExchangeRate(), BigDecimal.ZERO)
-            && cnyRateOpt.isPresent() && cnyRateOpt.get().getRate() != null
-            && NumberUtil.isGreater(cnyRateOpt.get().getRate(), BigDecimal.ZERO)) {
-            BigDecimal usdAmount = shipment.getTotalAmount().divide(shipment.getExchangeRate(), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-            BigDecimal cnyAmount = usdAmount.multiply(cnyRateOpt.get().getRate()).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-            dto.setCnyAmount(cnyAmount);
         }
 
         return dto;

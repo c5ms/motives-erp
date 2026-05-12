@@ -58,7 +58,7 @@ public class LedgerManager {
      * </p>
      */
     public void createLedgersForSettlement(PurchaseSettlement settlement, List<MaterialReceipt> receipts) {
-        AssertionUtils.notNull(settlement, "结算单不能为空");
+        AssertionUtils.mustNotNull(settlement, "结算单不能为空");
         AssertionUtils.must(CollUtil.isNotEmpty(receipts), "收料单不能为空");
 
         for (var receipt : receipts) {
@@ -136,7 +136,7 @@ public class LedgerManager {
      * </p>
      */
     public void createIntercompanyLedgerForBooking(DeliveryBooking booking) {
-        AssertionUtils.notNull(booking, "出运订舱不能为空");
+        AssertionUtils.mustNotNull(booking, "出运订舱不能为空");
         AssertionUtils.must(booking.getStatus() == DeliveryBookingStatus.EFFECTIVE, "订舱状态必须为生效");
         AssertionUtils.must(booking.getGoodType() == DeliveryGoodType.MATERIAL, "货物类型必须为物料");
         AssertionUtils.must(booking.getTradeMode() == DeliveryTradeMode.EXPORT, "报关类型必须为出口");
@@ -242,7 +242,7 @@ public class LedgerManager {
      * </p>
      */
     public void deleteLedgersForSettlement(PurchaseSettlement settlement, List<MaterialReceipt> receipts) {
-        AssertionUtils.notNull(settlement, "结算单不能为空");
+        AssertionUtils.mustNotNull(settlement, "结算单不能为空");
 
         for (var receipt : receipts) {
             for (var item : receipt.getItems()) {
@@ -280,7 +280,7 @@ public class LedgerManager {
      * </p>
      */
     public void deleteIntercompanyLedgerForBooking(DeliveryBooking booking) {
-        AssertionUtils.notNull(booking, "出运订舱不能为空");
+        AssertionUtils.mustNotNull(booking, "出运订舱不能为空");
 
         var requests = deliveryRequestRepository.findByDeliveryBookingId(booking.getId());
         if (CollUtil.isEmpty(requests)) {

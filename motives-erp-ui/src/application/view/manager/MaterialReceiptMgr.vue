@@ -14,6 +14,9 @@
         <app-grid-param label="状态">
           <app-dict-select v-model="receiptGridParams.query.status" :dictionary="SysDictionary.MaterialReceiptStatus" clearable placeholder="全部" />
         </app-grid-param>
+        <app-grid-param label="收货状态">
+          <app-dict-select v-model="receiptGridParams.query.receiveStatus" :dictionary="SysDictionary.MaterialReceiptReceiveStatus" clearable placeholder="全部" />
+        </app-grid-param>
         <app-grid-param label="结算状态">
           <el-select v-model="receiptGridParams.query.isSettled" clearable placeholder="全部">
             <el-option label="已结算" :value="true" />
@@ -35,23 +38,23 @@
         <el-table :data="receiptGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column label="收料单号" prop="no" width="140" :formatter="appGridFormatter.link(handleOpenReceipt)" />
           <el-table-column label="采购单号" prop="purchaseOrder.no" width="140" />
-          <el-table-column label="供应商" prop="supplier.shortName" width="150" />
-          <el-table-column label="客户" prop="customer.shortName" width="120" />
+          <el-table-column label="合同金额" prop="purchaseOrder.totalAmountWithTax" width="100" align="right" :formatter="appGridFormatter.moneyFromRow(row => row.purchaseOrder?.currency)" />
+          <el-table-column label="供应商" prop="supplier.shortName" width="100" />
+          <el-table-column label="客户" prop="customer.shortName" width="100" />
+          <el-table-column label="往来账户" prop="company.shortName" width="100" />
           <el-table-column label="币种" prop="purchaseOrder.currency" width="72" align="center" :formatter="appGridFormatter.dict(BizDictionary.Currency)" />
-          <el-table-column label="税率" prop="purchaseOrder.taxRate" width="80" align="right" :formatter="appGridFormatter.percent()" />
           <el-table-column label="采购目的" prop="purchaseOrder.purpose" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.PurchasePurpose)" />
-          <el-table-column label="客户指定" prop="purchaseOrder.isCustomerSpecified" width="80" align="center" :formatter="appGridFormatter.yesOrNo('是', '否')" />
-          <el-table-column label="合同账期" prop="purchaseOrder.paymentTerm" width="100" />
-          <el-table-column label="合同金额" prop="purchaseOrder.totalAmountWithTax" width="120" align="right" :formatter="appGridFormatter.moneyFromRow(row => row.purchaseOrder?.currency)" />
+          <el-table-column label="物料类型" prop="materialCategory" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)" />
           <el-table-column label="批次" prop="batchDate" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
-          <el-table-column label="物料类型" prop="materialCategory" width="80" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)" />
-          <el-table-column label="状态" prop="status" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.MaterialReceiptStatus)" />
-          <el-table-column label="结算状态" align="center" width="100">
-            <template #default="{ row }">
-              <app-tag :type="row.isSettled ? 'success' : 'warning'" text>{{ row.isSettled ? '已结算' : '未结算' }}</app-tag>
-            </template>
-          </el-table-column>
+          <el-table-column label="单据状态" prop="status" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.MaterialReceiptStatus)" />
+          <el-table-column label="运输责任" prop="isOwnTransport" align="center" width="90" :formatter="appGridFormatter.boolean('我司运输', '供应商送')" />
+          <el-table-column label="出运状态" prop="shipmentStatus" align="center" width="90" :formatter="appGridFormatter.dict(SysDictionary.CompleteStatus)" />
+          <el-table-column label="入库状态" prop="receiveStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.MaterialReceiptReceiveStatus)" />
+          <el-table-column label="结算状态" align="center" width="80" :formatter="appGridFormatter.yesOrNo('已结算', '未结算')" />
+          <el-table-column label="开票状态" prop="invoiceStatus" align="center" width="90" :formatter="appGridFormatter.dict(SysDictionary.MaterialReceiptInvoiceStatus)" />
+          <el-table-column label="已开票金额" prop="invoicedAmount" width="110" align="right" :formatter="appGridFormatter.moneyFromRow(row => row.purchaseOrder?.currency)" />
           <el-table-column label="创建日期" prop="createAt" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
+          <el-table-column label="收料人" prop="receiver" width="100" />
           <el-table-column label="操作" v-slot="{ row }" align="center" fixed="right" width="120">
             <el-button-group>
               <el-button :icon="CopyDocument" title="复制" type="primary" @click="handleCopyReceipt(row)" />
@@ -82,6 +85,9 @@
         </el-form-item>
         <el-form-item label="批次" prop="batchDate">
           <el-date-picker v-model="receiptCreator.data.batchDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="选择批次日期" />
+        </el-form-item>
+        <el-form-item label="运输责任" prop="isOwnTransport">
+          <el-checkbox v-model="receiptCreator.data.isOwnTransport">我司运输</el-checkbox>
         </el-form-item>
         <el-form-item label="备注" prop="remark">
           <el-input v-model.trim="receiptCreator.data.remark" clearable maxlength="500" placeholder="请输入备注" />
@@ -121,9 +127,8 @@ import AppDictSelect from '@/framework/component/AppDictSelect.vue';
 import AppEditorWindow from '@/framework/component/AppEditorWindow.vue';
 import AppEditorView from '@/framework/component/AppEditorView.vue';
 import PurchaseOrderSelect from '@/application/view/support/select/PurchaseOrderSelect.vue';
-import AppTag from '@/framework/component/AppTag.vue';
-import MaterialReceiptEdit from "@/application/view/domain/material/MaterialReceiptEdit.vue";
-import type {MaterialReceiptSaveCommand} from "@/application/model/command/MaterialReceiptSaveCommand.ts";
+import MaterialReceiptEdit from '@/application/view/domain/material/MaterialReceiptEdit.vue';
+import type { MaterialReceiptSaveCommand } from '@/application/model/command/MaterialReceiptSaveCommand.ts';
 
 const receiptGrid = useDataGrid<MaterialReceiptDto>();
 const receiptGridParams = useDataGridParams<MaterialReceiptQuery>({});
@@ -172,7 +177,8 @@ const handleCopyReceipt = (receipt: MaterialReceiptDto) => {
     orderNo: receipt.orderNo,
     receiver: receipt.receiver,
     batchDate: receipt.batchDate || getToday(),
-    remark: receipt.remark,
+    isOwnTransport: receipt.isOwnTransport || false,
+    remark: receipt.remark
   });
 };
 
@@ -198,7 +204,8 @@ const handleCreateReceipt = () => {
     orderNo: '',
     receiver: '',
     batchDate: getToday(),
-    remark: '',
+    isOwnTransport: false,
+    remark: ''
   });
 };
 

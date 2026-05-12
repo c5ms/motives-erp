@@ -1,6 +1,8 @@
 package com.motiveschina.erp.domain.material.receive;
 
+import com.motiveschina.erp.domain.core.model.CompleteStatus;
 import com.motiveschina.erp.domain.core.model.InvoiceProgress;
+import com.motiveschina.erp.domain.material.receive.MaterialReceiptReceiveStatus;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
 import com.motiveschina.erp.domain.purchase.order.PurchasePurpose;
 import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlement;
@@ -8,6 +10,7 @@ import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.core.model.MaterialCategory;
+import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -47,6 +50,10 @@ public class MaterialReceipt extends AbstractDomainRoot {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
     private Customer customer;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "company_id")
+    private Company company;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "material_category", length = 20)
@@ -88,6 +95,18 @@ public class MaterialReceipt extends AbstractDomainRoot {
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
     private MaterialReceiptStatus status = MaterialReceiptStatus.DRAFT;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "receive_status", length = 20)
+    private MaterialReceiptReceiveStatus receiveStatus = MaterialReceiptReceiveStatus.PENDING;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "shipment_status", length = 20)
+    private CompleteStatus shipmentStatus = CompleteStatus.NA;
+
+    // 是否我司负责运输
+    @Column(name = "is_own_transport")
+    private Boolean isOwnTransport = false;
 
     @Column(name = "is_settled")
     private Boolean isSettled = false;
@@ -137,5 +156,25 @@ public class MaterialReceipt extends AbstractDomainRoot {
 
     public boolean isEmpty() {
         return CollectionUtils.isEmpty(this.items);
+    }
+
+    public void calculateShipmentStatus() {
+        if (items == null || items.isEmpty()) {
+            this.shipmentStatus = CompleteStatus.NA;
+            return;
+        }
+        if (items.stream().allMatch(item -> item.getShipmentStatus() == CompleteStatus.NA)) {
+            this.shipmentStatus = CompleteStatus.NA;
+            return;
+        }
+        if (items.stream().allMatch(item -> item.getShipmentStatus() == CompleteStatus.COMPLETED)) {
+            this.shipmentStatus = CompleteStatus.COMPLETED;
+            return;
+        }
+        if (items.stream().allMatch(item -> item.getShipmentStatus() == CompleteStatus.PENDING)) {
+            this.shipmentStatus = CompleteStatus.PENDING;
+            return;
+        }
+        this.shipmentStatus = CompleteStatus.ONGOING;
     }
 }

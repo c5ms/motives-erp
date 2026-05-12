@@ -12,6 +12,8 @@ public interface MaterialShipmentRepository extends DomainRepository<MaterialShi
 
     List<MaterialShipment> findByDeliveryRequestIdIn(List<Long> deliveryRequestIds);
 
+    List<MaterialShipment> findByCustomsDeclarationId(Long customsDeclarationId);
+
     List<MaterialShipment> findByMaterialBatch_Id(Long materialBatchId);
 
     List<MaterialShipment> findByMaterialBatch_IdIn(List<Long> materialBatchIds);

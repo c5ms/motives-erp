@@ -94,6 +94,21 @@ export default {
     };
   },
 
+
+  boolean(yes: string = '是', no: string = '否') {
+    return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
+      return cellValue === true ? (
+        <AppTag text type={'primary'}>
+          {yes}
+        </AppTag>
+      ) : (
+        <AppTag text type="primary">
+          {no}
+        </AppTag>
+      );
+    };
+  },
+
   suffix(suffix: string) {
     return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
       if (!cellValue) {

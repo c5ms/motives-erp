@@ -6,47 +6,7 @@ import type { DeliveryRequestDto } from '@/application/model/dto/DeliveryRequest
 import type { BulkCostDto } from '@/application/model/dto/BulkCostDto.ts';
 import type { MaterialShipmentDto } from '@/application/model/dto/MaterialShipmentDto.ts';
 import type { DeliveryBookingFeeDto } from '@/application/model/dto/DeliveryBookingFeeDto';
-import type { CusDeclareGoodDto } from '@/application/model/dto/CusDeclareGoodDto';
-import type { DeclarationElementDto } from '@/application/model/dto/DeclarationElementDto';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
-
-export interface DeliveryBookingFileDto {
-  id: number;
-  version?: number;
-  createAt?: string;
-  updateAt?: string;
-  deliveryBookingId?: number;
-
-  fileId?: number;
-  fileName?: string;
-  /** 货物类型：MATERIAL=物料，BULK=大货 */
-  goodType?: 'MATERIAL' | 'BULK';
-  groupInvoiceNo?: string;
-  groupSplitLabel?: string;
-  groupEmlHeadId?: number;
-  groupEmlNo?: string;
-  remark?: string;
-
-  invoiceNo?: string;
-  currency?: string;
-  amount?: string;
-  buyerName?: string;
-  sellerName?: string;
-
-  packingNo?: string;
-  packageQuantity?: number;
-  totalGrossWeight?: string;
-  totalNetWeight?: string;
-  totalVolume?: string;
-
-  contractNo?: string;
-  signedAt?: string;
-
-  declarationNo?: string;
-  declarationDate?: string;
-  customsOffice?: string;
-  declaredAmount?: string;
-}
 
 export interface DeliveryBookingFeeAllocationDto {
   id: number;
@@ -122,72 +82,12 @@ const deliveryBookingApi = {
     return client.get<MaterialShipmentDto[]>(`deliveryBooking.listMaterialShipments?bookingId=${bookingId}`);
   },
 
-  /** 订舱单据列表 */
-  listDocuments(bookingId: number) {
-    return client.get<DeliveryBookingFileDto[]>(`deliveryBooking.listDocuments?bookingId=${bookingId}`);
-  },
-
-  /** 生成订舱单据 */
-  generateDocuments(bookingId: number) {
-    return client.post<DeliveryBookingFileDto[]>(`deliveryBooking.generateDocuments?bookingId=${bookingId}`);
-  },
-
-  /** 导出订舱单据 */
-  exportDocument(id: number) {
-    return client.download(`deliveryBooking.exportDocument?id=${id}`);
-  },
-
   updateFees(bookingId: number, fees: DeliveryBookingFeeDto[]) {
     return client.post<DeliveryBookingDto>(`deliveryBooking.updateFees?bookingId=${bookingId}`, fees);
   },
 
   markMaterialShipmentStocked(materialShipmentId: number, isStocked: boolean) {
     return client.post(`deliveryBooking.markMaterialShipmentStocked?materialShipmentId=${materialShipmentId}&isStocked=${isStocked}`);
-  },
-
-  updateBulkShipmentEmlItemNo(bulkShipmentId: number, emlHeadId?: number, emlItemNo?: number, itemNo?: number) {
-    const head = emlHeadId ?? '';
-    const item = emlItemNo ?? '';
-    const bookingItem = itemNo ?? '';
-    return client.post(`deliveryBooking.updateBulkShipmentEmlItemNo?bulkShipmentId=${bulkShipmentId}&emlHeadId=${head}&emlItemNo=${item}&itemNo=${bookingItem}`);
-  },
-
-  updateMaterialShipmentEmlItemNo(materialShipmentId: number, emlHeadId?: number, emlItemNo?: number, splitLabel?: string, itemNo?: number) {
-    const head = emlHeadId ?? '';
-    const item = emlItemNo ?? '';
-    const bookingItem = itemNo ?? '';
-    const label = encodeURIComponent(splitLabel ?? '');
-    return client.post(`deliveryBooking.updateMaterialShipmentEmlItemNo?materialShipmentId=${materialShipmentId}&emlHeadId=${head}&emlItemNo=${item}&splitLabel=${label}&itemNo=${bookingItem}`);
-  },
-
-  listDeclarationGoods(bookingFileId: number) {
-    return client.get<CusDeclareGoodDto[]>(`deliveryBooking.listDeclarationGoods?bookingFileId=${bookingFileId}`);
-  },
-
-  updateDeclarationElements(
-    commands: {
-      cusDeclareGoodId: number;
-      hsCode?: string;
-      declarationName?: string;
-      declarationElement?: string;
-      stuff?: string;
-      goodsSpec?: string;
-      goodsModel?: string;
-      goodsBrand?: string;
-      unit?: string;
-      domesticSource?: string;
-      type: string;
-      styleId?: number;
-      materialId?: number;
-    }[],
-  ) {
-    return client.post('deliveryBooking.updateDeclarationElements', commands);
-  },
-
-  getLatestDeclarationElementTemplate(type: string, styleId?: number, materialId?: number) {
-    const style = styleId ?? '';
-    const material = materialId ?? '';
-    return client.get<DeclarationElementDto>(`deliveryBooking.getLatestDeclarationElementTemplate?type=${type}&styleId=${style}&materialId=${material}`);
   },
 
   allocateShippingCost(bookingId: number) {

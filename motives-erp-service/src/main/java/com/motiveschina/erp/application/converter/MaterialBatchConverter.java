@@ -16,6 +16,9 @@ public class MaterialBatchConverter {
         var dto = BeanUtil.copyProperties(item, MaterialBatchDto.class);
         if (item.getPurchaseOrderEntry() != null) {
             dto.setPurchaseOrderEntryId(item.getPurchaseOrderEntry().getId());
+            if (item.getPurchaseOrderEntry().getPurchaseOrder() != null) {
+                dto.setPurchaseOrder(BeanUtil.copyProperties(item.getPurchaseOrderEntry().getPurchaseOrder(), PurchaseOrderVo.class));
+            }
         }
         if (item.getMaterial() != null) {
             dto.setMaterialId(item.getMaterial().getId());
@@ -71,12 +74,11 @@ public class MaterialBatchConverter {
             dto.setBulkMaterialId(item.getBulkMaterial().getId());
             dto.setBulkMaterial(BeanUtil.copyProperties(item.getBulkMaterial(), BulkMaterialVo.class));
         }
-        if (item.getPurchaseOrderEntry() != null && item.getPurchaseOrderEntry().getPurchaseOrder() != null) {
-            var contract = item.getPurchaseOrderEntry().getPurchaseOrder();
-            if (contract.getCompany() != null) {
-                dto.setCompany(BeanUtil.copyProperties(contract.getCompany(), CompanyVo.class));
-            }
+        if (item.getCompany() != null) {
+            dto.setCompanyId(item.getCompany().getId());
+            dto.setCompany(BeanUtil.copyProperties(item.getCompany(), CompanyVo.class));
         }
+        dto.setShipmentStatus(item.getShipmentStatus());
 
         dto.setFees(Collections.emptyList());
 

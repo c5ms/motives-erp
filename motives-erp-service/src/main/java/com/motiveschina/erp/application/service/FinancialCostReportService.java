@@ -288,14 +288,14 @@ public class FinancialCostReportService {
     private void assembleProfitData(FinancialCostReportItemDto item, BulkShipment shipment, List<ShipmentCostLedger> costLedgers) {
         item.setCommissionCost1Usd(shipment.getCommissionCost1Usd());
         item.setCommissionCost2Usd(shipment.getCommissionCost2Usd());
-        item.setTaxCostUsd(shipment.getCustomsTaxAmount());
+        item.setTaxCostUsd(shipment.getTariffAmount());
         item.setOtherCostUsd(shipment.getAllocatedOtherCostUsd());
         var forexUsd = NumberUtil.nullToZero(shipment.getTotalAmount());
         item.setForeignExchangeAmountUsd(NumberUtil.round(forexUsd, 2));
         var companyCostsTotal = sumAndScale(costLedgers, c -> true, ShipmentCostLedger::getAmountUsd, 2);
         var commissionCost1 = NumberUtil.nullToZero(shipment.getCommissionCost1Usd());
         var commissionCost2 = NumberUtil.nullToZero(shipment.getCommissionCost2Usd());
-        var taxCost = NumberUtil.nullToZero(shipment.getCustomsTaxAmount());
+        var taxCost = NumberUtil.nullToZero(shipment.getTariffAmount());
         var otherCost = NumberUtil.nullToZero(shipment.getAllocatedOtherCostUsd());
         var totalCost = NumberUtil.round(companyCostsTotal.add(commissionCost1).add(commissionCost2).add(taxCost).add(otherCost), 2);
         var profit = NumberUtil.round(forexUsd.subtract(totalCost), 2);

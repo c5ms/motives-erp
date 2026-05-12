@@ -3,9 +3,14 @@ package com.motiveschina.erp.domain.core.model;
 import com.motiveschina.erp.framework.core.DomainEnum;
 
 public enum CompleteStatus implements DomainEnum {
+    /** 待完成 */
     PENDING,
+    /** 进行中 */
     ONGOING,
-    COMPLETED;
+    /** 已完成 */
+    COMPLETED,
+    /** 不需要 */
+    NA;
 
     public Boolean isPending() {
         return this == PENDING;
@@ -17,6 +22,10 @@ public enum CompleteStatus implements DomainEnum {
 
     public Boolean isCompleted() {
         return this == COMPLETED;
+    }
+
+    public Boolean isNa() {
+        return this == NA;
     }
 
 }

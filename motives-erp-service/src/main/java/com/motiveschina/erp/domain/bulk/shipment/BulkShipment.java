@@ -120,6 +120,10 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "delivery_booking_id")
     private Long deliveryBookingId;
 
+    // 报关受理ID
+    @Column(name = "customs_declaration_id")
+    private Long customsDeclarationId;
+
     // ====== 数量与重量 ======
 
     // 走货数量
@@ -313,12 +317,12 @@ public class BulkShipment extends AbstractDomainRoot {
     private BigDecimal shippingUnitPrice;
 
     // 报关税率（%）= 用户输入
-    @Column(name = "customs_tax_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal customsTaxRate = BigDecimal.ZERO;
+    @Column(name = "tariff_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal tariffRate = BigDecimal.ZERO;
 
     // 报关税金（美元）= 报关单价 × 报关税率 × 出货数量（成本核算统一用美元）
-    @Column(name = "customs_tax_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal customsTaxAmount = BigDecimal.ZERO;
+    @Column(name = "tariff_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal tariffAmount = BigDecimal.ZERO;
 
     // 物料出口运输成本分摊（美元）
     @Column(name = "allocated_material_export_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)

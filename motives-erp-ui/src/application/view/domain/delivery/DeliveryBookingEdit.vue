@@ -90,7 +90,6 @@ import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import DeliveryBookingRequests from "@/application/view/domain/delivery/DeliveryBookingRequests.vue";
 import DeliveryBookingShipments from "@/application/view/domain/delivery/DeliveryBookingShipments.vue";
 import DeliveryBookingFees from "@/application/view/domain/delivery/DeliveryBookingFees.vue";
-import DeliveryBookingDocuments from "@/application/view/domain/delivery/DeliveryBookingDocuments.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import utils from "@/framework/util/Utils.ts";
 import AppPage from "@/framework/layout/AppPage.vue";

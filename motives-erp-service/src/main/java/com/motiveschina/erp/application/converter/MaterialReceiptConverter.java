@@ -34,6 +34,8 @@ public class MaterialReceiptConverter {
         dto.setSupplier(Optional.ofNullable(receipt.getSupplier()).map(s -> BeanUtil.copyProperties(s, SupplierVo.class)).orElse(null));
         dto.setCustomerId(Optional.ofNullable(receipt.getCustomer()).map(DomainRoot::getId).orElse(null));
         dto.setCustomer(Optional.ofNullable(receipt.getCustomer()).map(c -> BeanUtil.copyProperties(c, CustomerVo.class)).orElse(null));
+        dto.setCompanyId(Optional.ofNullable(receipt.getCompany()).map(DomainRoot::getId).orElse(null));
+        dto.setCompany(Optional.ofNullable(receipt.getCompany()).map(c -> BeanUtil.copyProperties(c, CompanyVo.class)).orElse(null));
         dto.setPurchaseOrderId(Optional.ofNullable(receipt.getPurchaseOrder()).map(DomainRoot::getId).orElse(null));
         if (receipt.getPurchaseOrder() != null) {
             var orderVo = BeanUtil.copyProperties(receipt.getPurchaseOrder(), PurchaseOrderVo.class);
@@ -46,6 +48,7 @@ public class MaterialReceiptConverter {
         }
         dto.setItems(CollectionUtil.emptyIfNull(receipt.getItems()).stream().map(this::toBatchDto).toList());
         dto.setDeliveryInfos(buildDeliveryInfos(receipt));
+        dto.setReceiveStatus(receipt.getReceiveStatus());
         dto.setAction(actionManager.getPermission(receipt, MaterialReceiptAction.class));
         return dto;
     }

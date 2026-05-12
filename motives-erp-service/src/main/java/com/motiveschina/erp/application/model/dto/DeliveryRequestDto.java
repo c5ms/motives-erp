@@ -9,6 +9,7 @@ import com.motiveschina.erp.domain.core.model.DeliveryTradeMode;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestStatus;
 import com.motiveschina.erp.domain.core.model.BusinessMode;
 import com.motiveschina.erp.domain.core.model.TransportType;
+import com.motiveschina.erp.domain.core.model.CompleteStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -37,6 +38,9 @@ public class DeliveryRequestDto {
 
     @Schema(description = "报关模式")
     private DeliveryTradeMode tradeMode;
+
+    @Schema(description = "价格条款（FOB、CIF等），创建时必填，提交后不可修改")
+    private String incoterms;
 
     @Schema(description = "客户ID")
     private Long customerId;
@@ -67,6 +71,21 @@ public class DeliveryRequestDto {
 
     @Schema(description = "目的港（口岸编码）")
     private String portOfDestination;
+
+    @Schema(description = "申报地海关（4位海关代码）")
+    private String customMaster;
+
+    @Schema(description = "进出境海关（4位海关代码）")
+    private String ieCustom;
+
+    @Schema(description = "启运国/运抵国（6位国家代码）")
+    private String tradeCountry;
+
+    @Schema(description = "经停港/指运港（12位港口代码）")
+    private String distinatePort;
+
+    @Schema(description = "入境/出境口岸（16位口岸代码）")
+    private String entyPortCode;
 
     @Schema(description = "委托编号", accessMode = Schema.AccessMode.READ_ONLY)
     private String no;
@@ -146,6 +165,18 @@ public class DeliveryRequestDto {
     @Schema(description = "订舱信息", accessMode = Schema.AccessMode.READ_ONLY)
     private DeliveryBookingVo deliveryBookingVo;
 
+    @Schema(description = "报关受理ID", accessMode = Schema.AccessMode.READ_ONLY)
+    private Long customsDeclarationId;
+
+    @Schema(description = "报关受理编号", accessMode = Schema.AccessMode.READ_ONLY)
+    private String customsDeclarationNo;
+
     @Schema(description = "状态")
     private DeliveryRequestStatus status;
+
+    @Schema(description = "物流状态")
+    private CompleteStatus deliveryStatus;
+
+    @Schema(description = "报关状态")
+    private CompleteStatus customsStatus;
 }

@@ -2,13 +2,16 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.motiveschina.erp.application.actions.MaterialReceiptAction;
+import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.PurchaseOrderVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
+import com.motiveschina.erp.domain.core.model.CompleteStatus;
 import com.motiveschina.erp.domain.core.model.InvoiceProgress;
 import com.motiveschina.erp.domain.core.model.MaterialCategory;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.purchase.order.PurchasePurpose;
+import com.motiveschina.erp.domain.material.receive.MaterialReceiptReceiveStatus;
 import com.motiveschina.erp.domain.material.receive.MaterialReceiptStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -69,6 +72,14 @@ public class MaterialReceiptDto {
     private CustomerVo customer;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    @Schema(description = "往来账户ID（公司ID）", accessMode = Schema.AccessMode.READ_ONLY)
+    private Long companyId;
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    @Schema(description = "往来账户（公司信息）", accessMode = Schema.AccessMode.READ_ONLY)
+    private CompanyVo company;
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @Schema(description = "物料类型", accessMode = Schema.AccessMode.READ_ONLY)
     private MaterialCategory materialCategory;
 
@@ -79,6 +90,17 @@ public class MaterialReceiptDto {
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @Schema(description = "状态", accessMode = Schema.AccessMode.READ_ONLY)
     private MaterialReceiptStatus status;
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    @Schema(description = "收货状态", accessMode = Schema.AccessMode.READ_ONLY)
+    private MaterialReceiptReceiveStatus receiveStatus;
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    @Schema(description = "出运状态", accessMode = Schema.AccessMode.READ_ONLY)
+    private CompleteStatus shipmentStatus;
+
+    @Schema(description = "是否我司负责运输")
+    private Boolean isOwnTransport;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @Schema(description = "是否已结算", accessMode = Schema.AccessMode.READ_ONLY)

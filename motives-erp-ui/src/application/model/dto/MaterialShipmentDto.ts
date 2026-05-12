@@ -17,7 +17,7 @@ export interface MaterialShipmentDto {
   materialBatchId?: number;
   materialBatch?: Partial<MaterialBatchDto>;
   contractId?: number;
-  contract?: Partial<PurchaseOrderDto>;
+  purchaseOrder?: Partial<PurchaseOrderDto>;
   material?: Partial<MaterialDto>;
   supplier?: Partial<SupplierDto>;
   bulkOrder?: Partial<BulkOrderDto>;
@@ -30,7 +30,6 @@ export interface MaterialShipmentDto {
   totalNetWeight?: number;
   totalVolume?: number;
   totalAmount?: number;
-  adjustedAmount?: number;
   contractUnitPrice?: number;
   settledUnitPrice?: number;
   costRate?: number;
@@ -40,15 +39,14 @@ export interface MaterialShipmentDto {
   costUnitPrice?: number;
   customsUnitPrice?: number;
   clearanceUnitPrice?: number;
-  customsTaxRate?: number;
-  customsTaxAmount?: number;
+  tariffRate?: number;
+  tariffAmount?: number;
   isStocked?: boolean;
   supplierCustoms?: boolean;
   emlHeadId?: number;
   emlHead?: Partial<SasNptsEmlHeadDto>;
   emlItemNo?: number;
   splitLabel?: string;
-  incoterms?: string;
   brand?: string;
   inlandOrigin?: string;
   company?: Partial<CompanyDto>;

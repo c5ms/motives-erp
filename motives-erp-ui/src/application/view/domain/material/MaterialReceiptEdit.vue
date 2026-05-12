@@ -11,42 +11,56 @@
         </div>
       </template>
       <template #stats>
-        <hero-stat label="服务客户">{{ contract?.customer?.shortName ?? '-' }}</hero-stat>
-        <hero-stat label="客户指定">{{ contract?.isCustomerSpecified ? '客户指定' : '自主开发' }}</hero-stat>
-        <hero-stat label="采购原因">{{ SysDictionary.PurchasePurpose.findLabel(contract?.purpose ?? '') ?? '-' }}</hero-stat>
-        <hero-stat label="含税总额">{{ utils.formatter.money(contract?.totalAmountWithTax, {currency: contract?.currency}) || '-' }}</hero-stat>
+        <hero-stat label="单据状态">
+          <app-dict-render :dictionary="SysDictionary.MaterialReceiptStatus" :value="detail.data?.status" text/>
+        </hero-stat>
+        <hero-stat label="入库状态">
+          <app-dict-render :dictionary="SysDictionary.MaterialReceiptReceiveStatus" :value="detail.data?.receiveStatus" text/>
+        </hero-stat>
+        <hero-stat label="开票状态">
+          <app-dict-render :dictionary="SysDictionary.MaterialReceiptInvoiceStatus" :value="detail.data?.invoiceStatus" text/>
+        </hero-stat>
         <hero-stat label="结算状态">
           <app-tag text v-if="detail.data?.isSettled" type="success">已结算</app-tag>
           <app-tag text v-else type="warning">未结算</app-tag>
         </hero-stat>
-        <hero-stat label="开票状态">
-          <app-dict-render :dictionary="SysDictionary.MaterialReceiptInvoiceStatus" :value="detail.data?.invoiceStatus" text/>
+        <hero-stat label="运输责任">
+          <app-tag type="primary" text>{{ detail.data?.isOwnTransport ? '我司' : '供应商' }}</app-tag>
+        </hero-stat>
+        <hero-stat label="出运状态" v-if="detail.data?.isOwnTransport">
+          <app-dict-render :dictionary="SysDictionary.CompleteStatus" :value="detail.data?.shipmentStatus" text/>
         </hero-stat>
       </template>
     </hero-header>
 
     <template #buttons>
       <el-button-group>
-        <el-button v-if="detail.data?.$action?.submit" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSubmit">提交</el-button>
-        <el-button v-if="detail.data?.$action?.revoke" :icon="Close" :loading="detail.isWriting" type="warning" @click="handleRevoke">撤销</el-button>
-        <el-button v-if="detail.data?.$action?.delete" :icon="Delete" :loading="detail.isWriting" type="danger" @click="handleDelete">删除</el-button>
+        <el-button :disabled="!detail.data?.$action?.submit" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSubmit">提交</el-button>
+        <el-button :disabled="!canReceive" :icon="CircleCheck" :loading="detail.isWriting" type="success" @click="handleReceive">入库</el-button>
+        <el-button :disabled="!detail.data?.$action?.revoke" :icon="Close" :loading="detail.isWriting" type="warning" @click="handleRevoke">撤销</el-button>
+        <el-button :disabled="!detail.data?.$action?.delete" :icon="Delete" :loading="detail.isWriting" type="danger" @click="handleDelete">删除</el-button>
       </el-button-group>
     </template>
 
     <div class="space-y-1">
       <app-panel :icon="Document" title="收料信息">
         <template #buttons>
-          <el-button v-if="canEdit" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSaveReceipt">保存</el-button>
+          <el-button v-if="canEdit && !isEditingReceipt" :icon="Edit" type="primary" @click="handleStartEditReceipt">编辑</el-button>
+          <el-button v-if="isEditingReceipt" :icon="Close" @click="handleCancelEditReceipt">取消</el-button>
+          <el-button v-if="isEditingReceipt" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSaveReceipt">保存</el-button>
         </template>
         <el-form :model="detail.data" class="pt-3 pr-6 grid grid-cols-3" label-width="7em">
           <el-form-item label="收料人" prop="receiver">
-            <el-input v-model.trim="detail.data.receiver" :disabled="!canEdit" clearable maxlength="30" placeholder="请输入收料人"/>
+            <el-input v-model.trim="detail.data.receiver" :disabled="!isEditingReceipt" clearable maxlength="30" placeholder="请输入收料人"/>
           </el-form-item>
           <el-form-item label="批次" prop="batchDate">
-            <el-date-picker v-model="detail.data.batchDate" :disabled="!canEdit" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="请选择批次日期"/>
+            <el-date-picker v-model="detail.data.batchDate" :disabled="!isEditingReceipt" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="请选择批次日期"/>
+          </el-form-item>
+          <el-form-item label="运输责任" prop="isOwnTransport">
+            <el-checkbox v-model="detail.data.isOwnTransport" :disabled="!isEditingReceipt">我司运输</el-checkbox>
           </el-form-item>
           <el-form-item label="备注" prop="remark" class="col-span-3">
-            <el-input v-model.trim="detail.data.remark" :disabled="!canEdit" clearable maxlength="500" placeholder="请输入备注"/>
+            <el-input v-model.trim="detail.data.remark" :disabled="!isEditingReceipt" clearable maxlength="500" placeholder="请输入备注"/>
           </el-form-item>
         </el-form>
       </app-panel>
@@ -101,7 +115,7 @@
             <template #default="{row}">
               <div class="flex items-center gap-2">
                 <app-tag v-if="row.isCompleted" type="success" size="small">已完结</app-tag>
-                <app-tag v-else type="warning" size="small">进行中</app-tag>
+                <app-tag v-else type="warning" size="small">未完成</app-tag>
                 <progress-line class="flex-1" :total="toNum(row.effectivePurchaseQty)" :value="toNum(row.settledQty)" warning-if-overflow/>
                 <el-button-group size="small">
                   <el-button :disabled="row.isCompleted || !canEdit" :icon="Plus" type="primary" @click="handleOpenAddDialog(row)">收料</el-button>
@@ -153,7 +167,7 @@
 
 <script lang="ts" setup>
 import {computed, reactive, ref, watch} from "vue";
-import {Check, Close, Delete, Document, Edit, Plus} from "@element-plus/icons-vue";
+import {Check, CircleCheck, Close, Delete, Document, Edit, Plus} from "@element-plus/icons-vue";
 import AppPage from "@/framework/layout/AppPage.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppTag from "@/framework/component/AppTag.vue";
@@ -178,6 +192,8 @@ import BizDictionary from "@/application/dictionary/BizDictionary";
 import type {MaterialReceiptDto} from "@/application/model/dto/MaterialReceiptDto";
 import type {PurchaseOrderDto} from "@/application/model/dto/PurchaseOrderDto";
 import type {PurchaseOrderEntryDto} from "@/application/model/dto/PurchaseOrderEntryDto";
+import MaterialReceiptStatus from "@/application/model/enums/MaterialReceiptStatus";
+import MaterialReceiptReceiveStatus from "@/application/model/enums/MaterialReceiptReceiveStatus";
 
 const props = defineProps<{id: number}>();
 const emits = defineEmits(['saved', 'deleted']);
@@ -210,6 +226,32 @@ const loadContract = async (contractId: number | undefined) => {
 };
 
 const canEdit = computed(() => detail.data?.$action?.edit);
+
+const canReceive = computed(() => detail.data?.$action?.receive);
+
+const isEditingReceipt = ref(false);
+const receiptEditBackup = ref<{receiver?: string; batchDate?: string; isOwnTransport?: boolean; remark?: string} | null>(null);
+
+const handleStartEditReceipt = () => {
+  receiptEditBackup.value = {
+    receiver: detail.data?.receiver,
+    batchDate: detail.data?.batchDate,
+    isOwnTransport: detail.data?.isOwnTransport,
+    remark: detail.data?.remark
+  };
+  isEditingReceipt.value = true;
+};
+
+const handleCancelEditReceipt = () => {
+  if (receiptEditBackup.value && detail.data) {
+    detail.data.receiver = receiptEditBackup.value.receiver;
+    detail.data.batchDate = receiptEditBackup.value.batchDate;
+    detail.data.isOwnTransport = receiptEditBackup.value.isOwnTransport;
+    detail.data.remark = receiptEditBackup.value.remark;
+  }
+  receiptEditBackup.value = null;
+  isEditingReceipt.value = false;
+};
 
 const addDialogRef = ref<InstanceType<typeof MaterialReceiptAddDialog>>();
 const prepareDialogRef = ref<InstanceType<typeof MaterialPrepareReceiptDialog>>();
@@ -275,9 +317,12 @@ const handleSaveReceipt = async () => {
       orderNo: detail.data.orderNo,
       receiver: detail.data.receiver,
       batchDate: detail.data.batchDate,
+      isOwnTransport: detail.data.isOwnTransport,
       remark: detail.data.remark
     });
     detail.merge(saved);
+    receiptEditBackup.value = null;
+    isEditingReceipt.value = false;
     Notifier.messageSuccess('收料信息已保存');
     emits('saved');
   } finally {
@@ -298,11 +343,6 @@ const handleDelete = async () => {
 };
 
 const handleSubmit = async () => {
-  const hasInvalidReceiveQty = (detail.data?.items || []).some(item => item.receiveQty == null || Number(item.receiveQty) <= 0);
-  if (hasInvalidReceiveQty) {
-    Notifier.messageWarning('提交失败：请为每个收料批次填写大于0的入库数量');
-    return;
-  }
   await Notifier.messageConfirm('确认提交该收料单吗？');
   try {
     detail.startWriting();
@@ -322,6 +362,19 @@ const handleRevoke = async () => {
     const saved = await materialReceiptApi.revoke(detail.data!.id!);
     detail.merge(saved);
     Notifier.messageSuccess('收料单已撤销');
+    emits('saved');
+  } finally {
+    detail.finishWriting();
+  }
+};
+
+const handleReceive = async () => {
+  await Notifier.messageConfirm('确认入库该收料单吗？');
+  try {
+    detail.startWriting();
+    const saved = await materialReceiptApi.receive(detail.data!.id!);
+    detail.merge(saved);
+    Notifier.messageSuccess('收料单已入库');
     emits('saved');
   } finally {
     detail.finishWriting();

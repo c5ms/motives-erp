@@ -83,8 +83,8 @@ export interface BulkShipmentDto {
   fobAmountUsd?: number;
   customsUnitPrice?: number;
   shippingUnitPrice?: number;
-  customsTaxRate?: number;
-  customsTaxAmount?: number;
+  tariffRate?: number;
+  tariffAmount?: number;
   allocatedMaterialExportCostUsd?: number;
   costUnitPrice?: number;
   clearanceUnitPrice?: number;

@@ -52,10 +52,10 @@ public class DeliveryBookingFeeAllocation extends AbstractDomainRoot {
     @Column(name = "allocated_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal allocatedAmount;
 
-    @Column(name = "bulk_shipment_cost_id")
+    @Column(name = "bulk_cost_id")
     private Long bulkShipmentCostId;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "bulk_shipment_cost_id", insertable = false, updatable = false)
+    @JoinColumn(name = "bulk_cost_id", insertable = false, updatable = false)
     private BulkCost bulkCost;
 }

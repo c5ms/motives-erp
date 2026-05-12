@@ -1,12 +1,15 @@
 package com.motiveschina.erp.application.controller;
 
-import com.motiveschina.erp.application.model.command.*;
-import com.motiveschina.erp.application.model.dto.*;
+import com.motiveschina.erp.application.model.command.DeliveryBookingCreateCommand;
+import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
+import com.motiveschina.erp.application.model.dto.DeliveryBookingDto;
+import com.motiveschina.erp.application.model.dto.DeliveryBookingFeeAllocationDto;
+import com.motiveschina.erp.application.model.dto.DeliveryBookingFeeDto;
+import com.motiveschina.erp.application.model.dto.DeliveryRequestDto;
+import com.motiveschina.erp.application.model.dto.MaterialShipmentDto;
 import com.motiveschina.erp.application.model.query.DeliveryBookingQuery;
 import com.motiveschina.erp.application.service.DeliveryBookingService;
-import com.motiveschina.erp.domain.customs.DeclarationElementType;
 import com.motiveschina.erp.framework.core.PageResult;
-import com.motiveschina.erp.framework.web.Download;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -16,11 +19,12 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
-import org.springframework.http.MediaType;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
@@ -113,26 +117,6 @@ public class DeliveryBookingController {
         return deliveryBookingService.listMaterialShipments(bookingId);
     }
 
-    @Operation(summary = "订舱单据列表")
-    @GetMapping("deliveryBooking.listDocuments")
-    public List<DeliveryBookingFileDto> listDocuments(@Parameter(description = "订舱ID") @RequestParam Long bookingId) {
-        return deliveryBookingService.listDocuments(bookingId);
-    }
-
-    @Operation(summary = "生成订舱单据")
-    @PostMapping("deliveryBooking.generateDocuments")
-    public List<DeliveryBookingFileDto> generateDocuments(@Parameter(description = "订舱ID") @RequestParam Long bookingId) {
-        return deliveryBookingService.generateDocuments(bookingId);
-    }
-
-    @Operation(summary = "导出订舱单据")
-    @GetMapping(value = "deliveryBooking.exportDocument", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
-    public Download exportDocument(@Parameter(description = "单据ID") @RequestParam Long id) throws IOException {
-        var result = deliveryBookingService.exportDocument(id);
-        return Download.of(result.filename(), new ByteArrayInputStream(result.bytes()))
-            .setContentLength((long) result.bytes().length);
-    }
-
     @Operation(summary = "更新订舱运输成本预计")
     @PostMapping("deliveryBooking.updateFees")
     public DeliveryBookingDto updateFees(@Parameter(description = "订舱ID") @RequestParam Long bookingId,
@@ -145,25 +129,6 @@ public class DeliveryBookingController {
     public void markMaterialShipmentStocked(@Parameter(description = "物料出运 ID") @RequestParam Long materialShipmentId,
                                             @RequestParam Boolean isStocked) {
         deliveryBookingService.markMaterialShipmentStocked(materialShipmentId, isStocked);
-    }
-
-    @Operation(summary = "更新走货计划加贸手册/手册项号")
-    @PostMapping("deliveryBooking.updateBulkShipmentEmlItemNo")
-    public void updateBulkShipmentEmlItemNo(@Parameter(description = "走货计划 ID") @RequestParam Long bulkShipmentId,
-                                            @Parameter(description = "加贸手册 ID") @RequestParam(required = false) Long emlHeadId,
-                                            @Parameter(description = "手册项号") @RequestParam(required = false) Integer emlItemNo,
-                                            @Parameter(description = "项号") @RequestParam(required = false) Integer itemNo) {
-        deliveryBookingService.updateBulkShipmentEmlItemNo(bulkShipmentId, emlHeadId, emlItemNo, itemNo);
-    }
-
-    @Operation(summary = "更新物料出运加贸手册/手册项号")
-    @PostMapping("deliveryBooking.updateMaterialShipmentEmlItemNo")
-    public void updateMaterialShipmentEmlItemNo(@Parameter(description = "物料出运 ID") @RequestParam Long materialShipmentId,
-                                                @Parameter(description = "加贸手册 ID") @RequestParam(required = false) Long emlHeadId,
-                                                @Parameter(description = "手册项号") @RequestParam(required = false) Integer emlItemNo,
-                                                @Parameter(description = "分票标注") @RequestParam(required = false) String splitLabel,
-                                                @Parameter(description = "项号") @RequestParam(required = false) Integer itemNo) {
-        deliveryBookingService.updateMaterialShipmentEmlItemNo(materialShipmentId, emlHeadId, emlItemNo, splitLabel, itemNo);
     }
 
     @Operation(summary = "计算运输成本分摊")
@@ -205,33 +170,6 @@ public class DeliveryBookingController {
     public Map<Long, List<DeliveryBookingFeeAllocationDto>> listMaterialShipmentFeeAllocationsByBooking(
         @Parameter(description = "订舱ID") @RequestParam Long bookingId) {
         return deliveryBookingService.listMaterialShipmentFeeAllocationsByBooking(bookingId);
-    }
-
-    @Operation(summary = "更新申报要素")
-    @PostMapping("deliveryBooking.updateDeclarationElement")
-    public void updateDeclarationElement(@Valid @RequestBody DeclarationElementUpdateCommand command) {
-        deliveryBookingService.updateDeclarationElement(command);
-    }
-
-    @Operation(summary = "批量更新申报要素")
-    @PostMapping("deliveryBooking.updateDeclarationElements")
-    public void updateDeclarationElements(@Valid @RequestBody List<DeclarationElementUpdateCommand> commands) {
-        deliveryBookingService.updateDeclarationElements(commands);
-    }
-
-    @Operation(summary = "获取最新申报要素")
-    @GetMapping("deliveryBooking.getLatestDeclarationElementTemplate")
-    public java.util.Optional<DeclarationElementDto> getLatestDeclarationElementTemplate(
-            @Parameter(description = "类型（BULK/MATERIAL）") @RequestParam DeclarationElementType type,
-            @Parameter(description = "款式ID") @RequestParam(required = false) Long styleId,
-            @Parameter(description = "物料ID") @RequestParam(required = false) Long materialId) {
-        return deliveryBookingService.getLatestDeclarationElementTemplate(type, styleId, materialId);
-    }
-
-    @Operation(summary = "获取订舱单据下的报关商品列表")
-    @GetMapping("deliveryBooking.listDeclarationGoods")
-    public List<CusDeclareGoodDto> listDeclarationGoods(@Parameter(description = "订舱单据ID") @RequestParam Long bookingFileId) {
-        return deliveryBookingService.listDeclarationGoods(bookingFileId);
     }
 
     @Operation(summary = "成本核算")

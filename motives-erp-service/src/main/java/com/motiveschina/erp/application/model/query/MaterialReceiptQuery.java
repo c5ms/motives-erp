@@ -18,6 +18,9 @@ public class MaterialReceiptQuery {
     @Schema(description = "状态")
     private MaterialReceiptStatus status;
 
+    @Schema(description = "是否我司负责运输")
+    private Boolean isOwnTransport;
+
     @Schema(description = "是否已结算")
     private Boolean isSettled;
 

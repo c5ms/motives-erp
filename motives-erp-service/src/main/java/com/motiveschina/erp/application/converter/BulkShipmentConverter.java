@@ -106,8 +106,8 @@ public class BulkShipmentConverter {
         dto.setTotalCostUsd(shipment.getTotalCostUsd());
         dto.setFobAmountUsd(shipment.getFobAmountUsd());
         dto.setCustomsUnitPrice(shipment.getCustomsUnitPrice());
-        dto.setCustomsTaxRate(shipment.getCustomsTaxRate());
-        dto.setCustomsTaxAmount(shipment.getCustomsTaxAmount());
+        dto.setTariffRate(shipment.getTariffRate());
+        dto.setTariffAmount(shipment.getTariffAmount());
         dto.setCurrency(shipment.getCurrency());
 
         // 规则：使用已存储的单价字段，不再实时计算

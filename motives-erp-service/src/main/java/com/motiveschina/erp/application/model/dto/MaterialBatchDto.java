@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.motiveschina.erp.application.model.vo.*;
+import com.motiveschina.erp.domain.core.model.CompleteStatus;
 import com.motiveschina.erp.domain.core.model.InvoiceProgress;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -48,6 +49,10 @@ public class MaterialBatchDto {
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @Schema(description = "采购单条目ID", accessMode = Schema.AccessMode.READ_ONLY)
     private Long purchaseOrderEntryId;
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    @Schema(description = "采购单信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private PurchaseOrderVo purchaseOrder;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @Schema(description = "物料ID", accessMode = Schema.AccessMode.READ_ONLY)
@@ -174,10 +179,6 @@ public class MaterialBatchDto {
     @Schema(description = "开票单价（13位小数）", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal invoiceUnitPrice;
 
-    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    @Schema(description = "是否已出运", accessMode = Schema.AccessMode.READ_ONLY)
-    private Boolean isShipped;
-
     @Schema(description = "备注")
     private String remark;
 
@@ -194,12 +195,20 @@ public class MaterialBatchDto {
     private InvoiceProgress invoiceStatus;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    @Schema(description = "出运状态", accessMode = Schema.AccessMode.READ_ONLY)
+    private CompleteStatus shipmentStatus;
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @Schema(description = "附加费用列表", accessMode = Schema.AccessMode.READ_ONLY)
     private java.util.List<PurchaseSettlementFeeDto> fees;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @Schema(description = "附加费用总额", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal totalFeeAmount;
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    @Schema(description = "往来账户ID（公司ID）", accessMode = Schema.AccessMode.READ_ONLY)
+    private Long companyId;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @Schema(description = "往来账户（公司抬头）", accessMode = Schema.AccessMode.READ_ONLY)

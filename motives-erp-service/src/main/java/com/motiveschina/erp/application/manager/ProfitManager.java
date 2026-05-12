@@ -131,7 +131,7 @@ public class ProfitManager {
      * </p>
      */
     public void revokeProfitLedgers(BulkShipment shipment) {
-        AssertionUtils.notNull(shipment, "出货单不能为空");
+        AssertionUtils.mustNotNull(shipment, "出货单不能为空");
         AssertionUtils.must(
             Boolean.TRUE.equals(shipment.getIsProfitLedgered()),
             "状态不一致，预期已入账"

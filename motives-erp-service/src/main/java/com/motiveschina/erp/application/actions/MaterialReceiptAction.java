@@ -15,4 +15,5 @@ public class MaterialReceiptAction implements Action {
     private Allow submit = Allow.deny();
     private Allow delete = Allow.deny();
     private Allow revoke = Allow.deny();
+    private Allow receive = Allow.deny();
 }

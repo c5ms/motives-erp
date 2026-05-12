@@ -52,6 +52,7 @@ import OtherFeeMgr from "@/application/view/manager/OtherFeeMgr.vue";
 import PurchaseApprovalMgr from "@/application/view/manager/PurchaseApprovalMgr.vue";
 import BulkShipmentMgr from "@/application/view/manager/BulkShipmentMgr.vue";
 import DeliveryBookingMgr from "@/application/view/manager/DeliveryBookingMgr.vue";
+import CustomsDeclarationMgr from "@/application/view/manager/CustomsDeclarationMgr.vue";
 import DeliveryRequestMgr from "@/application/view/manager/DeliveryRequestMgr.vue";
 import MaterialReceiptMgr from "@/application/view/manager/MaterialReceiptMgr.vue";
 import MaterialTypeMgr from "@/application/view/manager/MaterialTypeMgr.vue";
@@ -169,6 +170,7 @@ export default createApplication({
       children: [
         {label: "出运委托", name: SystemPages.delivery_request_mgr, path: "/DeliveryRequestMgr", component: DeliveryRequestMgr},
         {label: "出运订舱", name: SystemPages.delivery_booking_mgr, path: "/DeliveryBookingMgr", component: DeliveryBookingMgr},
+        {label: "报关受理", name: SystemPages.customs_declaration_mgr, path: "/CustomsDeclarationMgr", component: CustomsDeclarationMgr},
         {label: "申报要素", name: SystemPages.declaration_element_mgr, path: "/DeclarationElementMgr", component: DeclarationElementMgr},
 
         {label: "加贸手册", name: SystemPages.sas_npts_eml_mgr, path: "/SasNptsEmlMgr", component: SasNptsEmlMgr},

@@ -2,15 +2,15 @@
   <app-panel :icon="Document" title="收料批次">
     <template #buttons>
       <el-button-group>
-        <el-button v-if="isAnyEditing && canEdit" :icon="MagicStick" type="warning" @click="fillReceiveQty">一键入库</el-button>
-        <el-button v-if="isAnyEditing" :disabled="!canEdit" :icon="Check" :loading="loading.isLoading" type="success" @click="handleSaveItems">保存</el-button>
+        <el-button v-if="isAnyEditing && canEditReceiveQty" :icon="MagicStick" type="warning" @click="fillReceiveQty">一键入库</el-button>
+        <el-button v-if="isAnyEditing" :disabled="!canEditReceiveQty" :icon="Check" :loading="loading.isLoading" type="success" @click="handleSaveItems">保存</el-button>
         <el-button v-if="isAnyEditing" :icon="Back" :loading="loading.isLoading" @click="handleCancelEdit">取消</el-button>
-        <el-button v-if="!isAnyEditing && canEdit" :icon="Edit" :loading="loading.isLoading" type="primary" @click="startEditAll">编辑</el-button>
+        <el-button v-if="!isAnyEditing && canEditReceiveQty" :icon="Edit" :loading="loading.isLoading" type="primary" @click="startEditAll">编辑</el-button>
       </el-button-group>
     </template>
 
     <el-table :data="editableItems" row-key="item.id" border empty-text="暂无收料记录" show-overflow-tooltip native-scrollbar @row-dblclick="handleRowDblClick">
-      <el-table-column label="合同行号" prop="item.contractEntryId" width="80" align="center" />
+      <el-table-column label="合同行号" prop="item.purchaseOrderEntryId" width="80" align="center" />
       <el-table-column label="供应商品号" prop="item.material.supplierArticle" width="130" />
       <el-table-column label="品名" prop="item.material.invoiceName" min-width="140" />
       <el-table-column label="颜色" prop="item.material.color" width="80" />
@@ -34,7 +34,7 @@
       <el-table-column label="收料工厂" prop="item.receiveFactory.shortName" width="70" />
       <el-table-column label="采购需求量" prop="item.productionMaterialRequest.purchaseDemandQty" width="80" align="right" :formatter="appGridFormatter.number(2)" />
       <el-table-column label="工厂已收量" prop="item.productionMaterialRequest.receivedQty" width="80" align="right" :formatter="appGridFormatter.number(2)" />
-      <el-table-column label="本次发料量" width="100" align="right" class-name="editable-column">
+      <el-table-column label="预计发料" width="100" align="right" class-name="editable-column">
         <template #default="{ row }">
           <div class="bg-sky-50 h-full flex items-center justify-end">
             <template v-if="row.isEditing && canEdit">
@@ -46,10 +46,10 @@
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="本次入库量" width="100" align="right" class-name="editable-column">
+      <el-table-column label="实际入库" width="100" align="right" class-name="editable-column">
         <template #default="{ row }">
           <div class="bg-sky-50 h-full flex items-center justify-end">
-            <template v-if="row.isEditing && canEdit">
+            <template v-if="row.isEditing && canEditReceiveQty">
               <el-input v-model.number="row.item.receiveQty" type="number" :precision="2" size="small" @change="markChanged(row)" />
             </template>
             <template v-else>
@@ -63,7 +63,7 @@
       <el-table-column :label="settlementLabel('结算数量')" prop="item.settledQty" width="110" align="right" :formatter="appGridFormatter.number(2)" />
       <el-table-column :label="settlementLabel('结算单价')" prop="item.settledUnitPrice" width="110" align="right" :formatter="appGridFormatter.money(currency, 2)" />
       <el-table-column :label="settlementLabel('结算金额')" prop="item.settledAmount" width="110" align="right" :formatter="appGridFormatter.money(currency, 2)" />
-      <el-table-column label="出运状态" width="70" align="center" :formatter="appGridFormatter.yesOrNo('已出运', '未出运')" />
+      <el-table-column label="出运状态" prop="item.shipmentStatus" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.CompleteStatus)"/>
       <el-table-column label="备注" min-width="150" class-name="editable-column">
         <template #default="{ row }">
           <div class="bg-sky-50 h-full flex items-center">
@@ -97,7 +97,10 @@ import MaterialReceiptService from '@/application/service/MaterialReceiptService
 import Notifier from '@/framework/util/Notifier';
 import utils from '@/framework/util/Utils';
 import appGridFormatter from '@/framework/component/AppGridFormatter';
+import SysDictionary from '@/application/dictionary/SysDictionary';
 import bizDictionary from '@/application/dictionary/BizDictionary';
+import CompleteStatus from '@/application/model/enums/CompleteStatus';
+import AppDictRender from '@/framework/component/AppDictRender.vue';
 
 const props = defineProps<{
   receipt?: MaterialReceiptDto;
@@ -110,6 +113,8 @@ const emits = defineEmits<{
 const loading = useLoading();
 
 const canEdit = computed(() => props.receipt?.id && MaterialReceiptService.canEdit(props.receipt));
+
+const canEditReceiveQty = computed(() => props.receipt?.id && MaterialReceiptService.canEditReceiveQty(props.receipt));
 
 const currency = computed(() => props.receipt?.purchaseOrder?.currency || 'CNY');
 
@@ -132,13 +137,13 @@ const canDeleteItem = (item: MaterialBatchDto) => {
 };
 
 const handleRowDblClick = (row: EditableItem<MaterialBatchDto>) => {
-  if (canEdit.value && !row.isEditing) {
+  if (canEditReceiveQty.value && !row.isEditing) {
     startEdit(row);
   }
 };
 
 const handleSaveItems = async () => {
-  if (!canEdit.value || !props.receipt?.id) return;
+  if (!canEditReceiveQty.value || !props.receipt?.id) return;
   const { changed } = getChangedItems();
   if (changed.length === 0) {
     Notifier.messageWarning('没有需要保存的修改');

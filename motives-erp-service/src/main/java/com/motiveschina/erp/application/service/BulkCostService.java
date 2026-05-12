@@ -7,7 +7,7 @@ import com.motiveschina.erp.application.manager.CostManager;
 import com.motiveschina.erp.application.manager.GarmentInvoiceCounterpartManager;
 import com.motiveschina.erp.application.manager.ProfitManager;
 import com.motiveschina.erp.application.model.command.BulkCostSaveCommand;
-import com.motiveschina.erp.application.model.command.BulkShipmentCustomsTaxRateCommand;
+import com.motiveschina.erp.application.model.command.BulkShipmentTariffRateCommand;
 import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.BulkCostQuery;
 import com.motiveschina.erp.domain.bulk.cost.*;
@@ -141,13 +141,13 @@ public class BulkCostService {
     public BulkCostDto addShipments(Long costId, List<Long> shipmentIds) {
         AssertionUtils.must(costId != null, "成本单ID不能为空");
         AssertionUtils.must(shipmentIds != null && !shipmentIds.isEmpty(), "出货单ID列表不能为空");
-        
+
         var cost = costRepository.require(costId, "成本单不存在");
         var shipments = shipmentRepository.findAllById(shipmentIds);
         AssertionUtils.must(shipments.size() == shipmentIds.size(), "部分出货单不存在");
-        
+
         processAddShipments(cost, shipments);
-        
+
         costRepository.save(cost);
         return converter.toDto(cost);
     }
@@ -156,14 +156,14 @@ public class BulkCostService {
     public BulkCostDto removeShipment(Long costId, Long shipmentId) {
         AssertionUtils.must(costId != null, "成本单ID不能为空");
         AssertionUtils.must(shipmentId != null, "出货单ID不能为空");
-        
+
         var cost = costRepository.require(costId);
         var shipment = shipmentRepository.require(shipmentId);
         AssertionUtils.must(cost.getStatus() == BulkCostStatus.DRAFT, "只有草稿状态可移除出货单");
         AssertionUtils.must(shipment.getBulkCost() != null && costId.equals(shipment.getBulkCost().getId()), "出货单不属于该成本单");
-        
+
         processRemoveShipment(cost, shipmentId);
-        
+
         costRepository.save(cost);
         return converter.toDto(cost);
     }
@@ -177,24 +177,24 @@ public class BulkCostService {
     @Transactional(rollbackFor = Exception.class)
     public BulkCostDto submit(Long id) {
         AssertionUtils.must(id != null, "ID不能为空");
-        
+
         var cost = costRepository.findByIdForSummary(id).orElseThrow(() -> BusinessException.of("成本单不存在"));
         AssertionUtils.must(cost.getStatus() == BulkCostStatus.DRAFT, "只有草稿可提交");
         AssertionUtils.must(!cost.getMaterialCosts().isEmpty(), "请先添加出货单");
         AssertionUtils.must(cost.getExchangeRates().isEmpty() || cost.hasAllExchangeRates(), "请输入所有币种的汇率");
-        
+
         var shipments = shipmentRepository.findByBulkCost_IdWithDetails(id);
         calculateFobAmounts(cost, shipments);
         saveShipments(shipments);
-        
+
         cost.setStatus(BulkCostStatus.EFFECTIVE);
         costManager.submitBulkCost(cost);
         profitManager.generateProfitLedgers(shipments);
-        
+
         for (var shipment : shipments) {
             garmentInvoiceCounterpartManager.autoCreateIfNeeded(shipment);
         }
-        
+
         costRepository.save(cost);
         return converter.toDto(cost);
     }
@@ -202,20 +202,20 @@ public class BulkCostService {
     @Transactional(rollbackFor = Exception.class)
     public BulkCostDto revoke(Long id) {
         AssertionUtils.must(id != null, "ID不能为空");
-        
+
         var cost = costRepository.findByIdForSummary(id).orElseThrow(() -> BusinessException.of("成本单不存在"));
         AssertionUtils.must(cost.getStatus() == BulkCostStatus.EFFECTIVE, "只有生效可撤销");
-        
+
         var shipments = shipmentRepository.findByBulkCost_Id(id);
         for (var shipment : shipments) {
             garmentInvoiceCounterpartManager.checkAndDeleteDraftCounterpart(shipment);
         }
-        
+
         costManager.revokeBulkCost(cost);
         for (var shipment : shipments) {
             profitManager.revokeProfitLedgers(shipment);
         }
-        
+
         cost.setStatus(BulkCostStatus.DRAFT);
         costRepository.save(cost);
         return converter.toDto(cost);
@@ -252,23 +252,23 @@ public class BulkCostService {
     @Transactional(rollbackFor = Exception.class)
     public BulkCostDto updateCosts(BulkCostSaveCommand command) {
         AssertionUtils.must(command.getId() != null, "ID不能为空");
-        
+
         var cost = costRepository.require(command.getId(), "成本单不存在");
         AssertionUtils.must(cost.getStatus() == BulkCostStatus.DRAFT, "只有草稿可编辑");
-        
+
         cost.setCommissionRate1(command.getCommissionRate1());
         cost.setCommissionRate2(command.getCommissionRate2());
         cost.setCustomsDeclarationDate(command.getCustomsDeclarationDate());
         cost.setOtherCost(command.getOtherCost() != null ? command.getOtherCost() : BigDecimal.ZERO);
         cost.setMaterialExportCostUsd(command.getMaterialExportCostUsd() != null ? command.getMaterialExportCostUsd() : BigDecimal.ZERO);
-        
+
         var shipments = shipmentRepository.findByBulkCost_Id(command.getId());
         processUpdateCosts(cost, shipments);
-        
+
         costRepository.save(cost);
         return converter.toDto(cost);
     }
-    
+
     /**
      * 更新成本计算流程
      */
@@ -284,33 +284,30 @@ public class BulkCostService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public BulkCostDto updateCustomsTaxRates(Long costId, List<BulkShipmentCustomsTaxRateCommand> commands) {
+    public BulkCostDto updateTariffRates(Long costId, List<BulkShipmentTariffRateCommand> commands) {
         AssertionUtils.must(costId != null, "成本单ID不能为空");
-        AssertionUtils.must(commands != null && !commands.isEmpty(), "报关税率数据不能为空");
-        
+        AssertionUtils.must(commands != null && !commands.isEmpty(), "关税税率数据不能为空");
+
         var cost = costRepository.require(costId, "成本单不存在");
         AssertionUtils.must(cost.getStatus() == BulkCostStatus.DRAFT, "只有草稿可编辑");
-        
+
         var shipments = shipmentRepository.findByBulkCost_Id(costId);
-        processUpdateCustomsTaxRates(cost, shipments, commands);
-        
+        processUpdateTariffRates(cost, shipments, commands);
+
         costRepository.save(cost);
         return converter.toDto(cost);
     }
-    
-    /**
-     * 更新报关税率流程
-     */
-    private void processUpdateCustomsTaxRates(BulkCost cost, List<BulkShipment> shipments, List<BulkShipmentCustomsTaxRateCommand> commands) {
+
+    private void processUpdateTariffRates(BulkCost cost, List<BulkShipment> shipments, List<BulkShipmentTariffRateCommand> commands) {
         Map<Long, BulkShipment> shipmentMap = shipments.stream().collect(Collectors.toMap(BulkShipment::getId, s -> s));
-        
+
         for (var cmd : commands) {
             var shipment = shipmentMap.get(cmd.getShipmentId());
-            if (shipment != null && cmd.getCustomsTaxRate() != null) {
-                shipment.setCustomsTaxRate(cmd.getCustomsTaxRate());
+            if (shipment != null && cmd.getTariffRate() != null) {
+                shipment.setTariffRate(cmd.getTariffRate());
             }
         }
-        
+
         calculateFobAmounts(cost, shipments);
         saveShipments(shipments);
         cost.calculateProfit();
@@ -319,13 +316,13 @@ public class BulkCostService {
     @Transactional(rollbackFor = Exception.class)
     public BulkCostDto recalculate(Long costId) {
         AssertionUtils.must(costId != null, "成本单ID不能为空");
-        
+
         var cost = costRepository.require(costId, "成本单不存在");
         AssertionUtils.must(cost.getStatus() == BulkCostStatus.DRAFT, "只有草稿状态可重新计算");
-        
+
         var shipments = shipmentRepository.findByBulkCost_IdWithDetails(costId);
         processRecalculate(cost, shipments);
-        
+
         costRepository.save(cost);
         return costRepository.findByIdWithDetails(costId).map(converter::toDto).orElse(null);
     }
@@ -351,7 +348,7 @@ public class BulkCostService {
      */
     private void processRemoveShipment(BulkCost cost, Long shipmentId) {
         var shipment = shipmentRepository.require(shipmentId);
-        
+
         shipment.setBulkCost(null);
         shipment.setIsCost(false);
         shipment.setMaterialCostUsd(BigDecimal.ZERO);
@@ -361,12 +358,12 @@ public class BulkCostService {
         shipment.setAllocatedTaxCostUsd(BigDecimal.ZERO);
         shipment.setAllocatedOtherCostUsd(BigDecimal.ZERO);
         shipmentRepository.save(shipment);
-        
+
         cost.getMaterialCosts().removeIf(mc -> mc.getBulkShipment() != null && shipmentId.equals(mc.getBulkShipment().getId()));
         cost.getShippingCostDetails().removeIf(d -> d.getBulkShipment() != null && shipmentId.equals(d.getBulkShipment().getId()));
-        
+
         feeAllocationRepository.releaseByBulkShipmentCostId(cost.getId());
-        
+
         var remainingShipments = shipmentRepository.findByBulkCost_IdWithDetails(cost.getId());
         processCalculateAllCosts(cost, remainingShipments);
     }
@@ -377,7 +374,7 @@ public class BulkCostService {
     private void processRecalculate(BulkCost cost, List<BulkShipment> shipments) {
         cost.getMaterialCosts().clear();
         cost.getShippingCostDetails().clear();
-        
+
         for (var shipment : shipments) {
             var materialCosts = costManager.calculateMaterialCosts(shipment);
             for (var mc : materialCosts) {
@@ -389,7 +386,7 @@ public class BulkCostService {
             shipment.tidy();
             shipmentRepository.save(shipment);
         }
-        
+
         processCalculateAllCosts(cost, shipments);
         calculateFobAmounts(cost, shipments);
     }
@@ -420,7 +417,7 @@ public class BulkCostService {
     private void validateAddShipments(BulkCost cost, List<BulkShipment> existingShipments, List<BulkShipment> newShipments) {
         AssertionUtils.must(cost.getStatus() == BulkCostStatus.DRAFT, "只有草稿状态可添加出货单");
         validateCurrencyConsistency(existingShipments, newShipments);
-        
+
         for (var shipment : newShipments) {
             AssertionUtils.must(shipment.getStatus() == BulkShipmentStatus.EFFECTIVE, "出货单未确认，不可加入成本单: " + shipment.getId());
             AssertionUtils.must(Boolean.TRUE.equals(shipment.getIsShipped()), "出货单未走货，不可加入成本单: " + shipment.getId());
@@ -441,7 +438,7 @@ public class BulkCostService {
         for (var shipment : shipments) {
             shipment.setBulkCost(cost);
             shipment.setIsCost(true);
-            
+
             var materialCosts = costManager.calculateMaterialCosts(shipment);
             for (var mc : materialCosts) {
                 mc.setBulkShipment(shipment);
@@ -455,7 +452,7 @@ public class BulkCostService {
 
     // ==================== Private：技术辅助层 ====================
     // 职责：技术性汇总（汇率收集、费用汇总）
-    
+
     private void collectCurrencies(BulkCost cost, List<BulkShipment> shipments) {
         Set<String> currencies = new HashSet<>();
 
@@ -522,16 +519,16 @@ public class BulkCostService {
     public BulkCostDto updateExchangeRates(Long costId, List<BulkCostExchangeRate> rates) {
         AssertionUtils.must(costId != null, "成本单ID不能为空");
         AssertionUtils.must(rates != null && !rates.isEmpty(), "汇率列表不能为空");
-        
+
         var cost = costRepository.require(costId, "成本单不存在");
         AssertionUtils.must(cost.getStatus() == BulkCostStatus.DRAFT, "只有草稿状态可编辑汇率");
-        
+
         processUpdateExchangeRates(cost, rates);
-        
+
         costRepository.save(cost);
         return converter.toDto(cost);
     }
-    
+
     /**
      * 更新汇率流程
      */
@@ -541,7 +538,7 @@ public class BulkCostService {
                 cost.updateExchangeRate(rate.getCurrency(), rate.getRate());
             }
         }
-        
+
         var shipments = shipmentRepository.findByBulkCost_IdWithDetails(cost.getId());
         recalculateShippingCostDetailsUsd(cost);
         calculateUsdCosts(cost, shipments);
@@ -895,17 +892,17 @@ public class BulkCostService {
                 var shipQuantity = shipment.getShipQuantity() != null && shipment.getShipQuantity() > 0
                     ? BigDecimal.valueOf(shipment.getShipQuantity()) : null;
                 if (shipQuantity != null) {
-                    var customsTaxRate = shipment.getCustomsTaxRate() != null ? shipment.getCustomsTaxRate() : BigDecimal.ZERO;
-                    var customsTaxAmount = customsUnitPrice.multiply(customsTaxRate)
+                    var tariffRate = shipment.getTariffRate() != null ? shipment.getTariffRate() : BigDecimal.ZERO;
+                    var tariffAmount = customsUnitPrice.multiply(tariffRate)
                         .multiply(shipQuantity)
                         .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
-                    shipment.setCustomsTaxAmount(customsTaxAmount);
+                    shipment.setTariffAmount(tariffAmount);
                 }
             }
         }
 
         var totalCustomsTaxUsd = shipments.stream()
-            .map(s -> s.getCustomsTaxAmount() != null ? s.getCustomsTaxAmount() : BigDecimal.ZERO)
+            .map(s -> s.getTariffAmount() != null ? s.getTariffAmount() : BigDecimal.ZERO)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         cost.setTaxCostUsd(totalCustomsTaxUsd);
     }

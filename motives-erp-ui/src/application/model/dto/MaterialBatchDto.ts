@@ -7,6 +7,7 @@ import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
 import type { MaterialDto } from '@/application/model/dto/MaterialDto.ts';
 import type { ProductionMaterialRequestDto } from '@/application/model/dto/ProductionMaterialRequestDto.ts';
 import type { ProductionScheduleDto } from '@/application/model/dto/ProductionScheduleDto.ts';
+import type { PurchaseOrderDto } from '@/application/model/dto/PurchaseOrderDto.ts';
 import type { PurchaseSettlementFeeDto } from '@/application/model/dto/PurchaseSettlementFeeDto.ts';
 import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
@@ -23,6 +24,7 @@ export interface MaterialBatchDto {
   materialReceiptBatchDate?: string;
   materialReceiptStatus?: string;
   purchaseOrderEntryId?: number;
+  purchaseOrder?: Partial<PurchaseOrderDto>;
   materialId?: number;
   material?: Partial<MaterialDto>;
   supplierId?: number;
@@ -55,12 +57,13 @@ export interface MaterialBatchDto {
   settledUnitPrice?: number;
   settledAmount?: number;
   invoiceUnitPrice?: number;
-  isShipped?: boolean;
+  shipmentStatus?: string;
   remark?: string;
   settlementRemark?: string;
   invoicedAmount?: number;
   invoiceStatus?: string;
   fees?: Array<PurchaseSettlementFeeDto>;
   totalFeeAmount?: number;
+  companyId?: number;
   company?: Partial<CompanyDto>;
 }
