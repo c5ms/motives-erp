@@ -10,7 +10,7 @@
         <el-button :icon="Back" :disabled="savingItemNo" @click="handleCancelEditItemNo">取消</el-button>
       </template>
       <template v-else>
-        <el-button :icon="Coin"  type="warning" :loading="recalculatingCosts" @click="handleRecalculateCosts">成本核算</el-button>
+        <el-button :icon="Coin"  type="warning" :disabled="isBookingEffective" :loading="recalculatingCosts" @click="handleRecalculateCosts">成本核算</el-button>
         <el-button :icon="Edit" @click="handleStartEditItemNo">编辑</el-button>
       </template>
       <el-button :icon="Refresh" :disabled="savingItemNo || recalculatingCosts" @click="loadShipments()">刷新</el-button>
@@ -149,6 +149,15 @@
       <el-table-column label="清关单价" width="95" align="right">
         <template #default="{row}">{{ row.shipment.clearanceUnitPrice != null ? utils.formatter.number(row.shipment.clearanceUnitPrice, {digits: 2}) : '--' }}</template>
       </el-table-column>
+      <el-table-column align="right" label="税率(%)" width="80">
+        <template #default="{ row }">
+          <el-button v-if="row.shipment.customsTaxRate != null && row.shipment.customsTaxRate > 0" link type="primary" @click="showBulkTaxRateDetail(row)">
+            {{ (row.shipment.customsTaxRate * 100).toFixed(2) }}
+          </el-button>
+          <span v-else>{{ row.shipment.customsTaxRate != null ? (row.shipment.customsTaxRate * 100).toFixed(2) : '-' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="税金" prop="shipment.customsTaxAmount" width="95"/>
       <el-table-column label="总纸箱" width="95" align="right">
         <template #default="{row}">{{ utils.formatter.number(row.shipment.cartonQuantity, {digits: 2}) }}</template>
       </el-table-column>
@@ -356,6 +365,7 @@ const props = defineProps<{
 
 const isMaterial = computed(() => props.booking?.goodType === 'MATERIAL');
 const isOverseasBooking = computed(() => props.booking?.buyer?.region === 'OVERSEAS');
+const isBookingEffective = computed(() => props.booking?.status === 'EFFECTIVE');
 const shipments = ref<BulkCostDto[]>([]);
 const materialShipments = ref<MaterialShipmentDto[]>([]);
 const feeAllocations = ref<Record<number, DeliveryBookingFeeAllocationDto[]>>({});
@@ -524,6 +534,15 @@ watch(isMaterial, () => {
 
 const showMaterialTaxRateDetail = (row: MaterialShipmentWithCosts) => {
   // 从出运委托列表获取信息
+  const firstRequest = deliveryRequests.value[0];
+  if (!firstRequest?.portOfDestination || !firstRequest?.shipDate) {
+    notifier.messageWarning('缺少目的港或船期信息，无法查询税率明细');
+    return;
+  }
+  taxRateDetailRef.value?.open(firstRequest.portOfDestination, firstRequest.shipDate);
+};
+
+const showBulkTaxRateDetail = (row: ShipmentWithCosts) => {
   const firstRequest = deliveryRequests.value[0];
   if (!firstRequest?.portOfDestination || !firstRequest?.shipDate) {
     notifier.messageWarning('缺少目的港或船期信息，无法查询税率明细');

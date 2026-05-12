@@ -283,10 +283,10 @@ public class DeliveryBookingService {
             ledgerManager.deleteIntercompanyLedgerForBooking(booking);
         }
 
-        // 规则：订舱撤销后，关联的出运委托状态恢复为待受理
+        // 规则：订舱撤销后，关联的出运委托恢复为受理中状态（允许重新编辑/移除）
         var requests = deliveryRequestRepository.findByDeliveryBookingId(booking.getId());
         for (var request : requests) {
-            request.setStatus(DeliveryRequestStatus.PENDING);
+            request.setStatus(DeliveryRequestStatus.ONGOING);
         }
         deliveryRequestRepository.saveAll(requests);
 
