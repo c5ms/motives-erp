@@ -415,7 +415,6 @@ public class BulkShipment extends AbstractDomainRoot {
     public void revokeShipment() {
         AssertionUtils.must(!Boolean.TRUE.equals(this.isCost), "已做成本单不可撤销走货");
         this.isShipped = false;
-        this.deliveryBookingId = null;
     }
 
     public void tidy() {
