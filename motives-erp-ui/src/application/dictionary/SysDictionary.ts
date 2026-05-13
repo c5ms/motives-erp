@@ -92,6 +92,8 @@ import SasInvtHeadImpexpType from '@/application/model/enums/SasInvtHeadImpexpTy
 import MaterialInvoiceCounterpartRegisterStatus from '@/application/model/enums/MaterialInvoiceCounterpartRegisterStatus.ts';
 import GarmentInvoiceCounterpartStatus from '@/application/model/enums/GarmentInvoiceCounterpartStatus.ts';
 import OtherFeeCostStatus from '@/application/model/enums/OtherFeeCostStatus.ts';
+import OtherFeeSettlementFeeStatus from '@/application/model/enums/OtherFeeSettlementFeeStatus.ts';
+import SettlementType from '@/application/model/enums/SettlementType.ts';
 import Incoterms from '@/application/model/enums/Incoterms.ts';
 import FeeType from '@/application/model/enums/FeeType.ts';
 import Region from '@/application/model/enums/Region.ts';
@@ -200,6 +202,8 @@ export default {
   MaterialInvoiceCounterpartRegisterStatus: Dictionary.fromObject(MaterialInvoiceCounterpartRegisterStatus),
   GarmentInvoiceCounterpartStatus: Dictionary.fromObject(GarmentInvoiceCounterpartStatus),
   OtherFeeCostStatus: Dictionary.fromObject(OtherFeeCostStatus),
+  OtherFeeSettlementFeeStatus: Dictionary.fromObject(OtherFeeSettlementFeeStatus),
+  SettlementType: Dictionary.fromObject(SettlementType),
   Incoterms: Dictionary.fromObject(Incoterms),
   FeeType: Dictionary.fromObject(FeeType),
   Region: Dictionary.fromObject(Region),

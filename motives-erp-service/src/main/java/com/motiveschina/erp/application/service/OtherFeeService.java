@@ -194,7 +194,7 @@ public class OtherFeeService {
         var entity = otherFeeRepository.require(id);
         AssertionUtils.must(entity.getStatus() == OtherFeeStatus.DRAFT, "只有草稿可提交");
         entity.setStatus(OtherFeeStatus.SUBMITTED);
-        entity.setCostStatus(OtherFeeCostStatus.NOT_INCLUDED);
+        entity.setCostStatus(OtherFeeCostStatus.NOT_ASSOCIATED);
         otherFeeRepository.save(entity);
         return converter.toDto(entity);
     }

@@ -39,4 +39,10 @@ export interface OtherFeeDto {
   costNo?: string;
   userName?: string;
   deptName?: string;
+  purchaseSettlementId?: number;
+  productionSettlementId?: number;
+  settlementType?: string;
+  settlementFeeStatus?: string;
+  settlementPaidOffsetAmount?: number;
+  allocatedAmount?: number;
 }

@@ -150,6 +150,10 @@ public class MaterialBatch extends AbstractDomainRoot {
     @Column(name = "total_fee_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalFeeAmount = BigDecimal.ZERO;
 
+    // 费用分摊金额
+    @Column(name = "allocated_fee_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal allocatedFeeAmount = BigDecimal.ZERO;
+
     public void tidy() {
         if (receiveQty == null) {
             receiveQty = BigDecimal.ZERO;
@@ -158,7 +162,8 @@ public class MaterialBatch extends AbstractDomainRoot {
             dispatchQty = BigDecimal.ZERO;
         }
 
-        BigDecimal totalSettledAmount = NumberUtil.add(this.settledAmount, this.totalFeeAmount);
+        // 公式：总结算金额 = 结算金额 + 扣补款 + 费用分摊
+        BigDecimal totalSettledAmount = NumberUtil.add(this.settledAmount, this.totalFeeAmount, this.allocatedFeeAmount);
 
         if (settledQty != null && settledQty.compareTo(BigDecimal.ZERO) > 0 && totalSettledAmount != null) {
             // 公式：开票单价 = 总结算金额 / 结算数量（基本单位单价）

@@ -5,5 +5,6 @@ export interface PurchaseSettlementFeeDto {
   itemId?: number;
   feeType?: string;
   amount?: number;
+  otherFeeId?: number;
   remark?: string;
 }

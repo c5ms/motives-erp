@@ -259,6 +259,10 @@ public class MaterialReceiptService {
             batch.setDispatchQty(dispatchQty);
             // 公式：基本单位单价 = 采购单位单价 / 换算率
             var conversionRate = productionMaterialRequest.getMaterial().getConversionRate();
+            // 规则：换算率为空或0时，使用默认值1（不换算）
+            if (conversionRate == null || conversionRate.compareTo(BigDecimal.ZERO) == 0) {
+                conversionRate = BigDecimal.ONE;
+            }
             var baseUnitPrice = NumberUtil.div(contractUnitPrice, conversionRate);
             batch.setContractUnitPrice(baseUnitPrice);
             batch.setSettledQty(dispatchQty);
@@ -297,6 +301,10 @@ public class MaterialReceiptService {
         batch.setReceiveQty(command.getReceiveQty());
         // 公式：基本单位单价 = 采购单位单价 / 换算率
         var conversionRate = purchaseOrderEntry.getMaterial().getConversionRate();
+        // 规则：换算率为空或0时，使用默认值1（不换算）
+        if (conversionRate == null || conversionRate.compareTo(BigDecimal.ZERO) == 0) {
+            conversionRate = BigDecimal.ONE;
+        }
         var baseUnitPrice = NumberUtil.div(contractUnitPrice, conversionRate);
         batch.setContractUnitPrice(baseUnitPrice);
         batch.setSettledQty(command.getReceiveQty());

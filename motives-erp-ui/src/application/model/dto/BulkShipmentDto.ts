@@ -8,6 +8,7 @@ import type { DeliveryRequestDto } from '@/application/model/dto/DeliveryRequest
 import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
 import type { ProductionScheduleDto } from '@/application/model/dto/ProductionScheduleDto.ts';
 import type { ProductionSettlementFeeDto } from '@/application/model/dto/ProductionSettlementFeeDto.ts';
+import type { ProductionSettlementFeeAllocationDto } from '@/application/model/dto/ProductionSettlementFeeAllocationDto.ts';
 import type { SasNptsEmlHeadDto } from '@/application/model/dto/SasNptsEmlHeadDto.ts';
 import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 
@@ -56,6 +57,7 @@ export interface BulkShipmentDto {
   cartonQuantity?: number;
   unitPrice?: number;
   totalAmount?: number;
+  forexExchangeAmount?: number;
   packing?: string;
   remark?: string;
   status?: string;
@@ -95,11 +97,13 @@ export interface BulkShipmentDto {
   settledUnitPrice?: number;
   settledAmount?: number;
   totalFeeAmount?: number;
+  allocatedFeeAmount?: number;
   invoiceUnitPrice?: number;
   settlementRemark?: string;
   settlementCompany?: Partial<CompanyDto>;
   paymentFactory?: Partial<FactoryDto>;
   fees?: Array<ProductionSettlementFeeDto>;
+  allocations?: Array<ProductionSettlementFeeAllocationDto>;
   items?: Array<BulkShipmentItemDto>;
   materialCostForCostView?: number;
   materialCosts?: Array<BulkMaterialCostDto>;

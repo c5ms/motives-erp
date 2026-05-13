@@ -40,11 +40,11 @@
 
       <PurchaseSettlementReceipts :can-edit="canEdit" :settlement="detail.data" @changed="load" />
 
-      <PurchaseSettlementReceiptItems :can-edit="canEdit" :settlement="detail.data" @changed="load" />
+      <PurchaseSettlementReceiptItems ref="receiptItemsRef" :can-edit="canEdit" :settlement="detail.data" @changed="load" />
 
       <PurchaseSettlementContractFees :can-edit="canEdit" :contract-fees="detail.data?.contractFees" :settlement="detail.data" @changed="load" />
 
-      <PurchaseSettlementFees :settlement="detail.data" />
+      <PurchaseSettlementOtherFees :can-edit="canEdit" :settlement="detail.data" @changed="load" />
 
       <MaterialPurchaseInvoiceNotice :settlement="detail.data" />
     </div>
@@ -52,7 +52,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 import { Check, Delete, RefreshLeft } from '@element-plus/icons-vue';
 import AppPage from '@/framework/layout/AppPage.vue';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
@@ -70,7 +70,7 @@ import PurchaseSettlementInfo from './PurchaseSettlementInfo.vue';
 import PurchaseSettlementReceipts from './PurchaseSettlementReceipts.vue';
 import PurchaseSettlementReceiptItems from './PurchaseSettlementReceiptItems.vue';
 import PurchaseSettlementContractFees from './PurchaseSettlementContractFees.vue';
-import PurchaseSettlementFees from './PurchaseSettlementFees.vue';
+import PurchaseSettlementOtherFees from './PurchaseSettlementOtherFees.vue';
 import MaterialPurchaseInvoiceNotice from './MaterialPurchaseInvoiceNotice.vue';
 import AppTag from '@/framework/component/AppTag.vue';
 
@@ -78,6 +78,7 @@ const props = defineProps<{ id: number }>();
 const emits = defineEmits<{ (e: 'saved'): void; (e: 'deleted'): void }>();
 
 const detail = useDataDetail<PurchaseSettlementDto>();
+const receiptItemsRef = useTemplateRef<{ loadItems: () => void }>('receiptItemsRef');
 
 const canEdit = computed(() => !!detail.data?.$action?.edit);
 const hasOrderId = computed(() => detail.data?.purchaseOrderId != null);
@@ -88,6 +89,7 @@ const load = async () => {
     detail.startLoading();
     const data = await purchaseSettlementApi.getById(props.id);
     detail.load(data);
+    receiptItemsRef.value?.loadItems();
   } finally {
     detail.finishLoading();
   }

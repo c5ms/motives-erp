@@ -148,6 +148,9 @@ public class BulkShipmentDto {
     @Schema(description = "总价（只读，tidy 计算）", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal totalAmount;
 
+    @Schema(description = "收汇金额（出运单价×数量）", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal forexExchangeAmount;
+
     @Schema(description = "包装方式")
     private String packing;
 
@@ -259,6 +262,9 @@ public class BulkShipmentDto {
     @Schema(description = "扣补款总额")
     private BigDecimal totalFeeAmount;
 
+    @Schema(description = "费用分摊金额")
+    private BigDecimal allocatedFeeAmount;
+
     @Schema(description = "发票单价")
     private BigDecimal invoiceUnitPrice;
 
@@ -273,6 +279,9 @@ public class BulkShipmentDto {
 
     @Schema(description = "扣补款列表", accessMode = Schema.AccessMode.READ_ONLY)
     private List<ProductionSettlementFeeDto> fees;
+
+    @Schema(description = "费用分摊明细列表", accessMode = Schema.AccessMode.READ_ONLY)
+    private List<ProductionSettlementFeeAllocationDto> allocations;
 
     @Schema(description = "出货明细")
     private List<BulkShipmentItemDto> items;

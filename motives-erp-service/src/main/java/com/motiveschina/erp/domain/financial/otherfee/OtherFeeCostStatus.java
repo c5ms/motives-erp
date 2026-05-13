@@ -3,7 +3,7 @@ package com.motiveschina.erp.domain.financial.otherfee;
 import com.motiveschina.erp.framework.core.DomainEnum;
 
 public enum OtherFeeCostStatus implements DomainEnum {
-    NOT_INCLUDED,
+    NOT_ASSOCIATED,
     IN_PROGRESS,
-    INCLUDED
+    ASSOCIATED
 }

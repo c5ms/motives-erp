@@ -13,6 +13,7 @@ import com.motiveschina.erp.domain.sys.partner.Forwarder;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.domain.sys.partner.ThirdCompany;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -139,5 +140,54 @@ public class OtherFee extends AbstractDomainRoot {
     // 关联成本单ID
     @Column(name = "cost_id")
     private Long costId;
+
+    // 关联采购结算单ID
+    @Column(name = "purchase_settlement_id")
+    private Long purchaseSettlementId;
+
+    // 关联加工费结算单ID
+    @Column(name = "production_settlement_id")
+    private Long productionSettlementId;
+
+    // 关联结算类型
+    @Enumerated(EnumType.STRING)
+    @Column(name = "settlement_type", length = 32)
+    private SettlementType settlementType;
+
+    // 关联状态
+    @Enumerated(EnumType.STRING)
+    @Column(name = "settlement_fee_status", length = 32)
+    private OtherFeeSettlementFeeStatus settlementFeeStatus = OtherFeeSettlementFeeStatus.NOT_ASSOCIATED;
+
+    // 已付款费用关联扣除金额
+    @Column(name = "settlement_paid_offset_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal settlementPaidOffsetAmount;
+
+    // 已分摊金额（费用分摊到批次/出货单的金额累计）
+    @Column(name = "allocated_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal allocatedAmount = BigDecimal.ZERO;
+
+    // 分摊状态
+    @Enumerated(EnumType.STRING)
+    @Column(name = "allocation_status", length = 20)
+    private OtherFeeAllocationStatus allocationStatus = OtherFeeAllocationStatus.UNALLOCATED;
+
+    // 规则：结算生效时，费用状态从 ASSOCIATED_PENDING 转换为 ASSOCIATED_EFFECTIVE
+    public void markSettlementEffective() {
+        AssertionUtils.must(this.settlementFeeStatus == OtherFeeSettlementFeeStatus.ASSOCIATED_PENDING,
+            "费用状态不是已关联待生效，无法标记生效");
+        this.settlementFeeStatus = OtherFeeSettlementFeeStatus.ASSOCIATED_EFFECTIVE;
+    }
+
+    // 规则：撤销结算时，费用状态恢复为 ASSOCIATED_PENDING，保留关联关系
+    public void resetSettlementStatus() {
+        AssertionUtils.must(
+            this.settlementFeeStatus == OtherFeeSettlementFeeStatus.ASSOCIATED_PENDING
+                || this.settlementFeeStatus == OtherFeeSettlementFeeStatus.ASSOCIATED_EFFECTIVE,
+            "费用状态不正确，无法重置");
+        this.settlementFeeStatus = OtherFeeSettlementFeeStatus.ASSOCIATED_PENDING;
+        // 撤销时保留关联关系，不清空 purchaseSettlementId / productionSettlementId / settlementType
+        this.settlementPaidOffsetAmount = null;
+    }
 
 }

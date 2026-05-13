@@ -203,14 +203,22 @@ public class MaterialBatchDto {
     private java.util.List<PurchaseSettlementFeeDto> fees;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    @Schema(description = "费用分摊明细列表", accessMode = Schema.AccessMode.READ_ONLY)
+    private java.util.List<PurchaseSettlementFeeAllocationDto> allocations;
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @Schema(description = "附加费用总额", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal totalFeeAmount;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    @Schema(description = "往来账户ID（公司ID）", accessMode = Schema.AccessMode.READ_ONLY)
-    private Long companyId;
+@Schema(description = "费用分摊金额", accessMode = Schema.AccessMode.READ_ONLY)
+     private BigDecimal allocatedFeeAmount;
 
-    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    @Schema(description = "往来账户（公司抬头）", accessMode = Schema.AccessMode.READ_ONLY)
-    private CompanyVo company;
+     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+     @Schema(description = "往来账户ID（公司）", accessMode = Schema.AccessMode.READ_ONLY)
+     private Long companyId;
+
+     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+     @Schema(description = "往来账户（公司抬头）", accessMode = Schema.AccessMode.READ_ONLY)
+     private CompanyVo company;
 }

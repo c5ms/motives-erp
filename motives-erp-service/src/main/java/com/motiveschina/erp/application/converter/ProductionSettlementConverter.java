@@ -5,6 +5,7 @@ import cn.hutool.core.collection.CollUtil;
 import com.motiveschina.erp.application.actions.ProductionSettlementAction;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentItemDto;
+import com.motiveschina.erp.application.model.dto.OtherFeeDto;
 import com.motiveschina.erp.application.model.vo.BulkCostVo;
 import com.motiveschina.erp.application.model.dto.ProductionContractFeeDto;
 import com.motiveschina.erp.application.model.dto.ProductionSettlementDto;
@@ -23,6 +24,8 @@ import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingRepository;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
+import com.motiveschina.erp.domain.financial.otherfee.OtherFeeRepository;
+import com.motiveschina.erp.application.converter.OtherFeeConverter;
 import com.motiveschina.erp.domain.production.schedule.ProductionContractFee;
 import com.motiveschina.erp.domain.production.schedule.ProductionContractFeeRepository;
 import com.motiveschina.erp.domain.financial.settlement.ProductionSettlement;
@@ -49,6 +52,8 @@ public class ProductionSettlementConverter {
     private final DeliveryRequestRepository deliveryRequestRepository;
     private final DeliveryBookingRepository deliveryBookingRepository;
     private final ProductionReportRepository productionReportRepository;
+    private final OtherFeeRepository otherFeeRepository;
+    private final OtherFeeConverter otherFeeConverter;
     private final ActionManager actionManager;
 
     public ProductionSettlementDto toQueryResult(ProductionSettlement entity) {
@@ -116,6 +121,14 @@ public class ProductionSettlementConverter {
             dto.setContractFees(contractFees.stream().map(this::toContractFeeDto).toList());
         } else {
             dto.setContractFees(Collections.emptyList());
+        }
+
+        // 填充已关联费用列表
+        if (CollUtil.isNotEmpty(entity.getOtherFeeIds())) {
+            var otherFees = otherFeeRepository.findByProductionSettlementId(entity.getId());
+            dto.setOtherFees(otherFees.stream().map(otherFeeConverter::toDto).toList());
+        } else {
+            dto.setOtherFees(Collections.emptyList());
         }
 
         return dto;

@@ -54,19 +54,26 @@ public class PaymentManager {
 
         BigDecimal gross = BigDecimal.ZERO;
 
-        // 1. 采购结算单金额合计
+        // 1. 采购结算单金额合计 + 已付款费用关联扣除累计
+        BigDecimal paidOtherFeeOffsetSum = BigDecimal.ZERO;
         var materialSettlements = materialSettlementRepository.findByPaymentRequestId(paymentRequest.getId());
         for (var settlement : materialSettlements) {
             if (settlement.getTotalAmount() != null) {
                 gross = NumberUtil.add(gross, settlement.getTotalAmount());
             }
+            if (settlement.getPaidOtherFeeOffsetAmount() != null) {
+                paidOtherFeeOffsetSum = NumberUtil.add(paidOtherFeeOffsetSum, settlement.getPaidOtherFeeOffsetAmount());
+            }
         }
 
-        // 2. 加工结算单金额合计
+        // 2. 加工结算单金额合计 + 已付款费用关联扣除累计
         var productionSettlements = productionSettlementRepository.findByPaymentRequestId(paymentRequest.getId());
         for (var settlement : productionSettlements) {
             if (settlement.getTotalAmount() != null) {
                 gross = NumberUtil.add(gross, settlement.getTotalAmount());
+            }
+            if (settlement.getPaidOtherFeeOffsetAmount() != null) {
+                paidOtherFeeOffsetSum = NumberUtil.add(paidOtherFeeOffsetSum, settlement.getPaidOtherFeeOffsetAmount());
             }
         }
 
@@ -102,11 +109,15 @@ public class PaymentManager {
         BigDecimal offsetRounded = offsetSum.setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
         paymentRequest.setAdvanceOffsetTotalAmount(offsetRounded);
 
-        // 6. 计算净金额：结算合计 − 预付抵扣
-        BigDecimal net = NumberUtil.sub(gross, offsetSum).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-        // 规则：净金额不可为负（预付款抵扣超过结算金额）
+        // 6. 设置已付款费用关联扣除金额
+        BigDecimal paidOtherFeeOffsetRounded = paidOtherFeeOffsetSum.setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+        paymentRequest.setPaidOtherFeeOffsetAmount(paidOtherFeeOffsetRounded);
+
+        // 公式：付款金额 = 结算总金额 - 预付款抵扣 - 已付款费用关联扣除
+        BigDecimal net = NumberUtil.sub(gross, offsetSum, paidOtherFeeOffsetSum).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+        // 规则：净金额不可为负（预付款抵扣 + 已付款费用关联扣除超过结算金额）
         if (NumberUtil.isLess(net, BigDecimal.ZERO)) {
-            throw new IllegalStateException("预付款抵扣金额超过结算金额，净金额为负: " + net);
+            throw new IllegalStateException("预付款抵扣 + 已付款费用关联扣除超过结算金额，净金额为负: " + net);
         }
         paymentRequest.setTotalAmount(net);
     }

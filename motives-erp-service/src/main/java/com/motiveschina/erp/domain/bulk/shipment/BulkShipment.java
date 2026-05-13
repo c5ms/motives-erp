@@ -366,6 +366,9 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "total_fee_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalFeeAmount = BigDecimal.ZERO;
 
+    @Column(name = "allocated_fee_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal allocatedFeeAmount = BigDecimal.ZERO;
+
     // 发票单价
     @Column(name = "invoice_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal invoiceUnitPrice;
@@ -499,6 +502,7 @@ public class BulkShipment extends AbstractDomainRoot {
         this.settledUnitPrice = null;
         this.settledAmount = null;
         this.totalFeeAmount = BigDecimal.ZERO;
+        this.allocatedFeeAmount = BigDecimal.ZERO;
         this.invoiceUnitPrice = null;
         this.settlementRemark = null;
         this.isSettled = false;
@@ -509,7 +513,10 @@ public class BulkShipment extends AbstractDomainRoot {
             settledAmount = settledUnitPrice.multiply(BigDecimal.valueOf(settledQty));
         }
         if (settledQty != null && settledQty > 0 && settledAmount != null) {
-            BigDecimal total = settledAmount.add(totalFeeAmount != null ? totalFeeAmount : BigDecimal.ZERO);
+            BigDecimal total = NumberUtil.add(
+                settledAmount,
+                totalFeeAmount != null ? totalFeeAmount : BigDecimal.ZERO,
+                allocatedFeeAmount != null ? allocatedFeeAmount : BigDecimal.ZERO);
             invoiceUnitPrice = total.divide(BigDecimal.valueOf(settledQty), DomainConstants.INVOICE_UNIT_PRICE_SCALE, java.math.RoundingMode.DOWN);
         }
     }
@@ -517,8 +524,17 @@ public class BulkShipment extends AbstractDomainRoot {
     public void calculateProcessingCost() {
         this.processingCost = NumberUtil.add(
             this.settledAmount != null ? this.settledAmount : BigDecimal.ZERO,
-            this.totalFeeAmount != null ? this.totalFeeAmount : BigDecimal.ZERO
+            this.totalFeeAmount != null ? this.totalFeeAmount : BigDecimal.ZERO,
+            this.allocatedFeeAmount != null ? this.allocatedFeeAmount : BigDecimal.ZERO
         );
+    }
+
+    // 公式：收汇金额 = 出运单价 × 出运数量
+    public BigDecimal getForexExchangeAmount() {
+        if (this.shippingUnitPrice == null || this.shipQuantity == null || this.shipQuantity <= 0) {
+            return BigDecimal.ZERO;
+        }
+        return this.shippingUnitPrice.multiply(BigDecimal.valueOf(this.shipQuantity));
     }
 
 }

@@ -2,23 +2,39 @@ package com.motiveschina.erp.application.service;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.util.StrUtil;
 import com.motiveschina.erp.application.converter.MaterialBatchConverter;
 import com.motiveschina.erp.application.converter.MaterialReceiptConverter;
+import com.motiveschina.erp.application.converter.OtherFeeConverter;
 import com.motiveschina.erp.application.converter.PurchaseSettlementConverter;
+import com.motiveschina.erp.application.converter.PurchaseSettlementFeeAllocationConverter;
 import com.motiveschina.erp.application.converter.PurchaseSettlementFeeConverter;
+import com.motiveschina.erp.application.model.dto.PurchaseSettlementFeeAllocationDto;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementInvoiceMatchReceiptItemDto;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementPickReceiptItemDto;
 import com.motiveschina.erp.application.model.dto.MaterialReceiptDto;
 import com.motiveschina.erp.application.model.dto.MaterialBatchDto;
+import com.motiveschina.erp.application.model.dto.OtherFeeDto;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementDto;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementFeeDto;
+import com.motiveschina.erp.application.model.command.PurchaseSettlementAllocateOtherFeeCommand;
 import com.motiveschina.erp.application.model.command.PurchaseSettlementItemSettleCommand;
 import com.motiveschina.erp.application.model.query.PurchaseSettlementPickReceiptItemQuery;
 import com.motiveschina.erp.application.model.query.PurchaseSettlementQuery;
 import com.motiveschina.erp.application.manager.LedgerManager;
 import com.motiveschina.erp.application.manager.PurchaseManager;
+import com.motiveschina.erp.domain.core.model.PayeeType;
 import com.motiveschina.erp.domain.financial.invoice.InvoiceMatchRequestItemRepository;
+import com.motiveschina.erp.domain.financial.otherfee.OtherFee;
+import com.motiveschina.erp.domain.financial.otherfee.OtherFeeAllocationStatus;
+import com.motiveschina.erp.domain.financial.otherfee.OtherFeeCostStatus;
+import com.motiveschina.erp.domain.financial.otherfee.OtherFeeRepository;
+import com.motiveschina.erp.domain.financial.otherfee.OtherFeeSettlementFeeStatus;
+import com.motiveschina.erp.domain.financial.otherfee.OtherFeeStatus;
+import com.motiveschina.erp.domain.financial.otherfee.SettlementType;
+import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlementFeeAllocation;
+import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlementFeeAllocationRepository;
 import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlementFee;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
 import com.motiveschina.erp.application.infra.ServiceUtils;
@@ -60,10 +76,14 @@ public class PurchaseSettlementService {
     private final PurchaseOrderFeeRepository contractFeeRepository;
     private final MaterialReceiptRepository receiptRepository;
     private final MaterialBatchRepository materialBatchRepository;
+    private final OtherFeeRepository otherFeeRepository;
     private final PurchaseSettlementConverter converter;
     private final PurchaseSettlementFeeConverter feeConverter;
+    private final PurchaseSettlementFeeAllocationConverter allocationConverter;
+    private final PurchaseSettlementFeeAllocationRepository allocationRepository;
     private final MaterialReceiptConverter receiptConverter;
     private final MaterialBatchConverter materialBatchConverter;
+    private final OtherFeeConverter otherFeeConverter;
     private final PurchaseManager purchaseManager;
     private final InvoiceMatchRequestItemRepository invoiceMatchRequestItemRepository;
     private final LedgerManager ledgerManager;
@@ -112,9 +132,15 @@ public class PurchaseSettlementService {
             return Collections.emptyList();
         }
 
+        // 1. 查询扣补款明细（不含费用分摊）
         var feeMap = settlement.getSettlementFees().stream()
             .filter(f -> f.getMaterialBatch() != null)
             .collect(Collectors.groupingBy(f -> f.getMaterialBatch().getId()));
+
+        // 2. 查询费用分摊明细
+        var allocations = allocationRepository.findByPurchaseSettlement_Id(settlementId);
+        var allocationMap = allocations.stream()
+            .collect(Collectors.groupingBy(a -> a.getMaterialBatch().getId()));
 
         var receipts = receiptRepository.findByPurchaseSettlement_Id(settlementId);
         return receipts.stream()
@@ -122,8 +148,12 @@ public class PurchaseSettlementService {
             .flatMap(r -> r.getItems().stream())
             .map(item -> {
                 var dto = materialBatchConverter.toDto(item);
+                // 设置扣补款明细
                 var fees = feeMap.getOrDefault(item.getId(), Collections.emptyList());
                 dto.setFees(fees.stream().map(feeConverter::toDto).toList());
+                // 设置费用分摊明细
+                var itemAllocations = allocationMap.getOrDefault(item.getId(), Collections.emptyList());
+                dto.setAllocations(itemAllocations.stream().map(allocationConverter::toDto).toList());
                 return dto;
             })
             .toList();
@@ -454,6 +484,18 @@ public class PurchaseSettlementService {
         }
         receiptRepository.saveAll(receipts);
 
+        // 2. 校验关联费用是否已完全分摊
+        if (CollUtil.isNotEmpty(settlement.getOtherFeeIds())) {
+            var otherFees = otherFeeRepository.findByIdIn(settlement.getOtherFeeIds());
+            for (var otherFee : otherFees) {
+                AssertionUtils.must(otherFee.getAllocatedAmount() != null
+                    && otherFee.getAllocatedAmount().compareTo(otherFee.getAmount()) == 0,
+                    "费用[" + otherFee.getNo() + "]未完全分摊，请先完成分摊");
+                otherFee.markSettlementEffective();
+            }
+            otherFeeRepository.saveAll(otherFees);
+        }
+
         settlement.setStatus(PurchaseSettlementStatus.EFFECTIVE);
         settlementRepository.save(settlement);
 
@@ -466,10 +508,20 @@ public class PurchaseSettlementService {
     public PurchaseSettlementDto revoke(Long id) {
         var settlement = settlementRepository.require(id);
         AssertionUtils.must(settlement.getStatus() == PurchaseSettlementStatus.EFFECTIVE, "只有生效状态可撤销");
+        AssertionUtils.must(!Boolean.TRUE.equals(settlement.getIsPaid()), "已付款结算不可撤销");
 
         var receipts = receiptRepository.findByPurchaseSettlement_Id(id);
 
         ledgerManager.deleteLedgersForSettlement(settlement, receipts);
+
+        // 1. 恢复关联费用状态为未关联
+        if (CollUtil.isNotEmpty(settlement.getOtherFeeIds())) {
+            var otherFees = otherFeeRepository.findByIdIn(settlement.getOtherFeeIds());
+            for (var otherFee : otherFees) {
+                otherFee.resetSettlementStatus();
+            }
+            otherFeeRepository.saveAll(otherFees);
+        }
 
         if (CollUtil.isNotEmpty(settlement.getContractFeeIds())) {
             var fees = contractFeeRepository.findAllById(settlement.getContractFeeIds());
@@ -483,11 +535,6 @@ public class PurchaseSettlementService {
             receipt.setIsSettled(false);
         }
         receiptRepository.saveAll(receipts);
-
-        if (Boolean.TRUE.equals(settlement.getIsPaid())) {
-            settlement.setIsPaid(false);
-            settlement.setPaymentRequest(null);
-        }
 
         settlement.setStatus(PurchaseSettlementStatus.CANCELED);
         settlementRepository.save(settlement);
@@ -553,5 +600,163 @@ public class PurchaseSettlementService {
             .getSpec();
 
         return materialBatchRepository.findAll(spec, pageable).map(converter::toPickBatchRow);
+    }
+
+    @Transactional(readOnly = true)
+    public List<OtherFeeDto> listAvailableOtherFees(Long settlementId) {
+        var settlement = settlementRepository.require(settlementId);
+        AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可查询可关联费用");
+        AssertionUtils.must(settlement.getSupplier() != null, "结算单供应商不能为空");
+
+        var spec = Specifications.query(OtherFee.class)
+            .and(true, (root, q, b) -> b.equal(root.get(OtherFee.Fields.status), OtherFeeStatus.SUBMITTED))
+            .and(true, (root, q, b) -> b.equal(root.get(OtherFee.Fields.payeeType), PayeeType.SUPPLIER))
+            .and(true, (root, q, b) -> b.equal(root.get(OtherFee.Fields.supplier).get("id"), settlement.getSupplier().getId()))
+            .and(true, (root, q, b) -> b.equal(root.get(OtherFee.Fields.settlementFeeStatus), OtherFeeSettlementFeeStatus.NOT_ASSOCIATED))
+            .and(true, (root, q, b) -> b.or(
+                b.equal(root.get(OtherFee.Fields.costStatus), OtherFeeCostStatus.NOT_ASSOCIATED),
+                b.isNull(root.get(OtherFee.Fields.costStatus))
+            ))
+            .getSpec();
+        var otherFees = otherFeeRepository.findAll(spec);
+        return otherFees.stream().map(otherFeeConverter::toDto).toList();
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public PurchaseSettlementDto includeOtherFee(Long settlementId, Long otherFeeId) {
+        var settlement = settlementRepository.require(settlementId);
+        AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可关联费用");
+        var otherFee = otherFeeRepository.require(otherFeeId);
+
+        AssertionUtils.must(otherFee.getStatus() == OtherFeeStatus.SUBMITTED, "费用未提交，不可关联");
+        AssertionUtils.must(otherFee.getPayeeType() == PayeeType.SUPPLIER, "收款方不是供应商，无法关联采购结算");
+        AssertionUtils.must(otherFee.getSupplier() != null && otherFee.getSupplier().getId().equals(settlement.getSupplier().getId()), "收款方不一致");
+        AssertionUtils.must(otherFee.getPurchaseSettlementId() == null, "费用已关联其他采购结算");
+        AssertionUtils.must(otherFee.getProductionSettlementId() == null, "费用已关联加工费结算，不可关联采购结算");
+        AssertionUtils.must(otherFee.getCostStatus() == OtherFeeCostStatus.NOT_ASSOCIATED || otherFee.getCostStatus() == null, "费用已计入走货成本，不可关联结算");
+        AssertionUtils.must(otherFee.getPaymentRequest() == null, "费用已关联付款申请，不可关联结算");
+        AssertionUtils.must(!Boolean.TRUE.equals(otherFee.getIsPaid()), "费用已付款，不可关联结算");
+
+        otherFee.setPurchaseSettlementId(settlementId);
+        otherFee.setSettlementType(SettlementType.PURCHASE);
+        otherFee.setSettlementFeeStatus(OtherFeeSettlementFeeStatus.ASSOCIATED_PENDING);
+
+        if (!settlement.getOtherFeeIds().contains(otherFeeId)) {
+            settlement.getOtherFeeIds().add(otherFeeId);
+        }
+        if (settlement.getTotalOtherFeeAmount() == null) {
+            settlement.setTotalOtherFeeAmount(otherFee.getAmount());
+        } else {
+            settlement.setTotalOtherFeeAmount(settlement.getTotalOtherFeeAmount().add(otherFee.getAmount()));
+        }
+
+        otherFeeRepository.save(otherFee);
+        settlementRepository.save(settlement);
+
+        return getById(settlementId).orElse(null);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public PurchaseSettlementDto removeOtherFee(Long settlementId, Long otherFeeId) {
+        var settlement = settlementRepository.require(settlementId);
+        AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可移除费用关联");
+        var otherFee = otherFeeRepository.require(otherFeeId);
+
+        AssertionUtils.must(otherFee.getPurchaseSettlementId() != null && otherFee.getPurchaseSettlementId().equals(settlementId), "费用未关联该结算单");
+        AssertionUtils.must(otherFee.getCostStatus() != OtherFeeCostStatus.ASSOCIATED, "费用已计入成本，需先撤销成本计入");
+
+        // 1. 清除费用分摊明细，并重置批次分摊金额
+        var allocationsToRemove = allocationRepository.findByPurchaseSettlement_IdAndOtherFeeId(settlementId, otherFeeId);
+        for (var allocation : allocationsToRemove) {
+            if (allocation.getMaterialBatch() != null) {
+                var batch = allocation.getMaterialBatch();
+                batch.setAllocatedFeeAmount(NumberUtil.sub(batch.getAllocatedFeeAmount(), allocation.getAmount()));
+                batch.tidy();
+                materialBatchRepository.save(batch);
+            }
+        }
+        allocationRepository.deleteByPurchaseSettlement_IdAndOtherFeeId(settlementId, otherFeeId);
+
+        // 2. 从结算单移除费用关联
+        settlement.getOtherFeeIds().remove(otherFeeId);
+        if (settlement.getTotalOtherFeeAmount() != null) {
+            settlement.setTotalOtherFeeAmount(settlement.getTotalOtherFeeAmount().subtract(otherFee.getAmount()));
+        }
+        if (Boolean.TRUE.equals(otherFee.getIsPaid()) && settlement.getPaidOtherFeeOffsetAmount() != null) {
+            settlement.setPaidOtherFeeOffsetAmount(settlement.getPaidOtherFeeOffsetAmount().subtract(otherFee.getSettlementPaidOffsetAmount()));
+        }
+
+        // 3. 重置费用状态
+        otherFee.setPurchaseSettlementId(null);
+        otherFee.setSettlementType(null);
+        otherFee.setSettlementFeeStatus(OtherFeeSettlementFeeStatus.NOT_ASSOCIATED);
+        otherFee.setSettlementPaidOffsetAmount(null);
+        otherFee.setAllocatedAmount(BigDecimal.ZERO);
+        otherFee.setAllocationStatus(OtherFeeAllocationStatus.UNALLOCATED);
+
+        otherFeeRepository.save(otherFee);
+        settlementRepository.save(settlement);
+
+        return getById(settlementId).orElse(null);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public PurchaseSettlementDto allocateOtherFee(PurchaseSettlementAllocateOtherFeeCommand command) {
+        var settlement = settlementRepository.require(command.getSettlementId());
+        AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可分摊费用");
+        var otherFee = otherFeeRepository.require(command.getOtherFeeId());
+
+        AssertionUtils.must(otherFee.getPurchaseSettlementId() != null && otherFee.getPurchaseSettlementId().equals(command.getSettlementId()), "费用未关联该结算单");
+
+        BigDecimal totalAllocateAmount = command.getItems().stream()
+            .map(PurchaseSettlementAllocateOtherFeeCommand.Item::getAmount)
+            .filter(Objects::nonNull)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        AssertionUtils.must(totalAllocateAmount.compareTo(otherFee.getAmount()) == 0, "分摊金额必须等于费用总额");
+
+        // 1. 先清除该费用的旧分摊记录，并重置批次分摊金额
+        var oldAllocations = allocationRepository.findByPurchaseSettlement_IdAndOtherFeeId(command.getSettlementId(), command.getOtherFeeId());
+        for (var oldAllocation : oldAllocations) {
+            if (oldAllocation.getMaterialBatch() != null) {
+                var batch = oldAllocation.getMaterialBatch();
+                batch.setAllocatedFeeAmount(NumberUtil.sub(batch.getAllocatedFeeAmount(), oldAllocation.getAmount()));
+                batch.tidy();
+                materialBatchRepository.save(batch);
+            }
+        }
+        allocationRepository.deleteByPurchaseSettlement_IdAndOtherFeeId(command.getSettlementId(), command.getOtherFeeId());
+
+        // 2. 创建新分摊记录并累加批次分摊金额
+        for (var item : command.getItems()) {
+            var batch = materialBatchRepository.require(item.getMaterialBatchId());
+            AssertionUtils.must(batch.getPurchaseSettlement() != null && batch.getPurchaseSettlement().getId().equals(command.getSettlementId()), "物料批次未关联该结算单");
+
+            var allocation = new PurchaseSettlementFeeAllocation();
+            allocation.setPurchaseSettlement(settlement);
+            allocation.setMaterialBatch(batch);
+            allocation.setOtherFeeId(command.getOtherFeeId());
+            allocation.setAmount(item.getAmount());
+            allocationRepository.save(allocation);
+
+            // 3. 累加分摊金额到批次并重新计算开票单价
+            batch.setAllocatedFeeAmount(NumberUtil.add(batch.getAllocatedFeeAmount(), item.getAmount()));
+            batch.tidy();
+            materialBatchRepository.save(batch);
+        }
+
+        // 4. 更新费用已分摊金额
+        otherFee.setAllocatedAmount(totalAllocateAmount);
+        otherFee.setAllocationStatus(OtherFeeAllocationStatus.ALLOCATED);
+        otherFeeRepository.save(otherFee);
+
+        // 5. 重新计算结算单总金额
+        var receipts = receiptRepository.findByPurchaseSettlement_Id(command.getSettlementId());
+        var contractFees = settlement.getPurchaseOrder() != null
+            ? settlement.getPurchaseOrder().getFees()
+            : Collections.<PurchaseOrderFee>emptyList();
+        settlement.calculateTotalAmount(receipts, contractFees);
+        settlementRepository.save(settlement);
+
+        return getById(command.getSettlementId()).orElse(null);
     }
 }

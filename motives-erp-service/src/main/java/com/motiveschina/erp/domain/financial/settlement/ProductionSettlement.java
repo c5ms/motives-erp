@@ -61,6 +61,17 @@ public class ProductionSettlement extends AbstractDomainRoot {
     @Column(name = "contract_fee_id")
     private List<Long> contractFeeIds = new ArrayList<>();
 
+    @ElementCollection
+    @CollectionTable(name = "production_settlement_other_fee", joinColumns = @JoinColumn(name = "settlement_id"))
+    @Column(name = "other_fee_id")
+    private List<Long> otherFeeIds = new ArrayList<>();
+
+    @Column(name = "total_other_fee_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal totalOtherFeeAmount;
+
+    @Column(name = "paid_other_fee_offset_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal paidOtherFeeOffsetAmount;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
     private ProductionSettlementStatus status = ProductionSettlementStatus.DRAFT;
@@ -73,6 +84,12 @@ public class ProductionSettlement extends AbstractDomainRoot {
 
     @Column(name = "total_settlement_fee_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalSettlementFeeAmount;
+
+    @Column(name = "total_shipment_fee_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal totalShipmentFeeAmount;
+
+    @Column(name = "total_allocated_fee_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal totalAllocatedFeeAmount;
 
     @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalAmount;
@@ -106,6 +123,7 @@ public class ProductionSettlement extends AbstractDomainRoot {
         Integer totalQty = 0;
         BigDecimal itemsAmount = BigDecimal.ZERO;
         BigDecimal shipmentFeeAmount = BigDecimal.ZERO;
+        BigDecimal allocatedFeeAmount = BigDecimal.ZERO;
 
         if (CollUtil.isNotEmpty(shipments)) {
             for (var shipment : shipments) {
@@ -117,6 +135,9 @@ public class ProductionSettlement extends AbstractDomainRoot {
                 }
                 if (shipment.getTotalFeeAmount() != null) {
                     shipmentFeeAmount = shipmentFeeAmount.add(shipment.getTotalFeeAmount());
+                }
+                if (shipment.getAllocatedFeeAmount() != null) {
+                    allocatedFeeAmount = allocatedFeeAmount.add(shipment.getAllocatedFeeAmount());
                 }
             }
         }
@@ -130,19 +151,13 @@ public class ProductionSettlement extends AbstractDomainRoot {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         }
 
-        BigDecimal settlementFeeAmount = BigDecimal.ZERO;
-        if (CollUtil.isNotEmpty(this.settlementFees)) {
-            settlementFeeAmount = this.settlementFees.stream()
-                .map(ProductionSettlementFee::getAmount)
-                .filter(Objects::nonNull)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-        }
-
         this.totalSettledQty = totalQty;
         this.totalSettledAmount = itemsAmount;
         this.totalContractFeeAmount = contractFeeAmount;
-        this.totalSettlementFeeAmount = NumberUtil.add(shipmentFeeAmount, settlementFeeAmount);
-        this.totalAmount = NumberUtil.add(itemsAmount, contractFeeAmount, shipmentFeeAmount, settlementFeeAmount);
+        this.totalShipmentFeeAmount = shipmentFeeAmount;
+        this.totalAllocatedFeeAmount = allocatedFeeAmount;
+        this.totalSettlementFeeAmount = NumberUtil.add(shipmentFeeAmount, allocatedFeeAmount);
+        this.totalAmount = NumberUtil.add(itemsAmount, contractFeeAmount, shipmentFeeAmount, allocatedFeeAmount);
     }
 
     public void addSettlementFee(ProductionSettlementFee fee) {

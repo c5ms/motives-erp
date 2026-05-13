@@ -15,6 +15,9 @@ export interface GarmentInvoiceCounterpartDto {
   settledQty?: number;
   settledUnitPrice?: number;
   totalFeeAmount?: number;
+  allocatedFeeAmount?: number;
+  settledAmount?: number;
+  invoiceUnitPrice?: number;
   company?: Partial<CompanyDto>;
   outboundFactory?: Partial<FactoryDto>;
   customer?: Partial<CustomerDto>;

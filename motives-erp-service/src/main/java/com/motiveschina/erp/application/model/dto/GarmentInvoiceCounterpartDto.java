@@ -45,6 +45,15 @@ public class GarmentInvoiceCounterpartDto {
     @Schema(description = "扣补款")
     private BigDecimal totalFeeAmount;
 
+    @Schema(description = "费用分摊")
+    private BigDecimal allocatedFeeAmount;
+
+    @Schema(description = "结算金额")
+    private BigDecimal settledAmount;
+
+    @Schema(description = "发票单价")
+    private BigDecimal invoiceUnitPrice;
+
     @Schema(description = "往来账户")
     private CompanyVo company;
 

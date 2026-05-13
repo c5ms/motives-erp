@@ -5,6 +5,7 @@ import cn.hutool.core.collection.CollUtil;
 import com.motiveschina.erp.application.actions.PurchaseSettlementAction;
 import com.motiveschina.erp.application.model.dto.PurchaseOrderFeeDto;
 import com.motiveschina.erp.application.model.dto.MaterialBatchDto;
+import com.motiveschina.erp.application.model.dto.OtherFeeDto;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementDto;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementFeeDto;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementPickReceiptItemDto;
@@ -24,6 +25,8 @@ import com.motiveschina.erp.domain.purchase.order.PurchaseOrderFee;
 import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
 import com.motiveschina.erp.domain.material.receive.MaterialReceiptRepository;
+import com.motiveschina.erp.domain.financial.otherfee.OtherFeeRepository;
+import com.motiveschina.erp.application.converter.OtherFeeConverter;
 import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlement;
 import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlementFee;
 import com.motiveschina.erp.framework.core.DomainRoot;
@@ -41,6 +44,8 @@ import java.util.Optional;
 public class PurchaseSettlementConverter {
 
     private final MaterialReceiptRepository receiptRepository;
+    private final OtherFeeRepository otherFeeRepository;
+    private final OtherFeeConverter otherFeeConverter;
     private final ActionManager actionManager;
 
     public PurchaseSettlementDto toDto(PurchaseSettlement settlement) {
@@ -68,6 +73,14 @@ public class PurchaseSettlementConverter {
         dto.setSettlementFees(CollUtil.isNotEmpty(settlement.getSettlementFees())
             ? settlement.getSettlementFees().stream().map(this::toSettlementFeeDto).toList()
             : Collections.emptyList());
+
+        // 填充已关联费用列表
+        if (CollUtil.isNotEmpty(settlement.getOtherFeeIds())) {
+            var fees = otherFeeRepository.findByPurchaseSettlementId(settlement.getId());
+            dto.setOtherFees(fees.stream().map(otherFeeConverter::toDto).toList());
+        } else {
+            dto.setOtherFees(Collections.emptyList());
+        }
 
         dto.setAction(actionManager.getPermission(settlement, PurchaseSettlementAction.class));
 
@@ -117,6 +130,14 @@ public class PurchaseSettlementConverter {
                 .toList());
         } else {
             dto.setContractFees(Collections.emptyList());
+        }
+
+        // 填充已关联费用列表
+        if (CollUtil.isNotEmpty(settlement.getOtherFeeIds())) {
+            var otherFees = otherFeeRepository.findByPurchaseSettlementId(settlement.getId());
+            dto.setOtherFees(otherFees.stream().map(otherFeeConverter::toDto).toList());
+        } else {
+            dto.setOtherFees(Collections.emptyList());
         }
 
         dto.setAction(actionManager.getPermission(settlement, PurchaseSettlementAction.class));

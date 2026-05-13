@@ -64,6 +64,17 @@ public class PurchaseSettlement extends AbstractDomainRoot {
     @Column(name = "contract_fee_id")
     private List<Long> contractFeeIds = new ArrayList<>();
 
+    @ElementCollection
+    @CollectionTable(name = "purchase_settlement_other_fee", joinColumns = @JoinColumn(name = "settlement_id"))
+    @Column(name = "other_fee_id")
+    private List<Long> otherFeeIds = new ArrayList<>();
+
+    @Column(name = "total_other_fee_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal totalOtherFeeAmount;
+
+    @Column(name = "paid_other_fee_offset_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal paidOtherFeeOffsetAmount;
+
     @OneToMany(mappedBy = "purchaseSettlement", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PurchaseSettlementFee> settlementFees = new ArrayList<>();
 
@@ -91,11 +102,11 @@ public class PurchaseSettlement extends AbstractDomainRoot {
     public void calculateTotalAmount(List<MaterialReceipt> receipts, List<PurchaseOrderFee> contractFees) {
         BigDecimal itemsAmount = BigDecimal.ZERO;
         if (CollUtil.isNotEmpty(receipts)) {
-            // 公式：收料条目结算金额 = settledAmount + totalFeeAmount
+            // 公式：收料条目结算金额 = settledAmount + totalFeeAmount + allocatedFeeAmount
             for (var receipt : receipts) {
                 if (CollUtil.isNotEmpty(receipt.getItems())) {
                     itemsAmount = itemsAmount.add(receipt.getItems().stream()
-                        .map(item -> NumberUtil.add(item.getSettledAmount(), item.getTotalFeeAmount()))
+                        .map(item -> NumberUtil.add(item.getSettledAmount(), item.getTotalFeeAmount(), item.getAllocatedFeeAmount()))
                         .filter(Objects::nonNull)
                         .reduce(BigDecimal.ZERO, BigDecimal::add));
                 }

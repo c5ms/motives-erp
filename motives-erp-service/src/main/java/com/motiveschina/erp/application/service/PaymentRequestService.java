@@ -26,6 +26,7 @@ import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequestRepository
 import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequestStatus;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFee;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeRepository;
+import com.motiveschina.erp.domain.financial.otherfee.OtherFeeSettlementFeeStatus;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeStatus;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderRepository;
@@ -344,17 +345,55 @@ public class PaymentRequestService {
             validateSettlementAdvanceOffsets(paymentRequest);
         }
 
+        // 1. 确认付款状态变更
         paymentRequest.confirmPayment();
 
+        // 2. 处理预付款余额同步或结算付款确认
         if (paymentRequest.isAdvancePayment()) {
             syncAdvancePaymentBalance(paymentRequest.getId());
         } else {
             paymentManager.confirmPaymentSettlements(paymentRequest);
         }
 
+        // 3. 同步关联费用状态（采购结算和加工费结算）
+        syncIncludedOtherFeeStatus(paymentRequest);
+
         paymentRequestRepository.save(paymentRequest);
 
         return getById(id).orElse(null);
+    }
+
+    // 规则：结算付款，关联费用状态变为已付款
+    private void syncIncludedOtherFeeStatus(PaymentRequest paymentRequest) {
+        if (paymentRequest.getBiz() == PaymentRequestBiz.PURCHASE) {
+            var settlements = materialSettlementRepository.findByPaymentRequestId(paymentRequest.getId());
+            for (var settlement : settlements) {
+                if (CollUtil.isNotEmpty(settlement.getOtherFeeIds())) {
+                    var otherFees = otherFeeRepository.findByIdIn(settlement.getOtherFeeIds());
+                    for (var otherFee : otherFees) {
+                        otherFee.setSettlementFeeStatus(OtherFeeSettlementFeeStatus.ASSOCIATED_PAID);
+                        if (!Boolean.TRUE.equals(otherFee.getIsPaid())) {
+                            otherFee.setIsPaid(true);
+                        }
+                        otherFeeRepository.save(otherFee);
+                    }
+                }
+            }
+        } else if (paymentRequest.getBiz() == PaymentRequestBiz.PRODUCTION) {
+            var settlements = productionSettlementRepository.findByPaymentRequestId(paymentRequest.getId());
+            for (var settlement : settlements) {
+                if (CollUtil.isNotEmpty(settlement.getOtherFeeIds())) {
+                    var otherFees = otherFeeRepository.findByIdIn(settlement.getOtherFeeIds());
+                    for (var otherFee : otherFees) {
+                        otherFee.setSettlementFeeStatus(OtherFeeSettlementFeeStatus.ASSOCIATED_PAID);
+                        if (!Boolean.TRUE.equals(otherFee.getIsPaid())) {
+                            otherFee.setIsPaid(true);
+                        }
+                        otherFeeRepository.save(otherFee);
+                    }
+                }
+            }
+        }
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -1114,6 +1153,7 @@ public class PaymentRequestService {
         AssertionUtils.must(otherFee.getStatus() == OtherFeeStatus.SUBMITTED, "费用未提交");
         AssertionUtils.must(!Boolean.TRUE.equals(otherFee.getIsPaid()), "费用已付款");
         AssertionUtils.must(otherFee.getPaymentRequest() == null, "费用已关联其他付款申请");
+        AssertionUtils.must(otherFee.getSettlementFeeStatus() == OtherFeeSettlementFeeStatus.NOT_ASSOCIATED, "费用已关联结算，不可单独付款");
         AssertionUtils.must(otherFee.getPayerCompany() != null
             && otherFee.getPayerCompany().getId().equals(paymentRequest.getCompany().getId()), "付款方公司不一致");
         AssertionUtils.must(otherFee.getCurrency() != null

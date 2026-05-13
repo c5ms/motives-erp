@@ -114,6 +114,7 @@ public class BulkShipmentConverter {
         dto.setCostUnitPrice(shipment.getCostUnitPrice());
         dto.setClearanceUnitPrice(shipment.getClearanceUnitPrice());
         dto.setCostRate(shipment.getCostRate());
+        dto.setForexExchangeAmount(shipment.getForexExchangeAmount());
 
         return dto;
     }
@@ -139,6 +140,7 @@ public class BulkShipmentConverter {
         dto.setSettledUnitPrice(shipment.getSettledUnitPrice());
         dto.setSettledAmount(shipment.getSettledAmount());
         dto.setTotalFeeAmount(shipment.getTotalFeeAmount());
+        dto.setAllocatedFeeAmount(shipment.getAllocatedFeeAmount());
         dto.setInvoiceUnitPrice(shipment.getInvoiceUnitPrice());
         dto.setSettlementRemark(shipment.getSettlementRemark());
         if (shipment.getOutboundFactory() != null) {

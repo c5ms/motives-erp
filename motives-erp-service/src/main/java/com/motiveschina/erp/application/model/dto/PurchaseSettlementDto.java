@@ -70,6 +70,18 @@ public class PurchaseSettlementDto {
     @Schema(description = "已选择的合同附加费用ID列表")
     private List<Long> contractFeeIds;
 
+    @Schema(description = "关联的费用登记ID列表")
+    private List<Long> otherFeeIds;
+
+    @Schema(description = "关联的费用登记列表", accessMode = Schema.AccessMode.READ_ONLY)
+    private List<OtherFeeDto> otherFees;
+
+    @Schema(description = "关联费用登记金额合计")
+    private BigDecimal totalOtherFeeAmount;
+
+    @Schema(description = "已付款费用关联扣除金额")
+    private BigDecimal paidOtherFeeOffsetAmount;
+
     @Schema(description = "结算附加费用列表")
     private List<PurchaseSettlementFeeDto> settlementFees;
 

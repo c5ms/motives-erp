@@ -9,6 +9,9 @@ import com.motiveschina.erp.domain.core.model.DeliveryTradeMode;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
 import com.motiveschina.erp.domain.core.model.DeliveryGoodType;
 import com.motiveschina.erp.domain.financial.material.*;
+import com.motiveschina.erp.domain.financial.otherfee.OtherFee;
+import com.motiveschina.erp.domain.financial.otherfee.OtherFeeRepository;
+import com.motiveschina.erp.domain.financial.otherfee.OtherFeeSettlementFeeStatus;
 import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlement;
 import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
@@ -40,6 +43,7 @@ public class LedgerManager {
     private final DeliveryRequestRepository deliveryRequestRepository;
     private final DeliveryBookingRepository deliveryBookingRepository;
     private final MaterialShipmentRepository materialShipmentRepository;
+    private final OtherFeeRepository otherFeeRepository;
 
     /**
      * 创建结算台账
@@ -61,6 +65,10 @@ public class LedgerManager {
         AssertionUtils.mustNotNull(settlement, "结算单不能为空");
         AssertionUtils.must(CollUtil.isNotEmpty(receipts), "收料单不能为空");
 
+        // 1. 更新关联费用状态为已生效
+        updateIncludedOtherFeesStatus(settlement);
+
+        // 2. 创建成本台账和内部交易台账
         for (var receipt : receipts) {
             for (var item : receipt.getItems()) {
                 if (NumberUtil.isLessOrEqual(NumberUtil.nullToZero(item.getSettledQty()), BigDecimal.ZERO)) {
@@ -97,6 +105,26 @@ public class LedgerManager {
 
                 ledgerRepository.save(inboundLedger);
             }
+        }
+    }
+
+    /**
+     * 更新关联费用状态为已生效
+     * <p>
+     * 规则：结算生效，关联费用状态变为已生效
+     * </p>
+     */
+    private void updateIncludedOtherFeesStatus(PurchaseSettlement settlement) {
+        var otherFeeIds = settlement.getOtherFeeIds();
+        if (CollUtil.isEmpty(otherFeeIds)) {
+            return;
+        }
+
+        var otherFees = otherFeeRepository.findByIdIn(otherFeeIds);
+        for (var otherFee : otherFees) {
+            // 规则：结算生效，关联费用状态变为已生效
+            otherFee.setSettlementFeeStatus(OtherFeeSettlementFeeStatus.ASSOCIATED_EFFECTIVE);
+            otherFeeRepository.save(otherFee);
         }
     }
 

@@ -7,6 +7,7 @@ import type { PurchaseSettlementQuery } from '@/application/model/query/Purchase
 import type { MaterialBatchDto } from '@/application/model/dto/MaterialBatchDto';
 import type { PurchaseSettlementFeeDto } from '@/application/model/dto/PurchaseSettlementFeeDto';
 import type { MaterialReceiptDto } from '@/application/model/dto/MaterialReceiptDto';
+import type { OtherFeeDto } from '@/application/model/dto/OtherFeeDto';
 import type { PurchaseSettlementItemSettleCommand } from '@/application/model/command/PurchaseSettlementItemSettleCommand';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
@@ -92,6 +93,22 @@ const purchaseSettlementApi = {
 
   revoke(id: number) {
     return client.post<PurchaseSettlementDto>(`purchaseSettlement.revoke?id=${id}`);
+  },
+
+  listAvailableOtherFees(id: number) {
+    return client.get<OtherFeeDto[]>('purchaseSettlement.listAvailableOtherFees', { settlementId: id });
+  },
+
+  includeOtherFee(id: number, otherFeeId: number) {
+    return client.post<PurchaseSettlementDto>(`purchaseSettlement.includeOtherFee?settlementId=${id}&otherFeeId=${otherFeeId}`);
+  },
+
+  removeOtherFee(id: number, otherFeeId: number) {
+    return client.post<PurchaseSettlementDto>(`purchaseSettlement.removeOtherFee?settlementId=${id}&otherFeeId=${otherFeeId}`);
+  },
+
+  allocateOtherFee(settlementId: number, otherFeeId: number, items: Array<{ materialBatchId: number; amount: number; remark?: string }>) {
+    return client.post<PurchaseSettlementDto>(`purchaseSettlement.allocateOtherFee`, { settlementId, otherFeeId, items });
   },
 };
 

@@ -279,7 +279,7 @@ public class GarmentInvoiceCounterpartService {
         repository.delete(counterpart);
     }
 
-    // 公式：加工费 = 结算金额 + 扣补款总额
+    // 公式：加工费 = 结算金额 + 扣补款总额 + 费用分摊
     private BigDecimal calculateProcessingAmount(BulkShipment shipment) {
         BigDecimal amount = BigDecimal.ZERO;
         if (shipment.getSettledAmount() != null) {
@@ -287,6 +287,9 @@ public class GarmentInvoiceCounterpartService {
         }
         if (shipment.getTotalFeeAmount() != null) {
             amount = amount.add(shipment.getTotalFeeAmount());
+        }
+        if (shipment.getAllocatedFeeAmount() != null) {
+            amount = amount.add(shipment.getAllocatedFeeAmount());
         }
         return amount;
     }

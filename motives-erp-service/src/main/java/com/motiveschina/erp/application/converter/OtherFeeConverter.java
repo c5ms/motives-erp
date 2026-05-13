@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.OtherFeeDto;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFee;
+import com.motiveschina.erp.domain.financial.otherfee.OtherFeeAllocationStatus;
 import com.motiveschina.erp.domain.bulk.cost.BulkCostRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
@@ -12,6 +13,8 @@ import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.domain.sys.user.identity.DingUserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+
+import java.math.BigDecimal;
 
 /**
  * 其他费用单据 DTO 转换器
@@ -121,7 +124,13 @@ public class OtherFeeConverter {
                 .ifPresent(user -> dto.setUserName(user.getName()));
         }
 
-        return dto;
+dto.setSettlementPaidOffsetAmount(entity.getSettlementPaidOffsetAmount());
+
+dto.setAllocatedAmount(entity.getAllocatedAmount() != null ? entity.getAllocatedAmount() : BigDecimal.ZERO);
+
+dto.setAllocationStatus(entity.getAllocationStatus() != null ? entity.getAllocationStatus() : OtherFeeAllocationStatus.UNALLOCATED);
+
+return dto;
     }
 }
 

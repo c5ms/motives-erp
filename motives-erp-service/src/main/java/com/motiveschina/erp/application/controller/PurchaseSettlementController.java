@@ -2,8 +2,10 @@ package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.dto.MaterialReceiptDto;
 import com.motiveschina.erp.application.model.dto.MaterialBatchDto;
+import com.motiveschina.erp.application.model.dto.OtherFeeDto;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementDto;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementFeeDto;
+import com.motiveschina.erp.application.model.command.PurchaseSettlementAllocateOtherFeeCommand;
 import com.motiveschina.erp.application.model.command.PurchaseSettlementItemSettleCommand;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementInvoiceMatchReceiptItemDto;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementPickReceiptItemDto;
@@ -186,5 +188,35 @@ public class PurchaseSettlementController {
     @PostMapping("purchaseSettlement.delete")
     public void delete(@Parameter(description = "ID") @RequestParam Long id) {
         service.delete(id);
+    }
+
+    @Operation(summary = "查询可关联费用列表")
+    @GetMapping("purchaseSettlement.listAvailableOtherFees")
+    public List<OtherFeeDto> listAvailableOtherFees(
+        @Parameter(description = "结算单ID") @RequestParam Long settlementId) {
+        return service.listAvailableOtherFees(settlementId);
+    }
+
+    @Operation(summary = "费用关联采购结算")
+    @PostMapping("purchaseSettlement.includeOtherFee")
+    public PurchaseSettlementDto includeOtherFee(
+        @Parameter(description = "结算单ID") @RequestParam Long settlementId,
+        @Parameter(description = "费用登记ID") @RequestParam Long otherFeeId) {
+        return service.includeOtherFee(settlementId, otherFeeId);
+    }
+
+    @Operation(summary = "移除费用关联")
+    @PostMapping("purchaseSettlement.removeOtherFee")
+    public PurchaseSettlementDto removeOtherFee(
+        @Parameter(description = "结算单ID") @RequestParam Long settlementId,
+        @Parameter(description = "费用登记ID") @RequestParam Long otherFeeId) {
+        return service.removeOtherFee(settlementId, otherFeeId);
+    }
+
+    @Operation(summary = "分摊费用到批次")
+    @PostMapping("purchaseSettlement.allocateOtherFee")
+    public PurchaseSettlementDto allocateOtherFee(
+        @Valid @RequestBody PurchaseSettlementAllocateOtherFeeCommand command) {
+        return service.allocateOtherFee(command);
     }
 }

@@ -18,6 +18,7 @@ import com.motiveschina.erp.domain.delivery.booking.*;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFee;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeCostStatus;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeRepository;
+import com.motiveschina.erp.domain.financial.otherfee.OtherFeeSettlementFeeStatus;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeStatus;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipmentRepository;
@@ -1129,7 +1130,8 @@ public class BulkCostService {
         var cost = costRepository.require(costId);
         return otherFeeRepository.findAll().stream()
             .filter(f -> f.getStatus() == OtherFeeStatus.SUBMITTED)
-            .filter(f -> f.getCostStatus() == null || f.getCostStatus() == OtherFeeCostStatus.NOT_INCLUDED)
+            .filter(f -> f.getCostStatus() == null || f.getCostStatus() == OtherFeeCostStatus.NOT_ASSOCIATED)
+            .filter(f -> f.getSettlementFeeStatus() == OtherFeeSettlementFeeStatus.NOT_ASSOCIATED)
             .map(f -> {
                 var dto = new OtherFeeSimpleDto();
                 dto.setId(f.getId());
@@ -1187,8 +1189,13 @@ public class BulkCostService {
 
         var otherFee = otherFeeRepository.require(otherFeeId);
         AssertionUtils.must(otherFee.getStatus() == OtherFeeStatus.SUBMITTED, "费用未提交，无法关联");
-        AssertionUtils.must(otherFee.getCostStatus() == null || otherFee.getCostStatus() == OtherFeeCostStatus.NOT_INCLUDED,
+        AssertionUtils.must(otherFee.getCostStatus() == null || otherFee.getCostStatus() == OtherFeeCostStatus.NOT_ASSOCIATED,
             "费用已关联其他成本单");
+        String settlementName = otherFee.getPayeeType() == PayeeType.SUPPLIER ? "采购结算"
+            : otherFee.getPayeeType() == PayeeType.FACTORY ? "加工结算"
+            : "结算";
+        AssertionUtils.must(otherFee.getSettlementFeeStatus() == OtherFeeSettlementFeeStatus.NOT_ASSOCIATED,
+            "费用已关联" + settlementName + "，不可添加到成本");
 
         var amountUsd = calculateOtherFeeAmountUsd(otherFee, cost);
 
@@ -1221,7 +1228,7 @@ public class BulkCostService {
         costOtherFeeRepository.delete(link);
 
         otherFee.setCostId(null);
-        otherFee.setCostStatus(OtherFeeCostStatus.NOT_INCLUDED);
+        otherFee.setCostStatus(OtherFeeCostStatus.NOT_ASSOCIATED);
         otherFeeRepository.save(otherFee);
 
         recalculateOtherCostAndAllocate(cost);

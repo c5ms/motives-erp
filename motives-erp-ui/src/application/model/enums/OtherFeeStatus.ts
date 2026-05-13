@@ -1,4 +1,6 @@
-export default {
-  DRAFT: { name: 'DRAFT', label: '草稿', type: 'warning' },
-  SUBMITTED: { name: 'SUBMITTED', label: '已提交', type: 'success' },
-};
+const OtherFeeStatus = {
+  DRAFT: { name: 'DRAFT', label: '草稿' },
+  SUBMITTED: { name: 'SUBMITTED', label: '已提交' },
+} as const;
+
+export default OtherFeeStatus;

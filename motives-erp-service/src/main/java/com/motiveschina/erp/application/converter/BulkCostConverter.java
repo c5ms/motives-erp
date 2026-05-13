@@ -371,6 +371,8 @@ public class BulkCostConverter {
             .map(b -> b.getGp())
             .orElse(null));
 
+        dto.setForexExchangeAmount(entity.getForexExchangeAmount());
+
         return dto;
     }
 

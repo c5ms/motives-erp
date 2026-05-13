@@ -9,6 +9,7 @@ import type { ProductionMaterialRequestDto } from '@/application/model/dto/Produ
 import type { ProductionScheduleDto } from '@/application/model/dto/ProductionScheduleDto.ts';
 import type { PurchaseOrderDto } from '@/application/model/dto/PurchaseOrderDto.ts';
 import type { PurchaseSettlementFeeDto } from '@/application/model/dto/PurchaseSettlementFeeDto.ts';
+import type { PurchaseSettlementFeeAllocationDto } from '@/application/model/dto/PurchaseSettlementFeeAllocationDto.ts';
 import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
 import type { VasBomDto } from '@/application/model/dto/VasBomDto.ts';
@@ -63,7 +64,9 @@ export interface MaterialBatchDto {
   invoicedAmount?: number;
   invoiceStatus?: string;
   fees?: Array<PurchaseSettlementFeeDto>;
+  allocations?: Array<PurchaseSettlementFeeAllocationDto>;
   totalFeeAmount?: number;
-  companyId?: number;
-  company?: Partial<CompanyDto>;
+allocatedFeeAmount?: number;
+   companyId?: number;
+   company?: Partial<CompanyDto>;
 }

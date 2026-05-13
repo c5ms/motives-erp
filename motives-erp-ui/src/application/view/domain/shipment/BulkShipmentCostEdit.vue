@@ -170,9 +170,9 @@
             </el-table-column>
             <el-table-column label="关税税率(%)" prop="tariffRate" width="100" align="right">
               <template #default="{row}">
-                <el-input-number v-if="canEditCost" v-model="row.tariffRate" :controls="false" :min="0" :precision="2" size="small" @change="handleTariffRateChange(row)"/>
-                <span v-else>{{ row.tariffRate != null ? row.tariffRate.toFixed(2) : '-' }}</span>
-              </template>
+                 <el-input-number v-if="canEditCost" v-model="row.tariffRate" :controls="false" :min="0" :precision="2" size="small" @change="handleTariffRateChange(row)"/>
+                 <span v-else>{{ row.tariffRate != null ? row.tariffRate.toFixed(2) : '-' }}</span>
+               </template>
             </el-table-column>
             <el-table-column label="税金(USD)" prop="tariffAmount" width="100" align="right">
               <template #default="{row}">{{ utils.formatter.money(row.tariffAmount ?? 0, {currency: 'USD'}) }}</template>
@@ -184,8 +184,8 @@
               </template>
             </el-table-column>
 <el-table-column label="收汇金额" width="120" align="right">
-             <template #default="{row}">{{ row.totalAmount != null ? utils.formatter.money(row.totalAmount, {currency: row.currency ?? row.bulkOrder?.currency, digits: 2}) : '-' }}</template>
-           </el-table-column>
+              <template #default="{row}">{{ row.forexExchangeAmount != null ? utils.formatter.money(row.forexExchangeAmount, {currency: row.currency ?? row.bulkOrder?.currency, digits: 2}) : '-' }}</template>
+            </el-table-column>
            <el-table-column label="报价GP" width="80" align="right">
              <template #default="{row}">{{ row.quotedGp != null ? row.quotedGp.toFixed(2) + '%' : '-' }}</template>
            </el-table-column>
@@ -412,6 +412,9 @@
             </el-table-column>
             <el-table-column label="扣补款" prop="totalFeeAmount" width="100" align="right">
               <template #default="{row}">{{ utils.formatter.money(row.totalFeeAmount, {currency: row.productionSchedule?.currency}) }}</template>
+            </el-table-column>
+            <el-table-column label="费用分摊" prop="allocatedFeeAmount" width="100" align="right">
+              <template #default="{row}">{{ utils.formatter.money(row.allocatedFeeAmount, {currency: row.productionSchedule?.currency}) }}</template>
             </el-table-column>
             <el-table-column label="总成本额" prop="processingCost" width="110" align="right">
               <template #default="{row}">{{ utils.formatter.money(row.processingCost, {currency: row.productionSchedule?.currency}) }}</template>
