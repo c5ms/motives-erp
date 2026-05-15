@@ -13,6 +13,9 @@ export interface DingApprovalDetailDto {
   operationRecords?: Array<OperationRecordDto>;
   tasks?: Array<TaskDto>;
   ccUsers?: Array<CcUserDto>;
+  businessOrderId?: number;
+  businessOrderNo?: string;
+  businessOrderType?: string;
 }
 
 export interface CcUserDto {

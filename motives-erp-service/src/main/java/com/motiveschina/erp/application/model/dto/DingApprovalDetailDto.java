@@ -52,6 +52,15 @@ public class DingApprovalDetailDto {
     @Schema(description = "抄送人列表")
     private List<CcUserDto> ccUsers;
 
+    @Schema(description = "业务单据ID")
+    private Long businessOrderId;
+
+    @Schema(description = "业务单据号")
+    private String businessOrderNo;
+
+    @Schema(description = "业务单据类型: PURCHASE_ORDER / PRODUCTION_CONTRACT")
+    private String businessOrderType;
+
     @Data
     @Schema(description = "抄送人信息")
     public static class CcUserDto {

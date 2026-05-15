@@ -219,6 +219,14 @@ public class ApprovalService {
         if (StringUtils.isNotBlank(approval.getBusinessId())) {
             dto.setBusinessId(approval.getBusinessId());
         }
+        if (approval.getBasicInfo() != null && approval.getBasicInfo().getId() != null) {
+            dto.setBusinessOrderId(approval.getBasicInfo().getId());
+            dto.setBusinessOrderNo(approval.getBasicInfo().getNo() != null ? approval.getBasicInfo().getNo().toString() : null);
+            BusinessOrderType businessOrderType = BusinessOrderType.fromProcessCode(approval.getProcessCode(), dingProperties);
+            if (businessOrderType != null) {
+                dto.setBusinessOrderType(businessOrderType.name());
+            }
+        }
         return dto;
     }
 
