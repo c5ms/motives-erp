@@ -118,7 +118,7 @@ public class PurchaseOrderReviewHandler implements ReviewHandler<PurchaseOrder> 
     private List<FormComponentValueVo> buildFormValues(PurchaseOrder contract) {
         List<FormComponentValueVo> formValues = new ArrayList<>();
         formValues.add(DingClient.buildTextComponent(buildTitle(contract), "标题"));
-        formValues.add(DingClient.buildTextComponent(contract.getNo() != null ? contract.getNo().toString() : "", "采购单号"));
+        formValues.add(DingClient.buildTextComponent(contract.getNo() != null ? contract.getNo().toString() : "", "合同编号"));
         formValues.add(DingClient.buildTextComponent(contract.getAmount().getTotalAmountWithTax() != null ? contract.getAmount().getTotalAmountWithTax().setScale(2, RoundingMode.HALF_UP).toString() : "0.00", "完税金额"));
         formValues.add(DingClient.buildTextComponent(contract.getCustomer() != null ? contract.getCustomer().getShortName() : "", "客户"));
         formValues.add(DingClient.buildTextComponent(contract.getSupplier() != null ? contract.getSupplier().getShortName() : "", "供应商"));
