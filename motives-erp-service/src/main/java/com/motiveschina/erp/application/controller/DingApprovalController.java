@@ -35,6 +35,14 @@ public class DingApprovalController {
         return PageResult.of(result.getContent(), result.getTotalElements());
     }
 
+    @Operation(summary = "加工合同审批分页查询")
+    @GetMapping("approval.queryProduction")
+    public PageResult<DingApprovalDto> queryProduction(@ParameterObject DingApprovalQuery query,
+                                                       @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+        var result = approvalService.queryProduction(query, pageable);
+        return PageResult.of(result.getContent(), result.getTotalElements());
+    }
+
     @Operation(summary = "获取审批详情")
     @GetMapping("approval.getDetail")
     public DingApprovalDetailDto getDetail(@RequestParam("processInstanceId") String processInstanceId) {

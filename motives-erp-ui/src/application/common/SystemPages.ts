@@ -81,6 +81,7 @@ export const SystemPages = {
   purchase_testing_fee_report: 'report.purchase-testing-fee',
   
   
-  purchase_approval_mgr: 'approval.purchase',
-  
+purchase_approval_mgr: 'approval.purchase',
+  production_approval_mgr: 'approval.production',
+
 }

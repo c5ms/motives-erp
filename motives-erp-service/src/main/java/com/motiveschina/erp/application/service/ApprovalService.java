@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.service;
 import com.dingtalk.api.response.OapiProcessinstanceGetResponse;
 import com.motiveschina.erp.application.common.DingProperties;
 import com.motiveschina.erp.application.converter.PurchaseApprovalConverter;
+import com.motiveschina.erp.application.converter.ProductionApprovalConverter;
 import com.motiveschina.erp.application.model.command.DingApprovalCommentCommand;
 import com.motiveschina.erp.application.model.command.DingApprovalExecuteCommand;
 import com.motiveschina.erp.application.model.command.DingApprovalForwardCommand;
@@ -46,6 +47,7 @@ public class ApprovalService {
     private final ReviewManager reviewManager;
     private final DingProperties dingProperties;
     private final PurchaseApprovalConverter purchaseApprovalConverter;
+    private final ProductionApprovalConverter productionApprovalConverter;
 
     @Transactional(readOnly = true)
     public Page<DingApprovalDto> queryPurchase(DingApprovalQuery query, Pageable pageable) {
@@ -65,6 +67,26 @@ public class ApprovalService {
             originatorUserId, allExecutedUserIds, waitExecutorUserIds, executedUserIds, ccUserId);
         var page = dingApprovalRepository.findAll(spec, pageable);
         return page.map(purchaseApprovalConverter::toDto);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<DingApprovalDto> queryProduction(DingApprovalQuery query, Pageable pageable) {
+        String allExecutedUserIds = null, waitExecutorUserIds = null, executedUserIds = null, originatorUserId = null, ccUserId = null;
+        if (!ServiceUtils.getCurrentUser().isAnonymous()) {
+            CurrentUser currentUser = ServiceUtils.getCurrentUser();
+            DingUser dingUser = dingUserRepository.require(currentUser.getId());
+            DingApprovalTabType tabType = query.getTabType();
+            if (DingApprovalTabType.ALL == tabType) allExecutedUserIds = dingUser.getUserId();
+            else if (DingApprovalTabType.PENDING == tabType) waitExecutorUserIds = dingUser.getUserId();
+            else if (DingApprovalTabType.PROCESSED == tabType) executedUserIds = dingUser.getUserId();
+            else if (DingApprovalTabType.MY_INITIATED == tabType) originatorUserId = dingUser.getUserId();
+            else if (DingApprovalTabType.CC_TO_ME == tabType) ccUserId = dingUser.getUserId();
+        }
+        var spec = buildDingApprovalSpec(query.getProcessInstanceId(), query.getTitle(), query.getStatus(),
+            dingProperties.getCode().getProduction(), query.getBusinessId(), query.getNo(),
+            originatorUserId, allExecutedUserIds, waitExecutorUserIds, executedUserIds, ccUserId);
+        var page = dingApprovalRepository.findAll(spec, pageable);
+        return page.map(productionApprovalConverter::toDto);
     }
 
     @Transactional(readOnly = true)
@@ -242,7 +264,8 @@ public class ApprovalService {
 
     @Transactional(rollbackFor = Exception.class)
     public void comment(DingApprovalCommentCommand command) {
-        dingClient.addComment(command.getProcessInstanceId(), null, command.getText());
+        DingUser dingUser = dingUserRepository.require(ServiceUtils.getCurrentUser().getId());
+        dingClient.addComment(command.getProcessInstanceId(), dingUser.getUserId(), command.getText());
         DingApproval approval = dingApprovalRepository.findByProcessInstanceId(command.getProcessInstanceId());
         refreshFromProcessInstance(approval);
     }

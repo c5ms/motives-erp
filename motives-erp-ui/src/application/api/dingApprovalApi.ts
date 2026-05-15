@@ -12,6 +12,10 @@ const dingApprovalApi = {
     return client.get<PageResult<DingApprovalDto>>('approval.queryPurchase', { ...params, ...page });
   },
 
+  queryProduction(params: DingApprovalQuery, page: PageQuery) {
+    return client.get<PageResult<DingApprovalDto>>('approval.queryProduction', { ...params, ...page });
+  },
+
   getDetail(processInstanceId: string) {
     return client.get<DingApprovalDetailDto>('approval.getDetail', { processInstanceId });
   },

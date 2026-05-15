@@ -379,7 +379,6 @@ public class DingClient {
      */
     public AddProcessInstanceCommentResponse addComment(String processInstanceId, String commentUserId, String text) {
         try {
-            commentUserId = "17612670030328591";
             Client client = createClient();
             com.aliyun.dingtalkworkflow_1_0.models.AddProcessInstanceCommentHeaders addProcessInstanceCommentHeaders = new com.aliyun.dingtalkworkflow_1_0.models.AddProcessInstanceCommentHeaders();
             addProcessInstanceCommentHeaders.xAcsDingtalkAccessToken = getAccessToken();
