@@ -45,6 +45,7 @@ export const SystemPages = {
   material_receipt_mgr: 'purchase.receipt',
   delivery_request_mgr: 'shipping.request',
   delivery_booking_mgr: 'shipping.booking',
+  customs_declaration_mgr: 'shipping.customs-declaration',
   declaration_element_mgr: 'shipping.declaration-element',
   
   sas_npts_eml_mgr: 'shipping.sas-npts-eml',

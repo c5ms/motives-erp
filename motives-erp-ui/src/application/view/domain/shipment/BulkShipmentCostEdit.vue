@@ -168,14 +168,14 @@
              <el-table-column label="报关单价(USD)" prop="customsUnitPrice" width="120" align="right">
               <template #default="{row}">{{ utils.formatter.money(row.customsUnitPrice ?? 0, {currency: 'USD', digits: 4}) }}</template>
             </el-table-column>
-            <el-table-column label="关税税率(%)" prop="customsTaxRate" width="100" align="right">
+            <el-table-column label="关税税率(%)" prop="tariffRate" width="100" align="right">
               <template #default="{row}">
-                <el-input-number v-if="canEditCost" v-model="row.customsTaxRate" :controls="false" :min="0" :precision="2" size="small" @change="handleCustomsTaxRateChange(row)"/>
-                <span v-else>{{ row.customsTaxRate != null ? row.customsTaxRate.toFixed(2) : '-' }}</span>
-              </template>
+                 <el-input-number v-if="canEditCost" v-model="row.tariffRate" :controls="false" :min="0" :precision="2" size="small" @change="handleTariffRateChange(row)"/>
+                 <span v-else>{{ row.tariffRate != null ? row.tariffRate.toFixed(2) : '-' }}</span>
+               </template>
             </el-table-column>
-            <el-table-column label="税金(USD)" prop="customsTaxAmount" width="100" align="right">
-              <template #default="{row}">{{ utils.formatter.money(row.customsTaxAmount ?? 0, {currency: 'USD'}) }}</template>
+            <el-table-column label="税金(USD)" prop="tariffAmount" width="100" align="right">
+              <template #default="{row}">{{ utils.formatter.money(row.tariffAmount ?? 0, {currency: 'USD'}) }}</template>
             </el-table-column>
 <el-table-column label="币种" width="70" align="center">
               <template #default="{row}">
@@ -184,8 +184,8 @@
               </template>
             </el-table-column>
 <el-table-column label="收汇金额" width="120" align="right">
-             <template #default="{row}">{{ row.totalAmount != null ? utils.formatter.money(row.totalAmount, {currency: row.currency ?? row.bulkOrder?.currency, digits: 2}) : '-' }}</template>
-           </el-table-column>
+              <template #default="{row}">{{ row.forexExchangeAmount != null ? utils.formatter.money(row.forexExchangeAmount, {currency: row.currency ?? row.bulkOrder?.currency, digits: 2}) : '-' }}</template>
+            </el-table-column>
            <el-table-column label="报价GP" width="80" align="right">
              <template #default="{row}">{{ row.quotedGp != null ? row.quotedGp.toFixed(2) + '%' : '-' }}</template>
            </el-table-column>
@@ -412,6 +412,9 @@
             </el-table-column>
             <el-table-column label="扣补款" prop="totalFeeAmount" width="100" align="right">
               <template #default="{row}">{{ utils.formatter.money(row.totalFeeAmount, {currency: row.productionSchedule?.currency}) }}</template>
+            </el-table-column>
+            <el-table-column label="费用分摊" prop="allocatedFeeAmount" width="100" align="right">
+              <template #default="{row}">{{ utils.formatter.money(row.allocatedFeeAmount, {currency: row.productionSchedule?.currency}) }}</template>
             </el-table-column>
             <el-table-column label="总成本额" prop="processingCost" width="110" align="right">
               <template #default="{row}">{{ utils.formatter.money(row.processingCost, {currency: row.productionSchedule?.currency}) }}</template>
@@ -831,23 +834,23 @@ const handleSaveRates = async () => {
   }
 }
 
-const handleCustomsTaxRateChange = async (row: BulkShipmentDto) => {
-  if (!row.customsUnitPrice || !row.customsTaxRate || !row.shipQuantity) {
-    row.customsTaxAmount = 0
+const handleTariffRateChange = async (row: BulkShipmentDto) => {
+  if (!row.customsUnitPrice || !row.tariffRate || !row.shipQuantity) {
+    row.tariffAmount = 0
   } else {
-    const customsTaxAmount = row.customsUnitPrice * row.customsTaxRate / 100 * row.shipQuantity
-    row.customsTaxAmount = Math.round(customsTaxAmount * 100) / 100
+    const tariffAmount = row.customsUnitPrice * row.tariffRate / 100 * row.shipQuantity
+    row.tariffAmount = Math.round(tariffAmount * 100) / 100
   }
 
-  const totalCustomsTaxUsd = detail.data?.shipments?.reduce((sum, s) => sum + (s.customsTaxAmount ?? 0), 0) ?? 0
+  const totalTariffUsd = detail.data?.shipments?.reduce((sum, s) => sum + (s.tariffAmount ?? 0), 0) ?? 0
   if (detail.data) {
-    detail.data.taxCostUsd = totalCustomsTaxUsd
+    detail.data.taxCostUsd = totalTariffUsd
   }
 
   if (canEditCost.value && row.id) {
     try {
-      await bulkCostApi.updateCustomsTaxRates(props.id, [
-        { shipmentId: row.id, customsTaxRate: row.customsTaxRate ?? 0 }
+      await bulkCostApi.updateTariffRates(props.id, [
+        { shipmentId: row.id, tariffRate: row.tariffRate ?? 0 }
       ])
     } catch (error) {
       Notifier.messageError('保存税率失败')

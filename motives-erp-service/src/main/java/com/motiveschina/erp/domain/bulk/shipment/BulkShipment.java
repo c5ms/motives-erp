@@ -120,6 +120,10 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "delivery_booking_id")
     private Long deliveryBookingId;
 
+    // 报关受理ID
+    @Column(name = "customs_declaration_id")
+    private Long customsDeclarationId;
+
     // ====== 数量与重量 ======
 
     // 走货数量
@@ -313,12 +317,12 @@ public class BulkShipment extends AbstractDomainRoot {
     private BigDecimal shippingUnitPrice;
 
     // 报关税率（%）= 用户输入
-    @Column(name = "customs_tax_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal customsTaxRate = BigDecimal.ZERO;
+    @Column(name = "tariff_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal tariffRate = BigDecimal.ZERO;
 
     // 报关税金（美元）= 报关单价 × 报关税率 × 出货数量（成本核算统一用美元）
-    @Column(name = "customs_tax_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal customsTaxAmount = BigDecimal.ZERO;
+    @Column(name = "tariff_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal tariffAmount = BigDecimal.ZERO;
 
     // 物料出口运输成本分摊（美元）
     @Column(name = "allocated_material_export_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
@@ -361,6 +365,9 @@ public class BulkShipment extends AbstractDomainRoot {
     // 扣补款总额
     @Column(name = "total_fee_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalFeeAmount = BigDecimal.ZERO;
+
+    @Column(name = "allocated_fee_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal allocatedFeeAmount = BigDecimal.ZERO;
 
     // 发票单价
     @Column(name = "invoice_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
@@ -494,6 +501,7 @@ public class BulkShipment extends AbstractDomainRoot {
         this.settledUnitPrice = null;
         this.settledAmount = null;
         this.totalFeeAmount = BigDecimal.ZERO;
+        this.allocatedFeeAmount = BigDecimal.ZERO;
         this.invoiceUnitPrice = null;
         this.settlementRemark = null;
         this.isSettled = false;
@@ -504,7 +512,10 @@ public class BulkShipment extends AbstractDomainRoot {
             settledAmount = settledUnitPrice.multiply(BigDecimal.valueOf(settledQty));
         }
         if (settledQty != null && settledQty > 0 && settledAmount != null) {
-            BigDecimal total = settledAmount.add(totalFeeAmount != null ? totalFeeAmount : BigDecimal.ZERO);
+            BigDecimal total = NumberUtil.add(
+                settledAmount,
+                totalFeeAmount != null ? totalFeeAmount : BigDecimal.ZERO,
+                allocatedFeeAmount != null ? allocatedFeeAmount : BigDecimal.ZERO);
             invoiceUnitPrice = total.divide(BigDecimal.valueOf(settledQty), DomainConstants.INVOICE_UNIT_PRICE_SCALE, java.math.RoundingMode.DOWN);
         }
     }
@@ -512,8 +523,17 @@ public class BulkShipment extends AbstractDomainRoot {
     public void calculateProcessingCost() {
         this.processingCost = NumberUtil.add(
             this.settledAmount != null ? this.settledAmount : BigDecimal.ZERO,
-            this.totalFeeAmount != null ? this.totalFeeAmount : BigDecimal.ZERO
+            this.totalFeeAmount != null ? this.totalFeeAmount : BigDecimal.ZERO,
+            this.allocatedFeeAmount != null ? this.allocatedFeeAmount : BigDecimal.ZERO
         );
+    }
+
+    // 公式：收汇金额 = 出运单价 × 出运数量
+    public BigDecimal getForexExchangeAmount() {
+        if (this.shippingUnitPrice == null || this.shipQuantity == null || this.shipQuantity <= 0) {
+            return BigDecimal.ZERO;
+        }
+        return this.shippingUnitPrice.multiply(BigDecimal.valueOf(this.shipQuantity));
     }
 
 }

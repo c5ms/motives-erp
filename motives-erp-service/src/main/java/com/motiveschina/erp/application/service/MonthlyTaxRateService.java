@@ -166,13 +166,13 @@ public class MonthlyTaxRateService {
     private void recalculateBulkShipments(Long requestId, TaxRateList taxRateList, BigDecimal totalRate) {
         var bulkShipments = bulkShipmentRepository.findByDeliveryRequestId(requestId);
         for (var shipment : bulkShipments) {
-            shipment.setCustomsTaxRate(totalRate);
+            shipment.setTariffRate(totalRate);
             if (shipment.getClearanceUnitPrice() != null && shipment.getShipQuantity() != null && shipment.getShipQuantity() > 0) {
                 var taxAmount = taxRateList.calculateTaxAmount(
                     shipment.getClearanceUnitPrice(),
                     BigDecimal.valueOf(shipment.getShipQuantity())
                 );
-                shipment.setCustomsTaxAmount(taxAmount);
+                shipment.setTariffAmount(taxAmount);
             }
             bulkShipmentRepository.save(shipment);
         }
@@ -181,14 +181,7 @@ public class MonthlyTaxRateService {
     private void recalculateMaterialShipments(Long requestId, TaxRateList taxRateList, BigDecimal totalRate) {
         var materialShipments = materialShipmentRepository.findByDeliveryRequestId(requestId);
         for (var shipment : materialShipments) {
-            shipment.setCustomsTaxRate(totalRate);
-            if (shipment.getClearanceUnitPrice() != null && shipment.getShipQuantity() != null) {
-                var taxAmount = taxRateList.calculateTaxAmount(
-                    shipment.getClearanceUnitPrice(),
-                    shipment.getShipQuantity()
-                );
-                shipment.setCustomsTaxAmount(taxAmount);
-            }
+            shipment.setTariffRate(totalRate);
             materialShipmentRepository.save(shipment);
         }
     }

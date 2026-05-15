@@ -50,6 +50,11 @@
           </div>
         </template>
       </el-table-column>
+      <el-table-column align="right" label="费用分摊" width="100">
+        <template #default="{ row }">
+          <span class="font-semibold">{{ utils.formatter.money(row.allocatedFeeAmount, { currency: currency }) }}</span>
+        </template>
+      </el-table-column>
       <el-table-column align="right" label="开票单价" prop="invoiceUnitPrice" width="120">
         <template #default="{ row }">
           <span class="font-semibold text-orange-600">{{ formatInvoicePrice(row.invoiceUnitPrice) }}</span>
@@ -80,9 +85,9 @@
     <div class="text-xs text-gray-500 p-2 bg-yellow-50 border-x border-b border-gray-200 space-y-1">
       <div>
         <span class="font-semibold text-orange-600">开票单价</span>
-        = (结算金额 + 扣补款) / 结算数量，用于供应商开票
+        = (结算金额 + 扣补款 + 费用分摊) / 结算数量，用于供应商开票
       </div>
-      <div class="text-amber-700 font-semibold">⚠ 重要：扣补款会影响开票单价，请确保录入正确</div>
+      <div class="text-amber-700 font-semibold">⚠ 重要：扣补款和费用分摊会影响开票单价，请确保录入正确</div>
     </div>
 
     <MaterialBatchFeeEditor v-model="feeEditorVisible" :currency="currency" :item="currentEditingItem" :settlement-id="settlementId" @saved="handleFeeSaved" />
@@ -195,6 +200,8 @@ const formatInvoicePrice = (v?: number) => {
   if (v == null || v === 0) return '-';
   return v;
 };
+
+defineExpose({ loadItems });
 
 watch(
   () => props.settlement?.version,

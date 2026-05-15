@@ -25,12 +25,14 @@ import java.util.stream.Collectors;
  *
  * <h3>核心概念</h3>
  * <ul>
- *   <li>公式：物料成本单价 = (开票单价 > 0 ? 开票单价 : 合同单价) + 运输成本单价</li>
+ *   <li>公式：基础单价 = 开票单价 > 0 ? 开票单价 : 合同单价</li>
+ *   <li>公式：物料成本单价 = 基础单价 ÷ 1.13（去税）</li>
  *   <li>公式：运输成本单价 = 运输成本总额 / 出运数量</li>
- *   <li>公式：报关单价 = 成本单价 / 成本率</li>
- *   <li>公式：清关单价 = 成本单价</li>
+ *   <li>公式：清关单价（美元） = 成本单价（原币） ÷ 汇率</li>
+ *   <li>公式：报关单价（美元） = 清关单价（美元） ÷ 成本率</li>
  *   <li>公式：单件成衣成本 = Σ(物料单价 × 大货单耗 / 换算率) + 加工费单价 + 运输成本单价</li>
  *   <li>规则：开票单价优先，合同单价兜底</li>
+ *   <li>规则：成本单价必须去税（÷ 1.13）</li>
  *   <li>规则：运输成本为空或出运数量为0时不计入成本单价</li>
  * </ul>
  *
@@ -68,15 +70,15 @@ public class PriceCalculator {
     }
 
     /**
-     * 计算运输成本单价（物料出运）
+     * 计算运输成本单价（物料出运，原币）
      * <p>
-     * 公式：运输成本单价 = 运输成本总额 / 出运数量
+     * 公式：运输成本单价（原币） = 运输成本总额（原币） / 出运数量
      * <br>
      * 规则：运输成本为空或出运数量为0时返回 null
      * </p>
      */
     public BigDecimal getAllocatedShippingCostUnitPrice(MaterialShipment shipment) {
-        var allocatedCost = shipment.getAllocatedShippingCostUsd();
+        var allocatedCost = shipment.getAllocatedShippingCost();
         var shipQty = shipment.getShipQuantity();
 
         if (allocatedCost == null || NumberUtil.isLessOrEqual(allocatedCost, BigDecimal.ZERO)) {
@@ -307,7 +309,7 @@ public class PriceCalculator {
      * @return 成本率缺失时返回 false，否则返回 true
      */
     public boolean calculateBulkShipmentPrices(BulkShipment shipment, ProfitRate profitRate) {
-        AssertionUtils.notNull(shipment, "出货单不能为空");
+        AssertionUtils.mustNotNull(shipment, "出货单不能为空");
 
         // 公式：基础成本单价 = 成本单存在 ? calculateBulkShipmentCostUnitPrice : calculateBulkShipmentEstimatedCostUnitPrice
         var baseCostUnitPrice = calculateBulkShipmentCostUnitPrice(shipment);
@@ -359,39 +361,39 @@ public class PriceCalculator {
      * <p>
      * 场景：出运委托添加物料时、出运订舱添加出运委托时
      * <br>
-     * 公式：成本单价 = (开票单价 > 0 ? 开票单价 : 合同单价) + 运输成本单价
+     * 公式：基础单价（原币） = 开票单价 > 0 ? 开票单价 : 合同单价
      * <br>
-     * 公式：运输成本单价 = 运输成本总额 / 出运数量（运输成本为空时为 0）
+     * 公式：成本单价（原币） = 基础单价 ÷ 1.13（去税）
      * <br>
      * 规则：成本单价为空时强制校验报错
      * <br>
-     * 公式：报关单价 = 成本单价 / 成本率（成本率缺失时为 null）
+     * 公式：清关单价（美元） = 成本单价（原币） ÷ 汇率（汇率缺失时为 null）
      * <br>
-     * 公式：清关单价 = 成本单价
+     * 公式：报关单价（美元） = 清关单价（美元） ÷ 成本率（成本率缺失时为 null）
      * </p>
      *
      * @return 成本率缺失时返回 false，否则返回 true
      */
     public boolean calculateMaterialShipmentPrices(MaterialShipment shipment, ProfitRate profitRate) {
-        AssertionUtils.notNull(shipment, "物料出运不能为空");
+        AssertionUtils.mustNotNull(shipment, "物料出运不能为空");
 
-        // 公式：基础单价 = 开票单价 > 0 ? 开票单价 : 合同单价
+        // 公式：基础单价（原币） = 开票单价 > 0 ? 开票单价 : 合同单价
         var baseUnitPrice = getBaseUnitPrice(shipment);
-        AssertionUtils.must(NumberUtil.isGreater(baseUnitPrice, BigDecimal.ZERO), "成本单价不能为空，请确认物料的开票单价或合同单价已配置");
+        AssertionUtils.must(NumberUtil.isGreater(baseUnitPrice, BigDecimal.ZERO), "基础单价不能为空，请确认物料的开票单价或合同单价已配置");
 
-        // 公式：运输成本单价 = 运输成本总额 / 出运数量
-        var allocatedCostUnitPrice = getAllocatedShippingCostUnitPrice(shipment);
-
-        // 公式：成本单价 = 基础单价 + 运输成本单价
-        var costUnitPrice = baseUnitPrice;
-        if (allocatedCostUnitPrice != null && NumberUtil.isGreater(allocatedCostUnitPrice, BigDecimal.ZERO)) {
-            costUnitPrice = costUnitPrice.add(allocatedCostUnitPrice)
-                .setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-        }
+        // 公式：成本单价（原币） = 基础单价 ÷ 1.13（去税）
+        var costUnitPrice = baseUnitPrice.divide(BigDecimal.valueOf(1.13), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
         shipment.setCostUnitPrice(costUnitPrice);
 
-        // 公式：清关单价 = 成本单价
-        shipment.setClearanceUnitPrice(costUnitPrice);
+        // 公式：清关单价（美元） = 成本单价（原币） ÷ 汇率
+        var exchangeRate = shipment.getExchangeRate();
+        if (exchangeRate == null || NumberUtil.isLessOrEqual(exchangeRate, BigDecimal.ZERO)) {
+            shipment.setClearanceUnitPrice(null);
+            shipment.setCustomsUnitPrice(null);
+            return false;
+        }
+        var clearanceUnitPrice = costUnitPrice.divide(exchangeRate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+        shipment.setClearanceUnitPrice(clearanceUnitPrice);
 
         // 计算报关单价
         if (profitRate == null || profitRate.getCostRate() == null || NumberUtil.isLessOrEqual(profitRate.getCostRate(), BigDecimal.ZERO)) {
@@ -401,18 +403,11 @@ public class PriceCalculator {
 
         var costRate = profitRate.getCostRate();
 
-        // 公式：报关单价 = 成本单价 / 成本率
-        var customsUnitPrice = costUnitPrice.divide(costRate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+        // 公式：报关单价（美元） = 清关单价（美元） ÷ 成本率
+        var customsUnitPrice = clearanceUnitPrice.divide(costRate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
         shipment.setCustomsUnitPrice(customsUnitPrice);
         shipment.setProfitRateId(profitRate.getId());
         shipment.setCostRate(costRate);
-
-        if (shipment.getShipQuantity() != null && NumberUtil.isGreater(shipment.getShipQuantity(), BigDecimal.ZERO)) {
-            // 公式：报关金额 = 报关单价 × 出运数量
-            var customsAmount = customsUnitPrice.multiply(shipment.getShipQuantity())
-                .setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-            shipment.setAdjustedAmount(customsAmount);
-        }
 
         return true;
     }
@@ -422,33 +417,37 @@ public class PriceCalculator {
      * <p>
      * 场景：运输成本分摊确认时
      * <br>
-     * 公式：成本单价 = 基础单价 + 运输成本单价
+     * 公式：基础单价（原币） = 开票单价 > 0 ? 开票单价 : 合同单价
      * <br>
-     * 公式：报关单价 = 成本单价 / 已存储的成本率
+     * 公式：成本单价（原币） = 基础单价 ÷ 1.13（去税）
+     * <br>
+     * 公式：清关单价（美元） = 成本单价（原币） ÷ 汇率
+     * <br>
+     * 公式：报关单价（美元） = 清关单价（美元） ÷ 已存储的成本率
      * <br>
      * 规则：使用 shipment.getCostRate() 而非最新 ProfitRate
      * </p>
      */
     public void calculateMaterialPurchaseShipmentPricesWithStoredCostRate(MaterialShipment shipment) {
-        AssertionUtils.notNull(shipment, "物料出运不能为空");
+        AssertionUtils.mustNotNull(shipment, "物料出运不能为空");
 
-        // 公式：基础单价 = 开票单价 > 0 ? 开票单价 : 合同单价
+        // 公式：基础单价（原币） = 开票单价 > 0 ? 开票单价 : 合同单价
         var baseUnitPrice = getBaseUnitPrice(shipment);
-        AssertionUtils.must(NumberUtil.isGreater(baseUnitPrice, BigDecimal.ZERO), "成本单价不能为空，请确认物料的开票单价或合同单价已配置");
+        AssertionUtils.must(NumberUtil.isGreater(baseUnitPrice, BigDecimal.ZERO), "基础单价不能为空，请确认物料的开票单价或合同单价已配置");
 
-        // 公式：运输成本单价 = 运输成本总额 / 出运数量
-        var allocatedCostUnitPrice = getAllocatedShippingCostUnitPrice(shipment);
-
-        // 公式：成本单价 = 基础单价 + 运输成本单价
-        var costUnitPrice = baseUnitPrice;
-        if (allocatedCostUnitPrice != null && NumberUtil.isGreater(allocatedCostUnitPrice, BigDecimal.ZERO)) {
-            costUnitPrice = costUnitPrice.add(allocatedCostUnitPrice)
-                .setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-        }
+        // 公式：成本单价（原币） = 基础单价 ÷ 1.13（去税）
+        var costUnitPrice = baseUnitPrice.divide(BigDecimal.valueOf(1.13), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
         shipment.setCostUnitPrice(costUnitPrice);
 
-        // 公式：清关单价 = 成本单价
-        shipment.setClearanceUnitPrice(costUnitPrice);
+        // 公式：清关单价（美元） = 成本单价（原币） ÷ 汇率
+        var exchangeRate = shipment.getExchangeRate();
+        if (exchangeRate == null || NumberUtil.isLessOrEqual(exchangeRate, BigDecimal.ZERO)) {
+            shipment.setClearanceUnitPrice(null);
+            shipment.setCustomsUnitPrice(null);
+            return;
+        }
+        var clearanceUnitPrice = costUnitPrice.divide(exchangeRate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+        shipment.setClearanceUnitPrice(clearanceUnitPrice);
 
         // 规则：使用已存储的 costRate 计算报关单价
         var storedCostRate = shipment.getCostRate();
@@ -457,16 +456,9 @@ public class PriceCalculator {
             return;
         }
 
-        // 公式：报关单价 = 成本单价 / 成本率
-        var customsUnitPrice = costUnitPrice.divide(storedCostRate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+        // 公式：报关单价（美元） = 清关单价（美元） ÷ 成本率
+        var customsUnitPrice = clearanceUnitPrice.divide(storedCostRate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
         shipment.setCustomsUnitPrice(customsUnitPrice);
-
-        if (shipment.getShipQuantity() != null && NumberUtil.isGreater(shipment.getShipQuantity(), BigDecimal.ZERO)) {
-            // 公式：报关金额 = 报关单价 × 出运数量
-            var customsAmount = customsUnitPrice.multiply(shipment.getShipQuantity())
-                .setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-            shipment.setAdjustedAmount(customsAmount);
-        }
     }
 
     /**
@@ -482,7 +474,7 @@ public class PriceCalculator {
      * </p>
      */
     public void calculateBulkShipmentPricesWithStoredCostRate(BulkShipment shipment) {
-        AssertionUtils.notNull(shipment, "出货单不能为空");
+        AssertionUtils.mustNotNull(shipment, "出货单不能为空");
 
         // 公式：基础成本单价 = 成本单存在 ? calculateBulkShipmentCostUnitPrice : calculateBulkShipmentEstimatedCostUnitPrice
         var baseCostUnitPrice = calculateBulkShipmentCostUnitPrice(shipment);

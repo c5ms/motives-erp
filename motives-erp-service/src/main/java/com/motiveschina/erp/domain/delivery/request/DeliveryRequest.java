@@ -7,6 +7,7 @@ import com.motiveschina.erp.domain.core.model.DeliveryTradeMode;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.BusinessMode;
+import com.motiveschina.erp.domain.core.model.CompleteStatus;
 import com.motiveschina.erp.domain.core.model.TransportType;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
@@ -68,6 +69,10 @@ public class DeliveryRequest extends AbstractDomainRoot {
     @Column(name = "trade_mode", length = 30)
     private DeliveryTradeMode tradeMode = DeliveryTradeMode.EXPORT;
 
+    // 价格条款（FOB、CIF等），创建时必填，提交后不可修改
+    @Column(name = "incoterms", length = 50)
+    private String incoterms;
+
     // 关联客户
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
@@ -109,6 +114,28 @@ public class DeliveryRequest extends AbstractDomainRoot {
     // 目的港
     @Column(name = "port_of_destination", length = 100)
     private String portOfDestination;
+
+    // ====== 报关地理信息 ======
+
+    // 申报地海关（4位海关代码）
+    @Column(name = "custom_master", length = 4)
+    private String customMaster;
+
+    // 进出境海关（4位海关代码）
+    @Column(name = "ie_custom", length = 4)
+    private String ieCustom;
+
+    // 启运国/运抵国（6位国家代码）
+    @Column(name = "trade_country", length = 6)
+    private String tradeCountry;
+
+    // 经停港/指运港（12位港口代码）
+    @Column(name = "distinate_port", length = 12)
+    private String distinatePort;
+
+    // 入境/出境口岸（16位口岸代码）
+    @Column(name = "enty_port_code", length = 16)
+    private String entyPortCode;
 
     // 总毛重
     @Column(name = "total_gross_weight", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
@@ -172,9 +199,23 @@ public class DeliveryRequest extends AbstractDomainRoot {
     @Column(name = "delivery_booking_id")
     private Long deliveryBookingId;
 
+    // 报关受理 ID
+    @Column(name = "customs_declaration_id")
+    private Long customsDeclarationId;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
     private DeliveryRequestStatus status = DeliveryRequestStatus.DRAFT;
+
+    // 物流处理状态
+    @Enumerated(EnumType.STRING)
+    @Column(name = "delivery_status", length = 20)
+    private CompleteStatus deliveryStatus = CompleteStatus.PENDING;
+
+    // 报关处理状态
+    @Enumerated(EnumType.STRING)
+    @Column(name = "customs_status", length = 20)
+    private CompleteStatus customsStatus = CompleteStatus.PENDING;
 
 
     public void update(Collection<BulkShipment> bulkShipments) {
@@ -249,24 +290,50 @@ public class DeliveryRequest extends AbstractDomainRoot {
 
     public void submit() {
         AssertionUtils.must(this.status == DeliveryRequestStatus.DRAFT, "仅草稿可提交");
-        this.status = DeliveryRequestStatus.PENDING;
+        this.status = DeliveryRequestStatus.EFFECTIVE;
     }
 
     public void revoke() {
-        AssertionUtils.must(this.status == DeliveryRequestStatus.PENDING, "仅待受理可撤销");
+        AssertionUtils.must(this.status == DeliveryRequestStatus.EFFECTIVE, "仅生效可撤销");
+        AssertionUtils.must(this.deliveryStatus == CompleteStatus.PENDING && this.customsStatus == CompleteStatus.PENDING, "已分配不可撤销");
         this.deliveryBookingId = null;
+        this.customsDeclarationId = null;
         this.status = DeliveryRequestStatus.DRAFT;
     }
 
     public void assignTo(Long deliveryBookingId) {
-        AssertionUtils.must(this.status == DeliveryRequestStatus.PENDING, "出运委托状态无效");
+        AssertionUtils.must(this.status == DeliveryRequestStatus.EFFECTIVE, "只有生效状态可添加到订舱单");
+        AssertionUtils.must(this.deliveryStatus == CompleteStatus.PENDING, "物流状态已非待分配");
         this.deliveryBookingId = deliveryBookingId;
-        this.status = DeliveryRequestStatus.ONGOING;
+        this.deliveryStatus = CompleteStatus.ONGOING;
     }
 
-    public void unassign() {
-        AssertionUtils.must(this.status == DeliveryRequestStatus.ONGOING, "出运委托状态无效");
+    public void unassignDelivery() {
+        AssertionUtils.must(this.deliveryBookingId != null, "订舱单未关联");
         this.deliveryBookingId = null;
-        this.status = DeliveryRequestStatus.PENDING;
+        this.deliveryStatus = CompleteStatus.PENDING;
+    }
+
+    public void completeDelivery() {
+        AssertionUtils.must(this.deliveryStatus == CompleteStatus.ONGOING, "物流状态非执行中");
+        this.deliveryStatus = CompleteStatus.COMPLETED;
+    }
+
+    public void assignToCustomsDeclaration(Long customsDeclarationId) {
+        AssertionUtils.must(this.status == DeliveryRequestStatus.EFFECTIVE, "只有生效状态可添加到报关受理");
+        AssertionUtils.must(this.customsStatus == CompleteStatus.PENDING, "报关状态已非待分配");
+        this.customsDeclarationId = customsDeclarationId;
+        this.customsStatus = CompleteStatus.ONGOING;
+    }
+
+    public void unassignCustomsDeclaration() {
+        AssertionUtils.must(this.customsDeclarationId != null, "报关受理未关联");
+        this.customsDeclarationId = null;
+        this.customsStatus = CompleteStatus.PENDING;
+    }
+
+    public void completeCustoms() {
+        AssertionUtils.must(this.customsStatus == CompleteStatus.ONGOING, "报关状态非执行中");
+        this.customsStatus = CompleteStatus.COMPLETED;
     }
 }

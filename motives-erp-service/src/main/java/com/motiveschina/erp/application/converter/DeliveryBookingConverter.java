@@ -54,7 +54,7 @@ public class DeliveryBookingConverter {
         List<Long> requestIds = requests.stream().map(DeliveryRequest::getId).toList();
         List<MaterialShipment> shipments = materialShipmentRepository.findByDeliveryRequestIdIn(requestIds);
         return shipments.stream()
-            .map(MaterialShipment::getAdjustedAmount)
+            .map(MaterialShipment::getTotalAmount)
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
     }

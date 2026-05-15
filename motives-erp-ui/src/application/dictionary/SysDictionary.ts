@@ -38,6 +38,7 @@ import SettlementMethod from '@/application/model/enums/SettlementMethod.ts';
 import InvoiceType from '@/application/model/enums/InvoiceType.ts';
 import PurchasePurpose from '@/application/model/enums/PurchasePurpose.ts';
 import MaterialReceiptStatus from '@/application/model/enums/MaterialReceiptStatus.ts';
+import MaterialReceiptReceiveStatus from '@/application/model/enums/MaterialReceiptReceiveStatus.ts';
 import MaterialRegisterOrderStatus from '@/application/model/enums/MaterialRegisterOrderStatus.ts';
 import MaterialNature from '@/application/model/enums/MaterialNature.ts';
 import BulkBudgetStatus from '@/application/model/enums/BulkBudgetStatus.ts';
@@ -91,6 +92,8 @@ import SasInvtHeadImpexpType from '@/application/model/enums/SasInvtHeadImpexpTy
 import MaterialInvoiceCounterpartRegisterStatus from '@/application/model/enums/MaterialInvoiceCounterpartRegisterStatus.ts';
 import GarmentInvoiceCounterpartStatus from '@/application/model/enums/GarmentInvoiceCounterpartStatus.ts';
 import OtherFeeCostStatus from '@/application/model/enums/OtherFeeCostStatus.ts';
+import OtherFeeSettlementFeeStatus from '@/application/model/enums/OtherFeeSettlementFeeStatus.ts';
+import SettlementType from '@/application/model/enums/SettlementType.ts';
 import Incoterms from '@/application/model/enums/Incoterms.ts';
 import FeeType from '@/application/model/enums/FeeType.ts';
 import Region from '@/application/model/enums/Region.ts';
@@ -102,6 +105,7 @@ import SampleGarmentType from '@/application/model/enums/SampleGarmentType.ts';
 import SampleGarmentInboundStatus from '@/application/model/enums/SampleGarmentInboundStatus.ts';
 import SampleGarmentOutboundStatus from '@/application/model/enums/SampleGarmentOutboundStatus.ts';
 import SampleGarmentBorrowStatus from '@/application/model/enums/SampleGarmentBorrowStatus.ts';
+import CustomsDeclarationStatus from '@/application/model/enums/CustomsDeclarationStatus.ts';
 import SampleGarmentBorrowRecordType from '@/application/model/enums/SampleGarmentBorrowRecordType.ts';
 
 export default {
@@ -131,6 +135,7 @@ export default {
   BulkShipmentStatus: Dictionary.fromObject(BulkShipmentStatus),
   BulkShipmentMaterialRemainStatus: Dictionary.fromObject(BulkShipmentMaterialRemainStatus),
   DeliveryBookingStatus: Dictionary.fromObject(DeliveryBookingStatus),
+  CustomsDeclarationStatus: Dictionary.fromObject(CustomsDeclarationStatus),
   DeliveryRequestStatus: Dictionary.fromObject(DeliveryRequestStatus),
   DeliveryType: Dictionary.fromObject(DeliveryType),
   DeliveryTradeMode: Dictionary.fromObject(DeliveryTradeMode),
@@ -145,6 +150,7 @@ export default {
   SettlementMethod: Dictionary.fromObject(SettlementMethod),
   InvoiceType: Dictionary.fromObject(InvoiceType),
   MaterialReceiptStatus: Dictionary.fromObject(MaterialReceiptStatus),
+  MaterialReceiptReceiveStatus: Dictionary.fromObject(MaterialReceiptReceiveStatus),
   MaterialRegisterOrderStatus: Dictionary.fromObject(MaterialRegisterOrderStatus),
   BulkBudgetStatus: Dictionary.fromObject(BulkBudgetStatus),
   BulkTechnicStatus: Dictionary.fromObject(BulkTechnicStatus),
@@ -196,6 +202,8 @@ export default {
   MaterialInvoiceCounterpartRegisterStatus: Dictionary.fromObject(MaterialInvoiceCounterpartRegisterStatus),
   GarmentInvoiceCounterpartStatus: Dictionary.fromObject(GarmentInvoiceCounterpartStatus),
   OtherFeeCostStatus: Dictionary.fromObject(OtherFeeCostStatus),
+  OtherFeeSettlementFeeStatus: Dictionary.fromObject(OtherFeeSettlementFeeStatus),
+  SettlementType: Dictionary.fromObject(SettlementType),
   Incoterms: Dictionary.fromObject(Incoterms),
   FeeType: Dictionary.fromObject(FeeType),
   Region: Dictionary.fromObject(Region),

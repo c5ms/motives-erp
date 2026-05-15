@@ -55,6 +55,10 @@ const materialReceiptApi = {
     return client.post<MaterialReceiptDto>(`materialReceipt.revoke?id=${id}`);
   },
 
+  receive(id: number) {
+    return client.post<MaterialReceiptDto>(`materialReceipt.receive?id=${id}`);
+  },
+
   listAvailableProductionMaterialRequests(purchaseOrderEntryId: number) {
     return client.get<ProductionMaterialRequestDto[]>(`materialReceipt.listAvailableProductionMaterialRequests?purchaseOrderEntryId=${purchaseOrderEntryId}`);
   },

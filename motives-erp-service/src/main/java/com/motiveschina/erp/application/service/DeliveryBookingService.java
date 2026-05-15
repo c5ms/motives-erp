@@ -5,7 +5,6 @@ import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.manager.LedgerManager;
 import com.motiveschina.erp.application.manager.PriceCalculator;
 import com.motiveschina.erp.application.manager.ProductionManager;
-import com.motiveschina.erp.application.model.command.DeclarationElementUpdateCommand;
 import com.motiveschina.erp.application.model.command.DeliveryBookingCreateCommand;
 import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.DeliveryBookingQuery;
@@ -13,59 +12,48 @@ import com.motiveschina.erp.application.service.support.*;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.model.CompleteStatus;
 import com.motiveschina.erp.domain.core.model.DeliveryGoodType;
 import com.motiveschina.erp.domain.core.model.DeliveryTradeMode;
-import com.motiveschina.erp.domain.core.model.FeeAllocationMethod;
 import com.motiveschina.erp.domain.core.model.Money;
-import com.motiveschina.erp.domain.customs.*;
 import com.motiveschina.erp.domain.delivery.booking.*;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestStatus;
 import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
+import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
+import com.motiveschina.erp.domain.material.receive.MaterialReceiptRepository;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipmentRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.exchange.MonthlyExchangeRate;
 import com.motiveschina.erp.domain.sys.exchange.MonthlyExchangeRateRepository;
-import com.motiveschina.erp.domain.sys.material.MaterialRepository;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.ForwarderRepository;
 import com.motiveschina.erp.domain.sys.profit.ProfitRate;
 import com.motiveschina.erp.domain.sys.profit.ProfitRateBizType;
 import com.motiveschina.erp.domain.sys.profit.ProfitRateRepository;
-import com.motiveschina.erp.domain.sys.style.StyleRepository;
 import com.motiveschina.erp.domain.sys.tax.TaxRate;
 import com.motiveschina.erp.domain.sys.tax.TaxRateList;
 import com.motiveschina.erp.domain.sys.tax.TaxRateProvider;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.core.Specifications;
-import com.motiveschina.erp.framework.dict.DictionaryReader;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
-import com.motiveschina.erp.framework.utils.ExcelUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.poi.ss.usermodel.Cell;
-import org.apache.poi.ss.usermodel.Row;
-import org.apache.poi.ss.usermodel.Sheet;
-import org.apache.poi.ss.usermodel.Workbook;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.YearMonth;
-import java.time.format.DateTimeFormatter;
 import java.util.*;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -80,35 +68,22 @@ public class DeliveryBookingService {
     private final BulkShipmentRepository bulkShipmentRepository;
     private final MaterialShipmentRepository materialShipmentRepository;
     private final MaterialBatchRepository materialBatchRepository;
-    private final DeliveryBookingFileRepository deliveryBookingFileRepository;
+    private final MaterialReceiptRepository materialReceiptRepository;
     private final LedgerManager ledgerManager;
     private final ProductionManager productionManager;
     private final DeliveryBookingConverter deliveryBookingConverter;
-    private final DeliveryBookingFileConverter deliveryBookingFileConverter;
     private final DeliveryRequestConverter deliveryRequestConverter;
     private final BulkShipmentConverter bulkShipmentConverter;
     private final ForwarderRepository forwarderRepository;
     private final MaterialShipmentConverter materialShipmentConverter;
-    private final SasNptsEmlHeadRepository sasNptsEmlHeadRepository;
-    private final CusDeclareHeadRepository cusDeclareHeadRepository;
-    private final CusDeclareGoodRepository cusDeclareGoodRepository;
     private final CompanyConverter companyConverter;
-    private final DeclarationElementRepository declarationElementRepository;
-    private final StyleRepository styleRepository;
-    private final MaterialRepository materialRepository;
-    private final DictionaryReader dictionaryReader;
     private final DeliveryBookingFeeAllocationRepository feeAllocationRepository;
     private final DeliveryBookingFeeAllocationConverter feeAllocationConverter;
-    private final DeclarationElementConverter declarationElementConverter;
-    private final CusDeclareGoodConverter cusDeclareGoodConverter;
     private final ProfitRateRepository profitRateRepository;
     private final MonthlyExchangeRateRepository monthlyExchangeRateRepository;
     private final PriceCalculator priceCalculator;
     private final TaxRateProvider taxRateProvider;
-    private final DeliveryBookingExportAggregator deliveryBookingExportAggregator;
     private final DeliveryBookingFeeAllocator deliveryBookingFeeAllocator;
-    private final DeliveryBookingExcelFiller deliveryBookingExcelFiller;
-    private final DeliveryBookingDocumentBuilder deliveryBookingDocumentBuilder;
 
 
     @Transactional(rollbackFor = Exception.class)
@@ -180,17 +155,6 @@ public class DeliveryBookingService {
         return page.map(deliveryBookingConverter::toDto);
     }
 
-    /**
-     * 订舱单据列表：返回该订舱下所有类型单据（发票/箱单/合同/报关单）
-     */
-    @Transactional(readOnly = true)
-    public List<DeliveryBookingFileDto> listDocuments(Long bookingId) {
-        var files = deliveryBookingFileRepository.findByDeliveryBookingId(bookingId);
-        return files.stream()
-            .map(deliveryBookingFileConverter::toDto)
-            .toList();
-    }
-
     @Transactional(rollbackFor = Exception.class)
     public DeliveryBookingDto submit(Long id) {
         var booking = deliveryBookingRepository.require(id);
@@ -232,10 +196,10 @@ public class DeliveryBookingService {
         booking.setStatus(DeliveryBookingStatus.EFFECTIVE);
         deliveryBookingRepository.save(booking);
 
-        // 规则：订舱提交后，关联的出运委托状态变为已完成
+        // 规则：订舱提交后，关联的出运委托 deliveryStatus 推进到 COMPLETED
         var requests = deliveryRequestRepository.findByDeliveryBookingId(booking.getId());
         for (var request : requests) {
-            request.setStatus(DeliveryRequestStatus.COMPLETED);
+            request.completeDelivery();
         }
         deliveryRequestRepository.saveAll(requests);
 
@@ -249,9 +213,30 @@ public class DeliveryBookingService {
         if (booking.getGoodType() == DeliveryGoodType.BULK) {
             productionManager.syncDeliveryStatus(booking);
         } else if (booking.getGoodType() == DeliveryGoodType.MATERIAL) {
-            markMaterialBatchesShipped(booking);
             if (booking.getTradeMode() == DeliveryTradeMode.EXPORT) {
                 ledgerManager.createIntercompanyLedgerForBooking(booking);
+            }
+            var materialShipments = materialShipmentRepository.findByDeliveryRequestIdIn(requests.stream().map(DeliveryRequest::getId).toList());
+            var materialBatches = materialShipments.stream()
+                .map(MaterialShipment::getMaterialBatch)
+                .filter(Objects::nonNull)
+                .toList();
+            for (var batch : materialBatches) {
+                batch.setShipmentStatus(CompleteStatus.COMPLETED);
+            }
+            materialBatchRepository.saveAll(materialBatches);
+            // 更新收料单的出运状态
+            var receiptIds = materialBatches.stream()
+                .map(batch -> batch.getMaterialReceipt() != null ? batch.getMaterialReceipt().getId() : null)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+            for (var receiptId : receiptIds) {
+                var receipt = materialReceiptRepository.findById(receiptId).orElse(null);
+                if (receipt != null) {
+                    receipt.calculateShipmentStatus();
+                    materialReceiptRepository.save(receipt);
+                }
             }
         }
 
@@ -279,14 +264,37 @@ public class DeliveryBookingService {
         var booking = deliveryBookingRepository.require(id);
         AssertionUtils.must(booking.getStatus() == DeliveryBookingStatus.EFFECTIVE, "货运单状态无效");
 
+        var requests = deliveryRequestRepository.findByDeliveryBookingId(booking.getId());
+
         if (booking.getGoodType() == DeliveryGoodType.MATERIAL) {
             ledgerManager.deleteIntercompanyLedgerForBooking(booking);
+            var materialShipments = materialShipmentRepository.findByDeliveryRequestIdIn(requests.stream().map(DeliveryRequest::getId).toList());
+            var materialBatches = materialShipments.stream()
+                .map(MaterialShipment::getMaterialBatch)
+                .filter(Objects::nonNull)
+                .toList();
+            for (var batch : materialBatches) {
+                batch.setShipmentStatus(CompleteStatus.ONGOING);
+            }
+            materialBatchRepository.saveAll(materialBatches);
+            // 更新收料单的出运状态
+            var receiptIds = materialBatches.stream()
+                .map(batch -> batch.getMaterialReceipt() != null ? batch.getMaterialReceipt().getId() : null)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+            for (var receiptId : receiptIds) {
+                var receipt = materialReceiptRepository.findById(receiptId).orElse(null);
+                if (receipt != null) {
+                    receipt.calculateShipmentStatus();
+                    materialReceiptRepository.save(receipt);
+                }
+            }
         }
 
-        // 规则：订舱撤销后，关联的出运委托恢复为受理中状态（允许重新编辑/移除）
-        var requests = deliveryRequestRepository.findByDeliveryBookingId(booking.getId());
+        // 规则：订舱撤销后，关联的出运委托 deliveryStatus 回退到 PENDING
         for (var request : requests) {
-            request.setStatus(DeliveryRequestStatus.ONGOING);
+            request.unassignDelivery();
         }
         deliveryRequestRepository.saveAll(requests);
 
@@ -328,7 +336,7 @@ public class DeliveryBookingService {
             .filter(id -> !existingRequestIds.contains(id))
             .map(id -> deliveryRequestRepository.findById(id).orElse(null))
             .filter(Objects::nonNull)
-            .filter(r -> r.getStatus() == DeliveryRequestStatus.PENDING)
+            .filter(r -> r.getStatus() == DeliveryRequestStatus.EFFECTIVE)
             .filter(r -> r.getCustomer() != null && booking.getCustomer() != null
                          && Objects.equals(r.getCustomer().getId(), booking.getCustomer().getId()))
             .filter(r -> Objects.equals(r.getGoodType(), booking.getGoodType()))
@@ -381,7 +389,7 @@ public class DeliveryBookingService {
         for (Long requestId : deliveryRequestIds) {
             if (requestId == null || existingRequestIds.contains(requestId)) continue;
             var request = deliveryRequestRepository.findById(requestId).orElse(null);
-            if (request == null || request.getStatus() != DeliveryRequestStatus.PENDING) continue;
+            if (request == null || request.getStatus() != DeliveryRequestStatus.EFFECTIVE) continue;
             if (request.getCustomer() == null || booking.getCustomer() == null
                 || !Objects.equals(request.getCustomer().getId(), booking.getCustomer().getId())) continue;
             AssertionUtils.must(Objects.equals(request.getGoodType(), booking.getGoodType()), "货物类型与订舱不一致");
@@ -424,10 +432,7 @@ public class DeliveryBookingService {
         var shipments = materialShipmentRepository.findByDeliveryRequestId(requestId);
         List<MaterialShipment> updateList = new ArrayList<>();
         for (var shipment : shipments) {
-            if (shipment.getTotalAmount() != null && profitRate.getCostRate() != null) {
-                var adjustedAmount = shipment.getTotalAmount()
-                    .divide(profitRate.getCostRate(), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-                shipment.setAdjustedAmount(adjustedAmount);
+            if (profitRate.getCostRate() != null) {
                 shipment.setProfitRateId(profitRate.getId());
                 updateList.add(shipment);
             }
@@ -476,22 +481,8 @@ public class DeliveryBookingService {
         for (var shipment : shipments) {
             // 规则：计算成本单价、报关单价、清关单价
             priceCalculator.calculateMaterialShipmentPrices(shipment, profitRate);
-            // 规则：计算税率、税金
-            shipment.setCustomsTaxRate(totalRate);
-            if (shipment.getClearanceUnitPrice() != null && shipment.getShipQuantity() != null) {
-                var taxAmount = taxRateList.calculateTaxAmount(
-                    shipment.getClearanceUnitPrice(),
-                    shipment.getShipQuantity()
-                );
-                shipment.setCustomsTaxAmount(taxAmount);
-            }
-            if (currentCnyRate != null) {
-                var storedCnyRate = shipment.getCnyExchangeRate();
-                if (storedCnyRate == null || storedCnyRate.compareTo(currentCnyRate) != 0) {
-                    shipment.setCnyExchangeRate(currentCnyRate);
-                    updateList.add(shipment);
-                }
-            }
+            // 规则：设置税率，税金由 tidy() 自动计算
+            shipment.setTariffRate(totalRate);
 
             if (shipment.getCustomsUnitPrice() != null) {
                 if (!updateList.contains(shipment)) {
@@ -537,13 +528,13 @@ public class DeliveryBookingService {
             // 规则：计算成本单价、报关单价、清关单价
             priceCalculator.calculateBulkShipmentPrices(shipment, profitRate);
             // 规则：计算税率、税金
-            shipment.setCustomsTaxRate(totalRate);
+            shipment.setTariffRate(totalRate);
             if (shipment.getClearanceUnitPrice() != null && shipment.getShipQuantity() != null && shipment.getShipQuantity() > 0) {
                 var taxAmount = taxRateList.calculateTaxAmount(
                     shipment.getClearanceUnitPrice(),
                     BigDecimal.valueOf(shipment.getShipQuantity())
                 );
-                shipment.setCustomsTaxAmount(taxAmount);
+                shipment.setTariffAmount(taxAmount);
             }
         }
         bulkShipmentRepository.saveAll(bulkShipments);
@@ -598,7 +589,7 @@ public class DeliveryBookingService {
                 ship.setDeliveryBookingId(null);
             }
             bulkShipmentRepository.saveAll(bulkShipments);
-            request.unassign();
+            request.unassignDelivery();
             deliveryRequestRepository.save(request);
         }
         recalcAggregation(bookingId);
@@ -615,7 +606,7 @@ public class DeliveryBookingService {
                 ship.setDeliveryBookingId(null);
             }
             bulkShipmentRepository.saveAll(bulkShipments);
-            req.unassign();
+            req.unassignDelivery();
             deliveryRequestRepository.save(req);
         }
     }
@@ -702,7 +693,7 @@ public class DeliveryBookingService {
         if (booking == null || booking.getCustomer() == null || booking.getGoodType() == null || booking.getTradeMode() == null) return List.of();
         var goodType = booking.getGoodType();
         var tradeMode = booking.getTradeMode();
-        var requests = deliveryRequestRepository.findAvailableRequestsForBooking(booking.getCustomer().getId(), List.of(DeliveryRequestStatus.PENDING), goodType, tradeMode);
+        var requests = deliveryRequestRepository.findAvailableRequestsForBooking(booking.getCustomer().getId(), List.of(DeliveryRequestStatus.EFFECTIVE), goodType, tradeMode);
         return requests.stream().map(r -> {
                 var dto = deliveryRequestConverter.toDto(r);
                 fillSellerForRequestDto(r, dto);
@@ -771,499 +762,10 @@ public class DeliveryBookingService {
             .toList();
     }
 
-    /**
-     * 订舱单据生成：根据出运明细重新生成订舱发票（订舱单据）记录 ，并同步写入 CusDeclareHead/CusDeclareGood 表结构
-     */
-    // 规则：物料订舱单据按 invoiceNo + splitLabel 分组，同组合并为一份报关单
-    // 规则：成衣订舱单据按 emlHeadId（加贸手册）分组，同组合并为一份报关单
-    // 规则：物料出运明细 supplierCustoms=true 时跳过（供应商自报关）
-    // 规则：成衣出运明细 emlHeadId 为空时跳过（无加贸手册）
-    @Transactional(rollbackFor = Exception.class)
-    public List<DeliveryBookingFileDto> generateDocuments(Long bookingId) {
-        var booking = deliveryBookingRepository.require(bookingId);
-        var requests = deliveryRequestRepository.findByDeliveryBookingId(bookingId);
-
-        // 先清理当前订舱下已有的订舱单据记录（历史 CusDeclareHead 如需级联清理，可后续补充策略）
-        var existingDocs = deliveryBookingFileRepository.findByDeliveryBookingId(bookingId);
-        if (!existingDocs.isEmpty()) {
-            cusDeclareHeadRepository.deleteAll(existingDocs.stream().map(DeliveryBookingFile::getCusDeclareHead).toList());
-            deliveryBookingFileRepository.deleteAll(existingDocs);
-        }
-
-        List<DeliveryBookingFile> saveList = new ArrayList<>();
-        List<DeliveryBookingFileDto> result;
-        // 按订舱货物类型生成对应单据，避免物料/大货混在一起导致数量不准确
-        if (booking.getGoodType() == DeliveryGoodType.MATERIAL) {
-            var materialGroups = deliveryBookingDocumentBuilder.buildMaterialGroups(bookingId);
-            for (var entry : materialGroups.entrySet()) {
-                var group = entry.getValue();
-                var dto = deliveryBookingDocumentBuilder.buildFileDtoFromMaterialGroup(group);
-                if (dto == null) continue;
-                var head = deliveryBookingDocumentBuilder.buildCusDeclareHeadFromMaterialGroup(booking, group, requests);
-                head = cusDeclareHeadRepository.save(head);
-                var entity = new DeliveryBookingFile();
-                entity.setDeliveryBooking(booking);
-                booking.getFiles().add(entity);
-                entity.setGoodType(dto.getGoodType());
-                entity.setGroupInvoiceNo(dto.getGroupInvoiceNo());
-                entity.setGroupSplitLabel(dto.getGroupSplitLabel());
-                entity.setGroupEmlHeadId(dto.getGroupEmlHeadId());
-                entity.setInvoiceNo(dto.getInvoiceNo());
-                entity.setCusDeclareHead(head);
-                saveList.add(entity);
-            }
-        } else if (booking.getGoodType() == DeliveryGoodType.BULK) {
-            var bulkGroups = deliveryBookingDocumentBuilder.buildBulkGroups(bookingId);
-            for (var entry : bulkGroups.entrySet()) {
-                var group = entry.getValue();
-                var dto = deliveryBookingDocumentBuilder.buildFileDtoFromBulkGroup(group);
-                if (dto == null) continue;
-                var head = deliveryBookingDocumentBuilder.buildCusDeclareHeadFromBulkGroup(booking, group, requests);
-                head = cusDeclareHeadRepository.save(head);
-                var entity = new DeliveryBookingFile();
-                entity.setDeliveryBooking(booking);
-                booking.getFiles().add(entity);
-                entity.setGoodType(dto.getGoodType());
-                entity.setGroupInvoiceNo(dto.getGroupInvoiceNo());
-                entity.setGroupSplitLabel(dto.getGroupSplitLabel());
-                entity.setGroupEmlHeadId(dto.getGroupEmlHeadId());
-                entity.setInvoiceNo(dto.getInvoiceNo());
-                entity.setCusDeclareHead(head);
-                saveList.add(entity);
-            }
-        }
-        deliveryBookingFileRepository.saveAll(saveList);
-        result = saveList.stream().map(deliveryBookingFileConverter::toDto).toList();
-        recalcAggregation(bookingId);
-        return result;
-    }
-
-    @Transactional(readOnly = true)
-    public List<DeliveryBookingFileDto> getBookingFiles(Long bookingId) {
-        var materialGroups = deliveryBookingDocumentBuilder.buildMaterialGroups(bookingId);
-        var bulkGroups = deliveryBookingDocumentBuilder.buildBulkGroups(bookingId);
-        List<DeliveryBookingFileDto> baseList = new ArrayList<>();
-        materialGroups.forEach((k, v) -> {
-            var dto = deliveryBookingDocumentBuilder.buildFileDtoFromMaterialGroup(v);
-            if (dto != null) {
-                baseList.add(dto);
-            }
-        });
-        bulkGroups.forEach((k, v) -> {
-            var dto = deliveryBookingDocumentBuilder.buildFileDtoFromBulkGroup(v);
-            if (dto != null) {
-                baseList.add(dto);
-            }
-        });
-
-        var docs = deliveryBookingFileRepository.findByDeliveryBookingId(bookingId);
-        Map<String, DeliveryBookingFile> docMap = deliveryBookingDocumentBuilder.buildFileDocMap(docs);
-
-        for (var dto : baseList) {
-            String key = deliveryBookingDocumentBuilder.docKey(dto.getGoodType() != null ? dto.getGoodType().name() : null, dto.getGroupInvoiceNo(), dto.getGroupSplitLabel(), dto.getGroupEmlHeadId());
-            var d = docMap.get(key);
-            if (d != null) {
-                dto.setId(d.getId());
-                dto.setVersion(d.getVersion());
-                dto.setCreateAt(d.getCreateAt());
-                dto.setUpdateAt(d.getUpdateAt());
-                dto.setRemark(d.getRemark() != null ? d.getRemark() : dto.getRemark());
-            }
-        }
-        return baseList;
-    }
-
-
-    /**
-     * 按订舱发票分组获取导出用表头与表体行数据。
-     */
-    @Transactional(readOnly = true)
-    public DeliveryBookingExportContext getInvoiceExportContext(Long invoiceId) {
-        DeliveryBookingFileDto dto = getInvoiceForExport(invoiceId);
-        var file = deliveryBookingFileRepository.require(invoiceId);
-        var booking = Objects.requireNonNull(file.getDeliveryBooking());
-        Long bookingId = booking.getId();
-
-        var requests = deliveryRequestRepository.findByDeliveryBookingId(bookingId);
-        var requestAgg = deliveryBookingExportAggregator.aggregateRequestHeader(requests);
-
-        var materialGroups = deliveryBookingDocumentBuilder.buildMaterialGroups(bookingId);
-        var bulkGroups = deliveryBookingDocumentBuilder.buildBulkGroups(bookingId);
-
-        GroupBuildResult groupResult = DeliveryGoodType.MATERIAL.equals(file.getGoodType())
-            ? buildFromMaterialGroup(bookingId, file, materialGroups)
-            : buildFromBulkGroup(bookingId, file, bulkGroups);
-
-        String invoiceDate = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
-        var seller = booking.getSellers();
-        var buyer = booking.getBuyer();
-
-        var cusDeclareHead = file.getCusDeclareHead();
-        var cusDeclareGoods = cusDeclareHead != null ? cusDeclareHead.getCusDeclareGoods() : null;
-
-        List<String[]> mergedLineRows = mergeLineRowsWithDeclareGoods(
-            groupResult.lineRows(),
-            cusDeclareGoods,
-            file.getGoodType()
-        );
-
-        return new DeliveryBookingExportContext(
-            groupResult.supplierName(), invoiceDate, groupResult.supplierTaxNo(), groupResult.incoterms(), groupResult.supplierAddress(), groupResult.paymentMethod(),
-            dto.getInvoiceNo(), booking.getCurrency(),
-            requestAgg.shipFrom(), requestAgg.destination(), requestAgg.transportMode(),
-            seller != null ? seller.getNameEn() : null,
-            seller != null ? seller.getAddressEn() : null,
-            seller != null ? seller.getName() : null,
-            buyer != null ? buyer.getNameEn() : null,
-            buyer != null ? buyer.getName() : null,
-            buyer != null ? buyer.getAddressEn() : null,
-            mergedLineRows,
-            groupResult.packingRows(),
-            groupResult.packingTotalNetWeight(),
-            groupResult.packingTotalGrossWeight(),
-            groupResult.packingTotalVolume(),
-            groupResult.packingTotalCartonQty(),
-            cusDeclareGoods != null ? cusDeclareGoods : List.of(),
-            file.getGoodType()
-        );
-    }
-
-    private List<String[]> mergeLineRowsWithDeclareGoods(
-        List<String[]> lineRows,
-        List<CusDeclareGood> cusDeclareGoods,
-        DeliveryGoodType goodType
-    ) {
-        if (cusDeclareGoods == null || cusDeclareGoods.isEmpty()) {
-            return lineRows;
-        }
-
-        Map<Long, CusDeclareGood> materialIdToGood = cusDeclareGoods.stream()
-            .filter(g -> g.getMaterialId() != null)
-            .collect(java.util.stream.Collectors.toMap(
-                CusDeclareGood::getMaterialId,
-                g -> g,
-                (a, b) -> a
-            ));
-
-        Map<Long, CusDeclareGood> styleIdToGood = cusDeclareGoods.stream()
-            .filter(g -> g.getStyleId() != null)
-            .collect(java.util.stream.Collectors.toMap(
-                CusDeclareGood::getStyleId,
-                g -> g,
-                (a, b) -> a
-            ));
-
-        List<String[]> result = new ArrayList<>();
-        for (int i = 0; i < lineRows.size(); i++) {
-            String[] line = lineRows.get(i);
-            String[] newLine = Arrays.copyOf(line, line.length);
-
-            CusDeclareGood good = null;
-            if (goodType == DeliveryGoodType.MATERIAL && i < cusDeclareGoods.size()) {
-                good = cusDeclareGoods.get(i);
-            } else if (goodType == DeliveryGoodType.BULK && i < cusDeclareGoods.size()) {
-                good = cusDeclareGoods.get(i);
-            }
-
-            if (good != null) {
-                if (good.getGdsHsCode() != null && !good.getGdsHsCode().isBlank()) {
-                    newLine[4] = good.getGdsHsCode();
-                }
-                if (good.getGdsName() != null && !good.getGdsName().isBlank()) {
-                    newLine[10] = good.getGdsName();
-                }
-                if (good.getDeclUnit() != null && !good.getDeclUnit().isBlank()) {
-                    newLine[11] = good.getDeclUnit();
-                }
-                if (good.getDestPlaceCode() != null && !good.getDestPlaceCode().isBlank()) {
-                    newLine[12] = good.getDestPlaceCode();
-                }
-            }
-
-            result.add(newLine);
-        }
-        return result;
-    }
-
-
-    private GroupBuildResult buildFromMaterialGroup(Long bookingId, DeliveryBookingFile file, Map<String, List<MaterialShipment>> materialGroups) {
-        // MATERIAL 分组 key：与 buildMaterialGroupKey 一致 = bookingId + ":MATERIAL:" + invoiceNo + ":" + splitLabel
-        String key = bookingId + ":MATERIAL:"
-                     + Optional.ofNullable(file.getGroupInvoiceNo()).orElse("")
-                     + ":"
-                     + Optional.ofNullable(file.getGroupSplitLabel()).orElse("");
-        var group = materialGroups.get(key);
-        if (group == null || group.isEmpty()) {
-            return new GroupBuildResult(null, null, null, null, null, new ArrayList<>(), new ArrayList<>(), "", "", "", "");
-        }
-
-        List<MaterialExportAgg> aggs = deliveryBookingExportAggregator.buildMaterialExportAggs(group);
-        var headerSrc = aggs.isEmpty() ? group.get(0) : aggs.get(0).first();
-        var supplier = headerSrc.getSupplier();
-        String supplierName = supplier != null ? supplier.getName() : null;
-        String supplierTaxNo = supplier != null ? supplier.getTaxNumber() : null;
-        String supplierAddress = supplier != null ? supplier.getAddress() : null;
-        String incoterms = headerSrc.getIncoterms(); // 物料：从出运单回填的价格条款
-
-        List<String[]> lineRows = new ArrayList<>();
-        List<String[]> packingRows = new ArrayList<>();
-        BigDecimal packingNetTotal = BigDecimal.ZERO;
-        BigDecimal packingGrossTotal = BigDecimal.ZERO;
-        BigDecimal packingVolumeTotal = BigDecimal.ZERO;
-
-        for (int i = 0; i < aggs.size(); i++) {
-            var a = aggs.get(i);
-            var s = a.first();
-            var mat = s.getMaterial();
-            var item = s.getMaterialBatch();
-            String itemNoStr = Objects.nonNull(s.getItemNo()) ? String.valueOf(s.getItemNo()) : String.valueOf(i + 1);
-            String desc = mat != null ? (StringUtils.isNotBlank(mat.getInvoiceName()) ? mat.getInvoiceName() : mat.getCode()) : "";
-            String spec = mat != null ? mat.getSpecification() : null;
-            String comp = mat != null ? mat.getComposition() : null;
-            String hs = s.getHsCode();
-            String country = supplier != null ? supplier.getCountry() : null;
-            String qty = a.shipQty().compareTo(BigDecimal.ZERO) > 0 ? deliveryBookingExcelFiller.formatDecimal(a.shipQty(), 2) : null;
-            String unitCode = mat != null ? mat.getBaseUnit() : null;
-            String unit = deliveryBookingExcelFiller.getUnitLabel(unitCode);
-            String unitPrice = null;
-            if (a.shipQty().compareTo(BigDecimal.ZERO) > 0 && a.totalAmount().compareTo(BigDecimal.ZERO) > 0) {
-                unitPrice = a.totalAmount().divide(a.shipQty(), 2, RoundingMode.HALF_UP).toPlainString();
-            } else if (item != null && item.getContractUnitPrice() != null) {
-                unitPrice = deliveryBookingExcelFiller.formatDecimal(item.getContractUnitPrice(), 2);
-            }
-            String total = a.totalAmount().compareTo(BigDecimal.ZERO) > 0 ? deliveryBookingExcelFiller.formatDecimal(a.totalAmount(), 2) : null;
-            String customsName = mat != null ? mat.getInvoiceName() : null;
-            String domesticSource = supplier != null ? supplier.getAddress() : null;
-            lineRows.add(new String[]{
-                itemNoStr, desc, spec, comp, hs, country, qty, unit, unitPrice, total, customsName, unit, domesticSource
-            });
-
-            // 箱单表体：货物名称/幅宽/成分/出口数量/计量单位/净重/毛重/体积/箱数
-            String width = spec;
-            String netW = a.totalNet().compareTo(BigDecimal.ZERO) > 0 ? deliveryBookingExcelFiller.formatDecimal(a.totalNet(), 2) : null;
-            String grossW = a.totalGross().compareTo(BigDecimal.ZERO) > 0 ? deliveryBookingExcelFiller.formatDecimal(a.totalGross(), 2) : null;
-            String vol = a.totalVol().compareTo(BigDecimal.ZERO) > 0 ? deliveryBookingExcelFiller.formatDecimal(a.totalVol(), 3) : null;
-            packingRows.add(new String[]{desc, width, comp, qty, unit, netW, grossW, vol, null});
-            packingNetTotal = packingNetTotal.add(a.totalNet());
-            packingGrossTotal = packingGrossTotal.add(a.totalGross());
-            packingVolumeTotal = packingVolumeTotal.add(a.totalVol());
-        }
-
-        return new GroupBuildResult(
-            supplierName,
-            supplierTaxNo,
-            incoterms,
-            supplierAddress,
-            null,
-            lineRows,
-            packingRows,
-            deliveryBookingExcelFiller.formatDecimal(packingNetTotal, 2),
-            deliveryBookingExcelFiller.formatDecimal(packingGrossTotal, 2),
-            deliveryBookingExcelFiller.formatDecimal(packingVolumeTotal, 3),
-            ""
-        );
-    }
-
-    private GroupBuildResult buildFromBulkGroup(Long bookingId, DeliveryBookingFile file, Map<String, List<BulkShipment>> bulkGroups) {
-        // BULK 分组 key：与 buildBulkGroupKey 一致 = bookingId + ":BULK:" + emlHeadId
-        String key = bookingId + ":BULK:" + (file.getGroupEmlHeadId() != null ? file.getGroupEmlHeadId() : "");
-        var group = bulkGroups.get(key);
-        if (group == null || group.isEmpty()) {
-            return new GroupBuildResult(null, null, null, null, null, new ArrayList<>(), new ArrayList<>(), "", "", "", "");
-        }
-
-        List<BulkExportAgg> bulkAggs = deliveryBookingExportAggregator.buildBulkExportAggs(group);
-        var headerBulk = bulkAggs.isEmpty() ? group.get(0) : bulkAggs.get(0).first();
-        var factory = headerBulk.getOutboundFactory();
-        String supplierName = factory != null ? factory.getName() : null;
-        String supplierTaxNo = factory != null ? factory.getTaxNumber() : null;
-        String supplierAddress = factory != null ? factory.getAddress() : null;
-        String incoterms = headerBulk.getIncoterms();
-        String paymentMethod = headerBulk.getPaymentMethod();
-
-        List<String[]> lineRows = new ArrayList<>();
-        List<String[]> packingRows = new ArrayList<>();
-        BigDecimal packingNetTotal = BigDecimal.ZERO;
-        BigDecimal packingGrossTotal = BigDecimal.ZERO;
-        BigDecimal packingVolumeTotal = BigDecimal.ZERO;
-        BigDecimal packingCartonTotal = BigDecimal.ZERO;
-
-        for (int i = 0; i < bulkAggs.size(); i++) {
-            var a = bulkAggs.get(i);
-            var s = a.first();
-            var style = s.getStyle();
-            var order = s.getBulkOrder();
-            String itemNoStr = Objects.nonNull(s.getItemNo()) ? String.valueOf(s.getItemNo()) : String.valueOf(i + 1);
-            String desc = style != null ? (StringUtils.isNotBlank(style.getStyleDescription()) ? style.getStyleDescription() : style.getStyleName()) : "";
-            String unitCode = style != null ? style.getGarmentUnit() : null;
-            String unit = deliveryBookingExcelFiller.getUnitLabel(unitCode);
-            String qty = a.shipQty() > 0 ? String.valueOf(a.shipQty()) : null;
-            String unitPrice = null;
-            if (a.shipQty() > 0 && a.totalAmount().compareTo(BigDecimal.ZERO) > 0) {
-                unitPrice = a.totalAmount().divide(BigDecimal.valueOf(a.shipQty()), 2, RoundingMode.HALF_UP).toPlainString();
-            } else if (order != null && order.getUnitPrice() != null) {
-                unitPrice = deliveryBookingExcelFiller.formatDecimal(order.getUnitPrice(), 2);
-            }
-            String total = a.totalAmount().compareTo(BigDecimal.ZERO) > 0 ? deliveryBookingExcelFiller.formatDecimal(a.totalAmount(), 2) : null;
-            lineRows.add(new String[]{
-                itemNoStr, desc, "", "", "", factory != null ? factory.getCountry() : null, qty, unit, unitPrice, total, desc, unit, factory != null ? factory.getAddress() : null
-            });
-
-            // 箱单表体：货物名称/幅宽/成分/出口数量/计量单位/净重/毛重/体积/箱数
-            String netW = a.totalNet().compareTo(BigDecimal.ZERO) > 0 ? deliveryBookingExcelFiller.formatDecimal(a.totalNet(), 2) : null;
-            String grossW = a.totalGross().compareTo(BigDecimal.ZERO) > 0 ? deliveryBookingExcelFiller.formatDecimal(a.totalGross(), 2) : null;
-            String vol = a.totalVol().compareTo(BigDecimal.ZERO) > 0 ? deliveryBookingExcelFiller.formatDecimal(a.totalVol(), 3) : null;
-            String cartons = a.cartonQty() > 0 ? String.valueOf(a.cartonQty()) : null;
-            packingRows.add(new String[]{desc, null, null, qty, unit, netW, grossW, vol, cartons});
-            packingNetTotal = packingNetTotal.add(a.totalNet());
-            packingGrossTotal = packingGrossTotal.add(a.totalGross());
-            packingVolumeTotal = packingVolumeTotal.add(a.totalVol());
-            if (a.cartonQty() > 0) packingCartonTotal = packingCartonTotal.add(BigDecimal.valueOf(a.cartonQty()));
-        }
-
-        return new GroupBuildResult(
-            supplierName,
-            supplierTaxNo,
-            incoterms,
-            supplierAddress,
-            paymentMethod,
-            lineRows,
-            packingRows,
-            deliveryBookingExcelFiller.formatDecimal(packingNetTotal, 2),
-            deliveryBookingExcelFiller.formatDecimal(packingGrossTotal, 2),
-            deliveryBookingExcelFiller.formatDecimal(packingVolumeTotal, 3),
-            deliveryBookingExcelFiller.formatDecimal(packingCartonTotal, 0)
-        );
-    }
-
-    /**
-     * 校验并在内存中生成发票 Excel，返回字节数组。根据报关模式和业务类型选择模板。
-     */
-    @Transactional(readOnly = true)
-    public byte[] buildInvoiceExcelBytes(Long invoiceId, DeliveryTradeMode tradeMode) throws IOException {
-        DeliveryBookingExportContext ctx = getInvoiceExportContext(invoiceId);
-
-        String templatePath = getTemplatePath(tradeMode, ctx.goodType());
-
-        try (var templateStream = getClass().getResourceAsStream(templatePath)) {
-            if (templateStream == null) {
-                throw new IllegalStateException("未找到模板：" + templatePath);
-            }
-            try (Workbook workbook = ExcelUtils.readWorkbook(templateStream)) {
-                if (tradeMode == DeliveryTradeMode.IMPORT) {
-                    deliveryBookingExcelFiller.fillImportInvoiceSheet(ctx, workbook.getSheet("发票"));
-                    deliveryBookingExcelFiller.fillImportPackingSheet(ctx, workbook.getSheet("箱单"));
-                    deliveryBookingExcelFiller.fillImportContractSheet(ctx, workbook.getSheet("合同"));
-                } else if (ctx.goodType() == DeliveryGoodType.BULK) {
-                    deliveryBookingExcelFiller.fillBulkInvoiceSheet(ctx, workbook.getSheet("发票"));
-                    deliveryBookingExcelFiller.fillBulkPackingSheet(ctx, workbook.getSheet("箱单"));
-                    deliveryBookingExcelFiller.fillBulkContractSheet(ctx, workbook.getSheet("合同"));
-                } else {
-                    deliveryBookingExcelFiller.fillInvoiceSheet(ctx, workbook.getSheet("发票"));
-                    deliveryBookingExcelFiller.fillPackingSheet(ctx, workbook.getSheet("箱单"));
-                    deliveryBookingExcelFiller.fillContractSheet(ctx, workbook.getSheet("合同"));
-                }
-                deliveryBookingExcelFiller.fillDeclareSheet(ctx, workbook.getSheet("报关单"));
-                deliveryBookingExcelFiller.fillDeclarationElementSheet(ctx, workbook.getSheet("申报要素"), tradeMode, ctx.goodType());
-
-                var baos = new ByteArrayOutputStream();
-                workbook.write(baos);
-                return baos.toByteArray();
-            }
-        }
-    }
-
-    private String getTemplatePath(DeliveryTradeMode tradeMode, DeliveryGoodType goodType) {
-        if (tradeMode == DeliveryTradeMode.IMPORT) {
-            return "/templates/customs/DeliveryBookingMaterialImport.xlsx";
-        } else {
-            if (goodType == DeliveryGoodType.BULK) {
-                return "/templates/customs/DeliveryBookingBulkExport.xlsx";
-            }
-            return "/templates/customs/DeliveryBookingMaterialExport.xlsx";
-        }
-    }
-
-    /**
-     * 校验并获取导出发票数据（供其他处复用）
-     */
-    @Transactional(readOnly = true)
-    public DeliveryBookingFileDto getInvoiceForExport(Long invoiceId) {
-        var file = deliveryBookingFileRepository.require(invoiceId);
-        var booking = file.getDeliveryBooking();
-        AssertionUtils.must(booking != null, "订舱信息不存在，无法导出发票");
-        Long bookingId = Objects.requireNonNull(booking).getId();
-        var list = getBookingFiles(bookingId);
-        DeliveryBookingFileDto dto = list.stream().filter(d -> Objects.equals(d.getGoodType(), file.getGoodType())
-                                                               && Objects.equals(d.getGroupInvoiceNo(), file.getGroupInvoiceNo())
-                                                               && Objects.equals(d.getGroupSplitLabel(), file.getGroupSplitLabel())
-                                                               && Objects.equals(d.getGroupEmlHeadId(), file.getGroupEmlHeadId()))
-            .findFirst().orElse(null);
-        AssertionUtils.must(dto != null, "未找到对应分组发票数据，请先生成发票或检查出运明细");
-        return dto;
-    }
-
-    /**
-     * 订舱单据导出：根据报关模式选择模板，文件名「出运订舱_走货发票号.xlsx」
-     */
-    @Transactional(readOnly = true)
-    public DocumentExportResult exportDocument(Long id) throws IOException {
-        var file = deliveryBookingFileRepository.require(id);
-        var booking = file.getDeliveryBooking();
-        AssertionUtils.must(booking != null, "订舱信息不存在，无法导出单据");
-
-        var tradeMode = booking.getTradeMode();
-        AssertionUtils.must(tradeMode != DeliveryTradeMode.NO_DECLARATION, "报关模式为不报关，无法导出单据");
-
-        var dto = getInvoiceForExport(id);
-        String invNo = dto.getInvoiceNo() != null ? dto.getInvoiceNo().trim() : String.valueOf(id);
-        byte[] bytes = buildInvoiceExcelBytes(id, tradeMode);
-        return new DocumentExportResult("出运订舱_" + invNo + ".xlsx", bytes);
-    }
-
-    private void markMaterialBatchesShipped(DeliveryBooking booking) {
-        var requests = deliveryRequestRepository.findByDeliveryBookingId(booking.getId());
-        var requestIds = requests.stream()
-            .map(DeliveryRequest::getId)
-            .filter(Objects::nonNull)
-            .toList();
-        if (requestIds.isEmpty()) return;
-
-        var affectedItemIds = materialShipmentRepository.findByDeliveryRequestIdIn(requestIds).stream()
-            .map(s -> s.getMaterialBatch() != null ? s.getMaterialBatch().getId() : null)
-            .filter(Objects::nonNull)
-            .distinct()
-            .toList();
-        if (!affectedItemIds.isEmpty()) {
-            var items = materialBatchRepository.findAllById(affectedItemIds);
-            items.forEach(item -> item.setIsShipped(true));
-            materialBatchRepository.saveAll(items);
-        }
-    }
-
     @Transactional(rollbackFor = Exception.class)
     public void markMaterialShipmentStocked(Long materialShipmentId, Boolean isStocked) {
         var shipment = materialShipmentRepository.require(materialShipmentId);
         shipment.setIsStocked(isStocked);
-        materialShipmentRepository.save(shipment);
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public void updateBulkShipmentEmlItemNo(Long bulkShipmentId, Long emlHeadId, Integer emlItemNo, Integer itemNo) {
-        var shipment = bulkShipmentRepository.require(bulkShipmentId);
-        shipment.setEmlHead(emlHeadId != null ? sasNptsEmlHeadRepository.require(emlHeadId) : null);
-        shipment.setEmlItemNo(emlItemNo);
-        shipment.setItemNo(itemNo);
-        bulkShipmentRepository.save(shipment);
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public void updateMaterialShipmentEmlItemNo(Long materialShipmentId, Long emlHeadId, Integer emlItemNo, String splitLabel, Integer itemNo) {
-        var shipment = materialShipmentRepository.require(materialShipmentId);
-        shipment.setEmlHead(emlHeadId != null ? sasNptsEmlHeadRepository.require(emlHeadId) : null);
-        shipment.setEmlItemNo(emlItemNo);
-        shipment.setSplitLabel(splitLabel);
-        shipment.setItemNo(itemNo);
         materialShipmentRepository.save(shipment);
     }
 
@@ -1338,81 +840,6 @@ public class DeliveryBookingService {
             .collect(Collectors.groupingBy(DeliveryBookingFeeAllocationDto::getMaterialShipmentId));
     }
 
-    public void updateDeclarationElement(DeclarationElementUpdateCommand command) {
-        var good = cusDeclareGoodRepository.findById(command.getCusDeclareGoodId()).orElse(null);
-        if (good == null) return;
-
-        good.setGdsHsCode(command.getHsCode());
-        good.setGdsName(command.getDeclarationName());
-        good.setDeclarationElement(command.getDeclarationElement());
-        good.setStuff(command.getStuff());
-        good.setGoodsSpec(command.getGoodsSpec());
-        good.setGoodsModel(command.getGoodsModel());
-        good.setGoodsBrand(command.getGoodsBrand());
-        good.setDeclUnit(command.getUnit());
-        good.setDestPlaceCode(command.getDomesticSource());
-        cusDeclareGoodRepository.save(good);
-
-        var existingTemplate = declarationElementRepository.findExactMatch(
-            command.getType(),
-            command.getStyleId(),
-            command.getMaterialId(),
-            command.getHsCode(),
-            command.getDeclarationName(),
-            command.getDeclarationElement(),
-            command.getUnit(),
-            command.getDomesticSource()
-        );
-
-        if (existingTemplate.isPresent()) {
-            return;
-        }
-
-        var template = new DeclarationElement();
-        template.setType(command.getType());
-        if (command.getType() == DeclarationElementType.BULK && command.getStyleId() != null) {
-            template.setStyle(styleRepository.require(command.getStyleId()));
-        } else if (command.getType() == DeclarationElementType.MATERIAL && command.getMaterialId() != null) {
-            template.setMaterial(materialRepository.require(command.getMaterialId()));
-        }
-        template.setHsCode(command.getHsCode());
-        template.setDeclarationName(command.getDeclarationName());
-        template.setDeclarationElement(command.getDeclarationElement());
-        template.setUnit(command.getUnit());
-        template.setDomesticSource(command.getDomesticSource());
-        declarationElementRepository.save(template);
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public void updateDeclarationElements(List<DeclarationElementUpdateCommand> commands) {
-        for (DeclarationElementUpdateCommand command : commands) {
-            updateDeclarationElement(command);
-        }
-    }
-
-    @Transactional(readOnly = true)
-    public Optional<DeclarationElementDto> getLatestDeclarationElementTemplate(DeclarationElementType type, Long styleId, Long materialId) {
-        if (type == DeclarationElementType.BULK && styleId != null) {
-            return declarationElementRepository.findFirstByStyle_IdOrderByCreateAtDesc(styleId)
-                .map(declarationElementConverter::toDto);
-        } else if (type == DeclarationElementType.MATERIAL && materialId != null) {
-            return declarationElementRepository.findFirstByMaterial_IdOrderByCreateAtDesc(materialId)
-                .map(declarationElementConverter::toDto);
-        }
-        return Optional.empty();
-    }
-
-    @Transactional(readOnly = true)
-    public List<CusDeclareGoodDto> listDeclarationGoods(Long bookingFileId) {
-        var file = deliveryBookingFileRepository.findById(bookingFileId).orElse(null);
-        if (file == null || file.getCusDeclareHead() == null) {
-            return List.of();
-        }
-        var head = file.getCusDeclareHead();
-        var goods = cusDeclareGoodRepository.findByCusDeclareHead(head);
-        return goods.stream().map(cusDeclareGoodConverter::toDto).toList();
-    }
-
     @Transactional(rollbackFor = Exception.class)
     public DeliveryBookingDto recalculateCosts(Long bookingId) {
         var booking = deliveryBookingRepository.require(bookingId);
@@ -1475,15 +902,9 @@ public class DeliveryBookingService {
 
             priceCalculator.calculateMaterialShipmentPrices(shipment, profitRate);
 
-            if (cnyRate != null) {
-                shipment.setCnyExchangeRate(cnyRate);
-            }
 
-            shipment.setCustomsTaxRate(taxRateList.getTotalRate());
-            if (shipment.getClearanceUnitPrice() != null && shipment.getShipQuantity() != null) {
-                var taxAmount = taxRateList.calculateTaxAmount(shipment.getClearanceUnitPrice(), shipment.getShipQuantity());
-                shipment.setCustomsTaxAmount(taxAmount);
-            }
+
+            shipment.setTariffRate(taxRateList.getTotalRate());
         }
         materialShipmentRepository.saveAll(shipments);
     }

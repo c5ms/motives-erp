@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.model.dto;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeCostStatus;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeStatus;
 import com.motiveschina.erp.domain.financial.otherfee.FeeRelationType;
+import com.motiveschina.erp.domain.financial.otherfee.OtherFeeAllocationStatus;
 import com.motiveschina.erp.domain.core.model.PayeeType;
 import com.motiveschina.erp.domain.core.model.FeeType;
 
@@ -139,5 +140,14 @@ public class OtherFeeDto {
 
     @Schema(description = "部门名称", accessMode = Schema.AccessMode.READ_ONLY)
     private String deptName;
+
+    @Schema(description = "已付款费用关联扣除金额", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal settlementPaidOffsetAmount;
+
+    @Schema(description = "已分摊金额", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal allocatedAmount;
+
+    @Schema(description = "分摊状态", accessMode = Schema.AccessMode.READ_ONLY)
+    private OtherFeeAllocationStatus allocationStatus;
 }
 

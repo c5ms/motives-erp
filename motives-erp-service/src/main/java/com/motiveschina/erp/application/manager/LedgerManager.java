@@ -9,6 +9,9 @@ import com.motiveschina.erp.domain.core.model.DeliveryTradeMode;
 import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
 import com.motiveschina.erp.domain.core.model.DeliveryGoodType;
 import com.motiveschina.erp.domain.financial.material.*;
+import com.motiveschina.erp.domain.financial.otherfee.OtherFee;
+import com.motiveschina.erp.domain.financial.otherfee.OtherFeeRepository;
+import com.motiveschina.erp.domain.financial.otherfee.OtherFeeSettlementFeeStatus;
 import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlement;
 import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
@@ -40,6 +43,7 @@ public class LedgerManager {
     private final DeliveryRequestRepository deliveryRequestRepository;
     private final DeliveryBookingRepository deliveryBookingRepository;
     private final MaterialShipmentRepository materialShipmentRepository;
+    private final OtherFeeRepository otherFeeRepository;
 
     /**
      * 创建结算台账
@@ -58,9 +62,13 @@ public class LedgerManager {
      * </p>
      */
     public void createLedgersForSettlement(PurchaseSettlement settlement, List<MaterialReceipt> receipts) {
-        AssertionUtils.notNull(settlement, "结算单不能为空");
+        AssertionUtils.mustNotNull(settlement, "结算单不能为空");
         AssertionUtils.must(CollUtil.isNotEmpty(receipts), "收料单不能为空");
 
+        // 1. 更新关联费用状态为已生效
+        updateIncludedOtherFeesStatus(settlement);
+
+        // 2. 创建成本台账和内部交易台账
         for (var receipt : receipts) {
             for (var item : receipt.getItems()) {
                 if (NumberUtil.isLessOrEqual(NumberUtil.nullToZero(item.getSettledQty()), BigDecimal.ZERO)) {
@@ -101,6 +109,26 @@ public class LedgerManager {
     }
 
     /**
+     * 更新关联费用状态为已生效
+     * <p>
+     * 规则：结算生效，关联费用状态变为已生效
+     * </p>
+     */
+    private void updateIncludedOtherFeesStatus(PurchaseSettlement settlement) {
+        var otherFeeIds = settlement.getOtherFeeIds();
+        if (CollUtil.isEmpty(otherFeeIds)) {
+            return;
+        }
+
+        var otherFees = otherFeeRepository.findByIdIn(otherFeeIds);
+        for (var otherFee : otherFees) {
+            // 规则：结算生效，关联费用状态变为已生效
+            otherFee.setSettlementFeeStatus(OtherFeeSettlementFeeStatus.ASSOCIATED_EFFECTIVE);
+            otherFeeRepository.save(otherFee);
+        }
+    }
+
+    /**
      * 检查是否可创建内部交易台账
      * <p>
      * 规则：业务模式=国内采购出口 & 订舱状态=生效 & 台账不存在
@@ -136,7 +164,7 @@ public class LedgerManager {
      * </p>
      */
     public void createIntercompanyLedgerForBooking(DeliveryBooking booking) {
-        AssertionUtils.notNull(booking, "出运订舱不能为空");
+        AssertionUtils.mustNotNull(booking, "出运订舱不能为空");
         AssertionUtils.must(booking.getStatus() == DeliveryBookingStatus.EFFECTIVE, "订舱状态必须为生效");
         AssertionUtils.must(booking.getGoodType() == DeliveryGoodType.MATERIAL, "货物类型必须为物料");
         AssertionUtils.must(booking.getTradeMode() == DeliveryTradeMode.EXPORT, "报关类型必须为出口");
@@ -242,7 +270,7 @@ public class LedgerManager {
      * </p>
      */
     public void deleteLedgersForSettlement(PurchaseSettlement settlement, List<MaterialReceipt> receipts) {
-        AssertionUtils.notNull(settlement, "结算单不能为空");
+        AssertionUtils.mustNotNull(settlement, "结算单不能为空");
 
         for (var receipt : receipts) {
             for (var item : receipt.getItems()) {
@@ -280,7 +308,7 @@ public class LedgerManager {
      * </p>
      */
     public void deleteIntercompanyLedgerForBooking(DeliveryBooking booking) {
-        AssertionUtils.notNull(booking, "出运订舱不能为空");
+        AssertionUtils.mustNotNull(booking, "出运订舱不能为空");
 
         var requests = deliveryRequestRepository.findByDeliveryBookingId(booking.getId());
         if (CollUtil.isEmpty(requests)) {

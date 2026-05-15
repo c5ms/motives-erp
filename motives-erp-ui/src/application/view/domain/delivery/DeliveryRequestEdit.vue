@@ -1,6 +1,6 @@
 <template>
   <app-page :is-loading="detail.isLoading" :is-ready="detail.isReady">
-    <hero-header :title="detail.data?.no ?? '出运委托'">
+    <hero-header :title="detail.data?.no">
       <template #meta>
         <div class="space-x-1">
           <span>{{ SysDictionary.DeliveryType.findLabel(detail.data?.deliveryType) }}</span>
@@ -8,10 +8,14 @@
           <span>{{ SysDictionary.DeliveryTradeMode.findLabel(detail.data?.tradeMode) }}</span>
           <span>·</span>
           <span>{{ detail.data?.customerVo?.shortName ?? detail.data?.customerVo?.name ?? '-' }}</span>
+          <span>·</span>
+          <span>{{ SysDictionary.Incoterms.findLabel(detail.data?.incoterms) }}</span>
         </div>
       </template>
       <template #stats>
         <hero-stat label="状态">{{ SysDictionary.DeliveryRequestStatus.findLabel(detail.data?.status) }}</hero-stat>
+        <hero-stat label="物流状态">{{ SysDictionary.CompleteStatus.findLabel(detail.data?.deliveryStatus) }}</hero-stat>
+        <hero-stat label="报关状态">{{ SysDictionary.CompleteStatus.findLabel(detail.data?.customsStatus) }}</hero-stat>
         <hero-stat label="总毛重">{{ detail.data?.totalGrossWeight ?? 0 }}</hero-stat>
         <hero-stat label="总净重">{{ detail.data?.totalNetWeight ?? 0 }}</hero-stat>
         <hero-stat label="总纸箱">{{ detail.data?.totalCarton ?? 0 }}</hero-stat>
@@ -41,7 +45,7 @@
           <el-form ref="requestFormRef" :disabled="formDisabled" :model="detail.data" class="grid grid-cols-4 pr-24" label-width="8em">
             <el-form-item label="发票号" prop="invoiceNo">
               <template v-if="detail.data?.deliveryType === 'MATERIAL'">
-                <el-input v-model="detail.data!.invoiceNo" clearable maxlength="100" placeholder="请输入发票号" />
+                <el-input v-model="detail.data!.invoiceNo" clearable maxlength="100"  />
               </template>
               <template v-else>
                 <div>{{ invoiceNoDisplay }}</div>
@@ -53,17 +57,32 @@
             <el-form-item label="买方" prop="buyerId">
               <span>{{ detail.data?.buyer?.shortName }}</span>
             </el-form-item>
-            <el-form-item label="报关模式" prop="tradeMode">
-              <app-dict-select v-model="detail.data!.tradeMode" :dictionary="SysDictionary.DeliveryTradeMode" clearable />
+            <el-form-item :rules="[{ required: true, message: '请选择运输方式' }]" label="运输方式" prop="transportType">
+              <app-dict-select v-model="detail.data!.transportType" :dictionary="SysDictionary.TransportType"  />
             </el-form-item>
             <el-form-item label="船期" prop="shipDate">
               <el-date-picker v-model="detail.data!.shipDate" format="YYYY-MM-DD" type="date" value-format="YYYY-MM-DD" />
             </el-form-item>
             <el-form-item label="启运港" prop="portOfLoading">
-              <app-dict-select v-model="detail.data!.portOfLoading" :dictionary="BizDictionary.Port" clearable placeholder="请选择启运港" />
+              <app-dict-select v-model="detail.data!.portOfLoading" :dictionary="BizDictionary.Port" clearable  />
             </el-form-item>
             <el-form-item label="目的港" prop="portOfDestination">
-              <app-dict-select v-model="detail.data!.portOfDestination" :dictionary="BizDictionary.Port" clearable placeholder="请选择目的港" />
+              <app-dict-select v-model="detail.data!.portOfDestination" :dictionary="BizDictionary.Port" clearable  />
+            </el-form-item>
+            <el-form-item label="申报地海关" prop="customMaster">
+              <app-dict-select v-model="detail.data!.customMaster" :dictionary="BizDictionary.Customs" clearable  />
+            </el-form-item>
+            <el-form-item label="进出境海关" prop="ieCustom">
+              <app-dict-select v-model="detail.data!.ieCustom" :dictionary="BizDictionary.Customs" clearable  />
+            </el-form-item>
+            <el-form-item label="启运国/运抵国" prop="tradeCountry">
+              <app-dict-select v-model="detail.data!.tradeCountry" :dictionary="BizDictionary.Country" clearable  />
+            </el-form-item>
+            <el-form-item label="经停港/指运港" prop="distinatePort">
+              <app-dict-select v-model="detail.data!.distinatePort" :dictionary="BizDictionary.Port" clearable  />
+            </el-form-item>
+            <el-form-item label="入境/出境口岸" prop="entyPortCode">
+              <app-dict-select v-model="detail.data!.entyPortCode" :dictionary="BizDictionary.Port" clearable  />
             </el-form-item>
             <el-form-item label="发货人" prop="shipper">
               <el-input v-model="detail.data!.shipper" clearable maxlength="100" />
@@ -76,9 +95,6 @@
             </el-form-item>
             <el-form-item label="装货联系人" prop="loadingContact">
               <el-input v-model="detail.data!.loadingContact" clearable maxlength="100" />
-            </el-form-item>
-            <el-form-item :rules="[{ required: true, message: '请选择运输方式' }]" label="运输方式" prop="transportType">
-              <app-dict-select v-model="detail.data!.transportType" :dictionary="SysDictionary.TransportType" placeholder="请选择运输方式" />
             </el-form-item>
             <el-form-item label="集装箱规格" prop="containerType">
               <el-input v-model="detail.data!.containerType" clearable maxlength="100" />

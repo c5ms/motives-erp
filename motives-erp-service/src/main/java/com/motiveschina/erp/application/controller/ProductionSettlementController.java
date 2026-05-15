@@ -1,7 +1,9 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
+import com.motiveschina.erp.application.model.dto.OtherFeeDto;
 import com.motiveschina.erp.application.model.dto.ProductionSettlementDto;
+import com.motiveschina.erp.application.model.command.ProductionSettlementAllocateOtherFeeCommand;
 import com.motiveschina.erp.application.model.dto.ProductionSettlementFeeDto;
 import com.motiveschina.erp.application.model.query.ProductionSettlementQuery;
 import com.motiveschina.erp.application.service.ProductionSettlementService;
@@ -129,5 +131,37 @@ public class ProductionSettlementController {
     @PostMapping("productionSettlement.delete")
     public void delete(@Parameter(description = "ID") @RequestParam Long id) {
         service.delete(id);
+    }
+
+    @Operation(summary = "查询可关联费用列表")
+    @GetMapping("productionSettlement.listAvailableOtherFees")
+    public List<OtherFeeDto> listAvailableOtherFees(
+        @Parameter(description = "结算单ID") @RequestParam Long settlementId) {
+        return service.listAvailableOtherFees(settlementId);
+    }
+
+    @Operation(summary = "费用关联加工费结算")
+    @PostMapping("productionSettlement.includeOtherFee")
+    public ProductionSettlementDto includeOtherFee(
+        @Parameter(description = "结算单ID") @RequestParam Long settlementId,
+        @Parameter(description = "费用登记ID") @RequestParam Long otherFeeId) {
+        return service.includeOtherFee(settlementId, otherFeeId);
+    }
+
+    @Operation(summary = "移除费用关联")
+    @PostMapping("productionSettlement.removeOtherFee")
+    public ProductionSettlementDto removeOtherFee(
+        @Parameter(description = "结算单ID") @RequestParam Long settlementId,
+        @Parameter(description = "费用登记ID") @RequestParam Long otherFeeId) {
+        return service.removeOtherFee(settlementId, otherFeeId);
+    }
+
+    @Operation(summary = "分摊费用到出货单")
+    @PostMapping("productionSettlement.allocateOtherFee")
+    public ProductionSettlementDto allocateOtherFee(
+        @Parameter(description = "结算单ID") @RequestParam Long settlementId,
+        @Parameter(description = "费用登记ID") @RequestParam Long otherFeeId,
+        @Valid @RequestBody List<ProductionSettlementAllocateOtherFeeCommand.Item> allocations) {
+        return service.allocateOtherFee(settlementId, otherFeeId, allocations);
     }
 }

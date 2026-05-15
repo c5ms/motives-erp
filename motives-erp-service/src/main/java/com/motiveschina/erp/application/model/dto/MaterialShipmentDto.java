@@ -37,7 +37,7 @@ public class MaterialShipmentDto {
     private Long contractId;
 
     @Schema(description = "采购单", accessMode = Schema.AccessMode.READ_ONLY)
-    private PurchaseOrderVo contract;
+    private PurchaseOrderVo purchaseOrder;
 
     @Schema(description = "物料", accessMode = Schema.AccessMode.READ_ONLY)
     private MaterialVo material;
@@ -75,8 +75,7 @@ public class MaterialShipmentDto {
     @Schema(description = "总金额")
     private BigDecimal totalAmount;
 
-    @Schema(description = "加价后总金额")
-    private BigDecimal adjustedAmount;
+
 
     @Schema(description = "合同单价")
     private BigDecimal contractUnitPrice;
@@ -106,10 +105,10 @@ public class MaterialShipmentDto {
     private BigDecimal clearanceUnitPrice;
 
     @Schema(description = "报关税率(%)")
-    private BigDecimal customsTaxRate;
+    private BigDecimal tariffRate;
 
     @Schema(description = "报关税金 = 清关单价 × 税率 × 数量（按合同币种）")
-    private BigDecimal customsTaxAmount;
+    private BigDecimal tariffAmount;
 
     @Schema(description = "是否已到仓")
     private Boolean isStocked;
@@ -129,9 +128,6 @@ public class MaterialShipmentDto {
     @Schema(description = "分票标注")
     private String splitLabel;
 
-    @Schema(description = "价格条款（取自采购单）")
-    private String incoterms;
-
     @Schema(description = "品牌")
     private String brand;
 
@@ -140,12 +136,6 @@ public class MaterialShipmentDto {
 
     @Schema(description = "往来账户（公司抬头/卖方）", accessMode = Schema.AccessMode.READ_ONLY)
     private CompanyVo company;
-
-    @Schema(description = "人民币汇率（CNY对USD）")
-    private BigDecimal cnyExchangeRate;
-
-    @Schema(description = "人民币总金额")
-    private BigDecimal cnyAmount;
 
     @Schema(description = "项号（报关/发票等排序合并用）")
     private Integer itemNo;

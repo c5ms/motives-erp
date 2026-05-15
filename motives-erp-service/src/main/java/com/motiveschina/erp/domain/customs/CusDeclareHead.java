@@ -20,6 +20,10 @@ import java.util.List;
 @FieldNameConstants
 public class CusDeclareHead extends AbstractDomainRoot {
 
+    /** 报关受理ID（直接关联报关受理） */
+    @Column(name = "customs_declaration_id")
+    private Long customsDeclarationId;
+
     /** 录入单位名称 */
     @Column(name = "input_etps_name", length = 255)
     private String inputEtpsName;

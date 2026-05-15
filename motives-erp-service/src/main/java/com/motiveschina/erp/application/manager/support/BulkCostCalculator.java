@@ -204,7 +204,10 @@ public class BulkCostCalculator {
 
     private BigDecimal getConversionRateByMaterialId(Long materialId) {
         var material = materialRepository.findById(materialId).orElse(null);
-        return material != null && material.getConversionRate() != null ? material.getConversionRate() : BigDecimal.ONE;
+        if (material == null || material.getConversionRate() == null || material.getConversionRate().compareTo(BigDecimal.ZERO) == 0) {
+            return BigDecimal.ONE;
+        }
+        return material.getConversionRate();
     }
 
     /**

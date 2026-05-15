@@ -14,6 +14,7 @@ import com.motiveschina.erp.domain.inventory.transfer.StockTransferOrder;
 import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
 import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
+import com.motiveschina.erp.domain.material.receive.MaterialReceiptReceiveStatus;
 import com.motiveschina.erp.domain.material.receive.MaterialReceiptStatus;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
@@ -144,9 +145,9 @@ public class ProductionManager {
 
         // 规则：只有 DRAFT 状态可以提交
         AssertionUtils.must(schedule.getStatus() == ProductionScheduleStatus.DRAFT, "只有草稿状态的排产可以提交");
-        AssertionUtils.notNull(schedule.getFactory(), "请先设置排产工厂");
-        AssertionUtils.notNull(schedule.getDeliveryDate(), "请先设置工厂交期");
-        AssertionUtils.notNull(schedule.getUnitPrice(), "请先设置加工单价");
+        AssertionUtils.mustNotNull(schedule.getFactory(), "请先设置排产工厂");
+        AssertionUtils.mustNotNull(schedule.getDeliveryDate(), "请先设置工厂交期");
+        AssertionUtils.mustNotNull(schedule.getUnitPrice(), "请先设置加工单价");
         AssertionUtils.must(schedule.getScheduleQty() != null && schedule.getScheduleQty() > 0, "请先设置排产数量");
 
         schedule.setStatus(ProductionScheduleStatus.EFFECTIVE);
@@ -326,7 +327,7 @@ public class ProductionManager {
 
             var purchaseReceived = materialBatchRepository.findByProductionMaterialRequestId(pmrId)
                 .stream()
-                .filter(item -> item.getMaterialReceipt().getStatus() == MaterialReceiptStatus.EFFECTIVE)
+                .filter(item -> item.getMaterialReceipt().getReceiveStatus() == MaterialReceiptReceiveStatus.RECEIVED)
                 .map(item -> item.getReceiveQty() != null ? item.getReceiveQty() : BigDecimal.ZERO)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 

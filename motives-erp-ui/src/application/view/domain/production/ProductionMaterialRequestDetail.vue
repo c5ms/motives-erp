@@ -3,19 +3,19 @@
     <div v-if="isLoading" class="text-center py-12">加载中...</div>
     <div v-else class="space-y-4 p-4">
       <app-panel title="采购收货来源" :icon="ShoppingCart">
-        <div v-if="receiptItems.length > 0" class="mb-2 text-sm text-gray-500">
-          小计: {{ formatNumber(receiptTotal) }}
-        </div>
         <el-table :data="receiptItems" border empty-text="暂无采购收货记录" show-overflow-tooltip size="small">
           <el-table-column label="收货单编号" min-width="120" v-slot="{ row }">
             <material-receipt-link v-if="row.materialReceiptId" :id="row.materialReceiptId" :no="row.materialReceiptNo" />
           </el-table-column>
-          <el-table-column label="收货数量" prop="receiveQty" align="right" min-width="100" :formatter="appGridFormatter.number(2)" />
-          <el-table-column label="状态" prop="materialReceiptStatus" min-width="80" v-slot="{ row }">
-            <app-dict-render :dictionary="SysDictionary.MaterialReceiptStatus" :value="row.materialReceiptStatus" />
+          <el-table-column label="入库数量" prop="receiveQty" align="right" min-width="100" :formatter="appGridFormatter.number(2)" />
+          <el-table-column label="批次日期" prop="materialReceiptBatchDate" min-width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
+          <el-table-column label="供应商" prop="supplier.shortName" min-width="100" />
+          <el-table-column label="采购合同编号" min-width="120" v-slot="{ row }">
+            <purchase-order-link v-if="row.purchaseOrder?.id" :contract-id="row.purchaseOrder.id" :contract-no="row.purchaseOrder.no?.toString()" />
           </el-table-column>
           <el-table-column label="收货工厂" prop="receiveFactory.shortName" min-width="100" />
-          <el-table-column label="批次日期" prop="materialReceiptBatchDate" min-width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
+          <el-table-column label="物料" prop="material.invoiceName" min-width="140" />
+          <el-table-column label="备注" prop="remark" min-width="120" />
         </el-table>
       </app-panel>
 
@@ -53,6 +53,7 @@ import productionMaterialRequestApi from '@/application/api/productionMaterialRe
 import type { MaterialBatchDto } from '@/application/model/dto/MaterialBatchDto.ts';
 import type { MaterialTransferScheduleDto } from '@/application/model/dto/MaterialTransferScheduleDto.ts';
 import MaterialReceiptLink from '@/application/view/support/link/MaterialReceiptLink.vue';
+import PurchaseOrderLink from '@/application/view/support/link/PurchaseOrderLink.vue';
 import StockTransferOrderLink from '@/application/view/support/link/StockTransferOrderLink.vue';
 
 const props = defineProps<{
@@ -71,12 +72,6 @@ watch(show, v => emits('update:modelValue', v));
 const isLoading = ref(false);
 const receiptItems = ref<MaterialBatchDto[]>([]);
 const transferSchedules = ref<MaterialTransferScheduleDto[]>([]);
-
-const receiptTotal = computed(() => {
-  return receiptItems.value
-    .filter(item => item.materialReceiptStatus === 'EFFECTIVE')
-    .reduce((sum, item) => sum + (item.receiveQty ?? 0), 0);
-});
 
 const transferTotal = computed(() => {
   return transferSchedules.value

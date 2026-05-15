@@ -42,33 +42,36 @@
       <template #data>
         <el-table :data="requestGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip @selection-change="(rows: DeliveryRequestDto[]) => requestGrid.select(rows)">
           <el-table-column type="selection" width="55" align="center" />
-          <el-table-column label="出运委托号" prop="no" width="130" :formatter="appGridFormatter.link(handleOpenDetail)" />
-          <el-table-column label="订舱编号" prop="deliveryBookingVo.no" width="120" />
+          <el-table-column label="出运委托号" prop="no" width="130" fixed="left" :formatter="appGridFormatter.link(handleOpenDetail)" />
+          <el-table-column label="状态" prop="status" width="85" align="center" :formatter="appGridFormatter.dict(SysDictionary.DeliveryRequestStatus)" />
+          <el-table-column label="物流状态" prop="deliveryStatus" width="85" align="center" :formatter="appGridFormatter.dict(SysDictionary.CompleteStatus)" />
+          <el-table-column label="报关状态" prop="customsStatus" width="85" align="center" :formatter="appGridFormatter.dict(SysDictionary.CompleteStatus)" />
+          <el-table-column label="船期" prop="shipDate" width="105" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
           <el-table-column label="客户" prop="customerVo.shortName" width="95" />
           <el-table-column label="买方" prop="buyer.shortName" width="95" :formatter="appGridFormatter.onEmpty('-')" />
           <el-table-column label="卖方" prop="seller.shortName" width="95" :formatter="appGridFormatter.onEmpty('-')" />
+          <el-table-column label="订舱编号" prop="deliveryBookingVo.no" width="120" />
+          <el-table-column label="报关受理号" prop="customsDeclarationNo" width="120" :formatter="appGridFormatter.onEmpty('-')" />
           <el-table-column label="业务模式" prop="businessMode" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.BusinessMode)" />
           <el-table-column label="货物类型" prop="deliveryType" width="85" align="center" :formatter="appGridFormatter.dict(SysDictionary.DeliveryType)" />
           <el-table-column label="报关模式" prop="tradeMode" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.DeliveryTradeMode)" />
           <el-table-column label="启运港" prop="portOfLoading" width="90" :formatter="appGridFormatter.dict(bizDictionary.Port)" />
           <el-table-column label="目的港" prop="portOfDestination" width="90" :formatter="appGridFormatter.dict(bizDictionary.Port)" />
-          <el-table-column label="船期" prop="shipDate" width="105" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
           <el-table-column label="发票号" prop="invoiceNo" min-width="140" :formatter="appGridFormatter.onEmpty('-')" />
-          <el-table-column label="总毛重" prop="totalGrossWeight" width="85" align="right" />
-          <el-table-column label="总净重" prop="totalNetWeight" width="85" align="right" />
+          <el-table-column label="总毛重" prop="totalGrossWeight" width="75" align="right" />
+          <el-table-column label="总净重" prop="totalNetWeight" width="75" align="right" />
           <el-table-column label="总纸箱" prop="totalCarton" width="75" align="right" />
-          <el-table-column label="总体积" prop="totalVolume" width="80" align="right" />
-          <el-table-column label="总价值" prop="totalValue" width="95" align="right" :formatter="appGridFormatter.number(2)" />
+          <el-table-column label="总体积" prop="totalVolume" width="75" align="right" />
+          <el-table-column label="总价值" prop="totalValue" width="110" align="right" :formatter="appGridFormatter.number(2)" />
           <el-table-column label="运输方式" prop="transportType" width="90" :formatter="appGridFormatter.dict(SysDictionary.TransportType)" />
-          <el-table-column label="集装箱规格" prop="containerType" width="95" show-overflow-tooltip />
+          <el-table-column label="集装箱规格" prop="containerType" min-width="120" show-overflow-tooltip />
           <el-table-column label="集装箱数量" prop="containerQuantity" width="95" align="right" />
-          <el-table-column label="装箱方式" prop="packingDescription" width="90" show-overflow-tooltip />
+          <el-table-column label="装箱方式" prop="packingDescription" min-width="120" show-overflow-tooltip />
           <el-table-column label="装箱顺序" prop="packingSequence" width="85" align="right" />
           <el-table-column label="订舱箱型" prop="containerMode" width="85" align="center" :formatter="(_: DeliveryRequestDto, __: unknown, cell: string) => (cell === 'LCL' ? '拼箱' : cell === 'FCL' ? '整箱' : (cell ?? ''))" />
           <el-table-column label="预排箱号" prop="prePackingNo" width="95" show-overflow-tooltip />
           <el-table-column label="实际箱号" prop="actualPackingNo" width="95" show-overflow-tooltip />
           <el-table-column label="备注" prop="remark" min-width="90" show-overflow-tooltip />
-          <el-table-column label="状态" prop="status" width="85" align="center" :formatter="appGridFormatter.dict(SysDictionary.DeliveryRequestStatus)" />
         </el-table>
       </template>
     </app-grid-view>
@@ -101,6 +104,9 @@
           </el-form-item>
           <el-form-item label="报关模式" prop="tradeMode">
             <app-dict-select v-model="requestCreator.data.tradeMode" :dictionary="SysDictionary.DeliveryTradeMode" clearable placeholder="默认出口" class="w-full" />
+          </el-form-item>
+          <el-form-item :rules="[{ required: true, message: '请选择价格条款' }]" label="价格条款" prop="incoterms">
+            <app-dict-select v-model="requestCreator.data.incoterms" :dictionary="SysDictionary.Incoterms" clearable placeholder="请选择价格条款" class="w-full" />
           </el-form-item>
           <el-form-item :rules="[{ required: true, message: '请选择运输方式' }]" label="运输方式" prop="transportType">
             <app-dict-select v-model="requestCreator.data.transportType" :dictionary="SysDictionary.TransportType" placeholder="请选择运输方式" class="w-full" />
@@ -180,6 +186,7 @@ function handleCreate() {
     buyerId: undefined as unknown as number,
     sellerId: undefined as unknown as number,
     deliveryType: undefined,
+    incoterms: undefined,
     shipDate: undefined,
     transportType: undefined,
   });

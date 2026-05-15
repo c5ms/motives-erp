@@ -113,6 +113,10 @@ public class PaymentRequest extends AbstractDomainRoot {
     @Column(name = "advance_remaining_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal advanceRemainingAmount;
 
+    /** 已付款费用关联扣除金额 */
+    @Column(name = "paid_other_fee_offset_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal paidOtherFeeOffsetAmount;
+
     public void submit() {
         AssertionUtils.must(this.status == PaymentRequestStatus.DRAFT, "只有草稿可提交");
         this.status = PaymentRequestStatus.SUBMITTED;

@@ -79,8 +79,8 @@ public class CostManager {
      * </p>
      */
     public List<BulkMaterialCost> calculateMaterialCosts(BulkShipment shipment) {
-        AssertionUtils.notNull(shipment, "出货单不能为空");
-        AssertionUtils.notNull(shipment.getProductionSchedule(), "出货单未关联排产");
+        AssertionUtils.mustNotNull(shipment, "出货单不能为空");
+        AssertionUtils.mustNotNull(shipment.getProductionSchedule(), "出货单未关联排产");
         AssertionUtils.must(CollUtil.isNotEmpty(shipment.getItems()), "出货明细不能为空");
 
         var schedule = shipment.getProductionSchedule();
@@ -112,11 +112,11 @@ public class CostManager {
      * </p>
      */
     public void submitBulkCost(BulkCost cost) {
-        AssertionUtils.notNull(cost, "成本单不能为空");
+        AssertionUtils.mustNotNull(cost, "成本单不能为空");
 
         for (var mc : cost.getMaterialCosts()) {
-            AssertionUtils.notNull(mc.getBulkShipment(), "物料出货单不能为空");
-            AssertionUtils.notNull(mc.getBulkShipment().getShipDate(), "出货日期不能为空");
+            AssertionUtils.mustNotNull(mc.getBulkShipment(), "物料出货单不能为空");
+            AssertionUtils.mustNotNull(mc.getBulkShipment().getShipDate(), "出货日期不能为空");
             mc.setShipDate(mc.getBulkShipment().getShipDate());
             submitBulkMaterialCost(mc);
         }
@@ -186,7 +186,7 @@ public class CostManager {
      * </p>
      */
     public void revokeBulkCost(BulkCost cost) {
-        AssertionUtils.notNull(cost, "成本单不能为空");
+        AssertionUtils.mustNotNull(cost, "成本单不能为空");
 
         for (var mc : cost.getMaterialCosts()) {
             revokeBulkMaterialCost(mc);

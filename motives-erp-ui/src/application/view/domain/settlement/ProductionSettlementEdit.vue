@@ -42,9 +42,9 @@
 
       <ProductionSettlementContractFees v-if="detail.data" :can-edit="canEdit" :settlement-id="detail.data.id!" :contract-fees="detail.data.contractFees" :contract-fee-ids="detail.data.contractFeeIds" @changed="load" />
 
-      <ProductionSettlementShipments v-if="detail.data" :can-edit="canEdit" :settlement="detail.data" @changed="load" />
+      <ProductionSettlementShipments v-if="detail.data" ref="shipmentsRef" :can-edit="canEdit" :settlement="detail.data" @changed="load" />
 
-      <ProductionSettlementFees v-if="detail.data" :settlement="detail.data" />
+      <ProductionSettlementOtherFees v-if="detail.data" :settlement="detail.data" :can-edit="canEdit" @changed="load" />
 
       <ProductionSettlementInvoiceNotice :settlement="detail.data" />
     </div>
@@ -52,7 +52,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 import { Check, Delete, RefreshLeft } from '@element-plus/icons-vue';
 import AppPage from '@/framework/layout/AppPage.vue';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
@@ -68,7 +68,7 @@ import ProductionSettlementInfo from './ProductionSettlementInfo.vue';
 import ProductionSettlementContractInfo from './ProductionSettlementContractInfo.vue';
 import ProductionSettlementContractFees from './ProductionSettlementContractFees.vue';
 import ProductionSettlementShipments from './ProductionSettlementShipments.vue';
-import ProductionSettlementFees from './ProductionSettlementFees.vue';
+import ProductionSettlementOtherFees from './ProductionSettlementOtherFees.vue';
 import ProductionSettlementInvoiceNotice from './ProductionSettlementInvoiceNotice.vue';
 import AppTag from '@/framework/component/AppTag.vue';
 
@@ -76,6 +76,7 @@ const props = defineProps<{ id: number }>();
 const emits = defineEmits<{ (e: 'saved'): void; (e: 'deleted'): void }>();
 
 const detail = useDataDetail<ProductionSettlementDto>();
+const shipmentsRef = useTemplateRef<{ loadShipments: () => void }>('shipmentsRef');
 
 const canEdit = computed(() => !!detail.data?.$action?.edit);
 
@@ -100,6 +101,7 @@ const load = async () => {
     detail.startLoading();
     const data = await productionSettlementApi.getById(props.id);
     detail.load(data);
+    shipmentsRef.value?.loadShipments();
   } finally {
     detail.finishLoading();
   }

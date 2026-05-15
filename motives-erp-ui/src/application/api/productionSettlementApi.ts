@@ -2,6 +2,7 @@ import client from '@/framework/util/apiClient.ts';
 import type { ProductionSettlementDto } from '@/application/model/dto/ProductionSettlementDto.ts';
 import type { ProductionSettlementFeeDto } from '@/application/model/dto/ProductionSettlementFeeDto.ts';
 import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto.ts';
+import type { OtherFeeDto } from '@/application/model/dto/OtherFeeDto';
 import type { ProductionSettlementQuery } from '@/application/model/query/ProductionSettlementQuery.ts';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
@@ -62,6 +63,22 @@ const productionSettlementApi = {
 
   revoke(id: number) {
     return client.post<ProductionSettlementDto>(`productionSettlement.revoke?id=${id}`);
+  },
+
+  listAvailableOtherFees(id: number) {
+    return client.get<OtherFeeDto[]>('productionSettlement.listAvailableOtherFees', { settlementId: id });
+  },
+
+  includeOtherFee(id: number, otherFeeId: number) {
+    return client.post<ProductionSettlementDto>(`productionSettlement.includeOtherFee?settlementId=${id}&otherFeeId=${otherFeeId}`);
+  },
+
+  removeOtherFee(id: number, otherFeeId: number) {
+    return client.post<ProductionSettlementDto>(`productionSettlement.removeOtherFee?settlementId=${id}&otherFeeId=${otherFeeId}`);
+  },
+
+  allocateOtherFee(settlementId: number, otherFeeId: number, allocations: Array<{ shipmentId: number; amount: number; remark?: string }>) {
+    return client.post<ProductionSettlementDto>(`productionSettlement.allocateOtherFee?settlementId=${settlementId}&otherFeeId=${otherFeeId}`, allocations);
   },
 };
 

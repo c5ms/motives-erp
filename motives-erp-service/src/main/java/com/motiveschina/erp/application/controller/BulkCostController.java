@@ -9,7 +9,7 @@ import com.motiveschina.erp.application.model.dto.CurrencyExchangeRateDto;
 import com.motiveschina.erp.application.model.dto.OtherFeeSimpleDto;
 import com.motiveschina.erp.application.model.query.BulkCostQuery;
 import com.motiveschina.erp.application.model.command.BulkCostSaveCommand;
-import com.motiveschina.erp.application.model.command.BulkShipmentCustomsTaxRateCommand;
+import com.motiveschina.erp.application.model.command.BulkShipmentTariffRateCommand;
 import com.motiveschina.erp.application.service.BulkCostService;
 import com.motiveschina.erp.domain.bulk.cost.BulkCostExchangeRate;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -166,12 +166,12 @@ public class BulkCostController {
             .toList());
     }
 
-    @Operation(summary = "更新出货单报关税率")
-    @PostMapping("bulkCost.updateCustomsTaxRates")
-    public BulkCostDto updateCustomsTaxRates(
+    @Operation(summary = "更新出货单关税税率")
+    @PostMapping("bulkCost.updateTariffRates")
+    public BulkCostDto updateTariffRates(
             @Parameter(description = "成本单ID") @RequestParam Long costId,
-            @RequestBody List<BulkShipmentCustomsTaxRateCommand> commands) {
-        return service.updateCustomsTaxRates(costId, commands);
+            @RequestBody List<BulkShipmentTariffRateCommand> commands) {
+        return service.updateTariffRates(costId, commands);
     }
 
     }

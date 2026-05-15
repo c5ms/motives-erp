@@ -38,6 +38,11 @@ const BizDictionary = {
     label: '口岸',
     extension: [],
   }),
+  Customs: Dictionary.fromSchema({
+    code: 'Customs',
+    label: '关别',
+    extension: [],
+  }),
   SampleType: Dictionary.fromSchema({
     code: 'SampleType',
     label: '样品类型',

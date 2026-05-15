@@ -1,6 +1,8 @@
 package com.motiveschina.erp.application.actions;
 
+import com.motiveschina.erp.domain.core.model.CompleteStatus;
 import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
+import com.motiveschina.erp.domain.material.receive.MaterialReceiptReceiveStatus;
 import com.motiveschina.erp.domain.material.receive.MaterialReceiptStatus;
 import com.motiveschina.erp.framework.core.action.AbstractActionChecker;
 import com.motiveschina.erp.framework.core.action.Allow;
@@ -19,7 +21,30 @@ public class MaterialReceiptActionChecker extends AbstractActionChecker<Material
         action.setEdit(Allow.allowWhen(isDraft || isCanceled, "只有草稿或已撤销可编辑"));
         action.setSubmit(Allow.allowWhen(isDraft || isCanceled, "只有草稿或已撤销可提交"));
         action.setDelete(Allow.allowWhen(isDraft || isCanceled, "只有草稿或已撤销可删除"));
-        action.setRevoke(Allow.allowWhen(isEffective, "只有已生效可撤销"));
+        action.setRevoke(Allow.allowWhen(canRevoke(receipt), "只有已生效可撤销"));
+        action.setReceive(Allow.allowWhen(canReceive(receipt), "只有草稿或已生效且满足收料条件可收料"));
         return action;
+    }
+
+    public boolean canReceive(MaterialReceipt receipt) {
+        if (receipt.getStatus() != MaterialReceiptStatus.DRAFT 
+            && receipt.getStatus() != MaterialReceiptStatus.EFFECTIVE) {
+            return false;
+        }
+        if (receipt.getReceiveStatus() == MaterialReceiptReceiveStatus.RECEIVED) {
+            return false;
+        }
+        return true;
+    }
+
+    public boolean canRevoke(MaterialReceipt receipt) {
+        if (receipt.getStatus() != MaterialReceiptStatus.EFFECTIVE) {
+            return false;
+        }
+        if (receipt.getReceiveStatus() == MaterialReceiptReceiveStatus.RECEIVED) {
+            return !Boolean.TRUE.equals(receipt.getIsSettled());
+        }
+        return receipt.getItems().stream().noneMatch(item -> 
+            item.getShipmentStatus() == CompleteStatus.ONGOING);
     }
 }

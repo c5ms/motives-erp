@@ -6,6 +6,7 @@ import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.vas.VasBom;
 import com.motiveschina.erp.domain.bulk.vas.VasBomItem;
+import com.motiveschina.erp.domain.core.model.CompleteStatus;
 import com.motiveschina.erp.domain.core.model.InvoiceProgress;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderEntry;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
@@ -13,6 +14,7 @@ import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlement;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
@@ -98,6 +100,10 @@ public class MaterialBatch extends AbstractDomainRoot {
     @JoinColumn(name = "bulk_material_id")
     private BulkMaterial bulkMaterial;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "company_id")
+    private Company company;
+
     @Column(name = "expected_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE, nullable = false)
     private BigDecimal expectedQty;
 
@@ -122,9 +128,6 @@ public class MaterialBatch extends AbstractDomainRoot {
     @Column(name = "contract_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal contractUnitPrice = BigDecimal.ZERO;
 
-    @Column(name = "is_shipped")
-    private Boolean isShipped = false;
-
     @Column(name = "settlement_remark", length = 200)
     private String settlementRemark;
 
@@ -137,12 +140,19 @@ public class MaterialBatch extends AbstractDomainRoot {
     @Column(name = "invoice_status", length = 20)
     private InvoiceProgress invoiceStatus = InvoiceProgress.NONE;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "shipment_status", length = 20)
+    private CompleteStatus shipmentStatus = CompleteStatus.NA;
 
     @Column(name = "remark", length = 500)
     private String remark;
 
     @Column(name = "total_fee_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalFeeAmount = BigDecimal.ZERO;
+
+    // 费用分摊金额
+    @Column(name = "allocated_fee_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal allocatedFeeAmount = BigDecimal.ZERO;
 
     public void tidy() {
         if (receiveQty == null) {
@@ -152,7 +162,8 @@ public class MaterialBatch extends AbstractDomainRoot {
             dispatchQty = BigDecimal.ZERO;
         }
 
-        BigDecimal totalSettledAmount = NumberUtil.add(this.settledAmount, this.totalFeeAmount);
+        // 公式：总结算金额 = 结算金额 + 扣补款 + 费用分摊
+        BigDecimal totalSettledAmount = NumberUtil.add(this.settledAmount, this.totalFeeAmount, this.allocatedFeeAmount);
 
         if (settledQty != null && settledQty.compareTo(BigDecimal.ZERO) > 0 && totalSettledAmount != null) {
             // 公式：开票单价 = 总结算金额 / 结算数量（基本单位单价）

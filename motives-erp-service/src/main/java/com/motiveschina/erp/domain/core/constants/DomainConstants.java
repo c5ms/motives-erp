@@ -33,6 +33,8 @@ public class DomainConstants {
     public static final String BIZ_DELIVERY_REQUEST = "CYWT";
     // 订舱
     public static final String BIZ_DELIVERY_BOOKING = "DC";
+    // 报关受理
+    public static final String BIZ_CUSTOMS_DECLARATION = "BGCLD";
     // 采购单
     public static final String BIZ_MATERIAL_PURCHASE_CONTRACT = "CGHT";
     // 采购单

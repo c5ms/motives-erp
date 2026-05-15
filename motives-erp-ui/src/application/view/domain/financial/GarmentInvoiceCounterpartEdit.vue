@@ -20,6 +20,8 @@
           <el-descriptions-item label="发票号">{{ data.invoiceNo || '-' }}</el-descriptions-item>
           <el-descriptions-item label="出货日期">{{ utils.formatter.date(data.shipDate ?? '', SystemConsts.format_date) }}</el-descriptions-item>
           <el-descriptions-item label="出货数量">{{ data.shipQuantity }}</el-descriptions-item>
+          <el-descriptions-item label="发票单价">{{ utils.formatter.money(data.invoiceUnitPrice ?? 0, { currency: 'CNY', digits: 8 }) }}</el-descriptions-item>
+          <el-descriptions-item label="费用分摊">{{ utils.formatter.money(data.allocatedFeeAmount ?? 0, { currency: 'CNY' }) }}</el-descriptions-item>
           <el-descriptions-item label="客户">{{ data.customer?.shortName }}</el-descriptions-item>
           <el-descriptions-item label="款式">{{ data.style?.styleNo || '-' }}</el-descriptions-item>
           <el-descriptions-item label="出货工厂">{{ data.outboundFactory?.shortName || data.outboundFactory?.name || '-' }}</el-descriptions-item>
@@ -31,7 +33,10 @@
         <div class="mt-4 mb-2">
           <el-descriptions :column="4" border size="small">
             <el-descriptions-item label="物料总金额">{{ utils.formatter.money(data.materialTotalAmount ?? 0, { currency: 'CNY' }) }}</el-descriptions-item>
-            <el-descriptions-item label="加工费金额">{{ utils.formatter.money(data.processingAmount ?? 0, { currency: 'CNY' }) }}</el-descriptions-item>
+            <el-descriptions-item label="加工费金额">
+              <span>{{ utils.formatter.money(data.processingAmount ?? 0, { currency: 'CNY' }) }}</span>
+              <span class="text-gray-400 text-xs ml-2">（加工费单价×出货数量 + 扣补款 + 费用分摊）</span>
+            </el-descriptions-item>
             <el-descriptions-item label="对开发票金额">{{ utils.formatter.money(data.counterpartAmount ?? 0, { currency: 'CNY' }) }}</el-descriptions-item>
             <el-descriptions-item label="差额">
               <span :class="{ 'text-danger': data.differenceAmount && data.differenceAmount !== 0 }">
@@ -81,12 +86,12 @@
             <el-table-column label="合同编号" min-width="80" prop="contractNo"/>
             <el-table-column label="币种" width="60" align="center" prop="currency" :formatter="appGridFormatter.dict(BizDictionary.Currency)"/>
             <el-table-column align="right" label="数量" width="80" prop="qty"/>
-            <el-table-column align="right" label="发票单价" width="80" prop="unitPrice" :formatter="appGridFormatter.moneyFromRow(r => r.currency)"/>
-            <el-table-column align="right" label="对开发票单价" width="80">
-              <template #default="{ row }">
-                {{ utils.formatter.money(row.counterpartUnitPrice ?? 0, row.currency) }}
-              </template>
-            </el-table-column>
+<el-table-column align="right" label="发票单价" width="80" prop="unitPrice" :formatter="appGridFormatter.moneyFromRow(r => r.currency, 8)"/>
+             <el-table-column align="right" label="对开发票单价" width="80">
+               <template #default="{ row }">
+                 {{ utils.formatter.money(row.counterpartUnitPrice ?? 0, { currency: row.currency, digits: 8 }) }}
+               </template>
+             </el-table-column>
             <el-table-column align="right" label="对开发票金额" width="100">
               <template #default="{ row }">
                 <el-input-number

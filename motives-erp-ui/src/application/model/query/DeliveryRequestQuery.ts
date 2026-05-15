@@ -9,4 +9,8 @@ export interface DeliveryRequestQuery {
   shipDateFrom?: string;
   shipDateTo?: string;
   status?: string;
+  goodType?: string;
+  customsDeclarationId?: number;
+  customsStatus?: string;
+  deliveryStatus?: string;
 }

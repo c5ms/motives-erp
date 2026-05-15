@@ -9,6 +9,7 @@ export interface DeliveryRequestDto {
   updateAt?: string;
   deliveryType?: string;
   tradeMode?: string;
+  incoterms?: string;
   customerId?: number;
   customerVo?: Partial<CustomerDto>;
   sellerId?: number;
@@ -19,6 +20,11 @@ export interface DeliveryRequestDto {
   shipDate?: string;
   portOfLoading?: string;
   portOfDestination?: string;
+  customMaster?: string;
+  ieCustom?: string;
+  tradeCountry?: string;
+  distinatePort?: string;
+  entyPortCode?: string;
   no?: string;
   shipper?: string;
   consignee?: string;
@@ -45,5 +51,9 @@ export interface DeliveryRequestDto {
   invoiceNo?: string;
   deliveryOrderId?: number;
   deliveryBookingVo?: Partial<DeliveryBookingDto>;
+  customsDeclarationId?: number;
+  customsDeclarationNo?: string;
   status?: string;
+  deliveryStatus?: string;
+  customsStatus?: string;
 }

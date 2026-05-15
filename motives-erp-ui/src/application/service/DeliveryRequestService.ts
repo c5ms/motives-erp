@@ -15,7 +15,7 @@ function canSubmit(request: DeliveryRequestDto) {
 }
 
 function canRevoke(request: DeliveryRequestDto) {
-  return allTrue([isExisting(request?.id), isStatusEqual(request?.status, DeliveryRequestStatus.PENDING.name)]);
+  return allTrue([isExisting(request?.id), isStatusEqual(request?.status, DeliveryRequestStatus.EFFECTIVE.name)]);
 }
 
 export default {

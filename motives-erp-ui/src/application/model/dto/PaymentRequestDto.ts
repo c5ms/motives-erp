@@ -35,6 +35,7 @@ export interface PaymentRequestDto {
   advanceOffsetTotalAmount?: number;
   advanceConsumedAmount?: number;
   advanceRemainingAmount?: number;
+  paidOtherFeeOffsetAmount?: number;
   status?: string;
   submittedAt?: string;
   paidAt?: string;

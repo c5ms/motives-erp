@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.vo;
 
+import com.motiveschina.erp.domain.material.receive.MaterialReceiptReceiveStatus;
 import com.motiveschina.erp.domain.material.receive.MaterialReceiptStatus;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.model.MaterialCategory;
@@ -32,6 +33,12 @@ public class MaterialReceiptVo {
 
     @Schema(description = "状态")
     private MaterialReceiptStatus status;
+
+    @Schema(description = "收货状态")
+    private MaterialReceiptReceiveStatus receiveStatus;
+
+    @Schema(description = "是否我司负责运输")
+    private Boolean isOwnTransport;
 
     @Schema(description = "是否已结算")
     private Boolean isSettled;

@@ -3,5 +3,6 @@ export interface MaterialReceiptSaveCommand {
   orderNo?: string;
   receiver?: string;
   batchDate?: string;
+  isOwnTransport?: boolean;
   remark?: string;
 }

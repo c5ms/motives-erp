@@ -74,7 +74,7 @@ public class OtherFeeController {
     public java.util.List<OtherFeeSimpleDto> listAvailableForCost() {
         return otherFeeRepository.findAll().stream()
             .filter(f -> f.getStatus() == OtherFeeStatus.SUBMITTED)
-            .filter(f -> f.getCostStatus() == null || f.getCostStatus() == OtherFeeCostStatus.NOT_INCLUDED)
+            .filter(f -> f.getCostStatus() == null || f.getCostStatus() == OtherFeeCostStatus.NOT_ASSOCIATED)
             .map(this::toSimpleDto)
             .toList();
     }

@@ -43,6 +43,9 @@ public class GarmentInvoiceCounterpartConverter {
             dto.setSettledQty(entity.getShipment().getSettledQty());
             dto.setSettledUnitPrice(entity.getShipment().getSettledUnitPrice());
             dto.setTotalFeeAmount(entity.getShipment().getTotalFeeAmount());
+            dto.setAllocatedFeeAmount(entity.getShipment().getAllocatedFeeAmount());
+            dto.setSettledAmount(entity.getShipment().getSettledAmount());
+            dto.setInvoiceUnitPrice(entity.getShipment().getInvoiceUnitPrice());
         }
 
         if (entity.getCompany() != null) {
@@ -58,9 +61,23 @@ public class GarmentInvoiceCounterpartConverter {
             dto.setStyle(modelMapper.map(entity.getStyle(), StyleVo.class));
         }
 
-        dto.setStatus(entity.getStatus() != null ? entity.getStatus().name() : null);
-        dto.setMaterialTotalAmount(entity.getMaterialTotalAmount());
-        dto.setProcessingAmount(entity.getProcessingAmount());
+dto.setStatus(entity.getStatus() != null ? entity.getStatus().name() : null);
+         dto.setMaterialTotalAmount(entity.getMaterialTotalAmount());
+         // 公式：加工费 = 结算金额 + 扣补款总额 + 费用分摊
+         BigDecimal processingAmount = BigDecimal.ZERO;
+         if (entity.getShipment() != null) {
+             var shipment = entity.getShipment();
+             if (shipment.getSettledAmount() != null) {
+                 processingAmount = processingAmount.add(shipment.getSettledAmount());
+             }
+             if (shipment.getTotalFeeAmount() != null) {
+                 processingAmount = processingAmount.add(shipment.getTotalFeeAmount());
+             }
+             if (shipment.getAllocatedFeeAmount() != null) {
+                 processingAmount = processingAmount.add(shipment.getAllocatedFeeAmount());
+             }
+         }
+         dto.setProcessingAmount(processingAmount);
         dto.setCounterpartAmount(entity.getCounterpartAmount());
         dto.setCounterpartDate(entity.getCounterpartDate());
         dto.setOperator(entity.getOperator());
@@ -83,9 +100,7 @@ public class GarmentInvoiceCounterpartConverter {
             if (entity.getMaterialTotalAmount() != null) {
                 total = total.add(entity.getMaterialTotalAmount());
             }
-            if (entity.getProcessingAmount() != null) {
-                total = total.add(entity.getProcessingAmount());
-            }
+            total = total.add(processingAmount);
             difference = entity.getCounterpartAmount().subtract(total);
         }
         dto.setDifferenceAmount(difference);
