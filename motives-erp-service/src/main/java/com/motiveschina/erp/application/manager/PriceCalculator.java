@@ -84,10 +84,10 @@ public class PriceCalculator {
      */
     public void recalculateAllPricesForShipmentOrder(ShipmentOrder order, List<BulkShipment> bulkShipments, List<MaterialShipment> materialShipments) {
         if (order == null) return;
-        
+
         // 规则：只有 needCustoms=true 才需要计算价格
         if (!Boolean.TRUE.equals(order.getNeedCustoms())) return;
-        
+
         // 规则：报关日期为空时不计算（等待后续填写）
         if (order.getCustomsDate() == null) return;
 
@@ -255,12 +255,8 @@ public class PriceCalculator {
         AssertionUtils.mustNotNull(shipment, "物料出运不能为空");
 
         // 1. 计算成本单价（原币）
-        // 规则：开票单价优先，合同单价兜底
-        var receiptItem = shipment.getMaterialBatch();
-        var invoiceUnitPrice = receiptItem != null ? receiptItem.getInvoiceUnitPrice() : null;
-        var baseUnitPrice = (invoiceUnitPrice != null && NumberUtil.isGreater(invoiceUnitPrice, BigDecimal.ZERO))
-            ? invoiceUnitPrice
-            : shipment.getContractUnitPrice();
+        // 规则：成本价 = 合同价
+        var baseUnitPrice = shipment.getContractUnitPrice();
         AssertionUtils.must(NumberUtil.isGreater(baseUnitPrice, BigDecimal.ZERO), "基础单价不能为空，请确认物料的开票单价或合同单价已配置");
 
         var purchaseOrder = shipment.getPurchaseOrder();
