@@ -1,17 +1,13 @@
 package com.motiveschina.erp.domain.financial.otherfee;
 
-import com.motiveschina.erp.domain.core.model.FeeType;
-import com.motiveschina.erp.domain.financial.payment.PaymentRequest;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.model.FeeType;
 import com.motiveschina.erp.domain.core.model.PayeeType;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
+import com.motiveschina.erp.domain.financial.payment.PaymentRequest;
 import com.motiveschina.erp.domain.sys.company.Company;
-import com.motiveschina.erp.domain.sys.partner.Customer;
-import com.motiveschina.erp.domain.sys.partner.Factory;
-import com.motiveschina.erp.domain.sys.partner.Forwarder;
-import com.motiveschina.erp.domain.sys.partner.Supplier;
-import com.motiveschina.erp.domain.sys.partner.ThirdCompany;
+import com.motiveschina.erp.domain.sys.partner.*;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;

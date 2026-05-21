@@ -5,7 +5,7 @@ import com.motiveschina.erp.application.model.dto.ProductionTransferDto;
 import com.motiveschina.erp.application.model.query.ProductionTransferQuery;
 import com.motiveschina.erp.application.manager.ProductionManager;
 import com.motiveschina.erp.application.infra.ServiceUtils;
-import com.motiveschina.erp.domain.customs.SasNptsEmlHeadRepository;
+import com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlHeadRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.production.transfer.ProductionTransfer;
 import com.motiveschina.erp.domain.production.transfer.ProductionTransferMode;

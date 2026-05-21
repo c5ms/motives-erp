@@ -2,10 +2,10 @@ package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.BulkMaterialCostFreightDto;
 import com.motiveschina.erp.domain.bulk.cost.BulkFreightCost;
-import com.motiveschina.erp.domain.delivery.booking.DeliveryBooking;
-import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingRepository;
-import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
-import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
+import com.motiveschina.erp.domain.shipment.logistics.LogisticsAcceptance;
+import com.motiveschina.erp.domain.shipment.logistics.LogisticsAcceptanceRepository;
+import com.motiveschina.erp.domain.shipment.order.ShipmentOrder;
+import com.motiveschina.erp.domain.shipment.order.ShipmentOrderRepository;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -16,8 +16,8 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class BulkMaterialCostFreightConverter {
 
-    private final DeliveryRequestRepository deliveryRequestRepository;
-    private final DeliveryBookingRepository deliveryBookingRepository;
+    private final ShipmentOrderRepository shipmentOrderRepository;
+    private final LogisticsAcceptanceRepository logisticsAcceptanceRepository;
 
     public BulkMaterialCostFreightDto toDto(BulkFreightCost entity) {
         if (entity == null) return null;
@@ -26,7 +26,7 @@ public class BulkMaterialCostFreightConverter {
         dto.setId(entity.getId());
         dto.setMaterialCostId(entity.getMaterialCost() != null ? entity.getMaterialCost().getId() : null);
         dto.setMaterialShipmentId(entity.getMaterialShipmentId());
-        dto.setDeliveryBookingFeeId(entity.getDeliveryBookingFeeId());
+        dto.setLogisticsFeeId(entity.getLogisticsFeeId());
         dto.setFeeType(entity.getFeeType());
         dto.setCurrency(entity.getCurrency());
         dto.setAllocatedAmountOriginal(entity.getAllocatedAmountOriginal());
@@ -39,16 +39,16 @@ public class BulkMaterialCostFreightConverter {
                 dto.setMaterialShipmentNo(shipment.getPurchaseOrder().getNo().toString());
             }
 
-            Long deliveryRequestId = shipment.getDeliveryRequestId();
-            if (deliveryRequestId != null) {
-                Optional<DeliveryRequest> requestOpt = deliveryRequestRepository.findById(deliveryRequestId);
+            Long shipmentOrderId = shipment.getShipmentOrderId();
+            if (shipmentOrderId != null) {
+                Optional<ShipmentOrder> requestOpt = shipmentOrderRepository.findById(shipmentOrderId);
                 if (requestOpt.isPresent()) {
-                    DeliveryRequest request = requestOpt.get();
-                    Long deliveryBookingId = request.getDeliveryBookingId();
-                    if (deliveryBookingId != null) {
-                        Optional<DeliveryBooking> bookingOpt = deliveryBookingRepository.findById(deliveryBookingId);
+                    ShipmentOrder shipmentOrder = requestOpt.get();
+                    Long logisticsAcceptanceId = shipmentOrder.getLogisticsAcceptanceId();
+                    if (logisticsAcceptanceId != null) {
+                        Optional<LogisticsAcceptance> bookingOpt = logisticsAcceptanceRepository.findById(logisticsAcceptanceId);
                         if (bookingOpt.isPresent() && bookingOpt.get().getNo() != null) {
-                            dto.setDeliveryBookingNo(bookingOpt.get().getNo().toString());
+                            dto.setLogisticsAcceptanceNo(bookingOpt.get().getNo().toString());
                         }
                     }
                 }

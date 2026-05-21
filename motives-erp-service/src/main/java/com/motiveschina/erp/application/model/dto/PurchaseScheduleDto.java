@@ -2,7 +2,7 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleStatus;
-import com.motiveschina.erp.domain.purchase.order.PurchasePurpose;
+import com.motiveschina.erp.domain.core.model.PurchasePurpose;
 import com.motiveschina.erp.domain.core.model.MaterialCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;

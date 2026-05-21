@@ -1,14 +1,15 @@
+import type { BulkCostDto } from '@/application/model/dto/BulkCostDto.ts';
 import type { BulkMaterialCostDto } from '@/application/model/dto/BulkMaterialCostDto.ts';
 import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
 import type { BulkShipmentItemDto } from '@/application/model/dto/BulkShipmentItemDto.ts';
 import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
-import type { DeliveryBookingDto } from '@/application/model/dto/DeliveryBookingDto.ts';
-import type { DeliveryRequestDto } from '@/application/model/dto/DeliveryRequestDto.ts';
+import type { LogisticsAcceptanceDto } from '@/application/model/dto/LogisticsAcceptanceDto.ts';
+import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto.ts';
 import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
 import type { ProductionScheduleDto } from '@/application/model/dto/ProductionScheduleDto.ts';
-import type { ProductionSettlementFeeDto } from '@/application/model/dto/ProductionSettlementFeeDto.ts';
 import type { ProductionSettlementFeeAllocationDto } from '@/application/model/dto/ProductionSettlementFeeAllocationDto.ts';
+import type { ProductionSettlementFeeDto } from '@/application/model/dto/ProductionSettlementFeeDto.ts';
 import type { SasNptsEmlHeadDto } from '@/application/model/dto/SasNptsEmlHeadDto.ts';
 import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 
@@ -39,10 +40,10 @@ export interface BulkShipmentDto {
   inlandOrigin?: string;
   company?: Partial<CompanyDto>;
   productionScheduleId?: number;
-  deliveryRequestId?: number;
-  deliveryRequest?: Partial<DeliveryRequestDto>;
-  deliveryBookingId?: number;
-  deliveryBooking?: Partial<DeliveryBookingDto>;
+  shipmentOrderId?: number;
+  shipmentOrder?: Partial<ShipmentOrderDto>;
+  logisticsAcceptanceId?: number;
+  logisticsAcceptance?: Partial<LogisticsAcceptanceDto>;
   deliveryOrderId?: number;
   productionSchedule?: Partial<ProductionScheduleDto>;
   shipQuantity?: number;
@@ -69,9 +70,7 @@ export interface BulkShipmentDto {
   emlItemNo?: number;
   itemNo?: number;
   isCost?: boolean;
-  bulkShipmentCostId?: number;
-  bulkShipmentCostNo?: string;
-  bulkShipmentCostStatus?: string;
+  bulkCost?: Partial<BulkCostDto>;
   materialCostUsd?: number;
   processingCost?: number;
   processingCostUsd?: number;

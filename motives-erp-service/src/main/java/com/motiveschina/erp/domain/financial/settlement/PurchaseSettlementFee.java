@@ -1,8 +1,8 @@
 package com.motiveschina.erp.domain.financial.settlement;
 
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
-import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;

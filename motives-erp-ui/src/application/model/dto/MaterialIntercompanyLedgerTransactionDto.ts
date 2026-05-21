@@ -10,6 +10,6 @@ export interface MaterialIntercompanyLedgerTransactionDto {
   businessDate?: string;
   transactionTime?: string;
   targetCompanyId?: number;
-  deliveryRequestId?: number;
+  shipmentOrderId?: number;
   materialShipmentId?: number;
 }

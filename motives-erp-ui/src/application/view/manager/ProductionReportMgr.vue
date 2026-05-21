@@ -11,8 +11,8 @@
         <app-grid-param label="工厂">
           <factory-select-v2 v-model="reportGridParams.query.factoryId" clearable placeholder="全部" />
         </app-grid-param>
-        <app-grid-param label="大货订单号">
-          <el-input v-model.trim="reportGridParams.query.bulkOrderNo" clearable placeholder="请输入大货订单号" />
+        <app-grid-param label="大货单号">
+          <el-input v-model.trim="reportGridParams.query.bulkOrderNo" clearable placeholder="请输入大货单号" />
         </app-grid-param>
         <app-grid-param label="日期" label-width="2em">
           <app-date-range v-model:end="reportGridParams.query.reportDateTo" v-model:start="reportGridParams.query.reportDateFrom" picker-type="daterange" />

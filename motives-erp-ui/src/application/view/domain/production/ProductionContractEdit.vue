@@ -11,7 +11,7 @@
       </template>
       <template #stats>
         <hero-stat label="状态">
-          <app-dict-render :dictionary="SysDictionary.ProductionContractStatus" :value="contractDetail.data!.status" text />
+          <app-dict-render :dictionary="SysDictionary.ProductionContractStatus" :value="contractDetail.data!.status" />
         </hero-stat>
         <hero-stat label="客户">{{ contractDetail.data!.customer?.shortName ?? '-' }}</hero-stat>
         <hero-stat label="总加工数量">{{ contractDetail.data!.totalQuantity != null ? utils.formatter.number(contractDetail.data!.totalQuantity) : '-' }}</hero-stat>

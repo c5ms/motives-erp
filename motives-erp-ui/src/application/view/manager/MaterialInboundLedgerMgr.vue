@@ -51,6 +51,11 @@
             :formatter="appGridFormatter.moneyFromRow((row: MaterialInboundLedgerDto) => row.currency, 2)"/>
           <el-table-column label="开票单价" prop="invoiceUnitPrice" width="100" align="right"
             :formatter="appGridFormatter.moneyFromRow((row: MaterialInboundLedgerDto) => row.currency, 2)"/>
+          <el-table-column label="税率" prop="taxRate" width="80" align="right">
+            <template #default="{row}">
+              <span>{{ row.taxRate ? row.taxRate.toFixed(2) + '%' : '-' }}</span>
+            </template>
+          </el-table-column>
           <el-table-column label="入库时间" prop="businessDate" width="100"/>
           <el-table-column label="入账数量" width="100" align="right">
             <template #default="{row}">

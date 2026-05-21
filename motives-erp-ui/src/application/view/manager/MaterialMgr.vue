@@ -142,6 +142,22 @@
             <el-form-item label="备注" prop="remark">
               <el-input v-model.trim="materialEditor.data.remark" :rows="3" maxlength="500" show-word-limit type="textarea" />
             </el-form-item>
+            <el-divider content-position="left">报关信息</el-divider>
+            <div class="grid grid-cols-2">
+              <el-form-item label="HS编码" prop="hsCode">
+                <el-input v-model.trim="materialEditor.data.hsCode" clearable maxlength="20" placeholder="海关编码" />
+              </el-form-item>
+              <el-form-item label="报关单位" prop="customsUnit">
+                <el-input v-model.trim="materialEditor.data.customsUnit" clearable maxlength="20" placeholder="报关单位" />
+              </el-form-item>
+            </div>
+            <el-form-item label="境内货源地" prop="domesticSource">
+              <el-input v-model.trim="materialEditor.data.domesticSource" clearable maxlength="200" placeholder="境内货源地" />
+            </el-form-item>
+            <el-form-item label="申报要素" prop="gdsModelDesc">
+              <el-input v-model.trim="materialEditor.data.gdsModelDesc" :rows="3" clearable maxlength="1000" show-word-limit type="textarea" placeholder="规格型号描述/申报要素" />
+            </el-form-item>
+            <el-divider />
             <div class="grid grid-cols-2">
               <el-form-item label="开票品名" prop="invoiceName">
                 <el-input v-model.trim="materialEditor.data.invoiceName" clearable maxlength="200">

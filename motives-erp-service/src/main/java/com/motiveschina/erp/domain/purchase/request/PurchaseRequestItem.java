@@ -1,7 +1,7 @@
 package com.motiveschina.erp.domain.purchase.request;
 
-import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.core.model.MaterialCategory;
+import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;

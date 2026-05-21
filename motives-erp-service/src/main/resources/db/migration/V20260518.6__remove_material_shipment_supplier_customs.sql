@@ -1,0 +1,1 @@
+ALTER TABLE material_shipment DROP COLUMN supplier_customs;

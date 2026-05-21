@@ -22,6 +22,7 @@ public class ProductionScheduleConverter {
         if (schedule == null) return null;
         var dto = modelMapper.map(schedule, ProductionScheduleDto.class);
         dto.setAction(actionManager.getPermission(schedule, ProductionScheduleAction.class));
+        dto.setIsShipped(schedule.getIsShipped());
 
         if (schedule.getEmlHead() != null) {
             dto.setEmlHeadId(schedule.getEmlHead().getId());

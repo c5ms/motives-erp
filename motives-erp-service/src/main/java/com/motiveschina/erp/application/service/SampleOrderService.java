@@ -392,7 +392,7 @@ public class SampleOrderService {
                 // 场景：统一物料模式，创建一个样料采购单
                 if (bom.getTotalDemandQty().compareTo(BigDecimal.ZERO) > 0 && bom.getMaterial() != null) {
                     var request = new SampleMaterialRequest();
-                    request.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_MATERIAL_SAMPLE_ORDER));
+                    request.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_SAMPLE_MATERIAL_REQUEST));
                     request.setSampleOrderId(order.getId());
                     request.setSampleBomId(bom.getId());
                     request.setRequestType(SampleMaterialRequestType.SAMPLE_BUY);
@@ -422,7 +422,7 @@ public class SampleOrderService {
 
                         var material = materialRepository.require(config.getMaterialId());
                         var request = new SampleMaterialRequest();
-                        request.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_MATERIAL_SAMPLE_ORDER));
+                        request.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_SAMPLE_MATERIAL_REQUEST));
                         request.setSampleOrderId(order.getId());
                         request.setSampleBomId(bom.getId());
                         request.setRequestType(SampleMaterialRequestType.SAMPLE_BUY);

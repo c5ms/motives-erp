@@ -146,8 +146,8 @@ dto.setStatus(entity.getStatus() != null ? entity.getStatus().name() : null);
         dto.setCounterpartUnitPrice(item.getCounterpartUnitPrice());
 
         if (item.getMaterialCost() != null && item.getMaterialCost().getMaterialBatch() != null) {
-            dto.setInvoiceStatus(item.getMaterialCost().getMaterialBatch().getInvoiceStatus() != null
-                ? item.getMaterialCost().getMaterialBatch().getInvoiceStatus().name() : null);
+            dto.setInvoiceStatus(item.getMaterialCost().getMaterialBatch().getInvoiceProgress() != null
+                ? item.getMaterialCost().getMaterialBatch().getInvoiceProgress().name() : null);
             dto.setInvoicedAmount(item.getMaterialCost().getMaterialBatch().getInvoicedAmount());
         }
 

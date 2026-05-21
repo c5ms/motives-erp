@@ -17,6 +17,14 @@ public class ExchangeRateList {
         this.rates = rates != null ? rates : Collections.emptyMap();
     }
 
+    public static ExchangeRateList empty() {
+        return new ExchangeRateList(Collections.emptyMap());
+    }
+
+    public static ExchangeRateList of(Map<String, BigDecimal> rates) {
+        return new ExchangeRateList(rates);
+    }
+
     public Optional<BigDecimal> get(String currency) {
         if (currency == null || currency.isEmpty()) {
             return Optional.empty();
@@ -38,13 +46,5 @@ public class ExchangeRateList {
 
     public boolean isEmpty() {
         return rates.isEmpty();
-    }
-
-    public static ExchangeRateList empty() {
-        return new ExchangeRateList(Collections.emptyMap());
-    }
-
-    public static ExchangeRateList of(Map<String, BigDecimal> rates) {
-        return new ExchangeRateList(rates);
     }
 }

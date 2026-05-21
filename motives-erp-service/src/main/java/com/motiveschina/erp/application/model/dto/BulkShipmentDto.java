@@ -95,16 +95,16 @@ public class BulkShipmentDto {
     private Long productionScheduleId;
 
     @Schema(description = "出运委托ID")
-    private Long deliveryRequestId;
+    private Long shipmentOrderId;
 
     @Schema(description = "出运委托", accessMode = Schema.AccessMode.READ_ONLY)
-    private DeliveryRequestVo deliveryRequest;
+    private ShipmentOrderVo shipmentOrder;
 
     @Schema(description = "订舱 ID")
-    private Long deliveryBookingId;
+    private Long logisticsAcceptanceId;
 
     @Schema(description = "订舱", accessMode = Schema.AccessMode.READ_ONLY)
-    private DeliveryBookingVo deliveryBooking;
+    private LogisticsAcceptanceVo logisticsAcceptance;
 
     @Schema(description = "货运单 ID")
     private Long deliveryOrderId;

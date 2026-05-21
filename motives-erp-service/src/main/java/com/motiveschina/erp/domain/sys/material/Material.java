@@ -134,6 +134,36 @@ public class Material extends AbstractDomainRoot {
     @JoinColumn(name = "material_dev_order_id")
     private MaterialDevOrder materialDevOrder;
 
+    /**
+     * HS编码
+     */
+    @Column(name = "hs_code", length = 20)
+    private String hsCode;
+
+    /**
+     * 规格型号描述（申报要素）
+     */
+    @Column(name = "gds_model_desc", length = 1000)
+    private String gdsModelDesc;
+
+    /**
+     * 报关单位
+     */
+    @Column(name = "customs_unit", length = 20)
+    private String customsUnit;
+
+    /**
+     * 境内货源地
+     */
+    @Column(name = "domestic_source", length = 200)
+    private String domesticSource;
+
+    /**
+     * 报关信息更新时间
+     */
+    @Column(name = "customs_at")
+    private java.time.LocalDateTime customsAt;
+
     public void enable() {
         this.status = MaterialStatus.ENABLED;
     }
@@ -143,7 +173,7 @@ public class Material extends AbstractDomainRoot {
     }
 
     public void bindToDevOrder(MaterialDevOrder devOrder) {
-        AssertionUtils.must(this.materialDevOrder == null || Objects.equals(this.materialDevOrder.getId(), devOrder.getId()), 
+        AssertionUtils.must(this.materialDevOrder == null || Objects.equals(this.materialDevOrder.getId(), devOrder.getId()),
             "该物料已被其他开发单绑定");
         this.materialDevOrder = devOrder;
     }

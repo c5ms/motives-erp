@@ -7,6 +7,7 @@ import com.motiveschina.erp.application.model.vo.StyleVo;
 import com.motiveschina.erp.application.actions.PurchaseOrderAction;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderEntry;
+import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.domain.core.model.ContractAmount;
 import com.motiveschina.erp.framework.core.DomainRoot;
 import com.motiveschina.erp.framework.core.action.ActionManager;

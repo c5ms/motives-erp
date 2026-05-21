@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.infra;
 
+import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.profit.*;
 import com.motiveschina.erp.domain.sys.user.identity.DingDept;
@@ -30,11 +31,11 @@ public class DefaultProfitRateProvider implements ProfitRateProvider {
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<ProfitRate> find(Customer customer, DingDept department, ProfitRateBizType bizType, LocalDate date) {
-        if (customer == null || bizType == null || date == null) {
+    public Optional<ProfitRate> find(Customer customer, DingDept department, GoodType goodType, LocalDate date) {
+        if (customer == null || goodType == null || date == null) {
             return Optional.empty();
         }
         // 规则：时间段匹配（生效日期 <= 查询日期 <= 失效日期）
-        return profitRateRepository.findByCustomerIdAndEffectiveDateAndBizType(customer.getId(), date, bizType);
+        return profitRateRepository.findByCustomerIdAndEffectiveDateAndGoodType(customer.getId(), date, goodType);
     }
 }

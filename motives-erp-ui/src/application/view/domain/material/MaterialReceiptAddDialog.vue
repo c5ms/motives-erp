@@ -86,7 +86,7 @@ import type {ProductionMaterialRequestDto} from "@/application/model/dto/Product
 
 interface DispatchRequest {
   productionMaterialRequestId: number;
-  dispatchQty: number;
+  expectedQty: number;
 }
 
 interface AllocationResult {
@@ -333,7 +333,7 @@ const handleConfirm = async () => {
     loading.value = true;
     const requests: DispatchRequest[] = selectedRows.map(r => ({
       productionMaterialRequestId: r.id!,
-      dispatchQty: r.dispatchQty ?? 0
+      expectedQty: r.dispatchQty ?? 0
     }));
     await materialReceiptApi.addBatch({ receiptId: props.receiptId, purchaseOrderEntryId: props.entry.id, items: requests });
     visible.value = false;

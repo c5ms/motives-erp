@@ -3,15 +3,15 @@ package com.motiveschina.erp.domain.financial.settlement;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
-import com.motiveschina.erp.domain.production.schedule.ProductionContract;
-import com.motiveschina.erp.domain.production.schedule.ProductionContractFee;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
+import com.motiveschina.erp.domain.financial.payment.PaymentRequest;
+import com.motiveschina.erp.domain.production.schedule.ProductionContract;
+import com.motiveschina.erp.domain.production.schedule.ProductionContractFee;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
-import com.motiveschina.erp.domain.financial.payment.PaymentRequest;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
@@ -119,6 +119,17 @@ public class ProductionSettlement extends AbstractDomainRoot {
     @Column(name = "is_paid", columnDefinition = "boolean default false")
     private Boolean isPaid = false;
 
+    public static ProductionSettlement create(ProductionContract contract) {
+        var settlement = new ProductionSettlement();
+        settlement.setProductionContract(contract);
+        settlement.setProductionFactory(contract.getProductionFactory());
+        settlement.setCustomer(contract.getCustomer());
+        settlement.setCompany(contract.getCompany());
+        settlement.setPaymentFactory(contract.getPaymentFactory());
+        settlement.setStatus(ProductionSettlementStatus.DRAFT);
+        return settlement;
+    }
+
     public void calculateTotalAmount(List<BulkShipment> shipments, List<ProductionContractFee> contractFees) {
         Integer totalQty = 0;
         BigDecimal itemsAmount = BigDecimal.ZERO;
@@ -171,17 +182,6 @@ public class ProductionSettlement extends AbstractDomainRoot {
 
     public void removeShipmentFees(Long shipmentId) {
         this.settlementFees.removeIf(fee -> fee.getShipment() != null && fee.getShipment().hasTheSameId(shipmentId));
-    }
-
-    public static ProductionSettlement create(ProductionContract contract) {
-        var settlement = new ProductionSettlement();
-        settlement.setProductionContract(contract);
-        settlement.setProductionFactory(contract.getProductionFactory());
-        settlement.setCustomer(contract.getCustomer());
-        settlement.setCompany(contract.getCompany());
-        settlement.setPaymentFactory(contract.getPaymentFactory());
-        settlement.setStatus(ProductionSettlementStatus.DRAFT);
-        return settlement;
     }
 
     public boolean canEdit() {

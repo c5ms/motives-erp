@@ -35,10 +35,8 @@
         <el-table :data="bulkOrderGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column label="订单编号" prop="no" width="130" :formatter="appGridFormatter.link(handleOpenBulkOrder)" />
           <el-table-column label="状态" prop="status" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.BulkOrderStatus)" />
-          <el-table-column label="报价" prop="quotationStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.CompleteStatus)" />
-          <el-table-column label="预算" prop="budgetStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.CompleteStatus)" />
-          <el-table-column label="排产" prop="productionStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.CompleteStatus)" />
-          <el-table-column label="发货" prop="deliveryStatus" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.CompleteStatus)" />
+          <el-table-column label="报价" prop="quotationProgress" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.QuotationProgress)" />
+          <el-table-column label="预算" prop="budgetProgress" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.BudgetProgress)" />
           <el-table-column label="客户" prop="customer.shortName" width="130" />
           <el-table-column label="客户订单号" prop="po" v-slot="{ row }" width="140">
             <span>{{ row.po + '' + (row.poItem ? '-' + row.poItem : '') }}</span>

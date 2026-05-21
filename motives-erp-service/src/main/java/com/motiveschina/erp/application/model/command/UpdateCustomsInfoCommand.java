@@ -48,5 +48,11 @@ public class UpdateCustomsInfoCommand {
 
         @Schema(description = "分票标注")
         private String splitLabel;
+
+        @Schema(description = "品牌")
+        private String brand;
+
+        @Schema(description = "境内货源地")
+        private String inlandOrigin;
     }
 }

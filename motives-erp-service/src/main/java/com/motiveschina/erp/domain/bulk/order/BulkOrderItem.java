@@ -1,8 +1,8 @@
 package com.motiveschina.erp.domain.bulk.order;
 
 
-import com.motiveschina.erp.domain.production.schedule.ProductionScheduleItem;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.production.schedule.ProductionScheduleItem;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;

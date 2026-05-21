@@ -14,9 +14,8 @@ import com.motiveschina.erp.application.model.dto.MaterialReceiptDto;
 import com.motiveschina.erp.application.model.dto.ProductionMaterialRequestDto;
 import com.motiveschina.erp.application.model.query.MaterialReceiptQuery;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
-import com.motiveschina.erp.domain.core.model.CompleteStatus;
+import com.motiveschina.erp.domain.core.model.*;
 import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlementFeeRepository;
-import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlementStatus;
 import com.motiveschina.erp.domain.material.receive.*;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipmentRepository;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
@@ -77,7 +76,6 @@ public class MaterialReceiptService {
                 );
             })
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(MaterialReceipt.Fields.status), query.getStatus()))
-            .and(Objects.nonNull(query.getIsSettled()), (root, q, b) -> b.equal(root.get(MaterialReceipt.Fields.isSettled), query.getIsSettled()))
             .and(StringUtils.isNotBlank(query.getBulkOrderNo()), (root, q, b) -> {
                 var sub = Objects.requireNonNull(q).subquery(Long.class);
                 var subRoot = sub.from(PurchaseOrder.class);
@@ -128,7 +126,6 @@ public class MaterialReceiptService {
 
         receipt.setReceiver(command.getReceiver());
         receipt.setBatchDate(command.getBatchDate() != null ? command.getBatchDate() : LocalDate.now());
-        receipt.setIsOwnTransport(command.getIsOwnTransport() != null ? command.getIsOwnTransport() : false);
         receipt.setRemark(command.getRemark());
 
         return materialReceiptConverter.toDto(materialReceiptRepository.save(receipt));
@@ -138,7 +135,18 @@ public class MaterialReceiptService {
     public void delete(Long id) {
         var receipt = materialReceiptRepository.require(id);
         AssertionUtils.must(receipt.getStatus() == MaterialReceiptStatus.DRAFT || receipt.getStatus() == MaterialReceiptStatus.CANCELED, "只有草稿或撤销状态的收料单可以删除");
+
+        // 规则：检查是否已结算
+        AssertionUtils.mustNull(receipt.getPurchaseSettlement(), "收料单已结算，不可删除");
+
         if (receipt.getItems() != null && !receipt.getItems().isEmpty()) {
+            // 规则：检查是否已开票
+            var invoicedItem = receipt.getItems().stream()
+                .filter(item -> item.getInvoiceProgress() != InvoiceProgress.NONE)
+                .findFirst();
+            AssertionUtils.must(invoicedItem.isEmpty(), "物料批次已开票，不可删除");
+
+            // 规则：检查是否已出运
             var usedItem = receipt.getItems().stream().filter(item -> item.getMaterialShipment() != null).findFirst();
             AssertionUtils.must(usedItem.isEmpty(), "物料批次已关联出运委托，不可删除");
         }
@@ -160,12 +168,11 @@ public class MaterialReceiptService {
                 AssertionUtils.must(item.getProductionMaterialRequest() != null, "大货物料必须关联产线需求");
             }
         }
-        // 设置出运状态
-        var isOwnTransport = Boolean.TRUE.equals(receipt.getIsOwnTransport());
+        // 规则：提交时初始化批次出运和报关状态为 NONE
         for (var item : receipt.getItems()) {
-            item.setShipmentStatus(isOwnTransport ? CompleteStatus.PENDING : CompleteStatus.NA);
+            item.setCustomsProgress(CustomsProgress.NONE);
+            item.setShipmentProgress(ShipmentProgress.NONE);
         }
-        receipt.calculateShipmentStatus();
         receipt.setStatus(MaterialReceiptStatus.EFFECTIVE);
         materialReceiptRepository.saveAndFlush(receipt);
         // 注意：不调用 stockManager.confirmMaterialReceipt，提交时不生成库存
@@ -181,19 +188,17 @@ public class MaterialReceiptService {
         AssertionUtils.must(receipt.getStatus() == MaterialReceiptStatus.DRAFT || receipt.getStatus() == MaterialReceiptStatus.EFFECTIVE, "收料单状态无效");
         // 规则：每个收料批次的入库数量必须大于 0
         AssertionUtils.must(receipt.getItems().stream().allMatch(item -> item.getReceiveQty() != null && item.getReceiveQty().compareTo(BigDecimal.ZERO) > 0), "每个收料批次的入库数量必须大于 0");
-        // 规则：我司运输必须已出运完成
-        if (Boolean.TRUE.equals(receipt.getIsOwnTransport())) {
-            AssertionUtils.must(receipt.getItems().stream().allMatch(item -> item.getShipmentStatus() == CompleteStatus.COMPLETED), "我司运输必须所有批次已出运完成");
-        }
-        // 供应商出运设置 NA 状态（如果从 DRAFT 直接收料）
-        if (!Boolean.TRUE.equals(receipt.getIsOwnTransport())
-            && receipt.getStatus() == MaterialReceiptStatus.DRAFT) {
-            for (var item : receipt.getItems()) {
-                item.setShipmentStatus(CompleteStatus.NA);
+        receipt.setReceiveStatus(MaterialReceiveStatus.RECEIVED);
+        receipt.getItems().forEach(item -> {
+            item.setReceiveStatus(MaterialReceiveStatus.RECEIVED);
+            // 规则：从NONE状态直接入库，标记为NA（不需要出运和报关）
+            if (item.getShipmentProgress() == ShipmentProgress.NONE) {
+                item.setShipmentProgress(ShipmentProgress.NA);
             }
-        }
-        receipt.calculateShipmentStatus();
-        receipt.setReceiveStatus(MaterialReceiptReceiveStatus.RECEIVED);
+            if (item.getCustomsProgress() == CustomsProgress.NONE) {
+                item.setCustomsProgress(CustomsProgress.NA);
+            }
+        });
         materialReceiptRepository.saveAndFlush(receipt);
         // 规则：收料时生成库存
         stockManager.confirmMaterialReceipt(receipt);
@@ -209,10 +214,23 @@ public class MaterialReceiptService {
         var receipt = materialReceiptRepository.require(id);
 
         // 规则：已入库先撤销入库
-        if (receipt.getReceiveStatus() == MaterialReceiptReceiveStatus.RECEIVED) {
+        if (receipt.getReceiveStatus() == MaterialReceiveStatus.RECEIVED) {
+            // 规则：检查是否已结算
             AssertionUtils.mustNull(receipt.getPurchaseSettlement(), "收料单已结算，不可撤销");
+
+            // 规则：检查是否已开票
+            if (receipt.getItems() != null && !receipt.getItems().isEmpty()) {
+                var invoicedItem = receipt.getItems().stream()
+                    .filter(item -> item.getInvoiceProgress() != InvoiceProgress.NONE)
+                    .findFirst();
+                AssertionUtils.must(invoicedItem.isEmpty(), "物料批次已开票，不可撤销");
+            }
+
             stockManager.cancelMaterialReceipt(receipt);
-            receipt.setReceiveStatus(MaterialReceiptReceiveStatus.PENDING);
+            receipt.setReceiveStatus(MaterialReceiveStatus.PENDING);
+            receipt.getItems().forEach(item -> {
+                item.setReceiveStatus(MaterialReceiveStatus.PENDING);
+            });
         } else if (receipt.getStatus() == MaterialReceiptStatus.EFFECTIVE) {
             // 规则：出运中的批次禁止撤销
             AssertionUtils.must(receipt.getItems().stream().noneMatch(item -> Objects.nonNull(item.getMaterialShipment())), "物料批次已出运，不可撤销");
@@ -232,7 +250,6 @@ public class MaterialReceiptService {
     public MaterialReceiptDto addBatch(MaterialBatchAddCommand command) {
         var receipt = materialReceiptRepository.require(command.getReceiptId());
         var purchaseOrderEntry = materialPurchaseContractEntryRepository.require(command.getPurchaseOrderEntryId());
-        var contractUnitPrice = purchaseOrderEntry.getContractUnitPrice() != null ? purchaseOrderEntry.getContractUnitPrice() : BigDecimal.ZERO;
 
         for (var item : command.getItems()) {
             var productionMaterialRequest = productionMaterialRequestRepository.require(item.getProductionMaterialRequestId(), "生产物料需求不存在");
@@ -253,22 +270,24 @@ public class MaterialReceiptService {
             batch.setMaterial(productionMaterialRequest.getMaterial());
             batch.setSupplier(productionMaterialRequest.getSupplier());
             batch.setCompany(purchaseOrderEntry.getPurchaseOrder().getCompany());
+            batch.setPurchaseCurrency(purchaseOrderEntry.getCurrency());
+            batch.setPurchaseTaxRate(purchaseOrderEntry.getPurchaseOrder().getTaxRate());
+            batch.setPurchaseUnitPrice(purchaseOrderEntry.getContractUnitPrice());
 
-            var dispatchQty = item.getDispatchQty() != null ? item.getDispatchQty() : BigDecimal.ZERO;
-            batch.setExpectedQty(dispatchQty);
-            batch.setDispatchQty(dispatchQty);
+            var expectedQty = item.getExpectedQty() != null ? item.getExpectedQty() : BigDecimal.ZERO;
+            batch.setExpectedQty(expectedQty);
             // 公式：基本单位单价 = 采购单位单价 / 换算率
             var conversionRate = productionMaterialRequest.getMaterial().getConversionRate();
             // 规则：换算率为空或0时，使用默认值1（不换算）
             if (conversionRate == null || conversionRate.compareTo(BigDecimal.ZERO) == 0) {
                 conversionRate = BigDecimal.ONE;
             }
-            var baseUnitPrice = NumberUtil.div(contractUnitPrice, conversionRate);
+            var baseUnitPrice = NumberUtil.div(purchaseOrderEntry.getContractUnitPrice(), conversionRate);
             batch.setContractUnitPrice(baseUnitPrice);
-            batch.setSettledQty(dispatchQty);
+            batch.setSettledQty(expectedQty);
             batch.setSettledUnitPrice(baseUnitPrice);
-            // 公式：结算金额 = 发料数量 × 基本单位单价
-            batch.setSettledAmount(NumberUtil.mul(dispatchQty, baseUnitPrice));
+            // 公式：结算金额 = 预计数量 × 基本单位单价
+            batch.setSettledAmount(NumberUtil.mul(expectedQty, baseUnitPrice));
 
             receipt.getItems().add(batch);
         }
@@ -294,10 +313,11 @@ public class MaterialReceiptService {
         batch.setReceiveFactory(factory);
         batch.setCompany(purchaseOrderEntry.getPurchaseOrder().getCompany());
 
-        var contractUnitPrice = purchaseOrderEntry.getContractUnitPrice() != null ? purchaseOrderEntry.getContractUnitPrice() : BigDecimal.ZERO;
+        batch.setPurchaseCurrency(purchaseOrderEntry.getCurrency());
+        batch.setPurchaseTaxRate(purchaseOrderEntry.getPurchaseOrder().getTaxRate());
+        batch.setPurchaseUnitPrice(purchaseOrderEntry.getContractUnitPrice());
 
         batch.setExpectedQty(command.getReceiveQty());
-        batch.setDispatchQty(command.getReceiveQty());
         batch.setReceiveQty(command.getReceiveQty());
         // 公式：基本单位单价 = 采购单位单价 / 换算率
         var conversionRate = purchaseOrderEntry.getMaterial().getConversionRate();
@@ -305,7 +325,7 @@ public class MaterialReceiptService {
         if (conversionRate == null || conversionRate.compareTo(BigDecimal.ZERO) == 0) {
             conversionRate = BigDecimal.ONE;
         }
-        var baseUnitPrice = NumberUtil.div(contractUnitPrice, conversionRate);
+        var baseUnitPrice = NumberUtil.div(purchaseOrderEntry.getContractUnitPrice(), conversionRate);
         batch.setContractUnitPrice(baseUnitPrice);
         batch.setSettledQty(command.getReceiveQty());
         batch.setSettledUnitPrice(baseUnitPrice);
@@ -321,7 +341,7 @@ public class MaterialReceiptService {
     @Transactional(rollbackFor = Exception.class)
     public MaterialReceiptDto removeBatch(Long receiptId, Long batchId) {
         var receipt = materialReceiptRepository.require(receiptId);
-        AssertionUtils.must(!receipt.getIsSettled(), "收料单已结算，不可移除条目");
+        AssertionUtils.must(receipt.getSettlementProgress() != SettlementProgress.COMPLETED, "收料单已结算，不可移除条目");
         AssertionUtils.must(!materialShipmentRepository.existsByMaterialBatch_Id(batchId), "物料批次已关联出运单，不可移除");
         purchaseSettlementFeeRepository.deleteByMaterialBatch_Id(batchId);
         receipt.removeItem(batchId);
@@ -339,7 +359,6 @@ public class MaterialReceiptService {
         for (var item : command.getItems()) {
             receipt.findItem(item.getId()).ifPresent(batch -> {
                 batch.setExpectedQty(item.getExpectedQty());
-                batch.setDispatchQty(item.getDispatchQty());
                 batch.setReceiveQty(item.getReceiveQty());
                 batch.setRemark(item.getRemark());
             });

@@ -7,5 +7,5 @@ export interface DingApprovalQuery {
   businessId?: string;
   no?: string;
   ccUserId?: string;
-  tabType?: string;
+  scope?: string;
 }

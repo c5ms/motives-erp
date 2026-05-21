@@ -2,32 +2,32 @@ package com.motiveschina.erp.application.converter;
 
 import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.model.dto.SampleGarmentOutboundDto;
-import com.motiveschina.erp.application.model.dto.SampleGarmentOutboundItemDto;
-import com.motiveschina.erp.application.model.vo.WarehouseVo;
-import com.motiveschina.erp.domain.inventory.sample.SampleGarmentOutbound;
+import com.motiveschina.erp.application.model.dto.SampleGarmentOutboundLineDto;
+import com.motiveschina.erp.domain.sample.outbound.SampleGarmentOutboundOrder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+
 import java.util.List;
 
 @Component
 @RequiredArgsConstructor
 public class SampleGarmentOutboundConverter {
 
-    private final SampleGarmentOutboundItemConverter itemConverter;
+    private final SampleGarmentOutboundLineConverter lineConverter;
     private final WarehouseConverter warehouseConverter;
 
-    public SampleGarmentOutboundDto toDto(SampleGarmentOutbound entity) {
+    public SampleGarmentOutboundDto toDto(SampleGarmentOutboundOrder entity) {
         if (entity == null) return null;
         var dto = BeanUtil.copyProperties(entity, SampleGarmentOutboundDto.class,
-            SampleGarmentOutbound.Fields.items,
-            SampleGarmentOutbound.Fields.warehouse);
+            SampleGarmentOutboundOrder.Fields.lines,
+            SampleGarmentOutboundOrder.Fields.warehouse);
         dto.setWarehouseId(entity.getWarehouse() != null ? entity.getWarehouse().getId() : null);
         dto.setWarehouse(warehouseConverter.toVo(entity.getWarehouse()));
-        if (entity.getItems() != null) {
-            List<SampleGarmentOutboundItemDto> items = entity.getItems().stream()
-                .map(itemConverter::toDto)
+        if (entity.getLines() != null) {
+            List<SampleGarmentOutboundLineDto> lines = entity.getLines().stream()
+                .map(lineConverter::toDto)
                 .toList();
-            dto.setItems(items);
+            dto.setLines(lines);
         }
         return dto;
     }

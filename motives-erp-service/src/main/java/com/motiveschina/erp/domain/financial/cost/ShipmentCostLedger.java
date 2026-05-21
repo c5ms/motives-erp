@@ -1,8 +1,6 @@
 package com.motiveschina.erp.domain.financial.cost;
 
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
-import com.motiveschina.erp.domain.core.model.CostType;
-import com.motiveschina.erp.domain.core.model.FeeType;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.*;
 import com.motiveschina.erp.domain.sys.company.Company;
@@ -104,7 +102,7 @@ public class ShipmentCostLedger extends AbstractDomainRoot {
     // 货物类型：区分成衣成本账和物料成本账，用于船务费成本账分类
     @Enumerated(EnumType.STRING)
     @Column(name = "good_type", length = 20)
-    private DeliveryGoodType goodType;
+    private GoodType goodType;
 
     // 生产地域：标记生产所在地，从 shipment.factory.region 推断，影响汇率和币种计算规则
     @Enumerated(EnumType.STRING)
@@ -144,6 +142,40 @@ public class ShipmentCostLedger extends AbstractDomainRoot {
     private LocalDate costDate;
 
     // ========== 计算方法 ==========
+
+    /**
+     * 创建国内生产成本账
+     * <p>
+     * 场景：国内工厂生产（工厂 region=DOMESTIC）
+     * <br>
+     * 规则：物料成本、加工费多为人民币，汇率必需
+     * <br>
+     * 规则：productionRegion=DOMESTIC
+     * </p>
+     */
+    public static ShipmentCostLedger ofDomestic() {
+        var ledger = new ShipmentCostLedger();
+        ledger.setProductionRegion(Region.DOMESTIC);
+        return ledger;
+    }
+
+    // ========== 税额 Getter 方法 ==========
+
+    /**
+     * 创建海外生产成本账
+     * <p>
+     * 场景：海外工厂生产（工厂 region=OVERSEAS）
+     * <br>
+     * 规则：物料成本、加工费多为美金，汇率可选
+     * <br>
+     * 规则：productionRegion=OVERSEAS
+     * </p>
+     */
+    public static ShipmentCostLedger ofOverseas() {
+        var ledger = new ShipmentCostLedger();
+        ledger.setProductionRegion(Region.OVERSEAS);
+        return ledger;
+    }
 
     /**
      * 计算 USD 金额和税额
@@ -187,7 +219,7 @@ public class ShipmentCostLedger extends AbstractDomainRoot {
         this.amountUsd = amount.toUsd(usdRate).getAmount();
     }
 
-    // ========== 税额 Getter 方法 ==========
+    // ========== 静态工厂方法：生产地域入口 ==========
 
     /**
      * 获取含税金额
@@ -207,40 +239,6 @@ public class ShipmentCostLedger extends AbstractDomainRoot {
      */
     public BigDecimal getAmountWithoutTax() {
         return amount.getAmount().subtract(taxAmount);
-    }
-
-    // ========== 静态工厂方法：生产地域入口 ==========
-
-    /**
-     * 创建国内生产成本账
-     * <p>
-     * 场景：国内工厂生产（工厂 region=DOMESTIC）
-     * <br>
-     * 规则：物料成本、加工费多为人民币，汇率必需
-     * <br>
-     * 规则：productionRegion=DOMESTIC
-     * </p>
-     */
-    public static ShipmentCostLedger ofDomestic() {
-        var ledger = new ShipmentCostLedger();
-        ledger.setProductionRegion(Region.DOMESTIC);
-        return ledger;
-    }
-
-    /**
-     * 创建海外生产成本账
-     * <p>
-     * 场景：海外工厂生产（工厂 region=OVERSEAS）
-     * <br>
-     * 规则：物料成本、加工费多为美金，汇率可选
-     * <br>
-     * 规则：productionRegion=OVERSEAS
-     * </p>
-     */
-    public static ShipmentCostLedger ofOverseas() {
-        var ledger = new ShipmentCostLedger();
-        ledger.setProductionRegion(Region.OVERSEAS);
-        return ledger;
     }
 
 }

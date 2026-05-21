@@ -2,14 +2,13 @@ package com.motiveschina.erp.domain.financial.settlement;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.NumberUtil;
-import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
-import com.motiveschina.erp.domain.purchase.order.PurchaseOrderFee;
-import com.motiveschina.erp.domain.material.receive.MaterialBatch;
-import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
-import com.motiveschina.erp.domain.financial.payment.PaymentRequest;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
+import com.motiveschina.erp.domain.financial.payment.PaymentRequest;
+import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
+import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
+import com.motiveschina.erp.domain.purchase.order.PurchaseOrderFee;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -99,6 +98,13 @@ public class PurchaseSettlement extends AbstractDomainRoot {
     @Column(name = "is_paid", columnDefinition = "boolean default false")
     private Boolean isPaid = false;
 
+    public static PurchaseSettlement create(PurchaseOrder purchaseOrder) {
+        var settlement = new PurchaseSettlement();
+        settlement.setPurchaseOrder(purchaseOrder);
+        settlement.setSupplier(purchaseOrder.getSupplier());
+        return settlement;
+    }
+
     public void calculateTotalAmount(List<MaterialReceipt> receipts, List<PurchaseOrderFee> contractFees) {
         BigDecimal itemsAmount = BigDecimal.ZERO;
         if (CollUtil.isNotEmpty(receipts)) {
@@ -149,13 +155,6 @@ public class PurchaseSettlement extends AbstractDomainRoot {
         this.settlementFees.removeIf(fee -> fee.getMaterialBatch() != null && fee.getMaterialBatch().hasTheSameId(itemId));
     }
 
-    public static PurchaseSettlement create(PurchaseOrder purchaseOrder) {
-        var settlement = new PurchaseSettlement();
-        settlement.setPurchaseOrder(purchaseOrder);
-        settlement.setSupplier(purchaseOrder.getSupplier());
-        return settlement;
-    }
-
     public void attachToPaymentRequest(PaymentRequest paymentRequest) {
         AssertionUtils.must(this.status == PurchaseSettlementStatus.EFFECTIVE, "结算单状态不正确");
         AssertionUtils.must(!Boolean.TRUE.equals(this.isPaid), "结算单已付款");
@@ -188,7 +187,6 @@ public class PurchaseSettlement extends AbstractDomainRoot {
     }
 
     public boolean canEdit() {
-        return this.status == PurchaseSettlementStatus.DRAFT
-            || this.status == PurchaseSettlementStatus.CANCELED;
+        return this.status == PurchaseSettlementStatus.DRAFT || this.status == PurchaseSettlementStatus.CANCELED;
     }
 }

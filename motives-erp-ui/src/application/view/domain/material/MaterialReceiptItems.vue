@@ -27,21 +27,20 @@
       </el-table-column>
       <el-table-column label="客户PO" width="100">
         <template #default="{ row }">
-          {{ row.item.bulkOrder?.po || '-' }}
+          {{ row.item.bulkOrder?.po || '-' }}干
         </template>
       </el-table-column>
       <el-table-column label="款式编号" prop="item.style.styleNo" width="80" />
       <el-table-column label="收料工厂" prop="item.receiveFactory.shortName" width="70" />
-      <el-table-column label="采购需求量" prop="item.productionMaterialRequest.purchaseDemandQty" width="80" align="right" :formatter="appGridFormatter.number(2)" />
-      <el-table-column label="工厂已收量" prop="item.productionMaterialRequest.receivedQty" width="80" align="right" :formatter="appGridFormatter.number(2)" />
-      <el-table-column label="预计发料" width="100" align="right" class-name="editable-column">
+      <el-table-column label="采购需求" prop="item.productionMaterialRequest.purchaseDemandQty" width="80" align="right" :formatter="appGridFormatter.number(2)" />
+      <el-table-column label="预计数量" width="100" align="right" class-name="editable-column">
         <template #default="{ row }">
           <div class="bg-sky-50 h-full flex items-center justify-end">
             <template v-if="row.isEditing && canEdit">
-              <el-input v-model.number="row.item.dispatchQty" type="number" :precision="2" size="small" @change="markChanged(row)" />
+              <el-input v-model.number="row.item.expectedQty" type="number" :precision="2" size="small" @change="markChanged(row)" />
             </template>
             <template v-else>
-              {{ utils.formatter.number(row.item.dispatchQty ?? 0, { digits: 2 }) }}
+              {{ utils.formatter.number(row.item.expectedQty ?? 0, { digits: 2 }) }}
             </template>
           </div>
         </template>
@@ -63,7 +62,8 @@
       <el-table-column :label="settlementLabel('结算数量')" prop="item.settledQty" width="110" align="right" :formatter="appGridFormatter.number(2)" />
       <el-table-column :label="settlementLabel('结算单价')" prop="item.settledUnitPrice" width="110" align="right" :formatter="appGridFormatter.money(currency, 2)" />
       <el-table-column :label="settlementLabel('结算金额')" prop="item.settledAmount" width="110" align="right" :formatter="appGridFormatter.money(currency, 2)" />
-      <el-table-column label="出运状态" prop="item.shipmentStatus" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.CompleteStatus)"/>
+      <el-table-column label="出运状态" prop="item.shipmentProgress" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.ShipmentProgress)"/>
+      <el-table-column label="报关状态" prop="item.customsProgress" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.CustomsProgress)"/>
       <el-table-column label="备注" min-width="150" class-name="editable-column">
         <template #default="{ row }">
           <div class="bg-sky-50 h-full flex items-center">
@@ -98,8 +98,7 @@ import Notifier from '@/framework/util/Notifier';
 import utils from '@/framework/util/Utils';
 import appGridFormatter from '@/framework/component/AppGridFormatter';
 import SysDictionary from '@/application/dictionary/SysDictionary';
-import bizDictionary from '@/application/dictionary/BizDictionary';
-import CompleteStatus from '@/application/model/enums/CompleteStatus';
+import BizDictionary from '@/application/dictionary/BizDictionary';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
 
 const props = defineProps<{
@@ -119,7 +118,7 @@ const canEditReceiveQty = computed(() => props.receipt?.id && MaterialReceiptSer
 const currency = computed(() => props.receipt?.purchaseOrder?.currency || 'CNY');
 
 const settlementLabel = (baseLabel: string) => {
-  return props.receipt?.isSettled ? `（实际）${baseLabel}` : `（预计）${baseLabel}`;
+  return props.receipt?.settlementProgress === 'COMPLETED' ? `（实际）${baseLabel}` : `（预计）${baseLabel}`;
 };
 
 const { markChanged, restore, getChangedItems, merge, initial, editableItems, isAnyChange, startEditAll, startEdit, isAnyEditing } = useArrayEditor<MaterialBatchDto>(props.receipt?.items || []);
@@ -183,7 +182,7 @@ const handleDeleteItem = async (item: MaterialBatchDto) => {
 const fillReceiveQty = () => {
   editableItems.forEach(row => {
     if (!row.isDeleted && row.isEditing) {
-      row.item.receiveQty = row.item.dispatchQty ?? 0;
+      row.item.receiveQty = row.item.expectedQty ?? 0;
       markChanged(row);
     }
   });
@@ -192,9 +191,9 @@ const fillReceiveQty = () => {
 
 const getReceiveQtyDiffClass = (row: EditableItem<MaterialBatchDto>) => {
   const receiveQty = row.item.receiveQty ?? 0;
-  const dispatchQty = row.item.dispatchQty ?? 0;
-  if (receiveQty < dispatchQty) return 'text-red-600 font-semibold';
-  if (receiveQty > dispatchQty) return 'text-green-600 font-semibold';
+  const expectedQty = row.item.expectedQty ?? 0;
+  if (receiveQty < expectedQty) return 'text-red-600 font-semibold';
+  if (receiveQty > expectedQty) return 'text-green-600 font-semibold';
   return '';
 };
 </script>

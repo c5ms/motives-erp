@@ -4,8 +4,8 @@ import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.model.dto.ProfitRateDto;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.DingDeptVo;
+import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.sys.profit.ProfitRate;
-import com.motiveschina.erp.domain.sys.profit.ProfitRateBizType;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.user.identity.DingDept;
 import lombok.RequiredArgsConstructor;
@@ -50,8 +50,8 @@ public class ProfitRateConverter {
             .map(d -> modelMapper.map(d, DingDeptVo.class))
             .orElse(null));
 
-        dto.setBizType(Optional.ofNullable(entity.getBizType())
-            .map(ProfitRateBizType::name)
+        dto.setGoodType(Optional.ofNullable(entity.getGoodType())
+            .map(GoodType::name)
             .orElse(null));
 
         return dto;

@@ -5,8 +5,8 @@
         <app-grid-param label="出货单号">
           <el-input v-model.trim="shipmentGridParams.query.no" clearable placeholder="请输入出货单号" />
         </app-grid-param>
-        <app-grid-param label="大货订单号">
-          <el-input v-model.trim="shipmentGridParams.query.bulkOrderNo" clearable placeholder="请输入大货订单号" />
+        <app-grid-param label="大货单号">
+          <el-input v-model.trim="shipmentGridParams.query.bulkOrderNo" clearable placeholder="请输入大货单号" />
         </app-grid-param>
         <app-grid-param label="款式">
           <style-select-v2 v-model="shipmentGridParams.query.styleId" clearable placeholder="全部" />
@@ -51,7 +51,11 @@
           <el-table-column label="结算状态" prop="isSettled" align="center" width="85" fixed="left" :formatter="appGridFormatter.yesOrNo('已结算', '未结算')" />
           <el-table-column label="最后出货" prop="isFinal" align="center" width="85" fixed="left" :formatter="appGridFormatter.yesOrNo('最后出货', '分批出货')" />
           <el-table-column label="成本单号" prop="bulkCost.no" width="130" fixed="left" />
-          <el-table-column label="成本状态" prop="bulkCost.status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.BulkCostStatus)" />
+          <el-table-column label="成本状态" width="100" align="center">
+            <template #default="{ row }">
+              {{ row.bulkCost?.status ? SysDictionary.BulkCostStatus.findLabel(row.bulkCost.status) : '未做成本' }}
+            </template>
+          </el-table-column>
           <el-table-column label="客户" prop="customer.shortName" width="100" />
           <el-table-column label="款号" prop="style.styleNo" width="100" />
           <el-table-column label="款名" prop="style.styleName" width="120" />
@@ -62,12 +66,12 @@
             {{ [row.bulkOrder?.po, row.bulkOrder?.poItem].filter(Boolean).join('-') }}
           </el-table-column>
           <el-table-column label="发票号" prop="invoiceNo" width="140" />
-          <el-table-column label="大货订单号" width="130" v-slot="{ row }">
+          <el-table-column label="大货单号" width="130" v-slot="{ row }">
             <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no" />
           </el-table-column>
           <el-table-column label="排产工厂" prop="outboundFactory.shortName" width="100" />
           <el-table-column label="出运委托号" width="130" v-slot="{ row }">
-            <el-link v-if="row.deliveryRequest?.id" type="primary" @click="handleOpenDeliveryRequest(row)">{{ row.deliveryRequest?.no }}</el-link>
+            <el-link v-if="row.shipmentOrder?.id" type="primary" @click="handleOpenShipmentOrder(row)">{{ row.shipmentOrder?.no }}</el-link>
           </el-table-column>
           <el-table-column label="付款方式" prop="paymentMethod" width="90" :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)" />
           <el-table-column label="运输方式" prop="transportType" width="90" :formatter="appGridFormatter.dict(SysDictionary.TransportType)" />
@@ -136,7 +140,7 @@
                   </div>
                   <div>
                     <span class="text-gray-500">排产状态：</span>
-                    <app-dict-render v-if="selectedSchedule?.status" :dictionary="SysDictionary.ProductionScheduleStatus" :value="selectedSchedule.status" text />
+                    <app-dict-render v-if="selectedSchedule?.status" :dictionary="SysDictionary.ProductionScheduleStatus" :value="selectedSchedule.status" />
                     <span v-else>-</span>
                   </div>
                   <div>
@@ -153,7 +157,7 @@
                   </div>
                   <div>
                     <span class="text-gray-500">付款方式：</span>
-                    <app-dict-render v-if="selectedSchedule?.bulkOrder?.paymentMethod" :dictionary="BizDictionary.PaymentMethod" :value="selectedSchedule.bulkOrder.paymentMethod" text />
+                    <app-dict-render v-if="selectedSchedule?.bulkOrder?.paymentMethod" :dictionary="BizDictionary.PaymentMethod" :value="selectedSchedule.bulkOrder.paymentMethod" />
                     <span v-else>-</span>
                   </div>
                 </div>
@@ -224,7 +228,7 @@ import BizDictionary from '@/application/dictionary/BizDictionary.ts';
 import { SystemConsts } from '@/application/common/SystemConsts';
 import bulkShipmentApi from '@/application/api/bulkShipmentApi.ts';
 import productionScheduleApi from '@/application/api/productionScheduleApi.ts';
-import type { BulkCostDto } from '@/application/model/dto/BulkCostDto.ts';
+import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto.ts';
 import type { BulkShipmentQuery } from '@/application/model/query/BulkShipmentQuery';
 import type { ProductionScheduleDto } from '@/application/model/dto/ProductionScheduleDto';
 import BulkShipmentStatus from '@/application/model/enums/BulkShipmentStatus.ts';
@@ -238,9 +242,9 @@ import BulkOrderLink from '@/application/view/support/link/BulkOrderLink.vue';
 const router = useRouter();
 const { id, backToList, openById } = useOpenById();
 
-const shipmentGrid = useDataGrid<BulkCostDto>();
+const shipmentGrid = useDataGrid<BulkShipmentDto>();
 const shipmentGridParams = useDataGridParams<BulkShipmentQuery>({});
-const creator = useDataEditor<BulkCostDto>();
+const creator = useDataEditor<BulkShipmentDto>();
 const createFormRef = useTemplateRef<FormInstance>('createFormRef');
 const selectedSchedule = ref<ProductionScheduleDto | null>(null);
 const showScheduleWindow = ref(false);
@@ -321,13 +325,13 @@ const saveCreate = async () => {
   }
 };
 
-const handleOpen = (row: BulkCostDto) => {
+const handleOpen = (row: BulkShipmentDto) => {
   openById(row.id!);
 };
 
-const handleOpenDeliveryRequest = (row: BulkCostDto) => {
-  if (row.deliveryRequest?.id) {
-    router.push({ path: '/DeliveryRequestMgr', query: { id: String(row.deliveryRequest.id) } });
+const handleOpenShipmentOrder = (row: BulkShipmentDto) => {
+  if (row.shipmentOrder?.id) {
+    router.push({ path: '/ShipmentOrderMgr', query: { id: String(row.shipmentOrder.id) } });
   }
 };
 

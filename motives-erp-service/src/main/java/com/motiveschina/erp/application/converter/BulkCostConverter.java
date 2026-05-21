@@ -6,14 +6,14 @@ import com.motiveschina.erp.application.model.dto.BulkMaterialCostFreightDto;
 import com.motiveschina.erp.application.model.dto.BulkCostDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentCostDetailDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
-import com.motiveschina.erp.application.model.dto.CurrencyExchangeRateDto;
+import com.motiveschina.erp.application.model.dto.ExchangeRateDto;
 import com.motiveschina.erp.application.model.vo.BulkCostVo;
 import com.motiveschina.erp.application.model.dto.OtherFeeSimpleDto;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
-import com.motiveschina.erp.application.model.vo.DeliveryBookingVo;
-import com.motiveschina.erp.application.model.vo.DeliveryRequestVo;
+import com.motiveschina.erp.application.model.vo.LogisticsAcceptanceVo;
+import com.motiveschina.erp.application.model.vo.ShipmentOrderVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.MaterialReceiptVo;
 import com.motiveschina.erp.application.model.vo.MaterialVo;
@@ -24,14 +24,12 @@ import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.bulk.cost.*;
 import com.motiveschina.erp.domain.bulk.cost.BulkFreightCost;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
-import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingRepository;
-import com.motiveschina.erp.domain.delivery.request.DeliveryRequest;
-import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
+import com.motiveschina.erp.domain.shipment.logistics.LogisticsAcceptanceRepository;
+import com.motiveschina.erp.domain.shipment.order.ShipmentOrder;
+import com.motiveschina.erp.domain.shipment.order.ShipmentOrderRepository;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFee;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
-import com.motiveschina.erp.domain.core.constants.DomainConstants;
-import com.motiveschina.erp.domain.core.model.Money;
 import com.motiveschina.erp.domain.core.model.PayeeType;
 import com.motiveschina.erp.framework.core.DomainRoot;
 import com.motiveschina.erp.framework.core.action.ActionManager;
@@ -40,7 +38,6 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -50,8 +47,8 @@ public class BulkCostConverter {
 
     private final ActionManager actionManager;
     private final BulkOtherCostRepository costOtherFeeRepository;
-    private final DeliveryRequestRepository deliveryRequestRepository;
-    private final DeliveryBookingRepository deliveryBookingRepository;
+    private final ShipmentOrderRepository shipmentOrderRepository;
+    private final LogisticsAcceptanceRepository logisticsAcceptanceRepository;
     private final ProductionReportRepository productionReportRepository;
 
     public BulkCostDto toDto(BulkCost entity) {
@@ -86,7 +83,7 @@ public class BulkCostConverter {
         dto.setCoreCostUsd(entity.getCoreCostUsd());
         dto.setTotalCostUsd(entity.getTotalCostUsd());
 
-        dto.setCustomsDeclarationDate(entity.getCustomsDeclarationDate());
+        dto.setCustomsAcceptanceDate(entity.getCustomsAcceptanceDate());
         dto.setOtherCost(entity.getOtherCost());
         dto.setForeignExchangeAmount(entity.getForeignExchangeAmount());
         dto.setProfit(entity.getProfit());
@@ -168,10 +165,10 @@ public class BulkCostConverter {
         return null;
     }
 
-    public CurrencyExchangeRateDto toExchangeRateDto(BulkCostExchangeRate entity) {
+    public ExchangeRateDto toExchangeRateDto(BulkCostExchangeRate entity) {
         if (entity == null) return null;
 
-        var dto = new CurrencyExchangeRateDto();
+        var dto = new ExchangeRateDto();
         dto.setCurrency(entity.getCurrency());
         dto.setRate(entity.getRate());
 
@@ -265,11 +262,6 @@ public class BulkCostConverter {
         }
         dto.setTotalFreightCostUsd(entity.getTotalFreightCostUsd());
 
-        // 计算去税金额（人民币）
-        BigDecimal consumeAmountWithoutTax = calculateAmountWithoutTax(
-            entity.getConsumeAmount(), entity.getCurrency(), entity.getTaxRate());
-        dto.setConsumeAmountWithoutTax(consumeAmountWithoutTax);
-
         return dto;
     }
 
@@ -291,7 +283,7 @@ public class BulkCostConverter {
 
         var dto = BeanUtil.copyProperties(entity, BulkShipmentDto.class);
         dto.setIsCost(entity.getBulkCost() != null);
-        
+
         var cost = entity.getBulkCost();
         if (cost != null) {
             var costVo = new BulkCostVo();
@@ -317,13 +309,13 @@ public class BulkCostConverter {
         dto.setEmlFactoryId(emlFactory != null ? emlFactory.getId() : null);
         dto.setEmlFactory(Optional.ofNullable(emlFactory).map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null));
 
-        dto.setDeliveryRequest(Optional.ofNullable(entity.getDeliveryRequestId())
-            .flatMap(deliveryRequestRepository::findById)
-            .map(d -> BeanUtil.copyProperties(d, DeliveryRequestVo.class))
+        dto.setShipmentOrder(Optional.ofNullable(entity.getShipmentOrderId())
+            .flatMap(shipmentOrderRepository::findById)
+            .map(d -> BeanUtil.copyProperties(d, ShipmentOrderVo.class))
             .orElse(null));
-        dto.setDeliveryBooking(Optional.ofNullable(entity.getDeliveryBookingId())
-            .flatMap(deliveryBookingRepository::findById)
-            .map(d -> BeanUtil.copyProperties(d, DeliveryBookingVo.class))
+        dto.setLogisticsAcceptance(Optional.ofNullable(entity.getLogisticsAcceptanceId())
+            .flatMap(logisticsAcceptanceRepository::findById)
+            .map(d -> BeanUtil.copyProperties(d, LogisticsAcceptanceVo.class))
             .orElse(null));
 
         var schedule = entity.getProductionSchedule();
@@ -376,17 +368,6 @@ public class BulkCostConverter {
         return dto;
     }
 
-    private BigDecimal calculateAmountWithoutTax(BigDecimal amount, String currency, BigDecimal taxRate) {
-        if (amount == null || amount.compareTo(BigDecimal.ZERO) == 0) return BigDecimal.ZERO;
-        if (!Money.isRmb(currency)) return amount;
-
-        if (taxRate != null && taxRate.compareTo(BigDecimal.ZERO) > 0) {
-            BigDecimal divisor = BigDecimal.ONE.add(taxRate.divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP));
-            return amount.divide(divisor, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-        }
-        return amount;
-    }
-
     private BulkMaterialCostFreightDto toFreightCostDto(BulkFreightCost entity) {
         if (entity == null) return null;
 
@@ -394,7 +375,7 @@ public class BulkCostConverter {
         dto.setId(entity.getId());
         dto.setMaterialCostId(entity.getMaterialCost() != null ? entity.getMaterialCost().getId() : null);
         dto.setMaterialShipmentId(entity.getMaterialShipmentId());
-        dto.setDeliveryBookingFeeId(entity.getDeliveryBookingFeeId());
+        dto.setLogisticsFeeId(entity.getLogisticsFeeId());
         dto.setFeeType(entity.getFeeType());
         dto.setCurrency(entity.getCurrency());
         dto.setAllocatedAmountOriginal(entity.getAllocatedAmountOriginal());
@@ -407,16 +388,16 @@ public class BulkCostConverter {
                 dto.setMaterialShipmentNo(shipment.getPurchaseOrder().getNo().toString());
             }
 
-            Long deliveryRequestId = shipment.getDeliveryRequestId();
-            if (deliveryRequestId != null) {
-                var requestOpt = deliveryRequestRepository.findById(deliveryRequestId);
+            Long shipmentOrderId = shipment.getShipmentOrderId();
+            if (shipmentOrderId != null) {
+                var requestOpt = shipmentOrderRepository.findById(shipmentOrderId);
                 if (requestOpt.isPresent()) {
-                    DeliveryRequest request = requestOpt.get();
-                    Long deliveryBookingId = request.getDeliveryBookingId();
-                    if (deliveryBookingId != null) {
-                        var bookingOpt = deliveryBookingRepository.findById(deliveryBookingId);
+                    ShipmentOrder shipmentOrder = requestOpt.get();
+                    Long logisticsAcceptanceId = shipmentOrder.getLogisticsAcceptanceId();
+                    if (logisticsAcceptanceId != null) {
+                        var bookingOpt = logisticsAcceptanceRepository.findById(logisticsAcceptanceId);
                         if (bookingOpt.isPresent() && bookingOpt.get().getNo() != null) {
-                            dto.setDeliveryBookingNo(bookingOpt.get().getNo().toString());
+                            dto.setLogisticsAcceptanceNo(bookingOpt.get().getNo().toString());
                         }
                     }
                 }

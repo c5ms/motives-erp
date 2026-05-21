@@ -45,8 +45,8 @@ export interface ProductionScheduleDto {
   contract?: Partial<ProductionContractDto>;
   status?: string;
   region?: string;
-  stockStatus?: string;
-  deliveryStatus?: string;
+  materialCheckProgress?: string;
+  isShipped?: boolean;
   fees?: Array<ProductionContractFeeDto>;
   extraAmount?: number;
   emlHeadId?: number;

@@ -5,18 +5,17 @@ import com.motiveschina.erp.application.actions.MaterialReceiptAction;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.PurchaseOrderVo;
+import com.motiveschina.erp.application.model.vo.PurchaseSettlementVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
-import com.motiveschina.erp.domain.core.model.CompleteStatus;
-import com.motiveschina.erp.domain.core.model.InvoiceProgress;
 import com.motiveschina.erp.domain.core.model.MaterialCategory;
+import com.motiveschina.erp.domain.core.model.SettlementProgress;
 import com.motiveschina.erp.domain.core.no.OrderNo;
-import com.motiveschina.erp.domain.purchase.order.PurchasePurpose;
-import com.motiveschina.erp.domain.material.receive.MaterialReceiptReceiveStatus;
+import com.motiveschina.erp.domain.core.model.PurchasePurpose;
+import com.motiveschina.erp.domain.core.model.MaterialReceiveStatus;
 import com.motiveschina.erp.domain.material.receive.MaterialReceiptStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -56,6 +55,10 @@ public class MaterialReceiptDto {
     private PurchaseOrderVo purchaseOrder;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    @Schema(description = "结算单信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private PurchaseSettlementVo purchaseSettlement;
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @Schema(description = "供应商ID", accessMode = Schema.AccessMode.READ_ONLY)
     private Long supplierId;
 
@@ -93,26 +96,11 @@ public class MaterialReceiptDto {
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @Schema(description = "收货状态", accessMode = Schema.AccessMode.READ_ONLY)
-    private MaterialReceiptReceiveStatus receiveStatus;
+    private MaterialReceiveStatus receiveStatus;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    @Schema(description = "出运状态", accessMode = Schema.AccessMode.READ_ONLY)
-    private CompleteStatus shipmentStatus;
-
-    @Schema(description = "是否我司负责运输")
-    private Boolean isOwnTransport;
-
-    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    @Schema(description = "是否已结算", accessMode = Schema.AccessMode.READ_ONLY)
-    private Boolean isSettled;
-
-    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    @Schema(description = "已对应发票金额", accessMode = Schema.AccessMode.READ_ONLY)
-    private BigDecimal invoicedAmount;
-
-    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    @Schema(description = "开票状态", accessMode = Schema.AccessMode.READ_ONLY)
-    private InvoiceProgress invoiceStatus;
+    @Schema(description = "结算进度", accessMode = Schema.AccessMode.READ_ONLY)
+    private SettlementProgress settlementProgress;
 
     @Schema(description = "收料人")
     private String receiver;

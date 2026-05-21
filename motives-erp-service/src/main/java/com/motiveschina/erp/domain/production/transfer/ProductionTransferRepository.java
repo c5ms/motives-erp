@@ -14,12 +14,12 @@ import org.springframework.stereotype.Repository;
 public interface ProductionTransferRepository extends DomainRepository<ProductionTransfer, Long> {
 
     @EntityGraph(attributePaths = {
-        ProductionTransfer.Fields.fromSchedule,
-        ProductionTransfer.Fields.toSchedule,
-        ProductionTransfer.Fields.bulkOrder,
-        ProductionTransfer.Fields.style,
-        ProductionTransfer.Fields.fromFactory,
-        ProductionTransfer.Fields.toFactory
+        "fromSchedule",
+        "toSchedule",
+        "bulkOrder",
+        "style",
+        "fromFactory",
+        "toFactory"
     })
     Page<ProductionTransfer> findAll(Specification<ProductionTransfer> spec, Pageable pageable);
 }

@@ -124,7 +124,7 @@ public class CostManager {
         costLedgerRepository.deleteByShipmentCostId(cost.getId());
 
         var exchangeRateList = ExchangeRateList.of(cost.getRateMap());
-        var customsDate = cost.getCustomsDeclarationDate();
+        var customsDate = cost.getCustomsAcceptanceDate();
 
         var shipments = shipmentRepository.findByBulkCost_Id(cost.getId());
         var otherFees = otherFeeRepository.findByCostId(cost.getId());

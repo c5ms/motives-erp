@@ -1,8 +1,9 @@
 package com.motiveschina.erp.application.actions;
 
-import com.motiveschina.erp.domain.core.model.CompleteStatus;
+import com.motiveschina.erp.domain.core.model.SettlementProgress;
+import com.motiveschina.erp.domain.core.model.ShipmentProgress;
 import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
-import com.motiveschina.erp.domain.material.receive.MaterialReceiptReceiveStatus;
+import com.motiveschina.erp.domain.core.model.MaterialReceiveStatus;
 import com.motiveschina.erp.domain.material.receive.MaterialReceiptStatus;
 import com.motiveschina.erp.framework.core.action.AbstractActionChecker;
 import com.motiveschina.erp.framework.core.action.Allow;
@@ -27,11 +28,11 @@ public class MaterialReceiptActionChecker extends AbstractActionChecker<Material
     }
 
     public boolean canReceive(MaterialReceipt receipt) {
-        if (receipt.getStatus() != MaterialReceiptStatus.DRAFT 
+        if (receipt.getStatus() != MaterialReceiptStatus.DRAFT
             && receipt.getStatus() != MaterialReceiptStatus.EFFECTIVE) {
             return false;
         }
-        if (receipt.getReceiveStatus() == MaterialReceiptReceiveStatus.RECEIVED) {
+        if (receipt.getReceiveStatus() == MaterialReceiveStatus.RECEIVED) {
             return false;
         }
         return true;
@@ -41,10 +42,10 @@ public class MaterialReceiptActionChecker extends AbstractActionChecker<Material
         if (receipt.getStatus() != MaterialReceiptStatus.EFFECTIVE) {
             return false;
         }
-        if (receipt.getReceiveStatus() == MaterialReceiptReceiveStatus.RECEIVED) {
-            return !Boolean.TRUE.equals(receipt.getIsSettled());
+        if (receipt.getReceiveStatus() == MaterialReceiveStatus.RECEIVED) {
+            return receipt.getSettlementProgress() != SettlementProgress.COMPLETED;
         }
-        return receipt.getItems().stream().noneMatch(item -> 
-            item.getShipmentStatus() == CompleteStatus.ONGOING);
+        return receipt.getItems().stream().noneMatch(item ->
+            item.getShipmentProgress() == ShipmentProgress.ONGOING);
     }
 }

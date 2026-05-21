@@ -10,7 +10,7 @@
       </template>
       <template #stats>
         <hero-stat label="状态">
-          <app-dict-render :dictionary="SysDictionary.StockTransferOrderStatus" :value="orderDetail.data?.status" text />
+          <app-dict-render :dictionary="SysDictionary.StockTransferOrderStatus" :value="orderDetail.data?.status" />
         </hero-stat>
       </template>
     </hero-header>

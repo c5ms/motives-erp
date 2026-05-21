@@ -20,7 +20,7 @@
       </template>
       <template #stats>
         <hero-stat label="确认状态">
-          <app-dict-render :dictionary="SysDictionary.BulkShipmentStatus" :value="detail.data?.status" text />
+          <app-dict-render :dictionary="SysDictionary.BulkShipmentStatus" :value="detail.data?.status" />
         </hero-stat>
         <hero-stat label="走货状态">
           <app-tag v-if="detail.data?.isShipped" type="success" size="small" text>已走货</app-tag>
@@ -51,12 +51,12 @@
           <el-descriptions-item label="颜色">{{ detail.data?.bulkOrder?.color ?? '-' }}</el-descriptions-item>
           <el-descriptions-item label="币种">{{ detail.data?.bulkOrder?.currency ?? '-' }}</el-descriptions-item>
           <el-descriptions-item label="付款方式">
-            <app-dict-render v-if="detail.data?.bulkOrder?.paymentMethod" :dictionary="BizDictionary.PaymentMethod" :value="detail.data.bulkOrder.paymentMethod" text />
+            <app-dict-render v-if="detail.data?.bulkOrder?.paymentMethod" :dictionary="BizDictionary.PaymentMethod" :value="detail.data.bulkOrder.paymentMethod" />
             <span v-else>-</span>
           </el-descriptions-item>
           <el-descriptions-item label="排产工厂">{{ detail.data?.productionSchedule?.factory?.shortName }}</el-descriptions-item>
           <el-descriptions-item label="排产状态">
-            <app-dict-render v-if="detail.data?.productionSchedule?.status" :dictionary="SysDictionary.ProductionScheduleStatus" :value="detail.data.productionSchedule.status" text />
+            <app-dict-render v-if="detail.data?.productionSchedule?.status" :dictionary="SysDictionary.ProductionScheduleStatus" :value="detail.data.productionSchedule.status" />
             <span v-else>-</span>
           </el-descriptions-item>
           <el-descriptions-item label="手册工厂">{{ detail.data?.emlFactory?.shortName ?? detail.data?.emlFactory?.name ?? '-' }}</el-descriptions-item>

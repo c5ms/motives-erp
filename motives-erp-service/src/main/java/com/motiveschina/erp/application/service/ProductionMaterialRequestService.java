@@ -10,7 +10,7 @@ import com.motiveschina.erp.application.model.dto.ProductionMaterialRequestDto;
 import com.motiveschina.erp.application.model.query.ProductionMaterialRequestQuery;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
-import com.motiveschina.erp.domain.material.receive.MaterialReceiptReceiveStatus;
+import com.motiveschina.erp.domain.core.model.MaterialReceiveStatus;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
 import com.motiveschina.erp.framework.core.Specifications;
@@ -58,7 +58,7 @@ public class ProductionMaterialRequestService {
 
     @Transactional(readOnly = true)
     public List<MaterialBatchDto> listReceiptItems(Long pmrId) {
-        return materialBatchRepository.findByPmrIdAndReceiveStatus(pmrId, MaterialReceiptReceiveStatus.RECEIVED)
+        return materialBatchRepository.findByPmrIdAndReceiveStatus(pmrId, MaterialReceiveStatus.RECEIVED)
             .stream()
             .map(materialBatchConverter::toDto)
             .toList();

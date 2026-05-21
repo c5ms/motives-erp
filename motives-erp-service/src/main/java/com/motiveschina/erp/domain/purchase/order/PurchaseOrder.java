@@ -3,14 +3,14 @@ package com.motiveschina.erp.domain.purchase.order;
 import cn.hutool.core.util.StrUtil;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.ContractAmount;
-import com.motiveschina.erp.domain.core.model.SettlementStatus;
+import com.motiveschina.erp.domain.core.model.MaterialCategory;
+import com.motiveschina.erp.domain.core.model.PurchasePurpose;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseSchedule;
 import com.motiveschina.erp.domain.sys.clause.Clause;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.file.SysFile;
-import com.motiveschina.erp.domain.core.model.MaterialCategory;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -121,10 +121,6 @@ public class PurchaseOrder extends AbstractDomainRoot {
     private List<PurchaseOrderFee> fees = new ArrayList<>();
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "settlement_status", length = 20)
-    private SettlementStatus settlementStatus = SettlementStatus.PENDING;
-
-    @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
     private PurchaseOrderStatus status = PurchaseOrderStatus.DRAFT;
 
@@ -137,12 +133,12 @@ public class PurchaseOrder extends AbstractDomainRoot {
     @Column(name = "remaining_advance_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal remainingAdvanceAmount = BigDecimal.ZERO;
 
-    public void review() {
-        this.status = PurchaseOrderStatus.REVIEW;
+    public void reviewing() {
+        this.status = PurchaseOrderStatus.REVIEWING;
     }
 
-    public void refuse() {
-        this.status = PurchaseOrderStatus.REFUSE;
+    public void refused() {
+        this.status = PurchaseOrderStatus.REFUSED;
     }
 
     public void submit() {
@@ -153,9 +149,14 @@ public class PurchaseOrder extends AbstractDomainRoot {
         this.status = PurchaseOrderStatus.REVOKED;
     }
 
+    public void invalidate() {
+        this.status = PurchaseOrderStatus.INVALID;
+    }
+
     public boolean canDelete() {
         return this.status == PurchaseOrderStatus.DRAFT
-            || this.status == PurchaseOrderStatus.REVOKED;
+            || this.status == PurchaseOrderStatus.REVOKED
+            || this.status == PurchaseOrderStatus.REFUSED;
     }
 
     public void addFee(PurchaseOrderFee fee) {
@@ -169,16 +170,16 @@ public class PurchaseOrder extends AbstractDomainRoot {
 
     public boolean isMatch(PurchaseSchedule purchaseSchedule) {
         return this.supplier.hasTheSameId(purchaseSchedule.getSupplier())
-               && this.customer.hasTheSameId(purchaseSchedule.getCustomer())
-               && this.purpose == purchaseSchedule.getPurpose()
-               && StrUtil.equalsIgnoreCase(this.currency, purchaseSchedule.getCurrency())
-               && this.materialCategory == purchaseSchedule.getMaterial().getCategory()
-               && Objects.equals(this.isCustomerSpecified, purchaseSchedule.getIsCustomerSpecified());
+            && this.customer.hasTheSameId(purchaseSchedule.getCustomer())
+            && this.purpose == purchaseSchedule.getPurpose()
+            && StrUtil.equalsIgnoreCase(this.currency, purchaseSchedule.getCurrency())
+            && this.materialCategory == purchaseSchedule.getMaterial().getCategory()
+            && Objects.equals(this.isCustomerSpecified, purchaseSchedule.getIsCustomerSpecified());
     }
 
     /**
      * 根据采购计划，生成合同明细
-     *
+     * <p>
      * 业务规则：按物料+单价聚合，同物料同单价的采购计划合并到一个采购单条目
      * 状态约束：仅允许在草稿或撤销状态下修改合同明细
      *

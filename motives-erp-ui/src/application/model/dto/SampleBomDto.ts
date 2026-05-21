@@ -1,25 +1,21 @@
-import type { SampleBomSkuConfigDto } from './SampleBomSkuConfigDto'
-import type { MaterialDto } from './MaterialDto'
-
-export type SampleBomAcquireType = 'SELF_PURCHASE' | 'CUSTOMER_PROVIDED'
-export type MaterialCategory = 'FABRIC' | 'ACCESSORY'
-export type SampleBomReadySource = 'PURCHASED' | 'MANUAL'
+import type { MaterialDto } from '@/application/model/dto/MaterialDto.ts';
+import type { SampleBomSkuConfigDto } from '@/application/model/dto/SampleBomSkuConfigDto.ts';
 
 export interface SampleBomDto {
-  id?: number
-  sampleOrderId?: number
-  materialId?: number
-  material?: MaterialDto
-  category?: MaterialCategory
-  purchaseConsumption?: number
-  acquireType?: SampleBomAcquireType
-  isSkuBased?: boolean
-  skuConfigs?: SampleBomSkuConfigDto[]
-  totalDemandQty?: number
-  isReady?: boolean
-  readySource?: SampleBomReadySource
-  hasMaterialRequests?: boolean
-  completedRequestCount?: number
-  totalRequestCount?: number
-  remark?: string
+  id?: number;
+  sampleOrderId?: number;
+  materialId?: number;
+  material?: Partial<MaterialDto>;
+  category?: string;
+  purchaseConsumption?: number;
+  acquireType?: string;
+  isSkuBased?: boolean;
+  skuConfigs?: Array<SampleBomSkuConfigDto>;
+  totalDemandQty?: number;
+  isReady?: boolean;
+  readySource?: string;
+  hasMaterialRequests?: boolean;
+  completedRequestCount?: number;
+  totalRequestCount?: number;
+  remark?: string;
 }

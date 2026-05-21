@@ -1,5 +1,5 @@
 import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
-import type { DeliveryBookingSettlementDto } from '@/application/model/dto/DeliveryBookingSettlementDto.ts';
+import type { LogisticsSettlementDto } from '@/application/model/dto/LogisticsSettlementDto.ts';
 import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
 import type { ForwarderDto } from '@/application/model/dto/ForwarderDto.ts';
 import type { OtherFeeDto } from '@/application/model/dto/OtherFeeDto.ts';
@@ -35,7 +35,6 @@ export interface PaymentRequestDto {
   advanceOffsetTotalAmount?: number;
   advanceConsumedAmount?: number;
   advanceRemainingAmount?: number;
-  paidOtherFeeOffsetAmount?: number;
   status?: string;
   submittedAt?: string;
   paidAt?: string;
@@ -49,7 +48,7 @@ export interface PaymentRequestDto {
   materialSettlements?: Array<PurchaseSettlementDto>;
   productionSettlements?: Array<ProductionSettlementDto>;
   logisticsDepts?: Array<PaymentRequestLogisticsDeptDto>;
-  deliveryBookingSettlements?: Array<DeliveryBookingSettlementDto>;
+  logisticsSettlements?: Array<LogisticsSettlementDto>;
   otherFees?: Array<OtherFeeDto>;
   advanceOffsets?: Array<PaymentRequestAdvanceOffsetDto>;
   $action?: {

@@ -16,8 +16,7 @@
 
     <properties>
         <!-- build -->
-        <java.version>17</java.version>
-        <resource.delimiter>@</resource.delimiter>
+        <java.version>21</java.version>
         <maven.compiler.source>${java.version}</maven.compiler.source>
         <maven.compiler.target>${java.version}</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -223,17 +222,7 @@
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
             <version>2.8.6</version>
         </dependency>
-        <dependency>
-            <groupId>com.github.xiaoymin</groupId>
-            <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
-            <version>4.5.0</version>
-            <exclusions>
-                <exclusion>
-                    <groupId>org.springdoc</groupId>
-                    <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-                </exclusion>
-            </exclusions>
-        </dependency>
+
 
         <dependency>
             <groupId>com.volcengine</groupId>
@@ -303,43 +292,10 @@
                 </exclusion>
             </exclusions>
         </dependency>
-        <!-- MapStruct 核心依赖 -->
-        <dependency>
-            <groupId>org.mapstruct</groupId>
-            <artifactId>mapstruct</artifactId>
-            <version>1.6.3</version>
-        </dependency>
-        <!-- 编译期注解处理器 -->
-        <dependency>
-            <groupId>org.mapstruct</groupId>
-            <artifactId>mapstruct-processor</artifactId>
-            <version>1.6.3</version>
-            <scope>provided</scope>
-        </dependency>
+
     </dependencies>
 
     <build>
-        <resources>
-            <!-- 先指定 src/main/resources下所有文件及文件夹为资源文件 -->
-            <resource>
-                <directory>src/main/resources</directory>
-                <filtering>true</filtering>
-                <excludes>
-                    <exclude>templates/customs/DeliveryBookingMaterialImport.xlsx</exclude>
-                    <exclude>templates/customs/DeliveryBookingMaterialExport.xlsx</exclude>
-                    <exclude>templates/customs/DeliveryBookingBulkExport.xlsx</exclude>
-                </excludes>
-            </resource>
-            <resource>
-                <directory>src/main/resources</directory>
-                <includes>
-                    <include>templates/customs/DeliveryBookingMaterialImport.xlsx</include>
-                    <include>templates/customs/DeliveryBookingMaterialExport.xlsx</include>
-                    <include>templates/customs/DeliveryBookingBulkExport.xlsx</include>
-                </includes>
-                <filtering>false</filtering>
-            </resource>
-        </resources>
         <pluginManagement>
             <plugins>
                 <plugin>
@@ -615,20 +571,6 @@
                             <always>false</always>
                             <dirty>-dirty</dirty>
                         </gitDescribe>
-                    </configuration>
-                </plugin>
-                <plugin>
-                    <groupId>org.apache.maven.plugins</groupId>
-                    <artifactId>maven-resources-plugin</artifactId>
-                    <version>3.3.1</version>
-                    <configuration>
-                        <encoding>UTF-8</encoding>
-                        <propertiesEncoding>UTF-8</propertiesEncoding>
-                        <addDefaultExcludes>false</addDefaultExcludes>
-                        <delimiters>
-                            <delimiter>${resource.delimiter}</delimiter>
-                        </delimiters>
-                        <useDefaultDelimiters>false</useDefaultDelimiters>
                     </configuration>
                 </plugin>
             </plugins>

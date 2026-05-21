@@ -21,11 +21,11 @@ public interface PurchaseOrderRepository extends DomainRepository<PurchaseOrder,
 
     Optional<PurchaseOrder> findByNo(OrderNo no);
 
-    @EntityGraph(attributePaths = {PurchaseOrder.Fields.supplier, PurchaseOrder.Fields.customer, PurchaseOrder.Fields.contractFile, PurchaseOrder.Fields.company, PurchaseOrder.Fields.clause, PurchaseOrder.Fields.fees})
+    @EntityGraph(attributePaths = {"supplier", "customer", "contractFile", "company", "clause", "fees"})
     @NonNull
     Page<PurchaseOrder> findAll(@Nullable Specification<PurchaseOrder> spec, @NonNull Pageable pageable);
 
-    @EntityGraph(attributePaths = {PurchaseOrder.Fields.supplier, PurchaseOrder.Fields.customer, PurchaseOrder.Fields.contractFile, PurchaseOrder.Fields.company, PurchaseOrder.Fields.clause, PurchaseOrder.Fields.fees})
+    @EntityGraph(attributePaths = {"supplier", "customer", "contractFile", "company", "clause", "fees"})
     @NonNull
     Optional<PurchaseOrder> findById(@NonNull Long id);
 

@@ -1,6 +1,6 @@
 import type { MaterialBatchDto } from '@/application/model/dto/MaterialBatchDto.ts';
 import type { MaterialReceiptDto } from '@/application/model/dto/MaterialReceiptDto.ts';
-import type { OtherFeeDto } from '@/application/model/dto/OtherFeeDto';
+import type { OtherFeeDto } from '@/application/model/dto/OtherFeeDto.ts';
 import type { PurchaseOrderDto } from '@/application/model/dto/PurchaseOrderDto.ts';
 import type { PurchaseOrderFeeDto } from '@/application/model/dto/PurchaseOrderFeeDto.ts';
 import type { PurchaseSettlementFeeDto } from '@/application/model/dto/PurchaseSettlementFeeDto.ts';
@@ -25,12 +25,12 @@ export interface PurchaseSettlementDto {
   allocatedAdvanceOffsetAmount?: number;
   netPayableAfterAdvanceOffset?: number;
   contractFeeIds?: Array<number>;
-  settlementFees?: Array<PurchaseSettlementFeeDto>;
-  contractFees?: Array<PurchaseOrderFeeDto>;
   otherFeeIds?: Array<number>;
   otherFees?: Array<OtherFeeDto>;
   totalOtherFeeAmount?: number;
   paidOtherFeeOffsetAmount?: number;
+  settlementFees?: Array<PurchaseSettlementFeeDto>;
+  contractFees?: Array<PurchaseOrderFeeDto>;
   remark?: string;
   invoiceRemark?: string;
   settlementDate?: string;

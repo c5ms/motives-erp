@@ -1,9 +1,9 @@
 package com.motiveschina.erp.application.service;
 
 import cn.hutool.core.util.StrUtil;
-import com.motiveschina.erp.application.manager.ProductionManager;
 import com.motiveschina.erp.application.converter.ProductionMaterialRequestConverter;
 import com.motiveschina.erp.application.converter.ProductionScheduleConverter;
+import com.motiveschina.erp.application.manager.ProductionManager;
 import com.motiveschina.erp.application.model.command.UpdateScheduleProductionInfoCommand;
 import com.motiveschina.erp.application.model.dto.ProductionMaterialRequestDto;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
@@ -12,7 +12,8 @@ import com.motiveschina.erp.application.model.query.ProductionScheduleQuery;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderItemRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
-import com.motiveschina.erp.domain.customs.SasNptsEmlHeadRepository;
+import com.motiveschina.erp.domain.core.model.MaterialCheckProgress;
+import com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlHeadRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
@@ -20,8 +21,6 @@ import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleItem;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleStatus;
-import com.motiveschina.erp.domain.core.model.CompleteStatus;
-import com.motiveschina.erp.domain.core.model.Region;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -78,7 +77,7 @@ public class ProductionScheduleService {
         var schedule = productionScheduleRepository.require(dto.getId());
         AssertionUtils.must(schedule.getStatus() == ProductionScheduleStatus.DRAFT,
             "只有草稿状态的排产可以编辑");
-        AssertionUtils.must(schedule.getStockStatus() == CompleteStatus.PENDING,
+        AssertionUtils.must(schedule.getMaterialCheckProgress() == MaterialCheckProgress.PENDING,
             "该排产已进入核料流程，不允许修改");
 
         var factory = factoryRepository.require(dto.getFactoryId());
@@ -135,8 +134,6 @@ public class ProductionScheduleService {
 
         var bulkOrder = schedule.getBulkOrder();
         if (bulkOrder != null) {
-            bulkOrder.setProductionStatus(CompleteStatus.COMPLETED);
-            bulkOrderRepository.save(bulkOrder);
             productionManager.syncOrderScheduleProgress(bulkOrder);
         }
 
@@ -171,7 +168,7 @@ public class ProductionScheduleService {
             AssertionUtils.must(!materialBatchRepository.existsByProductionMaterialRequestId(request.getId()), "物料需求已被采购收货单引用，不允许取消排产。请先处理采购收货单");
         }
 
-        AssertionUtils.must(schedule.getStockStatus() == CompleteStatus.PENDING, "该排产已进入核料流程，不允许取消");
+        AssertionUtils.must(schedule.getMaterialCheckProgress() == MaterialCheckProgress.PENDING, "该排产已进入核料流程，不允许取消");
 
         productionMaterialRequestRepository.deleteByProductionSchedule_Id(schedule.getId());
 
@@ -183,23 +180,17 @@ public class ProductionScheduleService {
         schedule.tidy();
         productionScheduleRepository.save(schedule);
 
-        var bulkOrder = schedule.getBulkOrder();
-        if (bulkOrder != null) {
-            bulkOrder.setProductionStatus(CompleteStatus.PENDING);
-            bulkOrderRepository.save(bulkOrder);
-        }
-
         return productionScheduleConverter.toDto(schedule);
     }
 
     /**
      * 删除排产
-     *
+     * <p>
      * 业务规则：
      * 1. 仅 DRAFT 或 EFFECTIVE 状态可删除
      * 2. 无核料记录、无生产记录、无发货记录、无合同关联
      * 3. 禁止删除订单的最后一个排产（必须保留至少一个）
-     *
+     * <p>
      * 删除后处理：
      * - 删除关联的物料需求
      * - 物理删除排产记录
@@ -216,7 +207,7 @@ public class ProductionScheduleService {
             AssertionUtils.must(!materialBatchRepository.existsByProductionMaterialRequestId(request.getId()), "物料需求已被采购收货单引用，不允许删除排产。请先处理采购收货单");
         }
 
-        AssertionUtils.must(schedule.getStockStatus() == CompleteStatus.PENDING, "已进入核料流程的排产不允许删除");
+        AssertionUtils.must(schedule.getMaterialCheckProgress() == MaterialCheckProgress.PENDING, "已进入核料流程的排产不允许删除");
         AssertionUtils.must(schedule.getContract() == null, "已签合同的排产不允许删除，请先解除合同关联");
         AssertionUtils.must(productionReportRepository.findBySchedule_Id(schedule.getId()).isEmpty(), "有生产记录的排产不允许删除");
         AssertionUtils.must(!bulkShipmentRepository.existsByProductionScheduleId(schedule.getId()), "有发货记录的排产不允许删除");
@@ -239,7 +230,7 @@ public class ProductionScheduleService {
 
     /**
      * 创建空白排产（拆分快捷入口）
-     *
+     * <p>
      * 业务规则：
      * 1. 仅 DRAFT 状态允许拆分（防止绕过调厂审批）
      * 2. 创建空白排产，继承订单信息，状态为 DRAFT，数量为 0
@@ -253,7 +244,7 @@ public class ProductionScheduleService {
 
     /**
      * 提交排产
-     *
+     * <p>
      * 业务规则：
      * 1. 只有 DRAFT 状态可以提交
      * 2. 必填字段校验：工厂、交期、单价、数量 > 0

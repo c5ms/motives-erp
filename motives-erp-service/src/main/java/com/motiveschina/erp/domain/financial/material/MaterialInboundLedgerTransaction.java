@@ -1,7 +1,7 @@
 package com.motiveschina.erp.domain.financial.material;
 
-import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -50,11 +50,11 @@ public class MaterialInboundLedgerTransaction extends AbstractDomainRoot {
     @Column(name = "bulk_material_cost_id")
     private Long bulkMaterialCostId;
 
-    @Column(name = "delivery_booking_id")
-    private Long deliveryBookingId;
+    @Column(name = "logistics_acceptance_id")
+    private Long logisticsAcceptanceId;
 
-    @Column(name = "delivery_request_id")
-    private Long deliveryRequestId;
+    @Column(name = "shipment_order_id")
+    private Long shipmentOrderId;
 
     @Column(name = "material_shipment_id")
     private Long materialShipmentId;

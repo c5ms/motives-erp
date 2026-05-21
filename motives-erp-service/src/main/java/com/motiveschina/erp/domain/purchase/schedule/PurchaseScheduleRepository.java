@@ -31,4 +31,6 @@ public interface PurchaseScheduleRepository extends DomainRepository<PurchaseSch
     List<PurchaseSchedule> findByPurchaseOrderEntryId(Long purchaseOrderEntryId);
 
     List<PurchaseSchedule> findByBulkMaterial_IdIn(List<Long> bulkMaterialIds);
+
+    List<PurchaseSchedule> findByBulkOrder_IdAndStatus(Long bulkOrderId, PurchaseScheduleStatus status);
 }

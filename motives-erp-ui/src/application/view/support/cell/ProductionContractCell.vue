@@ -3,7 +3,7 @@
     <div class="font-semibold space-x-2 flex justify-between">
       <production-contract-link :contract-id="props.contract?.id" :contract-no="props.contract?.no!" />
       <div>
-        <app-dict-render :dictionary="SysDictionary.ProductionContractStatus" :value="props.contract?.status" text />
+        <app-dict-render :dictionary="SysDictionary.ProductionContractStatus" :value="props.contract?.status" />
         <el-button :icon="Edit" link @click="handleEditContract" />
       </div>
     </div>

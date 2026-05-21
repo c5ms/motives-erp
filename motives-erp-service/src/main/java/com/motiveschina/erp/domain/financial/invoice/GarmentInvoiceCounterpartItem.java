@@ -76,23 +76,6 @@ public class GarmentInvoiceCounterpartItem extends AbstractDomainRoot {
     @Column(name = "remark", length = 500)
     private String remark;
 
-    /**
-     * 设置对开金额，自动计算对开单价
-     */
-    public void setCounterpartAmountWithCalculation(BigDecimal counterpartAmount) {
-        this.counterpartAmount = counterpartAmount;
-        calculateCounterpartUnitPrice();
-    }
-
-    // 公式：对开单价 = 对开金额 / 数量
-    private void calculateCounterpartUnitPrice() {
-        if (this.counterpartAmount != null && this.qty != null && this.qty.compareTo(BigDecimal.ZERO) > 0) {
-            this.counterpartUnitPrice = this.counterpartAmount.divide(this.qty, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-        } else {
-            this.counterpartUnitPrice = BigDecimal.ZERO;
-        }
-    }
-
     // 规则：从 BulkMaterialCost 初始化，继承物料、供应商、工厂、往来账户等信息，对开金额默认为消耗金额
     public static GarmentInvoiceCounterpartItem from(BulkMaterialCost mc) {
         var item = new GarmentInvoiceCounterpartItem();
@@ -111,5 +94,22 @@ public class GarmentInvoiceCounterpartItem extends AbstractDomainRoot {
         item.setCounterpartAmount(mc.getConsumeAmount());
         item.setCounterpartUnitPrice(mc.getInvoiceUnitPrice());
         return item;
+    }
+
+    /**
+     * 设置对开金额，自动计算对开单价
+     */
+    public void setCounterpartAmountWithCalculation(BigDecimal counterpartAmount) {
+        this.counterpartAmount = counterpartAmount;
+        calculateCounterpartUnitPrice();
+    }
+
+    // 公式：对开单价 = 对开金额 / 数量
+    private void calculateCounterpartUnitPrice() {
+        if (this.counterpartAmount != null && this.qty != null && this.qty.compareTo(BigDecimal.ZERO) > 0) {
+            this.counterpartUnitPrice = this.counterpartAmount.divide(this.qty, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+        } else {
+            this.counterpartUnitPrice = BigDecimal.ZERO;
+        }
     }
 }

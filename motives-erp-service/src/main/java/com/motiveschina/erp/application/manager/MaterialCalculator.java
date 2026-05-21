@@ -22,7 +22,7 @@ import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleItem;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
-import com.motiveschina.erp.domain.purchase.order.PurchasePurpose;
+import com.motiveschina.erp.domain.core.model.PurchasePurpose;
 import com.motiveschina.erp.domain.purchase.request.PurchaseRequest;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseSchedule;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleRepository;

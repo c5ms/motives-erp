@@ -47,7 +47,7 @@ public class SampleProductionScheduleService {
             .and(Objects.nonNull(query.getFactoryId()), (r, q, b) -> b.equal(r.get("factory").get("id"), query.getFactoryId()))
             .and(StringUtils.isNotBlank(query.getNo()), (r, q, b) -> b.like(r.get("sampleOrder").get("no").as(String.class), "%" + query.getNo() + "%"))
             .and(Objects.nonNull(query.getCustomerId()), (r, q, b) -> b.equal(r.get("sampleOrder").get("customer").get("id"), query.getCustomerId()))
-            .and(Objects.nonNull(query.getStatus()), (r, q, b) -> b.equal(r.get(SampleProductionSchedule.Fields.status), query.getStatus()))
+            .and(Objects.nonNull(query.getStatus()), (r, q, b) -> b.equal(r.get("status"), query.getStatus()))
             .getSpec();
         return sampleProductionScheduleRepository.findAll(spec, pageable).map(sampleProductionScheduleConverter::toDto);
     }

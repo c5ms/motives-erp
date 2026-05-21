@@ -1,12 +1,8 @@
 package com.motiveschina.erp.domain.financial.profit;
 
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
-import com.motiveschina.erp.domain.core.model.ProfitType;
-import com.motiveschina.erp.domain.core.model.DeliveryGoodType;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
-import com.motiveschina.erp.domain.core.model.BusinessMode;
-import com.motiveschina.erp.domain.core.model.CounterpartyType;
-import com.motiveschina.erp.domain.core.model.OwnerType;
+import com.motiveschina.erp.domain.core.model.*;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
@@ -103,18 +99,18 @@ public class ShipmentProfitLedger extends AbstractDomainRoot {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "good_type", length = 20)
-    private DeliveryGoodType goodType;
+    private GoodType goodType;
 
     // ====== 业务模式与来源 ======
 
-    // 从DeliveryRequest继承 用于账目生成和查询过滤
+    // 从ShipmentOrder继承 用于账目生成和查询过滤
     @Enumerated(EnumType.STRING)
     @Column(name = "business_mode", length = 30)
     private BusinessMode businessMode;
 
-    // 物料独立出口时记录来源订舱ID
-    @Column(name = "source_booking_id")
-    private Long sourceBookingId;
+    // 物料独立出口时记录来源物流受理ID
+    @Column(name = "source_acceptance_id")
+    private Long sourceAcceptanceId;
 
     // 物料跟随成衣时记录来源成本单ID
     @Column(name = "source_cost_id")
@@ -125,43 +121,37 @@ public class ShipmentProfitLedger extends AbstractDomainRoot {
     private Long materialShipmentId;
 
     // ====== 来源判断方法 ======
-
-    public boolean isFromBooking() {
-        return sourceBookingId != null;
-    }
-
-    public boolean isFromCost() {
-        return sourceCostId != null;
-    }
-
-    // ====== 金额数据 ======
-
     // 收入（美元）
     // EXPORT: 出口单价×数量（adjustedUnitPrice×quantity）
     // SALES: 出货金额
     // MARGIN: 最终收汇金额
     @Column(name = "income_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal incomeUsd = BigDecimal.ZERO;
-
     // 成本（美元）= 汇总 ShipmentCostLedger
     @Column(name = "cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal costUsd = BigDecimal.ZERO;
 
+    // ====== 金额数据 ======
     // 毛利（美元）= 收入 - 成本
     @Column(name = "profit_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal profitUsd = BigDecimal.ZERO;
-
     // 毛利率 = 毛利 / 收入 × 100
     @Column(name = "profit_rate", precision = 5, scale = 2)
     private BigDecimal profitRate = BigDecimal.ZERO;
+    @Column(name = "profit_date")
+    private LocalDate profitDate;
+    @Column(name = "quantity")
+    private Integer quantity = 0;
 
     // ====== 日期数量 ======
 
-    @Column(name = "profit_date")
-    private LocalDate profitDate;
+    public boolean isFromAcceptance() {
+        return sourceAcceptanceId != null;
+    }
 
-    @Column(name = "quantity")
-    private Integer quantity = 0;
+    public boolean isFromCost() {
+        return sourceCostId != null;
+    }
 
     /**
      * 计算利润

@@ -303,7 +303,7 @@ public class DingClient {
             log.info("{}startProcessInstance response:{}", uuid, JSONUtil.toJsonStr(response));
             if (!response.isSuccess()) {
                 //todo 接入钉钉通知异常情况
-                throw BusinessException.of("钉钉审批发起失败,请联系信息中心排查");
+                throw BusinessException.of("钉钉审批发起失败,请联系信息中心排查:" + response.getErrmsg());
             }
             return response.getProcessInstanceId();
         } catch (Exception e) {

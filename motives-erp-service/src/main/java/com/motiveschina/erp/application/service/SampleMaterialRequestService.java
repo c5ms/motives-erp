@@ -44,7 +44,7 @@ public class SampleMaterialRequestService {
         AssertionUtils.must(bom.canCreateSampleMaterialRequest(), "无需求量，无法创建样料采购单");
 
         var request = new SampleMaterialRequest();
-        request.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_MATERIAL_SAMPLE_ORDER));
+        request.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_SAMPLE_MATERIAL_REQUEST));
         request.setSampleOrderId(sampleOrderId);
         request.setSampleBomId(sampleBomId);
         request.setRequestType(requestType);

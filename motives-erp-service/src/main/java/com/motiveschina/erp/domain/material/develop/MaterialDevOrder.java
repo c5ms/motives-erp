@@ -1,8 +1,8 @@
 package com.motiveschina.erp.domain.material.develop;
 
+import com.motiveschina.erp.domain.core.model.MaterialCategory;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
-import com.motiveschina.erp.domain.core.model.MaterialCategory;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -19,7 +19,6 @@ import java.util.Objects;
 import java.util.Optional;
 
 import static jakarta.persistence.CascadeType.ALL;
-import static jakarta.persistence.FetchType.LAZY;
 
 @Entity
 @Table(name = "material_dev_order")

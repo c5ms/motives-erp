@@ -17,7 +17,7 @@
         </div>
       </template>
       <template #stats>
-        <hero-stat label="状态"><app-dict-render :dictionary="SysDictionary.VasBomStatus" :value="detail.data?.status" text /></hero-stat>
+        <hero-stat label="状态"><app-dict-render :dictionary="SysDictionary.VasBomStatus" :value="detail.data?.status" /></hero-stat>
         <hero-stat label="物料需求">
           <app-tag v-if="detail.data?.mrpDirty" type="warning" text>需重新计算</app-tag>
           <app-tag v-else type="success" text>已计算</app-tag>

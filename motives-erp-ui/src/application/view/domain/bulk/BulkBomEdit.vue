@@ -12,7 +12,7 @@
       </template>
       <template #stats>
         <hero-stat label="状态">
-          <app-dict-render :dictionary="SysDictionary.BulkBomStatus" :value="planDetail.data!.status" text />
+          <app-dict-render :dictionary="SysDictionary.BulkBomStatus" :value="planDetail.data!.status" />
         </hero-stat>
         <hero-stat label="物料需求">
           <app-tag v-if="planDetail.data?.mrpDirty" type="warning" text>需重新计算</app-tag>

@@ -86,7 +86,7 @@
     </app-editor-view>
   </app-editor-window>
 
-  <material-purchase-order-edit v-if="id" :id="id" @deleted="handleDeleted" />
+  <purchase-request-edit v-if="id" :id="id" @deleted="handleDeleted" />
 </template>
 
 <script lang="ts" setup>

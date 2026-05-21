@@ -8,7 +8,7 @@ import lombok.experimental.FieldNameConstants;
 /**
  * 用户采购职责实体。
  * 表示用户承担的采购岗位职责，用于业务数据权限控制。
- * 
+ * <p>
  * 核心概念：
  * - 用户通过此关联获得PurchasePosition定义的业务职责
  * - 用于物料采购等业务场景的数据过滤（如按岗位分配物料）

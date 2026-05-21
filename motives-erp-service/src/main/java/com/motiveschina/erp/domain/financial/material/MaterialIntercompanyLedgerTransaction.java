@@ -52,8 +52,8 @@ public class MaterialIntercompanyLedgerTransaction extends AbstractDomainRoot {
     @Column(name = "target_company_id")
     private Long targetCompanyId;
 
-    @Column(name = "delivery_request_id")
-    private Long deliveryRequestId;
+    @Column(name = "shipment_order_id")
+    private Long shipmentOrderId;
 
     @Column(name = "material_shipment_id")
     private Long materialShipmentId;

@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.manager;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.BooleanUtil;
+import com.motiveschina.erp.domain.core.model.SettlementProgress;
 import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
 import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
@@ -53,7 +54,7 @@ public class ShipmentValidator {
         for (var item : items) {
             if (item.getMaterialReceipt() != null) {
                 var receipt = item.getMaterialReceipt();
-                if (!BooleanUtil.isTrue(receipt.getIsSettled())) {
+                if (receipt.getSettlementProgress() != SettlementProgress.COMPLETED) {
                     notSettledReceipts.add(receipt);
                 }
             }

@@ -18,7 +18,7 @@
       </template>
       <template #stats>
         <hero-stat label="状态">
-          <app-dict-render :dictionary="SysDictionary.ProductionTransferStatus" :value="detail.data?.status" text />
+          <app-dict-render :dictionary="SysDictionary.ProductionTransferStatus" :value="detail.data?.status" />
         </hero-stat>
       </template>
     </hero-header>
@@ -38,7 +38,7 @@
             <span v-else class="text-gray-400">未选择</span>
           </el-descriptions-item>
           <el-descriptions-item label="原合同状态">
-            <app-dict-render v-if="fromSchedule?.contract?.status" :dictionary="SysDictionary.ProductionContractStatus" :value="fromSchedule.contract.status" text />
+            <app-dict-render v-if="fromSchedule?.contract?.status" :dictionary="SysDictionary.ProductionContractStatus" :value="fromSchedule.contract.status" />
             <span v-else>–</span>
           </el-descriptions-item>
           <el-descriptions-item label="原合同编号">{{ fromSchedule?.contract?.no ?? '–' }}</el-descriptions-item>

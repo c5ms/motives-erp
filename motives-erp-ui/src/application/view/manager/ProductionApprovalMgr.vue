@@ -315,7 +315,7 @@ const queryApproval = async (reset: boolean = false) => {
     reset && approvalGridParams.reset();
 
     const query = { ...approvalGridParams.query };
-    query.tabType = activeTab.value;
+    query.scope = activeTab.value;
 
     approvalGrid.startLoading();
     const result = await dingApprovalApi.queryProduction(query, approvalGrid.pagination);

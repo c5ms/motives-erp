@@ -13,20 +13,21 @@ public class PurchaseOrderActionChecker extends AbstractActionChecker<PurchaseOr
     @Override
     protected PurchaseOrderAction doAuthorize(PurchaseOrder contract) {
         PurchaseOrderStatus status = contract.getStatus();
-        boolean isDraftOrRevokedOrRefuse =
+        boolean isDraftOrRevokedOrRefused =
             status == PurchaseOrderStatus.DRAFT ||
             status == PurchaseOrderStatus.REVOKED ||
-            status == PurchaseOrderStatus.REFUSE;
+            status == PurchaseOrderStatus.REFUSED;
 
         boolean isEffective =
             status == PurchaseOrderStatus.EFFECTIVE;
 
         return new PurchaseOrderAction()
-            .setEdit(Allow.allowWhen(isDraftOrRevokedOrRefuse, "只有草稿、撤销或拒绝状态的合同可编辑"))
-            .setSubmit(Allow.allowWhen(isDraftOrRevokedOrRefuse, "只有草稿、撤销或拒绝状态的合同可提交"))
-            .setDelete(Allow.allowWhen(isDraftOrRevokedOrRefuse, "只有草稿、撤销或拒绝状态的合同可删除"))
-            .setReview(Allow.allowWhen(isDraftOrRevokedOrRefuse, "只有草稿、撤销或拒绝状态的合同可审核"))
+            .setEdit(Allow.allowWhen(isDraftOrRevokedOrRefused, "只有草稿、撤销或拒绝状态的合同可编辑"))
+            .setSubmit(Allow.allowWhen(isDraftOrRevokedOrRefused, "只有草稿、撤销或拒绝状态的合同可提交"))
+            .setDelete(Allow.allowWhen(isDraftOrRevokedOrRefused, "只有草稿、撤销或拒绝状态的合同可删除"))
+            .setReview(Allow.allowWhen(isDraftOrRevokedOrRefused, "只有草稿、撤销或拒绝状态的合同可审核"))
             .setRevoke(Allow.allowWhen(isEffective, "只有已生效状态的合同可撤销"))
-            .setRegenerateContract(Allow.allowWhen(isDraftOrRevokedOrRefuse, "只有草稿、撤销或拒绝状态的合同可重新生成"));
+            .setInvalidate(Allow.allowWhen(isEffective, "只有已生效状态的合同可作废"))
+            .setRegenerateContract(Allow.allowWhen(isDraftOrRevokedOrRefused, "只有草稿、撤销或拒绝状态的合同可重新生成"));
     }
 }

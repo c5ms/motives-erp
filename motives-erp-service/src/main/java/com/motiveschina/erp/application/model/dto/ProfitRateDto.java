@@ -37,8 +37,8 @@ public class ProfitRateDto {
     @Schema(description = "部门信息", accessMode = Schema.AccessMode.READ_ONLY)
     private DingDeptVo department;
 
-    @Schema(description = "业务类型")
-    private String bizType;
+    @Schema(description = "货物类型")
+    private String goodType;
 
     @Schema(description = "利润率（用户输入）")
     private BigDecimal profitRate;

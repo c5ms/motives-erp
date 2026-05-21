@@ -34,9 +34,6 @@ public class MaterialBatchUpdateCommand {
         @Schema(description = "预计数量")
         private BigDecimal expectedQty;
 
-        @Schema(description = "发料数量")
-        private BigDecimal dispatchQty;
-
         @Schema(description = "入库数量")
         private BigDecimal receiveQty;
 

@@ -4,13 +4,13 @@ import com.motiveschina.erp.framework.core.DomainEnum;
 
 /**
  * 生产排产状态
- * 
+ * <p>
  * 状态流转规则：
  * - DRAFT → EFFECTIVE：用户提交排产（需校验工厂、交期、单价、数量）
  * - EFFECTIVE → CONTRACTED：合同生效后自动变更
  * - * → TRANSFERRED：调厂申请审批通过后
  * - TRANSFERRED → EFFECTIVE：撤销调厂后恢复
- * 
+ * <p>
  * 业务规则：
  * - DRAFT 状态：可编辑、可拆分、可删除
  * - EFFECTIVE 状态：禁止拆分（必须走调厂），可签合同

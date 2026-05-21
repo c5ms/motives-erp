@@ -17,7 +17,7 @@ public interface MaterialIntercompanyLedgerTransactionRepository extends DomainR
     List<MaterialIntercompanyLedgerTransaction> findByBulkMaterialCostId(Long bulkMaterialCostId);
 
     @Query("SELECT t FROM MaterialIntercompanyLedgerTransaction t " +
-           "WHERE t.bizType = :bizType AND t.direction = :direction AND t.bulkMaterialCostId IN :costIds")
+        "WHERE t.bizType = :bizType AND t.direction = :direction AND t.bulkMaterialCostId IN :costIds")
     List<MaterialIntercompanyLedgerTransaction> findBulkShipmentOutTransactions(
         @Param("bizType") MaterialIntercompanyBizType bizType,
         @Param("direction") MaterialLedgerDirection direction,

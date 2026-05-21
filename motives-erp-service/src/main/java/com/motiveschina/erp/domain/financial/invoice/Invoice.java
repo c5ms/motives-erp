@@ -93,7 +93,9 @@ public class Invoice extends AbstractDomainRoot {
     }
 
 
-    /** 从明细行取第一个非空税率(%)。 */
+    /**
+     * 从明细行取第一个非空税率(%)。
+     */
     public BigDecimal computeTaxRate() {
         if (items == null || items.isEmpty()) {
             return BigDecimal.ZERO;

@@ -98,6 +98,12 @@
               </div>
             </div>
           </el-table-column>
+          <el-table-column label="走货" width="80" align="center">
+            <template #default="{ row }">
+              <app-tag v-if="row.isShipped" size="small" type="success">已完成</app-tag>
+              <app-tag v-else size="small" type="info">未完成</app-tag>
+            </template>
+          </el-table-column>
           <el-table-column label="走货情况" v-slot="{ row }" min-width="180">
             <div class="rich-cell-box space-y-1">
               <div class="flex items-center space-x-1 justify-between">
@@ -108,11 +114,12 @@
               <div class="text-xs flex justify-between items-center">
                 <div class="space-x-1">
                   <span class="text-gray-500">出运</span>
-                  <app-dict-render :dictionary="SysDictionary.CompleteStatus" :value="row.deliveryStatus" text />
+                  <app-tag v-if="row.isShipped" size="small" type="success">已完成</app-tag>
+                  <app-tag v-else size="small" type="info">未完成</app-tag>
                 </div>
                 <div class="space-x-1 flex items-center">
                   <span class="text-gray-500">核料</span>
-                  <app-dict-render :dictionary="SysDictionary.CompleteStatus" :value="row.stockStatus" text />
+                  <app-dict-render :dictionary="SysDictionary.MaterialCheckProgress" :value="row.materialCheckProgress" />
                   <el-button :disabled="!row.$action?.createMaterialReturn" :icon="Cpu" type="primary" @click="handleCreateMaterialReturn(row)" link>去核料</el-button>
                 </div>
               </div>

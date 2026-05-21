@@ -41,7 +41,7 @@ public class SampleUsageService {
     public SampleUsageDto save(SampleUsageDto dto) {
         var usage = Optional.ofNullable(dto.getId()).map(sampleUsageRepository::require).orElseGet(SampleUsage::new);
         if (usage.isNew()) {
-            usage.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_SAMPLE_GARMENT_RECEIPT));
+            usage.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_SAMPLE_USAGE));
             usage.setStatus(SampleUsageStatus.DRAFT);
         }
         usage.setCustomer(customerRepository.require(dto.getCustomerId()));

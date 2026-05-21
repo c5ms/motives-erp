@@ -12,7 +12,7 @@
       </template>
       <template #stats>
         <hero-stat label="状态">
-          <app-dict-render :dictionary="SysDictionary.BulkOrderStatus" :value="bulkOrderDetail.data.status" text />
+          <app-dict-render :dictionary="SysDictionary.BulkOrderStatus" :value="bulkOrderDetail.data.status" />
         </hero-stat>
         <hero-stat label="总金额">{{ utils.formatter.money(bulkOrderDetail.data.totalOrderAmount, { currency: bulkOrderDetail.data!.currency! }) }}</hero-stat>
         <hero-stat label="币种">{{ bizDictionary.Currency.findLabel(bulkOrderDetail.data!.currency ?? '') ?? '-' }}</hero-stat>

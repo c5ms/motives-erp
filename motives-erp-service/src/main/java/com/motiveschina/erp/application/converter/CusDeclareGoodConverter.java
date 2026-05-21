@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.CusDeclareGoodDto;
-import com.motiveschina.erp.domain.customs.CusDeclareGood;
+import com.motiveschina.erp.domain.shipment.singwindow.CusDeclareGood;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -24,7 +24,7 @@ public class CusDeclareGoodConverter {
         dto.setOriginCountry(good.getOriginCountry());
         dto.setHsCode(good.getGdsHsCode());
         dto.setDeclarationName(good.getGdsName());
-        dto.setDeclarationElement(good.getDeclarationElement());
+        dto.setGdsModelDesc(good.getGdsModelDesc());
         dto.setStuff(good.getStuff());
         dto.setGoodsSpec(good.getGoodsSpec());
         dto.setGoodsModel(good.getGoodsModel());

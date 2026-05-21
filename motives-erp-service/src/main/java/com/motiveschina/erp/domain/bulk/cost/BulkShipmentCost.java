@@ -52,14 +52,14 @@ public class BulkShipmentCost extends AbstractDomainRoot {
     @JoinColumn(name = "bulk_shipment_id")
     private BulkShipment bulkShipment;
 
-    @Column(name = "booking_id")
-    private Long bookingId;
+    @Column(name = "acceptance_id")
+    private Long acceptanceId;
 
-    @Column(name = "booking_no", length = 50)
-    private String bookingNo;
+    @Column(name = "acceptance_no", length = 50)
+    private String acceptanceNo;
 
-    @Column(name = "delivery_booking_fee_id")
-    private Long deliveryBookingFeeId;
+    @Column(name = "logistics_fee_id")
+    private Long logisticsFeeId;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "fee_type", length = 20)

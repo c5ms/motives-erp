@@ -35,21 +35,15 @@
           <el-table-column label="客户" v-slot="{ row }" width="100" show-overflow-tooltip>
             {{ row.customer?.shortName ?? '-' }}
           </el-table-column>
-          <el-table-column label="入库单号" width="120" show-overflow-tooltip>
-            <template #default="{ row }">
-              <el-button v-if="row.inboundNo" type="primary" link @click="openInboundDetail(row)">{{ row.inboundNo }}</el-button>
-              <span v-else>-</span>
-            </template>
-          </el-table-column>
           <el-table-column label="款式" v-slot="{ row }" width="150" show-overflow-tooltip>
             {{ row.sampleOrder?.style?.styleName ?? row.style?.styleName ?? '-' }}
           </el-table-column>
           <el-table-column label="颜色" prop="color" width="80" show-overflow-tooltip />
           <el-table-column label="尺码" prop="size" width="80" show-overflow-tooltip />
           <el-table-column label="成分描述" prop="composition" width="150" show-overflow-tooltip />
-          <el-table-column label="样衣类型" width="100">
+          <el-table-column label="样衣来源" width="100">
             <template #default="{ row }">
-              <app-dict-render :dictionary="SysDictionary.SampleGarmentType" :value="row.sampleGarmentType" />
+              <app-dict-render :dictionary="SysDictionary.SampleGarmentSource" :value="row.sampleGarmentSource" />
             </template>
           </el-table-column>
           <el-table-column label="总数量" prop="totalQty" width="90" align="right">
@@ -92,7 +86,6 @@
     </app-grid-view>
 
     <stock-detail v-model="showDetail" :stock-id="selectedStockId" />
-    <sample-garment-inbound-detail v-model="showInboundDetail" :inbound-id="selectedInboundId" />
   </app-page>
 </template>
 
@@ -116,27 +109,15 @@ import utils from '@/framework/util/Utils.ts';
 import { SystemConsts } from '@/application/common/SystemConsts';
 import StyleSelectV2 from '@/application/view/support/select/StyleSelectV2.vue';
 import StockDetail from '@/application/view/domain/stock/StockDetail.vue';
-import SampleGarmentInboundDetail from '@/application/view/domain/stock/components/SampleGarmentInboundDetail.vue';
 
 const stockGrid = useDataGrid<StockDto>();
 const stockGridParams = useDataGridParams<StockQuery>({});
 const showDetail = ref(false);
 const selectedStockId = ref<number | undefined>();
-const showInboundDetail = ref(false);
-const selectedInboundId = ref<number | undefined>();
 
 const openDetail = (row: StockDto) => {
   selectedStockId.value = row.id;
   showDetail.value = true;
-};
-
-const openInboundDetail = (row: StockDto) => {
-  if (!row.inboundId) {
-    Notifier.messageError('入库单ID不存在');
-    return;
-  }
-  selectedInboundId.value = row.inboundId;
-  showInboundDetail.value = true;
 };
 
 const formatMoney = (amount?: number | null) => {

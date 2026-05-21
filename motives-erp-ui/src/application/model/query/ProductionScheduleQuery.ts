@@ -5,7 +5,6 @@ export interface ProductionScheduleQuery {
   bulkOrderId?: number;
   bulkOrderNo?: string;
   po?: string;
-  contractStatus?: string;
   status?: string;
   region?: string;
   contractId?: number;

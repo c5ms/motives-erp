@@ -3,13 +3,13 @@ export interface BulkMaterialCostFreightDto {
   materialCostId?: number;
   materialShipmentId?: number;
   materialShipmentNo?: string;
-  deliveryBookingFeeId?: number;
+  logisticsFeeId?: number;
   feeType?: string;
   currency?: string;
   allocatedAmountOriginal?: number;
   allocatedAmountUsd?: number;
   payerId?: number;
   payerName?: string;
-  deliveryBookingNo?: string;
+  logisticsAcceptanceNo?: string;
   materialReceiptNo?: string;
 }

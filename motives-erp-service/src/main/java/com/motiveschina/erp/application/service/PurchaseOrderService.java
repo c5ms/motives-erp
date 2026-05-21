@@ -65,7 +65,6 @@ public class PurchaseOrderService {
             .and(Objects.nonNull(query.getPurpose()), (root, q, builder) -> builder.equal(root.get(PurchaseOrder.Fields.purpose), query.getPurpose()))
             .and(Objects.nonNull(query.getCompanyId()), (root, q, builder) -> builder.equal(root.get(PurchaseOrder.Fields.company).get("id"), query.getCompanyId()))
             .and(Objects.nonNull(query.getStatus()), (root, q, builder) -> builder.equal(root.get(PurchaseOrder.Fields.status), query.getStatus()))
-            .and(Objects.nonNull(query.getSettlementStatus()), (root, q, builder) -> builder.equal(root.get(PurchaseOrder.Fields.settlementStatus), query.getSettlementStatus()))
             .and(StringUtils.isNotBlank(query.getNo()), (root, q, builder) -> builder.like(root.get(PurchaseOrder.Fields.no).as(String.class), "%" + query.getNo() + "%"))
             .getSpec();
         return materialPurchaseContractRepository.findAll(spec, pageable).map(purchaseOrderConverter::toQueryResult);
@@ -172,10 +171,6 @@ public class PurchaseOrderService {
         contract.setLightSource(dto.getLightSource());
         contract.setCompany(companyRepository.require(dto.getCompanyId()));
 
-        if (contract.getCurrency().equals(Money.CNY)) {
-            contract.setTaxRate(Optional.ofNullable(dto.getTaxRate()).orElse(BigDecimal.valueOf(13)));
-        }
-
         if (contract.isNew()) {
             AssertionUtils.must(dto.getSupplierId() != null, "供应商ID不能为空");
             contract.setSupplier(supplierRepository.require(dto.getSupplierId()));
@@ -197,18 +192,13 @@ public class PurchaseOrderService {
         var contract = materialPurchaseContractRepository.require(id);
         AssertionUtils.must(contract.canDelete(), "只有草稿或撤销状态的合同可以删除");
         AssertionUtils.must(!materialShipmentRepository.existsByPurchaseOrder_Id(contract.getId()), "合同关联的物料已出运，无法删除");
-
         purchaseManager.deleteContract(contract);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public PurchaseOrderDto review(Long id) {
         var order = materialPurchaseContractRepository.require(id);
-//        reviewManager.startReview(contract);
-        purchaseManager.submitOrder(order);
-
-        materialPurchaseContractRepository.save(order);
-
+        reviewManager.startReview(order);
         return purchaseOrderConverter.toDto(order);
     }
 

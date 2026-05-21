@@ -12,7 +12,7 @@
       </el-table-column>
       <el-table-column label="费用类型" min-width="100">
         <template #default="{ row }">
-          <app-dict-render :dictionary="SysDictionary.FeeType" :value="row.feeType" text />
+          <app-dict-render :dictionary="SysDictionary.FeeType" :value="row.feeType" />
         </template>
       </el-table-column>
       <el-table-column label="金额" min-width="100" align="right">

@@ -113,6 +113,6 @@ const handleFull = () => {
 }
 
 .app-window--footer {
-  @apply flex-none flex flex-wrap items-center justify-end gap-2 border-t border-gray-200 bg-gray-50 px-4 py-3;
+  @apply flex-none flex flex-wrap items-center justify-end gap-2 border-t border-gray-200 bg-gray-50 px-4 ;
 }
 </style>

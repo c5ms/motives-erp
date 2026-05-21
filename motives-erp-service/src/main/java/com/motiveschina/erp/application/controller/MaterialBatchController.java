@@ -1,0 +1,42 @@
+package com.motiveschina.erp.application.controller;
+
+import com.motiveschina.erp.application.model.dto.MaterialBatchDto;
+import com.motiveschina.erp.application.model.query.MaterialBatchQuery;
+import com.motiveschina.erp.application.service.MaterialBatchService;
+import com.motiveschina.erp.framework.core.PageResult;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.Optional;
+
+@RestController
+@Tag(name = "收料批次查询")
+@RequiredArgsConstructor
+public class MaterialBatchController {
+
+    private final MaterialBatchService service;
+
+    @Operation(summary = "分页查询")
+    @GetMapping("materialBatch.query")
+    public PageResult<MaterialBatchDto> query(
+        @ParameterObject MaterialBatchQuery query,
+        @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+        var result = service.query(query, pageable);
+        return PageResult.of(result.getContent(), result.getTotalElements());
+    }
+
+    @Operation(summary = "根据ID获取")
+    @GetMapping("materialBatch.getById")
+    public Optional<MaterialBatchDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
+        return service.getById(id);
+    }
+}

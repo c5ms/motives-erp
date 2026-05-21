@@ -10,7 +10,6 @@ import com.motiveschina.erp.application.converter.OtherFeeConverter;
 import com.motiveschina.erp.application.converter.PurchaseSettlementConverter;
 import com.motiveschina.erp.application.converter.PurchaseSettlementFeeAllocationConverter;
 import com.motiveschina.erp.application.converter.PurchaseSettlementFeeConverter;
-import com.motiveschina.erp.application.model.dto.PurchaseSettlementFeeAllocationDto;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementInvoiceMatchReceiptItemDto;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementPickReceiptItemDto;
 import com.motiveschina.erp.application.model.dto.MaterialReceiptDto;
@@ -24,6 +23,7 @@ import com.motiveschina.erp.application.model.query.PurchaseSettlementPickReceip
 import com.motiveschina.erp.application.model.query.PurchaseSettlementQuery;
 import com.motiveschina.erp.application.manager.LedgerManager;
 import com.motiveschina.erp.application.manager.PurchaseManager;
+import com.motiveschina.erp.domain.core.model.MaterialReceiveStatus;
 import com.motiveschina.erp.domain.core.model.PayeeType;
 import com.motiveschina.erp.domain.financial.invoice.InvoiceMatchRequestItemRepository;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFee;
@@ -46,6 +46,7 @@ import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
 import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlement;
 import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlementRepository;
 import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlementStatus;
+import com.motiveschina.erp.domain.core.model.SettlementProgress;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -126,6 +127,14 @@ public class PurchaseSettlementService {
     }
 
     @Transactional(readOnly = true)
+    public List<MaterialReceiptDto> getReceipts(Long settlementId) {
+        var receipts = receiptRepository.findByPurchaseSettlement_Id(settlementId);
+        return receipts.stream()
+            .map(receiptConverter::toDto)
+            .toList();
+    }
+
+    @Transactional(readOnly = true)
     public List<MaterialBatchDto> listBoundBatches(Long settlementId) {
         var settlement = settlementRepository.findWithFeesById(settlementId).orElse(null);
         if (settlement == null) {
@@ -168,7 +177,7 @@ public class PurchaseSettlementService {
         for (var receipt : receipts) {
             // 规则：只有已生效且已收货的收料单才能结算
             AssertionUtils.must(receipt.getStatus() == MaterialReceiptStatus.EFFECTIVE
-                    && receipt.getReceiveStatus() == MaterialReceiptReceiveStatus.RECEIVED,
+                    && receipt.getReceiveStatus() == MaterialReceiveStatus.RECEIVED,
                 "收料单[" + receipt.getNo() + "]状态不是已生效或未完成收货，无法结算");
             AssertionUtils.must(receipt.getPurchaseSettlement() == null,
                 "收料单[" + receipt.getNo() + "]已关联其他结算单");
@@ -178,9 +187,12 @@ public class PurchaseSettlementService {
             receipt.setPurchaseSettlement(settlement);
             for (var item : receipt.getItems()) {
                 item.setPurchaseSettlement(settlement);
+                item.setSettlementProgress(settlement.getStatus().getProgress());
             }
+            receipt.setSettlementProgress(settlement.getStatus().getProgress());
         }
         receiptRepository.saveAll(receipts);
+        materialBatchRepository.saveAll(receipts.stream().flatMap(r -> r.getItems().stream()).toList());
 
         var allReceipts = receiptRepository.findByPurchaseSettlement_Id(settlementId);
         var contractFees = settlement.getPurchaseOrder() != null
@@ -204,8 +216,12 @@ public class PurchaseSettlementService {
         receipt.setPurchaseSettlement(null);
         for (var item : receipt.getItems()) {
             item.setPurchaseSettlement(null);
+            item.setSettlementProgress(SettlementProgress.PENDING);
         }
+        receipt.setSettlementProgress(SettlementProgress.PENDING);
+
         receiptRepository.save(receipt);
+        materialBatchRepository.saveAll(receipt.getItems());
 
         var allReceipts = receiptRepository.findByPurchaseSettlement_Id(settlementId);
         var contractFees = settlement.getPurchaseOrder() != null
@@ -465,11 +481,13 @@ public class PurchaseSettlementService {
     public PurchaseSettlementDto submit(Long id) {
         var settlement = settlementRepository.require(id);
         AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可提交");
-
         AssertionUtils.must(settlement.getSettlementDate() != null, "结算日期不能为空");
 
         var receipts = receiptRepository.findByPurchaseSettlement_Id(id);
         AssertionUtils.must(CollUtil.isNotEmpty(receipts), "请先添加收料批次");
+
+        settlement.setStatus(PurchaseSettlementStatus.EFFECTIVE);
+        settlementRepository.save(settlement);
 
         if (CollUtil.isNotEmpty(settlement.getContractFeeIds())) {
             var fees = contractFeeRepository.findAllById(settlement.getContractFeeIds());
@@ -479,9 +497,16 @@ public class PurchaseSettlementService {
             contractFeeRepository.saveAll(fees);
         }
 
+
+
         for (var receipt : receipts) {
-            receipt.setIsSettled(true);
+            for (MaterialBatch item : receipt.getItems()) {
+                item.setSettlementProgress(settlement.getStatus().getProgress());
+            }
+            receipt.setSettlementProgress(settlement.getStatus().getProgress());
         }
+
+        materialBatchRepository.saveAll(receipts.stream().flatMap(r -> r.getItems().stream()).toList());
         receiptRepository.saveAll(receipts);
 
         // 2. 校验关联费用是否已完全分摊
@@ -496,8 +521,6 @@ public class PurchaseSettlementService {
             otherFeeRepository.saveAll(otherFees);
         }
 
-        settlement.setStatus(PurchaseSettlementStatus.EFFECTIVE);
-        settlementRepository.save(settlement);
 
         ledgerManager.createLedgersForSettlement(settlement, receipts);
 
@@ -532,8 +555,12 @@ public class PurchaseSettlementService {
         }
 
         for (var receipt : receipts) {
-            receipt.setIsSettled(false);
+            for (MaterialBatch item : receipt.getItems()) {
+                item.setSettlementProgress(settlement.getStatus().getProgress());
+            }
+            receipt.setSettlementProgress(settlement.getStatus().getProgress());
         }
+        materialBatchRepository.saveAll(receipts.stream().flatMap(r -> r.getItems().stream()).toList());
         receiptRepository.saveAll(receipts);
 
         settlement.setStatus(PurchaseSettlementStatus.CANCELED);
@@ -550,9 +577,14 @@ public class PurchaseSettlementService {
         var receipts = receiptRepository.findByPurchaseSettlement_Id(id);
         for (var receipt : receipts) {
             receipt.setPurchaseSettlement(null);
-            receipt.setIsSettled(false);
+            for (var item : receipt.getItems()) {
+                item.setPurchaseSettlement(null);
+                item.setSettlementProgress(SettlementProgress.PENDING);
+            }
+            receipt.setSettlementProgress(SettlementProgress.PENDING);
         }
         receiptRepository.saveAll(receipts);
+        materialBatchRepository.saveAll(receipts.stream().flatMap(r -> r.getItems().stream()).toList());
 
         materialBatchRepository.clearSettlementBySettlementId(id);
 

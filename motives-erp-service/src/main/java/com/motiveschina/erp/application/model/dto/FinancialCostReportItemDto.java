@@ -2,7 +2,7 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.motiveschina.erp.domain.core.model.CostType;
-import com.motiveschina.erp.domain.core.model.DeliveryGoodType;
+import com.motiveschina.erp.domain.core.model.GoodType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -142,7 +142,7 @@ public class FinancialCostReportItemDto {
     private BigDecimal profitRate;
 
     @Schema(description = "汇率列表")
-    private List<CurrencyExchangeRateDto> exchangeRates;
+    private List<ExchangeRateDto> exchangeRates;
 
     @Schema(description = "成本账明细")
     private List<ShipmentCostLedgerDto> costLedgers;
@@ -161,7 +161,7 @@ public class FinancialCostReportItemDto {
         private CostType feeTypeCate;
 
         @Schema(description = "货物类型（BULK=成衣/MATERIAL=物料）")
-        private DeliveryGoodType goodType;
+        private GoodType goodType;
 
         @Schema(description = "金额(USD)")
         private BigDecimal amountUsd;

@@ -30,15 +30,15 @@ public class StockConverter {
         dto.setWarehouse(Optional.ofNullable(stock.getWarehouse())
             .map(w -> BeanUtil.copyProperties(w, WarehouseVo.class))
             .orElse(null));
-        if (stock.getSampleGarmentInboundItem() != null && stock.getSampleGarmentInboundItem().getInbound() != null) {
-            dto.setInboundId(stock.getSampleGarmentInboundItem().getInbound().getId());
-            dto.setInboundNo(stock.getSampleGarmentInboundItem().getInbound().getNo());
+        if (stock.getSampleGarmentInboundLine() != null && stock.getSampleGarmentInboundLine().getOrder() != null) {
+            dto.setInboundId(stock.getSampleGarmentInboundLine().getOrder().getId());
+            dto.setInboundNo(stock.getSampleGarmentInboundLine().getOrder().getNo() != null ? stock.getSampleGarmentInboundLine().getOrder().getNo().toString() : null);
         }
         if (stock.getSampleSpec() != null) {
             dto.setColor(stock.getSampleSpec().getColor());
             dto.setSize(stock.getSampleSpec().getSize());
             dto.setComposition(stock.getSampleSpec().getComposition());
-            dto.setSampleGarmentType(stock.getSampleSpec().getSampleGarmentType());
+            dto.setSampleGarmentSource(stock.getSampleSpec().getSampleGarmentSource());
         }
         return dto;
     }

@@ -15,6 +15,7 @@ import org.springframework.stereotype.Component;
  * - revoke: 审批中可撤回审批，已生效可撤销合同
  * - delete: 草稿、已驳回、已撤销可删除
  * - regenerateContract: 草稿、已驳回、已撤销可重新生成
+ * - invalidate: 审批中可作废
  */
 @Component
 public class ProductionContractActionChecker extends AbstractActionChecker<ProductionContract, ProductionContractAction> {
@@ -25,11 +26,13 @@ public class ProductionContractActionChecker extends AbstractActionChecker<Produ
 
         boolean canEditOrSubmitOrDeleteOrRegenerate =
             status == ProductionContractStatus.DRAFT ||
-            status == ProductionContractStatus.REFUSE ||
+            status == ProductionContractStatus.REFUSED ||
             status == ProductionContractStatus.REVOKED;
         boolean canRevoke =
-            status == ProductionContractStatus.REVIEW ||
+            status == ProductionContractStatus.REVIEWING ||
             status == ProductionContractStatus.EFFECTIVE;
+        boolean canInvalidate =
+            status == ProductionContractStatus.REVIEWING;
 
         var action = new ProductionContractAction();
 
@@ -38,6 +41,7 @@ public class ProductionContractActionChecker extends AbstractActionChecker<Produ
         action.setRevoke(Allow.allowWhen(canRevoke, "只有审批中或已生效可撤销"));
         action.setDelete(Allow.allowWhen(canEditOrSubmitOrDeleteOrRegenerate, "只有草稿、已驳回、已撤销可删除"));
         action.setRegenerateContract(Allow.allowWhen(canEditOrSubmitOrDeleteOrRegenerate, "只有草稿、已驳回、已撤销可重新生成"));
+        action.setInvalidate(Allow.allowWhen(canInvalidate, "只有审批中可作废"));
 
         return action;
     }

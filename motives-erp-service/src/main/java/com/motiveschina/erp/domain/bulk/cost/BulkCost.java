@@ -105,8 +105,8 @@ public class BulkCost extends AbstractDomainRoot {
     private BigDecimal coreCostUsd = BigDecimal.ZERO;
 
     // 出口报关日期
-    @Column(name = "customs_declaration_date")
-    private LocalDate customsDeclarationDate;
+    @Column(name = "customs_acceptance_date")
+    private LocalDate customsAcceptanceDate;
 
     // 报价GP（毛利，美元）
     @Column(name = "quoted_gp", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)

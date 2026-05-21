@@ -17,8 +17,7 @@ import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentItem;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
-import com.motiveschina.erp.domain.core.model.CompleteStatus;
-import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
+import com.motiveschina.erp.domain.shipment.order.ShipmentOrderRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleItemRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleStatus;
@@ -51,7 +50,7 @@ public class BulkShipmentService {
     private final BulkShipmentConverter bulkShipmentConverter;
     private final ProductionScheduleConverter productionScheduleConverter;
     private final ShipmentValidator shipmentValidator;
-    private final DeliveryRequestRepository deliveryRequestRepository;
+    private final ShipmentOrderRepository shipmentOrderRepository;
     private final ProductionManager productionManager;
 
     @Transactional(rollbackFor = Exception.class)
@@ -151,9 +150,9 @@ public class BulkShipmentService {
 
     @Transactional(readOnly = true)
     public List<ProductionScheduleDto> listAvailableSchedules() {
-        var schedules = productionScheduleRepository.findByStatusAndDeliveryStatus(
+        var schedules = productionScheduleRepository.findByStatusAndIsShipped(
             ProductionScheduleStatus.CONTRACTED,
-            CompleteStatus.PENDING
+            false
         );
         return new ArrayList<>(schedules).stream().map(productionScheduleConverter::toDto).toList();
     }
@@ -184,17 +183,17 @@ public class BulkShipmentService {
     @Transactional(rollbackFor = Exception.class)
     public void revoke(Long id) {
         BulkShipment shipment = bulkShipmentRepository.require(id);
-        Long deliveryRequestId = shipment.getDeliveryRequestId();
+        Long shipmentOrderId = shipment.getShipmentOrderId();
         shipment.revoke();
         bulkShipmentRepository.save(shipment);
 
         productionManager.recalculateDeliveredQuantity(shipment.getProductionSchedule());
 
-        if (deliveryRequestId != null) {
-            var request = deliveryRequestRepository.require(deliveryRequestId);
-            var added = bulkShipmentRepository.findByDeliveryRequestId(deliveryRequestId);
+        if (shipmentOrderId != null) {
+            var request = shipmentOrderRepository.require(shipmentOrderId);
+            var added = bulkShipmentRepository.findByShipmentOrderId(shipmentOrderId);
             request.update(added);
-            deliveryRequestRepository.save(request);
+            shipmentOrderRepository.save(request);
         }
     }
 

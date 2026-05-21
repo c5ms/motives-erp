@@ -1,8 +1,7 @@
 package com.motiveschina.erp.application.model.query;
 
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderStatus;
-import com.motiveschina.erp.domain.purchase.order.PurchasePurpose;
-import com.motiveschina.erp.domain.core.model.SettlementStatus;
+import com.motiveschina.erp.domain.core.model.PurchasePurpose;
 import com.motiveschina.erp.domain.core.model.MaterialCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -31,9 +30,6 @@ public class PurchaseOrderQuery {
 
     @Schema(description = "合同状态")
     private PurchaseOrderStatus status;
-
-    @Schema(description = "结算状态")
-    private SettlementStatus settlementStatus;
 
     @Schema(description = "采购单号")
     private String no;

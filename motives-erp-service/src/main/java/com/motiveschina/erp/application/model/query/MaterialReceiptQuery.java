@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.query;
 
+import com.motiveschina.erp.domain.core.model.SettlementProgress;
 import com.motiveschina.erp.domain.material.receive.MaterialReceiptStatus;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -18,11 +19,8 @@ public class MaterialReceiptQuery {
     @Schema(description = "状态")
     private MaterialReceiptStatus status;
 
-    @Schema(description = "是否我司负责运输")
-    private Boolean isOwnTransport;
-
-    @Schema(description = "是否已结算")
-    private Boolean isSettled;
+    @Schema(description = "结算进度")
+    private SettlementProgress settlementProgress;
 
     @Schema(description = "大货订单号")
     private String bulkOrderNo;

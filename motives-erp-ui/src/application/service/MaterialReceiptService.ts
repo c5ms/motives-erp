@@ -27,9 +27,8 @@ function canRevoke(receipt: MaterialReceiptDto) {
 
 function canComplete(receipt: MaterialReceiptDto) {
   if (!isExisting(receipt.id)) return false;
-  if (isStatusEqual(receipt.status, MaterialReceiptStatus.DRAFT) && !receipt.isOwnTransport) return true;
-  if (isStatusEqual(receipt.status, MaterialReceiptStatus.EFFECTIVE) && receipt.isOwnTransport) {
-    return receipt.items?.every(item => item.shipmentStatus === 'COMPLETED');
+  if (isStatusEqual(receipt.status, MaterialReceiptStatus.EFFECTIVE)) {
+    return receipt.items?.every(item => item.shipmentProgress === 'COMPLETED');
   }
   return false;
 }

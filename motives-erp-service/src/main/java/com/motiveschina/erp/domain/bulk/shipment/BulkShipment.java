@@ -3,18 +3,16 @@ package com.motiveschina.erp.domain.bulk.shipment;
 import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.bulk.cost.BulkCost;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
-import com.motiveschina.erp.domain.customs.SasNptsEmlHead;
-import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.TransportType;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
+import com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlHead;
+import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
+import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
-import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.style.Style;
-
-import java.math.RoundingMode;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
@@ -24,6 +22,7 @@ import lombok.experimental.FieldNameConstants;
 import org.apache.commons.lang3.StringUtils;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -113,16 +112,16 @@ public class BulkShipment extends AbstractDomainRoot {
     // ====== 出运委托/订舱/报关关联 ======
 
     // 出运委托ID
-    @Column(name = "delivery_request_id")
-    private Long deliveryRequestId;
+    @Column(name = "shipment_order_id")
+    private Long shipmentOrderId;
 
-    // 订舱ID
-    @Column(name = "delivery_booking_id")
-    private Long deliveryBookingId;
+    // 物流受理ID
+    @Column(name = "logistics_acceptance_id")
+    private Long logisticsAcceptanceId;
 
-    // 报关受理ID
-    @Column(name = "customs_declaration_id")
-    private Long customsDeclarationId;
+    // 关务受理ID
+    @Column(name = "customs_acceptance_id")
+    private Long customsAcceptanceId;
 
     // ====== 数量与重量 ======
 
@@ -232,6 +231,108 @@ public class BulkShipment extends AbstractDomainRoot {
     private Boolean isProfitLedgered = false;
 
     // ====== 入账状态方法 ======
+    // 成本单
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "bulk_shipment_cost_id")
+    private BulkCost bulkCost;
+    // 物料成本（美元）
+    @Column(name = "material_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal materialCostUsd = BigDecimal.ZERO;
+    // 加工成本（原币）
+    @Column(name = "processing_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal processingCost = BigDecimal.ZERO;
+    // 加工成本（美元）
+    @Column(name = "processing_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal processingCostUsd = BigDecimal.ZERO;
+    // 运输成本（原币）
+    @Column(name = "shipping_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal shippingCost = BigDecimal.ZERO;
+    // 运输成本（美元）
+    @Column(name = "shipping_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal shippingCostUsd = BigDecimal.ZERO;
+
+    // ====== 成本相关 ======
+    // 总成本（美元）
+    @Column(name = "total_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal totalCostUsd = BigDecimal.ZERO;
+    // 佣金成本1分摊（美元）
+    @Column(name = "commission_cost1_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal commissionCost1Usd = BigDecimal.ZERO;
+    // 佣金成本2分摊（美元）
+    @Column(name = "commission_cost2_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal commissionCost2Usd = BigDecimal.ZERO;
+    // 税金分摊（美元）
+    @Column(name = "allocated_tax_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal allocatedTaxCostUsd = BigDecimal.ZERO;
+    // 其他杂费分摊（美元）
+    @Column(name = "allocated_other_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal allocatedOtherCostUsd = BigDecimal.ZERO;
+    // FOB金额（美元）= 物料成本(USD) + 加工成本(USD) + 出运成本中的人民币费用(÷汇率)
+    @Column(name = "fob_amount_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal fobAmountUsd = BigDecimal.ZERO;
+    // 报关单价（美元）= 成本单价 / 成本率（出运订舱提交时计算，成本单不再重新计算）
+    @Column(name = "customs_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal customsUnitPrice;
+    // 出运单价
+    @Column(name = "shipping_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal shippingUnitPrice;
+    // 总税率（%）= Σ各税种税率，用户输入
+    @Column(name = "tariff_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal tariffRate = BigDecimal.ZERO;
+    // 报关税金（美元）= 报关单价 × 总税率 × 出货数量（成本核算统一用美元）
+    @Column(name = "tariff_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal tariffAmount = BigDecimal.ZERO;
+    // 物料出口运输成本分摊（美元）
+    @Column(name = "allocated_material_export_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal allocatedMaterialExportCostUsd = BigDecimal.ZERO;
+    // 单件平均成本（美元）= Σ(materialCosts.consumeAmountUsd) / shipQuantity
+    @Column(name = "cost_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal costUnitPrice;
+    // 清关单价（美元）= 成本单价
+    @Column(name = "clearance_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal clearanceUnitPrice;
+    // 成本率（从 ProfitRate 获取）
+    @Column(name = "cost_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal costRate;
+    // 利润率配置ID（关联 ProfitRate）
+    @Column(name = "profit_rate_id")
+    private Long profitRateId;
+    // 结算单ID
+    @Column(name = "settlement_id")
+    private Long settlementId;
+    // 结算数量
+    @Column(name = "settled_qty")
+    private Integer settledQty;
+    // 结算单价
+    @Column(name = "settled_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal settledUnitPrice;
+    // 结算金额
+    @Column(name = "settled_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal settledAmount;
+    // 扣补款总额
+    @Column(name = "total_fee_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal totalFeeAmount = BigDecimal.ZERO;
+    @Column(name = "allocated_fee_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal allocatedFeeAmount = BigDecimal.ZERO;
+
+    // ====== 加工费结算 ======
+    // 发票单价
+    @Column(name = "invoice_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal invoiceUnitPrice;
+    // 结算备注
+    @Column(name = "settlement_remark", length = 200)
+    private String settlementRemark;
+    // 往来账户（从加工合同继承）
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "settlement_company_id")
+    private Company settlementCompany;
+    // 收款工厂（从加工合同继承）
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "payment_factory_id")
+    private Factory paymentFactory;
+    // 出货明细
+    @OneToMany(mappedBy = "bulkShipment", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<BulkShipmentItem> items = new ArrayList<>();
 
     public boolean canCost() {
         return !Boolean.TRUE.equals(isCostLedgered);
@@ -253,145 +354,11 @@ public class BulkShipment extends AbstractDomainRoot {
         this.isCostLedgered = false;
     }
 
+    // ====== 出货明细 ======
+
     public void clearProfitLedgered() {
         this.isProfitLedgered = false;
     }
-
-    // ====== 成本相关 ======
-
-    // 成本单
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "bulk_shipment_cost_id")
-    private BulkCost bulkCost;
-
-    // 物料成本（美元）
-    @Column(name = "material_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal materialCostUsd = BigDecimal.ZERO;
-
-    // 加工成本（原币）
-    @Column(name = "processing_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal processingCost = BigDecimal.ZERO;
-
-    // 加工成本（美元）
-    @Column(name = "processing_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal processingCostUsd = BigDecimal.ZERO;
-
-    // 运输成本（原币）
-    @Column(name = "shipping_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal shippingCost = BigDecimal.ZERO;
-
-    // 运输成本（美元）
-    @Column(name = "shipping_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal shippingCostUsd = BigDecimal.ZERO;
-
-    // 总成本（美元）
-    @Column(name = "total_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal totalCostUsd = BigDecimal.ZERO;
-
-    // 佣金成本1分摊（美元）
-    @Column(name = "commission_cost1_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal commissionCost1Usd = BigDecimal.ZERO;
-
-    // 佣金成本2分摊（美元）
-    @Column(name = "commission_cost2_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal commissionCost2Usd = BigDecimal.ZERO;
-
-    // 税金分摊（美元）
-    @Column(name = "allocated_tax_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal allocatedTaxCostUsd = BigDecimal.ZERO;
-
-    // 其他杂费分摊（美元）
-    @Column(name = "allocated_other_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal allocatedOtherCostUsd = BigDecimal.ZERO;
-
-    // FOB金额（美元）= 物料成本(USD) + 加工成本(USD) + 出运成本中的人民币费用(÷汇率)
-    @Column(name = "fob_amount_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal fobAmountUsd = BigDecimal.ZERO;
-
-    // 报关单价（美元）= 成本单价 / 成本率（出运订舱提交时计算，成本单不再重新计算）
-    @Column(name = "customs_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal customsUnitPrice;
-
-    // 出运单价
-    @Column(name = "shipping_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal shippingUnitPrice;
-
-    // 报关税率（%）= 用户输入
-    @Column(name = "tariff_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal tariffRate = BigDecimal.ZERO;
-
-    // 报关税金（美元）= 报关单价 × 报关税率 × 出货数量（成本核算统一用美元）
-    @Column(name = "tariff_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal tariffAmount = BigDecimal.ZERO;
-
-    // 物料出口运输成本分摊（美元）
-    @Column(name = "allocated_material_export_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal allocatedMaterialExportCostUsd = BigDecimal.ZERO;
-
-    // 单件平均成本（美元）= Σ(materialCosts.consumeAmountUsd) / shipQuantity
-    @Column(name = "cost_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal costUnitPrice;
-
-    // 清关单价（美元）= 成本单价
-    @Column(name = "clearance_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal clearanceUnitPrice;
-
-    // 成本率（从 ProfitRate 获取）
-    @Column(name = "cost_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal costRate;
-
-    // 利润率配置ID（关联 ProfitRate）
-    @Column(name = "profit_rate_id")
-    private Long profitRateId;
-
-    // ====== 加工费结算 ======
-
-    // 结算单ID
-    @Column(name = "settlement_id")
-    private Long settlementId;
-
-    // 结算数量
-    @Column(name = "settled_qty")
-    private Integer settledQty;
-
-    // 结算单价
-    @Column(name = "settled_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal settledUnitPrice;
-
-    // 结算金额
-    @Column(name = "settled_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal settledAmount;
-
-    // 扣补款总额
-    @Column(name = "total_fee_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal totalFeeAmount = BigDecimal.ZERO;
-
-    @Column(name = "allocated_fee_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal allocatedFeeAmount = BigDecimal.ZERO;
-
-    // 发票单价
-    @Column(name = "invoice_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal invoiceUnitPrice;
-
-    // 结算备注
-    @Column(name = "settlement_remark", length = 200)
-    private String settlementRemark;
-
-    // 往来账户（从加工合同继承）
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "settlement_company_id")
-    private Company settlementCompany;
-
-    // 收款工厂（从加工合同继承）
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "payment_factory_id")
-    private Factory paymentFactory;
-
-    // ====== 出货明细 ======
-
-    // 出货明细
-    @OneToMany(mappedBy = "bulkShipment", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<BulkShipmentItem> items = new ArrayList<>();
 
     // ====== 业务方法 ======
 
@@ -408,10 +375,10 @@ public class BulkShipment extends AbstractDomainRoot {
 
     public void revoke() {
         AssertionUtils.must(this.status == BulkShipmentStatus.EFFECTIVE, "仅已确认可撤销");
-        AssertionUtils.must(this.deliveryRequestId == null, "已提交到出运委托不可撤销，请先在出运委托中移除");
-        AssertionUtils.must(this.deliveryBookingId == null, "已绑定订舱不可撤销，请先撤销订舱");
+        AssertionUtils.must(this.shipmentOrderId == null, "已提交到出运委托不可撤销，请先在出运委托中移除");
+        AssertionUtils.must(this.logisticsAcceptanceId == null, "已绑定订舱不可撤销，请先撤销订舱");
         AssertionUtils.must(!Boolean.TRUE.equals(this.isShipped), "已走货不可撤销，请先撤销订舱");
-        this.deliveryRequestId = null;
+        this.shipmentOrderId = null;
         this.status = BulkShipmentStatus.DRAFT;
     }
 

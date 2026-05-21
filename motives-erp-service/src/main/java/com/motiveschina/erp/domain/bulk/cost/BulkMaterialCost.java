@@ -3,20 +3,20 @@ package com.motiveschina.erp.domain.bulk.cost;
 import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
-import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.model.MaterialCategory;
+import com.motiveschina.erp.domain.core.no.OrderNo;
+import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
+import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlement;
 import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
-import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlement;
-import com.motiveschina.erp.domain.core.constants.DomainConstants;
-import com.motiveschina.erp.domain.core.no.OrderNo;
-import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
+import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
+import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.material.Material;
-import com.motiveschina.erp.domain.core.model.MaterialCategory;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
-import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
@@ -50,7 +50,7 @@ import java.util.List;
  *   <li>关联物料出运运输成本分摊</li>
  * </ul>
  */
-@Table(name = "bulk_cost_material")
+@Table(name = "bulk_material_cost")
 @Entity
 @Getter
 @Setter
@@ -185,7 +185,7 @@ public class BulkMaterialCost extends AbstractDomainRoot {
     @Column(name = "invoice_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal invoiceUnitPrice = BigDecimal.ZERO;
 
-    // 总成本额（原币）= 台帐数量 × 开票单价
+    // 总成本额（原币，去税）= 台账数量 × 开票单价 ÷ (1 + taxRate/100)，与台账口径一致
     @Column(name = "consume_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal consumeAmount = BigDecimal.ZERO;
 
@@ -213,11 +213,6 @@ public class BulkMaterialCost extends AbstractDomainRoot {
             .map(BulkFreightCost::getAllocatedAmountUsd)
             .filter(amount -> amount != null)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
-    }
-
-    // 公式：总成本额(原币) = 台账数量 × 开票单价（基本单位单价）
-    public void calculateAmount() {
-        this.consumeAmount = NumberUtil.mul(this.ledgerQty, this.invoiceUnitPrice);
     }
 
 }

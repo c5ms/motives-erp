@@ -9,7 +9,7 @@ import com.motiveschina.erp.application.model.vo.ProductionContractVo;
 import com.motiveschina.erp.application.model.vo.SasNptsEmlHeadVo;
 import com.motiveschina.erp.application.model.vo.StyleVo;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleStatus;
-import com.motiveschina.erp.domain.core.model.CompleteStatus;
+import com.motiveschina.erp.domain.core.model.MaterialCheckProgress;
 import com.motiveschina.erp.domain.core.model.Region;
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -105,11 +105,11 @@ public class ProductionScheduleDto {
     @Schema(description = "生产地域")
     private Region region;
 
-    @Schema(description = "核料状态")
-    private CompleteStatus stockStatus;
+    @Schema(description = "核料进度")
+    private MaterialCheckProgress materialCheckProgress;
 
-    @Schema(description = "走货状态", accessMode = Schema.AccessMode.READ_ONLY)
-    private CompleteStatus deliveryStatus;
+    @Schema(description = "走货是否完成")
+    private Boolean isShipped;
 
     @Schema(description = "附加费用", accessMode = Schema.AccessMode.READ_ONLY)
     private java.util.List<ProductionContractFeeDto> fees;

@@ -29,14 +29,14 @@ public class BulkShipmentCostDetailDto {
     @Schema(description = "出货数量")
     private Integer shipQuantity;
 
-    @Schema(description = "订舱ID")
-    private Long bookingId;
+    @Schema(description = "物流受理ID")
+    private Long acceptanceId;
 
-    @Schema(description = "订舱编号")
-    private String bookingNo;
+    @Schema(description = "物流受理编号")
+    private String acceptanceNo;
 
     @Schema(description = "费用项ID")
-    private Long deliveryBookingFeeId;
+    private Long logisticsFeeId;
 
     @Schema(description = "费用类型")
     private FeeType feeType;

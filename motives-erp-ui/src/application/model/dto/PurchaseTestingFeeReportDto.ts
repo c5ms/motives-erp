@@ -1,4 +1,10 @@
-import type { PurchaseTestingFeeReportItemDto } from '@/application/model/dto/PurchaseTestingFeeReportItemDto';
+import type { PurchaseTestingFeeReportItemDto } from '@/application/model/dto/PurchaseTestingFeeReportItemDto.ts';
+
+export interface PurchaseTestingFeeReportDto {
+  items?: Array<PurchaseTestingFeeReportItemDto>;
+  summaryByCurrency?: Record<string, number>;
+  supplierSummary?: Array<SupplierSummaryItem>;
+}
 
 export interface SupplierSummaryItem {
   supplierId?: number;
@@ -6,10 +12,4 @@ export interface SupplierSummaryItem {
   currency?: string;
   totalAmount?: number;
   percentage?: number;
-}
-
-export interface PurchaseTestingFeeReportDto {
-  items?: PurchaseTestingFeeReportItemDto[];
-  summaryByCurrency?: Record<string, number>;
-  supplierSummary?: SupplierSummaryItem[];
 }

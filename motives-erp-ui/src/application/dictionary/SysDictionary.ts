@@ -13,20 +13,29 @@ import BulkBomStatus from '@/application/model/enums/BulkBomStatus.ts';
 import VasBomStatus from '@/application/model/enums/VasBomStatus.ts';
 import BulkMaterialStatus from '@/application/model/enums/BulkMaterialStatus.ts';
 import VasBomItemStatus from '@/application/model/enums/VasBomItemStatus.ts';
-import CompleteStatus from '@/application/model/enums/CompleteStatus.ts';
+import ShipmentProgress from '@/application/model/enums/ShipmentProgress.ts';
+import QuotationProgress from '@/application/model/enums/QuotationProgress.ts';
+import BudgetProgress from '@/application/model/enums/BudgetProgress.ts';
+import ProductionProgress from '@/application/model/enums/ProductionProgress.ts';
+import DeliveryProgress from '@/application/model/enums/DeliveryProgress.ts';
+import MaterialCheckProgress from '@/application/model/enums/MaterialCheckProgress.ts';
 import BulkMaterialAcquireType from '@/application/model/enums/BulkMaterialAcquireType.ts';
 import BulkMaterialProgress from '@/application/model/enums/BulkMaterialProgress.ts';
 import ProductionContractStatus from '@/application/model/enums/ProductionContractStatus.ts';
 import BulkShipmentStatus from '@/application/model/enums/BulkShipmentStatus.ts';
 import BulkShipmentMaterialRemainStatus from '@/application/model/enums/BulkShipmentMaterialRemainStatus.ts';
-import DeliveryBookingStatus from '@/application/model/enums/DeliveryBookingStatus.ts';
-import DeliveryRequestStatus from '@/application/model/enums/DeliveryRequestStatus.ts';
+import LogisticsAcceptanceStatus from '@/application/model/enums/LogisticsAcceptanceStatus.ts';
+import ShipmentOrderStatus from '@/application/model/enums/ShipmentOrderStatus.ts';
 import DeliveryType from '@/application/model/enums/DeliveryType.ts';
-import DeliveryTradeMode from '@/application/model/enums/DeliveryTradeMode.ts';
+import CustomsType from '@/application/model/enums/CustomsType.ts';
 import FeeAllocationMethod from '@/application/model/enums/FeeAllocationMethod.ts';
 import PartnerType from '@/application/model/enums/PartnerType.ts';
 import PurchaseOrderStatus from '@/application/model/enums/PurchaseOrderStatus.ts';
 import SettlementStatus from '@/application/model/enums/SettlementStatus.ts';
+import SettlementProgress from '@/application/model/enums/SettlementProgress.ts';
+import CustomsProgress from '@/application/model/enums/CustomsProgress.ts';
+import CostProgress from '@/application/model/enums/CostProgress.ts';
+import BorrowClearProgress from '@/application/model/enums/BorrowClearProgress.ts';
 import PurchaseScheduleStatus from '@/application/model/enums/PurchaseScheduleStatus.ts';
 import MaterialTransferScheduleStatus from '@/application/model/enums/MaterialTransferScheduleStatus.ts';
 import PurchaseShipmentProgress from '@/application/model/enums/PurchaseShipmentProgress.ts';
@@ -38,7 +47,7 @@ import SettlementMethod from '@/application/model/enums/SettlementMethod.ts';
 import InvoiceType from '@/application/model/enums/InvoiceType.ts';
 import PurchasePurpose from '@/application/model/enums/PurchasePurpose.ts';
 import MaterialReceiptStatus from '@/application/model/enums/MaterialReceiptStatus.ts';
-import MaterialReceiptReceiveStatus from '@/application/model/enums/MaterialReceiptReceiveStatus.ts';
+import MaterialReceiveStatus from '@/application/model/enums/MaterialReceiveStatus.ts';
 import MaterialRegisterOrderStatus from '@/application/model/enums/MaterialRegisterOrderStatus.ts';
 import MaterialNature from '@/application/model/enums/MaterialNature.ts';
 import BulkBudgetStatus from '@/application/model/enums/BulkBudgetStatus.ts';
@@ -74,6 +83,7 @@ import ProductionTransferStatus from '@/application/model/enums/ProductionTransf
 import OtherFeeStatus from '@/application/model/enums/OtherFeeStatus.ts';
 import FeeRelationType from '@/application/model/enums/FeeRelationType.ts';
 import InvoiceStatus from '@/application/model/enums/InvoiceStatus.ts';
+import InvoiceProgress from '@/application/model/enums/InvoiceProgress.ts';
 import InvoiceMatchRequestStatus from '@/application/model/enums/InvoiceMatchRequestStatus.ts';
 import PurchaseSettlementStatus from '@/application/model/enums/PurchaseSettlementStatus.ts';
 import MaterialReceiptInvoiceStatus from '@/application/model/enums/MaterialReceiptInvoiceStatus.ts';
@@ -81,10 +91,9 @@ import BulkShipmentCostStatus from '@/application/model/enums/BulkShipmentCostSt
 import BulkCostStatus from '@/application/model/enums/BulkCostStatus.ts';
 import BusinessMode from '@/application/model/enums/BusinessMode.ts';
 import ProductionSettlementStatus from '@/application/model/enums/ProductionSettlementStatus.ts';
-import DeliveryBookingSettlementStatus from '@/application/model/enums/DeliveryBookingSettlementStatus.ts';
+import LogisticsSettlementStatus from '@/application/model/enums/LogisticsSettlementStatus.ts';
 import PaymentRequestStatus from '@/application/model/enums/PaymentRequestStatus.ts';
 import PaymentRequestBiz from '@/application/model/enums/PaymentRequestBiz.ts';
-import DeclarationElementType from '@/application/model/enums/DeclarationElementType.ts';
 import MaterialRequestCategory from '@/application/model/enums/MaterialRequestCategory.ts';
 import SasInvtHeadListType from '@/application/model/enums/SasInvtHeadListType.ts';
 import SasNptsEmlHeadStatus from '@/application/model/enums/SasNptsEmlHeadStatus.ts';
@@ -100,18 +109,22 @@ import Region from '@/application/model/enums/Region.ts';
 import SampleBomAcquireType from '@/application/model/enums/SampleBomAcquireType.ts';
 import { SampleMaterialPurchaseStatusDisplay, SampleMaterialReceiveStatusDisplay } from '@/application/model/enums/SampleMaterialPurchaseStatus.ts';
 import SampleMaterialRequestType from '@/application/model/enums/SampleMaterialRequestType.ts';
-import BorrowObjectType from '@/application/model/enums/BorrowObjectType.ts';
-import SampleGarmentType from '@/application/model/enums/SampleGarmentType.ts';
+import CustomsAcceptanceStatus from '@/application/model/enums/CustomsAcceptanceStatus.ts';
 import SampleGarmentInboundStatus from '@/application/model/enums/SampleGarmentInboundStatus.ts';
 import SampleGarmentOutboundStatus from '@/application/model/enums/SampleGarmentOutboundStatus.ts';
+import SampleGarmentSource from '@/application/model/enums/SampleGarmentSource.ts';
 import SampleGarmentBorrowStatus from '@/application/model/enums/SampleGarmentBorrowStatus.ts';
-import CustomsDeclarationStatus from '@/application/model/enums/CustomsDeclarationStatus.ts';
+import SampleGarmentBorrowTarget from '@/application/model/enums/SampleGarmentBorrowTarget.ts';
 import SampleGarmentBorrowRecordType from '@/application/model/enums/SampleGarmentBorrowRecordType.ts';
 
 export default {
   MaterialStockType: Dictionary.fromObject(MaterialStockType),
   BizDictStatus: Dictionary.fromObject(BizDictStatus),
-  CompleteStatus: Dictionary.fromObject(CompleteStatus),
+  ShipmentProgress: Dictionary.fromObject(ShipmentProgress),
+  QuotationProgress: Dictionary.fromObject(QuotationProgress),
+  BudgetProgress: Dictionary.fromObject(BudgetProgress),
+  ProductionProgress: Dictionary.fromObject(ProductionProgress),
+  MaterialCheckProgress: Dictionary.fromObject(MaterialCheckProgress),
   BulkOrderStatus: Dictionary.fromObject(BulkOrderStatus),
   SupplierType: Dictionary.fromObject(SupplierType),
   PartnerStatus: Dictionary.fromObject(PartnerStatus),
@@ -134,15 +147,19 @@ export default {
   ProductionContractStatus: Dictionary.fromObject(ProductionContractStatus),
   BulkShipmentStatus: Dictionary.fromObject(BulkShipmentStatus),
   BulkShipmentMaterialRemainStatus: Dictionary.fromObject(BulkShipmentMaterialRemainStatus),
-  DeliveryBookingStatus: Dictionary.fromObject(DeliveryBookingStatus),
-  CustomsDeclarationStatus: Dictionary.fromObject(CustomsDeclarationStatus),
-  DeliveryRequestStatus: Dictionary.fromObject(DeliveryRequestStatus),
+  LogisticsAcceptanceStatus: Dictionary.fromObject(LogisticsAcceptanceStatus),
+  CustomsAcceptanceStatus: Dictionary.fromObject(CustomsAcceptanceStatus),
+  ShipmentOrderStatus: Dictionary.fromObject(ShipmentOrderStatus),
   DeliveryType: Dictionary.fromObject(DeliveryType),
-  DeliveryTradeMode: Dictionary.fromObject(DeliveryTradeMode),
+  CustomsType: Dictionary.fromObject(CustomsType),
   FeeAllocationMethod: Dictionary.fromObject(FeeAllocationMethod),
   PartnerType: Dictionary.fromObject(PartnerType),
   PurchaseOrderStatus: Dictionary.fromObject(PurchaseOrderStatus),
   SettlementStatus: Dictionary.fromObject(SettlementStatus),
+  SettlementProgress: Dictionary.fromObject(SettlementProgress),
+  CustomsProgress: Dictionary.fromObject(CustomsProgress),
+  CostProgress: Dictionary.fromObject(CostProgress),
+  BorrowClearProgress: Dictionary.fromObject(BorrowClearProgress),
   PurchaseShipmentProgress: Dictionary.fromObject(PurchaseShipmentProgress),
   PurchaseShipmentDestination: Dictionary.fromObject(PurchaseShipmentDestination),
   PurchaseRequestStatus: Dictionary.fromObject(PurchaseRequestStatus),
@@ -150,7 +167,7 @@ export default {
   SettlementMethod: Dictionary.fromObject(SettlementMethod),
   InvoiceType: Dictionary.fromObject(InvoiceType),
   MaterialReceiptStatus: Dictionary.fromObject(MaterialReceiptStatus),
-  MaterialReceiptReceiveStatus: Dictionary.fromObject(MaterialReceiptReceiveStatus),
+  MaterialReceiveStatus: Dictionary.fromObject(MaterialReceiveStatus),
   MaterialRegisterOrderStatus: Dictionary.fromObject(MaterialRegisterOrderStatus),
   BulkBudgetStatus: Dictionary.fromObject(BulkBudgetStatus),
   BulkTechnicStatus: Dictionary.fromObject(BulkTechnicStatus),
@@ -182,6 +199,7 @@ export default {
   OtherFeeStatus: Dictionary.fromObject(OtherFeeStatus),
   FeeRelationType: Dictionary.fromObject(FeeRelationType),
   InvoiceStatus: Dictionary.fromObject(InvoiceStatus),
+  InvoiceProgress: Dictionary.fromObject(InvoiceProgress),
   ProductionTransferMode: Dictionary.fromObject(ProductionTransferMode),
   ProductionTransferStatus: Dictionary.fromObject(ProductionTransferStatus),
   InvoiceMatchRequestStatus: Dictionary.fromObject(InvoiceMatchRequestStatus),
@@ -193,8 +211,7 @@ export default {
   PaymentRequestStatus: Dictionary.fromObject(PaymentRequestStatus),
   PaymentRequestBiz: Dictionary.fromObject(PaymentRequestBiz),
   ProductionSettlementStatus: Dictionary.fromObject(ProductionSettlementStatus),
-  DeliveryBookingSettlementStatus: Dictionary.fromObject(DeliveryBookingSettlementStatus),
-  DeclarationElementType: Dictionary.fromObject(DeclarationElementType),
+  LogisticsSettlementStatus: Dictionary.fromObject(LogisticsSettlementStatus),
   MaterialRequestCategory: Dictionary.fromObject(MaterialRequestCategory),
   SasInvtHeadListType: Dictionary.fromObject(SasInvtHeadListType),
   SasNptsEmlHeadStatus: Dictionary.fromObject(SasNptsEmlHeadStatus),
@@ -211,10 +228,10 @@ export default {
   SampleMaterialPurchaseStatus: Dictionary.fromObject(SampleMaterialPurchaseStatusDisplay),
   SampleMaterialReceiveStatus: Dictionary.fromObject(SampleMaterialReceiveStatusDisplay),
   SampleMaterialRequestType: Dictionary.fromObject(SampleMaterialRequestType),
-SampleGarmentType: Dictionary.fromObject(SampleGarmentType),
   SampleGarmentInboundStatus: Dictionary.fromObject(SampleGarmentInboundStatus),
   SampleGarmentOutboundStatus: Dictionary.fromObject(SampleGarmentOutboundStatus),
-  BorrowObjectType: Dictionary.fromObject(BorrowObjectType),
+  SampleGarmentSource: Dictionary.fromObject(SampleGarmentSource),
   SampleGarmentBorrowStatus: Dictionary.fromObject(SampleGarmentBorrowStatus),
+  SampleGarmentBorrowTarget: Dictionary.fromObject(SampleGarmentBorrowTarget),
   SampleGarmentBorrowRecordType: Dictionary.fromObject(SampleGarmentBorrowRecordType),
 };

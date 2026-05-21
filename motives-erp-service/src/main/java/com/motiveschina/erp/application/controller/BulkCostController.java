@@ -5,7 +5,7 @@ import com.motiveschina.erp.application.model.dto.BulkMaterialCostDto;
 import com.motiveschina.erp.application.model.dto.BulkCostDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentCostDetailDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
-import com.motiveschina.erp.application.model.dto.CurrencyExchangeRateDto;
+import com.motiveschina.erp.application.model.dto.ExchangeRateDto;
 import com.motiveschina.erp.application.model.dto.OtherFeeSimpleDto;
 import com.motiveschina.erp.application.model.query.BulkCostQuery;
 import com.motiveschina.erp.application.model.command.BulkCostSaveCommand;
@@ -155,7 +155,7 @@ public class BulkCostController {
     @PostMapping("bulkCost.updateExchangeRates")
     public BulkCostDto updateExchangeRates(
             @Parameter(description = "成本单ID") @RequestParam Long costId,
-            @RequestBody List<CurrencyExchangeRateDto> rates) {
+            @RequestBody List<ExchangeRateDto> rates) {
         return service.updateExchangeRates(costId, rates.stream()
             .map(dto -> {
                 var er = new BulkCostExchangeRate();

@@ -3,15 +3,15 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.common.SystemConstants;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.model.command.ExchangeRateMaintainCommand;
-import com.motiveschina.erp.application.model.dto.CurrencyExchangeRateDto;
-import com.motiveschina.erp.application.model.dto.MonthlyExchangeRateMonthDto;
-import com.motiveschina.erp.application.model.dto.MonthlyExchangeRateSummaryDto;
+import com.motiveschina.erp.application.model.dto.ExchangeRateDto;
+import com.motiveschina.erp.application.model.dto.ExchangeRateMonthDto;
+import com.motiveschina.erp.application.model.dto.ExchangeRateSummaryDto;
 import com.motiveschina.erp.domain.core.model.Money;
 import com.motiveschina.erp.domain.sys.dictionary.BizDict;
 import com.motiveschina.erp.domain.sys.dictionary.BizDictRepository;
 import com.motiveschina.erp.domain.sys.dictionary.BizDictStatus;
-import com.motiveschina.erp.domain.sys.exchange.MonthlyExchangeRate;
-import com.motiveschina.erp.domain.sys.exchange.MonthlyExchangeRateRepository;
+import com.motiveschina.erp.domain.sys.exchange.ExchangeRate;
+import com.motiveschina.erp.domain.sys.exchange.ExchangeRateRepository;
 import com.motiveschina.erp.domain.sys.user.context.CurrentUser;
 import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.core.Specifications;
@@ -35,11 +35,11 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ExchangeRateService {
 
-    private final MonthlyExchangeRateRepository monthlyExchangeRateRepository;
+    private final ExchangeRateRepository exchangeRateRepository;
     private final BizDictRepository bizDictRepository;
 
     @Transactional(rollbackFor = Exception.class)
-    public MonthlyExchangeRateMonthDto maintain(ExchangeRateMaintainCommand command) {
+    public ExchangeRateMonthDto maintain(ExchangeRateMaintainCommand command) {
         List<BizDict> enabledCurrencies = listEnabledCurrencyDicts();
         AssertionUtils.must(!enabledCurrencies.isEmpty(), "业务字典中未配置币种");
 
@@ -64,17 +64,17 @@ public class ExchangeRateService {
             );
         }
 
-        List<MonthlyExchangeRate> existing = monthlyExchangeRateRepository.findByYearAndMonthOrderByCurrencyAsc(
+        List<ExchangeRate> existing = exchangeRateRepository.findByYearAndMonthOrderByCurrencyAsc(
             command.getYear(), command.getMonth());
-        Map<String, MonthlyExchangeRate> byCurrency = existing.stream()
-            .collect(Collectors.toMap(MonthlyExchangeRate::getCurrency, e -> e, (a, b) -> a));
+        Map<String, ExchangeRate> byCurrency = existing.stream()
+            .collect(Collectors.toMap(ExchangeRate::getCurrency, e -> e, (a, b) -> a));
 
         for (BizDict d : enabledCurrencies) {
             String code = d.getCode();
             BigDecimal rate = Money.USD.equals(code) ? BigDecimal.ONE : input.get(code);
-            MonthlyExchangeRate row = byCurrency.get(code);
+            ExchangeRate row = byCurrency.get(code);
             if (row == null) {
-                row = new MonthlyExchangeRate();
+                row = new ExchangeRate();
                 row.setYear(command.getYear());
                 row.setMonth(command.getMonth());
                 row.setCurrency(code);
@@ -82,14 +82,14 @@ public class ExchangeRateService {
             row.setRate(rate);
             row.setMaintainedBy(user.getName());
             row.setMaintainedAt(now);
-            monthlyExchangeRateRepository.save(row);
+            exchangeRateRepository.save(row);
         }
 
         return getByYearMonth(command.getYear(), command.getMonth());
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public MonthlyExchangeRateMonthDto copyFromLastMonth(int year, int month) {
+    public ExchangeRateMonthDto copyFromLastMonth(int year, int month) {
         final int maxMonthsBack = 24;
         YearMonth target = YearMonth.of(year, month);
         YearMonth cursor = target.minusMonths(1);
@@ -97,19 +97,19 @@ public class ExchangeRateService {
         String user = ServiceUtils.getCurrentUser().getName();
 
         for (int i = 0; i < maxMonthsBack; i++) {
-            if (monthlyExchangeRateRepository.existsByYearAndMonth(cursor.getYear(), cursor.getMonthValue())) {
-                List<MonthlyExchangeRate> src = monthlyExchangeRateRepository.findByYearAndMonthOrderByCurrencyAsc(
+            if (exchangeRateRepository.existsByYearAndMonth(cursor.getYear(), cursor.getMonthValue())) {
+                List<ExchangeRate> src = exchangeRateRepository.findByYearAndMonthOrderByCurrencyAsc(
                     cursor.getYear(), cursor.getMonthValue());
-                monthlyExchangeRateRepository.deleteByYearAndMonth(year, month);
-                for (MonthlyExchangeRate s : src) {
-                    MonthlyExchangeRate n = new MonthlyExchangeRate();
+                exchangeRateRepository.deleteByYearAndMonth(year, month);
+                for (ExchangeRate s : src) {
+                    ExchangeRate n = new ExchangeRate();
                     n.setYear(year);
                     n.setMonth(month);
                     n.setCurrency(s.getCurrency());
                     n.setRate(s.getRate());
                     n.setMaintainedBy(user);
                     n.setMaintainedAt(now);
-                    monthlyExchangeRateRepository.save(n);
+                    exchangeRateRepository.save(n);
                 }
                 return getByYearMonth(year, month);
             }
@@ -119,13 +119,13 @@ public class ExchangeRateService {
     }
 
     @Transactional(readOnly = true)
-    public MonthlyExchangeRateMonthDto getByYearMonth(int year, int month) {
-        List<MonthlyExchangeRate> rows = monthlyExchangeRateRepository.findByYearAndMonthOrderByCurrencyAsc(year, month);
-        MonthlyExchangeRateMonthDto dto = new MonthlyExchangeRateMonthDto();
+    public ExchangeRateMonthDto getByYearMonth(int year, int month) {
+        List<ExchangeRate> rows = exchangeRateRepository.findByYearAndMonthOrderByCurrencyAsc(year, month);
+        ExchangeRateMonthDto dto = new ExchangeRateMonthDto();
         dto.setYear(year);
         dto.setMonth(month);
-        for (MonthlyExchangeRate r : rows) {
-            CurrencyExchangeRateDto line = new CurrencyExchangeRateDto();
+        for (ExchangeRate r : rows) {
+            ExchangeRateDto line = new ExchangeRateDto();
             line.setId(r.getId());
             line.setCurrency(r.getCurrency());
             line.setRate(r.getRate());
@@ -135,29 +135,29 @@ public class ExchangeRateService {
     }
 
     @Transactional(readOnly = true)
-    public Page<MonthlyExchangeRateSummaryDto> listMonthSummaries(Integer year, Integer month, Pageable pageable) {
-        Specification<MonthlyExchangeRate> spec = Specifications.query(MonthlyExchangeRate.class)
+    public Page<ExchangeRateSummaryDto> listMonthSummaries(Integer year, Integer month, Pageable pageable) {
+        Specification<ExchangeRate> spec = Specifications.query(ExchangeRate.class)
             .and(year != null, (root, q, b) -> b.equal(root.get("year"), year))
             .and(month != null, (root, q, b) -> b.equal(root.get("month"), month))
             .getSpec();
-        List<MonthlyExchangeRate> all = monthlyExchangeRateRepository.findAll(spec,
+        List<ExchangeRate> all = exchangeRateRepository.findAll(spec,
             Sort.by(Sort.Order.desc("year"), Sort.Order.desc("month"), Sort.Order.asc("currency")));
 
-        Map<String, List<MonthlyExchangeRate>> grouped = all.stream()
+        Map<String, List<ExchangeRate>> grouped = all.stream()
             .collect(Collectors.groupingBy(m -> m.getYear() + "-" + m.getMonth()));
 
-        List<MonthlyExchangeRateSummaryDto> summaries = new ArrayList<>();
-        for (List<MonthlyExchangeRate> rows : grouped.values()) {
-            MonthlyExchangeRate first = rows.get(0);
+        List<ExchangeRateSummaryDto> summaries = new ArrayList<>();
+        for (List<ExchangeRate> rows : grouped.values()) {
+            ExchangeRate first = rows.get(0);
             Optional<LocalDateTime> maxAt = rows.stream()
-                .map(MonthlyExchangeRate::getMaintainedAt)
+                .map(ExchangeRate::getMaintainedAt)
                 .filter(Objects::nonNull)
                 .max(Comparator.naturalOrder());
             Optional<String> who = rows.stream()
-                .map(MonthlyExchangeRate::getMaintainedBy)
+                .map(ExchangeRate::getMaintainedBy)
                 .filter(Objects::nonNull)
                 .findFirst();
-            summaries.add(new MonthlyExchangeRateSummaryDto(
+            summaries.add(new ExchangeRateSummaryDto(
                 first.getYear(),
                 first.getMonth(),
                 rows.size(),
@@ -166,8 +166,8 @@ public class ExchangeRateService {
             ));
         }
         summaries.sort(
-            Comparator.comparing(MonthlyExchangeRateSummaryDto::getYear, Comparator.nullsLast(Comparator.reverseOrder()))
-                .thenComparing(MonthlyExchangeRateSummaryDto::getMonth, Comparator.nullsLast(Comparator.reverseOrder()))
+            Comparator.comparing(ExchangeRateSummaryDto::getYear, Comparator.nullsLast(Comparator.reverseOrder()))
+                .thenComparing(ExchangeRateSummaryDto::getMonth, Comparator.nullsLast(Comparator.reverseOrder()))
         );
 
         int start = (int) pageable.getOffset();

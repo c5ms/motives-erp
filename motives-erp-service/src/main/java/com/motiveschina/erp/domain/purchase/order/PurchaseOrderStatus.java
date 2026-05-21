@@ -8,9 +8,10 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum PurchaseOrderStatus implements DomainEnum {
     DRAFT,
-    REVIEW,
-    REFUSE,
+    REVIEWING,
     EFFECTIVE,
-    REVOKED;
+    REVOKED,
+    REFUSED,
+    INVALID
 }
 

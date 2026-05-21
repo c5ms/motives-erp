@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.controller;
 
-import com.motiveschina.erp.application.model.command.CompleteItemCommand;
 import com.motiveschina.erp.application.model.command.SampleGarmentInboundCommand;
+import com.motiveschina.erp.application.model.command.SampleGarmentInboundCompleteCommand;
 import com.motiveschina.erp.application.model.dto.SampleGarmentInboundDto;
 import com.motiveschina.erp.application.model.query.SampleGarmentInboundQuery;
 import com.motiveschina.erp.application.service.SampleGarmentInboundService;
@@ -13,8 +13,11 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
-import org.springframework.web.bind.annotation.*;
-import java.util.List;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 @Tag(name = "样衣入库单据")
 @RestController
@@ -32,7 +35,7 @@ public class SampleGarmentInboundController {
     @Operation(summary = "查询")
     @GetMapping("sampleGarmentInbound.query")
     public PageResult<SampleGarmentInboundDto> query(@ParameterObject SampleGarmentInboundQuery query,
-                                                       @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+                                                     @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         var page = service.query(query, pageable);
         return PageResult.of(page.getContent(), page.getTotalElements());
     }
@@ -61,10 +64,28 @@ public class SampleGarmentInboundController {
         return service.withdraw(id);
     }
 
+    @Operation(summary = "审核通过")
+    @PostMapping("sampleGarmentInbound.approve")
+    public void approve(@RequestParam Long id) {
+        service.approve(id);
+    }
+
+    @Operation(summary = "审核拒绝")
+    @PostMapping("sampleGarmentInbound.reject")
+    public void reject(@RequestParam Long id) {
+        service.reject(id);
+    }
+
     @Operation(summary = "办结")
     @PostMapping("sampleGarmentInbound.complete")
-    public void complete(@RequestParam Long id, @RequestBody List<CompleteItemCommand> commands) {
-        service.complete(id, commands);
+    public void complete(@RequestBody SampleGarmentInboundCompleteCommand command) {
+        service.complete(command);
+    }
+
+    @Operation(summary = "撤销办结")
+    @PostMapping("sampleGarmentInbound.cancelComplete")
+    public void cancelComplete(@RequestParam Long id) {
+        service.cancelComplete(id);
     }
 
     @Operation(summary = "关闭")

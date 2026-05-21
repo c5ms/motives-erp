@@ -2,12 +2,12 @@ package com.motiveschina.erp.application.service;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
-import com.motiveschina.erp.application.converter.DeliveryBookingSettlementConverter;
+import com.motiveschina.erp.application.converter.LogisticsSettlementConverter;
 import com.motiveschina.erp.application.converter.PurchaseSettlementConverter;
 import com.motiveschina.erp.application.converter.PaymentRequestConverter;
 import com.motiveschina.erp.application.converter.ProductionSettlementConverter;
 import com.motiveschina.erp.application.converter.LogisticsBillRequestConverter;
-import com.motiveschina.erp.application.model.dto.DeliveryBookingSettlementDto;
+import com.motiveschina.erp.application.model.dto.LogisticsSettlementDto;
 import com.motiveschina.erp.application.model.dto.LogisticsBillRequestDeptDto;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementDto;
 import com.motiveschina.erp.application.model.dto.PaymentRequestAdvanceOffsetSaveItem;
@@ -43,7 +43,7 @@ import com.motiveschina.erp.domain.financial.payment.PaymentRequestStatus;
 import com.motiveschina.erp.domain.production.schedule.ProductionContract;
 import com.motiveschina.erp.domain.production.schedule.ProductionContractRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionContractStatus;
-import com.motiveschina.erp.domain.financial.settlement.DeliveryBookingSettlementRepository;
+import com.motiveschina.erp.domain.financial.settlement.LogisticsSettlementRepository;
 import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlement;
 import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlementRepository;
 import com.motiveschina.erp.domain.financial.settlement.ProductionSettlement;
@@ -92,7 +92,7 @@ public class PaymentRequestService {
     private final PaymentRequestSettlementOffsetRepository settlementOffsetRepository;
     private final PurchaseSettlementRepository materialSettlementRepository;
     private final ProductionSettlementRepository productionSettlementRepository;
-    private final DeliveryBookingSettlementRepository deliveryBookingSettlementRepository;
+    private final LogisticsSettlementRepository logisticsSettlementRepository;
     private final PurchaseOrderRepository materialPurchaseContractRepository;
     private final ProductionContractRepository productionContractRepository;
     private final CompanyRepository companyRepository;
@@ -104,7 +104,7 @@ public class PaymentRequestService {
     private final PaymentRequestConverter converter;
     private final PurchaseSettlementConverter materialSettlementConverter;
     private final ProductionSettlementConverter productionSettlementConverter;
-    private final DeliveryBookingSettlementConverter deliveryBookingSettlementConverter;
+    private final LogisticsSettlementConverter logisticsSettlementConverter;
     private final LogisticsBillRequestConverter logisticsBillRequestConverter;
     private final LogisticsBillRequestRepository logisticsBillRequestRepository;
     private final LogisticsBillRequestDeptRepository logisticsBillRequestDeptRepository;
@@ -134,7 +134,7 @@ public class PaymentRequestService {
         } else if (biz == PaymentRequestBiz.PRODUCTION_ADVANCE) {
             var factory = factoryRepository.require(payeeId);
             paymentRequest.setFactory(factory);
-        } else if (biz == PaymentRequestBiz.LOGISTICS || biz == PaymentRequestBiz.DELIVERY_BOOKING_SETTLEMENT) {
+        } else if (biz == PaymentRequestBiz.LOGISTICS || biz == PaymentRequestBiz.LOGISTICS_ACCEPTANCE_SETTLEMENT) {
             var forwarder = forwarderRepository.require(payeeId);
             paymentRequest.setForwarder(forwarder);
         } else if (biz == PaymentRequestBiz.OTHER_FEE) {
@@ -432,9 +432,9 @@ public class PaymentRequestService {
     }
 
     private boolean hasSettlements(PaymentRequest paymentRequest) {
-        if (paymentRequest.getBiz() == PaymentRequestBiz.DELIVERY_BOOKING_SETTLEMENT) {
-            var deliveryBookingSettlements = deliveryBookingSettlementRepository.findByPaymentRequestId(paymentRequest.getId());
-            return CollUtil.isNotEmpty(deliveryBookingSettlements);
+        if (paymentRequest.getBiz() == PaymentRequestBiz.LOGISTICS_ACCEPTANCE_SETTLEMENT) {
+            var logisticsAcceptanceSettlements = logisticsSettlementRepository.findByPaymentRequestId(paymentRequest.getId());
+            return CollUtil.isNotEmpty(logisticsAcceptanceSettlements);
         }
         var materialSettlements = materialSettlementRepository.findByPaymentRequestId(paymentRequest.getId());
         var productionSettlements = productionSettlementRepository.findByPaymentRequestId(paymentRequest.getId());
@@ -1098,29 +1098,29 @@ public class PaymentRequestService {
     }
 
     @Transactional(readOnly = true)
-    public List<DeliveryBookingSettlementDto> listAvailableDeliveryBookingSettlements(Long paymentRequestId) {
+    public List<LogisticsSettlementDto> listAvailableLogisticsSettlements(Long paymentRequestId) {
         var paymentRequest = paymentRequestRepository.require(paymentRequestId);
-        AssertionUtils.must(paymentRequest.getBiz() == PaymentRequestBiz.DELIVERY_BOOKING_SETTLEMENT, "业务类型不正确");
+        AssertionUtils.must(paymentRequest.getBiz() == PaymentRequestBiz.LOGISTICS_ACCEPTANCE_SETTLEMENT, "业务类型不正确");
         AssertionUtils.must(paymentRequest.getForwarder() != null, "收款方未设置");
 
-        var settlements = deliveryBookingSettlementRepository.findAvailableForPayment(
+        var settlements = logisticsSettlementRepository.findAvailableForPayment(
             paymentRequest.getForwarder().getId(),
             paymentRequest.getCurrency()
         );
         return settlements.stream()
-            .map(deliveryBookingSettlementConverter::toDto)
+            .map(logisticsSettlementConverter::toDto)
             .toList();
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public PaymentRequestDto addDeliveryBookingSettlement(Long paymentRequestId, Long settlementId) {
+    public PaymentRequestDto addLogisticsSettlement(Long paymentRequestId, Long settlementId) {
         var paymentRequest = paymentRequestRepository.require(paymentRequestId);
         AssertionUtils.must(paymentRequest.canEdit(), "只有草稿可编辑");
-        AssertionUtils.must(paymentRequest.getBiz() == PaymentRequestBiz.DELIVERY_BOOKING_SETTLEMENT, "业务类型不正确");
+        AssertionUtils.must(paymentRequest.getBiz() == PaymentRequestBiz.LOGISTICS_ACCEPTANCE_SETTLEMENT, "业务类型不正确");
 
-        var settlement = deliveryBookingSettlementRepository.require(settlementId);
+        var settlement = logisticsSettlementRepository.require(settlementId);
         settlement.attachToPaymentRequest(paymentRequest);
-        deliveryBookingSettlementRepository.save(settlement);
+        logisticsSettlementRepository.save(settlement);
 
         paymentManager.recalculateTotalAmount(paymentRequest);
         paymentRequestRepository.save(paymentRequest);
@@ -1129,13 +1129,13 @@ public class PaymentRequestService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public PaymentRequestDto removeDeliveryBookingSettlement(Long paymentRequestId, Long settlementId) {
+    public PaymentRequestDto removeLogisticsSettlement(Long paymentRequestId, Long settlementId) {
         var paymentRequest = paymentRequestRepository.require(paymentRequestId);
         AssertionUtils.must(paymentRequest.canEdit(), "只有草稿可编辑");
 
-        var settlement = deliveryBookingSettlementRepository.require(settlementId);
+        var settlement = logisticsSettlementRepository.require(settlementId);
         settlement.detachFromPaymentRequest(paymentRequest);
-        deliveryBookingSettlementRepository.save(settlement);
+        logisticsSettlementRepository.save(settlement);
 
         paymentManager.recalculateTotalAmount(paymentRequest);
         paymentRequestRepository.save(paymentRequest);

@@ -3,7 +3,7 @@ package com.motiveschina.erp.application.converter;
 import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.model.dto.BulkOrderDto;
 import com.motiveschina.erp.application.model.dto.BulkOrderItemDto;
-import com.motiveschina.erp.application.model.vo.BulkOrderScheduleSummaryVo;
+import com.motiveschina.erp.application.model.dto.BulkOrderScheduleSummaryDto;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.VasBomVo;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
@@ -65,7 +65,7 @@ public class BulkOrderConverter {
         if (schedules.isEmpty()) {
             return;
         }
-        var summary = new BulkOrderScheduleSummaryVo();
+        var summary = new BulkOrderScheduleSummaryDto();
         summary.setTotalScheduleQty(schedules.stream()
             .mapToInt(s -> s.getScheduleQty() != null ? s.getScheduleQty() : 0)
             .sum());
@@ -78,7 +78,7 @@ public class BulkOrderConverter {
         summary.setFactories(schedules.stream()
             .filter(s -> s.getFactory() != null)
             .map(s -> {
-                var fs = new BulkOrderScheduleSummaryVo.FactorySummary();
+                var fs = new BulkOrderScheduleSummaryDto.FactorySummaryDto();
                 fs.setFactoryId(s.getFactory().getId());
                 fs.setFactoryName(s.getFactory().getShortName());
                 fs.setScheduleQty(s.getScheduleQty());

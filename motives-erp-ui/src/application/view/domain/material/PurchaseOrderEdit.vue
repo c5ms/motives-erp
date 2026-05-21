@@ -15,10 +15,7 @@
         <hero-stat label="客户指定">{{ orderDetail.data!.isCustomerSpecified ? '客户指定' : '否' }}</hero-stat>
         <hero-stat label="采购原因">{{ SysDictionary.PurchasePurpose.findLabel(orderDetail.data!.purpose ?? '') ?? '-' }}</hero-stat>
         <hero-stat label="状态">
-          <app-dict-render :dictionary="SysDictionary.PurchaseOrderStatus" :value="orderDetail.data!.status" text />
-        </hero-stat>
-        <hero-stat label="结算">
-          <app-dict-render :dictionary="SysDictionary.SettlementStatus" :value="orderDetail.data!.settlementStatus" text />
+          <app-dict-render :dictionary="SysDictionary.PurchaseOrderStatus" :value="orderDetail.data!.status" />
         </hero-stat>
         <hero-stat label="含税总额">{{ utils.formatter.money(orderDetail.data!.totalAmountWithTax, {currency: orderDetail.data!.currency}) || '-' }}</hero-stat>
       </template>
@@ -26,7 +23,7 @@
 
     <template #buttons>
       <el-button-group>
-        <el-button v-if="orderDetail.data!.$action?.review" :icon="CircleCheck" :loading="orderDetail.isWriting" type="warning" @click="handleReview">审核</el-button>
+        <el-button v-if="orderDetail.data!.$action?.review" :icon="CircleCheck" :loading="orderDetail.isWriting" type="warning" @click="handleReview">提交</el-button>
         <el-button v-if="orderDetail.data!.$action?.revoke" :icon="Close" :loading="orderDetail.isWriting" type="warning" @click="handleRevoke">撤销</el-button>
         <el-button v-if="orderDetail.data!.$action?.delete" :icon="Delete" :loading="orderDetail.isWriting" type="danger" @click="handleDelete">删除</el-button>
       </el-button-group>
@@ -39,7 +36,7 @@
           <el-button v-if="!orderDetail.isEditing && orderDetail.data!.$action?.edit" :icon="Edit" :loading="orderDetail.isWriting" type="primary" @click="orderDetail.startEdit()">修改</el-button>
           <el-button v-if="orderDetail.isEditing" :icon="Back" :loading="orderDetail.isWriting" type="primary" @click="handleCancelEdit">取消</el-button>
         </template>
-        <el-form ref="contractForm" :disabled="formDisabled" :model="orderDetail.data" class="pr-6 pt-3 grid grid-cols-4" label-width="7em">
+        <el-form ref="contractForm" :disabled="formDisabled" :model="orderDetail.data" class="pr-6 pt-3 grid grid-cols-6" label-width="7em">
           <el-form-item label="往来帐户" prop="companyId">
             <company-select v-model="orderDetail.data.companyId" clearable placeholder="请选择往来帐户" @change="handleCompanyChange" />
           </el-form-item>
@@ -126,7 +123,7 @@ const loadContract = async () => {
     orderDetail.startLoading();
     const contract = await purchaseOrderApi.getById(props.id);
     orderDetail.load(contract);
-    if (contract.status === PurchaseOrderStatus.REVIEW.name && orderDetail.isEditing) {
+    if (contract.status === PurchaseOrderStatus.REVIEWING.name && orderDetail.isEditing) {
       orderDetail.endEdit();
     }
   } finally {
@@ -161,12 +158,12 @@ const handleSaveContract = async () => {
 
 const handleReview = async () => {
   try {
-    await notifier.messageConfirm('确认提交该采购单进行审批吗？');
+    await notifier.messageConfirm('确认提交该采购单吗？');
     orderDetail.startWriting();
     const reviewedContract = await purchaseOrderApi.review(orderDetail.data!.id!);
     orderDetail.merge(reviewedContract);
     orderDetail.endEdit();
-    notifier.messageSuccess('采购单已提交审批');
+    notifier.messageSuccess('采购单已提交');
     emits('saved', reviewedContract);
     await loadContract();
   } finally {

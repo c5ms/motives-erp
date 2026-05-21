@@ -1,11 +1,11 @@
 export interface PurchaseSettlementItemSettleCommand {
-  settlementId: number;
-  items: PurchaseSettlementItemSettleItem[];
+  settlementId?: number;
+  items?: Array<Item>;
 }
 
-export interface PurchaseSettlementItemSettleItem {
-  materialBatchId: number;
-  settledQty: number;
-  settledUnitPrice: number;
+export interface Item {
+  materialBatchId?: number;
+  settledQty?: number;
+  settledUnitPrice?: number;
   settlementRemark?: string;
 }

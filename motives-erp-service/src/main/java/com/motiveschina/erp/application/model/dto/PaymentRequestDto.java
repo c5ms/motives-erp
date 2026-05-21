@@ -132,7 +132,7 @@ public class PaymentRequestDto {
     private List<PaymentRequestLogisticsDeptDto> logisticsDepts;
 
     @Schema(description = "关联的船务费结算单列表", accessMode = Schema.AccessMode.READ_ONLY)
-    private List<DeliveryBookingSettlementDto> deliveryBookingSettlements;
+    private List<LogisticsSettlementDto> logisticsSettlements;
 
     @Schema(description = "关联的费用登记列表(OTHER_FEE专用)", accessMode = Schema.AccessMode.READ_ONLY)
     private List<OtherFeeDto> otherFees;

@@ -13,6 +13,11 @@ export interface MaterialReceiptDto {
   orderNo?: string;
   purchaseOrderId?: number;
   purchaseOrder?: Partial<PurchaseOrderDto>;
+  purchaseSettlement?: {
+    id?: number;
+    no?: string;
+    status?: string;
+  };
   supplierId?: number;
   supplier?: Partial<SupplierDto>;
   customerId?: number;
@@ -23,11 +28,7 @@ export interface MaterialReceiptDto {
   purpose?: string;
   status?: string;
   receiveStatus?: string;
-  shipmentStatus?: string;
-  isOwnTransport?: boolean;
-  isSettled?: boolean;
-  invoicedAmount?: number;
-  invoiceStatus?: string;
+  settlementProgress?: string;
   receiver?: string;
   batchDate?: string;
   remark?: string;

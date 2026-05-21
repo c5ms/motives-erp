@@ -57,12 +57,12 @@ import { Tickets } from '@element-plus/icons-vue';
 import { computed, ref, toRefs } from 'vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import utils from '@/framework/util/Utils.ts';
-import type { DeliveryBookingSettlementDto } from '@/application/model/dto/DeliveryBookingSettlementDto';
+import type { LogisticsSettlementDto } from '@/application/model/dto/LogisticsSettlementDto';
 import type { BulkCostDto } from '@/application/model/dto/BulkCostDto.ts';
-import deliveryBookingSettlementApi from '@/application/api/deliveryBookingSettlementApi.ts';
+import logisticsSettlementApi from '@/application/api/logisticsSettlementApi.ts';
 
 const props = defineProps<{
-  settlement: DeliveryBookingSettlementDto;
+  settlement: LogisticsSettlementDto;
 }>();
 
 const { settlement } = toRefs(props);
@@ -81,7 +81,7 @@ const loadItems = async () => {
     shipments.value = [];
     return;
   }
-  shipments.value = await deliveryBookingSettlementApi.shipments(settlement.value.id);
+  shipments.value = await logisticsSettlementApi.shipments(settlement.value.id);
 };
 
 defineExpose({

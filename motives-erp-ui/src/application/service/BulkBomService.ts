@@ -1,6 +1,6 @@
 import type { BulkBomDto } from '@/application/model/dto/BulkBomDto';
 import SalesOrderPlanStatus from '@/application/model/enums/BulkBomStatus.ts';
-import CompleteStatus from '@/application/model/enums/CompleteStatus.ts';
+import BudgetProgress from '@/application/model/enums/BudgetProgress.ts';
 import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto';
 import { allTrue, isExisting, isStatusEqual, not } from '@/framework/util/Checks.ts';
 
@@ -21,7 +21,7 @@ function canSubmit(plan: BulkBomDto) {
 }
 
 function canEditBudget(order: BulkOrderDto, plan?: BulkBomDto) {
-  return not(isStatusEqual(order.budgetStatus, CompleteStatus.COMPLETED.name));
+  return not(isStatusEqual(order.budgetProgress, BudgetProgress.COMPLETED.name));
 }
 
 export default {

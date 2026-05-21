@@ -15,7 +15,7 @@ import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
-import com.motiveschina.erp.domain.core.model.CompleteStatus;
+import com.motiveschina.erp.domain.core.model.BudgetProgress;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.style.StyleRepository;
@@ -84,7 +84,7 @@ public class BulkBudgetService {
 
         for (BulkBudgetItem item : budget.getItems()) {
             var order = item.getBulkOrder();
-            order.setBudgetStatus(CompleteStatus.COMPLETED);
+            order.setBudgetProgress(BudgetProgress.COMPLETED);
             order.tidy();
             bulkOrderRepository.saveAndFlush(order);
         }
@@ -100,7 +100,7 @@ public class BulkBudgetService {
 
         for (BulkBudgetItem item : budget.getItems()) {
             var order = item.getBulkOrder();
-            order.setBudgetStatus(CompleteStatus.ONGOING);
+            order.setBudgetProgress(BudgetProgress.ONGOING);
             order.tidy();
             bulkOrderRepository.save(order);
         }
@@ -144,7 +144,7 @@ public class BulkBudgetService {
                 bulkBudgetItemRepository.save(item);
                 order.setBudget(budget);
                 order.setBudgetItem(item);
-                order.setBudgetStatus(CompleteStatus.ONGOING);
+                order.setBudgetProgress(BudgetProgress.ONGOING);
                 bulkOrderRepository.save(order);
             }
         }
@@ -161,7 +161,7 @@ public class BulkBudgetService {
                 var order = item.getBulkOrder();
                 order.setBudget(null);
                 order.setBudgetItem(null);
-                order.setBudgetStatus(CompleteStatus.PENDING);
+                order.setBudgetProgress(BudgetProgress.PENDING);
                 bulkOrderRepository.save(order);
                 bulkBudgetItemRepository.delete(item);
             }

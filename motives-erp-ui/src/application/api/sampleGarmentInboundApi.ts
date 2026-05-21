@@ -1,45 +1,50 @@
-import client from '@/framework/util/apiClient';
-import type { PageQuery, PageResult } from '@/framework/util/Query';
-import type { SampleGarmentInboundDto } from '@/application/model/dto/SampleGarmentInboundDto';
-import type { SampleGarmentInboundQuery } from '@/application/model/query/SampleGarmentInboundQuery';
-import type { SampleGarmentInboundCommand } from '@/application/model/command/SampleGarmentInboundCommand';
-import type { CompleteItemCommand } from '@/application/model/command/CompleteItemCommand';
+import client from '@/framework/util/apiClient.ts';
+import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
+import type { SampleGarmentInboundDto } from '@/application/model/dto/SampleGarmentInboundDto.ts';
+import type { SampleGarmentInboundQuery } from '@/application/model/query/SampleGarmentInboundQuery.ts';
+import type { SampleGarmentInboundCommand } from '@/application/model/command/SampleGarmentInboundCommand.ts';
+
+export interface SampleGarmentInboundCompleteItemCommand {
+  itemId: number;
+  locationRemark?: string;
+}
+
+export interface SampleGarmentInboundCompleteCommand {
+  id: number;
+  items: SampleGarmentInboundCompleteItemCommand[];
+}
 
 const sampleGarmentInboundApi = {
-  query(params: SampleGarmentInboundQuery, page: PageQuery): Promise<PageResult<SampleGarmentInboundDto>> {
-    return client.get<PageResult<SampleGarmentInboundDto>>('sampleGarmentInbound.query', {
-      ...params,
-      ...page,
-    });
+  query(params: SampleGarmentInboundQuery, page: PageQuery) {
+    return client.get<PageResult<SampleGarmentInboundDto>>('sampleGarmentInbound.query', { ...params, ...page });
   },
-
-  getById(id: number): Promise<SampleGarmentInboundDto> {
-    return client.get<SampleGarmentInboundDto>('sampleGarmentInbound.getById', { id });
+  getById(id: number) {
+    return client.get<SampleGarmentInboundDto>(`sampleGarmentInbound.getById?id=${id}`);
   },
-
-  save(data: SampleGarmentInboundCommand): Promise<SampleGarmentInboundDto> {
+  save(data: SampleGarmentInboundCommand) {
     return client.post<SampleGarmentInboundDto>('sampleGarmentInbound.save', data);
   },
-
-  delete(id: number): Promise<void> {
-    return client.post<void>(`sampleGarmentInbound.delete?id=${id}`);
+  delete(id: number) {
+    return client.post(`sampleGarmentInbound.delete?id=${id}`);
   },
-
-  submit(id: number): Promise<void> {
-    return client.post<void>(`sampleGarmentInbound.submit?id=${id}`);
+  submit(id: number) {
+    return client.post(`sampleGarmentInbound.submit?id=${id}`);
   },
-
-  withdraw(id: number): Promise<SampleGarmentInboundDto> {
+  withdraw(id: number) {
     return client.post<SampleGarmentInboundDto>(`sampleGarmentInbound.withdraw?id=${id}`);
   },
-
-  complete(id: number, commands: CompleteItemCommand[]): Promise<void> {
-    return client.post<void>('sampleGarmentInbound.complete?id=' + id, commands);
+  approve(id: number) {
+    return client.post(`sampleGarmentInbound.approve?id=${id}`);
   },
-
-  close(id: number): Promise<void> {
-    return client.post<void>('sampleGarmentInbound.close', { id });
+  reject(id: number) {
+    return client.post(`sampleGarmentInbound.reject?id=${id}`);
+  },
+  complete(data: SampleGarmentInboundCompleteCommand) {
+    return client.post('sampleGarmentInbound.complete', data);
+  },
+  close(id: number) {
+    return client.post(`sampleGarmentInbound.close?id=${id}`);
   },
 };
 
-export default sampleGarmentInboundApi;
+export { sampleGarmentInboundApi };

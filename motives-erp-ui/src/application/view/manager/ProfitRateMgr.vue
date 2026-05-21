@@ -8,9 +8,9 @@
         <app-grid-param label="部门">
           <ding-dept-select v-model="params.query.departmentId"/>
         </app-grid-param>
-        <app-grid-param label="业务类型">
-          <el-select v-model="params.query.bizType" clearable placeholder="请选择">
-            <el-option v-for="item in bizTypeOptions" :key="item.value" :label="item.label" :value="item.value"/>
+        <app-grid-param label="货物类型">
+          <el-select v-model="params.query.goodType" clearable placeholder="请选择">
+            <el-option v-for="item in goodTypeOptions" :key="item.code" :label="item.label" :value="item.code"/>
           </el-select>
         </app-grid-param>
         <app-grid-param label="生效日期起">
@@ -32,9 +32,9 @@
           <el-table-column label="#" prop="id" width="80"/>
           <el-table-column label="客户" prop="customer.shortName" width="150"/>
           <el-table-column label="部门" prop="department.name" width="120"/>
-          <el-table-column label="业务类型" width="100" align="center">
+          <el-table-column label="货物类型" width="100" align="center">
             <template #default="{ row }">
-              <span>{{ bizTypeLabels[row.bizType] || row.bizType }}</span>
+              <span>{{ SysDictionary.DeliveryType.findLabel(row.goodType) || row.goodType }}</span>
             </template>
           </el-table-column>
           <el-table-column label="利润率" width="120" align="right">
@@ -73,23 +73,22 @@
         <template #default>
           <el-form ref="formRef" :model="editor.data" label-width="10em" @submit.prevent>
             <div class="space-y-1 pr-24">
-              <el-divider content-position="left">基本信息</el-divider>
               <el-form-item :rules="[{ required: true, message: '客户必填' }]" label="客户" prop="customerId">
                 <customer-select-v2 v-model="editor.data.customerId" @select="editor.data.customer = $event ?? undefined"/>
               </el-form-item>
               <el-form-item label="部门" prop="departmentId">
                 <ding-dept-select v-model="editor.data.departmentId" @select="editor.data.department = $event"/>
               </el-form-item>
-              <el-form-item :rules="[{ required: true, message: '业务类型必填' }]" label="业务类型" prop="bizType">
-                <el-select v-model="editor.data.bizType" placeholder="请选择">
-                  <el-option v-for="item in bizTypeOptions" :key="item.value" :label="item.label" :value="item.value"/>
+              <el-form-item :rules="[{ required: true, message: '货物类型必填' }]" label="货物类型" prop="goodType">
+                <el-select v-model="editor.data.goodType" placeholder="请选择">
+                  <el-option v-for="item in goodTypeOptions" :key="item.code" :label="item.label" :value="item.code"/>
                 </el-select>
               </el-form-item>
               <el-form-item :rules="profitRateRules" label="利润率(%)" prop="profitRate">
-                <el-input-number v-model="profitRatePercent" :min="0.01" :max="99.99" :precision="2" :step="1" controls-position="right" placeholder="请输入利润率（如15表示15%）"/>
+                <el-input v-model.number="profitRatePercent" type="number" :min="0.01" :max="99.99" :step="1" placeholder="请输入利润率（如15表示15%）"/>
               </el-form-item>
               <el-form-item label="成本率(%)">
-                <el-input-number :model-value="costRatePercent" :precision="2" disabled controls-position="right" placeholder="自动计算"/>
+                <el-input :model-value="costRatePercent" type="number" disabled placeholder="自动计算"/>
               </el-form-item>
               <el-form-item :rules="[{ required: true, message: '生效日期必填' }]" label="生效日期" prop="effectiveDate">
                 <el-date-picker v-model="editor.data.effectiveDate" clearable type="date" value-format="YYYY-MM-DD"/>
@@ -129,7 +128,7 @@ import DingDeptSelect from '@/application/view/support/select/DingDeptSelect.vue
 import profitRateApi from '@/application/api/profitRateApi.ts';
 import type { ProfitRateDto } from '@/application/model/dto/ProfitRateDto';
 import type { ProfitRateQuery } from '@/application/model/query/ProfitRateQuery';
-import { ProfitRateBizTypeLabels } from '@/application/model/enums/ProfitRateBizType.ts';
+import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import {SystemConsts} from "@/application/common/SystemConsts.ts";
 
 const formRef = useTemplateRef<FormInstance>('formRef');
@@ -137,8 +136,7 @@ const grid = useDataGrid<ProfitRateDto>();
 const editor = useDataEditor<ProfitRateDto>();
 const params = useDataGridParams<ProfitRateQuery>({});
 
-const bizTypeLabels = ProfitRateBizTypeLabels;
-const bizTypeOptions = Object.entries(ProfitRateBizTypeLabels).map(([value, label]) => ({ value, label }));
+const goodTypeOptions = SysDictionary.DeliveryType.entries;
 
 const profitRateRules = [
   { required: true, message: '利润率必填' },

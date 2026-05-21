@@ -3,8 +3,8 @@ package com.motiveschina.erp.application.controller;
 import com.motiveschina.erp.application.converter.BizDictConverter;
 import com.motiveschina.erp.application.model.command.ExchangeRateMaintainCommand;
 import com.motiveschina.erp.application.model.dto.BizDictDto;
-import com.motiveschina.erp.application.model.dto.MonthlyExchangeRateMonthDto;
-import com.motiveschina.erp.application.model.dto.MonthlyExchangeRateSummaryDto;
+import com.motiveschina.erp.application.model.dto.ExchangeRateMonthDto;
+import com.motiveschina.erp.application.model.dto.ExchangeRateSummaryDto;
 import com.motiveschina.erp.application.service.ExchangeRateService;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
@@ -34,13 +34,13 @@ public class ExchangeRateController {
 
     @Operation(summary = "维护月度汇率（全量币种）")
     @PostMapping("exchangeRate.maintain")
-    public MonthlyExchangeRateMonthDto maintain(@Valid @RequestBody ExchangeRateMaintainCommand command) {
+    public ExchangeRateMonthDto maintain(@Valid @RequestBody ExchangeRateMaintainCommand command) {
         return exchangeRateService.maintain(command);
     }
 
     @Operation(summary = "按年月查询汇率明细")
     @GetMapping("exchangeRate.getByYearMonth")
-    public MonthlyExchangeRateMonthDto getByYearMonth(
+    public ExchangeRateMonthDto getByYearMonth(
         @Parameter(description = "年") @RequestParam int year,
         @Parameter(description = "月") @RequestParam int month
     ) {
@@ -49,7 +49,7 @@ public class ExchangeRateController {
 
     @Operation(summary = "月度汇率汇总列表")
     @GetMapping("exchangeRate.listMonthSummaries")
-    public PageResult<MonthlyExchangeRateSummaryDto> listMonthSummaries(
+    public PageResult<ExchangeRateSummaryDto> listMonthSummaries(
         @Parameter(description = "年（可选）") @RequestParam(required = false) Integer year,
         @Parameter(description = "月（可选）") @RequestParam(required = false) Integer month,
         @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable
@@ -60,7 +60,7 @@ public class ExchangeRateController {
 
     @Operation(summary = "复制最近一个有数据的月份到目标年月")
     @PostMapping("exchangeRate.copyFromLastMonth")
-    public MonthlyExchangeRateMonthDto copyFromLastMonth(
+    public ExchangeRateMonthDto copyFromLastMonth(
         @Parameter(description = "目标年") @RequestParam int year,
         @Parameter(description = "目标月") @RequestParam int month
     ) {

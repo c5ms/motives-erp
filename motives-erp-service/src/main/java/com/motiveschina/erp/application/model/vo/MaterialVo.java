@@ -114,8 +114,23 @@ public class MaterialVo {
     @Schema(description = "状态")
     private MaterialStatus status;
 
-    @Schema(description = "供应商信息")
-    private SupplierVo supplier;
+    @Schema(description = "供应商ID")
+    private Long supplierId;
+
+    @Schema(description = "供应商名称")
+    private String supplierName;
+
+    @Schema(description = "供应商代码")
+    private String supplierCode;
+
+    @Schema(description = "HS编码")
+    private String hsCode;
+
+    @Schema(description = "申报要素")
+    private String gdsModelDesc;
+
+    @Schema(description = "报关单位")
+    private String customsUnit;
 
 }
 

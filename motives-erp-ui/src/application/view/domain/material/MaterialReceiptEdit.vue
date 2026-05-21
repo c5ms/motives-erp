@@ -12,23 +12,13 @@
       </template>
       <template #stats>
         <hero-stat label="单据状态">
-          <app-dict-render :dictionary="SysDictionary.MaterialReceiptStatus" :value="detail.data?.status" text/>
+          <app-dict-render :dictionary="SysDictionary.MaterialReceiptStatus" :value="detail.data?.status" />
         </hero-stat>
         <hero-stat label="入库状态">
-          <app-dict-render :dictionary="SysDictionary.MaterialReceiptReceiveStatus" :value="detail.data?.receiveStatus" text/>
+          <app-dict-render :dictionary="SysDictionary.MaterialReceiveStatus" :value="detail.data?.receiveStatus" />
         </hero-stat>
-        <hero-stat label="开票状态">
-          <app-dict-render :dictionary="SysDictionary.MaterialReceiptInvoiceStatus" :value="detail.data?.invoiceStatus" text/>
-        </hero-stat>
-        <hero-stat label="结算状态">
-          <app-tag text v-if="detail.data?.isSettled" type="success">已结算</app-tag>
-          <app-tag text v-else type="warning">未结算</app-tag>
-        </hero-stat>
-        <hero-stat label="运输责任">
-          <app-tag type="primary" text>{{ detail.data?.isOwnTransport ? '我司' : '供应商' }}</app-tag>
-        </hero-stat>
-        <hero-stat label="出运状态" v-if="detail.data?.isOwnTransport">
-          <app-dict-render :dictionary="SysDictionary.CompleteStatus" :value="detail.data?.shipmentStatus" text/>
+        <hero-stat label="结算进度">
+          <app-dict-render :dictionary="SysDictionary.SettlementProgress" :value="detail.data?.settlementProgress" />
         </hero-stat>
       </template>
     </hero-header>
@@ -56,9 +46,6 @@
           <el-form-item label="批次" prop="batchDate">
             <el-date-picker v-model="detail.data.batchDate" :disabled="!isEditingReceipt" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="请选择批次日期"/>
           </el-form-item>
-          <el-form-item label="运输责任" prop="isOwnTransport">
-            <el-checkbox v-model="detail.data.isOwnTransport" :disabled="!isEditingReceipt">我司运输</el-checkbox>
-          </el-form-item>
           <el-form-item label="备注" prop="remark" class="col-span-3">
             <el-input v-model.trim="detail.data.remark" :disabled="!isEditingReceipt" clearable maxlength="500" placeholder="请输入备注"/>
           </el-form-item>
@@ -69,12 +56,12 @@
         <el-descriptions v-if="contract" :column="4" border label-width="8em">
           <el-descriptions-item label="合同编号">{{ contract.no }}</el-descriptions-item>
           <el-descriptions-item label="合同状态">
-            <app-dict-render :dictionary="SysDictionary.PurchaseOrderStatus" :value="contract.status" text/>
+            <app-dict-render :dictionary="SysDictionary.PurchaseOrderStatus" :value="contract.status" />
           </el-descriptions-item>
           <el-descriptions-item label="供应商">{{ contract.supplier?.shortName }}</el-descriptions-item>
           <el-descriptions-item label="客户">{{ contract.customer?.shortName }}</el-descriptions-item>
           <el-descriptions-item label="物料类型">
-            <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="contract.materialCategory" text/>
+            <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="contract.materialCategory" />
           </el-descriptions-item>
           <el-descriptions-item label="币种">{{ BizDictionary.Currency.findLabel(contract.currency ?? '') }}</el-descriptions-item>
           <el-descriptions-item label="含税总额">
@@ -88,7 +75,6 @@
           <el-descriptions-item label="合同账期">{{ contract.paymentTerm }}</el-descriptions-item>
           <el-descriptions-item label="价格条款">{{ SysDictionary.Incoterms.findLabel(contract.incoterms) || '-' }}</el-descriptions-item>
           <el-descriptions-item label="付款方式">{{ BizDictionary.PaymentMethod.findLabel(contract.paymentMethod) }}</el-descriptions-item>
-          <el-descriptions-item label="合同结算">{{ SysDictionary.SettlementStatus.findLabel(contract.settlementStatus ?? '') || '-' }}</el-descriptions-item>
         </el-descriptions>
       </app-panel>
 
@@ -172,6 +158,7 @@ import AppPage from "@/framework/layout/AppPage.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppTag from "@/framework/component/AppTag.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
+import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import HeroHeader from "@/application/view/common/HeroHeader.vue";
 import HeroStat from "@/application/view/common/HeroStat.vue";
 import ProgressLine from "@/application/view/common/ProgressLine.vue";
@@ -193,7 +180,7 @@ import type {MaterialReceiptDto} from "@/application/model/dto/MaterialReceiptDt
 import type {PurchaseOrderDto} from "@/application/model/dto/PurchaseOrderDto";
 import type {PurchaseOrderEntryDto} from "@/application/model/dto/PurchaseOrderEntryDto";
 import MaterialReceiptStatus from "@/application/model/enums/MaterialReceiptStatus";
-import MaterialReceiptReceiveStatus from "@/application/model/enums/MaterialReceiptReceiveStatus";
+import MaterialReceiptReceiveStatus from "@/application/model/enums/MaterialReceiveStatus.ts";
 
 const props = defineProps<{id: number}>();
 const emits = defineEmits(['saved', 'deleted']);
@@ -230,13 +217,12 @@ const canEdit = computed(() => detail.data?.$action?.edit);
 const canReceive = computed(() => detail.data?.$action?.receive);
 
 const isEditingReceipt = ref(false);
-const receiptEditBackup = ref<{receiver?: string; batchDate?: string; isOwnTransport?: boolean; remark?: string} | null>(null);
+const receiptEditBackup = ref<{receiver?: string; batchDate?: string; remark?: string} | null>(null);
 
 const handleStartEditReceipt = () => {
   receiptEditBackup.value = {
     receiver: detail.data?.receiver,
     batchDate: detail.data?.batchDate,
-    isOwnTransport: detail.data?.isOwnTransport,
     remark: detail.data?.remark
   };
   isEditingReceipt.value = true;
@@ -246,7 +232,6 @@ const handleCancelEditReceipt = () => {
   if (receiptEditBackup.value && detail.data) {
     detail.data.receiver = receiptEditBackup.value.receiver;
     detail.data.batchDate = receiptEditBackup.value.batchDate;
-    detail.data.isOwnTransport = receiptEditBackup.value.isOwnTransport;
     detail.data.remark = receiptEditBackup.value.remark;
   }
   receiptEditBackup.value = null;
@@ -317,7 +302,6 @@ const handleSaveReceipt = async () => {
       orderNo: detail.data.orderNo,
       receiver: detail.data.receiver,
       batchDate: detail.data.batchDate,
-      isOwnTransport: detail.data.isOwnTransport,
       remark: detail.data.remark
     });
     detail.merge(saved);

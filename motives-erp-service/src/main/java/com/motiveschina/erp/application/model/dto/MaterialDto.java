@@ -116,6 +116,25 @@ public class MaterialDto {
     @Schema(description = "备注")
     private String remark;
 
+    @Size(max = 50, message = "HS编码长度不能超过50个字符")
+    @Schema(description = "HS编码")
+    private String hsCode;
+
+    @Size(max = 500, message = "规格型号描述长度不能超过500个字符")
+    @Schema(description = "规格型号描述")
+    private String gdsModelDesc;
+
+    @Size(max = 20, message = "海关单位长度不能超过20个字符")
+    @Schema(description = "海关单位")
+    private String customsUnit;
+
+    @Size(max = 50, message = "境内货源地长度不能超过50个字符")
+    @Schema(description = "境内货源地")
+    private String domesticSource;
+
+    @Schema(description = "报关信息更新时间")
+    private java.time.LocalDateTime customsAt;
+
     @Size(max = 100, message = "颜色长度不能超过100个字符")
     @Schema(description = "颜色")
     private String color;

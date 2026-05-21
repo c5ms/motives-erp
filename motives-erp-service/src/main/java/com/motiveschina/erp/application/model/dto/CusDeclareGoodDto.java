@@ -48,9 +48,6 @@ public class CusDeclareGoodDto {
     @Schema(description = "报关品名")
     private String declarationName;
 
-    @Schema(description = "申报要素")
-    private String declarationElement;
-
     @Schema(description = "成份/原料/组份")
     private String stuff;
 

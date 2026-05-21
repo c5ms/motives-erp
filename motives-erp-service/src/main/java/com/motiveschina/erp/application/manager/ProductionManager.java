@@ -6,7 +6,7 @@ import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
-import com.motiveschina.erp.domain.delivery.booking.DeliveryBooking;
+import com.motiveschina.erp.domain.shipment.logistics.LogisticsAcceptance;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferSchedule;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleRepository;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleStatus;
@@ -14,8 +14,7 @@ import com.motiveschina.erp.domain.inventory.transfer.StockTransferOrder;
 import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
 import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
-import com.motiveschina.erp.domain.material.receive.MaterialReceiptReceiveStatus;
-import com.motiveschina.erp.domain.material.receive.MaterialReceiptStatus;
+import com.motiveschina.erp.domain.core.model.MaterialReceiveStatus;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
@@ -23,7 +22,7 @@ import com.motiveschina.erp.domain.production.report.ProductionReport;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
 import com.motiveschina.erp.domain.production.schedule.*;
 import com.motiveschina.erp.domain.production.transfer.ProductionTransfer;
-import com.motiveschina.erp.domain.core.model.CompleteStatus;
+import com.motiveschina.erp.domain.core.model.MaterialCheckProgress;
 import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -97,9 +96,6 @@ public class ProductionManager {
         var schedule = ProductionSchedule.create(order);
         schedule.tidy();
         productionScheduleRepository.save(schedule);
-
-        order.setProductionStatus(CompleteStatus.PENDING);
-        bulkOrderRepository.save(order);
     }
 
     /**
@@ -195,8 +191,8 @@ public class ProductionManager {
      * 2. 重算每个排产的已交付数量
      * 3. 更新排产交付状态和订单状态
      */
-    public void syncDeliveryStatus(DeliveryBooking booking) {
-        for (BulkShipment bulkShipment : bulkShipmentRepository.findByDeliveryBookingId(booking.getId())) {
+    public void syncLogisticsStatus(LogisticsAcceptance acceptance) {
+        for (BulkShipment bulkShipment : bulkShipmentRepository.findByLogisticsAcceptanceId(acceptance.getId())) {
             var scheduleRef = bulkShipment.getProductionSchedule();
             if (scheduleRef == null) {
                 continue;
@@ -207,8 +203,7 @@ public class ProductionManager {
     }
 
     public void recalculateDeliveredQuantity(ProductionSchedule schedule) {
-        var shipments = bulkShipmentRepository.findByProductionScheduleIdAndStatus(schedule.getId(),
-            BulkShipmentStatus.EFFECTIVE);
+        var shipments = bulkShipmentRepository.findByProductionScheduleIdAndStatus(schedule.getId(), BulkShipmentStatus.EFFECTIVE);
 
         for (var scheduleItem : schedule.getItems()) {
             scheduleItem.updateDeliveredQuantity(shipments);
@@ -217,47 +212,10 @@ public class ProductionManager {
 
         schedule.updateDeliveredQuantity();
 
-        // 规则：只有"最后走货"完成才标记为已完成（二元状态：未完成/已完成）
-        // 走货进度通过deliveredQty字段表达，无需ONGOING中间状态
-        schedule.setDeliveryStatus(CompleteStatus.PENDING);
-
         // 规则：存在"最后一次走货"且已走货完成 → 标记为已完成
-        if (bulkShipmentRepository.existsFinalShipmentCompleted(schedule.getId())) {
-            schedule.setDeliveryStatus(CompleteStatus.COMPLETED);
-        }
+        schedule.setIsShipped(bulkShipmentRepository.existsFinalShipmentCompleted(schedule.getId()));
 
         productionScheduleRepository.save(schedule);
-
-        syncOrderDeliveryStatus(schedule.getBulkOrder());
-    }
-
-    /**
-     * 同步订单发货状态 根据所有排产的发货状态计算订单的发货进度
-     * <p>
-     * 规则：所有排产完成 → 订单完成，否则 → 订单未完成（二元状态）
-     * 订单走货进度通过各排产的deliveredQty汇总表达
-     * </p>
-     */
-    public void syncOrderDeliveryStatus(BulkOrder order) {
-        var allSchedules = productionScheduleRepository.findByBulkOrderId(order.getId());
-
-        if (allSchedules.isEmpty()) {
-            order.setDeliveryStatus(CompleteStatus.PENDING);
-            bulkOrderRepository.save(order);
-            return;
-        }
-
-        // 规则：所有排产完成 → 订单完成，否则 → 订单未完成（二元状态）
-        boolean allCompleted = allSchedules.stream()
-            .allMatch(s -> s.getDeliveryStatus() == CompleteStatus.COMPLETED);
-
-        if (allCompleted) {
-            order.setDeliveryStatus(CompleteStatus.COMPLETED);
-        } else {
-            order.setDeliveryStatus(CompleteStatus.PENDING);
-        }
-
-        bulkOrderRepository.save(order);
     }
 
     // ==================== 合同文件 ====================
@@ -327,7 +285,7 @@ public class ProductionManager {
 
             var purchaseReceived = materialBatchRepository.findByProductionMaterialRequestId(pmrId)
                 .stream()
-                .filter(item -> item.getMaterialReceipt().getReceiveStatus() == MaterialReceiptReceiveStatus.RECEIVED)
+                .filter(item -> item.getMaterialReceipt().getReceiveStatus() == MaterialReceiveStatus.RECEIVED)
                 .map(item -> item.getReceiveQty() != null ? item.getReceiveQty() : BigDecimal.ZERO)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
@@ -409,11 +367,12 @@ public class ProductionManager {
      * 流程：状态流转 → 保存 → 生成合同文件 → 同步排产数据
      * </p>
      */
-    public void effectiveContract(ProductionContract contract) {
-        // 规则：仅审批中可生效
+    public void submit(ProductionContract contract) {
+        // 规则：合同状态流转 DRAFT/REVIEWING → EFFECTIVE
         contract.setStatus(EFFECTIVE);
         productionContractRepository.save(contract);
         generateContractFileIfPossible(contract);
+        // 规则：合同生效后，关联的排产状态自动从 EFFECTIVE 转换为 CONTRACTED
         adjustContractForSchedules(contract);
     }
 
@@ -425,7 +384,7 @@ public class ProductionManager {
      * 流程：状态流转 → 保存 → 同步排产数据
      * </p>
      */
-    public void revokeContract(ProductionContract contract) {
+    public void revoke(ProductionContract contract) {
         // 规则：仅已生效可撤销
         contract.setStatus(REVOKED);
         productionContractRepository.save(contract);
@@ -437,13 +396,16 @@ public class ProductionManager {
      * <p>
      * 场景：合同生效/撤销时，同步排产关联数据
      * <br>
-     * 流程：更新排产关联 → 重算合同金额
+     * 流程：更新排产关联 → 触发排产状态转换（通过 tidy() 方法） → 重算合同金额
      * </p>
      */
     public void adjustContractForSchedules(ProductionContract contract) {
         var schedules = productionScheduleRepository.findByContract_Id(contract.getId());
         for (var schedule : schedules) {
             schedule.setContract(contract);
+            // 规则：tidy() 方法会根据合同状态自动处理排产状态转换
+            // - 合同 EFFECTIVE → 排产 EFFECTIVE 转 CONTRACTED
+            // - 合同 REVOKED/null → 排产 CONTRACTED 回退 EFFECTIVE
             schedule.tidy();
             productionScheduleRepository.save(schedule);
         }
@@ -507,7 +469,7 @@ public class ProductionManager {
      */
     public void startMaterialReturn(ProductionSchedule schedule, ProductionMaterialReturn returnDoc) {
         // 规则：排产核料状态为待核料才可发起
-        AssertionUtils.must(schedule.getStockStatus() == CompleteStatus.PENDING, "该排产已核料，不可再次发起");
+        AssertionUtils.must(schedule.getMaterialCheckProgress() == MaterialCheckProgress.PENDING, "该排产已核料，不可再次发起");
 
         var requests = productionMaterialRequestRepository.findByProductionSchedule_Id(schedule.getId());
         AssertionUtils.mustNot(requests.isEmpty(), "该排产无物料需求，无法核料");
@@ -527,7 +489,7 @@ public class ProductionManager {
 
         productionMaterialRequestRepository.saveAll(requests);
 
-        schedule.setStockStatus(CompleteStatus.ONGOING);
+        schedule.setMaterialCheckProgress(MaterialCheckProgress.ONGOING);
         productionScheduleRepository.save(schedule);
     }
 
@@ -536,7 +498,7 @@ public class ProductionManager {
      */
     public void completeMaterialReturn(ProductionMaterialReturn returnDoc) {
         var schedule = productionScheduleRepository.require(returnDoc.getProductionScheduleId());
-        schedule.setStockStatus(CompleteStatus.COMPLETED);
+        schedule.setMaterialCheckProgress(MaterialCheckProgress.COMPLETED);
         productionScheduleRepository.save(schedule);
     }
 
@@ -545,7 +507,7 @@ public class ProductionManager {
      */
     public void revokeMaterialReturn(ProductionMaterialReturn returnDoc) {
         var schedule = productionScheduleRepository.require(returnDoc.getProductionScheduleId());
-        schedule.setStockStatus(CompleteStatus.ONGOING);
+        schedule.setMaterialCheckProgress(MaterialCheckProgress.ONGOING);
         productionScheduleRepository.save(schedule);
     }
 
@@ -568,7 +530,7 @@ public class ProductionManager {
         productionMaterialRequestRepository.saveAll(requests);
 
         var schedule = productionScheduleRepository.require(returnDoc.getProductionScheduleId());
-        schedule.setStockStatus(CompleteStatus.PENDING);
+        schedule.setMaterialCheckProgress(MaterialCheckProgress.PENDING);
         productionScheduleRepository.save(schedule);
     }
 }

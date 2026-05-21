@@ -20,7 +20,7 @@
           <el-descriptions-item label="结算单价">{{ formatMoney(detail.data.settledUnitPrice) }}</el-descriptions-item>
           <el-descriptions-item label="开票单价">{{ formatMoney(detail.data.invoiceUnitPrice) }}</el-descriptions-item>
           <el-descriptions-item label="币种">
-            <app-dict-render :dictionary="BizDictionary.Currency" :value="detail.data.currency" text />
+            <app-dict-render :dictionary="BizDictionary.Currency" :value="detail.data.currency" />
           </el-descriptions-item>
           <el-descriptions-item label="入库时间">{{ detail.data.businessDate || '-' }}</el-descriptions-item>
           <el-descriptions-item label="入账数量">
@@ -82,7 +82,7 @@
       <app-panel title="发票信息" :icon="DocumentCopy">
         <el-descriptions :column="2" border label-width="7em">
           <el-descriptions-item label="开票状态">
-            <app-dict-render :dictionary="SysDictionary.MaterialReceiptInvoiceStatus" :value="detail.data?.invoiceStatus" text />
+            <app-dict-render :dictionary="SysDictionary.MaterialReceiptInvoiceStatus" :value="detail.data?.invoiceProgress" />
           </el-descriptions-item>
           <el-descriptions-item label="结算金额">{{ formatMoney(detail.data?.inAmount) }}</el-descriptions-item>
           <el-descriptions-item label="已开票金额">{{ formatMoney(detail.data?.invoicedAmount) }}</el-descriptions-item>

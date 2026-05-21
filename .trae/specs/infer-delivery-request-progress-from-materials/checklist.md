@@ -1,0 +1,21 @@
+# Checklist
+
+- [x] DeliveryRequest.java shipmentProgress 初始值改为 NA
+- [x] DeliveryRequest.java customsProgress 初始值改为 NA
+- [x] DeliveryRequest.java inferProgressFromMaterials 方法已添加
+- [x] DeliveryRequest.java inferProgressFromBulks 方法已添加
+- [x] CustomsType.java NA 枚举值已删除
+- [x] 所有 CustomsType.NA 引用已清理
+- [x] DeliveryRequestService.addMaterials() 调用推断方法
+- [x] DeliveryRequestService.removeMaterial() 调用推断方法
+- [x] DeliveryRequestService.removeMaterialShipment() 调用推断方法
+- [x] DeliveryRequestService.addBulks() 调用推断方法
+- [x] DeliveryRequestService.removeBulk() 调用推断方法
+- [x] DeliveryRequestService.submit() 动态校验必填字段
+- [x] shipmentProgress != NA 时出运字段校验正确
+- [x] customsProgress != NA 时报关字段校验正确
+- [x] SysDictionary.ts CustomsType 只保留 EXPORT/IMPORT（无需修改，自动生成）
+- [x] DeliveryRequestMgr.vue customsType 下拉移除 NA 选项（无需修改，自动渲染）
+- [x] 数据库迁移脚本已创建
+- [x] 后端测试通过 (`./mvnw test`)
+- [x] 前端类型检查通过 (`npm run typecheck`)

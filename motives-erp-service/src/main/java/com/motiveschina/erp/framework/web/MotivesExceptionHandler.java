@@ -33,7 +33,7 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 public class MotivesExceptionHandler {
 
     @ResponseBody
-    @ApiResponse(description = "Bad Request", responseCode = "400")
+    @ApiResponse(description = "Bad ShipmentOrder", responseCode = "400")
     @ApiResponse(description = "No Authority", responseCode = "403")
     @ApiResponse(description = "Not Found", responseCode = "404")
     @ApiResponse(description = "Internal Server Error", responseCode = "500")

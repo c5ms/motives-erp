@@ -1,7 +1,8 @@
 package com.motiveschina.erp.application.model.vo;
 
 import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
-import com.motiveschina.erp.domain.core.model.CompleteStatus;
+import com.motiveschina.erp.domain.core.model.BudgetProgress;
+import com.motiveschina.erp.domain.core.model.QuotationProgress;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
@@ -114,14 +115,11 @@ public class BulkOrderVo {
     @Schema(description = "备注")
     private String remark;
 
-    @Schema(description = "报价状态")
-    private CompleteStatus quotationStatus;
+    @Schema(description = "报价进度")
+    private QuotationProgress quotationProgress;
 
-    @Schema(description = "预算状态")
-    private CompleteStatus budgetStatus;
-
-    @Schema(description = "生产完成状态")
-    private CompleteStatus productionStatus;
+    @Schema(description = "预算进度")
+    private BudgetProgress budgetProgress;
 
     @Schema(description = "排产 ID")
     private Long productionScheduleId;

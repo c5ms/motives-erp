@@ -2,10 +2,10 @@ package com.motiveschina.erp.domain.financial.material;
 
 import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
-import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
-import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Customer;
@@ -133,8 +133,8 @@ public class MaterialIntercompanyLedger extends AbstractDomainRoot {
     /**
      * 出运委托ID，来源：出运明细，用途：台账归属出运委托
      */
-    @Column(name = "delivery_request_id")
-    private Long deliveryRequestId;
+    @Column(name = "shipment_order_id")
+    private Long shipmentOrderId;
 
     /**
      * 物料出运ID，来源：出运明细，用途：台账归属物料出运
@@ -248,7 +248,7 @@ public class MaterialIntercompanyLedger extends AbstractDomainRoot {
         this.recalculateBalance();
     }
 
-    public void ledgerOut(MaterialIntercompanyBizType bizType, BigDecimal qty, LocalDate businessDate, Long targetCompanyId, Long deliveryRequestId, Long materialShipmentId) {
+    public void ledgerOut(MaterialIntercompanyBizType bizType, BigDecimal qty, LocalDate businessDate, Long targetCompanyId, Long shipmentOrderId, Long materialShipmentId) {
         var inQtyValue = NumberUtil.nullToZero(this.inQty);
         var inOriginalValue = NumberUtil.nullToZero(this.inOriginalAmount);
         var inMarkupValue = NumberUtil.nullToZero(this.inMarkupAmount);
@@ -264,7 +264,7 @@ public class MaterialIntercompanyLedger extends AbstractDomainRoot {
 
         var tx = MaterialIntercompanyLedgerTransaction.out(bizType, qty, outOriginalAmount, outMarkupAmount, businessDate);
         tx.setTargetCompanyId(targetCompanyId);
-        tx.setDeliveryRequestId(deliveryRequestId);
+        tx.setShipmentOrderId(shipmentOrderId);
         tx.setMaterialShipmentId(materialShipmentId);
         this.addTransaction(tx);
         this.recalculateBalance();

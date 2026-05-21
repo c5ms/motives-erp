@@ -3,7 +3,7 @@ package com.motiveschina.erp.application.model.dto;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.motiveschina.erp.domain.core.model.CostType;
 import com.motiveschina.erp.domain.core.model.FeeType;
-import com.motiveschina.erp.domain.core.model.DeliveryGoodType;
+import com.motiveschina.erp.domain.core.model.GoodType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -57,7 +57,7 @@ public class ShipmentCostLedgerDto {
     private FeeType feeType;
 
     @Schema(description = "商品类型（BULK=成衣/MATERIAL=物料）")
-    private DeliveryGoodType goodType;
+    private GoodType goodType;
 
     @Schema(description = "币种")
     private String currency;

@@ -1,7 +1,10 @@
 package com.motiveschina.erp.application.manager;
 
+import com.dingtalk.api.request.OapiProcessinstanceCreateRequest;
 import com.motiveschina.erp.domain.approval.DingApproval;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+
+import java.util.List;
 
 /**
  * 审批流程回调处理器接口
@@ -35,35 +38,62 @@ public interface ReviewHandler<T extends AbstractDomainRoot> {
     boolean supports(DingApproval approval);
 
     /**
-     * 发起审批流程
+     * 获取业务对象
      *
-     * @param domain 业务对象（泛型约束，编译时类型安全）
-     * @return 审批实例（若发起成功）
-     */
-    DingApproval startReview(T domain);
-
-    /**
-     * 处理审批结果回调
-     * <p>
-     * 实现要求：
-     * - 从 approval.getBasicInfo().getId() 加载业务对象
-     * - 根据 approval.getStatus() 和 approval.getResult() 处理业务逻辑
-     *
-     * @param approval 审批实例（包含审批状态、结果、业务ID）
-     */
-    void handleResult(DingApproval approval);
-
-    /**
-     * 撤回审批
-     * <p>
-     * 职责：处理撤回后的业务状态变更
-     * 实现要求：
-     * - 判断实体状态是否允许撤回
-     * - 执行业务状态流转
-     * - 持久化实体
-     *
-     * @param domain   业务对象
      * @param approval 审批实例
+     * @return 业务对象
      */
-    void revokeReview(T domain, DingApproval approval);
+    T retrieveDomain(DingApproval approval);
+
+    /**
+     * 转换为钉钉审批实例
+     *
+     * @param t 业务对象
+     * @return 钉钉审批实例
+     */
+    DingApproval toDingApproval(T t);
+
+    /**
+     * 创建审批表单值
+     *
+     * @param t 业务对象
+     * @return 表单值
+     */
+    List<OapiProcessinstanceCreateRequest.FormComponentValueVo> toDingForm(T t);
+
+    /**
+     * 启动审批
+     * <p>
+     * 职责：处理启动后的业务状态变更
+     *
+     * @param t 业务对象
+     */
+    void start(T t);
+
+    /**
+     * 终止审批
+     * <p>
+     * 职责：处理终止后的业务状态变更
+     *
+     * @param t 业务对象
+     */
+    void terminate(T t);
+
+    /**
+     * 拒绝审批
+     * <p>
+     * 职责：处理拒绝后的业务状态变更
+     *
+     * @param t 业务对象
+     */
+    void refuse(T t);
+
+    /**
+     * 同意审批
+     * <p>
+     * 职责：处理同意后的业务状态变更
+     *
+     * @param t 业务对象
+     */
+    void agree(T t);
 }

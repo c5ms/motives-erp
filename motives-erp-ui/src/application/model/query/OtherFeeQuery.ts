@@ -12,4 +12,5 @@ export interface OtherFeeQuery {
   userId?: number;
   deptId?: number;
   bulkOrderId?: number;
+  ownedCustomerId?: number;
 }

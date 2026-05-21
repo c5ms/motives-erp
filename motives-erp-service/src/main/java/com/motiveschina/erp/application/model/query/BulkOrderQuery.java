@@ -1,7 +1,6 @@
 package com.motiveschina.erp.application.model.query;
 
 import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
-import com.motiveschina.erp.domain.core.model.CompleteStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -26,11 +25,4 @@ public class BulkOrderQuery {
 
     @Schema(description = "工厂 ID")
     private Long factoryId;
-
-    @Schema(description = "排产完成状态")
-    private CompleteStatus scheduleStatus;
-
-    @Schema(description = "生产完成状态")
-    private CompleteStatus productionStatus;
 }
-

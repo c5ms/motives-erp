@@ -3,24 +3,24 @@ package com.motiveschina.erp.domain.inventory.stock;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.develop.order.SampleOrder;
 import com.motiveschina.erp.domain.develop.receive.SampleOrderReceipt;
+import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferSchedule;
+import com.motiveschina.erp.domain.core.model.PurchasePurpose;
 import com.motiveschina.erp.domain.purchase.request.PurchaseRequest;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseSchedule;
-import com.motiveschina.erp.domain.purchase.order.PurchasePurpose;
-import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferSchedule;
+import com.motiveschina.erp.domain.sample.inbound.SampleGarmentInboundLine;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.domain.sys.warehouse.Warehouse;
-import com.motiveschina.erp.domain.inventory.sample.SampleGarmentInboundItem;
-import com.motiveschina.erp.domain.inventory.sample.SampleGarmentType;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -105,11 +105,14 @@ public class Stock extends AbstractDomainRoot {
     private LocalDateTime stockOutTime;
 
     @Embedded
-    private SampleGarmentSpec sampleSpec;
+    private StockGarment sampleSpec;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "sample_garment_inbound_item_id")
-    private SampleGarmentInboundItem sampleGarmentInboundItem;
+    @JoinColumn(name = "sample_garment_inbound_line_id")
+    private SampleGarmentInboundLine sampleGarmentInboundLine;
+
+    @Column(name = "location_remark", length = 500)
+    private String locationRemark;
 
     public static Stock createForPurchase(PurchaseSchedule schedule, Factory factory, BigDecimal unitPrice, LocalDateTime stockInTime) {
         Stock newStock = new Stock();
@@ -175,35 +178,6 @@ public class Stock extends AbstractDomainRoot {
         return newStock;
     }
 
-    public void updateQuantity(BigDecimal totalQty) {
-        BigDecimal effectiveTotalQty = totalQty != null ? totalQty : BigDecimal.ZERO;
-        quantity = StockQty.of(effectiveTotalQty);
-        totalValue = quantity.calculateTotalValue(unitPrice);
-        status = quantity.isEmpty() ? StockStatus.EMPTY : StockStatus.NORMAL;
-    }
-
-    public boolean isEmpty() {
-        return quantity != null && quantity.isEmpty();
-    }
-
-    public void validateCanCancel() {
-        AssertionUtils.must(!isEmpty(), "当前库存已被使用，无法退回");
-        AssertionUtils.must(!Boolean.TRUE.equals(locked), "库存已被锁定，无法操作");
-        AssertionUtils.must(quantity == null || quantity.getLockedQty().compareTo(BigDecimal.ZERO) <= 0, "存在锁定数量的库存不能退回");
-    }
-
-    /**
-     * 校验是否可锁定
-     * 场景：调拨计划创建前校验源库存
-     * 规则：locked=false 且 availableQty >= qty
-     */
-    public void validateCanLock(BigDecimal qty) {
-        AssertionUtils.must(!Boolean.TRUE.equals(this.locked), "库存已被整体锁定，无法调拨");
-        AssertionUtils.must(this.quantity != null && this.quantity.getAvailableQty() != null
-                && this.quantity.getAvailableQty().compareTo(qty) >= 0,
-            "库存可用数量不足，需要=" + qty + "，可用=" + (this.quantity != null ? this.quantity.getAvailableQty() : BigDecimal.ZERO));
-    }
-
     public static StockType toStockType(PurchasePurpose purpose) {
         if (purpose == null) {
             throw new IllegalArgumentException("物料用途不能为空");
@@ -233,28 +207,55 @@ public class Stock extends AbstractDomainRoot {
         return newStock;
     }
 
-    public static Stock createForSampleGarmentInbound(SampleGarmentInboundItem item) {
+    public static Stock createForSampleGarmentInbound(SampleGarmentInboundLine line, String locationRemark) {
         Stock stock = new Stock();
         stock.status = StockStatus.NORMAL;
         stock.stockType = StockType.SAMPLE_GARMENT;
-        stock.style = item.getStyle();
-        
-        // 使用样衣规格值对象
-        SampleGarmentSpec spec = new SampleGarmentSpec();
-        spec.setColor(item.getColor());
-        spec.setSize(item.getSize());
-        spec.setSampleGarmentType(item.getSampleGarmentType());
-        spec.setComposition(item.getComposition());
+        stock.style = line.getOrder() != null ? line.getOrder().getStyle() : null;
+
+        StockGarment spec = new StockGarment();
+        spec.setColor(line.getColor());
+        spec.setSize(line.getSize());
+        spec.setComposition(line.getComposition());
         stock.sampleSpec = spec;
-        
-        // 规则：客户从款号关联获取
-        stock.customer = item.getStyle() != null ? item.getStyle().getCustomer() : null;
-        stock.warehouse = item.getInbound() != null ? item.getInbound().getWarehouse() : null;
-        stock.sampleGarmentInboundItem = item;
-        stock.unitPrice = item.getUnitPrice() != null ? item.getUnitPrice() : BigDecimal.ZERO;
-        stock.quantity = StockQty.of(BigDecimal.valueOf(item.getQty()));
+
+        stock.customer = line.getOrder() != null ? line.getOrder().getCustomer() : null;
+        stock.warehouse = line.getOrder() != null ? line.getOrder().getWarehouse() : null;
+        stock.sampleGarmentInboundLine = line;
+        stock.unitPrice = line.getUnitPrice() != null ? line.getUnitPrice() : BigDecimal.ZERO;
+        stock.quantity = StockQty.of(BigDecimal.valueOf(line.getQty()));
         stock.totalValue = stock.quantity.calculateTotalValue(stock.unitPrice);
         stock.stockInTime = LocalDateTime.now();
+        stock.locationRemark = locationRemark;
         return stock;
+    }
+
+    public void updateQuantity(BigDecimal totalQty) {
+        BigDecimal effectiveTotalQty = totalQty != null ? totalQty : BigDecimal.ZERO;
+        quantity = StockQty.of(effectiveTotalQty);
+        totalValue = quantity.calculateTotalValue(unitPrice);
+        status = quantity.isEmpty() ? StockStatus.EMPTY : StockStatus.NORMAL;
+    }
+
+    public boolean isEmpty() {
+        return quantity != null && quantity.isEmpty();
+    }
+
+    public void validateCanCancel() {
+        AssertionUtils.must(!isEmpty(), "当前库存已被使用，无法退回");
+        AssertionUtils.must(!Boolean.TRUE.equals(locked), "库存已被锁定，无法操作");
+        AssertionUtils.must(quantity == null || quantity.getLockedQty().compareTo(BigDecimal.ZERO) <= 0, "存在锁定数量的库存不能退回");
+    }
+
+    /**
+     * 校验是否可锁定
+     * 场景：调拨计划创建前校验源库存
+     * 规则：locked=false 且 availableQty >= qty
+     */
+    public void validateCanLock(BigDecimal qty) {
+        AssertionUtils.must(!Boolean.TRUE.equals(this.locked), "库存已被整体锁定，无法调拨");
+        AssertionUtils.must(this.quantity != null && this.quantity.getAvailableQty() != null
+                && this.quantity.getAvailableQty().compareTo(qty) >= 0,
+            "库存可用数量不足，需要=" + qty + "，可用=" + (this.quantity != null ? this.quantity.getAvailableQty() : BigDecimal.ZERO));
     }
 }

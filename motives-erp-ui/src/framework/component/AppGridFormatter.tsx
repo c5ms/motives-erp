@@ -34,7 +34,7 @@ export default {
         }
         return <span class="text-gray-300">{empty}</span>;
       }
-      return <AppDictRender dictionary={dict} value={cellValue} text />;
+      return <AppDictRender dictionary={dict} value={cellValue} />;
     };
   },
 

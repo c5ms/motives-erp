@@ -28,12 +28,16 @@ public class StockTransferOrder extends AbstractDomainRoot {
     @Column(name = "remark", length = 500)
     private String remark;
 
-    /** 调出工厂 */
+    /**
+     * 调出工厂
+     */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "original_factory_id")
     private Factory originalFactory;
 
-    /** 调入工厂 */
+    /**
+     * 调入工厂
+     */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "receive_factory_id")
     private Factory receiveFactory;

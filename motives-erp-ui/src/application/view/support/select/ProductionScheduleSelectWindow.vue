@@ -13,7 +13,7 @@
         </template>
         <template #data>
           <el-table :data="grid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip @current-change="handleCurrentChange" @row-dblclick="handleSelectRow">
-            <el-table-column label="大货订单号" prop="bulkOrder.no" width="130">
+            <el-table-column label="大货单号" prop="bulkOrder.no" width="130">
               <template #default="{ row }">{{ row.bulkOrder?.no ?? '–' }}</template>
             </el-table-column>
             <el-table-column label="客户" prop="customer.shortName" width="110" />

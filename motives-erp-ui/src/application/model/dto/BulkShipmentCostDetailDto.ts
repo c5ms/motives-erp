@@ -5,9 +5,9 @@ export interface BulkShipmentCostDetailDto {
   invoiceNo?: string;
   shipDate?: string;
   shipQuantity?: number;
-  bookingId?: number;
-  bookingNo?: string;
-  deliveryBookingFeeId?: number;
+  acceptanceId?: number;
+  acceptanceNo?: string;
+  logisticsFeeId?: number;
   feeType?: string;
   forwarderName?: string;
   currency?: string;
