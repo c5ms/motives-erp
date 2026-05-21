@@ -192,12 +192,6 @@ public class MaterialReceiptService {
         receipt.getItems().forEach(item -> {
             item.setReceiveStatus(MaterialReceiveStatus.RECEIVED);
             // 规则：从NONE状态直接入库，标记为NA（不需要出运和报关）
-            if (item.getShipmentProgress() == ShipmentProgress.NONE) {
-                item.setShipmentProgress(ShipmentProgress.NA);
-            }
-            if (item.getCustomsProgress() == CustomsProgress.NONE) {
-                item.setCustomsProgress(CustomsProgress.NA);
-            }
         });
         materialReceiptRepository.saveAndFlush(receipt);
         // 规则：收料时生成库存

@@ -58,9 +58,9 @@ public class MaterialService {
         }
 
         // 规则：单位一致性校验 - purchaseUnit与baseUnit不同时，conversionRate不能为1
-        if (dto.getPurchaseUnit() != null && dto.getBaseUnit() != null 
-            && !dto.getPurchaseUnit().equals(dto.getBaseUnit()) 
-            && dto.getConversionRate() != null 
+        if (dto.getPurchaseUnit() != null && dto.getBaseUnit() != null
+            && !dto.getPurchaseUnit().equals(dto.getBaseUnit())
+            && dto.getConversionRate() != null
             && dto.getConversionRate().compareTo(BigDecimal.ONE) == 0) {
             AssertionUtils.must(false, "采购单位与基本单位不同时，换算率不能为1");
         }
@@ -86,7 +86,7 @@ public class MaterialService {
         material.setInvoiceNameEn(dto.getInvoiceNameEn());
         material.setSpecification(dto.getSpecification());
         material.setWeight(dto.getWeight());
-        material.setConversionRate(dto.getConversionRate());
+        material.setConversionRate(null == dto.getConversionRate() ? BigDecimal.ZERO : dto.getConversionRate());
         material.setMinimumOrderQuantity(dto.getMinimumOrderQuantity());
         material.setProductionCycleDays(dto.getProductionCycleDays());
         material.setRemark(dto.getRemark());

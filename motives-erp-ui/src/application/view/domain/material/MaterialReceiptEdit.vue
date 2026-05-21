@@ -52,10 +52,10 @@
         </el-form>
       </app-panel>
 
-      <app-panel :icon="Document" title="合同信息" :is-loading="contractLoading">
+      <app-panel :icon="Document" title="采购信息" :is-loading="contractLoading">
         <el-descriptions v-if="contract" :column="4" border label-width="8em">
-          <el-descriptions-item label="合同编号">{{ contract.no }}</el-descriptions-item>
-          <el-descriptions-item label="合同状态">
+          <el-descriptions-item label="采购编号">{{ contract.no }}</el-descriptions-item>
+          <el-descriptions-item label="采购状态">
             <app-dict-render :dictionary="SysDictionary.PurchaseOrderStatus" :value="contract.status" />
           </el-descriptions-item>
           <el-descriptions-item label="供应商">{{ contract.supplier?.shortName }}</el-descriptions-item>
@@ -72,7 +72,7 @@
             <span v-else>-</span>
           </el-descriptions-item>
           <el-descriptions-item label="签订日期">{{ contract.signingDate || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="合同账期">{{ contract.paymentTerm }}</el-descriptions-item>
+          <el-descriptions-item label="采购账期">{{ contract.paymentTerm }}</el-descriptions-item>
           <el-descriptions-item label="价格条款">{{ SysDictionary.Incoterms.findLabel(contract.incoterms) || '-' }}</el-descriptions-item>
           <el-descriptions-item label="付款方式">{{ BizDictionary.PaymentMethod.findLabel(contract.paymentMethod) }}</el-descriptions-item>
         </el-descriptions>
@@ -80,7 +80,7 @@
 
       <app-panel :icon="Document" title="采购项目" :is-loading="entriesGrid.isLoading">
         <el-table :data="entriesGrid.rows" border show-overflow-tooltip>
-          <el-table-column label="合同行号" prop="id" width="80" align="center"/>
+          <el-table-column label="采购行号" prop="id" width="80" align="center"/>
           <el-table-column label="供应商品号" prop="material.supplierArticle" width="140"/>
           <el-table-column label="客户品号" prop="material.customerArticle" width="140"/>
           <el-table-column label="品名" prop="material.invoiceName" min-width="150"/>
@@ -367,7 +367,7 @@ const handleReceive = async () => {
 
 const handleMarkEntryCompleted = async (entry: PurchaseOrderEntryDto, completed: boolean) => {
   if (!entry.id) return;
-  await Notifier.messageConfirm(completed ? '确认标记该合同条目为收料完成吗？标记后将无法继续收料。' : '确认取消收料完成标记吗？');
+  await Notifier.messageConfirm(completed ? '确认标记该采购条目为收料完成吗？标记后将无法继续收料。' : '确认取消收料完成标记吗？');
   try {
     detail.startWriting();
     await purchaseOrderApi.markEntryCompleted(entry.id, completed);
