@@ -66,10 +66,6 @@ const bulkCostApi = {
     return client.post<BulkCostDto>(`bulkCost.updateExchangeRates?costId=${costId}`, rates);
   },
 
-  updateTariffRates(costId: number, commands: { shipmentId: number; tariffRate: number }[]) {
-    return client.post<BulkCostDto>(`bulkCost.updateTariffRates?costId=${costId}`, commands);
-  },
-
   delete(id: number) {
     return client.delete<void>('bulkCost.delete', { id });
   },

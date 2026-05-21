@@ -84,12 +84,12 @@
             <app-tag v-if="row.isShipped" size="small" type="success">已完成</app-tag>
             <app-tag v-else size="small" type="info">未完成</app-tag>
           </el-table-column>
-          <el-table-column label="核料状态" v-slot="{ row }" width="140">
+<el-table-column label="核料状态" v-slot="{ row }" width="140">
             <div class="flex items-center space-x-1">
               <app-dict-render :dictionary="SysDictionary.MaterialCheckProgress" :value="row.materialCheckProgress" />
               <el-button :disabled="!row.$action?.createMaterialReturn" :icon="Cpu" type="primary" @click="handleCreateMaterialReturn(row)" link>去核料</el-button>
             </div>
-          </el-table-column>
+</el-table-column>
           <el-table-column label="操作" v-slot="{ row }" width="120">
             <div class="grid grid-cols-2">
               <el-button :disabled="!row.$action?.edit" :icon="Edit" type="primary" @click="handleOpenSchedule(row)" link>排产</el-button>

@@ -150,7 +150,7 @@ const handleConfirmAdd = async () => {
     Notifier.messageSuccess('已添加收料单');
     showSelector.value = false;
     selectedReceiptIds.value = [];
-    loadReceipts();
+    emits('changed');
   } finally {
     addingReceipts.value = false;
   }
@@ -160,16 +160,18 @@ const handleRemove = async (receiptId: number) => {
   await Notifier.messageConfirm('确认移除该收料单吗？移除后该收料单的条目将从结算单中解绑。');
   await purchaseSettlementApi.removeReceipt(settlementId.value, receiptId);
   Notifier.messageSuccess('已移除收料单');
-  loadReceipts();
+  emits('changed');
 };
 
 watch(showSelector, val => {
   if (val) loadAvailable();
 });
 
-watch(settlementId, () => {
-  loadReceipts();
-});
-
-loadReceipts();
+watch(
+  () => props.settlement?.version,
+  () => {
+    loadReceipts();
+  },
+  { immediate: true },
+);
 </script>
