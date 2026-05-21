@@ -64,6 +64,7 @@
 
       <template #data>
         <el-table :data="batchGrid.rows" border height="100%" highlight-current-row row-key="id">
+          <el-table-column label="批次号" prop="id" width="60" />
           <el-table-column label="收料单号" prop="materialReceiptNo" width="140" :formatter="appGridFormatter.link(openMaterialReceipt)"/>
           <el-table-column label="采购单号" prop="purchaseOrder.no" width="120"/>
           <el-table-column label="大货订单" prop="bulkOrder.no" width="120"/>

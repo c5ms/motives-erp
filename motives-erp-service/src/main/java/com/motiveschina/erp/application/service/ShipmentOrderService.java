@@ -466,8 +466,7 @@ public class ShipmentOrderService {
             shipment.setStyle(item.getStyle());
             shipment.setCompany(item.getCompany());
             shipment.setWarehouseNo(ServiceUtils.nextNo(DomainConstants.BIZ_MATERIAL_SHIPMENT));
-            // 规则：出运数量自动填充为发料数量（expectedQty）
-            shipment.setShipQuantity(item.getExpectedQty() != null ? item.getExpectedQty() : BigDecimal.ZERO);
+            shipment.setExpectedQty(item.getExpectedQty());
             shipment.setCurrency(item.getPurchaseCurrency());
             shipment.setContractUnitPrice(item.getContractUnitPrice());
             shipment.setSettledUnitPrice(item.getSettledUnitPrice());

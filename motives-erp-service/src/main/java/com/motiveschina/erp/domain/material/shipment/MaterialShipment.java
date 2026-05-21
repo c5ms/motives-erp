@@ -73,8 +73,11 @@ public class MaterialShipment extends AbstractDomainRoot {
 
     // ==================== 数量与重量 ====================
 
+    @Column(name = "expected_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal expectedQty;
+
     @Column(name = "ship_quantity", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal shipQuantity = BigDecimal.ZERO;
+    private BigDecimal shipQuantity;
 
     @Column(name = "total_gross_weight", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalGrossWeight;

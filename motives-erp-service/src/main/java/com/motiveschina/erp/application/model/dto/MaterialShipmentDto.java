@@ -60,6 +60,9 @@ public class MaterialShipmentDto {
     @Schema(description = "送仓编号", accessMode = Schema.AccessMode.READ_ONLY)
     private OrderNo warehouseNo;
 
+    @Schema(description = "计划数量")
+    private BigDecimal expectedQty;
+
     @Schema(description = "出运数量")
     private BigDecimal shipQuantity;
 

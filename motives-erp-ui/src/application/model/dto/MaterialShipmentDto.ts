@@ -26,6 +26,7 @@ export interface MaterialShipmentDto {
   customer?: Partial<CustomerDto>;
   style?: Partial<StyleDto>;
   warehouseNo?: string;
+  expectedQty?: number;
   shipQuantity?: number;
   totalGrossWeight?: number;
   totalNetWeight?: number;
