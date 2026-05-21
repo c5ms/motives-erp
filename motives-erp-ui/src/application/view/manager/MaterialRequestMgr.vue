@@ -33,7 +33,7 @@
       <template #title>
         <div class="flex items-center space-x-2">
           <app-icon :icon="ShoppingCart" />
-          <span>大货物料采购需求</span>
+          <span>大货用料采购规划</span>
         </div>
       </template>
 

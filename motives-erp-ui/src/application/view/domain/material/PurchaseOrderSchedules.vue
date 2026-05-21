@@ -18,7 +18,7 @@
       <el-table-column label="供应商" prop="supplier.shortName" min-width="120" />
       <el-table-column label="开票品名" prop="material.invoiceName" min-width="150" show-overflow-tooltip />
       <el-table-column label="物料类型" prop="material.category" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)" />
-      <el-table-column label="客户指定" prop="isCustomerSpecified" width="90" align="center" :formatter="appGridFormatter.yesOrNo('客户指定', '自主开发')" />
+      <el-table-column label="客户指定" prop="isCustomerSpecified" width="90" align="center" :formatter="appGridFormatter.boolean('客户指定', '自主开发')" />
       <el-table-column label="供应商品号" prop="material.supplierArticle" width="120" show-overflow-tooltip />
       <el-table-column label="客户品号" prop="material.customerArticle" width="120" show-overflow-tooltip />
       <el-table-column label="规格" prop="material.specification" width="100" show-overflow-tooltip />

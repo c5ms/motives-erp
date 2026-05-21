@@ -46,7 +46,7 @@
           <el-table-column label="分类" prop="path" min-width="130" />
           <el-table-column label="供应商品号" prop="supplierArticle" min-width="130" />
           <el-table-column label="客户品号" prop="customerArticle" min-width="130" />
-          <el-table-column label="客户指定" prop="isCustomerSpecified" width="90" align="center" :formatter="appGridFormatter.yesOrNo('客户指定', '自主开发')" />
+          <el-table-column label="客户指定" prop="isCustomerSpecified" width="90" align="center" :formatter="appGridFormatter.boolean('客户指定', '自主开发')" />
           <el-table-column label="供应商" prop="supplier.shortName" width="130" />
           <el-table-column label="客户" prop="customer.shortName" width="130" />
           <el-table-column label="操作" v-slot="{ row }" align="center" fixed="right" width="100">

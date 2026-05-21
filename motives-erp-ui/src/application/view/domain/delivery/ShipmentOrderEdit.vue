@@ -153,7 +153,6 @@
 
       <shipment-order-bulks v-if="detail.data?.id && detail.data?.deliveryType === 'BULK'" :can-edit="canEdit" :order="detail.data" :order-id="detail.data.id" @updated="dto => detail.merge(dto)" />
       <shipment-order-materials v-if="detail.data?.id && detail.data?.deliveryType === 'MATERIAL'" :can-edit="canEdit" :order="detail.data" :order-id="detail.data.id" @updated="dto => detail.merge(dto)" />
-      <shipment-order-elements v-if="detail.data?.id" :request="detail.data" />
     </div>
   </app-page>
 </template>
@@ -176,7 +175,6 @@ import notifier from '@/framework/util/Notifier.ts';
 import ShipmentOrderService from '@/application/service/ShipmentOrderService.ts';
 import ShipmentOrderBulks from '@/application/view/domain/delivery/ShipmentOrderBulks.vue';
 import ShipmentOrderMaterials from '@/application/view/domain/delivery/ShipmentOrderMaterials.vue';
-import ShipmentOrderElements from '@/application/view/domain/delivery/ShipmentOrderElements.vue';
 
 import utils from '@/framework/util/Utils.ts';
 import AppPage from '@/framework/layout/AppPage.vue';

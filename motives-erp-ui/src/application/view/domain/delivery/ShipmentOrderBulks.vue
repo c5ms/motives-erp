@@ -5,30 +5,15 @@
       <span v-if="bulksList.length" class="ml-2 text-gray-500">（{{ bulksList.length }} 个）</span>
     </template>
     <template #buttons>
-      <template v-if="isEditing">
-        <el-button :icon="Check" :loading="loading.isLoading" type="success" @click="handleSave">保存</el-button>
-        <el-button :icon="Back" :loading="loading.isLoading" type="primary" @click="handleCancelEdit">取消</el-button>
-      </template>
-      <template v-else>
-        <el-button v-if="canEdit" :icon="Edit" :loading="loading.isLoading" type="primary" @click="handleStartEdit">编辑</el-button>
-        <el-button v-if="canEdit" :icon="Plus" :loading="loading.isLoading" type="primary" @click="showBulkSelector = true">添加走货计划</el-button>
-      </template>
+      <el-button v-if="canEdit" :icon="Plus" :loading="loading.isLoading" type="primary" @click="showBulkSelector = true">添加走货计划</el-button>
       <el-button :icon="Operation" :loading="loading.isLoading" type="warning" @click="handleRecalculatePrices">重新计算价格</el-button>
       <el-button :icon="Refresh" :loading="loading.isLoading" @click="loadBulks">刷新</el-button>
     </template>
     <el-table :data="bulksList" border empty-text="暂无走货计划" row-key="id" show-overflow-tooltip native-scrollbar>
       <el-table-column label="走货发票号" prop="invoiceNo" width="140" />
       <el-table-column label="往来账户" prop="company.shortName" width="140" show-overflow-tooltip />
-      <el-table-column label="品牌" width="120">
-        <template #default="{ row }">
-          <rich-cell-editor v-model="row.brand" :is-editing="isEditing && canEdit" type="text" />
-        </template>
-      </el-table-column>
-      <el-table-column label="境内货源地" width="140" show-overflow-tooltip>
-        <template #default="{ row }">
-          <rich-cell-editor v-model="row.inlandOrigin" :is-editing="isEditing && canEdit" type="text" />
-        </template>
-      </el-table-column>
+      <el-table-column label="品牌" prop="brand" width="120" />
+      <el-table-column label="境内货源地" prop="inlandOrigin" width="140" show-overflow-tooltip />
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="客户" prop="customer.shortName" width="100" />
       <el-table-column label="订单" width="130">
         <template #default="{ row }">
@@ -113,7 +98,7 @@
 
 <script lang="ts" setup>
 import { ref, useTemplateRef, watch } from 'vue';
-import { Back, Check, Delete, Edit, Operation, Plus, Refresh } from '@element-plus/icons-vue';
+import { Delete, Operation, Plus, Refresh } from '@element-plus/icons-vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import utils from '@/framework/util/Utils.ts';
@@ -128,7 +113,6 @@ import BizDictionary from '@/application/dictionary/BizDictionary.ts';
 import BulkOrderLink from '@/application/view/support/link/BulkOrderLink.vue';
 import { get } from '@vueuse/core';
 import type { TableInstance } from 'element-plus';
-import RichCellEditor from '@/application/view/common/RichCellEditor.vue';
 
 const props = defineProps<{
   orderId: number;
@@ -147,51 +131,12 @@ const availableLoading = ref(false);
 const selectedBulks = ref<BulkShipmentDto[]>([]);
 const bulkShipmentTable = useTemplateRef<TableInstance>('bulkShipmentTable');
 
-const isEditing = ref(false);
-const originalMap = ref<Record<number, { brand: string | null; inlandOrigin: string | null }>>({});
-
 async function loadBulks() {
   if (!props.orderId) return;
   try {
     loading.startLoading();
     bulksList.value = await shipmentOrderApi.listBulks(props.orderId);
     shipmentOrder.value = await shipmentOrderApi.getById(props.orderId);
-  } finally {
-    loading.finishLoading();
-  }
-}
-
-function handleStartEdit() {
-  const map: Record<number, { brand: string | null; inlandOrigin: string | null }> = {};
-  for (const r of bulksList.value) {
-    if (r.id != null) map[r.id] = { brand: r.brand ?? null, inlandOrigin: r.inlandOrigin ?? null };
-  }
-  originalMap.value = map;
-  isEditing.value = true;
-}
-
-async function handleCancelEdit() {
-  for (const r of bulksList.value) {
-    if (r.id == null) continue;
-    const old = originalMap.value[r.id];
-    if (!old) continue;
-    r.brand = old.brand ?? undefined;
-    r.inlandOrigin = old.inlandOrigin ?? undefined;
-  }
-  isEditing.value = false;
-}
-
-async function handleSave() {
-  if (!props.orderId) return;
-  try {
-    loading.startLoading();
-    const saved = await shipmentOrderApi.updateBulkShipments(props.orderId, bulksList.value);
-    notifier.messageSuccess('保存成功');
-    await loadBulks();
-    isEditing.value = false;
-    emit('updated', saved);
-  } catch (e) {
-    notifier.messageError((e as Error)?.message ?? '保存失败');
   } finally {
     loading.finishLoading();
   }

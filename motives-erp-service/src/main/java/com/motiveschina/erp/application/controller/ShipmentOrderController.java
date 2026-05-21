@@ -4,8 +4,6 @@ import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.ShipmentOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialBatchDto;
 import com.motiveschina.erp.application.model.dto.MaterialShipmentDto;
-import com.motiveschina.erp.application.model.dto.MissingDeclarationElementDto;
-import com.motiveschina.erp.application.model.command.FillDeclarationElementCommand;
 import com.motiveschina.erp.application.model.query.ShipmentOrderQuery;
 import com.motiveschina.erp.application.service.ShipmentOrderService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -125,39 +123,6 @@ public class ShipmentOrderController {
     @GetMapping("shipmentOrder.listAvailableReceiptItems")
     public List<MaterialBatchDto> listAvailableReceiptItems(@Parameter(description = "出运委托ID") @RequestParam Long orderId) {
         return shipmentOrderService.listAvailableReceiptItems(orderId);
-    }
-
-    @Operation(summary = "批量更新物料出运（出运数量）")
-    @PostMapping("shipmentOrder.updateMaterialShipment")
-    public ShipmentOrderDto updateMaterialShipment(@Parameter(description = "出运委托ID") @RequestParam Long orderId,
-                                                    @RequestBody List<MaterialShipmentDto> list) {
-        return shipmentOrderService.updateMaterialShipment(orderId, list);
-    }
-
-    @Operation(summary = "批量更新走货计划（品牌/境内货源地）")
-    @PostMapping("shipmentOrder.updateBulkShipments")
-    public ShipmentOrderDto updateBulkShipments(@Parameter(description = "出运委托ID") @RequestParam Long orderId,
-                                                  @RequestBody List<BulkShipmentDto> list) {
-        return shipmentOrderService.updateBulkShipments(orderId, list);
-    }
-
-    @Operation(summary = "获取缺失报关信息的款式/物料列表")
-    @GetMapping("shipmentOrder.getMissingElements")
-    public List<MissingDeclarationElementDto> getMissingElements(@Parameter(description = "出运委托ID") @RequestParam Long orderId) {
-        return shipmentOrderService.getMissingElements(orderId);
-    }
-
-    @Operation(summary = "获取报关要素列表")
-    @GetMapping("shipmentOrder.getDeclarationElements")
-    public List<MissingDeclarationElementDto> getDeclarationElements(@Parameter(description = "出运委托ID") @RequestParam Long orderId) {
-        return shipmentOrderService.getDeclarationElements(orderId);
-    }
-
-    @Operation(summary = "更新报关要素")
-    @PostMapping("shipmentOrder.updateElements")
-    public void updateElements(@Parameter(description = "出运委托ID") @RequestParam Long orderId,
-                               @Valid @RequestBody List<FillDeclarationElementCommand> commands) {
-        shipmentOrderService.updateElements(orderId, commands);
     }
 
     @Operation(summary = "重新计算物料价格（成本单价、报关单价、清关单价、税率、税金）")

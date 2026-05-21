@@ -6,9 +6,6 @@
     </template>
     <template #buttons>
       <el-button-group>
-        <el-button v-if="isEditing" :icon="Check" :loading="loading.isLoading" type="success" @click="handleSave">保存</el-button>
-        <el-button v-if="!isEditing && canEdit" :icon="Edit" :loading="loading.isLoading" type="primary" @click="isEditing = true">编辑</el-button>
-        <el-button v-if="isEditing" :icon="Back" :loading="loading.isLoading" type="primary" @click="handleCancelEdit">取消</el-button>
         <el-button v-if="canEdit" :icon="Plus" :loading="loading.isLoading" type="primary" @click="showReceiptItemSelector = true">添加物料</el-button>
         <el-button :icon="Operation" :loading="loading.isLoading" type="warning" @click="handleRecalculatePrices">价格计算</el-button>
         <el-button :icon="Refresh" :loading="loading.isLoading" @click="loadMaterials">刷新</el-button>
@@ -63,36 +60,12 @@
       </el-table-column>
       <el-table-column label="出运数量" prop="shipQuantity" width="110" align="right" :formatter="appGridFormatter.number(3)" />
       <el-table-column label="采购单位" prop="material.purchaseUnit" width="85" align="center" :formatter="appGridFormatter.dict(BizDictionary.MaterialUnit)" />
-      <el-table-column label="品牌" width="120" show-overflow-tooltip>
-        <template #default="{ row }">
-          <rich-cell-editor v-model="row.brand" :is-editing="isEditing && canEdit" type="text" />
-        </template>
-      </el-table-column>
-      <el-table-column label="境内货源地" width="140" show-overflow-tooltip>
-        <template #default="{ row }">
-          <rich-cell-editor v-model="row.inlandOrigin" :is-editing="isEditing && canEdit" type="text" />
-        </template>
-      </el-table-column>
-      <el-table-column label="海关编码" width="110" show-overflow-tooltip>
-        <template #default="{ row }">
-          <rich-cell-editor v-model="row.hsCode" :is-editing="isEditing && canEdit" type="text" />
-        </template>
-      </el-table-column>
-      <el-table-column label="总毛重" width="90" align="right">
-        <template #default="{ row }">
-          <rich-cell-editor v-model="row.totalGrossWeight" :is-editing="isEditing && canEdit" :precision="3" type="number" />
-        </template>
-      </el-table-column>
-      <el-table-column label="总净重" width="90" align="right">
-        <template #default="{ row }">
-          <rich-cell-editor v-model="row.totalNetWeight" :is-editing="isEditing && canEdit" :precision="3" type="number" />
-        </template>
-      </el-table-column>
-      <el-table-column label="总体积" width="90" align="right">
-        <template #default="{ row }">
-          <rich-cell-editor v-model="row.totalVolume" :is-editing="isEditing && canEdit" :precision="3" type="number" />
-        </template>
-      </el-table-column>
+      <el-table-column label="品牌" prop="brand" width="120" show-overflow-tooltip />
+      <el-table-column label="境内货源地" prop="inlandOrigin" width="140" show-overflow-tooltip />
+      <el-table-column label="海关编码" prop="hsCode" width="110" show-overflow-tooltip />
+      <el-table-column label="总毛重" prop="totalGrossWeight" width="90" align="right" :formatter="appGridFormatter.number(3)" />
+      <el-table-column label="总净重" prop="totalNetWeight" width="90" align="right" :formatter="appGridFormatter.number(3)" />
+      <el-table-column label="总体积" prop="totalVolume" width="90" align="right" :formatter="appGridFormatter.number(3)" />
       <el-table-column label="成本单价" prop="costUnitPrice" width="95" align="right" :formatter="appGridFormatter.moneyFromRow(row => row.purchaseOrder?.currency)" />
       <el-table-column label="成本率" prop="costRate" width="80" align="right" :formatter="appGridFormatter.percent(2)" />
       <el-table-column label="美元汇率" prop="exchangeRate" width="80" align="right" :formatter="appGridFormatter.number(4)" />
@@ -164,11 +137,10 @@
 import { ref, useTemplateRef, watch } from 'vue';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 
-import { Back, Check, Delete, Edit, List, Operation, Plus, Refresh } from '@element-plus/icons-vue';
+import { Delete, List, Operation, Plus, Refresh } from '@element-plus/icons-vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
-import RichCellEditor from '@/application/view/common/RichCellEditor.vue';
 import shipmentOrderApi from '@/application/api/shipmentOrderApi.ts';
 import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
 import type { MaterialShipmentDto } from '@/application/model/dto/MaterialShipmentDto.ts';
@@ -190,7 +162,6 @@ const emit = defineEmits<{ (e: 'updated', dto: ShipmentOrderDto): void }>();
 
 const loading = useLoading();
 const materialsList = ref<MaterialShipmentDto[]>([]);
-const isEditing = ref(false);
 const showReceiptItemSelector = ref(false);
 const availableReceiptItems = ref<MaterialBatchDto[]>([]);
 const availableLoading = ref(false);
@@ -222,31 +193,6 @@ async function loadAvailableReceiptItems() {
     availableReceiptItems.value = await shipmentOrderApi.listAvailableReceiptItems(props.orderId);
   } finally {
     availableLoading.value = false;
-  }
-}
-
-async function handleSave() {
-  if (!props.orderId || !materialsList.value.length) return;
-  try {
-    loading.startLoading();
-    const saved = await shipmentOrderApi.updateMaterialShipment(props.orderId, materialsList.value);
-    await loadMaterials();
-    isEditing.value = false;
-    notifier.messageSuccess('已保存出运数量');
-    emit('updated', saved);
-  } catch (e) {
-    notifier.messageError((e as Error)?.message ?? '保存失败');
-  } finally {
-    loading.finishLoading();
-  }
-}
-
-async function handleCancelEdit() {
-  try {
-    await notifier.messageConfirm('确认放弃未保存的修改？');
-    await loadMaterials();
-    isEditing.value = false;
-  } catch {
   }
 }
 

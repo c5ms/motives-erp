@@ -4,8 +4,6 @@ import type { ShipmentOrderQuery } from '@/application/model/query/ShipmentOrder
 import type { BulkCostDto } from '@/application/model/dto/BulkCostDto.ts';
 import type { MaterialBatchDto } from '@/application/model/dto/MaterialBatchDto';
 import type { MaterialShipmentDto } from '@/application/model/dto/MaterialShipmentDto.ts';
-import type { MissingDeclarationElementDto } from '@/application/model/dto/MissingDeclarationElementDto';
-import type { FillDeclarationElementCommand } from '@/application/model/command/FillDeclarationElementCommand';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 const shipmentOrderApi = {
@@ -53,14 +51,6 @@ const shipmentOrderApi = {
     return client.post<ShipmentOrderDto>(`shipmentOrder.removeMaterial?orderId=${orderId}&materialShipmentId=${materialShipmentId}`);
   },
 
-  updateMaterialShipment(orderId: number, list: MaterialShipmentDto[]) {
-    return client.post<ShipmentOrderDto>(`shipmentOrder.updateMaterialShipment?orderId=${orderId}`, list);
-  },
-
-  updateBulkShipments(orderId: number, list: BulkCostDto[]) {
-    return client.post<ShipmentOrderDto>(`shipmentOrder.updateBulkShipments?orderId=${orderId}`, list);
-  },
-
   submit(orderId: number) {
     return client.post<ShipmentOrderDto>(`shipmentOrder.submit?orderId=${orderId}`);
   },
@@ -80,18 +70,6 @@ const shipmentOrderApi = {
 
   recalculatePrices(orderId: number) {
     return client.post<ShipmentOrderDto>(`shipmentOrder.recalculatePrices?orderId=${orderId}`);
-  },
-
-  getMissingElements(orderId: number) {
-    return client.get<MissingDeclarationElementDto[]>(`shipmentOrder.getMissingElements?orderId=${orderId}`);
-  },
-
-  getDeclarationElements(orderId: number) {
-    return client.get<MissingDeclarationElementDto[]>(`shipmentOrder.getDeclarationElements?orderId=${orderId}`);
-  },
-
-  updateElements(orderId: number, commands: FillDeclarationElementCommand[]) {
-    return client.post(`shipmentOrder.updateElements?orderId=${orderId}`, commands);
   },
 };
 

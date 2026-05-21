@@ -47,15 +47,19 @@
             <app-dict-render :dictionary="SysDictionary.PurchaseOrderStatus" :value="row.status" />
           </el-table-column>
           <el-table-column label="供应商" width="130" prop="supplier.shortName" />
+
           <el-table-column label="客户" width="130" prop="customer.shortName" />
-          <el-table-column label="金额" width="120" align="right">
+          <el-table-column label="税率" prop="taxRate" width="70" align="center" :formatter="appGridFormatter.percent()"/>
+          <el-table-column label="金额" width="100" align="right">
             <template #default="{ row }">
-              <div class="flex justify-end items-center gap-1">
-                <span class="text-orange-600 font-bold">
-                  {{ utils.formatter.money(row.totalAmountWithTax, { currency: row.currency }) || '-' }}
-                </span>
-                <app-dict-render :dictionary="BizDictionary.Currency" :value="row.currency" />
-              </div>
+              <span class="text-orange-600 font-bold">
+                {{ utils.formatter.money(row.totalAmountWithTax) || '-' }}
+              </span>
+            </template>
+          </el-table-column>
+          <el-table-column label="币种" width="70" align="center">
+            <template #default="{ row }">
+              <app-dict-render :dictionary="BizDictionary.Currency" :value="row.currency" />
             </template>
           </el-table-column>
           <el-table-column label="物料大类" width="90" align="center">
@@ -63,20 +67,21 @@
               <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="row.materialCategory" />
             </template>
           </el-table-column>
-          <el-table-column label="采购类型" width="100" align="center">
-            <template #default="{ row }">
-              <app-tag v-if="row.isCustomerSpecified" type="warning" text>客户指定</app-tag>
-              <span v-else class="text-gray-500">自主采购</span>
-            </template>
-          </el-table-column>
+          <el-table-column label="客户指定" width="100" prop="isCustomerSpecified" align="center" :formatter="appGridFormatter.boolean('客户指定', '自主开发')"/>
           <el-table-column label="采购原因" width="90" align="center">
             <template #default="{ row }">
               <app-dict-render :dictionary="SysDictionary.PurchasePurpose" :value="row.purpose" />
             </template>
           </el-table-column>
+          <el-table-column label="采购地域" prop="supplier.region" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.Region)"/>
           <el-table-column label="付款方式" width="90" align="center">
             <template #default="{ row }">
               <app-dict-render :dictionary="BizDictionary.PaymentMethod" :value="row.paymentMethod" />
+            </template>
+          </el-table-column>
+          <el-table-column label="价格条款" width="90" align="center">
+            <template #default="{ row }">
+              <app-dict-render :dictionary="SysDictionary.Incoterms" :value="row.incoterms" />
             </template>
           </el-table-column>
           <el-table-column label="往来账户" width="100">
