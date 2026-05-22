@@ -850,7 +850,7 @@ public class BulkCostService {
     }
 
     // 公式：FOB金额(USD) = 物料成本(USD) + 加工成本(USD)
-    // 规则：报关单价、关税税率、关税金额使用出运委托计算的值，不再重新计算
+    // 规则：报关单价、关税税率、关税金额使用出口单计算的值，不再重新计算
     private void calculateFobAmounts(BulkCost cost, List<BulkShipment> shipments) {
         if (shipments.isEmpty()) return;
 
@@ -863,7 +863,7 @@ public class BulkCostService {
             shipment.setFobAmountUsd(fobAmountUsd);
         }
 
-        // 规则：关税金额来自出运委托计算，直接汇总
+        // 规则：关税金额来自出口单计算，直接汇总
         var totalCustomsTaxUsd = shipments.stream()
             .map(s -> s.getTariffAmount() != null ? s.getTariffAmount() : BigDecimal.ZERO)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -909,7 +909,7 @@ public class BulkCostService {
             return;
         }
 
-        // 2. 查询这些 receiptItem 对应的物料出运单
+        // 2. 查询这些 receiptItem 对应的物料出口单
         var materialShipments = materialShipmentRepository.findByMaterialBatch_IdIn(materialBatchIds);
         if (materialShipments.isEmpty()) {
             return;
@@ -932,7 +932,7 @@ public class BulkCostService {
 
         var rateMap = cost.getRateMap();
 
-        // 5. 按 receiptItem 分组物料出运单
+        // 5. 按 receiptItem 分组物料出口单
         Map<Long, List<MaterialShipment>> shipmentsByReceiptItem = materialShipments.stream()
             .filter(s -> s.getMaterialBatch() != null)
             .collect(Collectors.groupingBy(s -> s.getMaterialBatch().getId()));

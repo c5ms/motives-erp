@@ -194,7 +194,7 @@ const handleOpen = (row: CustomsAcceptanceDto) => {
 };
 
 const handleDelete = async (row: CustomsAcceptanceDto) => {
-  await Notifier.messageConfirm('确认删除？已关联的出运委托将被解除绑定');
+  await Notifier.messageConfirm('确认删除？已关联的出口单将被解除绑定');
   try {
     await customsAcceptanceApi.delete(row.id!);
     Notifier.messageSuccess('删除成功');

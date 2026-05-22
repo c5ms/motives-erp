@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.service.support;
 
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
-import com.motiveschina.erp.domain.shipment.order.ShipmentOrder;
+import com.motiveschina.erp.domain.shipment.order.ExportOrder;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
 import org.springframework.stereotype.Component;
 
@@ -13,26 +13,26 @@ import java.util.Objects;
 @Component
 public class CustomsAcceptanceExportAggregator {
 
-    public RequestHeaderAgg aggregateRequestHeader(List<ShipmentOrder> shipmentOrders) {
+    public RequestHeaderAgg aggregateRequestHeader(List<ExportOrder> shipmentOrders) {
         if (shipmentOrders == null || shipmentOrders.isEmpty()) {
             return new RequestHeaderAgg(null, null, null);
         }
         String shipFrom = shipmentOrders.stream()
-            .map(ShipmentOrder::getPortOfLoading)
+            .map(ExportOrder::getPortOfLoading)
             .filter(s -> s != null && !s.isBlank())
             .distinct()
             .sorted()
             .reduce((a, b) -> a + "/" + b)
             .orElse(null);
         String destination = shipmentOrders.stream()
-            .map(ShipmentOrder::getPortOfDestination)
+            .map(ExportOrder::getPortOfDestination)
             .filter(s -> s != null && !s.isBlank())
             .distinct()
             .sorted()
             .reduce((a, b) -> a + "/" + b)
             .orElse(null);
         String transportMode = shipmentOrders.stream()
-            .map(ShipmentOrder::getTransportType)
+            .map(ExportOrder::getTransportType)
             .filter(Objects::nonNull)
             .map(Enum::name)
             .distinct()

@@ -8,7 +8,7 @@ import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentItem;
 import com.motiveschina.erp.domain.shipment.logistics.LogisticsAcceptanceRepository;
-import com.motiveschina.erp.domain.shipment.order.ShipmentOrderRepository;
+import com.motiveschina.erp.domain.shipment.order.ExportOrderRepository;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class BulkShipmentConverter {
 
-    private final ShipmentOrderRepository shipmentOrderRepository;
+    private final ExportOrderRepository shipmentOrderRepository;
     private final LogisticsAcceptanceRepository logisticsAcceptanceRepository;
     private final ProductionReportRepository productionReportRepository;
 
@@ -41,7 +41,7 @@ public class BulkShipmentConverter {
         dto.setTakingFactory(Optional.ofNullable(taking).map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null));
         dto.setEmlFactoryId(emlFactory != null ? emlFactory.getId() : null);
         dto.setEmlFactory(Optional.ofNullable(emlFactory).map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null));
-        dto.setShipmentOrder(Optional.ofNullable(shipment.getShipmentOrderId()).flatMap(shipmentOrderRepository::findById).map(d -> BeanUtil.copyProperties(d, ShipmentOrderVo.class)).orElse(null));
+        dto.setExportOrder(Optional.ofNullable(shipment.getExportOrderId()).flatMap(shipmentOrderRepository::findById).map(d -> BeanUtil.copyProperties(d, ExportOrderVo.class)).orElse(null));
         dto.setLogisticsAcceptance(Optional.ofNullable(shipment.getLogisticsAcceptanceId()).flatMap(logisticsAcceptanceRepository::findById).map(d -> BeanUtil.copyProperties(d, LogisticsAcceptanceVo.class)).orElse(null));
 
         var schedule = shipment.getProductionSchedule();

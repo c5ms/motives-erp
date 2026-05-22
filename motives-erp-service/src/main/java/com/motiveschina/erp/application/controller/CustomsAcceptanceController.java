@@ -5,7 +5,7 @@ import com.motiveschina.erp.application.model.command.UpdateMaterialCustomsComma
 import com.motiveschina.erp.application.model.dto.CustomsAcceptanceDto;
 import com.motiveschina.erp.application.model.dto.CustomsAcceptanceFileDto;
 import com.motiveschina.erp.application.model.dto.CustomsAcceptancePreviewDto;
-import com.motiveschina.erp.application.model.dto.ShipmentOrderDto;
+import com.motiveschina.erp.application.model.dto.ExportOrderDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.MaterialDto;
 import com.motiveschina.erp.application.model.dto.MaterialShipmentDto;
@@ -81,30 +81,30 @@ public class CustomsAcceptanceController {
         customsAcceptanceService.delete(id);
     }
 
-    @Operation(summary = "添加出运委托")
-    @PostMapping("customsAcceptance.addShipmentOrders")
-    public CustomsAcceptanceDto addShipmentOrders(@Parameter(description = "关务受理ID") @RequestParam Long acceptanceId,
-                                                      @RequestBody List<Long> shipmentOrderIds) {
-        return customsAcceptanceService.addShipmentOrders(acceptanceId, shipmentOrderIds);
+    @Operation(summary = "添加出口单")
+    @PostMapping("customsAcceptance.addExportOrders")
+    public CustomsAcceptanceDto addExportOrders(@Parameter(description = "关务受理ID") @RequestParam Long acceptanceId,
+                                                      @RequestBody List<Long> exportOrderIds) {
+        return customsAcceptanceService.addExportOrders(acceptanceId, exportOrderIds);
     }
 
-    @Operation(summary = "移除出运委托")
-    @PostMapping("customsAcceptance.removeShipmentOrder")
-    public CustomsAcceptanceDto removeShipmentOrder(@Parameter(description = "关务受理ID") @RequestParam Long acceptanceId,
-                                                        @Parameter(description = "出运委托ID") @RequestParam Long orderId) {
-        return customsAcceptanceService.removeShipmentOrder(acceptanceId, orderId);
+    @Operation(summary = "移除出口单")
+    @PostMapping("customsAcceptance.removeExportOrder")
+    public CustomsAcceptanceDto removeExportOrder(@Parameter(description = "关务受理ID") @RequestParam Long acceptanceId,
+                                                        @Parameter(description = "出口单ID") @RequestParam Long orderId) {
+        return customsAcceptanceService.removeExportOrder(acceptanceId, orderId);
     }
 
-    @Operation(summary = "已关联的出运委托列表")
-    @GetMapping("customsAcceptance.listBoundShipmentOrders")
-    public List<ShipmentOrderDto> listBoundShipmentOrders(@Parameter(description = "关务受理ID") @RequestParam Long acceptanceId) {
-        return customsAcceptanceService.listBoundShipmentOrders(acceptanceId);
+    @Operation(summary = "已关联的出口单列表")
+    @GetMapping("customsAcceptance.listBoundExportOrders")
+    public List<ExportOrderDto> listBoundExportOrders(@Parameter(description = "关务受理ID") @RequestParam Long acceptanceId) {
+        return customsAcceptanceService.listBoundExportOrders(acceptanceId);
     }
 
-    @Operation(summary = "可添加的出运委托列表")
-    @GetMapping("customsAcceptance.listAvailableShipmentOrders")
-    public List<ShipmentOrderDto> listAvailableShipmentOrders(@Parameter(description = "关务受理ID") @RequestParam Long acceptanceId) {
-        return customsAcceptanceService.listAvailableShipmentOrders(acceptanceId);
+    @Operation(summary = "可添加的出口单列表")
+    @GetMapping("customsAcceptance.listAvailableExportOrders")
+    public List<ExportOrderDto> listAvailableExportOrders(@Parameter(description = "关务受理ID") @RequestParam Long acceptanceId) {
+        return customsAcceptanceService.listAvailableExportOrders(acceptanceId);
     }
 
     @Operation(summary = "大货出运明细列表")

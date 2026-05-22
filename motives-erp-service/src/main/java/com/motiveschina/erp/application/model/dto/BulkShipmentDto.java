@@ -94,11 +94,11 @@ public class BulkShipmentDto {
     @Schema(description = "生产排产ID")
     private Long productionScheduleId;
 
-    @Schema(description = "出运委托ID")
-    private Long shipmentOrderId;
+    @Schema(description = "出口单ID")
+    private Long exportOrderId;
 
-    @Schema(description = "出运委托", accessMode = Schema.AccessMode.READ_ONLY)
-    private ShipmentOrderVo shipmentOrder;
+    @Schema(description = "出口单", accessMode = Schema.AccessMode.READ_ONLY)
+    private ExportOrderVo exportOrder;
 
     @Schema(description = "订舱 ID")
     private Long logisticsAcceptanceId;
@@ -148,7 +148,7 @@ public class BulkShipmentDto {
     @Schema(description = "总价（只读，tidy 计算）", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal totalAmount;
 
-    @Schema(description = "收汇金额（出运单价×数量）", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "收汇金额（出口单价×数量）", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal forexExchangeAmount;
 
     @Schema(description = "包装方式")
@@ -223,7 +223,7 @@ public class BulkShipmentDto {
     @Schema(description = "报关单价(USD) = 成本单价 / 成本率")
     private BigDecimal customsUnitPrice;
 
-    @Schema(description = "出运单价")
+    @Schema(description = "出口单价")
     private BigDecimal shippingUnitPrice;
 
     @Schema(description = "关税税率(%)，用户输入")

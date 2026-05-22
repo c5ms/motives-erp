@@ -64,7 +64,7 @@
     <el-dialog v-model="showBulkSelector" :close-on-click-modal="false" title="选择走货计划" width="960px">
       <p class="mb-3 text-gray-600">
         仅展示与当前委托客户一致、且
-        <strong>未提出运委托</strong>
+        <strong>未提出口单</strong>
         的走货计划（草稿状态），便于识别与勾选。
       </p>
       <el-button :icon="Refresh" :loading="availableLoading" class="mb-2" @click="loadAvailableBulks">刷新</el-button>
@@ -103,7 +103,7 @@ import AppPanel from '@/framework/component/AppPanel.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import utils from '@/framework/util/Utils.ts';
 import shipmentOrderApi from '@/application/api/shipmentOrderApi.ts';
-import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
+import type { ExportOrderDto } from '@/application/model/dto/ExportOrderDto';
 import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto.ts';
 import { SystemConsts } from '@/application/common/SystemConsts';
 import notifier from '@/framework/util/Notifier.ts';
@@ -116,15 +116,15 @@ import type { TableInstance } from 'element-plus';
 
 const props = defineProps<{
   orderId: number;
-  order?: ShipmentOrderDto;
+  order?: ExportOrderDto;
   canEdit: boolean;
 }>();
 
-const emit = defineEmits<{ (e: 'updated', dto: ShipmentOrderDto): void }>();
+const emit = defineEmits<{ (e: 'updated', dto: ExportOrderDto): void }>();
 
 const loading = useLoading();
 const bulksList = ref<BulkShipmentDto[]>([]);
-const shipmentOrder = ref<ShipmentOrderDto | null>(null);
+const shipmentOrder = ref<ExportOrderDto | null>(null);
 const showBulkSelector = ref(false);
 const availableBulks = ref<BulkShipmentDto[]>([]);
 const availableLoading = ref(false);

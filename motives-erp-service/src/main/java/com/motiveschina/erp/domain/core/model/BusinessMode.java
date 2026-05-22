@@ -5,7 +5,7 @@ import com.motiveschina.erp.framework.core.DomainEnum;
 /**
  * 业务模式枚举
  * <p>
- * 用于标记出运委托的业务场景，统一表达交易链条
+ * 用于标记出口单的业务场景，统一表达交易链条
  * </p>
  *
  */

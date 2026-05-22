@@ -13,7 +13,7 @@
           </colgroup>
           <tbody>
             <tr>
-              <td class="border border-black text-center text-lg font-bold py-3" colspan="6">出运委托</td>
+              <td class="border border-black text-center text-lg font-bold py-3" colspan="6">出口单</td>
             </tr>
             <tr>
               <td class="border border-black px-2 py-1.5 bg-gray-50">编号</td>
@@ -118,7 +118,7 @@
 
 <script lang="ts" setup>
 import { computed, ref, toRef } from 'vue';
-import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
+import type { ExportOrderDto } from '@/application/model/dto/ExportOrderDto';
 import HtmlPrintUtil from '@/framework/util/UseHtmlPrint.ts';
 import utils from '@/framework/util/Utils';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
@@ -146,7 +146,7 @@ td{border:1px solid #000;padding:10px 8px;vertical-align:middle}
 `;
 
 const props = defineProps<{
-  request?: ShipmentOrderDto;
+  request?: ExportOrderDto;
 }>();
 
 const request = toRef(props, 'request');
@@ -206,7 +206,7 @@ const handlePrint = async () => {
   if (!el) return;
   const html = el.outerHTML;
   const res = await HtmlPrintUtil.printHtml(html, {
-    title: `出运委托-${request.value?.no ?? ''}`,
+    title: `出口单-${request.value?.no ?? ''}`,
     customStyles: PRINT_STYLES,
     autoPrint: false,
     autoClose: true,

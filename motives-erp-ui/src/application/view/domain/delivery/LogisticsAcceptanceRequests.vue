@@ -12,7 +12,7 @@
     </template>
 
     <el-table :data="requests" border empty-text="暂无关联委托" row-key="id" show-overflow-tooltip native-scrollbar>
-      <el-table-column label="出运委托号" prop="no" width="130" />
+      <el-table-column label="出口单号" prop="no" width="130" />
       <el-table-column label="客户" prop="customerVo.shortName" width="95" />
       <el-table-column label="卖方" min-width="120" show-overflow-tooltip>
         <template #default="{ row }">{{ row.seller?.shortName }}</template>
@@ -48,7 +48,7 @@
         </template>
       </el-table-column>
       <el-table-column label="备注" min-width="90" prop="remark" show-overflow-tooltip />
-      <el-table-column :formatter="appGridFormatter.dict(SysDictionary.ShipmentOrderStatus)" align="center" label="状态" prop="status" width="85" />
+      <el-table-column :formatter="appGridFormatter.dict(SysDictionary.ExportOrderStatus)" align="center" label="状态" prop="status" width="85" />
       <el-table-column align="center" fixed="right" label="操作" width="220">
         <template #default="{ row }">
           <template v-if="editingPackingRowId === row.id">
@@ -66,15 +66,15 @@
       </el-table-column>
     </el-table>
 
-    <ShipmentOrderPrintContent ref="printContentRef" :request="printRequest" />
+    <ExportOrderPrintContent ref="printContentRef" :request="printRequest" />
 
-    <el-dialog v-model="showSelector" title="选择出运委托" width="1000px">
+    <el-dialog v-model="showSelector" title="选择出口单" width="1000px">
       <div class="mb-4">
         <el-button :icon="Refresh" :loading="availableGrid.isLoading" @click="loadAvailable()">刷新</el-button>
       </div>
-      <el-table :data="availableGrid.rows" border empty-text="暂无可添加的委托" row-key="id" show-overflow-tooltip @selection-change="(sel: ShipmentOrderDto[]) => availableGrid.select(sel)">
+      <el-table :data="availableGrid.rows" border empty-text="暂无可添加的委托" row-key="id" show-overflow-tooltip @selection-change="(sel: ExportOrderDto[]) => availableGrid.select(sel)">
         <el-table-column align="center" type="selection" width="55" />
-        <el-table-column label="出运委托号" prop="no" width="130" />
+        <el-table-column label="出口单号" prop="no" width="130" />
         <el-table-column label="客户" prop="customerVo.shortName" width="95" />
         <el-table-column label="卖方" min-width="120" show-overflow-tooltip>
           <template #default="{ row }">{{ row.seller?.shortName }}</template>
@@ -89,7 +89,7 @@
         <el-table-column align="right" label="总净重" prop="totalNetWeight" width="85" />
         <el-table-column align="right" label="总体积" prop="totalVolume" width="80" />
         <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="总价值" prop="totalValue" width="95" />
-        <el-table-column :formatter="appGridFormatter.dict(SysDictionary.ShipmentOrderStatus)" align="center" label="状态" prop="status" width="85" />
+        <el-table-column :formatter="appGridFormatter.dict(SysDictionary.ExportOrderStatus)" align="center" label="状态" prop="status" width="85" />
       </el-table>
       <template #footer>
         <div class="flex justify-between items-center">
@@ -110,7 +110,7 @@ import { Back, Check, Delete, Edit, List, Plus, Printer, Refresh } from '@elemen
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import type { LogisticsAcceptanceDto } from '@/application/model/dto/LogisticsAcceptanceDto';
-import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
+import type { ExportOrderDto } from '@/application/model/dto/ExportOrderDto';
 import logisticsAcceptanceApi from '@/application/api/logisticsAcceptanceApi.ts';
 import shipmentOrderApi from '@/application/api/shipmentOrderApi.ts';
 import Notifier from '@/framework/util/Notifier.ts';
@@ -120,7 +120,7 @@ import bizDictionary from '@/application/dictionary/BizDictionary.ts';
 import useDataGrid from '@/framework/util/useDataGrid.ts';
 import LogisticsAcceptanceService from '@/application/service/LogisticsAcceptanceService.ts';
 import { useLoading } from '@/framework/util/UseLoading.ts';
-import ShipmentOrderPrintContent from '@/application/view/domain/delivery/ShipmentOrderPrintContent.vue';
+import ExportOrderPrintContent from '@/application/view/domain/delivery/ExportOrderPrintContent.vue';
 
 const props = defineProps<{
   booking: LogisticsAcceptanceDto;
@@ -130,13 +130,13 @@ const emits = defineEmits<{ (e: 'requests-changed'): void }>();
 
 const loading = useLoading();
 const showSelector = ref(false);
-const availableGrid = useDataGrid<ShipmentOrderDto>();
-const requests = ref<ShipmentOrderDto[]>([]);
+const availableGrid = useDataGrid<ExportOrderDto>();
+const requests = ref<ExportOrderDto[]>([]);
 
-const printContentRef = ref<InstanceType<typeof ShipmentOrderPrintContent> | null>(null);
-const printRequest = ref<ShipmentOrderDto | undefined>(undefined);
+const printContentRef = ref<InstanceType<typeof ExportOrderPrintContent> | null>(null);
+const printRequest = ref<ExportOrderDto | undefined>(undefined);
 
-const handlePrint = async (row: ShipmentOrderDto) => {
+const handlePrint = async (row: ExportOrderDto) => {
   printRequest.value = row;
   await new Promise(resolve => setTimeout(resolve, 100));
   printContentRef.value?.handlePrint();
@@ -151,7 +151,7 @@ const loadRequests = async () => {
   if (!props.booking?.id) return;
   try {
     loading.startLoading();
-    requests.value = await logisticsAcceptanceApi.listBoundShipmentOrders(props.booking.id);
+    requests.value = await logisticsAcceptanceApi.listBoundExportOrders(props.booking.id);
   } finally {
     loading.finishLoading();
   }
@@ -161,7 +161,7 @@ const loadAvailable = async () => {
   if (!props.booking?.id) return;
   try {
     availableGrid.startLoading();
-    const rows = await logisticsAcceptanceApi.listAvailableShipmentOrders(props.booking.id);
+    const rows = await logisticsAcceptanceApi.listAvailableExportOrders(props.booking.id);
     availableGrid.updateRows(rows);
   } finally {
     availableGrid.finishLoading();
@@ -175,7 +175,7 @@ const handleConfirmAdd = async () => {
     return;
   }
   try {
-    await logisticsAcceptanceApi.addShipmentOrders(
+    await logisticsAcceptanceApi.addExportOrders(
       props.booking.id!,
       selected.map(r => r.id!),
     );
@@ -186,27 +186,27 @@ const handleConfirmAdd = async () => {
   } catch (e) {}
 };
 
-const handleRemove = async (row: ShipmentOrderDto) => {
+const handleRemove = async (row: ExportOrderDto) => {
   await Notifier.messageConfirm('确定要移除该委托吗？');
-  await logisticsAcceptanceApi.removeShipmentOrders(props.booking.id!, [row.id!]);
+  await logisticsAcceptanceApi.removeExportOrders(props.booking.id!, [row.id!]);
   Notifier.messageSuccess('已移除');
   await loadRequests();
   emits('requests-changed');
 };
 
-const handleEditActualPacking = (row: ShipmentOrderDto) => {
+const handleEditActualPacking = (row: ExportOrderDto) => {
   if (row.id == null) return;
   editingPackingRowId.value = row.id;
   editingPackingValue.value = (row.actualPackingNo ?? '').trim();
 };
 
-const handleCancelActualPacking = (row: ShipmentOrderDto) => {
+const handleCancelActualPacking = (row: ExportOrderDto) => {
   // 取消时只退出编辑态，不调用后端，行数据保持为最后一次已保存的值
   editingPackingRowId.value = null;
   editingPackingValue.value = '';
 };
 
-const handleSaveActualPacking = async (row: ShipmentOrderDto) => {
+const handleSaveActualPacking = async (row: ExportOrderDto) => {
   if (row.id == null) return;
   const original = (row.actualPackingNo ?? '').trim();
   const next = editingPackingValue.value.trim();

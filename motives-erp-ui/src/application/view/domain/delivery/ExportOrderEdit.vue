@@ -13,7 +13,7 @@
         </div>
       </template>
       <template #stats>
-        <hero-stat label="状态">{{ SysDictionary.ShipmentOrderStatus.findLabel(detail.data?.status) }}</hero-stat>
+        <hero-stat label="状态">{{ SysDictionary.ExportOrderStatus.findLabel(detail.data?.status) }}</hero-stat>
         <hero-stat label="物流状态">{{ SysDictionary.ShipmentProgress.findLabel(detail.data?.shipmentProgress) }}</hero-stat>
         <hero-stat label="报关状态">{{ SysDictionary.CustomsProgress.findLabel(detail.data?.customsProgress) }}</hero-stat>
         <hero-stat label="总毛重">{{ detail.data?.totalGrossWeight ?? 0 }}</hero-stat>
@@ -33,7 +33,7 @@
     </template>
 
     <div class="space-y-1">
-      <app-panel :icon="Document" title="出运委托信息">
+      <app-panel :icon="Document" title="出口单信息">
         <template #buttons>
           <el-button-group>
             <el-button v-if="detail.isEditing" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSaveOrder">保存</el-button>
@@ -169,12 +169,12 @@ import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import BizDictionary from '@/application/dictionary/BizDictionary.ts';
 import CustomsProgress from '@/application/model/enums/CustomsProgress';
 import shipmentOrderApi from '@/application/api/shipmentOrderApi.ts';
-import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
+import type { ExportOrderDto } from '@/application/model/dto/ExportOrderDto';
 import useDataDetail from '@/framework/util/useDataDetail.ts';
 import notifier from '@/framework/util/Notifier.ts';
-import ShipmentOrderService from '@/application/service/ShipmentOrderService.ts';
-import ShipmentOrderBulks from '@/application/view/domain/delivery/ShipmentOrderBulks.vue';
-import ShipmentOrderMaterials from '@/application/view/domain/delivery/ShipmentOrderMaterials.vue';
+import ExportOrderService from '@/application/service/ExportOrderService.ts';
+import ExportOrderBulks from '@/application/view/domain/delivery/ExportOrderBulks.vue';
+import ExportOrderMaterials from '@/application/view/domain/delivery/ExportOrderMaterials.vue';
 
 import utils from '@/framework/util/Utils.ts';
 import AppPage from '@/framework/layout/AppPage.vue';
@@ -185,7 +185,7 @@ import ShipmentProgress from '@/application/model/enums/ShipmentProgress';
 const props = defineProps<{ id: number }>();
 const emits = defineEmits<{ (e: 'deleted'): void; (e: 'back'): void }>();
 
-const detail = useDataDetail<ShipmentOrderDto>();
+const detail = useDataDetail<ExportOrderDto>();
 const requestFormRef = useTemplateRef<FormInstance>('requestFormRef');
 const isSubmitting = ref(false);
 const isRevoking = ref(false);
@@ -195,10 +195,10 @@ const formDisabled = computed(() => !detail.isEditing);
 
 const invoiceNoDisplay = computed(() => detail.data?.invoiceNo ?? '-');
 
-const canEdit = computed(() => ShipmentOrderService.canEdit(detail.data));
-const canDelete = computed(() => ShipmentOrderService.canDelete(detail.data));
-const canSubmit = computed(() => ShipmentOrderService.canSubmit(detail.data));
-const canRevoke = computed(() => ShipmentOrderService.canRevoke(detail.data));
+const canEdit = computed(() => ExportOrderService.canEdit(detail.data));
+const canDelete = computed(() => ExportOrderService.canDelete(detail.data));
+const canSubmit = computed(() => ExportOrderService.canSubmit(detail.data));
+const canRevoke = computed(() => ExportOrderService.canRevoke(detail.data));
 
 const needShipment = computed(() => detail.data?.shipmentProgress !== ShipmentProgress.NA.name);
 const needCustoms = computed(() => Boolean(detail.data?.needCustoms));
@@ -244,9 +244,9 @@ async function handleSaveOrder() {
 }
 
 async function handleSubmit() {
-  if (!props.id || !ShipmentOrderService.canSubmit(detail.data)) return;
+  if (!props.id || !ExportOrderService.canSubmit(detail.data)) return;
   try {
-    await notifier.messageConfirm('确认提交该出运委托？提交后将变为待受理状态。');
+    await notifier.messageConfirm('确认提交该出口单？提交后将变为待受理状态。');
     isSubmitting.value = true;
     const saved = await shipmentOrderApi.submit(props.id);
     detail.merge(saved);
@@ -259,9 +259,9 @@ async function handleSubmit() {
 }
 
 async function handleRevoke() {
-  if (!props.id || !ShipmentOrderService.canRevoke(detail.data)) return;
+  if (!props.id || !ExportOrderService.canRevoke(detail.data)) return;
   try {
-    await notifier.messageConfirm('确认撤销该出运委托？撤销后变为草稿可继续编辑。');
+    await notifier.messageConfirm('确认撤销该出口单？撤销后变为草稿可继续编辑。');
     isRevoking.value = true;
     const saved = await shipmentOrderApi.revoke(props.id);
     detail.merge(saved);
@@ -274,9 +274,9 @@ async function handleRevoke() {
 }
 
 async function handleDelete() {
-  if (!props.id || !ShipmentOrderService.canDelete(detail.data)) return;
+  if (!props.id || !ExportOrderService.canDelete(detail.data)) return;
   try {
-    await notifier.messageConfirm('确认删除该出运委托？删除后不可恢复。');
+    await notifier.messageConfirm('确认删除该出口单？删除后不可恢复。');
     isDeleting.value = true;
     await shipmentOrderApi.delete(props.id);
     notifier.messageSuccess('已删除');

@@ -141,7 +141,7 @@ import AppPanel from '@/framework/component/AppPanel.vue';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import shipmentOrderApi from '@/application/api/shipmentOrderApi.ts';
-import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
+import type { ExportOrderDto } from '@/application/model/dto/ExportOrderDto';
 import type { MaterialShipmentDto } from '@/application/model/dto/MaterialShipmentDto.ts';
 import type { MaterialBatchDto } from '@/application/model/dto/MaterialBatchDto';
 import BizDictionary from '@/application/dictionary/BizDictionary.ts';
@@ -153,11 +153,11 @@ import { SystemConsts } from '@/application/common/SystemConsts.ts';
 
 const props = defineProps<{
   orderId: number;
-  order?: ShipmentOrderDto;
+  order?: ExportOrderDto;
   canEdit: boolean;
 }>();
 
-const emit = defineEmits<{ (e: 'updated', dto: ShipmentOrderDto): void }>();
+const emit = defineEmits<{ (e: 'updated', dto: ExportOrderDto): void }>();
 
 const loading = useLoading();
 const materialsList = ref<MaterialShipmentDto[]>([]);
@@ -166,7 +166,7 @@ const availableReceiptItems = ref<MaterialBatchDto[]>([]);
 const availableLoading = ref(false);
 const selectedReceiptItems = ref<MaterialBatchDto[]>([]);
 const receiptItemTable = useTemplateRef<TableInstance>('receiptItemTable');
-const shipmentOrder = ref<ShipmentOrderDto | null>(null);
+const shipmentOrder = ref<ExportOrderDto | null>(null);
 
 function materialDisplay(material: MaterialBatchDto['material']) {
   if (!material) return '-';

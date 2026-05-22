@@ -2,7 +2,7 @@ import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { LogisticsAcceptanceDto } from '@/application/model/dto/LogisticsAcceptanceDto.ts';
 
-export interface ShipmentOrderDto {
+export interface ExportOrderDto {
   id?: number;
   version?: number;
   createAt?: string;

@@ -27,7 +27,7 @@ import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.LogisticsAcceptanceVo;
-import com.motiveschina.erp.application.model.vo.ShipmentOrderVo;
+import com.motiveschina.erp.application.model.vo.ExportOrderVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.ForwarderVo;
 import com.motiveschina.erp.application.model.vo.PurchaseOrderVo;
@@ -43,7 +43,7 @@ import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentItem;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.shipment.logistics.LogisticsAcceptanceRepository;
-import com.motiveschina.erp.domain.shipment.order.ShipmentOrderRepository;
+import com.motiveschina.erp.domain.shipment.order.ExportOrderRepository;
 import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequestDept;
 import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequestDeptRepository;
 import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequestRepository;
@@ -111,7 +111,7 @@ public class PaymentRequestConverter {
     private final ProductionContractFeeRepository productionContractFeeRepository;
     private final LogisticsSettlementFeeRepository logisticsAcceptanceSettlementFeeRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
-    private final ShipmentOrderRepository shipmentOrderRepository;
+    private final ExportOrderRepository shipmentOrderRepository;
     private final LogisticsAcceptanceRepository logisticsAcceptanceRepository;
     private final ProductionReportRepository productionReportRepository;
     private final OtherFeeRepository otherFeeRepository;
@@ -681,7 +681,7 @@ public class PaymentRequestConverter {
         dto.setTakingFactory(Optional.ofNullable(taking).map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null));
         dto.setEmlFactoryId(emlFactory != null ? emlFactory.getId() : null);
         dto.setEmlFactory(Optional.ofNullable(emlFactory).map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null));
-        dto.setShipmentOrder(Optional.ofNullable(shipment.getShipmentOrderId()).flatMap(shipmentOrderRepository::findById).map(d -> BeanUtil.copyProperties(d, ShipmentOrderVo.class)).orElse(null));
+        dto.setExportOrder(Optional.ofNullable(shipment.getExportOrderId()).flatMap(shipmentOrderRepository::findById).map(d -> BeanUtil.copyProperties(d, ExportOrderVo.class)).orElse(null));
         dto.setLogisticsAcceptance(Optional.ofNullable(shipment.getLogisticsAcceptanceId()).flatMap(logisticsAcceptanceRepository::findById).map(d -> BeanUtil.copyProperties(d, LogisticsAcceptanceVo.class)).orElse(null));
 
         var schedule = shipment.getProductionSchedule();

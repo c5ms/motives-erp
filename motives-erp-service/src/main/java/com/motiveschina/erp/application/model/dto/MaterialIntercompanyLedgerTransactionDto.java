@@ -28,6 +28,6 @@ public class MaterialIntercompanyLedgerTransactionDto {
     private LocalDateTime transactionTime;
 
     private Long targetCompanyId;
-    private Long shipmentOrderId;
+    private Long exportOrderId;
     private Long materialShipmentId;
 }

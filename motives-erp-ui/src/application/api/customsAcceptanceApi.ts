@@ -2,7 +2,7 @@ import client from '@/framework/util/apiClient.ts';
 import type { CustomsAcceptanceDto } from '@/application/model/dto/CustomsAcceptanceDto';
 import type { CustomsAcceptanceQuery } from '@/application/model/query/CustomsAcceptanceQuery';
 import type { CustomsAcceptancePreviewDto } from '@/application/model/dto/CustomsAcceptancePreviewDto';
-import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
+import type { ExportOrderDto } from '@/application/model/dto/ExportOrderDto';
 import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto';
 import type { MaterialShipmentDto } from '@/application/model/dto/MaterialShipmentDto';
 import type { MaterialDto } from '@/application/model/dto/MaterialDto';
@@ -53,20 +53,20 @@ const customsAcceptanceApi = {
     return client.post<CustomsAcceptanceDto>(`customsAcceptance.revoke?id=${id}`);
   },
 
-  addShipmentOrders(acceptanceId: number, shipmentOrderIds: number[]) {
-    return client.post<CustomsAcceptanceDto>(`customsAcceptance.addShipmentOrders?acceptanceId=${acceptanceId}`, shipmentOrderIds);
+  addExportOrders(acceptanceId: number, exportOrderIds: number[]) {
+    return client.post<CustomsAcceptanceDto>(`customsAcceptance.addExportOrders?acceptanceId=${acceptanceId}`, exportOrderIds);
   },
 
-  removeShipmentOrder(acceptanceId: number, orderId: number) {
-    return client.post<CustomsAcceptanceDto>(`customsAcceptance.removeShipmentOrder?acceptanceId=${acceptanceId}&orderId=${orderId}`);
+  removeExportOrder(acceptanceId: number, orderId: number) {
+    return client.post<CustomsAcceptanceDto>(`customsAcceptance.removeExportOrder?acceptanceId=${acceptanceId}&orderId=${orderId}`);
   },
 
-  listBoundShipmentOrders(acceptanceId: number) {
-    return client.get<ShipmentOrderDto[]>(`customsAcceptance.listBoundShipmentOrders?acceptanceId=${acceptanceId}`);
+  listBoundExportOrders(acceptanceId: number) {
+    return client.get<ExportOrderDto[]>(`customsAcceptance.listBoundExportOrders?acceptanceId=${acceptanceId}`);
   },
 
-  listAvailableShipmentOrders(acceptanceId: number) {
-    return client.get<ShipmentOrderDto[]>(`customsAcceptance.listAvailableShipmentOrders?acceptanceId=${acceptanceId}`);
+  listAvailableExportOrders(acceptanceId: number) {
+    return client.get<ExportOrderDto[]>(`customsAcceptance.listAvailableExportOrders?acceptanceId=${acceptanceId}`);
   },
 
   listBulkShipments(acceptanceId: number) {

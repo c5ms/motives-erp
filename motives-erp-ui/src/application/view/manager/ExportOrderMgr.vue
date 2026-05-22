@@ -5,8 +5,8 @@
         <el-button :icon="Plus" type="primary" @click="handleCreate">新建</el-button>
       </template>
       <template #form>
-        <app-grid-param label="出运委托号">
-          <el-input v-model="requestGridParams.query.no" clearable placeholder="出运委托号" />
+        <app-grid-param label="出口单号">
+          <el-input v-model="requestGridParams.query.no" clearable placeholder="出口单号" />
         </app-grid-param>
         <app-grid-param label="发票号">
           <el-input v-model="requestGridParams.query.invoiceNo" clearable placeholder="发票号" />
@@ -30,7 +30,7 @@
           <app-dict-select v-model="requestGridParams.query.customsType" :dictionary="SysDictionary.CustomsType" clearable placeholder="全部" />
         </app-grid-param>
         <app-grid-param label="状态">
-          <app-dict-select v-model="requestGridParams.query.status" :dictionary="SysDictionary.ShipmentOrderStatus" clearable placeholder="全部" />
+          <app-dict-select v-model="requestGridParams.query.status" :dictionary="SysDictionary.ExportOrderStatus" clearable placeholder="全部" />
         </app-grid-param>
       </template>
 
@@ -40,10 +40,10 @@
       </template>
 
       <template #data>
-        <el-table :data="requestGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip @selection-change="(rows: ShipmentOrderDto[]) => requestGrid.select(rows)">
+        <el-table :data="requestGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip @selection-change="(rows: ExportOrderDto[]) => requestGrid.select(rows)">
           <el-table-column type="selection" width="55" align="center" />
-          <el-table-column label="出运委托号" prop="no" width="130" fixed="left" :formatter="appGridFormatter.link(handleOpenDetail)" />
-          <el-table-column label="状态" prop="status" width="85" align="center" :formatter="appGridFormatter.dict(SysDictionary.ShipmentOrderStatus)" />
+          <el-table-column label="出口单号" prop="no" width="130" fixed="left" :formatter="appGridFormatter.link(handleOpenDetail)" />
+          <el-table-column label="状态" prop="status" width="85" align="center" :formatter="appGridFormatter.dict(SysDictionary.ExportOrderStatus)" />
           <el-table-column label="物流状态" prop="shipmentProgress" width="85" align="center" :formatter="appGridFormatter.dict(SysDictionary.ShipmentProgress)" />
           <el-table-column label="报关状态" prop="customsProgress" width="85" align="center" :formatter="appGridFormatter.dict(SysDictionary.CustomsProgress)" />
           <el-table-column label="交付日期" prop="deliveryDate" width="105" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
@@ -67,7 +67,7 @@
           <el-table-column label="集装箱数量" prop="containerQuantity" width="95" align="right" />
           <el-table-column label="装箱方式" prop="packingDescription" min-width="120" show-overflow-tooltip />
           <el-table-column label="装箱顺序" prop="packingSequence" width="85" align="right" />
-          <el-table-column label="订舱箱型" prop="containerMode" width="85" align="center" :formatter="(_: ShipmentOrderDto, __: unknown, cell: string) => (cell === 'LCL' ? '拼箱' : cell === 'FCL' ? '整箱' : (cell ?? ''))" />
+          <el-table-column label="订舱箱型" prop="containerMode" width="85" align="center" :formatter="(_: ExportOrderDto, __: unknown, cell: string) => (cell === 'LCL' ? '拼箱' : cell === 'FCL' ? '整箱' : (cell ?? ''))" />
           <el-table-column label="预排箱号" prop="prePackingNo" width="95" show-overflow-tooltip />
           <el-table-column label="实际箱号" prop="actualPackingNo" width="95" show-overflow-tooltip />
           <el-table-column label="备注" prop="remark" min-width="90" show-overflow-tooltip />
@@ -76,7 +76,7 @@
     </app-grid-view>
   </app-page>
 
-  <app-editor-window :editor="requestCreator" height="350px" title="新建出运委托" width="600px">
+  <app-editor-window :editor="requestCreator" height="350px" title="新建出口单" width="600px">
     <app-editor-view :editor="requestCreator" show-logs @save="saveNewRequest">
       <el-form ref="CreateFormRef" :model="requestCreator.data" label-width="7em" @submit.prevent>
         <div class="gap-x-4 p-4 pr-8">
@@ -103,9 +103,9 @@
 <script lang="ts" setup>
 import { computed, onMounted, ref } from 'vue';
 import { Check, Plus, RefreshLeft, Search } from '@element-plus/icons-vue';
-import shipmentOrderApi from '@/application/api/shipmentOrderApi.ts';
-import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
-import type { ShipmentOrderQuery } from '@/application/model/query/ShipmentOrderQuery';
+import exportOrderApi from '@/application/api/exportOrderApi.ts';
+import type { ExportOrderDto } from '@/application/model/dto/ExportOrderDto';
+import type { ExportOrderQuery } from '@/application/model/query/ExportOrderQuery';
 import useDataGrid from '@/framework/util/useDataGrid.ts';
 import useDataEditor from '@/framework/util/useDataEditor.ts';
 import AppGridView from '@/framework/component/AppGridView.vue';
@@ -122,17 +122,17 @@ import AppDictSelect from '@/framework/component/AppDictSelect.vue';
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
 import CompanySelect from '@/application/view/support/select/CompanySelect.vue';
 
-import ShipmentOrderEdit from '@/application/view/domain/delivery/ShipmentOrderEdit.vue';
+import ExportOrderEdit from '@/application/view/domain/delivery/ExportOrderEdit.vue';
 import { useOpenById } from '@/framework/util/useOpenById.ts';
 import notifier from '@/framework/util/Notifier.ts';
 import { get } from '@vueuse/core';
 import type { FormInstance } from 'element-plus';
 import AppDateRange from '@/framework/component/AppDateRange.vue';
 
-const requestGrid = useDataGrid<ShipmentOrderDto>();
-const requestGridParams = useDataGridParams<ShipmentOrderQuery>({});
+const requestGrid = useDataGrid<ExportOrderDto>();
+const requestGridParams = useDataGridParams<ExportOrderQuery>({});
 const { id, backToList, openById, onBackToList } = useOpenById();
-const requestCreator = useDataEditor<ShipmentOrderDto>();
+const requestCreator = useDataEditor<ExportOrderDto>();
 const CreateFormRef = ref<FormInstance>();
 
 
@@ -141,14 +141,14 @@ const queryRequest = async (reset: boolean = false) => {
   try {
     reset && requestGridParams.reset();
     requestGrid.startLoading();
-    const result = await shipmentOrderApi.query(requestGridParams.query, requestGrid.page);
+    const result = await exportOrderApi.query(requestGridParams.query, requestGrid.page);
     requestGrid.updatePage(result);
   } finally {
     requestGrid.finishLoading();
   }
 };
 
-function handleOpenDetail(row: ShipmentOrderDto) {
+function handleOpenDetail(row: ExportOrderDto) {
   if (row?.id) openById(row.id);
 }
 
@@ -164,9 +164,9 @@ async function saveNewRequest() {
   await get(CreateFormRef)?.validate();
   try {
     requestCreator.startWriting();
-    const saved = await shipmentOrderApi.save(requestCreator.data);
+    const saved = await exportOrderApi.save(requestCreator.data);
     requestCreator.close();
-    notifier.messageSuccess('出运委托已保存');
+    notifier.messageSuccess('出口单已保存');
     openById(saved.id!);
     await queryRequest();
   } finally {

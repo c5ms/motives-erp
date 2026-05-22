@@ -162,7 +162,7 @@
 <el-table-column label="订单单价" width="100" align="right">
                 <template #default="{row}">{{ row.unitPrice != null ? utils.formatter.money(row.unitPrice, {currency: row.currency ?? row.productionSchedule?.bulkOrder?.currency, digits: 4}) : '-' }}</template>
               </el-table-column>
-             <el-table-column label="出运单价" width="100" align="right">
+             <el-table-column label="出口单价" width="100" align="right">
                <template #default="{row}">{{ row.shippingUnitPrice != null ? utils.formatter.money(row.shippingUnitPrice, {currency: row.currency ?? row.productionSchedule?.bulkOrder?.currency, digits: 4}) : '-' }}</template>
              </el-table-column>
              <el-table-column label="报关单价" prop="customsUnitPrice" width="120" align="right">

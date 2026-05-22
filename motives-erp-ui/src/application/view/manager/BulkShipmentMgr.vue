@@ -70,8 +70,8 @@
             <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no" />
           </el-table-column>
           <el-table-column label="排产工厂" prop="outboundFactory.shortName" width="100" />
-          <el-table-column label="出运委托号" width="130" v-slot="{ row }">
-            <el-link v-if="row.shipmentOrder?.id" type="primary" @click="handleOpenShipmentOrder(row)">{{ row.shipmentOrder?.no }}</el-link>
+          <el-table-column label="出口单号" width="130" v-slot="{ row }">
+            <el-link v-if="row.exportOrder?.id" type="primary" @click="handleOpenExportOrder(row)">{{ row.exportOrder?.no }}</el-link>
           </el-table-column>
           <el-table-column label="付款方式" prop="paymentMethod" width="90" :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)" />
           <el-table-column label="运输方式" prop="transportType" width="90" :formatter="appGridFormatter.dict(SysDictionary.TransportType)" />
@@ -329,9 +329,9 @@ const handleOpen = (row: BulkShipmentDto) => {
   openById(row.id!);
 };
 
-const handleOpenShipmentOrder = (row: BulkShipmentDto) => {
-  if (row.shipmentOrder?.id) {
-    router.push({ path: '/ShipmentOrderMgr', query: { id: String(row.shipmentOrder.id) } });
+const handleOpenExportOrder = (row: BulkShipmentDto) => {
+  if (row.exportOrder?.id) {
+    router.push({ path: '/ExportOrderMgr', query: { id: String(row.exportOrder.id) } });
   }
 };
 

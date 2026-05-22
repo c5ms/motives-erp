@@ -1,4 +1,4 @@
-export interface ShipmentOrderQuery {
+export interface ExportOrderQuery {
   no?: string;
   customsType?: string;
   bulkOrderNo?: string;

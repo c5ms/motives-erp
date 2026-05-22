@@ -24,16 +24,16 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * 出运单
+ * 出口单
  * <p>
- * 业务定位： 表达了一次出货的单据，有业务人员发起，船务部门处理
+ * 业务定位：负责公司出口业务的单据
  */
-@Table(name = "shipment_order")
+@Table(name = "export_order")
 @Entity
 @Getter
 @Setter
 @FieldNameConstants
-public class ShipmentOrder extends AbstractDomainRoot {
+public class ExportOrder extends AbstractDomainRoot {
 
     // ====== 公共信息 ======
 
@@ -211,7 +211,7 @@ public class ShipmentOrder extends AbstractDomainRoot {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
-    private ShipmentOrderStatus status = ShipmentOrderStatus.DRAFT;
+    private ExportOrderStatus status = ExportOrderStatus.DRAFT;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "shipment_progress", length = 20)
@@ -293,23 +293,23 @@ public class ShipmentOrder extends AbstractDomainRoot {
     }
 
     public boolean canDelete() {
-        return this.status == ShipmentOrderStatus.DRAFT;
+        return this.status == ExportOrderStatus.DRAFT;
     }
 
     public void submit() {
-        AssertionUtils.must(this.status == ShipmentOrderStatus.DRAFT, "仅草稿可提交");
-        this.status = ShipmentOrderStatus.EFFECTIVE;
+        AssertionUtils.must(this.status == ExportOrderStatus.DRAFT, "仅草稿可提交");
+        this.status = ExportOrderStatus.EFFECTIVE;
     }
 
     public void revoke() {
-        AssertionUtils.must(this.status == ShipmentOrderStatus.EFFECTIVE, "仅生效可撤销");
+        AssertionUtils.must(this.status == ExportOrderStatus.EFFECTIVE, "仅生效可撤销");
         this.logisticsAcceptanceId = null;
         this.customsAcceptanceId = null;
-        this.status = ShipmentOrderStatus.DRAFT;
+        this.status = ExportOrderStatus.DRAFT;
     }
 
     public void assignTo(Long logisticsAcceptanceId) {
-        AssertionUtils.must(this.status == ShipmentOrderStatus.EFFECTIVE, "只有生效状态可添加到订舱单");
+        AssertionUtils.must(this.status == ExportOrderStatus.EFFECTIVE, "只有生效状态可添加到订舱单");
         AssertionUtils.must(this.shipmentProgress == ShipmentProgress.PENDING, "物流状态已非待分配");
         this.logisticsAcceptanceId = logisticsAcceptanceId;
         this.shipmentProgress = ShipmentProgress.ONGOING;
@@ -327,7 +327,7 @@ public class ShipmentOrder extends AbstractDomainRoot {
     }
 
     public void assignToCustomsAcceptance(Long customsAcceptanceId) {
-        AssertionUtils.must(this.status == ShipmentOrderStatus.EFFECTIVE, "只有生效状态可添加到关务受理");
+        AssertionUtils.must(this.status == ExportOrderStatus.EFFECTIVE, "只有生效状态可添加到关务受理");
         AssertionUtils.must(this.customsProgress == CustomsProgress.PENDING, "报关状态已非待分配");
         this.customsAcceptanceId = customsAcceptanceId;
         this.customsProgress = CustomsProgress.ONGOING;
@@ -374,7 +374,7 @@ public class ShipmentOrder extends AbstractDomainRoot {
     }
 
     public void inferProgressFromMaterials(Collection<MaterialShipment> shipments) {
-        // 规则：出运委托一旦创建，shipmentProgress 必须为 PENDING
+        // 规则：出口单一旦创建，shipmentProgress 必须为 PENDING
         this.shipmentProgress = ShipmentProgress.PENDING;
 
         // 规则：报关状态由 needCustoms 直接控制
@@ -383,7 +383,7 @@ public class ShipmentOrder extends AbstractDomainRoot {
     }
 
     public void inferProgressFromBulks(Collection<BulkShipment> bulkShipments) {
-        // 规则：出运委托一旦创建，shipmentProgress 必须为 PENDING
+        // 规则：出口单一旦创建，shipmentProgress 必须为 PENDING
         this.shipmentProgress = ShipmentProgress.PENDING;
 
         // 规则：报关状态由 needCustoms 直接控制

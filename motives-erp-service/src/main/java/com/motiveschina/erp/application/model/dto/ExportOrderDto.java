@@ -4,7 +4,7 @@ import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.LogisticsAcceptanceVo;
 import com.motiveschina.erp.domain.core.model.*;
-import com.motiveschina.erp.domain.shipment.order.ShipmentOrderStatus;
+import com.motiveschina.erp.domain.shipment.order.ExportOrderStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -13,8 +13,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Data
-@Schema(description = "出运委托")
-public class ShipmentOrderDto {
+@Schema(description = "出口单")
+public class ExportOrderDto {
 
     @Schema(description = "ID")
     private Long id;
@@ -164,7 +164,7 @@ public class ShipmentOrderDto {
     private String customsAcceptanceNo;
 
     @Schema(description = "状态")
-    private ShipmentOrderStatus status;
+    private ExportOrderStatus status;
 
     @Schema(description = "物流状态")
     private ShipmentProgress shipmentProgress;

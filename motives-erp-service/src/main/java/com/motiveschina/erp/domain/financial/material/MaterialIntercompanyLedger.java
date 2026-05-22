@@ -131,10 +131,10 @@ public class MaterialIntercompanyLedger extends AbstractDomainRoot {
     private MaterialBatch materialBatch;
 
     /**
-     * 出运委托ID，来源：出运明细，用途：台账归属出运委托
+     * 出口单ID，来源：出运明细，用途：台账归属出口单
      */
-    @Column(name = "shipment_order_id")
-    private Long shipmentOrderId;
+    @Column(name = "export_order_id")
+    private Long exportOrderId;
 
     /**
      * 物料出运ID，来源：出运明细，用途：台账归属物料出运
@@ -248,7 +248,7 @@ public class MaterialIntercompanyLedger extends AbstractDomainRoot {
         this.recalculateBalance();
     }
 
-    public void ledgerOut(MaterialIntercompanyBizType bizType, BigDecimal qty, LocalDate businessDate, Long targetCompanyId, Long shipmentOrderId, Long materialShipmentId) {
+    public void ledgerOut(MaterialIntercompanyBizType bizType, BigDecimal qty, LocalDate businessDate, Long targetCompanyId, Long exportOrderId, Long materialShipmentId) {
         var inQtyValue = NumberUtil.nullToZero(this.inQty);
         var inOriginalValue = NumberUtil.nullToZero(this.inOriginalAmount);
         var inMarkupValue = NumberUtil.nullToZero(this.inMarkupAmount);
@@ -264,7 +264,7 @@ public class MaterialIntercompanyLedger extends AbstractDomainRoot {
 
         var tx = MaterialIntercompanyLedgerTransaction.out(bizType, qty, outOriginalAmount, outMarkupAmount, businessDate);
         tx.setTargetCompanyId(targetCompanyId);
-        tx.setShipmentOrderId(shipmentOrderId);
+        tx.setExportOrderId(exportOrderId);
         tx.setMaterialShipmentId(materialShipmentId);
         this.addTransaction(tx);
         this.recalculateBalance();

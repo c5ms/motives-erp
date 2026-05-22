@@ -2,15 +2,15 @@ package com.motiveschina.erp.application.model.query;
 
 import com.motiveschina.erp.domain.core.model.CustomsProgress;
 import com.motiveschina.erp.domain.core.model.CustomsType;
-import com.motiveschina.erp.domain.shipment.order.ShipmentOrderStatus;
+import com.motiveschina.erp.domain.shipment.order.ExportOrderStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.time.LocalDate;
 
 @Data
-@Schema(description = "出运委托查询条件")
-public class ShipmentOrderQuery {
+@Schema(description = "出口单查询条件")
+public class ExportOrderQuery {
 
     @Schema(description = "委托编号（模糊）")
     private String no;
@@ -40,7 +40,7 @@ public class ShipmentOrderQuery {
     private LocalDate deliveryDateTo;
 
     @Schema(description = "状态")
-    private ShipmentOrderStatus status;
+    private ExportOrderStatus status;
 
     @Schema(description = "报关进度")
     private CustomsProgress customsProgress;

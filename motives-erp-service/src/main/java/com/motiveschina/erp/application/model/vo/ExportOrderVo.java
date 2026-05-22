@@ -3,7 +3,7 @@ package com.motiveschina.erp.application.model.vo;
 import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.core.model.ContainerMode;
 import com.motiveschina.erp.domain.core.model.CustomsType;
-import com.motiveschina.erp.domain.shipment.order.ShipmentOrderStatus;
+import com.motiveschina.erp.domain.shipment.order.ExportOrderStatus;
 import com.motiveschina.erp.domain.core.model.TransportType;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -14,8 +14,8 @@ import java.time.LocalDate;
 import java.util.List;
 
 @Data
-@Schema(description = "出运委托简要信息")
-public class ShipmentOrderVo {
+@Schema(description = "出口单简要信息")
+public class ExportOrderVo {
 
     @Schema(description = "ID")
     private Long id;
@@ -105,5 +105,5 @@ public class ShipmentOrderVo {
     private Long logisticsAcceptanceId;
 
     @Schema(description = "状态")
-    private ShipmentOrderStatus status;
+    private ExportOrderStatus status;
 }

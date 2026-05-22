@@ -6,8 +6,8 @@ import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.ForwarderVo;
 import com.motiveschina.erp.domain.shipment.logistics.LogisticsAcceptance;
 import com.motiveschina.erp.domain.shipment.logistics.LogisticsFee;
-import com.motiveschina.erp.domain.shipment.order.ShipmentOrder;
-import com.motiveschina.erp.domain.shipment.order.ShipmentOrderRepository;
+import com.motiveschina.erp.domain.shipment.order.ExportOrder;
+import com.motiveschina.erp.domain.shipment.order.ExportOrderRepository;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipmentRepository;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +23,7 @@ import java.util.Objects;
 public class LogisticsAcceptanceConverter {
 
     private final ModelMapper modelMapper;
-    private final ShipmentOrderRepository shipmentOrderRepository;
+    private final ExportOrderRepository shipmentOrderRepository;
     private final MaterialShipmentRepository materialShipmentRepository;
 
 
@@ -47,12 +47,12 @@ public class LogisticsAcceptanceConverter {
         if (booking.getBuyer() == null || !booking.getBuyer().getIsOverseas()) {
             return null;
         }
-        List<ShipmentOrder> shipmentOrders = shipmentOrderRepository.findByLogisticsAcceptanceId(booking.getId());
+        List<ExportOrder> shipmentOrders = shipmentOrderRepository.findByLogisticsAcceptanceId(booking.getId());
         if (shipmentOrders.isEmpty()) {
             return null;
         }
-        List<Long> requestIds = shipmentOrders.stream().map(ShipmentOrder::getId).toList();
-        List<MaterialShipment> shipments = materialShipmentRepository.findByShipmentOrderIdIn(requestIds);
+        List<Long> requestIds = shipmentOrders.stream().map(ExportOrder::getId).toList();
+        List<MaterialShipment> shipments = materialShipmentRepository.findByExportOrderIdIn(requestIds);
         return shipments.stream()
             .map(MaterialShipment::getTotalAmount)
             .filter(Objects::nonNull)

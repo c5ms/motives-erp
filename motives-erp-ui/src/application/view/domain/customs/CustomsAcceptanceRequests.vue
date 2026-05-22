@@ -10,7 +10,7 @@
     </template>
 
     <el-table :data="requests" border empty-text="暂无关联委托" row-key="id" show-overflow-tooltip native-scrollbar show-summary :summary-method="getSummary">
-      <el-table-column label="出运委托号" prop="no" width="130" />
+      <el-table-column label="出口单号" prop="no" width="130" />
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="发票号" min-width="140" prop="invoiceNo" />
       <el-table-column :formatter="appGridFormatter.dict(SysDictionary.DeliveryType)" align="center" label="货物类型" prop="deliveryType" width="85" />
       <el-table-column :formatter="appGridFormatter.dict(SysDictionary.CustomsType)" align="center" label="报关模式" prop="customsType" width="85" />
@@ -38,16 +38,16 @@
       </el-table-column>
     </el-table>
 
-    <el-dialog v-model="showSelector" title="选择出运委托" width="1000px">
+    <el-dialog v-model="showSelector" title="选择出口单" width="1000px">
       <div class="mb-4 flex gap-3 items-center">
         <app-dict-select v-model="selectorFilter.deliveryType" :dictionary="SysDictionary.DeliveryType" clearable placeholder="货物类型" style="width: 120px" />
         <app-dict-select v-model="selectorFilter.portOfLoading" :dictionary="BizDictionary.Port" clearable placeholder="启运港" style="width: 140px" />
         <app-dict-select v-model="selectorFilter.portOfDestination" :dictionary="BizDictionary.Port" clearable placeholder="目的港" style="width: 140px" />
         <el-button :icon="Refresh" :loading="availableGrid.isLoading" @click="loadAvailable()">刷新</el-button>
       </div>
-      <el-table :data="filteredAvailableRows" border empty-text="暂无可添加的委托" row-key="id" show-overflow-tooltip @selection-change="(sel: ShipmentOrderDto[]) => availableGrid.select(sel)">
+      <el-table :data="filteredAvailableRows" border empty-text="暂无可添加的委托" row-key="id" show-overflow-tooltip @selection-change="(sel: ExportOrderDto[]) => availableGrid.select(sel)">
         <el-table-column align="center" type="selection" width="55" />
-        <el-table-column label="出运委托号" prop="no" width="130" />
+        <el-table-column label="出口单号" prop="no" width="130" />
         <el-table-column :formatter="appGridFormatter.dict(SysDictionary.DeliveryType)" align="center" label="货物类型" prop="deliveryType" width="85" />
         <el-table-column :formatter="appGridFormatter.dict(SysDictionary.CustomsType)" align="center" label="报关模式" prop="customsType" width="75" />
         <el-table-column :formatter="appGridFormatter.dict(BizDictionary.Port)" label="启运港" prop="portOfLoading" width="90" />
@@ -80,7 +80,7 @@ import AppPanel from '@/framework/component/AppPanel.vue';
 import AppDictSelect from '@/framework/component/AppDictSelect.vue';
 import utils from '@/framework/util/Utils.ts';
 import type { CustomsAcceptanceDto } from '@/application/model/dto/CustomsAcceptanceDto';
-import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
+import type { ExportOrderDto } from '@/application/model/dto/ExportOrderDto';
 import customsAcceptanceApi from '@/application/api/customsAcceptanceApi.ts';
 import Notifier from '@/framework/util/Notifier.ts';
 import { SystemConsts } from '@/application/common/SystemConsts';
@@ -106,7 +106,7 @@ const getCustomsDateClass = (customsDate: string | undefined) => {
   return '';
 };
 
-const getSummary = ({ columns, data }: { columns: any[]; data: ShipmentOrderDto[] }) => {
+const getSummary = ({ columns, data }: { columns: any[]; data: ExportOrderDto[] }) => {
   const sums: string[] = [];
   columns.forEach((column, index) => {
     if (index === 0) {
@@ -115,7 +115,7 @@ const getSummary = ({ columns, data }: { columns: any[]; data: ShipmentOrderDto[
     }
     const prop = column.property;
     if (['totalGrossWeight', 'totalNetWeight', 'totalVolume', 'totalValue'].includes(prop)) {
-      const values = data.map((item: ShipmentOrderDto) => Number(item[prop as keyof ShipmentOrderDto] || 0));
+      const values = data.map((item: ExportOrderDto) => Number(item[prop as keyof ExportOrderDto] || 0));
       const sum = values.reduce((prev, curr) => prev + curr, 0);
       sums[index] = sum.toFixed(prop === 'totalVolume' ? 3 : 2);
     } else {
@@ -127,8 +127,8 @@ const getSummary = ({ columns, data }: { columns: any[]; data: ShipmentOrderDto[
 
 const loading = useLoading();
 const showSelector = ref(false);
-const availableGrid = useDataGrid<ShipmentOrderDto>();
-const requests = ref<ShipmentOrderDto[]>([]);
+const availableGrid = useDataGrid<ExportOrderDto>();
+const requests = ref<ExportOrderDto[]>([]);
 const selectorFilter = ref<{ deliveryType?: string; portOfLoading?: string; portOfDestination?: string }>({});
 
 const filteredAvailableRows = computed(() => {
@@ -136,7 +136,7 @@ const filteredAvailableRows = computed(() => {
   if (!selectorFilter.value.deliveryType && !selectorFilter.value.portOfLoading && !selectorFilter.value.portOfDestination) {
     return rows;
   }
-  return rows.filter((row: ShipmentOrderDto) => {
+  return rows.filter((row: ExportOrderDto) => {
     if (selectorFilter.value.deliveryType && row.deliveryType !== selectorFilter.value.deliveryType) return false;
     if (selectorFilter.value.portOfLoading && row.portOfLoading !== selectorFilter.value.portOfLoading) return false;
     if (selectorFilter.value.portOfDestination && row.portOfDestination !== selectorFilter.value.portOfDestination) return false;
@@ -148,7 +148,7 @@ const loadRequests = async () => {
   if (!props.acceptance?.id) return;
   loading.startLoading();
   try {
-    requests.value = await customsAcceptanceApi.listBoundShipmentOrders(props.acceptance.id);
+    requests.value = await customsAcceptanceApi.listBoundExportOrders(props.acceptance.id);
   } finally {
     loading.finishLoading();
   }
@@ -158,7 +158,7 @@ const loadAvailable = async () => {
   if (!props.acceptance?.id) return;
   availableGrid.startLoading();
   try {
-    const result = await customsAcceptanceApi.listAvailableShipmentOrders(props.acceptance.id);
+    const result = await customsAcceptanceApi.listAvailableExportOrders(props.acceptance.id);
     availableGrid.updateRows(result);
   } finally {
     availableGrid.finishLoading();
@@ -170,7 +170,7 @@ const handleConfirmAdd = async () => {
   
   try {
     const ids = availableGrid.selection.map(r => r.id!);
-    await customsAcceptanceApi.addShipmentOrders(props.acceptance.id!, ids);
+    await customsAcceptanceApi.addExportOrders(props.acceptance.id!, ids);
     Notifier.messageSuccess('添加成功');
     showSelector.value = false;
     emits('requests-changed');
@@ -180,11 +180,11 @@ const handleConfirmAdd = async () => {
   }
 };
 
-const handleRemove = async (row: ShipmentOrderDto) => {
+const handleRemove = async (row: ExportOrderDto) => {
   await Notifier.messageConfirm('确认移除该委托？');
 
   try {
-    await customsAcceptanceApi.removeShipmentOrder(props.acceptance.id!, row.id!);
+    await customsAcceptanceApi.removeExportOrder(props.acceptance.id!, row.id!);
     Notifier.messageSuccess('移除成功');
     emits('requests-changed');
     await loadRequests();

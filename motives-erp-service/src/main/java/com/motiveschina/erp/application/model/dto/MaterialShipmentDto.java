@@ -23,8 +23,8 @@ public class MaterialShipmentDto {
     @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime updateAt;
 
-    @Schema(description = "出运委托ID")
-    private Long shipmentOrderId;
+    @Schema(description = "出口单ID")
+    private Long exportOrderId;
 
     @Schema(description = "收料条目ID")
     private Long materialBatchId;

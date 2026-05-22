@@ -8,9 +8,9 @@ import java.util.List;
 @Repository
 public interface MaterialShipmentRepository extends DomainRepository<MaterialShipment, Long> {
 
-    List<MaterialShipment> findByShipmentOrderId(Long shipmentOrderId);
+    List<MaterialShipment> findByExportOrderId(Long exportOrderId);
 
-    List<MaterialShipment> findByShipmentOrderIdIn(List<Long> shipmentOrderIds);
+    List<MaterialShipment> findByExportOrderIdIn(List<Long> exportOrderIds);
 
     List<MaterialShipment> findByCustomsAcceptanceId(Long customsAcceptanceId);
 
@@ -18,7 +18,7 @@ public interface MaterialShipmentRepository extends DomainRepository<MaterialShi
 
     List<MaterialShipment> findByMaterialBatch_IdIn(List<Long> materialBatchIds);
 
-    boolean existsByShipmentOrderIdAndMaterialBatch_Id(Long shipmentOrderId, Long materialBatchId);
+    boolean existsByExportOrderIdAndMaterialBatch_Id(Long exportOrderId, Long materialBatchId);
 
     boolean existsByMaterialBatch_Id(Long materialBatchId);
 

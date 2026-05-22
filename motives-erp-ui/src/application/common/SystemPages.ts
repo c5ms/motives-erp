@@ -44,7 +44,7 @@ export const SystemPages = {
   purchase_contract_mgr: 'purchase.contract',
   material_receipt_mgr: 'purchase.receipt',
   material_batch_query_mgr: 'purchase.batch-query',
-  shipment_order_mgr: 'shipping.request',
+  export_order_mgr: 'shipping.request',
   logistics_acceptance_mgr: 'shipping.logistics-acceptance',
   customs_request_mgr: 'shipping.customs-request',
   customs_acceptance_mgr: 'shipping.customs-acceptance',

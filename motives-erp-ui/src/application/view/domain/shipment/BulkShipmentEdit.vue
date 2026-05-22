@@ -93,7 +93,7 @@
               <app-dict-select v-model="detail.data!.incoterms" :dictionary="SysDictionary.Incoterms" clearable placeholder="请选择" />
             </el-form-item>
 
-            <el-form-item :rules="[{ required: true, message: '请输入出运单价' }]" label="出运单价" prop="shippingUnitPrice">
+            <el-form-item :rules="[{ required: true, message: '请输入出口单价' }]" label="出口单价" prop="shippingUnitPrice">
               <el-input type="number" v-model="detail.data!.shippingUnitPrice" :min="0" :precision="2" controls-position="right" :disabled="!detail.isEditing"/>
             </el-form-item>
             <el-form-item label="备注" prop="remark">
@@ -262,7 +262,7 @@ const handleSubmit = async () => {
 };
 
 const handleRevoke = async () => {
-  await Notifier.messageConfirm('确认撤销走货？无成本单时可退回草稿，已交货数量将回滚；若已提出运委托将解除关联。');
+  await Notifier.messageConfirm('确认撤销走货？无成本单时可退回草稿，已交货数量将回滚；若已提出口单将解除关联。');
   try {
     detail.startWriting();
     await bulkShipmentApi.revoke(props.id);

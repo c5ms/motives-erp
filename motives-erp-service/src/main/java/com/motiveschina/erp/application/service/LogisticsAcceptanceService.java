@@ -14,9 +14,9 @@ import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.core.model.CustomsType;
 import com.motiveschina.erp.domain.core.model.ShipmentProgress;
 import com.motiveschina.erp.domain.shipment.logistics.*;
-import com.motiveschina.erp.domain.shipment.order.ShipmentOrder;
-import com.motiveschina.erp.domain.shipment.order.ShipmentOrderRepository;
-import com.motiveschina.erp.domain.shipment.order.ShipmentOrderStatus;
+import com.motiveschina.erp.domain.shipment.order.ExportOrder;
+import com.motiveschina.erp.domain.shipment.order.ExportOrderRepository;
+import com.motiveschina.erp.domain.shipment.order.ExportOrderStatus;
 import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialReceiptRepository;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
@@ -48,14 +48,14 @@ public class LogisticsAcceptanceService {
     private final LogisticsAcceptanceRepository logisticsAcceptanceRepository;
     private final CustomerRepository customerRepository;
     private final CompanyRepository companyRepository;
-    private final ShipmentOrderRepository shipmentOrderRepository;
+    private final ExportOrderRepository shipmentOrderRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
     private final MaterialShipmentRepository materialShipmentRepository;
     private final MaterialBatchRepository materialBatchRepository;
     private final MaterialReceiptRepository materialReceiptRepository;
     private final ProductionManager productionManager;
     private final LogisticsAcceptanceConverter logisticsAcceptanceConverter;
-    private final ShipmentOrderConverter shipmentOrderConverter;
+    private final ExportOrderConverter shipmentOrderConverter;
     private final BulkShipmentConverter bulkShipmentConverter;
     private final ForwarderRepository forwarderRepository;
     private final MaterialShipmentConverter materialShipmentConverter;
@@ -114,7 +114,7 @@ public class LogisticsAcceptanceService {
             .and(Objects.nonNull(query.getCreateAtEnd()), (root, q, b) -> b.lessThan(root.get("createAt"), query.getCreateAtEnd().plusDays(1).atStartOfDay()))
             .and(StringUtils.isNotBlank(query.getInvoiceNo()), (root, q, b) -> {
                 var sub = Objects.requireNonNull(q).subquery(Long.class);
-                var subRoot = sub.from(ShipmentOrder.class);
+                var subRoot = sub.from(ExportOrder.class);
                 sub.select(subRoot.get("id"));
                 sub.where(b.equal(subRoot.get("logisticsAcceptanceId"), root.get("id")),
                     b.like(subRoot.get("invoiceNo"), "%" + query.getInvoiceNo().trim() + "%"));
@@ -157,7 +157,7 @@ public class LogisticsAcceptanceService {
         booking.setStatus(LogisticsAcceptanceStatus.EFFECTIVE);
         logisticsAcceptanceRepository.save(booking);
 
-        // 规则：物流受理单提交后，关联的出运委托 deliveryStatus 推进到 COMPLETED
+        // 规则：物流受理单提交后，关联的出口单 deliveryStatus 推进到 COMPLETED
         var requests = shipmentOrderRepository.findByLogisticsAcceptanceId(booking.getId());
         for (var request : requests) {
             request.completeDelivery();
@@ -174,7 +174,7 @@ public class LogisticsAcceptanceService {
         if (booking.getGoodType() == GoodType.BULK) {
             productionManager.syncLogisticsStatus(booking);
         } else if (booking.getGoodType() == GoodType.MATERIAL) {
-            var materialShipments = materialShipmentRepository.findByShipmentOrderIdIn(requests.stream().map(ShipmentOrder::getId).toList());
+            var materialShipments = materialShipmentRepository.findByExportOrderIdIn(requests.stream().map(ExportOrder::getId).toList());
             var materialBatches = materialShipments.stream()
                 .map(MaterialShipment::getMaterialBatch)
                 .filter(Objects::nonNull)
@@ -208,7 +208,7 @@ public class LogisticsAcceptanceService {
         var requests = shipmentOrderRepository.findByLogisticsAcceptanceId(booking.getId());
 
         if (booking.getGoodType() == GoodType.MATERIAL) {
-            var materialShipments = materialShipmentRepository.findByShipmentOrderIdIn(requests.stream().map(ShipmentOrder::getId).toList());
+            var materialShipments = materialShipmentRepository.findByExportOrderIdIn(requests.stream().map(ExportOrder::getId).toList());
             var materialBatches = materialShipments.stream()
                 .map(MaterialShipment::getMaterialBatch)
                 .filter(Objects::nonNull)
@@ -234,7 +234,7 @@ public class LogisticsAcceptanceService {
             }
         }
 
-        // 规则：物流受理单撤销后，关联的出运委托 shipmentProgress 回退到 PENDING
+        // 规则：物流受理单撤销后，关联的出口单 shipmentProgress 回退到 PENDING
         for (var request : requests) {
             request.unassignDelivery();
         }
@@ -261,24 +261,24 @@ public class LogisticsAcceptanceService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public LogisticsAcceptanceDto addShipmentOrders(Long acceptanceId, List<Long> shipmentOrderIds) {
+    public LogisticsAcceptanceDto addExportOrders(Long acceptanceId, List<Long> exportOrderIds) {
         var booking = logisticsAcceptanceRepository.require(acceptanceId);
-        AssertionUtils.must(booking.getStatus() == LogisticsAcceptanceStatus.DRAFT, "只有草稿状态可添加出运委托");
-        if (CollectionUtils.isEmpty(shipmentOrderIds)) {
+        AssertionUtils.must(booking.getStatus() == LogisticsAcceptanceStatus.DRAFT, "只有草稿状态可添加出口单");
+        if (CollectionUtils.isEmpty(exportOrderIds)) {
             return logisticsAcceptanceConverter.toDto(logisticsAcceptanceRepository.require(acceptanceId));
         }
         var existingRequestIds = shipmentOrderRepository.findByLogisticsAcceptanceId(acceptanceId).stream()
-            .map(ShipmentOrder::getId)
+            .map(ExportOrder::getId)
             .filter(Objects::nonNull)
             .toList();
 
         // 批量添加校验：本次选择的委托卖方必须一致，并且与物流受理单卖方一致
-        var candidateRequests = shipmentOrderIds.stream()
+        var candidateRequests = exportOrderIds.stream()
             .filter(Objects::nonNull)
             .filter(id -> !existingRequestIds.contains(id))
             .map(id -> shipmentOrderRepository.findById(id).orElse(null))
             .filter(Objects::nonNull)
-            .filter(r -> r.getStatus() == ShipmentOrderStatus.EFFECTIVE)
+            .filter(r -> r.getStatus() == ExportOrderStatus.EFFECTIVE)
             .filter(r -> r.getCustomer() != null && booking.getCustomer() != null
                          && Objects.equals(r.getCustomer().getId(), booking.getCustomer().getId()))
             .filter(r -> Objects.equals(r.getGoodType(), booking.getGoodType()))
@@ -290,7 +290,7 @@ public class LogisticsAcceptanceService {
             .distinct()
             .toList();
         if (distinctSellerCompanyIds.size() > 1) {
-            AssertionUtils.must(false, "本次选择的出运委托涉及多个卖方公司抬头（不一致），请先拆分选择：" + companyNames(distinctSellerCompanyIds));
+            AssertionUtils.must(false, "本次选择的出口单涉及多个卖方公司抬头（不一致），请先拆分选择：" + companyNames(distinctSellerCompanyIds));
         }
         if (booking.getSellers() != null && !distinctSellerCompanyIds.isEmpty()
             && !Objects.equals(booking.getSellers().getId(), distinctSellerCompanyIds.get(0))) {
@@ -303,24 +303,24 @@ public class LogisticsAcceptanceService {
             booking.setSellers(companyRepository.require(distinctSellerCompanyIds.get(0)));
         }
 
-        for (Long orderId : shipmentOrderIds) {
+        for (Long orderId : exportOrderIds) {
             if (orderId == null || existingRequestIds.contains(orderId)) continue;
             var order = shipmentOrderRepository.findById(orderId).orElse(null);
-            if (order == null || order.getStatus() != ShipmentOrderStatus.EFFECTIVE) continue;
+            if (order == null || order.getStatus() != ExportOrderStatus.EFFECTIVE) continue;
             if (order.getCustomer() == null || booking.getCustomer() == null
                 || !Objects.equals(order.getCustomer().getId(), booking.getCustomer().getId())) continue;
             AssertionUtils.must(Objects.equals(order.getGoodType(), booking.getGoodType()), "货物类型与物流受理单不一致");
 
             resolveSellerCompanyIdFromRequestStrict(order);
 
-            List<BulkShipment> bulkShipments = bulkShipmentRepository.findByShipmentOrderId(orderId);
+            List<BulkShipment> bulkShipments = bulkShipmentRepository.findByExportOrderId(orderId);
             for (var ship : bulkShipments) {
                 ship.setLogisticsAcceptanceId(acceptanceId);
             }
             bulkShipmentRepository.saveAll(bulkShipments);
             order.assignTo(acceptanceId);
             if (booking.getGoodType() == GoodType.MATERIAL) {
-                var materialShipments = materialShipmentRepository.findByShipmentOrderId(orderId);
+                var materialShipments = materialShipmentRepository.findByExportOrderId(orderId);
                 for (var ship : materialShipments) {
                     var batch = ship.getMaterialBatch();
                     if (batch != null && batch.getShipmentProgress() != ShipmentProgress.NONE) {
@@ -355,32 +355,32 @@ public class LogisticsAcceptanceService {
     /**
      * 添加委托用：严格解析卖方 companyId。多卖方时直接抛出提示，阻止添加。
      */
-    private Long resolveSellerCompanyIdFromRequestStrict(ShipmentOrder shipmentOrder) {
+    private Long resolveSellerCompanyIdFromRequestStrict(ExportOrder shipmentOrder) {
         if (shipmentOrder == null || shipmentOrder.getId() == null) return null;
         if (shipmentOrder.getGoodType() == GoodType.MATERIAL) {
             var companyIds = resolveSellerCompanyIdsFromRequest(shipmentOrder);
             if (companyIds.isEmpty()) return null;
-            AssertionUtils.must(companyIds.size() == 1, "该出运委托涉及多个采购单公司抬头（卖方不一致），请先拆分委托/物流受理单");
+            AssertionUtils.must(companyIds.size() == 1, "该出口单涉及多个采购单公司抬头（卖方不一致），请先拆分委托/物流受理单");
             return companyIds.get(0);
         }
         if (shipmentOrder.getGoodType() == GoodType.BULK) {
             var companyIds = resolveSellerCompanyIdsFromRequest(shipmentOrder);
             if (companyIds.isEmpty()) return null;
-            AssertionUtils.must(companyIds.size() == 1, "该出运委托涉及多个加工合同公司抬头（卖方不一致），请先拆分委托/物流受理单");
+            AssertionUtils.must(companyIds.size() == 1, "该出口单涉及多个加工合同公司抬头（卖方不一致），请先拆分委托/物流受理单");
             return companyIds.get(0);
         }
         return null;
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public LogisticsAcceptanceDto removeShipmentOrders(Long acceptanceId, List<Long> orderIds) {
+    public LogisticsAcceptanceDto removeExportOrders(Long acceptanceId, List<Long> orderIds) {
         if (CollectionUtils.isEmpty(orderIds)) {
             return logisticsAcceptanceConverter.toDto(logisticsAcceptanceRepository.require(acceptanceId));
         }
         for (Long orderId : orderIds) {
             var order = shipmentOrderRepository.findById(orderId).orElse(null);
             if (order == null || !Objects.equals(order.getLogisticsAcceptanceId(), acceptanceId)) continue;
-            List<BulkShipment> bulkShipments = bulkShipmentRepository.findByShipmentOrderId(orderId);
+            List<BulkShipment> bulkShipments = bulkShipmentRepository.findByExportOrderId(orderId);
             for (var ship : bulkShipments) {
                 ship.setLogisticsAcceptanceId(null);
             }
@@ -397,7 +397,7 @@ public class LogisticsAcceptanceService {
         for (var req : requests) {
             var reqId = req.getId();
             if (reqId == null) continue;
-            var bulkShipments = bulkShipmentRepository.findByShipmentOrderId(reqId);
+            var bulkShipments = bulkShipmentRepository.findByExportOrderId(reqId);
             for (var ship : bulkShipments) {
                 ship.setLogisticsAcceptanceId(null);
             }
@@ -413,11 +413,11 @@ public class LogisticsAcceptanceService {
         booking.updateFromRequests(requests);
         // 发票号汇总：直接以物流受理单下的明细数据为准（避免受"物流受理单单据按手册分组"等逻辑影响导致遗漏）
         // - 大货：来自 BulkShipment.invoiceNo
-        // - 物料：来自 ShipmentOrder.invoiceNo（物料委托的发票号口径）
+        // - 物料：来自 ExportOrder.invoiceNo（物料委托的发票号口径）
         var invoiceNos = Stream.concat(
                 bulkShipmentRepository.findByLogisticsAcceptanceId(acceptanceId).stream()
                     .map(BulkShipment::getInvoiceNo),
-                requests.stream().map(ShipmentOrder::getInvoiceNo)
+                requests.stream().map(ExportOrder::getInvoiceNo)
             )
             .filter(no -> no != null && !no.isBlank())
             .map(String::trim)
@@ -473,18 +473,18 @@ public class LogisticsAcceptanceService {
     }
 
     @Transactional(readOnly = true)
-    public List<ShipmentOrderDto> listBoundShipmentOrders(Long acceptanceId) {
+    public List<ExportOrderDto> listBoundExportOrders(Long acceptanceId) {
         return shipmentOrderRepository.findByLogisticsAcceptanceId(acceptanceId).stream()
             .map(shipmentOrderConverter::toDto)
             .toList();
     }
 
     @Transactional(readOnly = true)
-    public List<ShipmentOrderDto> listAvailableShipmentOrders(Long acceptanceId) {
+    public List<ExportOrderDto> listAvailableExportOrders(Long acceptanceId) {
         var booking = logisticsAcceptanceRepository.findById(acceptanceId).orElse(null);
         if (booking == null || booking.getCustomer() == null || booking.getGoodType() == null) return List.of();
         var goodType = booking.getGoodType();
-        var requests = shipmentOrderRepository.findAvailableRequestsForBooking(booking.getCustomer().getId(), List.of(ShipmentOrderStatus.EFFECTIVE), goodType, ShipmentProgress.PENDING);
+        var requests = shipmentOrderRepository.findAvailableRequestsForBooking(booking.getCustomer().getId(), List.of(ExportOrderStatus.EFFECTIVE), goodType, ShipmentProgress.PENDING);
         return requests.stream()
             .map(shipmentOrderConverter::toDto)
             .toList();
@@ -493,11 +493,11 @@ public class LogisticsAcceptanceService {
     /**
      * 列表展示用：解析委托涉及的卖方 companyId 列表（允许多值）。
      */
-    private List<Long> resolveSellerCompanyIdsFromRequest(ShipmentOrder shipmentOrder) {
+    private List<Long> resolveSellerCompanyIdsFromRequest(ExportOrder shipmentOrder) {
         if (shipmentOrder == null || shipmentOrder.getId() == null) return List.of();
         Long orderId = shipmentOrder.getId();
         if (shipmentOrder.getGoodType() == GoodType.MATERIAL) {
-            return materialShipmentRepository.findByShipmentOrderId(orderId).stream()
+            return materialShipmentRepository.findByExportOrderId(orderId).stream()
                 .map(MaterialShipment::getPurchaseOrder)
                 .filter(Objects::nonNull)
                 .map(c -> c.getCompany() != null ? c.getCompany().getId() : null)
@@ -507,7 +507,7 @@ public class LogisticsAcceptanceService {
                 .toList();
         }
         if (shipmentOrder.getGoodType() == GoodType.BULK) {
-            return bulkShipmentRepository.findByShipmentOrderId(orderId).stream()
+            return bulkShipmentRepository.findByExportOrderId(orderId).stream()
                 .map(BulkShipment::getProductionSchedule)
                 .filter(Objects::nonNull)
                 .map(ProductionSchedule::getContract)
@@ -531,11 +531,11 @@ public class LogisticsAcceptanceService {
     @Transactional(readOnly = true)
     public List<MaterialShipmentDto> listMaterialShipments(Long acceptanceId) {
         var orderIds = shipmentOrderRepository.findByLogisticsAcceptanceId(acceptanceId).stream()
-            .map(ShipmentOrder::getId)
+            .map(ExportOrder::getId)
             .filter(Objects::nonNull)
             .toList();
         if (orderIds.isEmpty()) return List.of();
-        return materialShipmentRepository.findByShipmentOrderIdIn(orderIds).stream()
+        return materialShipmentRepository.findByExportOrderIdIn(orderIds).stream()
             .map(materialShipmentConverter::toDto)
             .toList();
     }
@@ -604,10 +604,10 @@ public class LogisticsAcceptanceService {
     @Transactional(readOnly = true)
     public Map<Long, List<LogisticsFeeAllocationDto>> listMaterialShipmentFeeAllocationsByAcceptance(Long acceptanceId) {
         var orderIds = shipmentOrderRepository.findByLogisticsAcceptanceId(acceptanceId)
-            .stream().map(ShipmentOrder::getId).filter(Objects::nonNull).toList();
+            .stream().map(ExportOrder::getId).filter(Objects::nonNull).toList();
         if (orderIds.isEmpty()) return Map.of();
 
-        var shipments = materialShipmentRepository.findByShipmentOrderIdIn(orderIds);
+        var shipments = materialShipmentRepository.findByExportOrderIdIn(orderIds);
         if (shipments.isEmpty()) return Map.of();
 
         var shipmentIds = shipments.stream().map(AbstractDomainRoot::getId).toList();

@@ -1,12 +1,12 @@
 package com.motiveschina.erp.application.converter;
 
-import com.motiveschina.erp.application.model.dto.ShipmentOrderDto;
+import com.motiveschina.erp.application.model.dto.ExportOrderDto;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.LogisticsAcceptanceVo;
 import com.motiveschina.erp.domain.shipment.customs.CustomsAcceptanceRepository;
 import com.motiveschina.erp.domain.shipment.logistics.LogisticsAcceptanceRepository;
-import com.motiveschina.erp.domain.shipment.order.ShipmentOrder;
+import com.motiveschina.erp.domain.shipment.order.ExportOrder;
 import com.motiveschina.erp.domain.core.model.GoodType;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
@@ -16,14 +16,14 @@ import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
-public class ShipmentOrderConverter {
+public class ExportOrderConverter {
 
     private final LogisticsAcceptanceRepository logisticsAcceptanceRepository;
     private final CustomsAcceptanceRepository customsAcceptanceRepository;
     private final ModelMapper modelMapper;
 
 
-    public ShipmentOrderDto toDto(ShipmentOrder shipmentOrder) {
+    public ExportOrderDto toDto(ExportOrder shipmentOrder) {
         if (shipmentOrder == null) return null;
         String invoiceNo;
         if (shipmentOrder.getGoodType() == GoodType.MATERIAL) {
@@ -39,7 +39,7 @@ public class ShipmentOrderConverter {
             .flatMap(customsAcceptanceRepository::findById)
             .map(d -> d.getNo() != null ? d.getNo().toString() : null)
             .orElse(null);
-        return modelMapper.map(shipmentOrder, ShipmentOrderDto.class)
+        return modelMapper.map(shipmentOrder, ExportOrderDto.class)
             .setDeliveryType(shipmentOrder.getGoodType())
             .setCustomsType(shipmentOrder.getCustomsType())
             .setCustomerVo(Optional.ofNullable(shipmentOrder.getCustomer()).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null))

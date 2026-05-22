@@ -4,8 +4,8 @@ import com.motiveschina.erp.application.model.dto.BulkMaterialCostFreightDto;
 import com.motiveschina.erp.domain.bulk.cost.BulkFreightCost;
 import com.motiveschina.erp.domain.shipment.logistics.LogisticsAcceptance;
 import com.motiveschina.erp.domain.shipment.logistics.LogisticsAcceptanceRepository;
-import com.motiveschina.erp.domain.shipment.order.ShipmentOrder;
-import com.motiveschina.erp.domain.shipment.order.ShipmentOrderRepository;
+import com.motiveschina.erp.domain.shipment.order.ExportOrder;
+import com.motiveschina.erp.domain.shipment.order.ExportOrderRepository;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -16,7 +16,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class BulkMaterialCostFreightConverter {
 
-    private final ShipmentOrderRepository shipmentOrderRepository;
+    private final ExportOrderRepository shipmentOrderRepository;
     private final LogisticsAcceptanceRepository logisticsAcceptanceRepository;
 
     public BulkMaterialCostFreightDto toDto(BulkFreightCost entity) {
@@ -39,11 +39,11 @@ public class BulkMaterialCostFreightConverter {
                 dto.setMaterialShipmentNo(shipment.getPurchaseOrder().getNo().toString());
             }
 
-            Long shipmentOrderId = shipment.getShipmentOrderId();
-            if (shipmentOrderId != null) {
-                Optional<ShipmentOrder> requestOpt = shipmentOrderRepository.findById(shipmentOrderId);
+            Long exportOrderId = shipment.getExportOrderId();
+            if (exportOrderId != null) {
+                Optional<ExportOrder> requestOpt = shipmentOrderRepository.findById(exportOrderId);
                 if (requestOpt.isPresent()) {
-                    ShipmentOrder shipmentOrder = requestOpt.get();
+                    ExportOrder shipmentOrder = requestOpt.get();
                     Long logisticsAcceptanceId = shipmentOrder.getLogisticsAcceptanceId();
                     if (logisticsAcceptanceId != null) {
                         Optional<LogisticsAcceptance> bookingOpt = logisticsAcceptanceRepository.findById(logisticsAcceptanceId);

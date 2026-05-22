@@ -14,7 +14,7 @@ export interface MaterialShipmentDto {
   version?: number;
   createAt?: string;
   updateAt?: string;
-  shipmentOrderId?: number;
+  exportOrderId?: number;
   materialBatchId?: number;
   materialBatch?: Partial<MaterialBatchDto>;
   contractId?: number;

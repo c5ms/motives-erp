@@ -109,11 +109,11 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "eml_item_no")
     private Integer emlItemNo;
 
-    // ====== 出运委托/订舱/报关关联 ======
+    // ====== 出口单/订舱/报关关联 ======
 
-    // 出运委托ID
-    @Column(name = "shipment_order_id")
-    private Long shipmentOrderId;
+    // 出口单ID
+    @Column(name = "export_order_id")
+    private Long exportOrderId;
 
     // 物流受理ID
     @Column(name = "logistics_acceptance_id")
@@ -273,7 +273,7 @@ public class BulkShipment extends AbstractDomainRoot {
     // 报关单价（美元）= 成本单价 / 成本率（出运订舱提交时计算，成本单不再重新计算）
     @Column(name = "customs_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal customsUnitPrice;
-    // 出运单价
+    // 出口单价
     @Column(name = "shipping_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal shippingUnitPrice;
     // 总税率（%）= Σ各税种税率，用户输入
@@ -369,16 +369,16 @@ public class BulkShipment extends AbstractDomainRoot {
         AssertionUtils.must(StringUtils.isNotBlank(this.paymentMethod), "付款方式不能为空");
         AssertionUtils.must(this.transportType != null, "运输类型不能为空");
         AssertionUtils.must(StringUtils.isNotBlank(this.incoterms), "价格条款不能为空");
-        AssertionUtils.must(this.shippingUnitPrice != null, "出运单价不能为空");
+        AssertionUtils.must(this.shippingUnitPrice != null, "出口单价不能为空");
         this.status = BulkShipmentStatus.EFFECTIVE;
     }
 
     public void revoke() {
         AssertionUtils.must(this.status == BulkShipmentStatus.EFFECTIVE, "仅已确认可撤销");
-        AssertionUtils.must(this.shipmentOrderId == null, "已提交到出运委托不可撤销，请先在出运委托中移除");
+        AssertionUtils.must(this.exportOrderId == null, "已提交到出口单不可撤销，请先在出口单中移除");
         AssertionUtils.must(this.logisticsAcceptanceId == null, "已绑定订舱不可撤销，请先撤销订舱");
         AssertionUtils.must(!Boolean.TRUE.equals(this.isShipped), "已走货不可撤销，请先撤销订舱");
-        this.shipmentOrderId = null;
+        this.exportOrderId = null;
         this.status = BulkShipmentStatus.DRAFT;
     }
 
@@ -495,7 +495,7 @@ public class BulkShipment extends AbstractDomainRoot {
         );
     }
 
-    // 公式：收汇金额 = 出运单价 × 出运数量
+    // 公式：收汇金额 = 出口单价 × 出运数量
     public BigDecimal getForexExchangeAmount() {
         if (this.shippingUnitPrice == null || this.shipQuantity == null || this.shipQuantity <= 0) {
             return BigDecimal.ZERO;

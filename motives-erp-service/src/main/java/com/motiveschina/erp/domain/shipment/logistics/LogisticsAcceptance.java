@@ -6,7 +6,7 @@ import com.motiveschina.erp.domain.core.model.CustomsType;
 import com.motiveschina.erp.domain.core.model.FeeAllocationMethod;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
-import com.motiveschina.erp.domain.shipment.order.ShipmentOrder;
+import com.motiveschina.erp.domain.shipment.order.ExportOrder;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -110,7 +110,7 @@ public class LogisticsAcceptance extends AbstractDomainRoot {
     @Column(name = "status", length = 50)
     private LogisticsAcceptanceStatus status = LogisticsAcceptanceStatus.DRAFT;
 
-    public void updateFromRequests(Collection<ShipmentOrder> shipmentOrders) {
+    public void updateFromRequests(Collection<ExportOrder> shipmentOrders) {
         if (shipmentOrders == null || shipmentOrders.isEmpty()) {
             this.totalGrossWeight = BigDecimal.ZERO;
             this.totalNetWeight = BigDecimal.ZERO;
@@ -122,33 +122,33 @@ public class LogisticsAcceptance extends AbstractDomainRoot {
             return;
         }
         this.totalGrossWeight = shipmentOrders.stream()
-            .map(ShipmentOrder::getTotalGrossWeight)
+            .map(ExportOrder::getTotalGrossWeight)
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         this.totalNetWeight = shipmentOrders.stream()
-            .map(ShipmentOrder::getTotalNetWeight)
+            .map(ExportOrder::getTotalNetWeight)
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         this.totalCarton = shipmentOrders.stream()
-            .map(ShipmentOrder::getTotalCarton)
+            .map(ExportOrder::getTotalCarton)
             .filter(Objects::nonNull)
             .mapToInt(Integer::intValue)
             .sum();
         this.totalVolume = shipmentOrders.stream()
-            .map(ShipmentOrder::getTotalVolume)
+            .map(ExportOrder::getTotalVolume)
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         this.totalValue = shipmentOrders.stream()
-            .map(ShipmentOrder::getTotalValue)
+            .map(ExportOrder::getTotalValue)
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         this.totalContainerQuantity = shipmentOrders.stream()
-            .map(ShipmentOrder::getContainerQuantity)
+            .map(ExportOrder::getContainerQuantity)
             .filter(Objects::nonNull)
             .mapToInt(Integer::intValue)
             .sum();
         this.invoiceNos = shipmentOrders.stream()
-            .map(ShipmentOrder::getInvoiceNos)
+            .map(ExportOrder::getInvoiceNos)
             .filter(Objects::nonNull)
             .flatMap(List::stream)
             .map(String::trim)

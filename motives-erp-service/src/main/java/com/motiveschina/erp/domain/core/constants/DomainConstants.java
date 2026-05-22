@@ -29,7 +29,7 @@ public class DomainConstants {
     public static final String BIZ_SAMPLE_ORDER = "DY";
     // 样衣签收单
     public static final String BIZ_SAMPLE_RECEIPT = "SR";
-    // 出运委托
+    // 出口单
     public static final String BIZ_SHIPMENT_ORDER = "CYWT";
     // 物流受理单
     public static final String BIZ_LOGISTICS_ACCEPTANCE = "DC";

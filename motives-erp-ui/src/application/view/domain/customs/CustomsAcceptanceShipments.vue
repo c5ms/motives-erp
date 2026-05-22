@@ -16,7 +16,7 @@
     </template>
 
     <el-table v-if="!isMaterial" :data="bulkShipments" border empty-text="暂无大货出运明细" row-key="id" show-overflow-tooltip native-scrollbar>
-      <el-table-column label="出运委托号" width="140">
+      <el-table-column label="出口单号" width="140">
         <template #default="{row}">{{ row.shipmentOrder?.no ?? '-' }}</template>
       </el-table-column>
       <el-table-column label="走货发票号" width="140">

@@ -103,7 +103,7 @@ public class ShipmentProfitLedger extends AbstractDomainRoot {
 
     // ====== 业务模式与来源 ======
 
-    // 从ShipmentOrder继承 用于账目生成和查询过滤
+    // 从ExportOrder继承 用于账目生成和查询过滤
     @Enumerated(EnumType.STRING)
     @Column(name = "business_mode", length = 30)
     private BusinessMode businessMode;

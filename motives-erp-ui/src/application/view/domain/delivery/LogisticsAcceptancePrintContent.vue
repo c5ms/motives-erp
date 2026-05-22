@@ -98,7 +98,7 @@
 <script lang="ts" setup>
 import { computed, ref, toRef } from 'vue';
 import type { LogisticsAcceptanceDto } from '@/application/model/dto/LogisticsAcceptanceDto';
-import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
+import type { ExportOrderDto } from '@/application/model/dto/ExportOrderDto';
 import HtmlPrintUtil from '@/framework/util/UseHtmlPrint.ts';
 import utils from '@/framework/util/Utils';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
@@ -126,7 +126,7 @@ td{border:1px solid #000;padding:10px 8px;vertical-align:middle}
 
 const props = defineProps<{
   booking?: LogisticsAcceptanceDto;
-  requests?: ShipmentOrderDto[];
+  requests?: ExportOrderDto[];
 }>();
 
 const booking = toRef(props, 'booking');

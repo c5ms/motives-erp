@@ -8,8 +8,8 @@ import com.motiveschina.erp.domain.core.model.Money;
 import com.motiveschina.erp.domain.shipment.logistics.LogisticsAcceptance;
 import com.motiveschina.erp.domain.shipment.logistics.LogisticsFeeAllocation;
 import com.motiveschina.erp.domain.shipment.logistics.LogisticsFeeAllocationRepository;
-import com.motiveschina.erp.domain.shipment.order.ShipmentOrder;
-import com.motiveschina.erp.domain.shipment.order.ShipmentOrderRepository;
+import com.motiveschina.erp.domain.shipment.order.ExportOrder;
+import com.motiveschina.erp.domain.shipment.order.ExportOrderRepository;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipmentRepository;
 import com.motiveschina.erp.domain.sys.exchange.ExchangeRate;
@@ -51,7 +51,7 @@ public class LogisticsFeeAllocator {
     private final LogisticsFeeAllocationRepository feeAllocationRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
     private final MaterialShipmentRepository materialShipmentRepository;
-    private final ShipmentOrderRepository shipmentOrderRepository;
+    private final ExportOrderRepository shipmentOrderRepository;
     private final ExchangeRateRepository exchangeRateRepository;
 
     @Transactional(rollbackFor = Exception.class)
@@ -149,10 +149,10 @@ public class LogisticsFeeAllocator {
     @Transactional(rollbackFor = Exception.class)
     public void allocateForMaterialShipments(LogisticsAcceptance booking) {
         var requestIds = shipmentOrderRepository.findByLogisticsAcceptanceId(booking.getId())
-            .stream().map(ShipmentOrder::getId).filter(Objects::nonNull).toList();
+            .stream().map(ExportOrder::getId).filter(Objects::nonNull).toList();
         if (requestIds.isEmpty()) return;
 
-        var shipments = materialShipmentRepository.findByShipmentOrderIdIn(requestIds);
+        var shipments = materialShipmentRepository.findByExportOrderIdIn(requestIds);
         if (shipments.isEmpty()) return;
 
         var fees = booking.getFees();

@@ -5,7 +5,7 @@ import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.shipment.customs.CustomsAcceptance;
 import com.motiveschina.erp.domain.shipment.customs.CustomsAcceptanceStatus;
 import com.motiveschina.erp.domain.core.model.CustomsType;
-import com.motiveschina.erp.domain.shipment.order.ShipmentOrderRepository;
+import com.motiveschina.erp.domain.shipment.order.ExportOrderRepository;
 import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.financial.material.*;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeRepository;
@@ -41,7 +41,7 @@ public class LedgerManager {
 
     private final MaterialInboundLedgerRepository ledgerRepository;
     private final MaterialIntercompanyLedgerRepository intercompanyLedgerRepository;
-    private final ShipmentOrderRepository shipmentOrderRepository;
+    private final ExportOrderRepository shipmentOrderRepository;
     private final MaterialShipmentRepository materialShipmentRepository;
     private final OtherFeeRepository otherFeeRepository;
 
@@ -132,10 +132,10 @@ public class LedgerManager {
      * </p>
      */
     private boolean canCreateIntercompanyLedger(MaterialShipment shipment) {
-        if (shipment == null || shipment.getShipmentOrderId() == null) return false;
+        if (shipment == null || shipment.getExportOrderId() == null) return false;
 
         // 规则：业务模式=国内采购出口（唯一产生内部交易的场景）
-        var shipmentOrder = shipmentOrderRepository.require(shipment.getShipmentOrderId());
+        var shipmentOrder = shipmentOrderRepository.require(shipment.getExportOrderId());
         var businessMode = shipmentOrder.getBusinessMode();
         if (businessMode != BusinessMode.DOMESTIC_PURCHASE_EXPORT) return false;
 
@@ -174,7 +174,7 @@ public class LedgerManager {
         }
 
         for (var request : requests) {
-            var shipments = materialShipmentRepository.findByShipmentOrderId(request.getId());
+            var shipments = materialShipmentRepository.findByExportOrderId(request.getId());
             for (var shipment : shipments) {
                 if (!canCreateIntercompanyLedger(shipment)) continue;
 
@@ -213,7 +213,7 @@ public class LedgerManager {
      * 公式：加价金额（美元）= 出口金额 - 成本金额
      * </p>
      */
-    private void buildIntercompanyLedgerForCustomsAcceptance(MaterialShipment shipment, CustomsAcceptance customsAcceptance, Long shipmentOrderId, LocalDate businessDate) {
+    private void buildIntercompanyLedgerForCustomsAcceptance(MaterialShipment shipment, CustomsAcceptance customsAcceptance, Long exportOrderId, LocalDate businessDate) {
 
         var ledger = new MaterialIntercompanyLedger();
         ledger.setSeller(customsAcceptance.getSeller());
@@ -224,7 +224,7 @@ public class LedgerManager {
         ledger.setStyle(shipment.getStyle());
         ledger.setPurchaseOrder(shipment.getPurchaseOrder());
         ledger.setMaterialBatch(shipment.getMaterialBatch());
-        ledger.setShipmentOrderId(shipmentOrderId);
+        ledger.setExportOrderId(exportOrderId);
         ledger.setMaterialShipmentId(shipment.getId());
 
         var receiptItem = shipment.getMaterialBatch();
@@ -309,7 +309,7 @@ public class LedgerManager {
         }
 
         for (var request : requests) {
-            var shipments = materialShipmentRepository.findByShipmentOrderId(request.getId());
+            var shipments = materialShipmentRepository.findByExportOrderId(request.getId());
             for (var shipment : shipments) {
                 // 步骤1：删除 MaterialIntercompanyLedger（如果存在）
                 var ledgerOpt = intercompanyLedgerRepository.findByMaterialShipmentId(shipment.getId());

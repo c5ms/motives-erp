@@ -8,7 +8,7 @@ import com.motiveschina.erp.domain.purchase.schedule.PurchaseSchedule;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleRepository;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleStatus;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
-import com.motiveschina.erp.domain.shipment.order.ShipmentOrder;
+import com.motiveschina.erp.domain.shipment.order.ExportOrder;
 import com.motiveschina.erp.domain.sys.exchange.ExchangeRateList;
 import com.motiveschina.erp.domain.sys.exchange.ExchangeRateProvider;
 import com.motiveschina.erp.domain.sys.profit.ProfitRate;
@@ -50,19 +50,19 @@ import java.util.*;
  *
  * <h3>方法结构</h3>
  * <ul>
- *   <li>recalculateAllPricesForShipmentOrder：唯一公共入口，获取利润率+关税税率表+汇率列表，下发到 private 方法</li>
+ *   <li>recalculateAllPricesForExportOrder：唯一公共入口，获取利润率+关税税率表+汇率列表，下发到 private 方法</li>
  *   <li>findExchangeRate：获取汇率列表（物料币种 + 加工费币种）</li>
- *   <li>findProfitRate：获取利润率配置（只依赖 ShipmentOrder）</li>
- *   <li>findTariffRateList：获取关税税率表（只依赖 ShipmentOrder）</li>
+ *   <li>findProfitRate：获取利润率配置（只依赖 ExportOrder）</li>
+ *   <li>findTariffRateList：获取关税税率表（只依赖 ExportOrder）</li>
  *   <li>calculateBulkShipmentAllPrices：计算大货出货单所有价格（接收已获取的数据）</li>
  *   <li>calculateMaterialShipmentAllPrices：计算物料出运所有价格（接收已获取的数据+汇率列表）</li>
  * </ul>
  *
  * <h3>触发场景</h3>
  * <ul>
- *   <li>ShipmentOrder 保存 → recalculateAllPricesForShipmentOrder</li>
- *   <li>添加出货单 → recalculateAllPricesForShipmentOrder</li>
- *   <li>手动触发重算 → recalculateAllPricesForShipmentOrder</li>
+ *   <li>ExportOrder 保存 → recalculateAllPricesForExportOrder</li>
+ *   <li>添加出货单 → recalculateAllPricesForExportOrder</li>
+ *   <li>手动触发重算 → recalculateAllPricesForExportOrder</li>
  * </ul>
  */
 @Component
@@ -75,14 +75,14 @@ public class PriceCalculator {
     private final ExchangeRateProvider exchangeRateProvider;
 
     /**
-     * 重新计算出运委托下所有出货单的完整价格
+     * 重新计算出口单下所有出货单的完整价格
      * <p>
-     * 场景：ShipmentOrder 保存、添加出货单、手动触发重算
+     * 场景：ExportOrder 保存、添加出货单、手动触发重算
      * <br>
      * 业务含义：获取利润率+关税税率表+汇率列表，遍历所有出货单计算完整价格
      * </p>
      */
-    public void recalculateAllPricesForShipmentOrder(ShipmentOrder order, List<BulkShipment> bulkShipments, List<MaterialShipment> materialShipments) {
+    public void recalculateAllPricesForExportOrder(ExportOrder order, List<BulkShipment> bulkShipments, List<MaterialShipment> materialShipments) {
         if (order == null) return;
 
         // 规则：只有 needCustoms=true 才需要计算价格
@@ -121,7 +121,7 @@ public class PriceCalculator {
      * 规则：USD 币种自动返回汇率 1（在 ExchangeRateList.get() 中处理）
      * </p>
      */
-    private ExchangeRateList findExchangeRate(ShipmentOrder order,
+    private ExchangeRateList findExchangeRate(ExportOrder order,
                                               List<BulkShipment> bulkShipments,
                                               List<MaterialShipment> materialShipments) {
 
@@ -163,7 +163,7 @@ public class PriceCalculator {
      * 规则：报关日期为空时返回 null
      * </p>
      */
-    private ProfitRate findProfitRate(ShipmentOrder order) {
+    private ProfitRate findProfitRate(ExportOrder order) {
         if (order == null) return null;
         if (order.getCustomsDate() == null) return null;
         if (order.getCustomer() == null) return null;
@@ -182,7 +182,7 @@ public class PriceCalculator {
      * 规则：目的港为空时返回 null
      * </p>
      */
-    private TariffRateList findTariffRateList(ShipmentOrder order) {
+    private TariffRateList findTariffRateList(ExportOrder order) {
         if (order == null || StringUtils.isBlank(order.getDestinationCountry())) return null;
         var businessDate = order.getCustomsDate() != null ? order.getCustomsDate() : LocalDate.now();
         return tariffRateeProvider.get(businessDate, order.getDestinationCountry());

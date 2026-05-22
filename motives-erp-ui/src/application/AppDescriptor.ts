@@ -53,7 +53,7 @@ import ProductionApprovalMgr from "@/application/view/manager/ProductionApproval
 import BulkShipmentMgr from "@/application/view/manager/BulkShipmentMgr.vue";
 import LogisticsAcceptanceMgr from "@/application/view/manager/LogisticsAcceptanceMgr.vue";
 import CustomsAcceptanceMgr from "@/application/view/manager/CustomsAcceptanceMgr.vue";
-import ShipmentOrderMgr from "@/application/view/manager/ShipmentOrderMgr.vue";
+import ExportOrderMgr from "@/application/view/manager/ExportOrderMgr.vue";
 import MaterialReceiptMgr from "@/application/view/manager/MaterialReceiptMgr.vue";
 import MaterialBatchMgr from "@/application/view/manager/MaterialBatchMgr.vue";
 import MaterialTypeMgr from "@/application/view/manager/MaterialTypeMgr.vue";
@@ -170,7 +170,7 @@ export default createApplication({
       label: "船务",
       icon: markRaw(Ship),
       children: [
-        {label: "出运委托", name: SystemPages.shipment_order_mgr, path: "/ShipmentOrderMgr", component: ShipmentOrderMgr},
+        {label: "出口单", name: SystemPages.export_order_mgr, path: "/ExportOrderMgr", component: ExportOrderMgr},
         {label: "物流受理", name: SystemPages.logistics_acceptance_mgr, path: "/LogisticsAcceptanceMgr", component: LogisticsAcceptanceMgr},
         {label: "关务受理", name: SystemPages.customs_acceptance_mgr, path: "/CustomsAcceptanceMgr", component: CustomsAcceptanceMgr},
         {label: "加贸手册", name: SystemPages.sas_npts_eml_mgr, path: "/SasNptsEmlMgr", component: SasNptsEmlMgr},

@@ -2,7 +2,7 @@ package com.motiveschina.erp.domain.shipment.order;
 
 import com.motiveschina.erp.framework.core.DomainEnum;
 
-public enum ShipmentOrderStatus implements DomainEnum {
+public enum ExportOrderStatus implements DomainEnum {
     DRAFT,
     EFFECTIVE;
 

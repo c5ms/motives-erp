@@ -10,8 +10,8 @@ import com.motiveschina.erp.domain.shipment.singwindow.CusDeclareHead;
 import com.motiveschina.erp.domain.shipment.singwindow.CusDeclareHeadRepository;
 import com.motiveschina.erp.domain.shipment.customs.CustomsAcceptance;
 import com.motiveschina.erp.domain.shipment.customs.CustomsAcceptanceFile;
-import com.motiveschina.erp.domain.shipment.order.ShipmentOrder;
-import com.motiveschina.erp.domain.shipment.order.ShipmentOrderRepository;
+import com.motiveschina.erp.domain.shipment.order.ExportOrder;
+import com.motiveschina.erp.domain.shipment.order.ExportOrderRepository;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipmentRepository;
 import lombok.RequiredArgsConstructor;
@@ -34,13 +34,13 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class CustomsAcceptanceDocumentBuilder {
 
-    private final ShipmentOrderRepository shipmentOrderRepository;
+    private final ExportOrderRepository shipmentOrderRepository;
     private final MaterialShipmentRepository materialShipmentRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
     private final CusDeclareHeadRepository cusDeclareHeadRepository;
     private final CustomsAcceptanceExportAggregator customsAcceptanceExportAggregator;
 
-    public String buildMaterialGroupKey(Long acceptanceId, ShipmentOrder shipmentOrder, MaterialShipment shipment) {
+    public String buildMaterialGroupKey(Long acceptanceId, ExportOrder shipmentOrder, MaterialShipment shipment) {
         var invoiceNo = Optional.ofNullable(shipmentOrder.getInvoiceNo()).orElse("");
         var split = Optional.ofNullable(shipment.getSplitLabel()).orElse("");
         return acceptanceId + ":MATERIAL:" + invoiceNo + ":" + split;
@@ -58,12 +58,12 @@ public class CustomsAcceptanceDocumentBuilder {
         var requests = shipmentOrderRepository.findByCustomsAcceptanceId(acceptanceId);
         var requestMap = requests.stream()
             .filter(r -> r.getId() != null)
-            .collect(Collectors.toMap(ShipmentOrder::getId, Function.identity()));
+            .collect(Collectors.toMap(ExportOrder::getId, Function.identity()));
         var requestIds = requestMap.keySet();
         Map<String, List<MaterialShipment>> groups = new HashMap<>();
         for (Long rid : requestIds) {
             var req = requestMap.get(rid);
-            var shipments = materialShipmentRepository.findByShipmentOrderId(rid);
+            var shipments = materialShipmentRepository.findByExportOrderId(rid);
             for (var s : shipments) {
                 var key = buildMaterialGroupKey(acceptanceId, req, s);
                 groups.computeIfAbsent(key, k -> new ArrayList<>()).add(s);
@@ -74,9 +74,9 @@ public class CustomsAcceptanceDocumentBuilder {
 
     public Map<String, List<BulkShipment>> buildBulkGroups(Long acceptanceId) {
         var requests = shipmentOrderRepository.findByCustomsAcceptanceId(acceptanceId);
-        var requestIds = requests.stream().map(ShipmentOrder::getId).filter(r -> r != null).toList();
+        var requestIds = requests.stream().map(ExportOrder::getId).filter(r -> r != null).toList();
         if (requestIds.isEmpty()) return new HashMap<>();
-        var shipments = bulkShipmentRepository.findByShipmentOrderIdIn(requestIds);
+        var shipments = bulkShipmentRepository.findByExportOrderIdIn(requestIds);
         Map<String, List<BulkShipment>> groups = new HashMap<>();
         for (var s : shipments) {
             var key = buildBulkGroupKey(acceptanceId, s);
@@ -89,7 +89,7 @@ public class CustomsAcceptanceDocumentBuilder {
     public CustomsAcceptanceFileDto buildFileDtoFromMaterialGroup(List<MaterialShipment> group) {
         if (group == null || group.isEmpty()) return null;
         var first = group.get(0);
-        var request = shipmentOrderRepository.require(first.getShipmentOrderId());
+        var request = shipmentOrderRepository.require(first.getExportOrderId());
         var dto = new CustomsAcceptanceFileDto();
         dto.setCustomsAcceptanceId(request.getCustomsAcceptanceId());
         dto.setGoodType(GoodType.MATERIAL);
@@ -132,14 +132,14 @@ public class CustomsAcceptanceDocumentBuilder {
     public CusDeclareHead buildCusDeclareHeadFromMaterialGroup(
         CustomsAcceptance customsAcceptance,
         List<MaterialShipment> group,
-        List<ShipmentOrder> shipmentOrders
+        List<ExportOrder> shipmentOrders
     ) {
         if (group == null || group.isEmpty()) {
             return new CusDeclareHead();
         }
         List<MaterialExportAgg> aggs = customsAcceptanceExportAggregator.buildMaterialExportAggs(group);
         var first = aggs.isEmpty() ? group.get(0) : aggs.get(0).first();
-        var request = shipmentOrderRepository.require(first.getShipmentOrderId());
+        var request = shipmentOrderRepository.require(first.getExportOrderId());
         var supplier = first.getSupplier();
         var head = new CusDeclareHead();
         head.setInvNo(request.getInvoiceNo());
@@ -148,7 +148,7 @@ public class CustomsAcceptanceDocumentBuilder {
         head.setIeDate(LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
         if (shipmentOrders != null && !shipmentOrders.isEmpty()) {
             head.setGoodsPlace(shipmentOrders.stream()
-                .map(ShipmentOrder::getPortOfLoading)
+                .map(ExportOrder::getPortOfLoading)
                 .filter(s -> s != null && !s.isBlank())
                 .distinct()
                 .sorted()
@@ -201,7 +201,7 @@ public class CustomsAcceptanceDocumentBuilder {
     public CusDeclareHead buildCusDeclareHeadFromBulkGroup(
         CustomsAcceptance customsAcceptance,
         List<BulkShipment> group,
-        List<ShipmentOrder> shipmentOrders
+        List<ExportOrder> shipmentOrders
     ) {
         if (group == null || group.isEmpty()) {
             return new CusDeclareHead();
@@ -217,7 +217,7 @@ public class CustomsAcceptanceDocumentBuilder {
         head.setTransMode(first.getIncoterms());
         if (shipmentOrders != null && !shipmentOrders.isEmpty()) {
             head.setGoodsPlace(shipmentOrders.stream()
-                .map(ShipmentOrder::getPortOfLoading)
+                .map(ExportOrder::getPortOfLoading)
                 .filter(s -> s != null && !s.isBlank())
                 .distinct()
                 .sorted()

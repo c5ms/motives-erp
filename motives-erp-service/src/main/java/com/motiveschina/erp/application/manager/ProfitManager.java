@@ -8,8 +8,8 @@ import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.shipment.customs.CustomsAcceptance;
 import com.motiveschina.erp.domain.shipment.customs.CustomsAcceptanceRepository;
-import com.motiveschina.erp.domain.shipment.order.ShipmentOrder;
-import com.motiveschina.erp.domain.shipment.order.ShipmentOrderRepository;
+import com.motiveschina.erp.domain.shipment.order.ExportOrder;
+import com.motiveschina.erp.domain.shipment.order.ExportOrderRepository;
 import com.motiveschina.erp.domain.financial.cost.ShipmentCostLedger;
 import com.motiveschina.erp.domain.financial.cost.ShipmentCostLedgerRepository;
 import com.motiveschina.erp.domain.financial.profit.ShipmentProfitLedger;
@@ -47,21 +47,21 @@ import java.util.stream.Collectors;
  * <ul>
  *   <li>公式：A段利润 = 成衣出口单价 × 出口数量 − 所有国内成本</li>
  *   <li>场景：成本单生效时生成</li>
- *   <li>规则：归属主体为 ShipmentOrder.seller（国内主体）</li>
- *   <li>规则：交易对手为 ShipmentOrder.buyer（海外主体）</li>
+ *   <li>规则：归属主体为 ExportOrder.seller（国内主体）</li>
+ *   <li>规则：交易对手为 ExportOrder.buyer（海外主体）</li>
  * </ul>
  *
  * <h4>成衣销售利润账（B段）</h4>
  * <ul>
- *   <li>公式：B段利润 = 成衣出运单价 × 出运数量 − 国外主体所有成本</li>
+ *   <li>公式：B段利润 = 成衣出口单价 × 出运数量 − 国外主体所有成本</li>
  *   <li>场景：成本单生效时生成</li>
- *   <li>规则：归属主体为 ShipmentOrder.buyer（海外主体）</li>
+ *   <li>规则：归属主体为 ExportOrder.buyer（海外主体）</li>
  *   <li>规则：交易对手为 BulkShipment.customer</li>
  * </ul>
  *
  * <h4>集团成衣毛利账</h4>
  * <ul>
- *   <li>公式：集团毛利 = 成衣出运单价 × 出运数量 − 所有成本</li>
+ *   <li>公式：集团毛利 = 成衣出口单价 × 出运数量 − 所有成本</li>
  *   <li>场景：成本单生效时生成</li>
  *   <li>规则：归属主体和交易对手为空</li>
  * </ul>
@@ -89,7 +89,7 @@ public class ProfitManager {
     private final BulkShipmentRepository bulkShipmentRepository;
     private final BulkMaterialCostRepository bulkMaterialCostRepository;
     private final MaterialShipmentRepository materialShipmentRepository;
-    private final ShipmentOrderRepository shipmentOrderRepository;
+    private final ExportOrderRepository shipmentOrderRepository;
     private final CustomsAcceptanceRepository customsAcceptanceRepository;
 
     /**
@@ -302,7 +302,7 @@ public class ProfitManager {
      * <br>
      * 公式：A段利润 = 成衣出口单价 × 出口数量 − 国内成本
      * <br>
-     * 公式：B段利润 = 成衣出运单价 × 出运数量 − 国外成本
+     * 公式：B段利润 = 成衣出口单价 × 出运数量 − 国外成本
      * </p>
      */
     private List<ShipmentProfitLedger> generateBulkProfitLedgers(BulkShipment shipment, CustomsAcceptance customsAcceptance, Company seller, Company buyer, Customer declarationCustomer) {
@@ -398,13 +398,13 @@ public class ProfitManager {
      * <p>
      * 场景：海外主体/国内主体卖给客户
      * <br>
-     * 公式：B段利润 = 成衣出运单价 × 出运数量 − 国外成本
+     * 公式：B段利润 = 成衣出口单价 × 出运数量 − 国外成本
      * <br>
      * 规则：owner=关务受理买方/卖方，customer=出货单客户
      * </p>
      */
     private ShipmentProfitLedger buildBulkSalesLedgerForDeclaration(BulkShipment shipment, Company owner, Customer customer, LocalDate profitDate, Integer quantity, BigDecimal overseasCostUsd) {
-        // 公式：收入 = 成衣出运单价 × 出运数量
+        // 公式：收入 = 成衣出口单价 × 出运数量
         var shippingUnitPrice = shipment.getShippingUnitPrice();
         if (shippingUnitPrice == null || NumberUtil.isLessOrEqual(shippingUnitPrice, BigDecimal.ZERO)) return null;
 
@@ -435,13 +435,13 @@ public class ProfitManager {
      * <p>
      * 场景：集团整体毛利
      * <br>
-     * 公式：集团毛利 = 成衣出运单价 × 出运数量 − 所有成本
+     * 公式：集团毛利 = 成衣出口单价 × 出运数量 − 所有成本
      * <br>
      * 规则：归属主体和交易对手为空
      * </p>
      */
     private ShipmentProfitLedger buildBulkMarginLedgerForDeclaration(BulkShipment shipment, LocalDate profitDate, Integer quantity, BigDecimal allCostUsd) {
-        // 公式：收入 = 成衣出运单价 × 出运数量
+        // 公式：收入 = 成衣出口单价 × 出运数量
         var shippingUnitPrice = shipment.getShippingUnitPrice();
         if (shippingUnitPrice == null || NumberUtil.isLessOrEqual(shippingUnitPrice, BigDecimal.ZERO)) return null;
 
@@ -530,8 +530,8 @@ public class ProfitManager {
     private List<ShipmentProfitLedger> generateBulkProfitLedgers(BulkShipment shipment) {
         List<ShipmentProfitLedger> ledgers = new ArrayList<>();
 
-        // 规则：从出运委托获取业务参数
-        var shipmentOrder = findShipmentOrder(shipment);
+        // 规则：从出口单获取业务参数
+        var shipmentOrder = findExportOrder(shipment);
         if (shipmentOrder == null) return ledgers;
 
         // 规则：seller/buyer 从关务受理获取
@@ -625,7 +625,7 @@ public class ProfitManager {
             if (!materialShipment.canProfit()) continue;
 
             // 规则：检查业务模式（只有 DOMESTIC_PURCHASE_EXPORT 才生成）
-            var shipmentOrder = findShipmentOrderByMaterialShipment(materialShipment);
+            var shipmentOrder = findExportOrderByMaterialShipment(materialShipment);
             var customsAcceptance = findCustomsAcceptance(shipmentOrder);
             var businessMode = findBusinessMode(customsAcceptance);
             if (shipmentOrder == null || businessMode != BusinessMode.DOMESTIC_PURCHASE_EXPORT) continue;
@@ -682,13 +682,13 @@ public class ProfitManager {
      * <p>
      * 场景：海外主体卖给客户
      * <br>
-     * 公式：B段利润 = 成衣出运单价 × 出运数量 − 国外主体所有成本
+     * 公式：B段利润 = 成衣出口单价 × 出运数量 − 国外主体所有成本
      * </p>
      */
     private ShipmentProfitLedger buildBulkSalesLedger(BulkShipment shipment, Company owner, Customer customer, BusinessMode businessMode, LocalDate profitDate, Integer quantity, BigDecimal overseasCostUsd) {
         if (owner == null || customer == null) return null;
 
-        // 公式：收入 = 成衣出运单价 × 出运数量
+        // 公式：收入 = 成衣出口单价 × 出运数量
         var shippingUnitPrice = shipment.getShippingUnitPrice();
         if (shippingUnitPrice == null || NumberUtil.isLessOrEqual(shippingUnitPrice, BigDecimal.ZERO)) return null;
 
@@ -719,13 +719,13 @@ public class ProfitManager {
      * <p>
      * 场景：集团整体毛利
      * <br>
-     * 公式：集团毛利 = 成衣出运单价 × 出运数量 − 所有成本
+     * 公式：集团毛利 = 成衣出口单价 × 出运数量 − 所有成本
      * <br>
      * 规则：归属主体和交易对手为空
      * </p>
      */
     private ShipmentProfitLedger buildBulkMarginLedger(BulkShipment shipment, BusinessMode businessMode, LocalDate profitDate, Integer quantity, BigDecimal allCostUsd) {
-        // 公式：收入 = 成衣出运单价 × 出运数量
+        // 公式：收入 = 成衣出口单价 × 出运数量
         var shippingUnitPrice = shipment.getShippingUnitPrice();
         if (shippingUnitPrice == null || NumberUtil.isLessOrEqual(shippingUnitPrice, BigDecimal.ZERO)) return null;
 
@@ -759,7 +759,7 @@ public class ProfitManager {
      * 规则：seller/buyer 从关务受理获取
      * </p>
      */
-    private ShipmentProfitLedger buildMaterialProfitLedger(MaterialShipment materialShipment, MaterialBatch receiptItem, ShipmentOrder shipmentOrder, LocalDate profitDate) {
+    private ShipmentProfitLedger buildMaterialProfitLedger(MaterialShipment materialShipment, MaterialBatch receiptItem, ExportOrder shipmentOrder, LocalDate profitDate) {
         // 规则：seller/buyer 从关务受理获取
         var customsAcceptance = findCustomsAcceptance(shipmentOrder);
         var seller = customsAcceptance != null ? customsAcceptance.getSeller() : null;
@@ -845,19 +845,19 @@ public class ProfitManager {
     }
 
     /**
-     * 查找出运委托（成衣）
+     * 查找出口单（成衣）
      */
-    private ShipmentOrder findShipmentOrder(BulkShipment shipment) {
-        var requestId = shipment.getShipmentOrderId();
+    private ExportOrder findExportOrder(BulkShipment shipment) {
+        var requestId = shipment.getExportOrderId();
         if (requestId == null) return null;
         return shipmentOrderRepository.findById(requestId).orElse(null);
     }
 
     /**
-     * 查找出运委托（物料）
+     * 查找出口单（物料）
      */
-    private ShipmentOrder findShipmentOrderByMaterialShipment(MaterialShipment materialShipment) {
-        var requestId = materialShipment.getShipmentOrderId();
+    private ExportOrder findExportOrderByMaterialShipment(MaterialShipment materialShipment) {
+        var requestId = materialShipment.getExportOrderId();
         if (requestId == null) return null;
         return shipmentOrderRepository.findById(requestId).orElse(null);
     }
@@ -865,13 +865,13 @@ public class ProfitManager {
     /**
      * 查找关务受理
      */
-    private CustomsAcceptance findCustomsAcceptance(ShipmentOrder shipmentOrder) {
+    private CustomsAcceptance findCustomsAcceptance(ExportOrder shipmentOrder) {
         if (shipmentOrder == null || shipmentOrder.getCustomsAcceptanceId() == null) return null;
         return customsAcceptanceRepository.findById(shipmentOrder.getCustomsAcceptanceId()).orElse(null);
     }
 
     /**
-     * 查找业务模式（从出运委托获取）
+     * 查找业务模式（从出口单获取）
      */
     private BusinessMode findBusinessMode(CustomsAcceptance customsAcceptance) {
         if (customsAcceptance == null) return BusinessMode.OTHER;

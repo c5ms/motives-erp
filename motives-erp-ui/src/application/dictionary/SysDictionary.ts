@@ -25,7 +25,7 @@ import ProductionContractStatus from '@/application/model/enums/ProductionContra
 import BulkShipmentStatus from '@/application/model/enums/BulkShipmentStatus.ts';
 import BulkShipmentMaterialRemainStatus from '@/application/model/enums/BulkShipmentMaterialRemainStatus.ts';
 import LogisticsAcceptanceStatus from '@/application/model/enums/LogisticsAcceptanceStatus.ts';
-import ShipmentOrderStatus from '@/application/model/enums/ShipmentOrderStatus.ts';
+import ExportOrderStatus from '@/application/model/enums/ExportOrderStatus.ts';
 import DeliveryType from '@/application/model/enums/DeliveryType.ts';
 import CustomsType from '@/application/model/enums/CustomsType.ts';
 import FeeAllocationMethod from '@/application/model/enums/FeeAllocationMethod.ts';
@@ -149,7 +149,7 @@ export default {
   BulkShipmentMaterialRemainStatus: Dictionary.fromObject(BulkShipmentMaterialRemainStatus),
   LogisticsAcceptanceStatus: Dictionary.fromObject(LogisticsAcceptanceStatus),
   CustomsAcceptanceStatus: Dictionary.fromObject(CustomsAcceptanceStatus),
-  ShipmentOrderStatus: Dictionary.fromObject(ShipmentOrderStatus),
+  ExportOrderStatus: Dictionary.fromObject(ExportOrderStatus),
   DeliveryType: Dictionary.fromObject(DeliveryType),
   CustomsType: Dictionary.fromObject(CustomsType),
   FeeAllocationMethod: Dictionary.fromObject(FeeAllocationMethod),

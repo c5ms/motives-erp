@@ -28,8 +28,8 @@ public class MaterialShipment extends AbstractDomainRoot {
 
     // ==================== 关联实体 ====================
 
-    @Column(name = "shipment_order_id")
-    private Long shipmentOrderId;
+    @Column(name = "export_order_id")
+    private Long exportOrderId;
 
     @Column(name = "customs_acceptance_id")
     private Long customsAcceptanceId;

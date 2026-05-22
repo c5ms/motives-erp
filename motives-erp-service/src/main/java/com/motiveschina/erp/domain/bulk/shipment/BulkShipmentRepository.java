@@ -10,20 +10,20 @@ import java.util.List;
 @Repository
 public interface BulkShipmentRepository extends DomainRepository<BulkShipment, Long> {
 
-    List<BulkShipment> findByShipmentOrderId(Long shipmentOrderId);
+    List<BulkShipment> findByExportOrderId(Long exportOrderId);
 
-    List<BulkShipment> findByShipmentOrderIdIn(List<Long> shipmentOrderIds);
+    List<BulkShipment> findByExportOrderIdIn(List<Long> exportOrderIds);
 
     List<BulkShipment> findByLogisticsAcceptanceId(Long logisticsAcceptanceId);
 
     List<BulkShipment> findByCustomsAcceptanceId(Long customsAcceptanceId);
 
-    // 找可用于出运委托的走货计划：同客户、未提出运委托、已确认
+    // 找可用于出口单的走货计划：同客户、未提出口单、已确认
     @Query("SELECT s FROM BulkShipment s " +
         "WHERE s.customer.id = :customerId " +
-        "AND s.shipmentOrderId IS NULL " +
+        "AND s.exportOrderId IS NULL " +
         "AND s.status = 'EFFECTIVE'")
-    List<BulkShipment> findAvailableBulkShipmentsForShipmentOrder(@Param("customerId") Long customerId);
+    List<BulkShipment> findAvailableBulkShipmentsForExportOrder(@Param("customerId") Long customerId);
 
     // 检查是否存在"最后一次走货"且已走货完成（用于判断排产交付状态）
     @Query("SELECT COUNT(s) > 0 FROM BulkShipment s " +

@@ -148,7 +148,7 @@ public class MaterialReceiptService {
 
             // 规则：检查是否已出运
             var usedItem = receipt.getItems().stream().filter(item -> item.getMaterialShipment() != null).findFirst();
-            AssertionUtils.must(usedItem.isEmpty(), "物料批次已关联出运委托，不可删除");
+            AssertionUtils.must(usedItem.isEmpty(), "物料批次已关联出口单，不可删除");
         }
         materialReceiptRepository.delete(receipt);
     }
@@ -342,7 +342,7 @@ public class MaterialReceiptService {
     public MaterialReceiptDto removeBatch(Long receiptId, Long batchId) {
         var receipt = materialReceiptRepository.require(receiptId);
         AssertionUtils.must(receipt.getSettlementProgress() != SettlementProgress.COMPLETED, "收料单已结算，不可移除条目");
-        AssertionUtils.must(!materialShipmentRepository.existsByMaterialBatch_Id(batchId), "物料批次已关联出运单，不可移除");
+        AssertionUtils.must(!materialShipmentRepository.existsByMaterialBatch_Id(batchId), "物料批次已关联出口单，不可移除");
         purchaseSettlementFeeRepository.deleteByMaterialBatch_Id(batchId);
         receipt.removeItem(batchId);
         var saved = materialReceiptRepository.save(receipt);

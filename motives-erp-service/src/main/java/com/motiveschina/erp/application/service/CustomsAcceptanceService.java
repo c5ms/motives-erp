@@ -20,8 +20,8 @@ import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipmentRepository;
 import com.motiveschina.erp.domain.shipment.customs.*;
-import com.motiveschina.erp.domain.shipment.order.ShipmentOrderRepository;
-import com.motiveschina.erp.domain.shipment.order.ShipmentOrderStatus;
+import com.motiveschina.erp.domain.shipment.order.ExportOrderRepository;
+import com.motiveschina.erp.domain.shipment.order.ExportOrderStatus;
 import com.motiveschina.erp.domain.shipment.singwindow.CusDeclareHeadRepository;
 import com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlHeadRepository;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
@@ -54,7 +54,7 @@ public class CustomsAcceptanceService {
     private final CustomsAcceptanceFileRepository customsAcceptanceFileRepository;
     private final CustomerRepository customerRepository;
     private final CompanyRepository companyRepository;
-    private final ShipmentOrderRepository shipmentOrderRepository;
+    private final ExportOrderRepository shipmentOrderRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
     private final MaterialShipmentRepository materialShipmentRepository;
     private final MaterialBatchRepository materialBatchRepository;
@@ -64,7 +64,7 @@ public class CustomsAcceptanceService {
     private final CustomsAcceptanceConverter customsAcceptanceConverter;
     private final CustomsAcceptanceFileConverter customsAcceptanceFileConverter;
     private final CusDeclareHeadConverter cusDeclareHeadConverter;
-    private final ShipmentOrderConverter shipmentOrderConverter;
+    private final ExportOrderConverter shipmentOrderConverter;
     private final BulkShipmentConverter bulkShipmentConverter;
     private final MaterialShipmentConverter materialShipmentConverter;
     private final MaterialConverter materialConverter;
@@ -135,33 +135,33 @@ public class CustomsAcceptanceService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public CustomsAcceptanceDto addShipmentOrders(Long acceptanceId, List<Long> shipmentOrderIds) {
+    public CustomsAcceptanceDto addExportOrders(Long acceptanceId, List<Long> exportOrderIds) {
         var acceptance = customsAcceptanceRepository.require(acceptanceId);
-        AssertionUtils.must(acceptance.getStatus() == CustomsAcceptanceStatus.DRAFT, "只有草稿状态可添加出运委托");
+        AssertionUtils.must(acceptance.getStatus() == CustomsAcceptanceStatus.DRAFT, "只有草稿状态可添加出口单");
         AssertionUtils.mustNotNull(acceptance.getPortOfLoading(), "关务受理起运港未填写");
         AssertionUtils.mustNotNull(acceptance.getPortOfDestination(), "关务受理目的港未填写");
 
-        if (shipmentOrderIds == null || shipmentOrderIds.isEmpty()) {
+        if (exportOrderIds == null || exportOrderIds.isEmpty()) {
             return customsAcceptanceConverter.toDto(acceptance);
         }
 
-        for (Long orderId : shipmentOrderIds) {
+        for (Long orderId : exportOrderIds) {
             var order = shipmentOrderRepository.findById(orderId).orElse(null);
             if (order == null) continue;
 
-            AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.EFFECTIVE, "委托未生效，不可添加到关务受理");
+            AssertionUtils.must(order.getStatus() == ExportOrderStatus.EFFECTIVE, "委托未生效，不可添加到关务受理");
             AssertionUtils.must(order.getCustomsProgress() == CustomsProgress.PENDING, "委托报关状态已非待分配，不可重复添加");
             AssertionUtils.mustHasTheSameId(order.getCustomer(), acceptance.getCustomer(), "委托客户与关务受理客户不一致");
             AssertionUtils.must(order.getGoodType() == acceptance.getGoodType(), "委托货物类型与关务受理不一致");
             AssertionUtils.must(order.getCustomsType() == acceptance.getCustomsType(), "委托报关类型与关务受理不一致");
 
-            List<BulkShipment> bulkShipments = bulkShipmentRepository.findByShipmentOrderId(orderId);
+            List<BulkShipment> bulkShipments = bulkShipmentRepository.findByExportOrderId(orderId);
             for (var ship : bulkShipments) {
                 ship.setCustomsAcceptanceId(acceptanceId);
             }
             bulkShipmentRepository.saveAll(bulkShipments);
 
-            List<MaterialShipment> materialShipments = materialShipmentRepository.findByShipmentOrderId(orderId);
+            List<MaterialShipment> materialShipments = materialShipmentRepository.findByExportOrderId(orderId);
             for (var ship : materialShipments) {
                 ship.setCustomsAcceptanceId(acceptanceId);
             }
@@ -187,7 +187,7 @@ public class CustomsAcceptanceService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public CustomsAcceptanceDto removeShipmentOrder(Long acceptanceId, Long orderId) {
+    public CustomsAcceptanceDto removeExportOrder(Long acceptanceId, Long orderId) {
         var acceptance = customsAcceptanceRepository.require(acceptanceId);
         AssertionUtils.must(acceptance.getStatus() == CustomsAcceptanceStatus.DRAFT, "只有草稿可移除委托");
 
@@ -197,13 +197,13 @@ public class CustomsAcceptanceService {
             "委托不属于此关务受理"
         );
 
-        List<BulkShipment> bulkShipments = bulkShipmentRepository.findByShipmentOrderId(orderId);
+        List<BulkShipment> bulkShipments = bulkShipmentRepository.findByExportOrderId(orderId);
         for (var ship : bulkShipments) {
             ship.setCustomsAcceptanceId(null);
         }
         bulkShipmentRepository.saveAll(bulkShipments);
 
-        List<MaterialShipment> materialShipments = materialShipmentRepository.findByShipmentOrderId(orderId);
+        List<MaterialShipment> materialShipments = materialShipmentRepository.findByExportOrderId(orderId);
         for (var ship : materialShipments) {
             ship.setCustomsAcceptanceId(null);
         }
@@ -228,14 +228,14 @@ public class CustomsAcceptanceService {
     }
 
     @Transactional(readOnly = true)
-    public List<ShipmentOrderDto> listBoundShipmentOrders(Long acceptanceId) {
+    public List<ExportOrderDto> listBoundExportOrders(Long acceptanceId) {
         return shipmentOrderRepository.findByCustomsAcceptanceId(acceptanceId).stream()
             .map(shipmentOrderConverter::toDto)
             .toList();
     }
 
     @Transactional(readOnly = true)
-    public List<ShipmentOrderDto> listAvailableShipmentOrders(Long acceptanceId) {
+    public List<ExportOrderDto> listAvailableExportOrders(Long acceptanceId) {
         var acceptance = customsAcceptanceRepository.findById(acceptanceId).orElse(null);
         if (acceptance == null || acceptance.getCustomer() == null
             || acceptance.getGoodType() == null || acceptance.getCustomsType() == null) {
@@ -243,7 +243,7 @@ public class CustomsAcceptanceService {
         }
         var requests = shipmentOrderRepository.findAvailableRequestsForCustomsAcceptance(
             acceptance.getCustomer().getId(),
-            List.of(ShipmentOrderStatus.EFFECTIVE),
+            List.of(ExportOrderStatus.EFFECTIVE),
             acceptance.getGoodType(),
             acceptance.getCustomsType(),
             CustomsProgress.PENDING
@@ -282,7 +282,7 @@ public class CustomsAcceptanceService {
         }
 
         for (var order : orders) {
-            var materialShipments = materialShipmentRepository.findByShipmentOrderId(order.getId());
+            var materialShipments = materialShipmentRepository.findByExportOrderId(order.getId());
             for (var ship : materialShipments) {
                 var batch = ship.getMaterialBatch();
                 if (batch != null) {
@@ -328,7 +328,7 @@ public class CustomsAcceptanceService {
         }
 
         for (var order : orders) {
-            var materialShipments = materialShipmentRepository.findByShipmentOrderId(order.getId());
+            var materialShipments = materialShipmentRepository.findByExportOrderId(order.getId());
             for (var ship : materialShipments) {
                 var batch = ship.getMaterialBatch();
                 if (batch != null && batch.getCustomsProgress() != CustomsProgress.NA) {
@@ -597,8 +597,8 @@ public class CustomsAcceptanceService {
         String supplierName = supplier != null ? supplier.getName() : null;
         String supplierTaxNo = supplier != null ? supplier.getTaxNumber() : null;
         String supplierAddress = supplier != null ? supplier.getAddress() : null;
-        String incoterms = headerSrc.getShipmentOrderId() != null
-            ? shipmentOrderRepository.findById(headerSrc.getShipmentOrderId())
+        String incoterms = headerSrc.getExportOrderId() != null
+            ? shipmentOrderRepository.findById(headerSrc.getExportOrderId())
             .map(r -> r.getIncoterms())
             .orElse(null)
             : null;
