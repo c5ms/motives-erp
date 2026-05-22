@@ -51,6 +51,7 @@ import LogisticsBillRequestMgr from "@/application/view/manager/LogisticsBillReq
 import OtherFeeMgr from "@/application/view/manager/OtherFeeMgr.vue";
 import PurchaseApprovalMgr from "@/application/view/manager/PurchaseApprovalMgr.vue";
 import ProductionApprovalMgr from "@/application/view/manager/ProductionApprovalMgr.vue";
+import QuotationApprovalMgr from "@/application/view/manager/QuotationApprovalMgr.vue";
 import BulkShipmentMgr from "@/application/view/manager/BulkShipmentMgr.vue";
 import DeliveryBookingMgr from "@/application/view/manager/DeliveryBookingMgr.vue";
 import CustomsDeclarationMgr from "@/application/view/manager/CustomsDeclarationMgr.vue";
@@ -231,6 +232,7 @@ export default createApplication({
       children: [
         {label: "采购审批", name: SystemPages.purchase_approval_mgr, path: "/PurchaseApprovalMgr", component: PurchaseApprovalMgr},
         {label: "加工合同审批", name: SystemPages.production_approval_mgr, path: "/ProductionApprovalMgr", component: ProductionApprovalMgr},
+        {label: "报价单审批", name: SystemPages.quotation_approval_mgr, path: "/QuotationApprovalMgr", component: QuotationApprovalMgr},
       ]
     },
 

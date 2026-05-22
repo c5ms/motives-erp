@@ -20,5 +20,6 @@ public class DingProperties {
 
         private String purchase;
         private String production;
+        private String quotation;
     }
 }

@@ -83,5 +83,6 @@ export const SystemPages = {
   
 purchase_approval_mgr: 'approval.purchase',
   production_approval_mgr: 'approval.production',
+  quotation_approval_mgr: 'approval.quotation',
 
 }
