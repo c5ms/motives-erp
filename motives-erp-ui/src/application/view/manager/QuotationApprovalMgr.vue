@@ -116,41 +116,13 @@
       </template>
     </app-grid-view>
 
-    <el-dialog v-model="detailDialogVisible" :close-on-click-modal="false" title="审批详情" width="1000px">
+    <el-dialog v-model="detailDialogVisible" :close-on-click-modal="false" title="审批详情" width="1400px">
       <div v-loading="detailLoading.isLoading" class="approval-detail-content">
         <div v-if="approvalDetail">
-          <approval-detail-basic-info :detail="approvalDetail" />
-
-          <approval-detail-content :detail="approvalDetail" />
-
-          <approval-detail-tasks :detail="approvalDetail" />
-
-          <el-divider content-position="left">抄送人</el-divider>
-          <div v-if="approvalDetail.ccUsers && approvalDetail.ccUsers.length > 0" class="mb-4">
-            <div class="flex flex-wrap gap-3">
-              <div v-for="ccUser in approvalDetail.ccUsers" :key="ccUser.userId" class="flex items-center gap-2">
-                <el-avatar v-if="ccUser.avatar" :src="ccUser.avatar" :size="32" />
-                <el-avatar v-else :size="32">
-                  <span>{{ ccUser.userName?.charAt(0) || '' }}</span>
-                </el-avatar>
-                <span>{{ ccUser.userName || '-' }}</span>
-              </div>
-            </div>
-          </div>
-          <div v-else class="text-gray-500 mb-4">暂无抄送人</div>
-
-          <approval-detail-operations :detail="approvalDetail" />
+          <approval-detail-layout :detail="approvalDetail" :can-operate="canOperateApproval" @comment="handleComment" @forward="handleForward" @execute="handleExecute" />
         </div>
         <div v-else class="text-gray-500">暂无数据</div>
       </div>
-      <template #footer>
-        <div class="flex gap-2">
-          <el-button type="primary" @click="handleComment">审批评论</el-button>
-          <el-button v-if="canOperateApproval" type="primary" @click="handleForward">审批转交</el-button>
-          <el-button v-if="canOperateApproval" type="success" @click="handleExecute('agree')">审批同意</el-button>
-          <el-button v-if="canOperateApproval" type="danger" @click="handleExecute('refuse')">审批拒绝</el-button>
-        </div>
-      </template>
     </el-dialog>
 
     <el-dialog v-model="commentDialogVisible" :close-on-click-modal="false" title="审批评论" width="500px">
@@ -230,10 +202,7 @@ import DingApprovalStatus from '@/application/model/enums/DingApprovalStatus.ts'
 import DingApprovalTaskStatus from '@/application/model/enums/DingApprovalTaskStatus.ts';
 import dingUserApi from '@/application/api/dingUserApi.ts';
 import CustomerCell from '@/application/view/support/cell/CustomerCell.vue';
-import ApprovalDetailBasicInfo from '@/application/view/domain/approval/ApprovalDetailBasicInfo.vue';
-import ApprovalDetailContent from '@/application/view/domain/approval/ApprovalDetailContent.vue';
-import ApprovalDetailTasks from '@/application/view/domain/approval/ApprovalDetailTasks.vue';
-import ApprovalDetailOperations from '@/application/view/domain/approval/ApprovalDetailOperations.vue';
+import ApprovalDetailLayout from '@/application/view/domain/approval/ApprovalDetailLayout.vue';
 import { useAuthentication } from '@/application/store/AuthStore.ts';
 
 const approvalGrid = useDataGrid<DingApprovalDto>();

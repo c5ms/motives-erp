@@ -303,7 +303,7 @@ public class ApprovalService {
     @Transactional(rollbackFor = Exception.class)
     public void execute(DingApprovalExecuteCommand command) {
         Long taskId = getRunningTaskId(command.getProcessInstanceId());
-        dingClient.executeTask(command.getProcessInstanceId(), taskId, command.getResult().name(), null, command.getRemark());
+        dingClient.executeTask(command.getProcessInstanceId(), taskId, command.getResult().name(), ServiceUtils.getDingUser().getUserId(), command.getRemark());
         DingApproval approval = dingApprovalRepository.findByProcessInstanceId(command.getProcessInstanceId());
         refreshFromProcessInstance(approval);
     }
@@ -311,7 +311,7 @@ public class ApprovalService {
     @Transactional(rollbackFor = Exception.class)
     public void forward(DingApprovalForwardCommand command) {
         Long taskId = getRunningTaskId(command.getProcessInstanceId());
-        dingClient.forwardWorkflowTask(command.getProcessInstanceId(), taskId, command.getToUserId(), null, command.getRemark());
+        dingClient.forwardWorkflowTask(command.getProcessInstanceId(), taskId, command.getToUserId(), ServiceUtils.getDingUser().getUserId(), command.getRemark());
         DingApproval approval = dingApprovalRepository.findByProcessInstanceId(command.getProcessInstanceId());
         refreshFromProcessInstance(approval);
     }

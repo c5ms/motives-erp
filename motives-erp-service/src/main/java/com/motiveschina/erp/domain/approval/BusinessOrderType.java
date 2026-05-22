@@ -5,7 +5,8 @@ import com.motiveschina.erp.framework.core.DomainEnum;
 
 public enum BusinessOrderType implements DomainEnum {
     PURCHASE_ORDER,
-    PRODUCTION_CONTRACT;
+    PRODUCTION_CONTRACT,
+    QUOTATION;
 
     public static BusinessOrderType fromProcessCode(String processCode, DingProperties properties) {
         if (properties == null || properties.getCode() == null) {
@@ -16,6 +17,9 @@ public enum BusinessOrderType implements DomainEnum {
         }
         if (processCode.equals(properties.getCode().getProduction())) {
             return PRODUCTION_CONTRACT;
+        }
+        if (processCode.equals(properties.getCode().getQuotation())) {
+            return QUOTATION;
         }
         return null;
     }

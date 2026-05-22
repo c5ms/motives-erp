@@ -58,7 +58,7 @@ public class DingApprovalDetailDto {
     @Schema(description = "业务单据号")
     private String businessOrderNo;
 
-    @Schema(description = "业务单据类型: PURCHASE_ORDER / PRODUCTION_CONTRACT")
+    @Schema(description = "业务单据类型: PURCHASE_ORDER / PRODUCTION_CONTRACT / QUOTATION")
     private String businessOrderType;
 
     @Data
