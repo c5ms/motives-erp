@@ -112,7 +112,7 @@ import AppPanel from '@/framework/component/AppPanel.vue';
 import type { LogisticsAcceptanceDto } from '@/application/model/dto/LogisticsAcceptanceDto';
 import type { ExportOrderDto } from '@/application/model/dto/ExportOrderDto';
 import logisticsAcceptanceApi from '@/application/api/logisticsAcceptanceApi.ts';
-import shipmentOrderApi from '@/application/api/shipmentOrderApi.ts';
+import exportOrderApi from '@/application/api/exportOrderApi.ts';
 import Notifier from '@/framework/util/Notifier.ts';
 import { SystemConsts } from '@/application/common/SystemConsts';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
@@ -220,7 +220,7 @@ const handleSaveActualPacking = async (row: ExportOrderDto) => {
 
   try {
     savingActualPackingId.value = row.id;
-    const updated = await shipmentOrderApi.updateActualPackingNo(row.id, next || undefined);
+    const updated = await exportOrderApi.updateActualPackingNo(row.id, next || undefined);
 
     const idx = requests.value.findIndex(r => r.id === row.id);
     if (idx >= 0) {

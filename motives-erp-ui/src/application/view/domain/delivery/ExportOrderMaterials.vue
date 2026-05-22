@@ -140,7 +140,7 @@ import { Delete, List, Operation, Plus, Refresh } from '@element-plus/icons-vue'
 import AppPanel from '@/framework/component/AppPanel.vue';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
-import shipmentOrderApi from '@/application/api/shipmentOrderApi.ts';
+import exportOrderApi from '@/application/api/exportOrderApi.ts';
 import type { ExportOrderDto } from '@/application/model/dto/ExportOrderDto';
 import type { MaterialShipmentDto } from '@/application/model/dto/MaterialShipmentDto.ts';
 import type { MaterialBatchDto } from '@/application/model/dto/MaterialBatchDto';
@@ -166,7 +166,7 @@ const availableReceiptItems = ref<MaterialBatchDto[]>([]);
 const availableLoading = ref(false);
 const selectedReceiptItems = ref<MaterialBatchDto[]>([]);
 const receiptItemTable = useTemplateRef<TableInstance>('receiptItemTable');
-const shipmentOrder = ref<ExportOrderDto | null>(null);
+const exportOrder = ref<ExportOrderDto | null>(null);
 
 function materialDisplay(material: MaterialBatchDto['material']) {
   if (!material) return '-';
@@ -178,8 +178,8 @@ async function loadMaterials() {
   if (!props.orderId) return;
   try {
     loading.startLoading();
-    materialsList.value = await shipmentOrderApi.listMaterials(props.orderId);
-    shipmentOrder.value = await shipmentOrderApi.getById(props.orderId);
+    materialsList.value = await exportOrderApi.listMaterials(props.orderId);
+    exportOrder.value = await exportOrderApi.getById(props.orderId);
   } finally {
     loading.finishLoading();
   }
@@ -189,7 +189,7 @@ async function loadAvailableReceiptItems() {
   if (!props.orderId) return;
   availableLoading.value = true;
   try {
-    availableReceiptItems.value = await shipmentOrderApi.listAvailableReceiptItems(props.orderId);
+    availableReceiptItems.value = await exportOrderApi.listAvailableReceiptItems(props.orderId);
   } finally {
     availableLoading.value = false;
   }
@@ -201,7 +201,7 @@ async function handleRemove(row: MaterialShipmentDto) {
   try {
     await notifier.messageConfirm('确认从本委托移除该物料出运？');
     loading.startLoading();
-    const saved = await shipmentOrderApi.removeMaterial(props.orderId, id);
+    const saved = await exportOrderApi.removeMaterial(props.orderId, id);
     notifier.messageSuccess('已移除');
     await loadMaterials();
     emit('updated', saved);
@@ -217,7 +217,7 @@ async function confirmAddMaterials() {
   if (!ids.length || !props.orderId) return;
   try {
     loading.startLoading();
-    const saved = await shipmentOrderApi.addMaterials(props.orderId, ids);
+    const saved = await exportOrderApi.addMaterials(props.orderId, ids);
     showReceiptItemSelector.value = false;
     selectedReceiptItems.value = [];
     notifier.messageSuccess('已添加');
@@ -238,7 +238,7 @@ async function handleRecalculatePrices() {
   try {
     await notifier.messageConfirm('确认重新计算所有物料的价格（成本单价、报关单价、清关单价、税率、税金）？');
     loading.startLoading();
-    const saved = await shipmentOrderApi.recalculatePrices(props.orderId);
+    const saved = await exportOrderApi.recalculatePrices(props.orderId);
     await loadMaterials();
     notifier.messageSuccess('价格已重新计算');
     emit('updated', saved);

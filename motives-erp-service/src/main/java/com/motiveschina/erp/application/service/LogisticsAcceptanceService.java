@@ -355,16 +355,16 @@ public class LogisticsAcceptanceService {
     /**
      * 添加委托用：严格解析卖方 companyId。多卖方时直接抛出提示，阻止添加。
      */
-    private Long resolveSellerCompanyIdFromRequestStrict(ExportOrder shipmentOrder) {
-        if (shipmentOrder == null || shipmentOrder.getId() == null) return null;
-        if (shipmentOrder.getGoodType() == GoodType.MATERIAL) {
-            var companyIds = resolveSellerCompanyIdsFromRequest(shipmentOrder);
+    private Long resolveSellerCompanyIdFromRequestStrict(ExportOrder exportOrder) {
+        if (exportOrder == null || exportOrder.getId() == null) return null;
+        if (exportOrder.getGoodType() == GoodType.MATERIAL) {
+            var companyIds = resolveSellerCompanyIdsFromRequest(exportOrder);
             if (companyIds.isEmpty()) return null;
             AssertionUtils.must(companyIds.size() == 1, "该出口单涉及多个采购单公司抬头（卖方不一致），请先拆分委托/物流受理单");
             return companyIds.get(0);
         }
-        if (shipmentOrder.getGoodType() == GoodType.BULK) {
-            var companyIds = resolveSellerCompanyIdsFromRequest(shipmentOrder);
+        if (exportOrder.getGoodType() == GoodType.BULK) {
+            var companyIds = resolveSellerCompanyIdsFromRequest(exportOrder);
             if (companyIds.isEmpty()) return null;
             AssertionUtils.must(companyIds.size() == 1, "该出口单涉及多个加工合同公司抬头（卖方不一致），请先拆分委托/物流受理单");
             return companyIds.get(0);
@@ -493,10 +493,10 @@ public class LogisticsAcceptanceService {
     /**
      * 列表展示用：解析委托涉及的卖方 companyId 列表（允许多值）。
      */
-    private List<Long> resolveSellerCompanyIdsFromRequest(ExportOrder shipmentOrder) {
-        if (shipmentOrder == null || shipmentOrder.getId() == null) return List.of();
-        Long orderId = shipmentOrder.getId();
-        if (shipmentOrder.getGoodType() == GoodType.MATERIAL) {
+    private List<Long> resolveSellerCompanyIdsFromRequest(ExportOrder exportOrder) {
+        if (exportOrder == null || exportOrder.getId() == null) return List.of();
+        Long orderId = exportOrder.getId();
+        if (exportOrder.getGoodType() == GoodType.MATERIAL) {
             return materialShipmentRepository.findByExportOrderId(orderId).stream()
                 .map(MaterialShipment::getPurchaseOrder)
                 .filter(Objects::nonNull)
@@ -506,7 +506,7 @@ public class LogisticsAcceptanceService {
                 .sorted()
                 .toList();
         }
-        if (shipmentOrder.getGoodType() == GoodType.BULK) {
+        if (exportOrder.getGoodType() == GoodType.BULK) {
             return bulkShipmentRepository.findByExportOrderId(orderId).stream()
                 .map(BulkShipment::getProductionSchedule)
                 .filter(Objects::nonNull)

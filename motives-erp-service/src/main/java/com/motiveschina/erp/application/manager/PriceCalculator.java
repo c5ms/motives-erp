@@ -15,7 +15,6 @@ import com.motiveschina.erp.domain.sys.profit.ProfitRate;
 import com.motiveschina.erp.domain.sys.profit.ProfitRateRepository;
 import com.motiveschina.erp.domain.sys.tax.TariffRateList;
 import com.motiveschina.erp.domain.sys.tax.TariffRateeProvider;
-import com.motiveschina.erp.domain.core.model.CustomsProgress;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;

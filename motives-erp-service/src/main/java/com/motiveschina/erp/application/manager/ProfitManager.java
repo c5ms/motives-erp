@@ -759,9 +759,9 @@ public class ProfitManager {
      * 规则：seller/buyer 从关务受理获取
      * </p>
      */
-    private ShipmentProfitLedger buildMaterialProfitLedger(MaterialShipment materialShipment, MaterialBatch receiptItem, ExportOrder shipmentOrder, LocalDate profitDate) {
+    private ShipmentProfitLedger buildMaterialProfitLedger(MaterialShipment materialShipment, MaterialBatch receiptItem, ExportOrder exportOrder, LocalDate profitDate) {
         // 规则：seller/buyer 从关务受理获取
-        var customsAcceptance = findCustomsAcceptance(shipmentOrder);
+        var customsAcceptance = findCustomsAcceptance(exportOrder);
         var seller = customsAcceptance != null ? customsAcceptance.getSeller() : null;
         var buyer = customsAcceptance != null ? customsAcceptance.getBuyer() : null;
         if (seller == null || buyer == null) return null;
@@ -865,9 +865,9 @@ public class ProfitManager {
     /**
      * 查找关务受理
      */
-    private CustomsAcceptance findCustomsAcceptance(ExportOrder shipmentOrder) {
-        if (shipmentOrder == null || shipmentOrder.getCustomsAcceptanceId() == null) return null;
-        return customsAcceptanceRepository.findById(shipmentOrder.getCustomsAcceptanceId()).orElse(null);
+    private CustomsAcceptance findCustomsAcceptance(ExportOrder exportOrder) {
+        if (exportOrder == null || exportOrder.getCustomsAcceptanceId() == null) return null;
+        return customsAcceptanceRepository.findById(exportOrder.getCustomsAcceptanceId()).orElse(null);
     }
 
     /**

@@ -5,12 +5,12 @@ import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.GoodType;
+import com.motiveschina.erp.domain.shipment.order.ExportOrder;
 import com.motiveschina.erp.domain.shipment.singwindow.CusDeclareGood;
 import com.motiveschina.erp.domain.shipment.singwindow.CusDeclareHead;
 import com.motiveschina.erp.domain.shipment.singwindow.CusDeclareHeadRepository;
 import com.motiveschina.erp.domain.shipment.customs.CustomsAcceptance;
 import com.motiveschina.erp.domain.shipment.customs.CustomsAcceptanceFile;
-import com.motiveschina.erp.domain.shipment.order.ExportOrder;
 import com.motiveschina.erp.domain.shipment.order.ExportOrderRepository;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipmentRepository;
@@ -40,8 +40,8 @@ public class CustomsAcceptanceDocumentBuilder {
     private final CusDeclareHeadRepository cusDeclareHeadRepository;
     private final CustomsAcceptanceExportAggregator customsAcceptanceExportAggregator;
 
-    public String buildMaterialGroupKey(Long acceptanceId, ExportOrder shipmentOrder, MaterialShipment shipment) {
-        var invoiceNo = Optional.ofNullable(shipmentOrder.getInvoiceNo()).orElse("");
+    public String buildMaterialGroupKey(Long acceptanceId, ExportOrder exportOrder, MaterialShipment shipment) {
+        var invoiceNo = Optional.ofNullable(exportOrder.getInvoiceNo()).orElse("");
         var split = Optional.ofNullable(shipment.getSplitLabel()).orElse("");
         return acceptanceId + ":MATERIAL:" + invoiceNo + ":" + split;
     }
@@ -132,7 +132,7 @@ public class CustomsAcceptanceDocumentBuilder {
     public CusDeclareHead buildCusDeclareHeadFromMaterialGroup(
         CustomsAcceptance customsAcceptance,
         List<MaterialShipment> group,
-        List<ExportOrder> shipmentOrders
+        List<ExportOrder> exportOrders
     ) {
         if (group == null || group.isEmpty()) {
             return new CusDeclareHead();
@@ -146,8 +146,8 @@ public class CustomsAcceptanceDocumentBuilder {
         head.setTradeName(supplier != null ? supplier.getName() : null);
         head.setFeeCurr(customsAcceptance.getCurrency());
         head.setIeDate(LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
-        if (shipmentOrders != null && !shipmentOrders.isEmpty()) {
-            head.setGoodsPlace(shipmentOrders.stream()
+        if (exportOrders != null && !exportOrders.isEmpty()) {
+            head.setGoodsPlace(exportOrders.stream()
                 .map(ExportOrder::getPortOfLoading)
                 .filter(s -> s != null && !s.isBlank())
                 .distinct()
@@ -201,7 +201,7 @@ public class CustomsAcceptanceDocumentBuilder {
     public CusDeclareHead buildCusDeclareHeadFromBulkGroup(
         CustomsAcceptance customsAcceptance,
         List<BulkShipment> group,
-        List<ExportOrder> shipmentOrders
+        List<ExportOrder> exportOrders
     ) {
         if (group == null || group.isEmpty()) {
             return new CusDeclareHead();
@@ -215,8 +215,8 @@ public class CustomsAcceptanceDocumentBuilder {
         head.setFeeCurr(customsAcceptance.getCurrency());
         head.setIeDate(LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
         head.setTransMode(first.getIncoterms());
-        if (shipmentOrders != null && !shipmentOrders.isEmpty()) {
-            head.setGoodsPlace(shipmentOrders.stream()
+        if (exportOrders != null && !exportOrders.isEmpty()) {
+            head.setGoodsPlace(exportOrders.stream()
                 .map(ExportOrder::getPortOfLoading)
                 .filter(s -> s != null && !s.isBlank())
                 .distinct()

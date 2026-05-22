@@ -168,7 +168,7 @@ import AppDictSelect from '@/framework/component/AppDictSelect.vue';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import BizDictionary from '@/application/dictionary/BizDictionary.ts';
 import CustomsProgress from '@/application/model/enums/CustomsProgress';
-import shipmentOrderApi from '@/application/api/shipmentOrderApi.ts';
+import exportOrderApi from '@/application/api/exportOrderApi.ts';
 import type { ExportOrderDto } from '@/application/model/dto/ExportOrderDto';
 import useDataDetail from '@/framework/util/useDataDetail.ts';
 import notifier from '@/framework/util/Notifier.ts';
@@ -211,7 +211,7 @@ async function load() {
   if (!props.id) return;
   try {
     detail.startLoading();
-    const data = await shipmentOrderApi.getById(props.id);
+    const data = await exportOrderApi.getById(props.id);
     detail.load(data);
   } finally {
     detail.finishLoading();
@@ -233,7 +233,7 @@ async function handleSaveOrder() {
     detail.startWriting();
     const dto = { ...detail.data };
     delete (dto as Record<string, unknown>).bulks;
-    const saved = await shipmentOrderApi.save(dto);
+    const saved = await exportOrderApi.save(dto);
     detail.merge(saved);
     detail.endEdit();
     get(requestFormRef)?.clearValidate();
@@ -248,7 +248,7 @@ async function handleSubmit() {
   try {
     await notifier.messageConfirm('确认提交该出口单？提交后将变为待受理状态。');
     isSubmitting.value = true;
-    const saved = await shipmentOrderApi.submit(props.id);
+    const saved = await exportOrderApi.submit(props.id);
     detail.merge(saved);
     notifier.messageSuccess('已提交');
   } catch (e) {
@@ -263,7 +263,7 @@ async function handleRevoke() {
   try {
     await notifier.messageConfirm('确认撤销该出口单？撤销后变为草稿可继续编辑。');
     isRevoking.value = true;
-    const saved = await shipmentOrderApi.revoke(props.id);
+    const saved = await exportOrderApi.revoke(props.id);
     detail.merge(saved);
     notifier.messageSuccess('已撤销');
   } catch (e) {
@@ -278,7 +278,7 @@ async function handleDelete() {
   try {
     await notifier.messageConfirm('确认删除该出口单？删除后不可恢复。');
     isDeleting.value = true;
-    await shipmentOrderApi.delete(props.id);
+    await exportOrderApi.delete(props.id);
     notifier.messageSuccess('已删除');
     emits('deleted');
   } catch (e) {

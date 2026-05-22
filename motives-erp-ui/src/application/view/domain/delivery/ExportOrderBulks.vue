@@ -102,7 +102,7 @@ import { Delete, Operation, Plus, Refresh } from '@element-plus/icons-vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import utils from '@/framework/util/Utils.ts';
-import shipmentOrderApi from '@/application/api/shipmentOrderApi.ts';
+import exportOrderApi from '@/application/api/exportOrderApi.ts';
 import type { ExportOrderDto } from '@/application/model/dto/ExportOrderDto';
 import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto.ts';
 import { SystemConsts } from '@/application/common/SystemConsts';
@@ -124,7 +124,7 @@ const emit = defineEmits<{ (e: 'updated', dto: ExportOrderDto): void }>();
 
 const loading = useLoading();
 const bulksList = ref<BulkShipmentDto[]>([]);
-const shipmentOrder = ref<ExportOrderDto | null>(null);
+const exportOrder = ref<ExportOrderDto | null>(null);
 const showBulkSelector = ref(false);
 const availableBulks = ref<BulkShipmentDto[]>([]);
 const availableLoading = ref(false);
@@ -135,8 +135,8 @@ async function loadBulks() {
   if (!props.orderId) return;
   try {
     loading.startLoading();
-    bulksList.value = await shipmentOrderApi.listBulks(props.orderId);
-    shipmentOrder.value = await shipmentOrderApi.getById(props.orderId);
+    bulksList.value = await exportOrderApi.listBulks(props.orderId);
+    exportOrder.value = await exportOrderApi.getById(props.orderId);
   } finally {
     loading.finishLoading();
   }
@@ -146,7 +146,7 @@ async function loadAvailableBulks() {
   if (!props.orderId) return;
   availableLoading.value = true;
   try {
-    availableBulks.value = await shipmentOrderApi.listAvailableBulkShipments(props.orderId);
+    availableBulks.value = await exportOrderApi.listAvailableBulkShipments(props.orderId);
   } finally {
     availableLoading.value = false;
   }
@@ -158,7 +158,7 @@ async function handleRemove(row: BulkShipmentDto) {
   try {
     await notifier.messageConfirm('确认从本委托移除该走货计划？');
     loading.startLoading();
-    const saved = await shipmentOrderApi.removeBulk(props.orderId, id);
+    const saved = await exportOrderApi.removeBulk(props.orderId, id);
     notifier.messageSuccess('已移除');
     await loadBulks();
     emit('updated', saved);
@@ -174,7 +174,7 @@ async function confirmAddBulks() {
   if (!ids.length || !props.orderId) return;
   try {
     loading.startLoading();
-    const saved = await shipmentOrderApi.addBulks(props.orderId, ids);
+    const saved = await exportOrderApi.addBulks(props.orderId, ids);
     showBulkSelector.value = false;
     selectedBulks.value = [];
     notifier.messageSuccess('已添加');
@@ -195,7 +195,7 @@ async function handleRecalculatePrices() {
   try {
     await notifier.messageConfirm('确认重新计算所有走货计划的价格（成本单价、报关单价、清关单价、税率、税金）？');
     loading.startLoading();
-    const saved = await shipmentOrderApi.recalculatePrices(props.orderId);
+    const saved = await exportOrderApi.recalculatePrices(props.orderId);
     await loadBulks();
     notifier.messageSuccess('价格已重新计算');
     emit('updated', saved);

@@ -13,25 +13,25 @@ import java.util.Objects;
 @Component
 public class CustomsAcceptanceExportAggregator {
 
-    public RequestHeaderAgg aggregateRequestHeader(List<ExportOrder> shipmentOrders) {
-        if (shipmentOrders == null || shipmentOrders.isEmpty()) {
+    public RequestHeaderAgg aggregateRequestHeader(List<ExportOrder> exportOrders) {
+        if (exportOrders == null || exportOrders.isEmpty()) {
             return new RequestHeaderAgg(null, null, null);
         }
-        String shipFrom = shipmentOrders.stream()
+        String shipFrom = exportOrders.stream()
             .map(ExportOrder::getPortOfLoading)
             .filter(s -> s != null && !s.isBlank())
             .distinct()
             .sorted()
             .reduce((a, b) -> a + "/" + b)
             .orElse(null);
-        String destination = shipmentOrders.stream()
+        String destination = exportOrders.stream()
             .map(ExportOrder::getPortOfDestination)
             .filter(s -> s != null && !s.isBlank())
             .distinct()
             .sorted()
             .reduce((a, b) -> a + "/" + b)
             .orElse(null);
-        String transportMode = shipmentOrders.stream()
+        String transportMode = exportOrders.stream()
             .map(ExportOrder::getTransportType)
             .filter(Objects::nonNull)
             .map(Enum::name)

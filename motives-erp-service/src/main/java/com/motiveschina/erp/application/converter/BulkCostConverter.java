@@ -392,8 +392,8 @@ public class BulkCostConverter {
             if (exportOrderId != null) {
                 var requestOpt = shipmentOrderRepository.findById(exportOrderId);
                 if (requestOpt.isPresent()) {
-                    ExportOrder shipmentOrder = requestOpt.get();
-                    Long logisticsAcceptanceId = shipmentOrder.getLogisticsAcceptanceId();
+                    ExportOrder exportOrder = requestOpt.get();
+                    Long logisticsAcceptanceId = exportOrder.getLogisticsAcceptanceId();
                     if (logisticsAcceptanceId != null) {
                         var bookingOpt = logisticsAcceptanceRepository.findById(logisticsAcceptanceId);
                         if (bookingOpt.isPresent() && bookingOpt.get().getNo() != null) {

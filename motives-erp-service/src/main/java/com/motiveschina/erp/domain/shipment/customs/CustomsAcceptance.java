@@ -113,8 +113,8 @@ public class CustomsAcceptance extends AbstractDomainRoot {
         this.status = CustomsAcceptanceStatus.DRAFT;
     }
 
-    public void updateFromRequests(Collection<ExportOrder> shipmentOrders) {
-        if (shipmentOrders == null || shipmentOrders.isEmpty()) {
+    public void updateFromRequests(Collection<ExportOrder> exportOrders) {
+        if (exportOrders == null || exportOrders.isEmpty()) {
             this.totalGrossWeight = BigDecimal.ZERO;
             this.totalNetWeight = BigDecimal.ZERO;
             this.totalCarton = 0;
@@ -124,33 +124,33 @@ public class CustomsAcceptance extends AbstractDomainRoot {
             this.invoiceNos = new ArrayList<>();
             return;
         }
-        this.totalGrossWeight = shipmentOrders.stream()
+        this.totalGrossWeight = exportOrders.stream()
             .map(ExportOrder::getTotalGrossWeight)
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
-        this.totalNetWeight = shipmentOrders.stream()
+        this.totalNetWeight = exportOrders.stream()
             .map(ExportOrder::getTotalNetWeight)
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
-        this.totalCarton = shipmentOrders.stream()
+        this.totalCarton = exportOrders.stream()
             .map(ExportOrder::getTotalCarton)
             .filter(Objects::nonNull)
             .mapToInt(Integer::intValue)
             .sum();
-        this.totalVolume = shipmentOrders.stream()
+        this.totalVolume = exportOrders.stream()
             .map(ExportOrder::getTotalVolume)
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
-        this.totalValue = shipmentOrders.stream()
+        this.totalValue = exportOrders.stream()
             .map(ExportOrder::getTotalValue)
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
-        this.totalContainerQuantity = shipmentOrders.stream()
+        this.totalContainerQuantity = exportOrders.stream()
             .map(ExportOrder::getContainerQuantity)
             .filter(Objects::nonNull)
             .mapToInt(Integer::intValue)
             .sum();
-        this.invoiceNos = shipmentOrders.stream()
+        this.invoiceNos = exportOrders.stream()
             .map(ExportOrder::getInvoiceNos)
             .filter(Objects::nonNull)
             .flatMap(List::stream)

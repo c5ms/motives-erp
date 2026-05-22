@@ -45,9 +45,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.util.*;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -570,33 +568,33 @@ public class ExportOrderService {
         return shipmentOrderConverter.toDto(order);
     }
 
-    private void validateRequiredFieldsBeforeSubmit(ExportOrder shipmentOrder) {
-        if (shipmentOrder.getShipmentProgress() != ShipmentProgress.NA) {
-            AssertionUtils.must(shipmentOrder.getTransportType() != null, "需要出运时运输方式必填");
-            AssertionUtils.must(shipmentOrder.getDeliveryDate() != null, "需要出运时交付日期必填");
-            AssertionUtils.must(StringUtils.isNotBlank(shipmentOrder.getPortOfLoading()), "需要出运时起运港必填");
-            AssertionUtils.must(StringUtils.isNotBlank(shipmentOrder.getPortOfDestination()), "需要出运时目的港必填");
+    private void validateRequiredFieldsBeforeSubmit(ExportOrder exportOrder) {
+        if (exportOrder.getShipmentProgress() != ShipmentProgress.NA) {
+            AssertionUtils.must(exportOrder.getTransportType() != null, "需要出运时运输方式必填");
+            AssertionUtils.must(exportOrder.getDeliveryDate() != null, "需要出运时交付日期必填");
+            AssertionUtils.must(StringUtils.isNotBlank(exportOrder.getPortOfLoading()), "需要出运时起运港必填");
+            AssertionUtils.must(StringUtils.isNotBlank(exportOrder.getPortOfDestination()), "需要出运时目的港必填");
         }
 
-        if (shipmentOrder.getCustomsProgress() != CustomsProgress.NA && shipmentOrder.getCustomsProgress() != CustomsProgress.NONE) {
-            AssertionUtils.must(shipmentOrder.getCustomsType() != null, "需要报关时报关方向必填");
-            AssertionUtils.must(StringUtils.isNotBlank(shipmentOrder.getCustomMaster()), "需要报关时申报地海关必填");
-            AssertionUtils.must(StringUtils.isNotBlank(shipmentOrder.getIeCustom()), "需要报关时进出境海关必填");
-            AssertionUtils.must(StringUtils.isNotBlank(shipmentOrder.getDepartureCountry()), "需要报关时启运国必填");
-            AssertionUtils.must(StringUtils.isNotBlank(shipmentOrder.getDestinationCountry()), "需要报关时目的国必填");
+        if (exportOrder.getCustomsProgress() != CustomsProgress.NA && exportOrder.getCustomsProgress() != CustomsProgress.NONE) {
+            AssertionUtils.must(exportOrder.getCustomsType() != null, "需要报关时报关方向必填");
+            AssertionUtils.must(StringUtils.isNotBlank(exportOrder.getCustomMaster()), "需要报关时申报地海关必填");
+            AssertionUtils.must(StringUtils.isNotBlank(exportOrder.getIeCustom()), "需要报关时进出境海关必填");
+            AssertionUtils.must(StringUtils.isNotBlank(exportOrder.getDepartureCountry()), "需要报关时启运国必填");
+            AssertionUtils.must(StringUtils.isNotBlank(exportOrder.getDestinationCountry()), "需要报关时目的国必填");
         }
 
         // 规则：customsProgress == PENDING 时，报关日期必须非空
-        if (shipmentOrder.getCustomsProgress() == CustomsProgress.PENDING) {
-            AssertionUtils.mustNotNull(shipmentOrder.getCustomsDate(), "报关日期不能为空");
+        if (exportOrder.getCustomsProgress() == CustomsProgress.PENDING) {
+            AssertionUtils.mustNotNull(exportOrder.getCustomsDate(), "报关日期不能为空");
         }
     }
 
-    private void validateSellerConsistencyBeforeSubmit(ExportOrder shipmentOrder) {
-        var seller = shipmentOrder.getSeller();
+    private void validateSellerConsistencyBeforeSubmit(ExportOrder exportOrder) {
+        var seller = exportOrder.getSeller();
 
-        if (shipmentOrder.getGoodType() == GoodType.BULK) {
-            var bulkShipments = bulkShipmentRepository.findByExportOrderId(shipmentOrder.getId());
+        if (exportOrder.getGoodType() == GoodType.BULK) {
+            var bulkShipments = bulkShipmentRepository.findByExportOrderId(exportOrder.getId());
             for (var ship : bulkShipments) {
                 var contract = ship.getProductionSchedule().getContract();
                 var contractCompany = contract.getCompany();
@@ -608,8 +606,8 @@ public class ExportOrderService {
             }
         }
 
-        if (shipmentOrder.getGoodType() == GoodType.MATERIAL) {
-            var materialShipments = materialShipmentRepository.findByExportOrderId(shipmentOrder.getId());
+        if (exportOrder.getGoodType() == GoodType.MATERIAL) {
+            var materialShipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId());
             for (var shipment : materialShipments) {
                 var purchaseOrder = shipment.getPurchaseOrder();
                 var contractCompany = purchaseOrder.getCompany();

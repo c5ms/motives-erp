@@ -47,11 +47,11 @@ public class LogisticsAcceptanceConverter {
         if (booking.getBuyer() == null || !booking.getBuyer().getIsOverseas()) {
             return null;
         }
-        List<ExportOrder> shipmentOrders = shipmentOrderRepository.findByLogisticsAcceptanceId(booking.getId());
-        if (shipmentOrders.isEmpty()) {
+        List<ExportOrder> exportOrders = shipmentOrderRepository.findByLogisticsAcceptanceId(booking.getId());
+        if (exportOrders.isEmpty()) {
             return null;
         }
-        List<Long> requestIds = shipmentOrders.stream().map(ExportOrder::getId).toList();
+        List<Long> requestIds = exportOrders.stream().map(ExportOrder::getId).toList();
         List<MaterialShipment> shipments = materialShipmentRepository.findByExportOrderIdIn(requestIds);
         return shipments.stream()
             .map(MaterialShipment::getTotalAmount)

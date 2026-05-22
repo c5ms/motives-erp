@@ -35,7 +35,7 @@
         </template>
       </el-table-column>
       <el-table-column label="出口单号" width="140">
-        <template #default="{row}">{{ row.shipment.shipmentOrder?.no ?? '-' }}</template>
+        <template #default="{row}">{{ row.shipment.exportOrder?.no ?? '-' }}</template>
       </el-table-column>
       <el-table-column label="走货发票号" width="140">
         <template #default="{row}">{{ row.shipment.invoiceNo ?? '-' }}</template>
@@ -214,7 +214,7 @@ import type {MaterialShipmentDto} from "@/application/model/dto/MaterialShipment
 import type {ExportOrderDto} from "@/application/model/dto/ExportOrderDto"
 import type {LogisticsFeeAllocationDto} from "@/application/api/logisticsAcceptanceApi.ts";
 import logisticsAcceptanceApi from "@/application/api/logisticsAcceptanceApi.ts";
-import shipmentOrderApi from "@/application/api/shipmentOrderApi.ts";
+import exportOrderApi from "@/application/api/exportOrderApi.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import BizDictionary from "@/application/dictionary/BizDictionary.ts";
 import { SystemConsts } from "@/application/common/SystemConsts";
@@ -234,7 +234,7 @@ const shipments = ref<BulkShipmentDto[]>([]);
 const materialShipments = ref<MaterialShipmentDto[]>([]);
 const feeAllocations = ref<Record<number, LogisticsFeeAllocationDto[]>>({});
 const materialFeeAllocations = ref<Record<number, LogisticsFeeAllocationDto[]>>({});
-const shipmentOrders = ref<ExportOrderDto[]>([]);
+const exportOrders = ref<ExportOrderDto[]>([]);
 
 interface ShipmentWithCosts {
   id: number;
@@ -284,10 +284,10 @@ const loadShipments = async () => {
     // 加载出口单数据用于税率查询
     const requestIds = materialShipments.value.map(s => s.exportOrderId).filter(Boolean) as number[];
     if (requestIds.length > 0) {
-      const requests = await Promise.all(requestIds.map(id => shipmentOrderApi.getById(id)));
-      shipmentOrders.value = requests.filter(Boolean) as ExportOrderDto[];
+      const requests = await Promise.all(requestIds.map(id => exportOrderApi.getById(id)));
+      exportOrders.value = requests.filter(Boolean) as ExportOrderDto[];
     } else {
-      shipmentOrders.value = [];
+      exportOrders.value = [];
     }
   } else {
     shipments.value = await logisticsAcceptanceApi.listBulkShipments(props.booking.id);
@@ -297,7 +297,7 @@ const loadShipments = async () => {
       feeAllocations.value = {};
     }
     // 从大货出运获取出口单数据
-    shipmentOrders.value = shipments.value.map(s => s.shipmentOrder).filter(Boolean) as ExportOrderDto[];
+    exportOrders.value = shipments.value.map(s => s.exportOrder).filter(Boolean) as ExportOrderDto[];
   }
 };
 
