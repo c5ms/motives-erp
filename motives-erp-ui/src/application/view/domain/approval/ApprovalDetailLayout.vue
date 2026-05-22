@@ -34,9 +34,9 @@
         <div class="approval-detail-scroll">
           <div class="mb-4">
             <div class="font-semibold mb-2 text-gray-700">审批流程</div>
-            <div v-if="detail.tasks && detail.tasks.length > 0">
-              <el-table :data="detail.tasks" border size="small">
-                <el-table-column label="处理人" width="150">
+            <div v-if="timeline.length > 0">
+              <el-table :data="timeline" border size="small">
+                <el-table-column label="处理人" width="80" header-align="center">
                   <template #default="{ row }">
                     <div class="flex items-center gap-2">
                       <el-avatar v-if="row.avatar" :size="24" :src="row.avatar" />
@@ -47,64 +47,36 @@
                     </div>
                   </template>
                 </el-table-column>
-                <el-table-column label="状态" width="100">
+                <el-table-column label="操作详情" min-width="140" header-align="center">
                   <template #default="{ row }">
-                    <el-tag :type="getTaskStatusTagType(row.taskStatus)" size="small">
-                      {{ DingApprovalTaskStatus[row.taskStatus as keyof typeof DingApprovalTaskStatus]?.label || row.taskStatus }}
-                    </el-tag>
+                    <span v-if="row.type === 'task'">
+                      <el-tag type="primary" size="small">审批</el-tag>
+                      <el-tag :type="getTaskStatusTagType(row.status)" size="small" class="ml-1">
+                        {{ DingApprovalTaskStatus[row.status as keyof typeof DingApprovalTaskStatus]?.label || row.status }}
+                      </el-tag>
+                      <span v-if="row.result" class="ml-1">
+                        → {{ DingApprovalTaskResult[row.result as keyof typeof DingApprovalTaskResult]?.label || row.result }}
+                      </span>
+                    </span>
+                    <span v-else>
+                      <el-tag type="success" size="small">操作</el-tag>
+                      <span class="ml-1">{{ DingApprovalOperationType[row.operationType as keyof typeof DingApprovalOperationType]?.label || row.operationType }}</span>
+                    </span>
                   </template>
                 </el-table-column>
-                <el-table-column label="结果" width="80">
+                <el-table-column label="时间" width="140" header-align="center">
                   <template #default="{ row }">
-                    {{ DingApprovalTaskResult[row.taskResult as keyof typeof DingApprovalTaskResult]?.label || '-' }}
+                    {{ formatTimestamp(row.time) }}
                   </template>
                 </el-table-column>
-                <el-table-column label="时间" min-width="140">
-                  <template #default="{ row }">
-                    <div class="text-xs">
-                      <div v-if="row.createTime">创建: {{ formatTimestamp(row.createTime) }}</div>
-                      <div v-if="row.finishTime">完成: {{ formatTimestamp(row.finishTime) }}</div>
-                    </div>
-                  </template>
-                </el-table-column>
-              </el-table>
-            </div>
-            <div v-else class="text-gray-500 text-sm">暂无审批流程</div>
-          </div>
-
-          <div class="mb-4">
-            <div class="font-semibold mb-2 text-gray-700">操作记录</div>
-            <div v-if="detail.operationRecords && detail.operationRecords.length > 0">
-              <el-table :data="detail.operationRecords" border size="small">
-                <el-table-column label="操作人" width="150">
-                  <template #default="{ row }">
-                    <div class="flex items-center gap-2">
-                      <el-avatar v-if="row.avatar" :size="24" :src="row.avatar" />
-                      <el-avatar v-else :size="24">
-                        <span>{{ row.userName?.charAt(0) || '' }}</span>
-                      </el-avatar>
-                      <span>{{ row.userName || '-' }}</span>
-                    </div>
-                  </template>
-                </el-table-column>
-                <el-table-column label="操作" width="100">
-                  <template #default="{ row }">
-                    {{ DingApprovalOperationType[row.operationType as keyof typeof DingApprovalOperationType]?.label || row.operationType }}
-                  </template>
-                </el-table-column>
-                <el-table-column label="时间" min-width="140">
-                  <template #default="{ row }">
-                    {{ formatTimestamp(row.date) }}
-                  </template>
-                </el-table-column>
-                <el-table-column label="备注" min-width="150" show-overflow-tooltip>
+                <el-table-column label="备注" min-width="100" show-overflow-tooltip>
                   <template #default="{ row }">
                     {{ row.remark || '-' }}
                   </template>
                 </el-table-column>
               </el-table>
             </div>
-            <div v-else class="text-gray-500 text-sm">暂无操作记录</div>
+            <div v-else class="text-gray-500 text-sm">暂无审批流程和操作记录</div>
           </div>
           <div>
             <div class="font-semibold mb-2 text-gray-700">抄送人</div>
@@ -132,7 +104,7 @@
 </template>
 
 <script lang="ts" setup>
-import { onMounted, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import type { DingApprovalDetailDto } from '@/application/model/dto/DingApprovalDetailDto';
 import type { PurchaseOrderDto } from '@/application/model/dto/PurchaseOrderDto';
 import type { ProductionContractDto } from '@/application/model/dto/ProductionContractDto';
@@ -161,6 +133,54 @@ const emit = defineEmits<{
 
 const businessOrderData = ref<PurchaseOrderDto | ProductionContractDto | BulkQuotationDto | null>(null);
 const loading = ref(false);
+
+interface TimelineItem {
+  time: number;
+  userName?: string;
+  avatar?: string;
+  type: 'task' | 'operation';
+  status?: string;
+  result?: string;
+  operationType?: string;
+  remark?: string;
+}
+
+const timeline = computed<TimelineItem[]>(() => {
+  const items: TimelineItem[] = [];
+  
+  if (props.detail.tasks) {
+    for (const task of props.detail.tasks) {
+      const time = task.finishTime || task.createTime;
+      if (time) {
+        items.push({
+          time,
+          userName: task.userName,
+          avatar: task.avatar,
+          type: 'task',
+          status: task.taskStatus,
+          result: task.taskResult,
+        });
+      }
+    }
+  }
+  
+  if (props.detail.operationRecords) {
+    for (const record of props.detail.operationRecords) {
+      if (record.date) {
+        items.push({
+          time: record.date,
+          userName: record.userName,
+          avatar: record.avatar,
+          type: 'operation',
+          operationType: record.operationType,
+          remark: record.remark,
+        });
+      }
+    }
+  }
+  
+  return items.sort((a, b) => a.time - b.time);
+});
 
 const formatTimestamp = (timestamp?: number): string => {
   if (!timestamp) return '-';
