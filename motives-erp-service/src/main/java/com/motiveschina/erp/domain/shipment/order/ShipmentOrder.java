@@ -259,7 +259,7 @@ public class ShipmentOrder extends AbstractDomainRoot {
             .filter(java.util.Objects::nonNull)
             .toList();
         // 兼容字段：取首条走货发票号
-        this.invoiceNo = this.invoiceNos != null && !this.invoiceNos.isEmpty() ? this.invoiceNos.get(0) : null;
+        this.invoiceNo = !this.invoiceNos.isEmpty() ? this.invoiceNos.get(0) : null;
     }
 
     public void updateFromMaterialShipments(Collection<MaterialShipment> materialShipments) {
