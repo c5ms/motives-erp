@@ -11,8 +11,8 @@
         <app-grid-param label="供应商">
           <supplier-select-v2 v-model="params.query.supplierId" clearable placeholder="全部" />
         </app-grid-param>
-        <app-grid-param label="合同编号">
-          <el-input v-model="params.query.contractNo" clearable placeholder="请输入合同编号" />
+        <app-grid-param label="采购单号">
+          <el-input v-model="params.query.contractNo" clearable placeholder="请输入采购单号" />
         </app-grid-param>
         <app-grid-param label="收料单号">
           <el-input v-model="params.query.receiptNo" clearable placeholder="请输入收料单号" />
@@ -46,7 +46,7 @@
               {{ row.purchaseOrder?.customer?.shortName }}
             </template>
           </el-table-column>
-          <el-table-column label="合同编号" prop="purchaseOrder.no" min-width="120" />
+          <el-table-column label="采购单号" prop="purchaseOrder.no" min-width="120" />
           <el-table-column label="币种" prop="purchaseOrder.currency" align="center" width="72" :formatter="appGridFormatter.dict(BizDictionary.Currency)" />
           <el-table-column label="物料类别" prop="purchaseOrder.materialCategory" align="center" width="88" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)" />
           <el-table-column label="收料单数" align="center" width="80">

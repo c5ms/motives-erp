@@ -7,7 +7,7 @@ import com.motiveschina.erp.application.manager.CostManager;
 import com.motiveschina.erp.application.manager.GarmentInvoiceCounterpartManager;
 import com.motiveschina.erp.application.manager.ProfitManager;
 import com.motiveschina.erp.application.model.command.BulkCostSaveCommand;
-import com.motiveschina.erp.application.model.command.BulkShipmentTariffRateCommand;
+
 import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.BulkCostQuery;
 import com.motiveschina.erp.domain.bulk.cost.*;
@@ -219,7 +219,9 @@ public class BulkCostService {
 
         costManager.revokeBulkCost(cost);
         for (var shipment : shipments) {
-            profitManager.revokeProfitLedgers(shipment);
+            if (Boolean.TRUE.equals(shipment.getIsProfitLedgered())) {
+                profitManager.revokeProfitLedgers(shipment);
+            }
         }
 
         cost.setStatus(BulkCostStatus.DRAFT);
@@ -289,35 +291,7 @@ public class BulkCostService {
         saveShipments(shipments);
     }
 
-    @Transactional(rollbackFor = Exception.class)
-    public BulkCostDto updateTariffRates(Long costId, List<BulkShipmentTariffRateCommand> commands) {
-        AssertionUtils.must(costId != null, "成本单ID不能为空");
-        AssertionUtils.must(commands != null && !commands.isEmpty(), "关税税率数据不能为空");
-
-        var cost = costRepository.require(costId, "成本单不存在");
-        AssertionUtils.must(cost.getStatus() == BulkCostStatus.DRAFT, "只有草稿可编辑");
-
-        var shipments = shipmentRepository.findByBulkCost_Id(costId);
-        processUpdateTariffRates(cost, shipments, commands);
-
-        costRepository.save(cost);
-        return converter.toDto(cost);
-    }
-
-    private void processUpdateTariffRates(BulkCost cost, List<BulkShipment> shipments, List<BulkShipmentTariffRateCommand> commands) {
-        Map<Long, BulkShipment> shipmentMap = shipments.stream().collect(Collectors.toMap(BulkShipment::getId, s -> s));
-
-        for (var cmd : commands) {
-            var shipment = shipmentMap.get(cmd.getShipmentId());
-            if (shipment != null && cmd.getTariffRate() != null) {
-                shipment.setTariffRate(cmd.getTariffRate());
-            }
-        }
-
-        calculateFobAmounts(cost, shipments);
-        saveShipments(shipments);
-        cost.calculateProfit();
-    }
+    
 
     @Transactional(rollbackFor = Exception.class)
     public BulkCostDto recalculate(Long costId) {
@@ -876,8 +850,7 @@ public class BulkCostService {
     }
 
     // 公式：FOB金额(USD) = 物料成本(USD) + 加工成本(USD)
-    // 规则：报关单价使用出运订舱计算的值，不再重新计算
-    // 公式：报关税金(USD) = 报关单价 × 报关税率 × 出货数量（报关单价为空时跳过）
+    // 规则：报关单价、关税税率、关税金额使用出运委托计算的值，不再重新计算
     private void calculateFobAmounts(BulkCost cost, List<BulkShipment> shipments) {
         if (shipments.isEmpty()) return;
 
@@ -888,25 +861,9 @@ public class BulkCostService {
             // 公式：FOB金额(USD) = 物料成本(USD) + 加工成本(USD)
             var fobAmountUsd = materialCostUsd.add(processingCostUsd);
             shipment.setFobAmountUsd(fobAmountUsd);
-
-            // 规则：报关单价使用出运订舱计算的值，不再重新计算
-            var customsUnitPrice = shipment.getCustomsUnitPrice();
-
-            // 公式：报关税金(USD) = 报关单价 × 报关税率 × 出货数量
-            // 规则：报关单价为空时跳过计算
-            if (customsUnitPrice != null && NumberUtil.isGreater(customsUnitPrice, BigDecimal.ZERO)) {
-                var shipQuantity = shipment.getShipQuantity() != null && shipment.getShipQuantity() > 0
-                    ? BigDecimal.valueOf(shipment.getShipQuantity()) : null;
-                if (shipQuantity != null) {
-                    var tariffRate = shipment.getTariffRate() != null ? shipment.getTariffRate() : BigDecimal.ZERO;
-                    var tariffAmount = customsUnitPrice.multiply(tariffRate)
-                        .multiply(shipQuantity)
-                        .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
-                    shipment.setTariffAmount(tariffAmount);
-                }
-            }
         }
 
+        // 规则：关税金额来自出运委托计算，直接汇总
         var totalCustomsTaxUsd = shipments.stream()
             .map(s -> s.getTariffAmount() != null ? s.getTariffAmount() : BigDecimal.ZERO)
             .reduce(BigDecimal.ZERO, BigDecimal::add);

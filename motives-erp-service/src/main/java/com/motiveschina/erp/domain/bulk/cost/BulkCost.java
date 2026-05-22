@@ -128,7 +128,7 @@ public class BulkCost extends AbstractDomainRoot {
     @Column(name = "foreign_exchange_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal foreignExchangeAmount = BigDecimal.ZERO;
 
-    // 利润（美元）= 收汇金额 - 美金成本合计
+    // 利润（美元）= 收汇金额 - 总成本(USD)
     @Column(name = "profit", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal profit;
 
