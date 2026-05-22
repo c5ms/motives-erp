@@ -1,13 +1,9 @@
-export interface ExportOrderQuery {
+export interface ShipmentOrderQuery {
   no?: string;
-  customsType?: string;
-  bulkOrderNo?: string;
-  invoiceNo?: string;
+  loadingNo?: string;
   customerId?: number;
-  portOfLoading?: string;
-  portOfDestination?: string;
+  goodType?: string;
+  status?: string;
   deliveryDateFrom?: string;
   deliveryDateTo?: string;
-  status?: string;
-  customsProgress?: string;
 }

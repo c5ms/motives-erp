@@ -1,0 +1,62 @@
+package com.motiveschina.erp.domain.shipment.order;
+
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.model.GoodType;
+import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.FieldNameConstants;
+
+import java.math.BigDecimal;
+
+@Table(name = "shipment_order_good")
+@Entity
+@Getter
+@Setter
+@FieldNameConstants
+public class ShipmentOrderGood extends AbstractDomainRoot {
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "shipment_order_id", nullable = false)
+    private ShipmentOrder shipmentOrder;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "good_type", length = 20)
+    private GoodType goodType;
+
+    @Column(name = "packing_unit", length = 50)
+    private String packingUnit;
+
+    @Column(name = "estimated_qty")
+    private Integer estimatedQty;
+
+    @Column(name = "estimated_weight", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal estimatedWeight;
+
+    @Column(name = "estimated_volume", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal estimatedVolume;
+
+    @Column(name = "actual_qty")
+    private Integer actualQty;
+
+    @Column(name = "actual_weight", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal actualWeight;
+
+    @Column(name = "actual_volume", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal actualVolume;
+
+    @Column(name = "is_loaded", nullable = false)
+    private Boolean isLoaded = false;
+
+    @PrePersist
+    @PreUpdate
+    public void tidy() {
+        if (this.isLoaded == null) {
+            this.isLoaded = false;
+        }
+        if (this.shipmentOrder != null && this.goodType == null) {
+            this.goodType = this.shipmentOrder.getGoodType();
+        }
+    }
+}

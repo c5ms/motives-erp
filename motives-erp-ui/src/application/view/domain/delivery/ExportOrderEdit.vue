@@ -151,8 +151,8 @@
         </div>
       </app-panel>
 
-      <shipment-order-bulks v-if="detail.data?.id && detail.data?.deliveryType === 'BULK'" :can-edit="canEdit" :order="detail.data" :order-id="detail.data.id" @updated="dto => detail.merge(dto)" />
-      <shipment-order-materials v-if="detail.data?.id && detail.data?.deliveryType === 'MATERIAL'" :can-edit="canEdit" :order="detail.data" :order-id="detail.data.id" @updated="dto => detail.merge(dto)" />
+      <shipment-order-bulks v-if="detail.data?.id && detail.data?.deliveryType === 'BULK'" :can-edit="canEdit" :order="detail.data" :order-id="detail.data.id" @updated="(dto: ExportOrderDto) => detail.merge(dto)" />
+      <shipment-order-materials v-if="detail.data?.id && detail.data?.deliveryType === 'MATERIAL'" :can-edit="canEdit" :order="detail.data" :order-id="detail.data.id" @updated="(dto: ExportOrderDto) => detail.merge(dto)" />
     </div>
   </app-page>
 </template>

@@ -1,0 +1,41 @@
+import client from '@/framework/util/apiClient.ts';
+import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
+import type { ShipmentOrderQuery } from '@/application/model/query/ShipmentOrderQuery';
+import type { ShipmentOrderGoodDto } from '@/application/model/dto/ShipmentOrderGoodDto';
+import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
+
+const shipmentOrderApi = {
+  getById(id: number) {
+    return client.get<ShipmentOrderDto>(`shipmentOrder.getById?id=${id}`);
+  },
+
+  query(query: ShipmentOrderQuery, page: PageQuery) {
+    return client.get<PageResult<ShipmentOrderDto>>('shipmentOrder.query', { ...query, ...page });
+  },
+
+  save(dto: ShipmentOrderDto) {
+    return client.post<ShipmentOrderDto>('shipmentOrder.save', dto);
+  },
+
+  submit(id: number) {
+    return client.post<ShipmentOrderDto>(`shipmentOrder.submit?id=${id}`);
+  },
+
+  delete(id: number) {
+    return client.post<void>(`shipmentOrder.delete?id=${id}`);
+  },
+
+  revoke(id: number) {
+    return client.post<ShipmentOrderDto>(`shipmentOrder.revoke?id=${id}`);
+  },
+
+  saveGoods(orderId: number, goods: ShipmentOrderGoodDto[]) {
+    return client.post<ShipmentOrderDto>(`shipmentOrder.saveGoods?orderId=${orderId}`, goods);
+  },
+
+  deleteGoods(orderId: number, goodIds: number[]) {
+    return client.post<void>(`shipmentOrder.deleteGoods?orderId=${orderId}`, goodIds);
+  },
+};
+
+export default shipmentOrderApi;
