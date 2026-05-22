@@ -56,9 +56,6 @@
       <el-table-column label="加贸手册号" width="130" show-overflow-tooltip>
         <template #default="{ row }">{{ row.emlHead?.emlNo ?? '-' }}</template>
       </el-table-column>
-      <el-table-column label="送仓编号" width="120" show-overflow-tooltip>
-        <template #default="{ row }">{{ row.warehouseNo ?? '-' }}</template>
-      </el-table-column>
       <el-table-column label="计划数量" prop="expectedQty" width="110" align="right" :formatter="appGridFormatter.number(3)" />
       <el-table-column label="出运数量" prop="shipQuantity" width="110" align="right" :formatter="appGridFormatter.number(3)" />
       <el-table-column label="采购单位" prop="material.purchaseUnit" width="85" align="center" :formatter="appGridFormatter.dict(BizDictionary.MaterialUnit)" />

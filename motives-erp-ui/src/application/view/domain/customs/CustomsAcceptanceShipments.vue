@@ -208,9 +208,6 @@
       <el-table-column label="往来账户" width="120" show-overflow-tooltip>
         <template #default="{ row }">{{ row.company?.shortName ?? '-' }}</template>
       </el-table-column>
-      <el-table-column label="送仓编号" width="120" show-overflow-tooltip>
-        <template #default="{ row }">{{ row.warehouseNo ?? '-' }}</template>
-      </el-table-column>
       <el-table-column label="收料单号" width="120">
         <template #default="{ row }">{{ row.materialBatch?.materialReceiptNo ?? '-' }}</template>
       </el-table-column>

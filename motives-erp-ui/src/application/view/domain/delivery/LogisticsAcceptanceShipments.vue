@@ -170,9 +170,6 @@
       <el-table-column label="加贸手册号" width="130" show-overflow-tooltip>
         <template #default="{ row }">{{ row.shipment.emlHead?.emlNo ?? '-' }}</template>
       </el-table-column>
-      <el-table-column label="送仓编号" width="120" show-overflow-tooltip>
-        <template #default="{ row }">{{ row.shipment.warehouseNo ?? '-' }}</template>
-      </el-table-column>
       <el-table-column label="出运数量" prop="shipment.shipQuantity" width="110" align="right" :formatter="appGridFormatter.number(3)" />
       <el-table-column label="采购单位" prop="shipment.material.purchaseUnit" width="85" align="center" :formatter="appGridFormatter.dict(BizDictionary.MaterialUnit)" />
       <el-table-column label="品牌" width="120" show-overflow-tooltip>

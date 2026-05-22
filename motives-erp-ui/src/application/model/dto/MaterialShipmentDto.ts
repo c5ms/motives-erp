@@ -25,7 +25,6 @@ export interface MaterialShipmentDto {
   bulkOrder?: Partial<BulkOrderDto>;
   customer?: Partial<CustomerDto>;
   style?: Partial<StyleDto>;
-  warehouseNo?: string;
   expectedQty?: number;
   shipQuantity?: number;
   totalGrossWeight?: number;

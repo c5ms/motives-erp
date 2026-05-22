@@ -1,7 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.*;
-import com.motiveschina.erp.domain.core.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -56,9 +55,6 @@ public class MaterialShipmentDto {
 
     @Schema(description = "关联款式", accessMode = Schema.AccessMode.READ_ONLY)
     private StyleVo style;
-
-    @Schema(description = "送仓编号", accessMode = Schema.AccessMode.READ_ONLY)
-    private OrderNo warehouseNo;
 
     @Schema(description = "计划数量")
     private BigDecimal expectedQty;

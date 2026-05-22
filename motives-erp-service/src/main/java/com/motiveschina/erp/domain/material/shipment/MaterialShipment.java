@@ -1,8 +1,6 @@
 package com.motiveschina.erp.domain.material.shipment;
 
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
-import com.motiveschina.erp.domain.core.no.OrderNo;
-import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlHead;
 import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
@@ -151,10 +149,6 @@ public class MaterialShipment extends AbstractDomainRoot {
     private BigDecimal allocatedShippingCostUsd;
 
     // ==================== 报关信息 ====================
-
-    @Convert(converter = OrderNoJpaConverter.class)
-    @Column(name = "warehouse_no", length = 32)
-    private OrderNo warehouseNo;
 
     @Column(name = "brand", length = 100)
     private String brand;

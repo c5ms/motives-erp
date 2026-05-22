@@ -465,7 +465,6 @@ public class ShipmentOrderService {
             shipment.setCustomer(item.getCustomer());
             shipment.setStyle(item.getStyle());
             shipment.setCompany(item.getCompany());
-            shipment.setWarehouseNo(ServiceUtils.nextNo(DomainConstants.BIZ_MATERIAL_SHIPMENT));
             shipment.setExpectedQty(item.getExpectedQty());
             shipment.setCurrency(item.getPurchaseCurrency());
             shipment.setContractUnitPrice(item.getContractUnitPrice());
@@ -617,7 +616,7 @@ public class ShipmentOrderService {
                 if (!Objects.equals(seller.getId(), contractCompany.getId())) {
                     AssertionUtils.must(false,
                         "卖方必须与物料采购单往来账户一致。卖方：" + seller.getName() +
-                            "，物料出运[" + shipment.getWarehouseNo() + "]采购单往来账户：" + contractCompany.getName());
+                            "，物料出运[" + shipment.getId() + "]采购单往来账户：" + contractCompany.getName());
                 }
             }
         }
