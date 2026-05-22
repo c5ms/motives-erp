@@ -11,6 +11,6 @@ export interface MaterialBatchQuery {
   settlementProgress?: string;
   invoiceProgress?: string;
   shipmentProgress?: string;
-  customsProgress?: string;
+  exportProgress?: string;
   receiveStatus?: string;
 }

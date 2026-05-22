@@ -13,7 +13,7 @@
       <template #stats>
         <hero-stat label="状态">{{ SysDictionary.ExportOrderStatus.findLabel(detail.data?.status) }}</hero-stat>
         <hero-stat label="物流状态">{{ SysDictionary.ShipmentProgress.findLabel(detail.data?.shipmentProgress) }}</hero-stat>
-        <hero-stat label="报关状态">{{ SysDictionary.CustomsProgress.findLabel(detail.data?.customsProgress) }}</hero-stat>
+        <hero-stat label="报关状态">{{ SysDictionary.ExportProgress.findLabel(detail.data?.exportProgress) }}</hero-stat>
         <hero-stat label="总毛重">{{ detail.data?.totalGrossWeight ?? 0 }}</hero-stat>
         <hero-stat label="总净重">{{ detail.data?.totalNetWeight ?? 0 }}</hero-stat>
         <hero-stat label="总纸箱">{{ detail.data?.totalCarton ?? 0 }}</hero-stat>
@@ -114,7 +114,7 @@ import AppPanel from '@/framework/component/AppPanel.vue';
 import AppDictSelect from '@/framework/component/AppDictSelect.vue';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import BizDictionary from '@/application/dictionary/BizDictionary.ts';
-import CustomsProgress from '@/application/model/enums/CustomsProgress';
+import ExportProgress from '@/application/model/enums/ExportProgress';
 import exportOrderApi from '@/application/api/exportOrderApi.ts';
 import type { ExportOrderDto } from '@/application/model/dto/ExportOrderDto';
 import useDataDetail from '@/framework/util/useDataDetail.ts';

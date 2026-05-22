@@ -134,7 +134,7 @@
       </el-table-column>
       <el-table-column label="报关状态" width="90" align="center">
         <template #default="{ row }">
-          <app-dict-render :dictionary="SysDictionary.CustomsProgress" :value="row.shipment.materialBatch?.customsProgress" />
+          <app-dict-render :dictionary="SysDictionary.ExportProgress" :value="row.shipment.materialBatch?.exportProgress" />
         </template>
       </el-table-column>
       <el-table-column label="收料单号" width="120">

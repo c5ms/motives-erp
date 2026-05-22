@@ -8,5 +8,5 @@ export interface ExportOrderQuery {
   deliveryDateFrom?: string;
   deliveryDateTo?: string;
   status?: string;
-  customsProgress?: string;
+  exportProgress?: string;
 }

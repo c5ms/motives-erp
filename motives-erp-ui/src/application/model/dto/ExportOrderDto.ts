@@ -41,7 +41,7 @@ export interface ExportOrderDto {
   customsAcceptanceNo?: string;
   status?: string;
   shipmentProgress?: string;
-  customsProgress?: string;
+  exportProgress?: string;
   shipmentOrderId?: number;
   shipmentOrder?: Partial<ShipmentOrderDto>;
 }

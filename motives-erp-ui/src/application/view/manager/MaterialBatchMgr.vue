@@ -43,7 +43,7 @@
           <app-dict-select v-model="batchGridParams.query.shipmentProgress" :dictionary="SysDictionary.ShipmentProgress" clearable placeholder="全部"/>
         </app-grid-param>
         <app-grid-param label="报关状态">
-          <app-dict-select v-model="batchGridParams.query.customsProgress" :dictionary="SysDictionary.CustomsProgress" clearable placeholder="全部"/>
+          <app-dict-select v-model="batchGridParams.query.exportProgress" :dictionary="SysDictionary.ExportProgress" clearable placeholder="全部"/>
         </app-grid-param>
         <app-grid-param label="入库状态">
           <app-dict-select v-model="batchGridParams.query.receiveStatus" :dictionary="SysDictionary.MaterialReceiveStatus" clearable placeholder="全部"/>
@@ -95,8 +95,8 @@
                            :formatter="appGridFormatter.dict(SysDictionary.MaterialReceiveStatus)"/>
           <el-table-column label="出运状态" prop="shipmentProgress" width="90" align="center"
             :formatter="appGridFormatter.dict(SysDictionary.ShipmentProgress)"/>
-          <el-table-column label="报关状态" prop="customsProgress" width="90" align="center"
-            :formatter="appGridFormatter.dict(SysDictionary.CustomsProgress)"/>
+          <el-table-column label="报关状态" prop="exportProgress" width="90" align="center"
+            :formatter="appGridFormatter.dict(SysDictionary.ExportProgress)"/>
           <el-table-column label="结算进度" prop="settlementProgress" width="90" align="center"
             :formatter="appGridFormatter.dict(SysDictionary.SettlementProgress)"/>
           <el-table-column label="开票状态" prop="invoiceProgress" width="90" align="center"

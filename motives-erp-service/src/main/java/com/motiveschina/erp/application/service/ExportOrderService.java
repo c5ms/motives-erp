@@ -93,7 +93,7 @@ public class ExportOrderService {
             .and(Objects.nonNull(query.getDeliveryDateFrom()), (root, q, b) -> b.greaterThanOrEqualTo(root.get(ExportOrder.Fields.deliveryDate), query.getDeliveryDateFrom()))
             .and(Objects.nonNull(query.getDeliveryDateTo()), (root, q, b) -> b.lessThanOrEqualTo(root.get(ExportOrder.Fields.deliveryDate), query.getDeliveryDateTo()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(ExportOrder.Fields.status), query.getStatus()))
-            .and(Objects.nonNull(query.getCustomsProgress()), (root, q, b) -> b.equal(root.get(ExportOrder.Fields.customsProgress), query.getCustomsProgress()))
+            .and(Objects.nonNull(query.getExportProgress()), (root, q, b) -> b.equal(root.get(ExportOrder.Fields.exportProgress), query.getExportProgress()))
             .and(StringUtils.isNotBlank(query.getBulkOrderNo()), (root, q, b) -> {
                 var subBulk = q.subquery(Long.class);
                 var rootBulk = subBulk.from(BulkShipment.class);
@@ -168,7 +168,7 @@ public class ExportOrderService {
 
         order.submit();
 
-        // 规则：提交后计算价格（PriceCalculator 内部会判断 customsProgress 和 customsDate）
+        // 规则：提交后计算价格（PriceCalculator 内部会判断 exportProgress 和 customsDate）
         var bulkShipments = bulkShipmentRepository.findByExportOrderId(order.getId());
         var materialShipments = materialShipmentRepository.findByExportOrderId(order.getId());
         priceCalculator.recalculateAllPricesForExportOrder(order, bulkShipments, materialShipments);
@@ -433,7 +433,7 @@ public class ExportOrderService {
             // 规则：添加到出口单后，批次状态改为待出运
             item.setShipmentProgress(ShipmentProgress.PENDING);
             // 规则：报关状态默认为待报关
-            item.setCustomsProgress(CustomsProgress.PENDING);
+            item.setExportProgress(ExportProgress.PENDING);
             materialBatchRepository.save(item);
         }
 
@@ -471,7 +471,7 @@ public class ExportOrderService {
             receiptItem.setMaterialShipment(null);
             // 规则：移除出口单后，批次状态回退到未出运、未报关
             receiptItem.setShipmentProgress(ShipmentProgress.NONE);
-            receiptItem.setCustomsProgress(CustomsProgress.NONE);
+            receiptItem.setExportProgress(ExportProgress.NONE);
             materialBatchRepository.save(receiptItem);
             receiptToUpdate = receiptItem.getMaterialReceipt();
         }
@@ -516,7 +516,7 @@ public class ExportOrderService {
     @Transactional(rollbackFor = Exception.class)
     public ExportOrderDto recalculatePrices(Long orderId) {
         var order = shipmentOrderRepository.require(orderId);
-        AssertionUtils.must(order.getCustomsProgress() == CustomsProgress.PENDING, "无需报关，无需计算价格");
+        AssertionUtils.must(order.getExportProgress() == ExportProgress.PENDING, "无需报关，无需计算价格");
         AssertionUtils.mustNotNull(order.getCustomsDate(), "报关日期为空，无法计算价格");
         var bulkShipments = bulkShipmentRepository.findByExportOrderId(orderId);
         var materialShipments = materialShipmentRepository.findByExportOrderId(orderId);
@@ -536,15 +536,15 @@ public class ExportOrderService {
             AssertionUtils.must(StringUtils.isNotBlank(exportOrder.getPortOfDestination()), "需要出运时目的港必填");
         }
 
-        if (exportOrder.getCustomsProgress() != CustomsProgress.NA && exportOrder.getCustomsProgress() != CustomsProgress.NONE) {
+        if (exportOrder.getExportProgress() != ExportProgress.NA && exportOrder.getExportProgress() != ExportProgress.NONE) {
             AssertionUtils.must(StringUtils.isNotBlank(exportOrder.getCustomMaster()), "需要报关时申报地海关必填");
             AssertionUtils.must(StringUtils.isNotBlank(exportOrder.getIeCustom()), "需要报关时进出境海关必填");
             AssertionUtils.must(StringUtils.isNotBlank(exportOrder.getDepartureCountry()), "需要报关时启运国必填");
             AssertionUtils.must(StringUtils.isNotBlank(exportOrder.getDestinationCountry()), "需要报关时目的国必填");
         }
 
-        // 规则：customsProgress == PENDING 时，报关日期必须非空
-        if (exportOrder.getCustomsProgress() == CustomsProgress.PENDING) {
+        // 规则：exportProgress == PENDING 时，报关日期必须非空
+        if (exportOrder.getExportProgress() == ExportProgress.PENDING) {
             AssertionUtils.mustNotNull(exportOrder.getCustomsDate(), "报关日期不能为空");
         }
     }

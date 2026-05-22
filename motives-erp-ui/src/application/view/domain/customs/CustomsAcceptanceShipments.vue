@@ -218,7 +218,7 @@
       </el-table-column>
       <el-table-column label="报关状态" width="90" align="center">
         <template #default="{ row }">
-          <app-dict-render :dictionary="SysDictionary.CustomsProgress" :value="row.materialBatch?.customsProgress" />
+          <app-dict-render :dictionary="SysDictionary.ExportProgress" :value="row.materialBatch?.exportProgress" />
         </template>
       </el-table-column>
     </el-table>

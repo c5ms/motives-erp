@@ -163,7 +163,7 @@ public class ExportOrder extends AbstractDomainRoot {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "customs_progress", length = 20)
-    private CustomsProgress customsProgress = CustomsProgress.NA;
+    private ExportProgress exportProgress = ExportProgress.NA;
 
 
     public void update(Collection<BulkShipment> bulkShipments) {
@@ -268,25 +268,25 @@ public class ExportOrder extends AbstractDomainRoot {
 
     public void assignToCustomsAcceptance(Long customsAcceptanceId) {
         AssertionUtils.must(this.status == ExportOrderStatus.EFFECTIVE, "只有生效状态可添加到关务受理");
-        AssertionUtils.must(this.customsProgress == CustomsProgress.PENDING, "报关状态已非待分配");
+        AssertionUtils.must(this.exportProgress == ExportProgress.PENDING, "报关状态已非待分配");
         this.customsAcceptanceId = customsAcceptanceId;
-        this.customsProgress = CustomsProgress.ONGOING;
+        this.exportProgress = ExportProgress.ONGOING;
     }
 
     public void unassignCustomsAcceptance() {
         AssertionUtils.must(this.customsAcceptanceId != null, "关务受理未关联");
         this.customsAcceptanceId = null;
-        this.customsProgress = CustomsProgress.PENDING;
+        this.exportProgress = ExportProgress.PENDING;
     }
 
     public void completeCustoms() {
-        AssertionUtils.must(this.customsProgress == CustomsProgress.ONGOING, "报关状态非执行中");
-        this.customsProgress = CustomsProgress.COMPLETED;
+        AssertionUtils.must(this.exportProgress == ExportProgress.ONGOING, "报关状态非执行中");
+        this.exportProgress = ExportProgress.COMPLETED;
     }
 
     public void uncompleteCustoms() {
-        AssertionUtils.must(this.customsProgress == CustomsProgress.COMPLETED, "报关状态非已完成");
-        this.customsProgress = CustomsProgress.ONGOING;
+        AssertionUtils.must(this.exportProgress == ExportProgress.COMPLETED, "报关状态非已完成");
+        this.exportProgress = ExportProgress.ONGOING;
     }
 
     public void determineBusinessMode() {
@@ -312,7 +312,7 @@ public class ExportOrder extends AbstractDomainRoot {
         this.shipmentProgress = ShipmentProgress.PENDING;
 
         // 规则：报关状态默认为 NA
-        this.customsProgress = CustomsProgress.NA;
+        this.exportProgress = ExportProgress.NA;
     }
 
     public void inferProgressFromBulks(Collection<BulkShipment> bulkShipments) {
@@ -320,6 +320,6 @@ public class ExportOrder extends AbstractDomainRoot {
         this.shipmentProgress = ShipmentProgress.PENDING;
 
         // 规则：报关状态默认为 NA
-        this.customsProgress = CustomsProgress.NA;
+        this.exportProgress = ExportProgress.NA;
     }
 }

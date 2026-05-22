@@ -79,7 +79,7 @@ public class MaterialBatchConverter {
             dto.setCompany(BeanUtil.copyProperties(item.getCompany(), CompanyVo.class));
         }
         dto.setShipmentProgress(item.getShipmentProgress());
-        dto.setCustomsProgress(item.getCustomsProgress());
+        dto.setExportProgress(item.getExportProgress());
         dto.setInvoiceProgress(item.getInvoiceProgress());
         dto.setSettlementProgress(item.getSettlementProgress());
         dto.setReceiveStatus(item.getReceiveStatus());

@@ -1,4 +1,4 @@
--- MaterialBatch: 根据 DeliveryRequest.customsProgress 初始化 customs_progress 历史数据
+-- MaterialBatch: 根据 DeliveryRequest.exportProgress 初始化 customs_progress 历史数据
 -- 规则：已关联关务受理的数据设置对应的进度值，未关联的设置为 NA
 
 -- 1. 设置已关联关务受理且报关进行中的批次

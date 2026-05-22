@@ -34,7 +34,7 @@ import PartnerType from '@/application/model/enums/PartnerType.ts';
 import PurchaseOrderStatus from '@/application/model/enums/PurchaseOrderStatus.ts';
 import SettlementStatus from '@/application/model/enums/SettlementStatus.ts';
 import SettlementProgress from '@/application/model/enums/SettlementProgress.ts';
-import CustomsProgress from '@/application/model/enums/CustomsProgress.ts';
+import ExportProgress from '@/application/model/enums/ExportProgress.ts';
 import CostProgress from '@/application/model/enums/CostProgress.ts';
 import BorrowClearProgress from '@/application/model/enums/BorrowClearProgress.ts';
 import PurchaseScheduleStatus from '@/application/model/enums/PurchaseScheduleStatus.ts';
@@ -159,7 +159,7 @@ export default {
   PurchaseOrderStatus: Dictionary.fromObject(PurchaseOrderStatus),
   SettlementStatus: Dictionary.fromObject(SettlementStatus),
   SettlementProgress: Dictionary.fromObject(SettlementProgress),
-  CustomsProgress: Dictionary.fromObject(CustomsProgress),
+  ExportProgress: Dictionary.fromObject(ExportProgress),
   CostProgress: Dictionary.fromObject(CostProgress),
   BorrowClearProgress: Dictionary.fromObject(BorrowClearProgress),
   PurchaseShipmentProgress: Dictionary.fromObject(PurchaseShipmentProgress),

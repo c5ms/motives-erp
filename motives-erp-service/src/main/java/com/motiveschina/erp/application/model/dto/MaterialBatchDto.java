@@ -2,11 +2,8 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.motiveschina.erp.application.model.vo.*;
-import com.motiveschina.erp.domain.core.model.CustomsProgress;
-import com.motiveschina.erp.domain.core.model.InvoiceProgress;
-import com.motiveschina.erp.domain.core.model.MaterialReceiveStatus;
-import com.motiveschina.erp.domain.core.model.SettlementProgress;
-import com.motiveschina.erp.domain.core.model.ShipmentProgress;
+import com.motiveschina.erp.domain.core.model.*;
+import com.motiveschina.erp.domain.core.model.ExportProgress;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -182,7 +179,7 @@ public class MaterialBatchDto {
     @Schema(description = "备注")
     private String remark;
 
-    
+
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @Schema(description = "结算差异原因", accessMode = Schema.AccessMode.READ_ONLY)
@@ -202,7 +199,7 @@ public class MaterialBatchDto {
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @Schema(description = "报关进度", accessMode = Schema.AccessMode.READ_ONLY)
-    private CustomsProgress customsProgress;
+    private ExportProgress exportProgress;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @Schema(description = "结算进度", accessMode = Schema.AccessMode.READ_ONLY)

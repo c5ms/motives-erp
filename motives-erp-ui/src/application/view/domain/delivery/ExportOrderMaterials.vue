@@ -20,7 +20,7 @@
       </el-table-column>
       <el-table-column label="报关状态" width="90" align="center">
         <template #default="{ row }">
-          <app-dict-render :dictionary="SysDictionary.CustomsProgress" :value="row.materialBatch?.customsProgress" />
+          <app-dict-render :dictionary="SysDictionary.ExportProgress" :value="row.materialBatch?.exportProgress" />
         </template>
       </el-table-column>
       <el-table-column label="收料单号" width="120">
@@ -92,7 +92,7 @@
       <el-table ref="receiptItemTable" :data="availableReceiptItems" border empty-text="暂无可添加的收料条目" row-key="id" native-scrollbar show-overflow-tooltip @row-click="handleReceiptItemRowClick" @selection-change="(rows: MaterialBatchDto[]) => selectedReceiptItems = rows">
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column label="出运状态" prop="shipmentProgress" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.ShipmentProgress)" />
-        <el-table-column label="报关状态" prop="customsProgress" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.CustomsProgress)" />
+        <el-table-column label="报关状态" prop="exportProgress" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.ExportProgress)" />
         <el-table-column label="收料单号" width="120">
           <template #default="{ row }">{{ row.materialReceiptNo ?? '-' }}</template>
         </el-table-column>

@@ -170,7 +170,7 @@ public class MaterialReceiptService {
         }
         // 规则：提交时初始化批次出运和报关状态为 NONE
         for (var item : receipt.getItems()) {
-            item.setCustomsProgress(CustomsProgress.NONE);
+            item.setExportProgress(ExportProgress.NONE);
             item.setShipmentProgress(ShipmentProgress.NONE);
         }
         receipt.setStatus(MaterialReceiptStatus.EFFECTIVE);
@@ -195,8 +195,8 @@ public class MaterialReceiptService {
             if (item.getShipmentProgress() == ShipmentProgress.NONE) {
                 item.setShipmentProgress(ShipmentProgress.NA);
             }
-            if (item.getCustomsProgress() == CustomsProgress.NONE) {
-                item.setCustomsProgress(CustomsProgress.NA);
+            if (item.getExportProgress() == ExportProgress.NONE) {
+                item.setExportProgress(ExportProgress.NA);
             }
         });
         materialReceiptRepository.saveAndFlush(receipt);

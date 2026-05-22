@@ -135,5 +135,5 @@ public class ExportOrderDto {
     private ShipmentProgress shipmentProgress;
 
     @Schema(description = "报关状态")
-    private CustomsProgress customsProgress;
+    private ExportProgress exportProgress;
 }

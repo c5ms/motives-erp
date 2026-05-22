@@ -153,7 +153,7 @@ public class MaterialBatch extends AbstractDomainRoot {
     // 报关进度
     @Enumerated(EnumType.STRING)
     @Column(name = "customs_progress", length = 20)
-    private CustomsProgress customsProgress = CustomsProgress.NONE;
+    private ExportProgress exportProgress = ExportProgress.NONE;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "settlement_progress", length = 20)

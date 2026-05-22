@@ -13,7 +13,7 @@ import com.motiveschina.erp.domain.bulk.cost.BulkCostStatus;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
-import com.motiveschina.erp.domain.core.model.CustomsProgress;
+import com.motiveschina.erp.domain.core.model.ExportProgress;
 import com.motiveschina.erp.domain.core.model.CustomsType;
 import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
@@ -150,7 +150,7 @@ public class CustomsAcceptanceService {
             if (order == null) continue;
 
             AssertionUtils.must(order.getStatus() == ExportOrderStatus.EFFECTIVE, "委托未生效，不可添加到关务受理");
-            AssertionUtils.must(order.getCustomsProgress() == CustomsProgress.PENDING, "委托报关状态已非待分配，不可重复添加");
+            AssertionUtils.must(order.getExportProgress() == ExportProgress.PENDING, "委托报关状态已非待分配，不可重复添加");
             AssertionUtils.mustHasTheSameId(order.getCustomer(), acceptance.getCustomer(), "委托客户与关务受理客户不一致");
             AssertionUtils.must(order.getGoodType() == acceptance.getGoodType(), "委托货物类型与关务受理不一致");
 
@@ -166,11 +166,11 @@ public class CustomsAcceptanceService {
             }
             materialShipmentRepository.saveAll(materialShipments);
 
-            // 规则：同步设置 MaterialBatch.customsProgress = ONGOING
+            // 规则：同步设置 MaterialBatch.exportProgress = ONGOING
             for (var ship : materialShipments) {
                 var batch = ship.getMaterialBatch();
                 if (batch != null) {
-                    batch.setCustomsProgress(CustomsProgress.ONGOING);
+                    batch.setExportProgress(ExportProgress.ONGOING);
                     materialBatchRepository.save(batch);
                 }
             }
@@ -208,11 +208,11 @@ public class CustomsAcceptanceService {
         }
         materialShipmentRepository.saveAll(materialShipments);
 
-        // 规则：同步回退 MaterialBatch.customsProgress = NONE
+        // 规则：同步回退 MaterialBatch.exportProgress = NONE
         for (var ship : materialShipments) {
             var batch = ship.getMaterialBatch();
             if (batch != null) {
-                batch.setCustomsProgress(CustomsProgress.NONE);
+                batch.setExportProgress(ExportProgress.NONE);
                 materialBatchRepository.save(batch);
             }
         }
@@ -245,7 +245,7 @@ public class CustomsAcceptanceService {
             List.of(ExportOrderStatus.EFFECTIVE),
             acceptance.getGoodType(),
             acceptance.getCustomsType(),
-            CustomsProgress.PENDING
+            ExportProgress.PENDING
         );
         return requests.stream()
             .map(shipmentOrderConverter::toDto)
@@ -285,7 +285,7 @@ public class CustomsAcceptanceService {
             for (var ship : materialShipments) {
                 var batch = ship.getMaterialBatch();
                 if (batch != null) {
-                    batch.setCustomsProgress(CustomsProgress.COMPLETED);
+                    batch.setExportProgress(ExportProgress.COMPLETED);
                     materialBatchRepository.save(batch);
                 }
             }
@@ -330,8 +330,8 @@ public class CustomsAcceptanceService {
             var materialShipments = materialShipmentRepository.findByExportOrderId(order.getId());
             for (var ship : materialShipments) {
                 var batch = ship.getMaterialBatch();
-                if (batch != null && batch.getCustomsProgress() != CustomsProgress.NA) {
-                    batch.setCustomsProgress(CustomsProgress.NONE);
+                if (batch != null && batch.getExportProgress() != ExportProgress.NA) {
+                    batch.setExportProgress(ExportProgress.NONE);
                     materialBatchRepository.save(batch);
                 }
             }

@@ -1,7 +1,6 @@
 package com.motiveschina.erp.application.model.query;
 
-import com.motiveschina.erp.domain.core.model.CustomsProgress;
-import com.motiveschina.erp.domain.core.model.CustomsType;
+import com.motiveschina.erp.domain.core.model.ExportProgress;
 import com.motiveschina.erp.domain.shipment.order.ExportOrderStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -40,5 +39,5 @@ public class ExportOrderQuery {
     private ExportOrderStatus status;
 
     @Schema(description = "报关进度")
-    private CustomsProgress customsProgress;
+    private ExportProgress exportProgress;
 }
