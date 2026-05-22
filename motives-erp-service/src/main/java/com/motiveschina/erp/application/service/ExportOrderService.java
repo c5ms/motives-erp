@@ -21,6 +21,8 @@ import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.shipment.logistics.LogisticsAcceptanceRepository;
 import com.motiveschina.erp.domain.shipment.order.ExportOrder;
 import com.motiveschina.erp.domain.shipment.order.ExportOrderRepository;
+import com.motiveschina.erp.domain.shipment.order.ShipmentOrder;
+import com.motiveschina.erp.domain.shipment.order.ShipmentOrderRepository;
 import com.motiveschina.erp.domain.shipment.order.ExportOrderStatus;
 import com.motiveschina.erp.domain.shipment.customs.CustomsAcceptanceRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialBatch;
@@ -54,6 +56,7 @@ import java.util.stream.Stream;
 public class ExportOrderService {
 
     private final ExportOrderRepository shipmentOrderRepository;
+    private final ShipmentOrderRepository exportShipmentOrderRepository;
     private final LogisticsAcceptanceRepository logisticsAcceptanceRepository;
     private final CustomsAcceptanceRepository customsAcceptanceRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
@@ -90,7 +93,6 @@ public class ExportOrderService {
             .and(Objects.nonNull(query.getDeliveryDateFrom()), (root, q, b) -> b.greaterThanOrEqualTo(root.get(ExportOrder.Fields.deliveryDate), query.getDeliveryDateFrom()))
             .and(Objects.nonNull(query.getDeliveryDateTo()), (root, q, b) -> b.lessThanOrEqualTo(root.get(ExportOrder.Fields.deliveryDate), query.getDeliveryDateTo()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(ExportOrder.Fields.status), query.getStatus()))
-            .and(Objects.nonNull(query.getCustomsType()), (root, q, b) -> b.equal(root.get(ExportOrder.Fields.customsType), query.getCustomsType()))
             .and(Objects.nonNull(query.getCustomsProgress()), (root, q, b) -> b.equal(root.get(ExportOrder.Fields.customsProgress), query.getCustomsProgress()))
             .and(StringUtils.isNotBlank(query.getBulkOrderNo()), (root, q, b) -> {
                 var subBulk = q.subquery(Long.class);
@@ -122,7 +124,6 @@ public class ExportOrderService {
             order.setStatus(ExportOrderStatus.DRAFT);
         } else {
             AssertionUtils.must(order.getStatus() == ExportOrderStatus.DRAFT, "仅草稿可修改");
-            AssertionUtils.must(dto.getTransportType() != null, "运输方式必填");
         }
 
         order.setDeliveryDate(dto.getDeliveryDate());
@@ -133,60 +134,24 @@ public class ExportOrderService {
         order.setIeCustom(dto.getIeCustom());
         order.setDepartureCountry(dto.getDepartureCountry());
         order.setDestinationCountry(dto.getDestinationCountry());
-        order.setShipper(dto.getShipper());
-        order.setConsignee(dto.getConsignee());
-        order.setNotifier(dto.getNotifier());
-        order.setLoadingContact(dto.getLoadingContact());
         order.setTotalGrossWeight(dto.getTotalGrossWeight());
         order.setTotalNetWeight(dto.getTotalNetWeight());
         order.setTotalCarton(dto.getTotalCarton());
         order.setTotalVolume(dto.getTotalVolume());
-        order.setTransportType(dto.getTransportType());
-        order.setContainerType(dto.getContainerType());
-        order.setContainerQuantity(dto.getContainerQuantity());
-        order.setPackingDescription(dto.getPackingDescription());
-        order.setPackingSequence(dto.getPackingSequence());
-        order.setContainerMode(dto.getContainerMode());
-        order.setPrePackingNo(dto.getPrePackingNo());
-        order.setActualPackingNo(dto.getActualPackingNo());
         order.setRemark(dto.getRemark());
-        order.setCustomsType(dto.getCustomsType());
         order.setIncoterms(dto.getIncoterms());
         order.setSeller(dto.getSellerId() != null ? companyRepository.require(dto.getSellerId()) : null);
         order.setBuyer(dto.getBuyerId() != null ? companyRepository.require(dto.getBuyerId()) : null);
+        // 设置出货单关联
+        if (dto.getShipmentOrderId() != null) {
+            ShipmentOrder shipmentOrder = exportShipmentOrderRepository.require(dto.getShipmentOrderId());
+            order.setShipmentOrder(shipmentOrder);
+        } else {
+            order.setShipmentOrder(null);
+        }
         order.determineBusinessMode();
         if (order.getGoodType() == GoodType.MATERIAL) {
             order.setInvoiceNo(dto.getInvoiceNo());
-        }
-
-        // 规则：根据 needCustoms 设置报关状态
-        boolean needCustoms = Boolean.TRUE.equals(dto.getNeedCustoms());
-        order.setNeedCustoms(needCustoms);
-
-        // 规则：同步所有物料批次的报关状态
-        if (!order.isNew()) {
-            var materialShipments = materialShipmentRepository.findByExportOrderId(order.getId());
-            var bulkShipments = bulkShipmentRepository.findByExportOrderId(order.getId());
-
-            for (var shipment : materialShipments) {
-                var batch = shipment.getMaterialBatch();
-                if (batch != null) {
-                    batch.setCustomsProgress(needCustoms ? CustomsProgress.PENDING : CustomsProgress.NA);
-                }
-                if (!needCustoms) {
-                    shipment.clearCustomsPrices();
-                }
-            }
-            materialShipmentRepository.saveAll(materialShipments);
-
-            // 规则：根据 needCustoms 判断是否校验价格条款
-            if (needCustoms) {
-                AssertionUtils.must(StringUtils.isNotBlank(dto.getIncoterms()), "价格条款必填");
-            }
-
-            // 规则：根据 needCustoms 设置委托状态
-            order.inferProgressFromMaterials(materialShipments);
-            order.inferProgressFromBulks(bulkShipments);
         }
 
         var saved = shipmentOrderRepository.save(order);
@@ -330,13 +295,6 @@ public class ExportOrderService {
         return shipmentOrderRepository.findById(id).map(shipmentOrderConverter::toDto);
     }
 
-    @Transactional(rollbackFor = Exception.class)
-    public ExportOrderDto updateActualPackingNo(Long orderId, String actualPackingNo) {
-        var order = shipmentOrderRepository.require(orderId);
-        order.setActualPackingNo(actualPackingNo);
-        return shipmentOrderConverter.toDto(shipmentOrderRepository.save(order));
-    }
-
     private Optional<String> getRequiredIncotermsForOrder(Long orderId) {
         var order = shipmentOrderRepository.require(orderId);
         if (StringUtils.isNotBlank(order.getIncoterms())) {
@@ -474,8 +432,8 @@ public class ExportOrderService {
             item.setMaterialShipment(shipment);
             // 规则：添加到出口单后，批次状态改为待出运
             item.setShipmentProgress(ShipmentProgress.PENDING);
-            // 规则：报关状态由委托的 needCustoms 决定
-            item.setCustomsProgress(Boolean.TRUE.equals(order.getNeedCustoms()) ? CustomsProgress.PENDING : CustomsProgress.NA);
+            // 规则：报关状态默认为待报关
+            item.setCustomsProgress(CustomsProgress.PENDING);
             materialBatchRepository.save(item);
         }
 
@@ -569,15 +527,16 @@ public class ExportOrderService {
     }
 
     private void validateRequiredFieldsBeforeSubmit(ExportOrder exportOrder) {
+        // 规则：提交时必须关联出货单
+        AssertionUtils.must(exportOrder.getShipmentOrder() != null, "提交时必须关联出货单");
+
         if (exportOrder.getShipmentProgress() != ShipmentProgress.NA) {
-            AssertionUtils.must(exportOrder.getTransportType() != null, "需要出运时运输方式必填");
             AssertionUtils.must(exportOrder.getDeliveryDate() != null, "需要出运时交付日期必填");
             AssertionUtils.must(StringUtils.isNotBlank(exportOrder.getPortOfLoading()), "需要出运时起运港必填");
             AssertionUtils.must(StringUtils.isNotBlank(exportOrder.getPortOfDestination()), "需要出运时目的港必填");
         }
 
         if (exportOrder.getCustomsProgress() != CustomsProgress.NA && exportOrder.getCustomsProgress() != CustomsProgress.NONE) {
-            AssertionUtils.must(exportOrder.getCustomsType() != null, "需要报关时报关方向必填");
             AssertionUtils.must(StringUtils.isNotBlank(exportOrder.getCustomMaster()), "需要报关时申报地海关必填");
             AssertionUtils.must(StringUtils.isNotBlank(exportOrder.getIeCustom()), "需要报关时进出境海关必填");
             AssertionUtils.must(StringUtils.isNotBlank(exportOrder.getDepartureCountry()), "需要报关时启运国必填");

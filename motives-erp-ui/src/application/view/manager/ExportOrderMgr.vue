@@ -26,9 +26,6 @@
         <app-grid-param label="交付日期" label-width="5em">
           <app-date-range v-model:end="requestGridParams.query.deliveryDateTo" v-model:start="requestGridParams.query.deliveryDateFrom" picker-type="daterange" />
         </app-grid-param>
-        <app-grid-param label="报关模式">
-          <app-dict-select v-model="requestGridParams.query.customsType" :dictionary="SysDictionary.CustomsType" clearable placeholder="全部" />
-        </app-grid-param>
         <app-grid-param label="状态">
           <app-dict-select v-model="requestGridParams.query.status" :dictionary="SysDictionary.ExportOrderStatus" clearable placeholder="全部" />
         </app-grid-param>
@@ -56,20 +53,12 @@
           <el-table-column label="货物类型" prop="deliveryType" width="85" align="center" :formatter="appGridFormatter.dict(SysDictionary.DeliveryType)" />
           <el-table-column label="启运港" prop="portOfLoading" width="90" :formatter="appGridFormatter.dict(bizDictionary.Port)" />
           <el-table-column label="目的港" prop="portOfDestination" width="90" :formatter="appGridFormatter.dict(bizDictionary.Port)" />
-          <el-table-column label="运输方式" prop="transportType" width="90" :formatter="appGridFormatter.dict(SysDictionary.TransportType)" />
           <el-table-column label="发票号" prop="invoiceNo" min-width="140" :formatter="appGridFormatter.onEmpty('-')" />
           <el-table-column label="总毛重" prop="totalGrossWeight" width="75" align="right" />
           <el-table-column label="总净重" prop="totalNetWeight" width="75" align="right" />
           <el-table-column label="总纸箱" prop="totalCarton" width="75" align="right" />
           <el-table-column label="总体积" prop="totalVolume" width="75" align="right" />
           <el-table-column label="总价值" prop="totalValue" width="110" align="right" :formatter="appGridFormatter.number(2)" />
-          <el-table-column label="集装箱规格" prop="containerType" min-width="120" show-overflow-tooltip />
-          <el-table-column label="集装箱数量" prop="containerQuantity" width="95" align="right" />
-          <el-table-column label="装箱方式" prop="packingDescription" min-width="120" show-overflow-tooltip />
-          <el-table-column label="装箱顺序" prop="packingSequence" width="85" align="right" />
-          <el-table-column label="订舱箱型" prop="containerMode" width="85" align="center" :formatter="(_: ExportOrderDto, __: unknown, cell: string) => (cell === 'LCL' ? '拼箱' : cell === 'FCL' ? '整箱' : (cell ?? ''))" />
-          <el-table-column label="预排箱号" prop="prePackingNo" width="95" show-overflow-tooltip />
-          <el-table-column label="实际箱号" prop="actualPackingNo" width="95" show-overflow-tooltip />
           <el-table-column label="备注" prop="remark" min-width="90" show-overflow-tooltip />
         </el-table>
       </template>

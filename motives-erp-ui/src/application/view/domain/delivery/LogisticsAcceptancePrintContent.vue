@@ -26,29 +26,29 @@
             <tr>
               <td class="border border-black px-1 py-1 bg-gray-50 align-top w-label-xs" rowspan="2">品名</td>
               <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">中文</td>
-              <td class="border border-black px-1 py-1" colspan="2">{{ firstRequest?.shipper || '-' }}</td>
+              <td class="border border-black px-1 py-1" colspan="2">-</td>
               <td class="border border-black px-1 py-1 bg-gray-50 align-top w-label-xs" rowspan="2">收货人</td>
               <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">中文</td>
-              <td class="border border-black px-1 py-1" colspan="2">{{ firstRequest?.consignee || '-' }}</td>
+              <td class="border border-black px-1 py-1" colspan="2">-</td>
               <td class="border border-black px-1 py-1 bg-gray-50 align-top w-label-xs" rowspan="2">目的港</td>
               <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">中文</td>
               <td class="border border-black px-1 py-1" colspan="2">{{ portOfDestinationLabel }}</td>
             </tr>
             <tr>
               <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">外文</td>
-              <td class="border border-black px-1 py-1" colspan="2">{{ firstRequest?.shipper || '-' }}</td>
+              <td class="border border-black px-1 py-1" colspan="2">-</td>
               <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">外文</td>
-              <td class="border border-black px-1 py-1" colspan="2">{{ firstRequest?.consignee || '-' }}</td>
+              <td class="border border-black px-1 py-1" colspan="2">-</td>
               <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">外文</td>
               <td class="border border-black px-1 py-1" colspan="2">{{ portOfDestinationLabel }}</td>
             </tr>
             <tr>
               <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">发货人(SHIPPER)</td>
-              <td class="border border-black px-1 py-1" colspan="3">{{ firstRequest?.shipper || '-' }}</td>
+              <td class="border border-black px-1 py-1" colspan="3">-</td>
               <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">收货人(CONSIGNEE)</td>
-              <td class="border border-black px-1 py-1" colspan="3">{{ firstRequest?.consignee || '-' }}</td>
+              <td class="border border-black px-1 py-1" colspan="3">-</td>
               <td class="border border-black px-1 py-1 bg-gray-50 w-label-xs">通知人(NOTIFY)</td>
-              <td class="border border-black px-1 py-1" colspan="3">{{ firstRequest?.notifier || '-' }}</td>
+              <td class="border border-black px-1 py-1" colspan="3">-</td>
             </tr>
             <tr>
               <td class="border border-black px-1 py-1 bg-gray-50" colspan="2">件数</td>
@@ -74,13 +74,13 @@
             </tr>
             <tr>
               <td class="border border-black px-1 py-1 bg-gray-50" colspan="2">运输方式</td>
-              <td class="border border-black px-1 py-1" colspan="3">{{ transportTypeLabel }}</td>
+              <td class="border border-black px-1 py-1" colspan="3">-</td>
               <td class="border border-black px-1 py-1 bg-gray-50" colspan="2">价格条款</td>
               <td class="border border-black px-1 py-1" colspan="5">-</td>
             </tr>
             <tr>
               <td class="border border-black px-1 py-1 bg-gray-50" colspan="2">箱型箱量</td>
-              <td class="border border-black px-1 py-1" colspan="4">{{ containerTypeText }}</td>
+              <td class="border border-black px-1 py-1" colspan="4">-</td>
               <td class="border border-black px-1 py-1 bg-gray-50" colspan="2">装箱时间</td>
               <td class="border border-black px-1 py-1" colspan="4">-</td>
             </tr>
@@ -159,21 +159,9 @@ const invoiceNosText = computed(() => {
   return booking.value.invoiceNos.join(' / ');
 });
 
-const transportTypeLabel = computed(() => {
-  if (!firstRequest.value?.transportType) return '-';
-  return SysDictionary.TransportType.findLabel(firstRequest.value.transportType) || firstRequest.value.transportType;
-});
-
 const portOfDestinationLabel = computed(() => {
   if (!firstRequest.value?.portOfDestination) return '-';
   return bizDictionary.Port.findLabel(firstRequest.value.portOfDestination) || firstRequest.value.portOfDestination;
-});
-
-const containerTypeText = computed(() => {
-  if (!firstRequest.value) return '-';
-  const type = firstRequest.value.containerType || '-';
-  const qty = firstRequest.value.containerQuantity || '-';
-  return `${type} × ${qty}`;
 });
 
 const handlePrint = async () => {

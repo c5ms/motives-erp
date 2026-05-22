@@ -31,15 +31,7 @@ public class CustomsAcceptanceExportAggregator {
             .sorted()
             .reduce((a, b) -> a + "/" + b)
             .orElse(null);
-        String transportMode = exportOrders.stream()
-            .map(ExportOrder::getTransportType)
-            .filter(Objects::nonNull)
-            .map(Enum::name)
-            .distinct()
-            .sorted()
-            .reduce((a, b) -> a + "/" + b)
-            .orElse(null);
-        return new RequestHeaderAgg(shipFrom, destination, transportMode);
+        return new RequestHeaderAgg(shipFrom, destination, null);
     }
 
     public List<MaterialExportAgg> buildMaterialExportAggs(List<MaterialShipment> group) {

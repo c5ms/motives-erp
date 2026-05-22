@@ -142,11 +142,6 @@ public class LogisticsAcceptance extends AbstractDomainRoot {
             .map(ExportOrder::getTotalValue)
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
-        this.totalContainerQuantity = exportOrders.stream()
-            .map(ExportOrder::getContainerQuantity)
-            .filter(Objects::nonNull)
-            .mapToInt(Integer::intValue)
-            .sum();
         this.invoiceNos = exportOrders.stream()
             .map(ExportOrder::getInvoiceNos)
             .filter(Objects::nonNull)

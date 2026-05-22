@@ -84,9 +84,6 @@ public class PriceCalculator {
     public void recalculateAllPricesForExportOrder(ExportOrder order, List<BulkShipment> bulkShipments, List<MaterialShipment> materialShipments) {
         if (order == null) return;
 
-        // 规则：只有 needCustoms=true 才需要计算价格
-        if (!Boolean.TRUE.equals(order.getNeedCustoms())) return;
-
         // 规则：报关日期为空时不计算（等待后续填写）
         if (order.getCustomsDate() == null) return;
 

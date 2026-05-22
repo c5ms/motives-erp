@@ -5,8 +5,6 @@
         <div class="space-x-1">
           <span>{{ SysDictionary.DeliveryType.findLabel(detail.data?.deliveryType) }}</span>
           <span>·</span>
-          <span>{{ customsTypeLabel }}</span>
-          <span>·</span>
           <span>{{ detail.data?.customerVo?.shortName ?? detail.data?.customerVo?.name ?? '-' }}</span>
           <span>·</span>
           <span>{{ detail.data.seller?.shortName }}</span>
@@ -57,20 +55,14 @@
             <el-form-item label="往来账户" prop="sellerId">
               <company-select v-model="detail.data!.sellerId" />
             </el-form-item>
+            <el-form-item label="出货单" prop="shipmentOrderId">
+              <shipment-order-select v-model="detail.data!.shipmentOrderId" />
+            </el-form-item>
             <el-form-item label="启运港" prop="portOfLoading">
               <app-dict-select v-model="detail.data!.portOfLoading" :dictionary="BizDictionary.Port" clearable  />
             </el-form-item>
             <el-form-item label="目的港" prop="portOfDestination">
               <app-dict-select v-model="detail.data!.portOfDestination" :dictionary="BizDictionary.Port" clearable  />
-            </el-form-item>
-         <el-form-item label="发货人" prop="shipper" class="col-span-2">
-              <el-input v-model="detail.data!.shipper" clearable maxlength="100" />
-            </el-form-item>
-            <el-form-item label="收货人" prop="consignee" class="col-span-2">
-              <el-input v-model="detail.data!.consignee" clearable maxlength="100" />
-            </el-form-item>
-            <el-form-item label="收货人地址" prop="consigneeAddress" class="col-span-2">
-              <el-input v-model="detail.data!.consigneeAddress" clearable maxlength="200" />
             </el-form-item>
             <el-form-item class="col-span-6" label="备注" prop="remark">
               <el-input v-model="detail.data!.remark" :rows="2" type="textarea" />
@@ -78,69 +70,24 @@
           </el-form>
           
           <fieldset class="border border-gray-200 rounded-md px-4 py-3 mt-2">
-            <legend class="text-sm font-medium text-gray-600 px-2">物流补充信息</legend>
-            <el-form :disabled="formDisabled || !needShipment" :model="detail.data" class="grid grid-cols-6 pr-24" label-width="8em">
-              <el-form-item :required="needShipment" :rules="[{ required: needShipment, message: '请选择运输方式' }]" label="运输方式" prop="transportType">
-                <app-dict-select v-model="detail.data!.transportType" :dictionary="SysDictionary.TransportType"  />
-              </el-form-item>
-              <el-form-item label="通知人" prop="notifier">
-                <el-input v-model="detail.data!.notifier" clearable maxlength="100" />
-              </el-form-item>
-              <el-form-item label="装货联系人" prop="loadingContact">
-                <el-input v-model="detail.data!.loadingContact" clearable maxlength="100" />
-              </el-form-item>
-              <el-form-item label="集装箱规格" prop="containerType">
-                <el-input v-model="detail.data!.containerType" clearable maxlength="100" />
-              </el-form-item>
-              <el-form-item label="集装箱数量" prop="containerQuantity">
-                <el-input v-model="detail.data!.containerQuantity" :controls="false" :min="0" type="number" />
-              </el-form-item>
-              <el-form-item label="装箱方式" prop="packingDescription">
-                <el-input v-model="detail.data!.packingDescription" clearable maxlength="100" />
-              </el-form-item>
-              <el-form-item label="装箱顺序" prop="packingSequence">
-                <el-input v-model="detail.data!.packingSequence" :controls="false" :min="0" type="number" />
-              </el-form-item>
-              <el-form-item label="订舱箱型" prop="containerMode">
-                <el-select v-model="detail.data!.containerMode" clearable placeholder="请选择" class="w-full">
-                  <el-option label="拼箱" value="LCL" />
-                  <el-option label="整箱" value="FCL" />
-                </el-select>
-              </el-form-item>
-              <el-form-item label="预排箱号" prop="prePackingNo">
-                <el-input v-model="detail.data!.prePackingNo" clearable maxlength="100" />
-              </el-form-item>
-              <el-form-item label="实际箱号" prop="actualPackingNo">
-                <el-input v-model="detail.data!.actualPackingNo" clearable maxlength="100" />
-              </el-form-item>
-            </el-form>
-          </fieldset>
-          
-          <fieldset class="border border-gray-200 rounded-md px-4 py-3 mt-2">
-            <legend class="text-sm font-medium text-gray-600 px-2 space-x-2 ">
-              <span>报关补充信息</span>
-              <el-checkbox v-model="detail.data!.needCustoms" :disabled="formDisabled">需要报关</el-checkbox>
-            </legend>
-            <el-form :disabled="formDisabled || !needCustoms" :model="detail.data" class="grid grid-cols-6 pr-24" label-width="8em">
-              <el-form-item :rules="[{ required: needCustoms, message: '请选择报关模式' }]" label="报关模式" prop="customsType">
-                <app-dict-select v-model="detail.data!.customsType" :dictionary="SysDictionary.CustomsType" clearable />
-              </el-form-item>
+            <legend class="text-sm font-medium text-gray-600 px-2">报关补充信息</legend>
+            <el-form :disabled="formDisabled" :model="detail.data" class="grid grid-cols-6 pr-24" label-width="8em">
               <el-form-item label="买方" prop="buyerId">
                 <company-select v-model="detail.data!.buyerId" />
               </el-form-item>
-              <el-form-item :rules="[{ required: needCustoms, message: '请选择价格条款' }]" label="价格条款" prop="incoterms">
+              <el-form-item label="价格条款" prop="incoterms">
                 <app-dict-select v-model="detail.data!.incoterms" :dictionary="SysDictionary.Incoterms" clearable />
               </el-form-item>
-              <el-form-item :rules="[{ required: needCustoms, message: '请选择申报地海关' }]" label="申报地海关" prop="customMaster">
+              <el-form-item label="申报地海关" prop="customMaster">
                 <app-dict-select v-model="detail.data!.customMaster" :dictionary="BizDictionary.Customs" clearable />
               </el-form-item>
-              <el-form-item :rules="[{ required: needCustoms, message: '请选择进出境海关' }]" label="进出境海关" prop="ieCustom">
+              <el-form-item label="进出境海关" prop="ieCustom">
                 <app-dict-select v-model="detail.data!.ieCustom" :dictionary="BizDictionary.Customs" clearable />
               </el-form-item>
-              <el-form-item :rules="[{ required: needCustoms, message: '请选择启运国' }]" label="启运国" prop="departureCountry">
+              <el-form-item label="启运国" prop="departureCountry">
                 <app-dict-select v-model="detail.data!.departureCountry" :dictionary="BizDictionary.Country" clearable />
               </el-form-item>
-              <el-form-item :rules="[{ required: needCustoms, message: '请选择目的国' }]" label="目的国" prop="destinationCountry">
+              <el-form-item label="目的国" prop="destinationCountry">
                 <app-dict-select v-model="detail.data!.destinationCountry" :dictionary="BizDictionary.Country" clearable />
               </el-form-item>
               <el-form-item label="报关日期" prop="customsDate">
@@ -180,6 +127,7 @@ import utils from '@/framework/util/Utils.ts';
 import AppPage from '@/framework/layout/AppPage.vue';
 import HeroHeader from '@/application/view/common/HeroHeader.vue';
 import CompanySelect from '@/application/view/support/select/CompanySelect.vue';
+import ShipmentOrderSelect from '@/application/view/support/select/ShipmentOrderSelect.vue';
 import ShipmentProgress from '@/application/model/enums/ShipmentProgress';
 
 const props = defineProps<{ id: number }>();
@@ -199,13 +147,6 @@ const canEdit = computed(() => ExportOrderService.canEdit(detail.data));
 const canDelete = computed(() => ExportOrderService.canDelete(detail.data));
 const canSubmit = computed(() => ExportOrderService.canSubmit(detail.data));
 const canRevoke = computed(() => ExportOrderService.canRevoke(detail.data));
-
-const needShipment = computed(() => detail.data?.shipmentProgress !== ShipmentProgress.NA.name);
-const needCustoms = computed(() => Boolean(detail.data?.needCustoms));
-const customsTypeLabel = computed(() => {
-  if (!needCustoms.value) return '不需要报关';
-  return detail.data?.customsType ? SysDictionary.CustomsType.findLabel(detail.data.customsType) : '待选择';
-});
 
 async function load() {
   if (!props.id) return;

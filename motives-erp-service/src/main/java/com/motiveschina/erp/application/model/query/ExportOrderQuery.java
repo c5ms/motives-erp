@@ -15,9 +15,6 @@ public class ExportOrderQuery {
     @Schema(description = "委托编号（模糊）")
     private String no;
 
-    @Schema(description = "报关类型")
-    private CustomsType customsType;
-
     @Schema(description = "大货订单号")
     private String bulkOrderNo;
 

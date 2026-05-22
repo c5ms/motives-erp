@@ -56,6 +56,11 @@ public class ExportOrder extends AbstractDomainRoot {
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
+    // 关联出货单
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "shipment_order_id")
+    private ShipmentOrder shipmentOrder;
+
     // 交付日期（公共输入字段）
     @Column(name = "delivery_date")
     private LocalDate deliveryDate;
@@ -81,62 +86,6 @@ public class ExportOrder extends AbstractDomainRoot {
     @Column(name = "remark", length = 1000)
     private String remark;
 
-    // ====== 物流补充信息 ======
-
-    // 发货人
-    @Column(name = "shipper", length = 100)
-    private String shipper;
-
-    // 收货人
-    @Column(name = "consignee", length = 100)
-    private String consignee;
-
-    // 收货人地址
-    @Column(name = "consignee_address", length = 200)
-    private String consigneeAddress;
-
-    // 通知人
-    @Column(name = "notifier", length = 100)
-    private String notifier;
-
-    // 装货联系人
-    @Column(name = "loading_contact", length = 100)
-    private String loadingContact;
-
-    // 运输方式
-    @Enumerated(EnumType.STRING)
-    @Column(name = "transport_type", length = 30)
-    private TransportType transportType;
-
-    // 集装箱规格
-    @Column(name = "container_type", length = 100)
-    private String containerType;
-
-    // 集装箱数量
-    @Column(name = "container_quantity")
-    private Integer containerQuantity;
-
-    // 装箱方式
-    @Column(name = "packing_description", length = 100)
-    private String packingDescription;
-
-    // 装箱顺序
-    @Column(name = "packing_sequence")
-    private Integer packingSequence;
-
-    // 订舱箱型
-    @Enumerated(EnumType.STRING)
-    @Column(name = "container_mode", length = 20)
-    private ContainerMode containerMode = ContainerMode.LCL;
-
-    // 预排箱号
-    @Column(name = "pre_packing_no", length = 100)
-    private String prePackingNo;
-
-    // 实际箱号
-    @Column(name = "actual_packing_no", length = 100)
-    private String actualPackingNo;
-
     // ====== 报关补充信息 ======
 
     // 买方
@@ -148,11 +97,6 @@ public class ExportOrder extends AbstractDomainRoot {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "seller_id")
     private Company seller;
-
-    // 报关类型
-    @Enumerated(EnumType.STRING)
-    @Column(name = "customs_type", length = 30)
-    private CustomsType customsType = CustomsType.EXPORT;
 
     // submit时判定 用于账目生成和查询过滤
     @Enumerated(EnumType.STRING)
@@ -220,10 +164,6 @@ public class ExportOrder extends AbstractDomainRoot {
     @Enumerated(EnumType.STRING)
     @Column(name = "customs_progress", length = 20)
     private CustomsProgress customsProgress = CustomsProgress.NA;
-
-    // 是否需要报关，默认false
-    @Column(name = "need_customs", nullable = false)
-    private Boolean needCustoms = false;
 
 
     public void update(Collection<BulkShipment> bulkShipments) {
@@ -351,13 +291,7 @@ public class ExportOrder extends AbstractDomainRoot {
 
     public void determineBusinessMode() {
         var seller = this.seller;
-        var tradeMode = this.customsType;
         var buyer = this.buyer;
-
-        if (tradeMode != CustomsType.EXPORT) {
-            this.businessMode = BusinessMode.OTHER;
-            return;
-        }
 
         if (this.goodType == GoodType.MATERIAL) {
             if (seller != null && seller.isDomestic() && buyer != null && buyer.isOverseas()) {
@@ -377,17 +311,15 @@ public class ExportOrder extends AbstractDomainRoot {
         // 规则：出口单一旦创建，shipmentProgress 必须为 PENDING
         this.shipmentProgress = ShipmentProgress.PENDING;
 
-        // 规则：报关状态由 needCustoms 直接控制
-        this.customsProgress = Boolean.TRUE.equals(this.needCustoms)
-            ? CustomsProgress.PENDING : CustomsProgress.NA;
+        // 规则：报关状态默认为 NA
+        this.customsProgress = CustomsProgress.NA;
     }
 
     public void inferProgressFromBulks(Collection<BulkShipment> bulkShipments) {
         // 规则：出口单一旦创建，shipmentProgress 必须为 PENDING
         this.shipmentProgress = ShipmentProgress.PENDING;
 
-        // 规则：报关状态由 needCustoms 直接控制
-        this.customsProgress = Boolean.TRUE.equals(this.needCustoms)
-            ? CustomsProgress.PENDING : CustomsProgress.NA;
+        // 规则：报关状态默认为 NA
+        this.customsProgress = CustomsProgress.NA;
     }
 }

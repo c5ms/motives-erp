@@ -26,26 +26,11 @@ public class ExportOrderVo {
     @Schema(description = "货物类型")
     private GoodType goodType;
 
-    @Schema(description = "报关类型")
-    private CustomsType customsType;
-
     @Schema(description = "船期")
     private LocalDate shipDate;
 
     @Schema(description = "相关发票")
     private List<String> invoiceNos;
-
-    @Schema(description = "发货人")
-    private String shipper;
-
-    @Schema(description = "收货人")
-    private String consignee;
-
-    @Schema(description = "通知人")
-    private String notifier;
-
-    @Schema(description = "装货联系人")
-    private String loadingContact;
 
     @Schema(description = "起运港")
     private String portOfLoading;
@@ -73,30 +58,6 @@ public class ExportOrderVo {
 
     @Schema(description = "总价值")
     private BigDecimal totalValue;
-
-    @Schema(description = "运输方式")
-    private TransportType transportType;
-
-    @Schema(description = "集装箱规格")
-    private String containerType;
-
-    @Schema(description = "集装箱数量")
-    private Integer containerQuantity;
-
-    @Schema(description = "装箱方式")
-    private String packingDescription;
-
-    @Schema(description = "装箱顺序")
-    private Integer packingSequence;
-
-    @Schema(description = "订舱箱型（LCL拼箱/FCL整箱）")
-    private ContainerMode containerMode;
-
-    @Schema(description = "预排箱号")
-    private String prePackingNo;
-
-    @Schema(description = "实际箱号")
-    private String actualPackingNo;
 
     @Schema(description = "备注")
     private String remark;

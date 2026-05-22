@@ -4,6 +4,7 @@ import com.motiveschina.erp.application.model.dto.ExportOrderDto;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.LogisticsAcceptanceVo;
+import com.motiveschina.erp.application.model.vo.ShipmentOrderVo;
 import com.motiveschina.erp.domain.shipment.customs.CustomsAcceptanceRepository;
 import com.motiveschina.erp.domain.shipment.logistics.LogisticsAcceptanceRepository;
 import com.motiveschina.erp.domain.shipment.order.ExportOrder;
@@ -41,8 +42,9 @@ public class ExportOrderConverter {
             .orElse(null);
         return modelMapper.map(exportOrder, ExportOrderDto.class)
             .setDeliveryType(exportOrder.getGoodType())
-            .setCustomsType(exportOrder.getCustomsType())
             .setCustomerVo(Optional.ofNullable(exportOrder.getCustomer()).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null))
+            .setShipmentOrderId(exportOrder.getShipmentOrder() != null ? exportOrder.getShipmentOrder().getId() : null)
+            .setShipmentOrderVo(buildShipmentOrderVo(exportOrder.getShipmentOrder()))
             .setNo(exportOrder.getNo() != null ? exportOrder.getNo().toString() : null)
             .setInvoiceNo(invoiceNo)
             .setDeliveryOrderId(logisticsAcceptanceId)
@@ -56,5 +58,15 @@ public class ExportOrderConverter {
             .setBusinessMode(exportOrder.getBusinessMode())
             .setCustomMaster(exportOrder.getCustomMaster())
             .setIeCustom(exportOrder.getIeCustom());
+    }
+
+    private ShipmentOrderVo buildShipmentOrderVo(com.motiveschina.erp.domain.shipment.order.ShipmentOrder shipmentOrder) {
+        if (shipmentOrder == null) return null;
+        ShipmentOrderVo vo = new ShipmentOrderVo();
+        vo.setId(shipmentOrder.getId());
+        vo.setNo(shipmentOrder.getNo() != null ? shipmentOrder.getNo().toString() : null);
+        vo.setLoadingNo(shipmentOrder.getLoadingNo());
+        vo.setCustomerShortName(shipmentOrder.getCustomer() != null ? shipmentOrder.getCustomer().getShortName() : null);
+        return vo;
     }
 }

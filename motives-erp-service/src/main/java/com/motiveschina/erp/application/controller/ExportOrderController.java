@@ -92,13 +92,6 @@ public class ExportOrderController {
         return exportOrderService.listAvailableBulkShipments(orderId);
     }
 
-    @Operation(summary = "仅更新实际箱号（不受出口单状态限制）")
-    @PostMapping("exportOrder.updateActualPackingNo")
-    public ExportOrderDto updateActualPackingNo(@Parameter(description = "出口单ID") @RequestParam Long orderId,
-                                                    @Parameter(description = "实际箱号") @RequestParam(required = false) String actualPackingNo) {
-        return exportOrderService.updateActualPackingNo(orderId, actualPackingNo);
-    }
-
     @Operation(summary = "添加采购物料到出口单（物料类型出口单）")
     @PostMapping("exportOrder.addMaterials")
     public ExportOrderDto addMaterials(@Parameter(description = "出口单ID") @RequestParam Long orderId,

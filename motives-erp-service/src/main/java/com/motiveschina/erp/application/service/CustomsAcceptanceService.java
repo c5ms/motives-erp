@@ -153,7 +153,6 @@ public class CustomsAcceptanceService {
             AssertionUtils.must(order.getCustomsProgress() == CustomsProgress.PENDING, "委托报关状态已非待分配，不可重复添加");
             AssertionUtils.mustHasTheSameId(order.getCustomer(), acceptance.getCustomer(), "委托客户与关务受理客户不一致");
             AssertionUtils.must(order.getGoodType() == acceptance.getGoodType(), "委托货物类型与关务受理不一致");
-            AssertionUtils.must(order.getCustomsType() == acceptance.getCustomsType(), "委托报关类型与关务受理不一致");
 
             List<BulkShipment> bulkShipments = bulkShipmentRepository.findByExportOrderId(orderId);
             for (var ship : bulkShipments) {

@@ -1,6 +1,7 @@
 import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { LogisticsAcceptanceDto } from '@/application/model/dto/LogisticsAcceptanceDto.ts';
+import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto.ts';
 
 export interface ExportOrderDto {
   id?: number;
@@ -8,7 +9,6 @@ export interface ExportOrderDto {
   createAt?: string;
   updateAt?: string;
   deliveryType?: string;
-  customsType?: string;
   incoterms?: string;
   customerId?: number;
   customerVo?: Partial<CustomerDto>;
@@ -26,11 +26,6 @@ export interface ExportOrderDto {
   portOfLoading?: string;
   portOfDestination?: string;
   no?: string;
-  shipper?: string;
-  consignee?: string;
-  consigneeAddress?: string;
-  notifier?: string;
-  loadingContact?: string;
   totalPlanQuantity?: number;
   totalStockedQuantity?: number;
   totalGrossWeight?: number;
@@ -38,14 +33,6 @@ export interface ExportOrderDto {
   totalCarton?: number;
   totalVolume?: number;
   totalValue?: number;
-  transportType?: string;
-  containerType?: string;
-  containerQuantity?: number;
-  packingDescription?: string;
-  packingSequence?: number;
-  containerMode?: string;
-  prePackingNo?: string;
-  actualPackingNo?: string;
   remark?: string;
   invoiceNo?: string;
   deliveryOrderId?: number;
@@ -55,5 +42,6 @@ export interface ExportOrderDto {
   status?: string;
   shipmentProgress?: string;
   customsProgress?: string;
-  needCustoms?: boolean;
+  shipmentOrderId?: number;
+  shipmentOrder?: Partial<ShipmentOrderDto>;
 }
