@@ -244,7 +244,6 @@ public class CustomsAcceptanceService {
             acceptance.getCustomer().getId(),
             List.of(ExportOrderStatus.EFFECTIVE),
             acceptance.getGoodType(),
-            acceptance.getCustomsType(),
             ExportProgress.PENDING
         );
         return requests.stream()

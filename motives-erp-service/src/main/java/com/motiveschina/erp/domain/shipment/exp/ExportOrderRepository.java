@@ -15,8 +15,8 @@ public interface ExportOrderRepository extends DomainRepository<ExportOrder, Lon
 
     List<ExportOrder> findByCustomsAcceptanceId(Long customsAcceptanceId);
 
-    @Query("SELECT r FROM ExportOrder r WHERE r.customer.id = :customerId AND r.customsAcceptanceId IS NULL AND r.exportProgress = :exportProgress AND r.status IN :statuses AND r.goodType = :goodType AND r.customsType = :customsType ORDER BY r.id ASC")
-    List<ExportOrder> findAvailableRequestsForCustomsAcceptance(@Param("customerId") Long customerId, @Param("statuses") List<ExportOrderStatus> statuses, @Param("goodType") GoodType goodType, @Param("customsType") CustomsType customsType, @Param("exportProgress") ExportProgress exportProgress);
+    @Query("SELECT r FROM ExportOrder r WHERE r.customer.id = :customerId AND r.customsAcceptanceId IS NULL AND r.exportProgress = :exportProgress AND r.status IN :statuses AND r.goodType = :goodType ORDER BY r.id ASC")
+    List<ExportOrder> findAvailableRequestsForCustomsAcceptance(@Param("customerId") Long customerId, @Param("statuses") List<ExportOrderStatus> statuses, @Param("goodType") GoodType goodType, @Param("exportProgress") ExportProgress exportProgress);
 
     List<ExportOrder> findByShipmentOrderId(Long shipmentOrderId);
 }
