@@ -29,5 +29,5 @@ public class MaterialIntercompanyLedgerTransactionDto {
 
     private Long targetCompanyId;
     private Long exportOrderId;
-    private Long materialShipmentId;
+    private Long materialExportId;
 }

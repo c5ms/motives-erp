@@ -47,8 +47,8 @@ const exportOrderApi = {
     return client.post<ExportOrderDto>(`exportOrder.addMaterials?orderId=${orderId}`, materialBatchIds);
   },
 
-  removeMaterial(orderId: number, materialShipmentId: number) {
-    return client.post<ExportOrderDto>(`exportOrder.removeMaterial?orderId=${orderId}&materialShipmentId=${materialShipmentId}`);
+  removeMaterial(orderId: number, materialExportId: number) {
+    return client.post<ExportOrderDto>(`exportOrder.removeMaterial?orderId=${orderId}&materialExportId=${materialExportId}`);
   },
 
   submit(orderId: number) {

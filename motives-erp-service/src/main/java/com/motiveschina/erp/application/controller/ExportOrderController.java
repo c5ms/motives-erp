@@ -102,8 +102,8 @@ public class ExportOrderController {
     @Operation(summary = "从出口单移除物料出运")
     @PostMapping("exportOrder.removeMaterial")
     public ExportOrderDto removeMaterial(@Parameter(description = "出口单ID") @RequestParam Long orderId,
-                                            @Parameter(description = "物料出运ID") @RequestParam Long materialShipmentId) {
-        return exportOrderService.removeMaterial(orderId, materialShipmentId);
+                                            @Parameter(description = "物料出运ID") @RequestParam Long materialExportId) {
+        return exportOrderService.removeMaterial(orderId, materialExportId);
     }
 
     @Operation(summary = "出口单下的物料出运列表")

@@ -132,9 +132,9 @@ public class LogisticsAcceptanceController {
 
     @Operation(summary = "标记物料出运到仓情况")
     @PostMapping("logisticsAcceptance.markMaterialShipmentStocked")
-    public void markMaterialShipmentStocked(@Parameter(description = "物料出运 ID") @RequestParam Long materialShipmentId,
+    public void markMaterialShipmentStocked(@Parameter(description = "物料出运 ID") @RequestParam Long materialExportId,
                                             @RequestParam Boolean isStocked) {
-        logisticsAcceptanceService.markMaterialShipmentStocked(materialShipmentId, isStocked);
+        logisticsAcceptanceService.markMaterialShipmentStocked(materialExportId, isStocked);
     }
 
     @Operation(summary = "计算运输成本分摊")
@@ -167,8 +167,8 @@ public class LogisticsAcceptanceController {
     @Operation(summary = "查询物料出运运输成本分摊明细")
     @GetMapping("logisticsAcceptance.listMaterialShipmentFeeAllocations")
     public List<LogisticsFeeAllocationDto> listMaterialShipmentFeeAllocations(
-        @Parameter(description = "物料出运ID") @RequestParam Long materialShipmentId) {
-        return logisticsAcceptanceService.listMaterialShipmentFeeAllocations(materialShipmentId);
+        @Parameter(description = "物料出运ID") @RequestParam Long materialExportId) {
+        return logisticsAcceptanceService.listMaterialShipmentFeeAllocations(materialExportId);
     }
 
     @Operation(summary = "查询物流受理单下所有物料出运的运输成本分摊明细")

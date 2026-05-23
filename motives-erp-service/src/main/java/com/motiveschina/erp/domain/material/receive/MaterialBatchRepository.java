@@ -47,7 +47,7 @@ public interface MaterialBatchRepository extends DomainRepository<MaterialBatch,
         "LEFT JOIN FETCH i.material " +
         "LEFT JOIN FETCH i.supplier " +
         "WHERE r.status = com.motiveschina.erp.domain.material.receive.MaterialReceiptStatus.EFFECTIVE " +
-        "AND i.materialShipment IS NULL " +
+        "AND i.materialExport IS NULL " +
         "AND r.receiveStatus = com.motiveschina.erp.domain.core.model.MaterialReceiveStatus.PENDING " +
         "AND i.company.id = :sellerId " +
         "AND i.customer.id = :customerId")

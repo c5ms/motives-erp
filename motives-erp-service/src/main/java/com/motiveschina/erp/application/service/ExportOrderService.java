@@ -459,15 +459,15 @@ public class ExportOrderService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ExportOrderDto removeMaterial(Long orderId, Long materialShipmentId) {
+    public ExportOrderDto removeMaterial(Long orderId, Long materialExportId) {
         var order = shipmentOrderRepository.require(orderId);
-        var shipment = materialExportRepository.require(materialShipmentId);
+        var shipment = materialExportRepository.require(materialExportId);
         AssertionUtils.must(Objects.equals(shipment.getExportOrderId(), orderId), "该物料出运不属于本委托");
 
         // 规则：清除 ReceiptItem.materialExport 反向关联
         var receiptItem = shipment.getMaterialBatch();
         MaterialReceipt receiptToUpdate = null;
-        if (receiptItem != null && Objects.equals(receiptItem.getMaterialExport() != null ? receiptItem.getMaterialExport().getId() : null, materialShipmentId)) {
+        if (receiptItem != null && Objects.equals(receiptItem.getMaterialExport() != null ? receiptItem.getMaterialExport().getId() : null, materialExportId)) {
             receiptItem.setMaterialExport(null);
             // 规则：移除出口单后，批次状态回退到未出运、未报关
             receiptItem.setShipmentProgress(ShipmentProgress.NONE);

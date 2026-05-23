@@ -432,8 +432,8 @@ public class LogisticsAcceptanceService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public void markMaterialShipmentStocked(Long materialShipmentId, Boolean isStocked) {
-        var shipment = materialExportRepository.require(materialShipmentId);
+    public void markMaterialShipmentStocked(Long materialExportId, Boolean isStocked) {
+        var shipment = materialExportRepository.require(materialExportId);
         shipment.setIsStocked(isStocked);
         materialExportRepository.save(shipment);
     }
