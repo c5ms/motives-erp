@@ -8,7 +8,7 @@ import com.motiveschina.erp.application.model.dto.CustomsAcceptancePreviewDto;
 import com.motiveschina.erp.application.model.dto.ExportOrderDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.MaterialDto;
-import com.motiveschina.erp.application.model.dto.MaterialShipmentDto;
+import com.motiveschina.erp.application.model.dto.MaterialExportDto;
 import com.motiveschina.erp.application.model.query.CustomsAcceptanceQuery;
 import com.motiveschina.erp.application.service.CustomsAcceptanceService;
 import com.motiveschina.erp.domain.core.model.GoodType;
@@ -115,7 +115,7 @@ public class CustomsAcceptanceController {
 
     @Operation(summary = "物料出运明细列表")
     @GetMapping("customsAcceptance.listMaterialShipments")
-    public List<MaterialShipmentDto> listMaterialShipments(@Parameter(description = "关务受理ID") @RequestParam Long acceptanceId) {
+    public List<MaterialExportDto> listMaterialShipments(@Parameter(description = "关务受理ID") @RequestParam Long acceptanceId) {
         return customsAcceptanceService.listMaterialShipments(acceptanceId);
     }
 

@@ -15,7 +15,7 @@ public interface LogisticsFeeAllocationRepository extends DomainRepository<Logis
 
     List<LogisticsFeeAllocation> findByBulkShipmentId(Long shipmentId);
 
-    List<LogisticsFeeAllocation> findByMaterialShipmentId(Long materialShipmentId);
+    List<LogisticsFeeAllocation> findByMaterialExportId(Long materialExportId);
 
     @Modifying
     @Query("DELETE FROM LogisticsFeeAllocation a WHERE a.logisticsFee.id = :feeId")
@@ -25,7 +25,7 @@ public interface LogisticsFeeAllocationRepository extends DomainRepository<Logis
 
     List<LogisticsFeeAllocation> findByBulkShipmentIdIn(List<Long> shipmentIds);
 
-    List<LogisticsFeeAllocation> findByMaterialShipmentIdIn(List<Long> materialShipmentIds);
+    List<LogisticsFeeAllocation> findByMaterialExportIdIn(List<Long> materialExportIds);
 
     @Query("SELECT a FROM LogisticsFeeAllocation a " +
         "LEFT JOIN FETCH a.logisticsFee f " +
@@ -40,10 +40,10 @@ public interface LogisticsFeeAllocationRepository extends DomainRepository<Logis
     @Query("SELECT a FROM LogisticsFeeAllocation a " +
         "LEFT JOIN FETCH a.logisticsFee f " +
         "LEFT JOIN FETCH f.company " +
-        "LEFT JOIN FETCH a.materialShipment m " +
-        "WHERE a.materialShipmentId IN :shipmentIds " +
+        "LEFT JOIN FETCH a.materialExport m " +
+        "WHERE a.materialExportId IN :shipmentIds " +
         "AND (a.bulkShipmentCostId IS NULL OR a.bulkShipmentCostId = :costId)")
-    List<LogisticsFeeAllocation> findByMaterialShipmentIdInWithFeeAndNotUsed(
+    List<LogisticsFeeAllocation> findByMaterialExportIdInWithFeeAndNotUsed(
         @Param("shipmentIds") List<Long> shipmentIds,
         @Param("costId") Long costId);
 

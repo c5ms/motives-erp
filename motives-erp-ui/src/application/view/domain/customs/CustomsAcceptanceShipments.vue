@@ -233,7 +233,7 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import type {CustomsAcceptanceDto} from "@/application/model/dto/CustomsAcceptanceDto"
 import type {BulkShipmentDto} from "@/application/model/dto/BulkShipmentDto.ts"
-import type {MaterialShipmentDto} from "@/application/model/dto/MaterialShipmentDto.ts";
+import type {MaterialExportDto} from "@/application/model/dto/MaterialExportDto.ts";
 import customsAcceptanceApi from "@/application/api/customsAcceptanceApi.ts";
 import SysDictionary from "@/application/dictionary/SysDictionary.ts";
 import BizDictionary from "@/application/dictionary/BizDictionary.ts";
@@ -251,10 +251,10 @@ const emits = defineEmits<{ (e: 'saved'): void }>();
 const loading = useLoading();
 const isMaterial = computed(() => props.acceptance?.goodType === 'MATERIAL');
 const bulkShipments = ref<BulkShipmentDto[]>([]);
-const materialShipments = ref<MaterialShipmentDto[]>([]);
+const materialShipments = ref<MaterialExportDto[]>([]);
 const isEditing = ref(false);
 const saving = ref(false);
-const originalData = ref<{bulk: BulkShipmentDto[], material: MaterialShipmentDto[]}>({bulk: [], material: []});
+const originalData = ref<{bulk: BulkShipmentDto[], material: MaterialExportDto[]}>({bulk: [], material: []});
 
 const loadShipments = async () => {
   if (!props.acceptance?.id) return;

@@ -2,7 +2,7 @@ package com.motiveschina.erp.application.service.support;
 
 import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrder;
-import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
+import com.motiveschina.erp.domain.shipment.exp.MaterialExport;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -34,21 +34,21 @@ public class CustomsAcceptanceExportAggregator {
         return new RequestHeaderAgg(shipFrom, destination, null);
     }
 
-    public List<MaterialExportAgg> buildMaterialExportAggs(List<MaterialShipment> group) {
+    public List<MaterialExportAgg> buildMaterialExportAggs(List<MaterialExport> group) {
         if (group == null || group.isEmpty()) {
             return List.of();
         }
         boolean anyItemNo = group.stream().anyMatch(s -> s.getItemNo() != null);
-        List<MaterialShipment> sorted = new ArrayList<>(group);
+        List<MaterialExport> sorted = new ArrayList<>(group);
         if (anyItemNo) {
             sorted.sort(Comparator
-                .comparing((MaterialShipment s) -> s.getItemNo() != null ? 0 : 1)
-                .thenComparing(MaterialShipment::getItemNo, Comparator.nullsLast(Integer::compareTo))
+                .comparing((MaterialExport s) -> s.getItemNo() != null ? 0 : 1)
+                .thenComparing(MaterialExport::getItemNo, Comparator.nullsLast(Integer::compareTo))
                 .thenComparing(s -> s.getId() != null ? s.getId() : 0L));
         }
         List<MaterialExportAgg> aggs = new ArrayList<>();
         MaterialExportAgg current = null;
-        for (MaterialShipment s : sorted) {
+        for (MaterialExport s : sorted) {
             if (!anyItemNo || s.getItemNo() == null) {
                 if (current != null) {
                     aggs.add(current);

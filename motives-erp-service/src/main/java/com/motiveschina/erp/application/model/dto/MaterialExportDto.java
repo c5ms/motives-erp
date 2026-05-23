@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 @Data
 @Schema(description = "物料出运")
-public class MaterialShipmentDto {
+public class MaterialExportDto {
 
     @Schema(description = "ID")
     private Long id;

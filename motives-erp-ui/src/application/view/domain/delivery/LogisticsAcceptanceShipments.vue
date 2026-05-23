@@ -210,7 +210,7 @@ import AppPanel from "@/framework/component/AppPanel.vue";
 import AppDictRender from "@/framework/component/AppDictRender.vue";
 import type {LogisticsAcceptanceDto} from "@/application/model/dto/LogisticsAcceptanceDto"
 import type {BulkShipmentDto} from "@/application/model/dto/BulkShipmentDto.ts"
-import type {MaterialShipmentDto} from "@/application/model/dto/MaterialShipmentDto.ts"
+import type {MaterialExportDto} from "@/application/model/dto/MaterialExportDto.ts"
 import type {ExportOrderDto} from "@/application/model/dto/ExportOrderDto"
 import type {LogisticsFeeAllocationDto} from "@/application/api/logisticsAcceptanceApi.ts";
 import logisticsAcceptanceApi from "@/application/api/logisticsAcceptanceApi.ts";
@@ -231,7 +231,7 @@ const isMaterial = computed(() => props.booking?.goodType === 'MATERIAL');
 const isOverseasBooking = computed(() => props.booking?.buyer?.region === 'OVERSEAS');
 const isBookingEffective = computed(() => props.booking?.status === 'EFFECTIVE');
 const shipments = ref<BulkShipmentDto[]>([]);
-const materialShipments = ref<MaterialShipmentDto[]>([]);
+const materialShipments = ref<MaterialExportDto[]>([]);
 const feeAllocations = ref<Record<number, LogisticsFeeAllocationDto[]>>({});
 const materialFeeAllocations = ref<Record<number, LogisticsFeeAllocationDto[]>>({});
 const exportOrders = ref<ExportOrderDto[]>([]);
@@ -244,7 +244,7 @@ interface ShipmentWithCosts {
 
 interface MaterialShipmentWithCosts {
   id: number;
-  shipment: MaterialShipmentDto;
+  shipment: MaterialExportDto;
   allocations: LogisticsFeeAllocationDto[];
 }
 

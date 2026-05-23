@@ -3,7 +3,7 @@ package com.motiveschina.erp.application.manager;
 import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
-import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
+import com.motiveschina.erp.domain.shipment.exp.MaterialExport;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseSchedule;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleRepository;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleStatus;
@@ -81,14 +81,14 @@ public class PriceCalculator {
      * 业务含义：获取利润率+关税税率表+汇率列表，遍历所有出货单计算完整价格
      * </p>
      */
-    public void recalculateAllPricesForExportOrder(ExportOrder order, List<BulkShipment> bulkShipments, List<MaterialShipment> materialShipments) {
+    public void recalculateAllPricesForExportOrder(ExportOrder order, List<BulkShipment> bulkShipments, List<MaterialExport> materialExports) {
         if (order == null) return;
 
         // 规则：报关日期为空时不计算（等待后续填写）
         if (order.getCustomsDate() == null) return;
 
         // 1. 获取汇率列表（物料币种 + 加工费币种）
-        var exchangeRateList = findExchangeRate(order, bulkShipments, materialShipments);
+        var exchangeRateList = findExchangeRate(order, bulkShipments, materialExports);
 
         // 2. 获取利润率（只查询一次）
         var profitRate = findProfitRate(order);
@@ -102,7 +102,7 @@ public class PriceCalculator {
         }
 
         // 5. 遍历物料出运，计算完整价格
-        for (var shipment : materialShipments) {
+        for (var shipment : materialExports) {
             calculateMaterialShipmentAllPrices(shipment, profitRate, taxRateList, exchangeRateList);
         }
     }
@@ -119,14 +119,14 @@ public class PriceCalculator {
      */
     private ExchangeRateList findExchangeRate(ExportOrder order,
                                               List<BulkShipment> bulkShipments,
-                                              List<MaterialShipment> materialShipments) {
+                                              List<MaterialExport> materialExports) {
 
         if (order == null || order.getCustomsDate() == null) return ExchangeRateList.empty();
 
         Set<String> currencies = new HashSet<>();
 
-        // 物料成本币种（MaterialShipment）
-        materialShipments.stream()
+        // 物料成本币种（MaterialExport）
+        materialExports.stream()
             .map(s -> s.getPurchaseOrder() != null ? s.getPurchaseOrder().getCurrency() : null)
             .filter(Objects::nonNull)
             .forEach(currencies::add);
@@ -247,7 +247,7 @@ public class PriceCalculator {
      * 规则：使用传入的利润率、关税税率表、汇率列表计算
      * </p>
      */
-    private void calculateMaterialShipmentAllPrices(MaterialShipment shipment, ProfitRate profitRate, TariffRateList taxRateList, ExchangeRateList exchangeRateList) {
+    private void calculateMaterialShipmentAllPrices(MaterialExport shipment, ProfitRate profitRate, TariffRateList taxRateList, ExchangeRateList exchangeRateList) {
         AssertionUtils.mustNotNull(shipment, "物料出运不能为空");
 
         // 1. 计算成本单价（原币）

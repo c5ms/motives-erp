@@ -10,18 +10,14 @@ import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.CustomsAcceptanceQuery;
 import com.motiveschina.erp.application.service.support.*;
 import com.motiveschina.erp.domain.bulk.cost.BulkCostStatus;
-import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
-import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
+import com.motiveschina.erp.domain.shipment.exp.*;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.ExportProgress;
 import com.motiveschina.erp.domain.core.model.CustomsType;
 import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
-import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
-import com.motiveschina.erp.domain.shipment.exp.MaterialShipmentRepository;
+import com.motiveschina.erp.domain.shipment.exp.MaterialExport;
 import com.motiveschina.erp.domain.shipment.customs.*;
-import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
-import com.motiveschina.erp.domain.shipment.exp.ExportOrderStatus;
 import com.motiveschina.erp.domain.shipment.singwindow.CusDeclareHeadRepository;
 import com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlHeadRepository;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
@@ -56,7 +52,7 @@ public class CustomsAcceptanceService {
     private final CompanyRepository companyRepository;
     private final ExportOrderRepository shipmentOrderRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
-    private final MaterialShipmentRepository materialShipmentRepository;
+    private final MaterialExportRepository materialExportRepository;
     private final MaterialBatchRepository materialBatchRepository;
     private final CusDeclareHeadRepository cusDeclareHeadRepository;
     private final MaterialRepository materialRepository;
@@ -66,7 +62,7 @@ public class CustomsAcceptanceService {
     private final CusDeclareHeadConverter cusDeclareHeadConverter;
     private final ExportOrderConverter shipmentOrderConverter;
     private final BulkShipmentConverter bulkShipmentConverter;
-    private final MaterialShipmentConverter materialShipmentConverter;
+    private final MaterialExportConverter materialExportConverter;
     private final MaterialConverter materialConverter;
     private final CustomsAcceptanceDocumentBuilder customsAcceptanceDocumentBuilder;
     private final CustomsAcceptanceExportAggregator customsAcceptanceExportAggregator;
@@ -160,14 +156,14 @@ public class CustomsAcceptanceService {
             }
             bulkShipmentRepository.saveAll(bulkShipments);
 
-            List<MaterialShipment> materialShipments = materialShipmentRepository.findByExportOrderId(orderId);
-            for (var ship : materialShipments) {
+            List<MaterialExport> materialExports = materialExportRepository.findByExportOrderId(orderId);
+            for (var ship : materialExports) {
                 ship.setCustomsAcceptanceId(acceptanceId);
             }
-            materialShipmentRepository.saveAll(materialShipments);
+            materialExportRepository.saveAll(materialExports);
 
             // 规则：同步设置 MaterialBatch.exportProgress = ONGOING
-            for (var ship : materialShipments) {
+            for (var ship : materialExports) {
                 var batch = ship.getMaterialBatch();
                 if (batch != null) {
                     batch.setExportProgress(ExportProgress.ONGOING);
@@ -202,14 +198,14 @@ public class CustomsAcceptanceService {
         }
         bulkShipmentRepository.saveAll(bulkShipments);
 
-        List<MaterialShipment> materialShipments = materialShipmentRepository.findByExportOrderId(orderId);
-        for (var ship : materialShipments) {
+        List<MaterialExport> materialExports = materialExportRepository.findByExportOrderId(orderId);
+        for (var ship : materialExports) {
             ship.setCustomsAcceptanceId(null);
         }
-        materialShipmentRepository.saveAll(materialShipments);
+        materialExportRepository.saveAll(materialExports);
 
         // 规则：同步回退 MaterialBatch.exportProgress = NONE
-        for (var ship : materialShipments) {
+        for (var ship : materialExports) {
             var batch = ship.getMaterialBatch();
             if (batch != null) {
                 batch.setExportProgress(ExportProgress.NONE);
@@ -259,9 +255,9 @@ public class CustomsAcceptanceService {
     }
 
     @Transactional(readOnly = true)
-    public List<MaterialShipmentDto> listMaterialShipments(Long acceptanceId) {
-        return materialShipmentRepository.findByCustomsAcceptanceId(acceptanceId).stream()
-            .map(materialShipmentConverter::toDto)
+    public List<MaterialExportDto> listMaterialShipments(Long acceptanceId) {
+        return materialExportRepository.findByCustomsAcceptanceId(acceptanceId).stream()
+            .map(materialExportConverter::toDto)
             .toList();
     }
 
@@ -280,7 +276,7 @@ public class CustomsAcceptanceService {
         }
 
         for (var order : orders) {
-            var materialShipments = materialShipmentRepository.findByExportOrderId(order.getId());
+            var materialShipments = materialExportRepository.findByExportOrderId(order.getId());
             for (var ship : materialShipments) {
                 var batch = ship.getMaterialBatch();
                 if (batch != null) {
@@ -326,7 +322,7 @@ public class CustomsAcceptanceService {
         }
 
         for (var order : orders) {
-            var materialShipments = materialShipmentRepository.findByExportOrderId(order.getId());
+            var materialShipments = materialExportRepository.findByExportOrderId(order.getId());
             for (var ship : materialShipments) {
                 var batch = ship.getMaterialBatch();
                 if (batch != null && batch.getExportProgress() != ExportProgress.NA) {
@@ -579,7 +575,7 @@ public class CustomsAcceptanceService {
         }
     }
 
-    private GroupBuildResult buildFromMaterialGroup(Long acceptanceId, CustomsAcceptanceFile file, Map<String, List<MaterialShipment>> materialGroups) {
+    private GroupBuildResult buildFromMaterialGroup(Long acceptanceId, CustomsAcceptanceFile file, Map<String, List<MaterialExport>> materialGroups) {
         String key = acceptanceId + ":MATERIAL:"
                      + Optional.ofNullable(file.getGroupInvoiceNo()).orElse("")
                      + ":"
@@ -757,7 +753,7 @@ public class CustomsAcceptanceService {
 
         if (command.getMaterialShipments() != null && !command.getMaterialShipments().isEmpty()) {
             for (var info : command.getMaterialShipments()) {
-                var shipment = materialShipmentRepository.findById(info.getId()).orElse(null);
+                var shipment = materialExportRepository.findById(info.getId()).orElse(null);
                 if (shipment == null) continue;
                 shipment.setItemNo(info.getItemNo());
                 if (info.getEmlHeadId() != null) {
@@ -769,14 +765,14 @@ public class CustomsAcceptanceService {
                 shipment.setSplitLabel(info.getSplitLabel());
                 shipment.setBrand(info.getBrand());
                 shipment.setInlandOrigin(info.getInlandOrigin());
-                materialShipmentRepository.save(shipment);
+                materialExportRepository.save(shipment);
             }
         }
     }
 
     @Transactional(readOnly = true)
     public List<MaterialDto> listMaterials(Long acceptanceId) {
-        var materialShipments = materialShipmentRepository.findByCustomsAcceptanceId(acceptanceId);
+        var materialShipments = materialExportRepository.findByCustomsAcceptanceId(acceptanceId);
         var materialIds = materialShipments.stream()
             .map(s -> s.getMaterial() != null ? s.getMaterial().getId() : null)
             .filter(Objects::nonNull)

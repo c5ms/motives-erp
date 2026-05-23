@@ -273,7 +273,7 @@ public class MaterialInboundLedger extends AbstractDomainRoot {
         var amount = NumberUtil.mul(qty, unitPriceExcludingTax);
         var tx = MaterialInboundLedgerTransaction.out(bizType, qty, amount, businessDate);
         tx.setBulkMaterialCostId(bulkMaterialCostId);
-        tx.setMaterialShipmentId(materialShipmentId);
+        tx.setMaterialExportId(materialShipmentId);
         this.addTransaction(tx);
         this.recalculateBalance();
     }
@@ -290,7 +290,7 @@ public class MaterialInboundLedger extends AbstractDomainRoot {
         var targetTx = this.transactions.stream()
             .filter(tx -> tx.getBizType() == MaterialInboundBizType.INTERNAL_TRANSFER)
             .filter(tx -> tx.getDirection() == MaterialLedgerDirection.OUT)
-            .filter(tx -> Objects.equals(tx.getMaterialShipmentId(), materialShipmentId))
+            .filter(tx -> Objects.equals(tx.getMaterialExportId(), materialShipmentId))
             .findFirst()
             .orElse(null);
         if (targetTx != null) {

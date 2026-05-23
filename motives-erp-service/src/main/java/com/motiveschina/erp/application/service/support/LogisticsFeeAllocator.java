@@ -9,8 +9,8 @@ import com.motiveschina.erp.domain.shipment.logistics.LogisticsAcceptance;
 import com.motiveschina.erp.domain.shipment.logistics.LogisticsFeeAllocation;
 import com.motiveschina.erp.domain.shipment.logistics.LogisticsFeeAllocationRepository;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
-import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
-import com.motiveschina.erp.domain.shipment.exp.MaterialShipmentRepository;
+import com.motiveschina.erp.domain.shipment.exp.MaterialExport;
+import com.motiveschina.erp.domain.shipment.exp.MaterialExportRepository;
 import com.motiveschina.erp.domain.sys.exchange.ExchangeRate;
 import com.motiveschina.erp.domain.sys.exchange.ExchangeRateRepository;
 import lombok.RequiredArgsConstructor;
@@ -48,7 +48,7 @@ public class LogisticsFeeAllocator {
 
     private final LogisticsFeeAllocationRepository feeAllocationRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
-    private final MaterialShipmentRepository materialShipmentRepository;
+    private final MaterialExportRepository materialExportRepository;
     private final ExportOrderRepository shipmentOrderRepository;
     private final ExchangeRateRepository exchangeRateRepository;
 
@@ -165,7 +165,7 @@ public class LogisticsFeeAllocator {
         };
     }
 
-    private BigDecimal getMaterialAllocationWeight(MaterialShipment shipment, FeeAllocationMethod method) {
+    private BigDecimal getMaterialAllocationWeight(MaterialExport shipment, FeeAllocationMethod method) {
         return switch (method) {
             case QUANTITY -> shipment.getShipQuantity() != null
                 ? shipment.getShipQuantity() : BigDecimal.ZERO;

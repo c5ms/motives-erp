@@ -10,7 +10,7 @@ import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.core.model.ShipmentProgress;
 import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
-import com.motiveschina.erp.domain.shipment.exp.MaterialShipmentRepository;
+import com.motiveschina.erp.domain.shipment.exp.MaterialExportRepository;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
 import com.motiveschina.erp.domain.shipment.order.ShipmentOrder;
 import com.motiveschina.erp.domain.shipment.order.ShipmentOrderGood;
@@ -41,7 +41,7 @@ public class ShipmentOrderService {
     private final CustomerRepository customerRepository;
     private final FactoryRepository factoryRepository;
     private final ExportOrderRepository exportOrderRepository;
-    private final MaterialShipmentRepository materialShipmentRepository;
+    private final MaterialExportRepository materialExportRepository;
     private final MaterialBatchRepository materialBatchRepository;
     private final ShipmentOrderConverter shipmentOrderConverter;
 
@@ -200,7 +200,7 @@ public class ShipmentOrderService {
         // 规则：标记发货时，更新关联出口单的物料批次状态
         var exportOrders = exportOrderRepository.findByShipmentOrderId(id);
         for (var exportOrder : exportOrders) {
-            var materialShipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId());
+            var materialShipments = materialExportRepository.findByExportOrderId(exportOrder.getId());
             for (var shipment : materialShipments) {
                 var batch = shipment.getMaterialBatch();
                 if (batch != null) {

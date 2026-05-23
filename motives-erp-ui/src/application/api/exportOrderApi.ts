@@ -3,7 +3,7 @@ import type { ExportOrderDto } from '@/application/model/dto/ExportOrderDto';
 import type { ExportOrderQuery } from '@/application/model/query/ExportOrderQuery';
 import type { BulkCostDto } from '@/application/model/dto/BulkCostDto.ts';
 import type { MaterialBatchDto } from '@/application/model/dto/MaterialBatchDto';
-import type { MaterialShipmentDto } from '@/application/model/dto/MaterialShipmentDto.ts';
+import type { MaterialExportDto } from '@/application/model/dto/MaterialExportDto.ts';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 const exportOrderApi = {
@@ -36,7 +36,7 @@ const exportOrderApi = {
   },
 
   listMaterials(orderId: number) {
-    return client.get<MaterialShipmentDto[]>(`exportOrder.listMaterials?orderId=${orderId}`);
+    return client.get<MaterialExportDto[]>(`exportOrder.listMaterials?orderId=${orderId}`);
   },
 
   listAvailableReceiptItems(orderId: number) {

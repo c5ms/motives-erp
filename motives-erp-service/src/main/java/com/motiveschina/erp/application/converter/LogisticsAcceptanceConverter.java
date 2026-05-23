@@ -7,7 +7,7 @@ import com.motiveschina.erp.application.model.vo.ForwarderVo;
 import com.motiveschina.erp.domain.shipment.logistics.LogisticsAcceptance;
 import com.motiveschina.erp.domain.shipment.logistics.LogisticsFee;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
-import com.motiveschina.erp.domain.shipment.exp.MaterialShipmentRepository;
+import com.motiveschina.erp.domain.shipment.exp.MaterialExportRepository;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
@@ -21,7 +21,7 @@ public class LogisticsAcceptanceConverter {
 
     private final ModelMapper modelMapper;
     private final ExportOrderRepository shipmentOrderRepository;
-    private final MaterialShipmentRepository materialShipmentRepository;
+    private final MaterialExportRepository materialExportRepository;
 
 
     public LogisticsAcceptanceDto toDto(LogisticsAcceptance booking) {

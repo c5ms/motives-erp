@@ -4,7 +4,7 @@ import type { CustomsAcceptanceQuery } from '@/application/model/query/CustomsAc
 import type { CustomsAcceptancePreviewDto } from '@/application/model/dto/CustomsAcceptancePreviewDto';
 import type { ExportOrderDto } from '@/application/model/dto/ExportOrderDto';
 import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto';
-import type { MaterialShipmentDto } from '@/application/model/dto/MaterialShipmentDto';
+import type { MaterialExportDto } from '@/application/model/dto/MaterialExportDto';
 import type { MaterialDto } from '@/application/model/dto/MaterialDto';
 import type { UpdateMaterialCustomsCommand } from '@/application/model/command/UpdateMaterialCustomsCommand';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
@@ -74,7 +74,7 @@ const customsAcceptanceApi = {
   },
 
   listMaterialShipments(acceptanceId: number) {
-    return client.get<MaterialShipmentDto[]>(`customsAcceptance.listMaterialShipments?acceptanceId=${acceptanceId}`);
+    return client.get<MaterialExportDto[]>(`customsAcceptance.listMaterialShipments?acceptanceId=${acceptanceId}`);
   },
 
   previewDocuments(acceptanceId: number) {
@@ -100,7 +100,7 @@ const customsAcceptanceApi = {
       emlHeadId?: number;
       emlItemNo?: number;
     }[];
-    materialShipments?: {
+    materialExports?: {
       id: number;
       itemNo?: number;
       emlHeadId?: number;

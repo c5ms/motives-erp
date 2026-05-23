@@ -17,10 +17,10 @@ public class BulkMaterialCostFreightDto {
     private Long materialCostId;
 
     @Schema(description = "物料出口单ID")
-    private Long materialShipmentId;
+    private Long materialExportId;
 
     @Schema(description = "物料出口单编号")
-    private String materialShipmentNo;
+    private String materialExportNo;
 
     @Schema(description = "订舱费用项ID")
     private Long logisticsFeeId;

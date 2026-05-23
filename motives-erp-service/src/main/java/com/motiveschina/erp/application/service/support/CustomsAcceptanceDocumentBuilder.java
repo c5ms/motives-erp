@@ -1,19 +1,15 @@
 package com.motiveschina.erp.application.service.support;
 
 import com.motiveschina.erp.application.model.dto.CustomsAcceptanceFileDto;
-import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
-import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
+import com.motiveschina.erp.domain.shipment.exp.*;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.GoodType;
-import com.motiveschina.erp.domain.shipment.exp.ExportOrder;
 import com.motiveschina.erp.domain.shipment.singwindow.CusDeclareGood;
 import com.motiveschina.erp.domain.shipment.singwindow.CusDeclareHead;
 import com.motiveschina.erp.domain.shipment.singwindow.CusDeclareHeadRepository;
 import com.motiveschina.erp.domain.shipment.customs.CustomsAcceptance;
 import com.motiveschina.erp.domain.shipment.customs.CustomsAcceptanceFile;
-import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
-import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
-import com.motiveschina.erp.domain.shipment.exp.MaterialShipmentRepository;
+import com.motiveschina.erp.domain.shipment.exp.MaterialExport;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
@@ -35,12 +31,12 @@ import java.util.stream.Collectors;
 public class CustomsAcceptanceDocumentBuilder {
 
     private final ExportOrderRepository shipmentOrderRepository;
-    private final MaterialShipmentRepository materialShipmentRepository;
+    private final MaterialExportRepository materialExportRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
     private final CusDeclareHeadRepository cusDeclareHeadRepository;
     private final CustomsAcceptanceExportAggregator customsAcceptanceExportAggregator;
 
-    public String buildMaterialGroupKey(Long acceptanceId, ExportOrder exportOrder, MaterialShipment shipment) {
+    public String buildMaterialGroupKey(Long acceptanceId, ExportOrder exportOrder, MaterialExport shipment) {
         var invoiceNo = Optional.ofNullable(exportOrder.getInvoiceNo()).orElse("");
         var split = Optional.ofNullable(shipment.getSplitLabel()).orElse("");
         return acceptanceId + ":MATERIAL:" + invoiceNo + ":" + split;
@@ -54,16 +50,16 @@ public class CustomsAcceptanceDocumentBuilder {
         return acceptanceId + ":BULK:" + emlHeadId;
     }
 
-    public Map<String, List<MaterialShipment>> buildMaterialGroups(Long acceptanceId) {
+    public Map<String, List<MaterialExport>> buildMaterialGroups(Long acceptanceId) {
         var requests = shipmentOrderRepository.findByCustomsAcceptanceId(acceptanceId);
         var requestMap = requests.stream()
             .filter(r -> r.getId() != null)
             .collect(Collectors.toMap(ExportOrder::getId, Function.identity()));
         var requestIds = requestMap.keySet();
-        Map<String, List<MaterialShipment>> groups = new HashMap<>();
+        Map<String, List<MaterialExport>> groups = new HashMap<>();
         for (Long rid : requestIds) {
             var req = requestMap.get(rid);
-            var shipments = materialShipmentRepository.findByExportOrderId(rid);
+            var shipments = materialExportRepository.findByExportOrderId(rid);
             for (var s : shipments) {
                 var key = buildMaterialGroupKey(acceptanceId, req, s);
                 groups.computeIfAbsent(key, k -> new ArrayList<>()).add(s);
@@ -86,7 +82,7 @@ public class CustomsAcceptanceDocumentBuilder {
         return groups;
     }
 
-    public CustomsAcceptanceFileDto buildFileDtoFromMaterialGroup(List<MaterialShipment> group) {
+    public CustomsAcceptanceFileDto buildFileDtoFromMaterialGroup(List<MaterialExport> group) {
         if (group == null || group.isEmpty()) return null;
         var first = group.get(0);
         var request = shipmentOrderRepository.require(first.getExportOrderId());
@@ -131,7 +127,7 @@ public class CustomsAcceptanceDocumentBuilder {
 
     public CusDeclareHead buildCusDeclareHeadFromMaterialGroup(
         CustomsAcceptance customsAcceptance,
-        List<MaterialShipment> group,
+        List<MaterialExport> group,
         List<ExportOrder> exportOrders
     ) {
         if (group == null || group.isEmpty()) {

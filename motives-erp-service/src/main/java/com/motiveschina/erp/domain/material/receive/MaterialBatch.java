@@ -9,7 +9,7 @@ import com.motiveschina.erp.domain.bulk.vas.VasBomItem;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.*;
 import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlement;
-import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
+import com.motiveschina.erp.domain.shipment.exp.MaterialExport;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderEntry;
@@ -36,8 +36,8 @@ public class MaterialBatch extends AbstractDomainRoot {
 
     // submit时反向关联 一个收料批次只能出运1次 利润账生成时直接获取Shipment
     @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "material_shipment_id")
-    private MaterialShipment materialShipment;
+    @JoinColumn(name = "material_export_id")
+    private MaterialExport materialExport;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_receipt_id")

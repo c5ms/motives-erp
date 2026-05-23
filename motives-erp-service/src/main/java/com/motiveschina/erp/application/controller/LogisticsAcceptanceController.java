@@ -6,7 +6,7 @@ import com.motiveschina.erp.application.model.dto.LogisticsAcceptanceDto;
 import com.motiveschina.erp.application.model.dto.LogisticsFeeAllocationDto;
 import com.motiveschina.erp.application.model.dto.LogisticsFeeDto;
 import com.motiveschina.erp.application.model.dto.ExportOrderDto;
-import com.motiveschina.erp.application.model.dto.MaterialShipmentDto;
+import com.motiveschina.erp.application.model.dto.MaterialExportDto;
 import com.motiveschina.erp.application.model.query.LogisticsAcceptanceQuery;
 import com.motiveschina.erp.application.service.LogisticsAcceptanceService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -119,7 +119,7 @@ public class LogisticsAcceptanceController {
 
     @Operation(summary = "物流受理单下的物料出运列表")
     @GetMapping("logisticsAcceptance.listMaterialShipments")
-    public List<MaterialShipmentDto> listMaterialShipments(@Parameter(description = "物流受理单ID") @RequestParam Long acceptanceId) {
+    public List<MaterialExportDto> listMaterialShipments(@Parameter(description = "物流受理单ID") @RequestParam Long acceptanceId) {
         return logisticsAcceptanceService.listMaterialShipments(acceptanceId);
     }
 

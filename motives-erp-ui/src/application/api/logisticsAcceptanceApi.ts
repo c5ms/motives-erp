@@ -4,7 +4,7 @@ import type { LogisticsAcceptanceQuery } from '@/application/model/query/Logisti
 import type { LogisticsAcceptanceCreateCommand } from '@/application/model/command/LogisticsAcceptanceCreateCommand';
 import type { ExportOrderDto } from '@/application/model/dto/ExportOrderDto';
 import type { BulkCostDto } from '@/application/model/dto/BulkCostDto.ts';
-import type { MaterialShipmentDto } from '@/application/model/dto/MaterialShipmentDto.ts';
+import type { MaterialExportDto } from '@/application/model/dto/MaterialExportDto.ts';
 import type { LogisticsFeeDto } from '@/application/model/dto/LogisticsFeeDto';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
@@ -79,7 +79,7 @@ const logisticsAcceptanceApi = {
   },
 
   listMaterialShipments(acceptanceId: number) {
-    return client.get<MaterialShipmentDto[]>(`logisticsAcceptance.listMaterialShipments?acceptanceId=${acceptanceId}`);
+    return client.get<MaterialExportDto[]>(`logisticsAcceptance.listMaterialShipments?acceptanceId=${acceptanceId}`);
   },
 
   updateFees(acceptanceId: number, fees: LogisticsFeeDto[]) {

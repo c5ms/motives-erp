@@ -193,8 +193,8 @@ public class ExportOrder extends AbstractDomainRoot {
         this.invoiceNo = !this.invoiceNos.isEmpty() ? this.invoiceNos.get(0) : null;
     }
 
-    public void updateFromMaterialShipments(Collection<MaterialShipment> materialShipments) {
-        if (materialShipments == null || materialShipments.isEmpty()) {
+    public void updateFromMaterialShipments(Collection<MaterialExport> materialExports) {
+        if (materialExports == null || materialExports.isEmpty()) {
             this.totalGrossWeight = BigDecimal.ZERO;
             this.totalNetWeight = BigDecimal.ZERO;
             this.totalCarton = null;
@@ -203,21 +203,21 @@ public class ExportOrder extends AbstractDomainRoot {
             this.invoiceNos = new ArrayList<>();
             return;
         }
-        this.totalGrossWeight = materialShipments.stream()
-            .map(MaterialShipment::getTotalGrossWeight)
+        this.totalGrossWeight = materialExports.stream()
+            .map(MaterialExport::getTotalGrossWeight)
             .filter(java.util.Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
-        this.totalNetWeight = materialShipments.stream()
-            .map(MaterialShipment::getTotalNetWeight)
+        this.totalNetWeight = materialExports.stream()
+            .map(MaterialExport::getTotalNetWeight)
             .filter(java.util.Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         this.totalCarton = null;
-        this.totalVolume = materialShipments.stream()
-            .map(MaterialShipment::getTotalVolume)
+        this.totalVolume = materialExports.stream()
+            .map(MaterialExport::getTotalVolume)
             .filter(java.util.Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
-        this.totalValue = materialShipments.stream()
-            .map(MaterialShipment::getTotalAmount)
+        this.totalValue = materialExports.stream()
+            .map(MaterialExport::getTotalAmount)
             .filter(java.util.Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         this.invoiceNos = new ArrayList<>();
@@ -279,7 +279,7 @@ public class ExportOrder extends AbstractDomainRoot {
         this.businessMode = BusinessMode.OTHER;
     }
 
-    public void inferProgressFromMaterials(Collection<MaterialShipment> shipments) {
+    public void inferProgressFromMaterials(Collection<MaterialExport> shipments) {
         // 规则：报关状态默认为 NA
         this.exportProgress = ExportProgress.NA;
     }

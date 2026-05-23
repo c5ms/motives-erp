@@ -3,7 +3,7 @@ package com.motiveschina.erp.application.controller;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.ExportOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialBatchDto;
-import com.motiveschina.erp.application.model.dto.MaterialShipmentDto;
+import com.motiveschina.erp.application.model.dto.MaterialExportDto;
 import com.motiveschina.erp.application.model.query.ExportOrderQuery;
 import com.motiveschina.erp.application.service.ExportOrderService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -108,7 +108,7 @@ public class ExportOrderController {
 
     @Operation(summary = "出口单下的物料出运列表")
     @GetMapping("exportOrder.listMaterials")
-    public List<MaterialShipmentDto> listMaterials(@Parameter(description = "出口单ID") @RequestParam Long orderId) {
+    public List<MaterialExportDto> listMaterials(@Parameter(description = "出口单ID") @RequestParam Long orderId) {
         return exportOrderService.listMaterials(orderId);
     }
 

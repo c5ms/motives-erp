@@ -142,7 +142,7 @@ import AppDictRender from '@/framework/component/AppDictRender.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import exportOrderApi from '@/application/api/exportOrderApi.ts';
 import type { ExportOrderDto } from '@/application/model/dto/ExportOrderDto';
-import type { MaterialShipmentDto } from '@/application/model/dto/MaterialShipmentDto.ts';
+import type { MaterialExportDto } from '@/application/model/dto/MaterialExportDto.ts';
 import type { MaterialBatchDto } from '@/application/model/dto/MaterialBatchDto';
 import BizDictionary from '@/application/dictionary/BizDictionary.ts';
 import notifier from '@/framework/util/Notifier.ts';
@@ -160,7 +160,7 @@ const props = defineProps<{
 const emit = defineEmits<{ (e: 'updated', dto: ExportOrderDto): void }>();
 
 const loading = useLoading();
-const materialsList = ref<MaterialShipmentDto[]>([]);
+const materialsList = ref<MaterialExportDto[]>([]);
 const showReceiptItemSelector = ref(false);
 const availableReceiptItems = ref<MaterialBatchDto[]>([]);
 const availableLoading = ref(false);
@@ -195,7 +195,7 @@ async function loadAvailableReceiptItems() {
   }
 }
 
-async function handleRemove(row: MaterialShipmentDto) {
+async function handleRemove(row: MaterialExportDto) {
   const id = row.id;
   if (id == null || !props.orderId) return;
   try {

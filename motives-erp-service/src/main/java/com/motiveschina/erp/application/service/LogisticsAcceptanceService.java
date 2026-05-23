@@ -18,8 +18,8 @@ import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrderStatus;
 import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialReceiptRepository;
-import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
-import com.motiveschina.erp.domain.shipment.exp.MaterialShipmentRepository;
+import com.motiveschina.erp.domain.shipment.exp.MaterialExport;
+import com.motiveschina.erp.domain.shipment.exp.MaterialExportRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
@@ -54,7 +54,7 @@ public class LogisticsAcceptanceService {
     private final CompanyRepository companyRepository;
     private final ExportOrderRepository shipmentOrderRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
-    private final MaterialShipmentRepository materialShipmentRepository;
+    private final MaterialExportRepository materialExportRepository;
     private final MaterialBatchRepository materialBatchRepository;
     private final MaterialReceiptRepository materialReceiptRepository;
     private final ProductionManager productionManager;
@@ -62,7 +62,7 @@ public class LogisticsAcceptanceService {
     private final ExportOrderConverter shipmentOrderConverter;
     private final BulkShipmentConverter bulkShipmentConverter;
     private final ForwarderRepository forwarderRepository;
-    private final MaterialShipmentConverter materialShipmentConverter;
+    private final MaterialExportConverter materialExportConverter;
     private final LogisticsFeeAllocationRepository feeAllocationRepository;
     private final LogisticsFeeAllocationConverter feeAllocationConverter;
     private final LogisticsFeeAllocator logisticsFeeAllocator;
@@ -395,8 +395,8 @@ public class LogisticsAcceptanceService {
         if (exportOrder == null || exportOrder.getId() == null) return List.of();
         Long orderId = exportOrder.getId();
         if (exportOrder.getGoodType() == GoodType.MATERIAL) {
-            return materialShipmentRepository.findByExportOrderId(orderId).stream()
-                .map(MaterialShipment::getPurchaseOrder)
+            return materialExportRepository.findByExportOrderId(orderId).stream()
+                .map(MaterialExport::getPurchaseOrder)
                 .filter(Objects::nonNull)
                 .map(c -> c.getCompany() != null ? c.getCompany().getId() : null)
                 .filter(Objects::nonNull)
@@ -427,15 +427,15 @@ public class LogisticsAcceptanceService {
     }
 
     @Transactional(readOnly = true)
-    public List<MaterialShipmentDto> listMaterialShipments(Long acceptanceId) {
+    public List<MaterialExportDto> listMaterialShipments(Long acceptanceId) {
         return List.of();
     }
 
     @Transactional(rollbackFor = Exception.class)
     public void markMaterialShipmentStocked(Long materialShipmentId, Boolean isStocked) {
-        var shipment = materialShipmentRepository.require(materialShipmentId);
+        var shipment = materialExportRepository.require(materialShipmentId);
         shipment.setIsStocked(isStocked);
-        materialShipmentRepository.save(shipment);
+        materialExportRepository.save(shipment);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -472,8 +472,8 @@ public class LogisticsAcceptanceService {
     }
 
     @Transactional(readOnly = true)
-    public List<LogisticsFeeAllocationDto> listMaterialShipmentFeeAllocations(Long materialShipmentId) {
-        return feeAllocationRepository.findByMaterialShipmentId(materialShipmentId)
+    public List<LogisticsFeeAllocationDto> listMaterialShipmentFeeAllocations(Long materialExportId) {
+        return feeAllocationRepository.findByMaterialExportId(materialExportId)
             .stream()
             .map(feeAllocationConverter::toDto)
             .toList();

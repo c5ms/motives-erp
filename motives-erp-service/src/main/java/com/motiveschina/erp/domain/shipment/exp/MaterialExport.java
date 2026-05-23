@@ -19,12 +19,12 @@ import lombok.experimental.FieldNameConstants;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
-@Table(name = "material_shipment")
+@Table(name = "material_export")
 @Entity
 @Getter
 @Setter
 @FieldNameConstants
-public class MaterialShipment extends AbstractDomainRoot {
+public class MaterialExport extends AbstractDomainRoot {
 
     // ==================== 关联实体 ====================
 
