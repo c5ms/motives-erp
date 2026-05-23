@@ -46,14 +46,14 @@ public class ShipmentOrderGood extends AbstractDomainRoot {
     @Column(name = "actual_volume", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal actualVolume;
 
-    @Column(name = "is_loaded", nullable = false)
-    private Boolean isLoaded = false;
+    @Column(name = "is_stocked", nullable = false)
+    private Boolean isStocked = false;
 
     @PrePersist
     @PreUpdate
     public void tidy() {
-        if (this.isLoaded == null) {
-            this.isLoaded = false;
+        if (this.isStocked == null) {
+            this.isStocked = false;
         }
         if (this.shipmentOrder != null && this.goodType == null) {
             this.goodType = this.shipmentOrder.getGoodType();

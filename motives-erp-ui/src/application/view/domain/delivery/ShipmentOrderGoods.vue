@@ -60,9 +60,9 @@
           <span v-else>{{ formatNumber(row.item.actualVolume) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="已进舱" prop="isLoaded" width="80" align="center">
+      <el-table-column label="已到仓" prop="isStocked" width="80" align="center">
         <template #default="{ row }">
-          <app-tag v-if="row.item.isLoaded" text type="success">是</app-tag>
+          <app-tag v-if="row.item.isStocked" text type="success">是</app-tag>
           <app-tag v-else text type="warning">否</app-tag>
         </template>
       </el-table-column>
@@ -146,7 +146,7 @@ const handleAdd = () => {
     actualQty: undefined,
     actualWeight: undefined,
     actualVolume: undefined,
-    isLoaded: false,
+    isStocked: false,
   });
   const newRow = editableItems[editableItems.length - 1];
   if (newRow) startEdit(newRow);

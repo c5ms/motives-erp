@@ -45,6 +45,6 @@ public class ShipmentOrderGoodDto {
     @Schema(description = "实际体积")
     private BigDecimal actualVolume;
 
-    @Schema(description = "是否已进舱")
-    private Boolean isLoaded;
+    @Schema(description = "是否已到仓")
+    private Boolean isStocked;
 }

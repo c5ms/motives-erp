@@ -158,7 +158,7 @@ public class ShipmentOrderService {
                 good.setActualQty(dto.getActualQty());
                 good.setActualWeight(dto.getActualWeight());
                 good.setActualVolume(dto.getActualVolume());
-                good.setIsLoaded(dto.getIsLoaded() != null ? dto.getIsLoaded() : false);
+                good.setIsStocked(dto.getIsStocked() != null ? dto.getIsStocked() : false);
                 return shipmentOrderGoodRepository.save(good);
             })
             .toList();
@@ -215,5 +215,12 @@ public class ShipmentOrderService {
 
         var saved = shipmentOrderRepository.save(order);
         return shipmentOrderConverter.toDto(saved);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void markGoodStocked(Long goodId, Boolean isStocked) {
+        var good = shipmentOrderGoodRepository.require(goodId);
+        good.setIsStocked(isStocked);
+        shipmentOrderGoodRepository.save(good);
     }
 }

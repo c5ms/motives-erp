@@ -10,5 +10,5 @@ export interface ShipmentOrderGoodDto {
   actualQty?: number;
   actualWeight?: number;
   actualVolume?: number;
-  isLoaded?: boolean;
+  isStocked?: boolean;
 }

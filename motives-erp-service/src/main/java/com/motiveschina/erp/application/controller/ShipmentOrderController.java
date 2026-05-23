@@ -88,4 +88,11 @@ public class ShipmentOrderController {
     public ShipmentOrderDto markShipped(@Parameter(description = "出货单ID") @RequestParam Long id) {
         return shipmentOrderService.markShipped(id);
     }
+
+    @Operation(summary = "标记商品到仓")
+    @PostMapping("shipmentOrder.markGoodStocked")
+    public void markGoodStocked(@Parameter(description = "商品明细ID") @RequestParam Long goodId,
+                                 @Parameter(description = "是否已到仓") @RequestParam Boolean isStocked) {
+        shipmentOrderService.markGoodStocked(goodId, isStocked);
+    }
 }
