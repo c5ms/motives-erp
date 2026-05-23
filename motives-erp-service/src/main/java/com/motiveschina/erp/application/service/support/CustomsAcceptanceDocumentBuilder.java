@@ -1,19 +1,19 @@
 package com.motiveschina.erp.application.service.support;
 
 import com.motiveschina.erp.application.model.dto.CustomsAcceptanceFileDto;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.GoodType;
-import com.motiveschina.erp.domain.shipment.order.ExportOrder;
+import com.motiveschina.erp.domain.shipment.exp.ExportOrder;
 import com.motiveschina.erp.domain.shipment.singwindow.CusDeclareGood;
 import com.motiveschina.erp.domain.shipment.singwindow.CusDeclareHead;
 import com.motiveschina.erp.domain.shipment.singwindow.CusDeclareHeadRepository;
 import com.motiveschina.erp.domain.shipment.customs.CustomsAcceptance;
 import com.motiveschina.erp.domain.shipment.customs.CustomsAcceptanceFile;
-import com.motiveschina.erp.domain.shipment.order.ExportOrderRepository;
-import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
-import com.motiveschina.erp.domain.material.shipment.MaterialShipmentRepository;
+import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
+import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
+import com.motiveschina.erp.domain.shipment.exp.MaterialShipmentRepository;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;

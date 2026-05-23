@@ -8,6 +8,10 @@ import com.motiveschina.erp.application.model.dto.ShipmentOrderGoodDto;
 import com.motiveschina.erp.application.model.query.ShipmentOrderQuery;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.GoodType;
+import com.motiveschina.erp.domain.core.model.ShipmentProgress;
+import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
+import com.motiveschina.erp.domain.shipment.exp.MaterialShipmentRepository;
+import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
 import com.motiveschina.erp.domain.shipment.order.ShipmentOrder;
 import com.motiveschina.erp.domain.shipment.order.ShipmentOrderGood;
 import com.motiveschina.erp.domain.shipment.order.ShipmentOrderGoodRepository;
@@ -36,6 +40,9 @@ public class ShipmentOrderService {
     private final ShipmentOrderGoodRepository shipmentOrderGoodRepository;
     private final CustomerRepository customerRepository;
     private final FactoryRepository factoryRepository;
+    private final ExportOrderRepository exportOrderRepository;
+    private final MaterialShipmentRepository materialShipmentRepository;
+    private final MaterialBatchRepository materialBatchRepository;
     private final ShipmentOrderConverter shipmentOrderConverter;
 
     @Transactional(readOnly = true)
@@ -169,5 +176,44 @@ public class ShipmentOrderService {
             AssertionUtils.must(good.getShipmentOrder().getId().equals(orderId), "商品明细不属于当前出货单");
             shipmentOrderGoodRepository.delete(good);
         });
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public ShipmentOrderDto markBooked(Long id) {
+        var order = shipmentOrderRepository.require(id);
+        // 规则：只有生效状态可以标记订舱
+        AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.EFFECTIVE, "仅生效可标记订舱");
+        // 规则：只有待订舱状态可以标记
+        AssertionUtils.must(order.getShipmentProgress() == ShipmentProgress.PENDING, "仅待订舱可标记");
+        order.setShipmentProgress(ShipmentProgress.ONGOING);
+        var saved = shipmentOrderRepository.save(order);
+        return shipmentOrderConverter.toDto(saved);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public ShipmentOrderDto markShipped(Long id) {
+        var order = shipmentOrderRepository.require(id);
+        // 规则：只有订舱中状态可以标记发货
+        AssertionUtils.must(order.getShipmentProgress() == ShipmentProgress.ONGOING, "仅订舱中可标记发货");
+        order.setShipmentProgress(ShipmentProgress.COMPLETED);
+
+        // 规则：标记发货时，更新关联出口单的物料批次状态
+        var exportOrders = exportOrderRepository.findByShipmentOrderId(id);
+        for (var exportOrder : exportOrders) {
+            var materialShipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId());
+            for (var shipment : materialShipments) {
+                var batch = shipment.getMaterialBatch();
+                if (batch != null) {
+                    batch.setShipmentProgress(ShipmentProgress.COMPLETED);
+                }
+            }
+            materialBatchRepository.saveAll(materialShipments.stream()
+                .map(ms -> ms.getMaterialBatch())
+                .filter(Objects::nonNull)
+                .toList());
+        }
+
+        var saved = shipmentOrderRepository.save(order);
+        return shipmentOrderConverter.toDto(saved);
     }
 }

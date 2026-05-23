@@ -7,20 +7,19 @@ import com.motiveschina.erp.application.model.command.LogisticsAcceptanceCreateC
 import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.LogisticsAcceptanceQuery;
 import com.motiveschina.erp.application.service.support.*;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.core.model.CustomsType;
-import com.motiveschina.erp.domain.core.model.ShipmentProgress;
 import com.motiveschina.erp.domain.shipment.logistics.*;
-import com.motiveschina.erp.domain.shipment.order.ExportOrder;
-import com.motiveschina.erp.domain.shipment.order.ExportOrderRepository;
-import com.motiveschina.erp.domain.shipment.order.ExportOrderStatus;
+import com.motiveschina.erp.domain.shipment.exp.ExportOrder;
+import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
+import com.motiveschina.erp.domain.shipment.exp.ExportOrderStatus;
 import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialReceiptRepository;
-import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
-import com.motiveschina.erp.domain.material.shipment.MaterialShipmentRepository;
+import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
+import com.motiveschina.erp.domain.shipment.exp.MaterialShipmentRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
@@ -39,8 +38,13 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
+/**
+ * 物流受理服务
+ *
+ * @deprecated 已废弃，请使用 ShipmentOrder 进行物流订舱
+ */
+@Deprecated
 @Service
 @RequiredArgsConstructor
 public class LogisticsAcceptanceService {
@@ -157,13 +161,6 @@ public class LogisticsAcceptanceService {
         booking.setStatus(LogisticsAcceptanceStatus.EFFECTIVE);
         logisticsAcceptanceRepository.save(booking);
 
-        // 规则：物流受理单提交后，关联的出口单 deliveryStatus 推进到 COMPLETED
-        var requests = shipmentOrderRepository.findByLogisticsAcceptanceId(booking.getId());
-        for (var request : requests) {
-            request.completeDelivery();
-        }
-        shipmentOrderRepository.saveAll(requests);
-
         // 规则：物流受理单提交后，标记出货单已走货
         var shipments = bulkShipmentRepository.findByLogisticsAcceptanceId(booking.getId());
         for (var shipment : shipments) {
@@ -173,28 +170,6 @@ public class LogisticsAcceptanceService {
 
         if (booking.getGoodType() == GoodType.BULK) {
             productionManager.syncLogisticsStatus(booking);
-        } else if (booking.getGoodType() == GoodType.MATERIAL) {
-            var materialShipments = materialShipmentRepository.findByExportOrderIdIn(requests.stream().map(ExportOrder::getId).toList());
-            var materialBatches = materialShipments.stream()
-                .map(MaterialShipment::getMaterialBatch)
-                .filter(Objects::nonNull)
-                .toList();
-            for (var batch : materialBatches) {
-                batch.setShipmentProgress(ShipmentProgress.COMPLETED);
-            }
-            materialBatchRepository.saveAll(materialBatches);
-            // 更新收料单的出运状态
-            var receiptIds = materialBatches.stream()
-                .map(batch -> batch.getMaterialReceipt() != null ? batch.getMaterialReceipt().getId() : null)
-                .filter(Objects::nonNull)
-                .distinct()
-                .toList();
-            for (var receiptId : receiptIds) {
-                var receipt = materialReceiptRepository.findById(receiptId).orElse(null);
-                if (receipt != null) {
-                    materialReceiptRepository.save(receipt);
-                }
-            }
         }
 
         return logisticsAcceptanceConverter.toDto(booking);
@@ -204,41 +179,6 @@ public class LogisticsAcceptanceService {
     public LogisticsAcceptanceDto revoke(Long id) {
         var booking = logisticsAcceptanceRepository.require(id);
         AssertionUtils.must(booking.getStatus() == LogisticsAcceptanceStatus.EFFECTIVE, "货运单状态无效");
-
-        var requests = shipmentOrderRepository.findByLogisticsAcceptanceId(booking.getId());
-
-        if (booking.getGoodType() == GoodType.MATERIAL) {
-            var materialShipments = materialShipmentRepository.findByExportOrderIdIn(requests.stream().map(ExportOrder::getId).toList());
-            var materialBatches = materialShipments.stream()
-                .map(MaterialShipment::getMaterialBatch)
-                .filter(Objects::nonNull)
-                .toList();
-            for (var batch : materialBatches) {
-                // 规则：撤销物流受理单时，同步回退批次 shipmentProgress = NONE（NA批次不更新）
-                if (batch.getShipmentProgress() != ShipmentProgress.NA) {
-                    batch.setShipmentProgress(ShipmentProgress.NONE);
-                }
-            }
-            materialBatchRepository.saveAll(materialBatches);
-            // 更新收料单的出运状态
-            var receiptIds = materialBatches.stream()
-                .map(batch -> batch.getMaterialReceipt() != null ? batch.getMaterialReceipt().getId() : null)
-                .filter(Objects::nonNull)
-                .distinct()
-                .toList();
-            for (var receiptId : receiptIds) {
-                var receipt = materialReceiptRepository.findById(receiptId).orElse(null);
-                if (receipt != null) {
-                    materialReceiptRepository.save(receipt);
-                }
-            }
-        }
-
-        // 规则：物流受理单撤销后，关联的出口单 shipmentProgress 回退到 PENDING
-        for (var request : requests) {
-            request.unassignDelivery();
-        }
-        shipmentOrderRepository.saveAll(requests);
 
         // 规则：物流受理单撤销后，撤销出货单走货状态
         var shipments = bulkShipmentRepository.findByLogisticsAcceptanceId(booking.getId());
@@ -267,15 +207,10 @@ public class LogisticsAcceptanceService {
         if (CollectionUtils.isEmpty(exportOrderIds)) {
             return logisticsAcceptanceConverter.toDto(logisticsAcceptanceRepository.require(acceptanceId));
         }
-        var existingRequestIds = shipmentOrderRepository.findByLogisticsAcceptanceId(acceptanceId).stream()
-            .map(ExportOrder::getId)
-            .filter(Objects::nonNull)
-            .toList();
 
         // 批量添加校验：本次选择的委托卖方必须一致，并且与物流受理单卖方一致
         var candidateRequests = exportOrderIds.stream()
             .filter(Objects::nonNull)
-            .filter(id -> !existingRequestIds.contains(id))
             .map(id -> shipmentOrderRepository.findById(id).orElse(null))
             .filter(Objects::nonNull)
             .filter(r -> r.getStatus() == ExportOrderStatus.EFFECTIVE)
@@ -304,7 +239,7 @@ public class LogisticsAcceptanceService {
         }
 
         for (Long orderId : exportOrderIds) {
-            if (orderId == null || existingRequestIds.contains(orderId)) continue;
+            if (orderId == null) continue;
             var order = shipmentOrderRepository.findById(orderId).orElse(null);
             if (order == null || order.getStatus() != ExportOrderStatus.EFFECTIVE) continue;
             if (order.getCustomer() == null || booking.getCustomer() == null
@@ -318,17 +253,6 @@ public class LogisticsAcceptanceService {
                 ship.setLogisticsAcceptanceId(acceptanceId);
             }
             bulkShipmentRepository.saveAll(bulkShipments);
-            order.assignTo(acceptanceId);
-            if (booking.getGoodType() == GoodType.MATERIAL) {
-                var materialShipments = materialShipmentRepository.findByExportOrderId(orderId);
-                for (var ship : materialShipments) {
-                    var batch = ship.getMaterialBatch();
-                    if (batch != null && batch.getShipmentProgress() != ShipmentProgress.NONE) {
-                        batch.setShipmentProgress(ShipmentProgress.ONGOING);
-                        materialBatchRepository.save(batch);
-                    }
-                }
-            }
             shipmentOrderRepository.save(order);
         }
         logisticsAcceptanceRepository.save(booking);
@@ -379,13 +303,12 @@ public class LogisticsAcceptanceService {
         }
         for (Long orderId : orderIds) {
             var order = shipmentOrderRepository.findById(orderId).orElse(null);
-            if (order == null || !Objects.equals(order.getLogisticsAcceptanceId(), acceptanceId)) continue;
+            if (order == null) continue;
             List<BulkShipment> bulkShipments = bulkShipmentRepository.findByExportOrderId(orderId);
             for (var ship : bulkShipments) {
                 ship.setLogisticsAcceptanceId(null);
             }
             bulkShipmentRepository.saveAll(bulkShipments);
-            order.unassignDelivery();
             shipmentOrderRepository.save(order);
         }
         recalcAggregation(acceptanceId);
@@ -393,32 +316,15 @@ public class LogisticsAcceptanceService {
     }
 
     private void onBookingDetached(Long acceptanceId) {
-        var requests = shipmentOrderRepository.findByLogisticsAcceptanceId(acceptanceId);
-        for (var req : requests) {
-            var reqId = req.getId();
-            if (reqId == null) continue;
-            var bulkShipments = bulkShipmentRepository.findByExportOrderId(reqId);
-            for (var ship : bulkShipments) {
-                ship.setLogisticsAcceptanceId(null);
-            }
-            bulkShipmentRepository.saveAll(bulkShipments);
-            req.unassignDelivery();
-            shipmentOrderRepository.save(req);
-        }
+        return;
     }
 
     private void recalcAggregation(Long acceptanceId) {
         var booking = logisticsAcceptanceRepository.require(acceptanceId);
-        var requests = shipmentOrderRepository.findByLogisticsAcceptanceId(acceptanceId);
-        booking.updateFromRequests(requests);
         // 发票号汇总：直接以物流受理单下的明细数据为准（避免受"物流受理单单据按手册分组"等逻辑影响导致遗漏）
         // - 大货：来自 BulkShipment.invoiceNo
-        // - 物料：来自 ExportOrder.invoiceNo（物料委托的发票号口径）
-        var invoiceNos = Stream.concat(
-                bulkShipmentRepository.findByLogisticsAcceptanceId(acceptanceId).stream()
-                    .map(BulkShipment::getInvoiceNo),
-                requests.stream().map(ExportOrder::getInvoiceNo)
-            )
+        var invoiceNos = bulkShipmentRepository.findByLogisticsAcceptanceId(acceptanceId).stream()
+            .map(BulkShipment::getInvoiceNo)
             .filter(no -> no != null && !no.isBlank())
             .map(String::trim)
             .distinct()
@@ -474,20 +380,12 @@ public class LogisticsAcceptanceService {
 
     @Transactional(readOnly = true)
     public List<ExportOrderDto> listBoundExportOrders(Long acceptanceId) {
-        return shipmentOrderRepository.findByLogisticsAcceptanceId(acceptanceId).stream()
-            .map(shipmentOrderConverter::toDto)
-            .toList();
+        return List.of();
     }
 
     @Transactional(readOnly = true)
     public List<ExportOrderDto> listAvailableExportOrders(Long acceptanceId) {
-        var booking = logisticsAcceptanceRepository.findById(acceptanceId).orElse(null);
-        if (booking == null || booking.getCustomer() == null || booking.getGoodType() == null) return List.of();
-        var goodType = booking.getGoodType();
-        var requests = shipmentOrderRepository.findAvailableRequestsForBooking(booking.getCustomer().getId(), List.of(ExportOrderStatus.EFFECTIVE), goodType, ShipmentProgress.PENDING);
-        return requests.stream()
-            .map(shipmentOrderConverter::toDto)
-            .toList();
+        return List.of();
     }
 
     /**
@@ -530,14 +428,7 @@ public class LogisticsAcceptanceService {
 
     @Transactional(readOnly = true)
     public List<MaterialShipmentDto> listMaterialShipments(Long acceptanceId) {
-        var orderIds = shipmentOrderRepository.findByLogisticsAcceptanceId(acceptanceId).stream()
-            .map(ExportOrder::getId)
-            .filter(Objects::nonNull)
-            .toList();
-        if (orderIds.isEmpty()) return List.of();
-        return materialShipmentRepository.findByExportOrderIdIn(orderIds).stream()
-            .map(materialShipmentConverter::toDto)
-            .toList();
+        return List.of();
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -603,18 +494,6 @@ public class LogisticsAcceptanceService {
 
     @Transactional(readOnly = true)
     public Map<Long, List<LogisticsFeeAllocationDto>> listMaterialShipmentFeeAllocationsByAcceptance(Long acceptanceId) {
-        var orderIds = shipmentOrderRepository.findByLogisticsAcceptanceId(acceptanceId)
-            .stream().map(ExportOrder::getId).filter(Objects::nonNull).toList();
-        if (orderIds.isEmpty()) return Map.of();
-
-        var shipments = materialShipmentRepository.findByExportOrderIdIn(orderIds);
-        if (shipments.isEmpty()) return Map.of();
-
-        var shipmentIds = shipments.stream().map(AbstractDomainRoot::getId).toList();
-        var allocations = feeAllocationRepository.findByMaterialShipmentIdIn(shipmentIds);
-
-        return allocations.stream()
-            .map(feeAllocationConverter::toDto)
-            .collect(Collectors.groupingBy(LogisticsFeeAllocationDto::getMaterialShipmentId));
+        return Map.of();
     }
 }

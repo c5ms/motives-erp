@@ -20,6 +20,9 @@
         <app-grid-param label="状态">
           <app-dict-select v-model="requestGridParams.query.status" :dictionary="SysDictionary.ShipmentOrderStatus" clearable placeholder="全部" />
         </app-grid-param>
+        <app-grid-param label="物流状态">
+          <app-dict-select v-model="requestGridParams.query.shipmentProgress" :dictionary="SysDictionary.ShipmentProgress" clearable placeholder="全部" />
+        </app-grid-param>
       </template>
 
       <template #buttons>
@@ -35,6 +38,7 @@
           <el-table-column label="客户" prop="customer.shortName" width="150" />
           <el-table-column label="货物类型" prop="goodType" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.DeliveryType)" />
           <el-table-column label="状态" prop="status" width="85" align="center" :formatter="appGridFormatter.dict(SysDictionary.ShipmentOrderStatus)" />
+          <el-table-column label="物流状态" prop="shipmentProgress" width="85" align="center" :formatter="appGridFormatter.dict(SysDictionary.ShipmentProgress)" />
           <el-table-column label="交付日期" prop="deliveryDate" width="120" align="center" :formatter="appGridFormatter.date('YYYY-MM-DD')" />
         </el-table>
       </template>

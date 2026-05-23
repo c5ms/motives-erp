@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.service.support;
 
-import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
+import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
 import java.math.BigDecimal;
 
 public record MaterialExportAgg(

@@ -2,10 +2,9 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
-import com.motiveschina.erp.application.model.vo.LogisticsAcceptanceVo;
 import com.motiveschina.erp.application.model.vo.ShipmentOrderVo;
 import com.motiveschina.erp.domain.core.model.*;
-import com.motiveschina.erp.domain.shipment.order.ExportOrderStatus;
+import com.motiveschina.erp.domain.shipment.exp.ExportOrderStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -116,12 +115,6 @@ public class ExportOrderDto {
     @Schema(description = "发票号（物料可编辑；大货为走货计划汇总，多条用/连接）")
     private String invoiceNo;
 
-    @Schema(description = "货运单ID（受理后）", accessMode = Schema.AccessMode.READ_ONLY)
-    private Long deliveryOrderId;
-
-    @Schema(description = "订舱信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private LogisticsAcceptanceVo logisticsAcceptanceVo;
-
     @Schema(description = "关务受理ID", accessMode = Schema.AccessMode.READ_ONLY)
     private Long customsAcceptanceId;
 
@@ -130,9 +123,6 @@ public class ExportOrderDto {
 
     @Schema(description = "状态")
     private ExportOrderStatus status;
-
-    @Schema(description = "物流状态")
-    private ShipmentProgress shipmentProgress;
 
     @Schema(description = "报关状态")
     private ExportProgress exportProgress;

@@ -1,6 +1,6 @@
 package com.motiveschina.erp.domain.bulk.cost;
 
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import com.motiveschina.erp.domain.core.model.FeeType;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Forwarder;

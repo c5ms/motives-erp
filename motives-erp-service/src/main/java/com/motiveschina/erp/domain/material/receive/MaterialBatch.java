@@ -9,7 +9,7 @@ import com.motiveschina.erp.domain.bulk.vas.VasBomItem;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.*;
 import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlement;
-import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
+import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderEntry;

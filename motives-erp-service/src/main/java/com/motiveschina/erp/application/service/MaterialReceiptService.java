@@ -17,7 +17,7 @@ import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.*;
 import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlementFeeRepository;
 import com.motiveschina.erp.domain.material.receive.*;
-import com.motiveschina.erp.domain.material.shipment.MaterialShipmentRepository;
+import com.motiveschina.erp.domain.shipment.exp.MaterialShipmentRepository;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderEntryRepository;

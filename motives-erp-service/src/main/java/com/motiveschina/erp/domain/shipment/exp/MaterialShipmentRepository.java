@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.material.shipment;
+package com.motiveschina.erp.domain.shipment.exp;
 
 import com.motiveschina.erp.framework.core.DomainRepository;
 import org.springframework.stereotype.Repository;

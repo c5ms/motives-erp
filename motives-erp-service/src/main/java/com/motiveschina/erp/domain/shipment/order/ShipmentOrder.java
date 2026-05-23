@@ -2,6 +2,7 @@ package com.motiveschina.erp.domain.shipment.order;
 
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.GoodType;
+import com.motiveschina.erp.domain.core.model.ShipmentProgress;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.partner.Customer;
@@ -75,6 +76,22 @@ public class ShipmentOrder extends AbstractDomainRoot {
     @Column(name = "status", length = 20)
     private ShipmentOrderStatus status = ShipmentOrderStatus.DRAFT;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "shipment_progress", length = 20)
+    private ShipmentProgress shipmentProgress = ShipmentProgress.PENDING;
+
+    @Column(name = "container_type", length = 50)
+    private String containerType;
+
+    @Column(name = "container_quantity")
+    private Integer containerQuantity;
+
+    @Column(name = "transport_type", length = 50)
+    private String transportType;
+
+    @Column(name = "packing_description", length = 500)
+    private String packingDescription;
+
     public boolean canDelete() {
         return this.status == ShipmentOrderStatus.DRAFT;
     }
@@ -100,6 +117,9 @@ public class ShipmentOrder extends AbstractDomainRoot {
         }
         if (this.status == null) {
             this.status = ShipmentOrderStatus.DRAFT;
+        }
+        if (this.shipmentProgress == null) {
+            this.shipmentProgress = ShipmentProgress.PENDING;
         }
     }
 }

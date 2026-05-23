@@ -1,11 +1,10 @@
-package com.motiveschina.erp.domain.shipment.order;
+package com.motiveschina.erp.domain.shipment.exp;
 
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.*;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
-import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
+import com.motiveschina.erp.domain.shipment.order.ShipmentOrder;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -145,10 +144,6 @@ public class ExportOrder extends AbstractDomainRoot {
 
     // ====== 系统字段 ======
 
-    // 物流受理 ID
-    @Column(name = "logistics_acceptance_id")
-    private Long logisticsAcceptanceId;
-
     // 关务受理 ID
     @Column(name = "customs_acceptance_id")
     private Long customsAcceptanceId;
@@ -156,10 +151,6 @@ public class ExportOrder extends AbstractDomainRoot {
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
     private ExportOrderStatus status = ExportOrderStatus.DRAFT;
-
-    @Enumerated(EnumType.STRING)
-    @Column(name = "shipment_progress", length = 20)
-    private ShipmentProgress shipmentProgress = ShipmentProgress.PENDING;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "customs_progress", length = 20)
@@ -243,27 +234,8 @@ public class ExportOrder extends AbstractDomainRoot {
 
     public void revoke() {
         AssertionUtils.must(this.status == ExportOrderStatus.EFFECTIVE, "仅生效可撤销");
-        this.logisticsAcceptanceId = null;
         this.customsAcceptanceId = null;
         this.status = ExportOrderStatus.DRAFT;
-    }
-
-    public void assignTo(Long logisticsAcceptanceId) {
-        AssertionUtils.must(this.status == ExportOrderStatus.EFFECTIVE, "只有生效状态可添加到订舱单");
-        AssertionUtils.must(this.shipmentProgress == ShipmentProgress.PENDING, "物流状态已非待分配");
-        this.logisticsAcceptanceId = logisticsAcceptanceId;
-        this.shipmentProgress = ShipmentProgress.ONGOING;
-    }
-
-    public void unassignDelivery() {
-        AssertionUtils.must(this.logisticsAcceptanceId != null, "订舱单未关联");
-        this.logisticsAcceptanceId = null;
-        this.shipmentProgress = ShipmentProgress.PENDING;
-    }
-
-    public void completeDelivery() {
-        AssertionUtils.must(this.shipmentProgress == ShipmentProgress.ONGOING, "物流状态非执行中");
-        this.shipmentProgress = ShipmentProgress.COMPLETED;
     }
 
     public void assignToCustomsAcceptance(Long customsAcceptanceId) {
@@ -308,17 +280,11 @@ public class ExportOrder extends AbstractDomainRoot {
     }
 
     public void inferProgressFromMaterials(Collection<MaterialShipment> shipments) {
-        // 规则：出口单一旦创建，shipmentProgress 必须为 PENDING
-        this.shipmentProgress = ShipmentProgress.PENDING;
-
         // 规则：报关状态默认为 NA
         this.exportProgress = ExportProgress.NA;
     }
 
     public void inferProgressFromBulks(Collection<BulkShipment> bulkShipments) {
-        // 规则：出口单一旦创建，shipmentProgress 必须为 PENDING
-        this.shipmentProgress = ShipmentProgress.PENDING;
-
         // 规则：报关状态默认为 NA
         this.exportProgress = ExportProgress.NA;
     }

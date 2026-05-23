@@ -2,11 +2,10 @@ package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.BulkMaterialCostFreightDto;
 import com.motiveschina.erp.domain.bulk.cost.BulkFreightCost;
-import com.motiveschina.erp.domain.shipment.logistics.LogisticsAcceptance;
 import com.motiveschina.erp.domain.shipment.logistics.LogisticsAcceptanceRepository;
-import com.motiveschina.erp.domain.shipment.order.ExportOrder;
-import com.motiveschina.erp.domain.shipment.order.ExportOrderRepository;
-import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
+import com.motiveschina.erp.domain.shipment.exp.ExportOrder;
+import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
+import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -42,16 +41,6 @@ public class BulkMaterialCostFreightConverter {
             Long exportOrderId = shipment.getExportOrderId();
             if (exportOrderId != null) {
                 Optional<ExportOrder> requestOpt = shipmentOrderRepository.findById(exportOrderId);
-                if (requestOpt.isPresent()) {
-                    ExportOrder exportOrder = requestOpt.get();
-                    Long logisticsAcceptanceId = exportOrder.getLogisticsAcceptanceId();
-                    if (logisticsAcceptanceId != null) {
-                        Optional<LogisticsAcceptance> bookingOpt = logisticsAcceptanceRepository.findById(logisticsAcceptanceId);
-                        if (bookingOpt.isPresent() && bookingOpt.get().getNo() != null) {
-                            dto.setLogisticsAcceptanceNo(bookingOpt.get().getNo().toString());
-                        }
-                    }
-                }
             }
 
             if (shipment.getMaterialBatch() != null && shipment.getMaterialBatch().getMaterialReceipt() != null) {

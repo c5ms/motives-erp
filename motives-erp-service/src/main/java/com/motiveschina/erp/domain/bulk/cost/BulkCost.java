@@ -1,7 +1,7 @@
 package com.motiveschina.erp.domain.bulk.cost;
 
 import cn.hutool.core.util.NumberUtil;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;

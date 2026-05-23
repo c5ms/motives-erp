@@ -1,10 +1,7 @@
 package com.motiveschina.erp.application.model.vo;
 
 import com.motiveschina.erp.domain.core.model.GoodType;
-import com.motiveschina.erp.domain.core.model.ContainerMode;
-import com.motiveschina.erp.domain.core.model.CustomsType;
-import com.motiveschina.erp.domain.shipment.order.ExportOrderStatus;
-import com.motiveschina.erp.domain.core.model.TransportType;
+import com.motiveschina.erp.domain.shipment.exp.ExportOrderStatus;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -61,9 +58,6 @@ public class ExportOrderVo {
 
     @Schema(description = "备注")
     private String remark;
-
-    @Schema(description = "订舱 ID")
-    private Long logisticsAcceptanceId;
 
     @Schema(description = "状态")
     private ExportOrderStatus status;

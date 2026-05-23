@@ -36,6 +36,14 @@ const shipmentOrderApi = {
   deleteGoods(orderId: number, goodIds: number[]) {
     return client.post<void>(`shipmentOrder.deleteGoods?orderId=${orderId}`, goodIds);
   },
+
+  markBooked(id: number) {
+    return client.post<ShipmentOrderDto>(`shipmentOrder.markBooked?id=${id}`);
+  },
+
+  markShipped(id: number) {
+    return client.post<ShipmentOrderDto>(`shipmentOrder.markShipped?id=${id}`);
+  },
 };
 
 export default shipmentOrderApi;

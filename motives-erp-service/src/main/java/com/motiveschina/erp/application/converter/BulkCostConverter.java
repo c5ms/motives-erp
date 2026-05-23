@@ -23,13 +23,12 @@ import com.motiveschina.erp.application.model.vo.StyleVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.bulk.cost.*;
 import com.motiveschina.erp.domain.bulk.cost.BulkFreightCost;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import com.motiveschina.erp.domain.shipment.logistics.LogisticsAcceptanceRepository;
-import com.motiveschina.erp.domain.shipment.order.ExportOrder;
-import com.motiveschina.erp.domain.shipment.order.ExportOrderRepository;
+import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFee;
-import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
+import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
 import com.motiveschina.erp.domain.core.model.PayeeType;
 import com.motiveschina.erp.framework.core.DomainRoot;
 import com.motiveschina.erp.framework.core.action.ActionManager;
@@ -391,16 +390,6 @@ public class BulkCostConverter {
             Long exportOrderId = shipment.getExportOrderId();
             if (exportOrderId != null) {
                 var requestOpt = shipmentOrderRepository.findById(exportOrderId);
-                if (requestOpt.isPresent()) {
-                    ExportOrder exportOrder = requestOpt.get();
-                    Long logisticsAcceptanceId = exportOrder.getLogisticsAcceptanceId();
-                    if (logisticsAcceptanceId != null) {
-                        var bookingOpt = logisticsAcceptanceRepository.findById(logisticsAcceptanceId);
-                        if (bookingOpt.isPresent() && bookingOpt.get().getNo() != null) {
-                            dto.setLogisticsAcceptanceNo(bookingOpt.get().getNo().toString());
-                        }
-                    }
-                }
             }
 
             if (shipment.getMaterialBatch() != null && shipment.getMaterialBatch().getMaterialReceipt() != null) {

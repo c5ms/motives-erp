@@ -12,7 +12,6 @@
       </template>
       <template #stats>
         <hero-stat label="状态">{{ SysDictionary.ExportOrderStatus.findLabel(detail.data?.status) }}</hero-stat>
-        <hero-stat label="物流状态">{{ SysDictionary.ShipmentProgress.findLabel(detail.data?.shipmentProgress) }}</hero-stat>
         <hero-stat label="报关状态">{{ SysDictionary.ExportProgress.findLabel(detail.data?.exportProgress) }}</hero-stat>
         <hero-stat label="总毛重">{{ detail.data?.totalGrossWeight ?? 0 }}</hero-stat>
         <hero-stat label="总净重">{{ detail.data?.totalNetWeight ?? 0 }}</hero-stat>
@@ -128,7 +127,6 @@ import AppPage from '@/framework/layout/AppPage.vue';
 import HeroHeader from '@/application/view/common/HeroHeader.vue';
 import CompanySelect from '@/application/view/support/select/CompanySelect.vue';
 import ShipmentOrderSelect from '@/application/view/support/select/ShipmentOrderSelect.vue';
-import ShipmentProgress from '@/application/model/enums/ShipmentProgress';
 
 const props = defineProps<{ id: number }>();
 const emits = defineEmits<{ (e: 'deleted'): void; (e: 'back'): void }>();

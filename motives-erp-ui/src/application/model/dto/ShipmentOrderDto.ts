@@ -26,6 +26,7 @@ export interface ShipmentOrderDto {
   containerQuantity?: number;
   packingDescription?: string;
   status?: string;
+  shipmentProgress?: string;
   remark?: string;
   $action?: {
     edit?: boolean;

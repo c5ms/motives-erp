@@ -14,23 +14,23 @@ import com.motiveschina.erp.application.model.dto.ExportOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialBatchDto;
 import com.motiveschina.erp.application.model.dto.MaterialShipmentDto;
 import com.motiveschina.erp.application.model.query.ExportOrderQuery;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipmentStatus;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
-import com.motiveschina.erp.domain.shipment.logistics.LogisticsAcceptanceRepository;
-import com.motiveschina.erp.domain.shipment.order.ExportOrder;
-import com.motiveschina.erp.domain.shipment.order.ExportOrderRepository;
+
+import com.motiveschina.erp.domain.shipment.exp.ExportOrder;
+import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
 import com.motiveschina.erp.domain.shipment.order.ShipmentOrder;
 import com.motiveschina.erp.domain.shipment.order.ShipmentOrderRepository;
-import com.motiveschina.erp.domain.shipment.order.ExportOrderStatus;
+import com.motiveschina.erp.domain.shipment.exp.ExportOrderStatus;
 import com.motiveschina.erp.domain.shipment.customs.CustomsAcceptanceRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
 import com.motiveschina.erp.domain.material.receive.MaterialReceiptRepository;
-import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
-import com.motiveschina.erp.domain.material.shipment.MaterialShipmentRepository;
+import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
+import com.motiveschina.erp.domain.shipment.exp.MaterialShipmentRepository;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
@@ -57,7 +57,6 @@ public class ExportOrderService {
 
     private final ExportOrderRepository shipmentOrderRepository;
     private final ShipmentOrderRepository exportShipmentOrderRepository;
-    private final LogisticsAcceptanceRepository logisticsAcceptanceRepository;
     private final CustomsAcceptanceRepository customsAcceptanceRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
     private final MaterialShipmentRepository materialShipmentRepository;
@@ -117,6 +116,14 @@ public class ExportOrderService {
             AssertionUtils.must(dto.getCustomerId() != null, "客户必填");
             AssertionUtils.must(dto.getSellerId() != null, "往来账户必填");
             AssertionUtils.must(dto.getDeliveryType() != null, "货物类型必填");
+            // 规则：创建出口单时，必须关联已订舱的出货单
+            if (dto.getShipmentOrderId() != null) {
+                ShipmentOrder shipmentOrder = exportShipmentOrderRepository.require(dto.getShipmentOrderId());
+                AssertionUtils.must(
+                    shipmentOrder.getShipmentProgress() == ShipmentProgress.ONGOING,
+                    "只有已订舱的出货单才能创建出口单"
+                );
+            }
             order.setCustomer(customerRepository.require(dto.getCustomerId()));
             order.setSeller(companyRepository.require(dto.getSellerId()));
             order.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_SHIPMENT_ORDER));
@@ -208,13 +215,6 @@ public class ExportOrderService {
         var order = shipmentOrderRepository.require(orderId);
 
         AssertionUtils.must(order.getStatus() == ExportOrderStatus.EFFECTIVE, "仅生效状态可撤销");
-
-        if (order.getLogisticsAcceptanceId() != null) {
-            var booking = logisticsAcceptanceRepository.findById(order.getLogisticsAcceptanceId()).orElse(null);
-            if (booking != null) {
-                throw BusinessException.of("已分配到订舱单【" + booking.getNo() + "】，请先取消分配");
-            }
-        }
 
         if (order.getCustomsAcceptanceId() != null) {
             var declaration = customsAcceptanceRepository.findById(order.getCustomsAcceptanceId()).orElse(null);
@@ -529,12 +529,6 @@ public class ExportOrderService {
     private void validateRequiredFieldsBeforeSubmit(ExportOrder exportOrder) {
         // 规则：提交时必须关联出货单
         AssertionUtils.must(exportOrder.getShipmentOrder() != null, "提交时必须关联出货单");
-
-        if (exportOrder.getShipmentProgress() != ShipmentProgress.NA) {
-            AssertionUtils.must(exportOrder.getDeliveryDate() != null, "需要出运时交付日期必填");
-            AssertionUtils.must(StringUtils.isNotBlank(exportOrder.getPortOfLoading()), "需要出运时起运港必填");
-            AssertionUtils.must(StringUtils.isNotBlank(exportOrder.getPortOfDestination()), "需要出运时目的港必填");
-        }
 
         if (exportOrder.getExportProgress() != ExportProgress.NA && exportOrder.getExportProgress() != ExportProgress.NONE) {
             AssertionUtils.must(StringUtils.isNotBlank(exportOrder.getCustomMaster()), "需要报关时申报地海关必填");

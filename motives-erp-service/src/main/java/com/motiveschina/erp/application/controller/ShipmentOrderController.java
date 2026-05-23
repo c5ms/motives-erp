@@ -76,4 +76,16 @@ public class ShipmentOrderController {
                               @RequestBody List<Long> goodIds) {
         shipmentOrderService.deleteGoods(orderId, goodIds);
     }
+
+    @Operation(summary = "标记已订舱")
+    @PostMapping("shipmentOrder.markBooked")
+    public ShipmentOrderDto markBooked(@Parameter(description = "出货单ID") @RequestParam Long id) {
+        return shipmentOrderService.markBooked(id);
+    }
+
+    @Operation(summary = "标记已发货")
+    @PostMapping("shipmentOrder.markShipped")
+    public ShipmentOrderDto markShipped(@Parameter(description = "出货单ID") @RequestParam Long id) {
+        return shipmentOrderService.markShipped(id);
+    }
 }

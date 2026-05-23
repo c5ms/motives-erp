@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.query;
 
 import com.motiveschina.erp.domain.core.model.ExportProgress;
-import com.motiveschina.erp.domain.shipment.order.ExportOrderStatus;
+import com.motiveschina.erp.domain.shipment.exp.ExportOrderStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

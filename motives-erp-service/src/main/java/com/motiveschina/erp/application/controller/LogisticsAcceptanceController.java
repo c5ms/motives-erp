@@ -28,6 +28,12 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * 物流受理单控制器
+ *
+ * @deprecated 已废弃，请使用 ShipmentOrder 进行物流订舱
+ */
+@Deprecated
 @RestController
 @Tag(name = "物流受理单", description = "物流受理单管理接口")
 @RequiredArgsConstructor

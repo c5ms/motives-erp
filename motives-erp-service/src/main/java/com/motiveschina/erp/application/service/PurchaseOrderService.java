@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.service;
 
-import com.motiveschina.erp.domain.material.shipment.MaterialShipmentRepository;
+import com.motiveschina.erp.domain.shipment.exp.MaterialShipmentRepository;
 import com.motiveschina.erp.application.converter.PurchaseOrderConverter;
 import com.motiveschina.erp.application.converter.PurchaseOrderFeeConverter;
 import com.motiveschina.erp.application.converter.PurchaseScheduleConverter;
@@ -12,7 +12,6 @@ import com.motiveschina.erp.application.model.command.PurchaseOrderUpdateClauseC
 import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.PurchaseOrderQuery;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
-import com.motiveschina.erp.domain.core.model.Money;
 import com.motiveschina.erp.domain.purchase.order.*;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleRepository;
 import com.motiveschina.erp.domain.sys.clause.ClauseRepository;
@@ -30,7 +29,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;

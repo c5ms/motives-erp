@@ -3,11 +3,9 @@ package com.motiveschina.erp.application.converter;
 import com.motiveschina.erp.application.model.dto.ExportOrderDto;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
-import com.motiveschina.erp.application.model.vo.LogisticsAcceptanceVo;
 import com.motiveschina.erp.application.model.vo.ShipmentOrderVo;
 import com.motiveschina.erp.domain.shipment.customs.CustomsAcceptanceRepository;
-import com.motiveschina.erp.domain.shipment.logistics.LogisticsAcceptanceRepository;
-import com.motiveschina.erp.domain.shipment.order.ExportOrder;
+import com.motiveschina.erp.domain.shipment.exp.ExportOrder;
 import com.motiveschina.erp.domain.core.model.GoodType;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
@@ -19,7 +17,6 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class ExportOrderConverter {
 
-    private final LogisticsAcceptanceRepository logisticsAcceptanceRepository;
     private final CustomsAcceptanceRepository customsAcceptanceRepository;
     private final ModelMapper modelMapper;
 
@@ -34,7 +31,6 @@ public class ExportOrderConverter {
             invoiceNo = (invoiceNos != null && !invoiceNos.isEmpty())
                 ? String.join("/", invoiceNos) : null;
         }
-        var logisticsAcceptanceId = exportOrder.getLogisticsAcceptanceId();
         var customsAcceptanceId = exportOrder.getCustomsAcceptanceId();
         var customsAcceptanceNo = Optional.ofNullable(customsAcceptanceId)
             .flatMap(customsAcceptanceRepository::findById)
@@ -47,8 +43,6 @@ public class ExportOrderConverter {
             .setShipmentOrderVo(buildShipmentOrderVo(exportOrder.getShipmentOrder()))
             .setNo(exportOrder.getNo() != null ? exportOrder.getNo().toString() : null)
             .setInvoiceNo(invoiceNo)
-            .setDeliveryOrderId(logisticsAcceptanceId)
-            .setLogisticsAcceptanceVo(Optional.ofNullable(logisticsAcceptanceId).flatMap(logisticsAcceptanceRepository::findById).map(b -> modelMapper.map(b, LogisticsAcceptanceVo.class)).orElse(null))
             .setCustomsAcceptanceId(customsAcceptanceId)
             .setCustomsAcceptanceNo(customsAcceptanceNo)
             .setBuyerId(exportOrder.getBuyer() != null ? exportOrder.getBuyer().getId() : null)

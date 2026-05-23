@@ -6,7 +6,7 @@ import com.motiveschina.erp.domain.core.model.CustomsType;
 import com.motiveschina.erp.domain.core.model.FeeAllocationMethod;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
-import com.motiveschina.erp.domain.shipment.order.ExportOrder;
+import com.motiveschina.erp.domain.shipment.exp.ExportOrder;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -27,7 +27,10 @@ import java.util.Objects;
  * 物流受理
  * <p>
  * 业务定位：船务部门对物流处理的单据
+ *
+ * @deprecated 已废弃，请使用 ShipmentOrder 进行物流订舱
  */
+@Deprecated
 @Table(name = "logistics_acceptance")
 @Entity
 @Getter

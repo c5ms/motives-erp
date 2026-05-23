@@ -6,17 +6,14 @@ import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.ForwarderVo;
 import com.motiveschina.erp.domain.shipment.logistics.LogisticsAcceptance;
 import com.motiveschina.erp.domain.shipment.logistics.LogisticsFee;
-import com.motiveschina.erp.domain.shipment.order.ExportOrder;
-import com.motiveschina.erp.domain.shipment.order.ExportOrderRepository;
-import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
-import com.motiveschina.erp.domain.material.shipment.MaterialShipmentRepository;
+import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
+import com.motiveschina.erp.domain.shipment.exp.MaterialShipmentRepository;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Objects;
 
 @Component
 @RequiredArgsConstructor
@@ -47,16 +44,7 @@ public class LogisticsAcceptanceConverter {
         if (booking.getBuyer() == null || !booking.getBuyer().getIsOverseas()) {
             return null;
         }
-        List<ExportOrder> exportOrders = shipmentOrderRepository.findByLogisticsAcceptanceId(booking.getId());
-        if (exportOrders.isEmpty()) {
-            return null;
-        }
-        List<Long> requestIds = exportOrders.stream().map(ExportOrder::getId).toList();
-        List<MaterialShipment> shipments = materialShipmentRepository.findByExportOrderIdIn(requestIds);
-        return shipments.stream()
-            .map(MaterialShipment::getTotalAmount)
-            .filter(Objects::nonNull)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        return null;
     }
 
     private List<LogisticsFeeDto> toFeeDtos(List<LogisticsFee> fees) {

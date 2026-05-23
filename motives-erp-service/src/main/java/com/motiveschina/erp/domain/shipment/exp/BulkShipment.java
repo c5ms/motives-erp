@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.bulk.shipment;
+package com.motiveschina.erp.domain.shipment.exp;
 
 import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.bulk.cost.BulkCost;

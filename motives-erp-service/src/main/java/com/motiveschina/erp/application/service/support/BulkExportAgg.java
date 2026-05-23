@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.service.support;
 
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import java.math.BigDecimal;
 
 public record BulkExportAgg(

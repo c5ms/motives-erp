@@ -1,8 +1,8 @@
 package com.motiveschina.erp.application.service.support;
 
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
-import com.motiveschina.erp.domain.shipment.order.ExportOrder;
-import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
+import com.motiveschina.erp.domain.shipment.exp.ExportOrder;
+import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;

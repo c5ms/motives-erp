@@ -10,11 +10,14 @@
       </template>
       <template #stats>
         <hero-stat label="状态">{{ SysDictionary.ShipmentOrderStatus.findLabel(detail.data?.status) }}</hero-stat>
+        <hero-stat label="物流状态">{{ SysDictionary.ShipmentProgress.findLabel(detail.data?.shipmentProgress) }}</hero-stat>
       </template>
     </hero-header>
 
     <template #buttons>
       <el-button-group>
+        <el-button v-if="canMarkBooked" :icon="Check" :loading="isMarkingBooked" type="primary" @click="handleMarkBooked">标记已订舱</el-button>
+        <el-button v-if="canMarkShipped" :icon="Check" :loading="isMarkingShipped" type="success" @click="handleMarkShipped">标记已发货</el-button>
         <el-button v-if="detail.data?.$action?.submit" :icon="Check" :loading="isSubmitting" type="success" @click="handleSubmit">提交</el-button>
         <el-button v-if="detail.data?.$action?.revoke" :icon="RefreshLeft" :loading="isRevoking" type="warning" @click="handleRevoke">撤销</el-button>
         <el-button v-if="detail.data?.$action?.delete" :icon="Delete" :loading="isDeleting" type="danger" @click="handleDelete">删除</el-button>
@@ -111,8 +114,14 @@ const requestFormRef = useTemplateRef<FormInstance>('requestFormRef');
 const isSubmitting = ref(false);
 const isRevoking = ref(false);
 const isDeleting = ref(false);
+const isMarkingBooked = ref(false);
+const isMarkingShipped = ref(false);
 
 const canEditGoods = computed(() => detail.data?.$action?.edit ?? false);
+
+const canMarkBooked = computed(() => detail.data?.status === 'EFFECTIVE' && detail.data?.shipmentProgress === 'PENDING');
+
+const canMarkShipped = computed(() => detail.data?.shipmentProgress === 'ONGOING');
 
 const loadOrder = async () => {
   try {
@@ -170,6 +179,32 @@ const handleDelete = async () => {
     emits('deleted');
   } finally {
     isDeleting.value = false;
+  }
+};
+
+const handleMarkBooked = async () => {
+  isMarkingBooked.value = true;
+  try {
+    const result = await shipmentOrderApi.markBooked(props.id);
+    detail.merge(result);
+    notifier.notifySuccess('标记已订舱成功');
+  } catch (error) {
+    notifier.notifyError('标记已订舱失败');
+  } finally {
+    isMarkingBooked.value = false;
+  }
+};
+
+const handleMarkShipped = async () => {
+  isMarkingShipped.value = true;
+  try {
+    const result = await shipmentOrderApi.markShipped(props.id);
+    detail.merge(result);
+    notifier.notifySuccess('标记已发货成功');
+  } catch (error) {
+    notifier.notifyError('标记已发货失败');
+  } finally {
+    isMarkingShipped.value = false;
   }
 };
 

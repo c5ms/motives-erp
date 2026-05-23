@@ -2,7 +2,8 @@ package com.motiveschina.erp.domain.shipment.logistics;
 
 import com.motiveschina.erp.domain.bulk.cost.BulkCost;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
-import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
+import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -37,7 +38,7 @@ public class LogisticsFeeAllocation extends AbstractDomainRoot {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "bulk_shipment_id")
-    private com.motiveschina.erp.domain.bulk.shipment.BulkShipment bulkShipment;
+    private BulkShipment bulkShipment;
 
     @Column(name = "material_shipment_id", insertable = false, updatable = false)
     private Long materialShipmentId;
