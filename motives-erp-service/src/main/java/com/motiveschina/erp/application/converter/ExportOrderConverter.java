@@ -3,10 +3,10 @@ package com.motiveschina.erp.application.converter;
 import com.motiveschina.erp.application.model.dto.ExportOrderDto;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
+import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.ShipmentOrderVo;
 import com.motiveschina.erp.domain.shipment.customs.CustomsAcceptanceRepository;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrder;
-import com.motiveschina.erp.domain.core.model.GoodType;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
@@ -23,14 +23,11 @@ public class ExportOrderConverter {
 
     public ExportOrderDto toDto(ExportOrder exportOrder) {
         if (exportOrder == null) return null;
-        String invoiceNo;
-        if (exportOrder.getGoodType() == GoodType.MATERIAL) {
-            invoiceNo = exportOrder.getInvoiceNo();
-        } else {
-            var invoiceNos = exportOrder.getInvoiceNos();
-            invoiceNo = (invoiceNos != null && !invoiceNos.isEmpty())
-                ? String.join("/", invoiceNos) : null;
-        }
+        var shipmentOrder = exportOrder.getShipmentOrder();
+        var invoiceNo = shipmentOrder != null ? shipmentOrder.getInvoiceNo() : null;
+        var deliveryDate = shipmentOrder != null ? shipmentOrder.getDeliveryDate() : null;
+        var portOfLoading = shipmentOrder != null ? shipmentOrder.getPortOfLoading() : null;
+        var portOfDestination = shipmentOrder != null ? shipmentOrder.getPortOfDestination() : null;
         var customsAcceptanceId = exportOrder.getCustomsAcceptanceId();
         var customsAcceptanceNo = Optional.ofNullable(customsAcceptanceId)
             .flatMap(customsAcceptanceRepository::findById)
@@ -39,10 +36,13 @@ public class ExportOrderConverter {
         return modelMapper.map(exportOrder, ExportOrderDto.class)
             .setDeliveryType(exportOrder.getGoodType())
             .setCustomerVo(Optional.ofNullable(exportOrder.getCustomer()).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null))
-            .setShipmentOrderId(exportOrder.getShipmentOrder() != null ? exportOrder.getShipmentOrder().getId() : null)
-            .setShipmentOrderVo(buildShipmentOrderVo(exportOrder.getShipmentOrder()))
+            .setShipmentOrderId(shipmentOrder != null ? shipmentOrder.getId() : null)
+            .setShipmentOrderVo(buildShipmentOrderVo(shipmentOrder))
             .setNo(exportOrder.getNo() != null ? exportOrder.getNo().toString() : null)
             .setInvoiceNo(invoiceNo)
+            .setDeliveryDate(deliveryDate)
+            .setPortOfLoading(portOfLoading)
+            .setPortOfDestination(portOfDestination)
             .setCustomsAcceptanceId(customsAcceptanceId)
             .setCustomsAcceptanceNo(customsAcceptanceNo)
             .setBuyerId(exportOrder.getBuyer() != null ? exportOrder.getBuyer().getId() : null)
@@ -61,6 +61,18 @@ public class ExportOrderConverter {
         vo.setNo(shipmentOrder.getNo() != null ? shipmentOrder.getNo().toString() : null);
         vo.setLoadingNo(shipmentOrder.getLoadingNo());
         vo.setCustomerShortName(shipmentOrder.getCustomer() != null ? shipmentOrder.getCustomer().getShortName() : null);
+        vo.setCustomer(shipmentOrder.getCustomer() != null ? modelMapper.map(shipmentOrder.getCustomer(), CustomerVo.class) : null);
+        vo.setShipmentProgress(shipmentOrder.getShipmentProgress());
+        vo.setInvoiceNo(shipmentOrder.getInvoiceNo());
+        vo.setDeliveryDate(shipmentOrder.getDeliveryDate());
+        vo.setPortOfLoading(shipmentOrder.getPortOfLoading());
+        vo.setPortOfDestination(shipmentOrder.getPortOfDestination());
+        vo.setTransportType(shipmentOrder.getTransportType());
+        vo.setShipper(shipmentOrder.getShipper());
+        vo.setConsignee(shipmentOrder.getConsignee());
+        vo.setReceiveFactory(shipmentOrder.getReceiveFactory() != null ? modelMapper.map(shipmentOrder.getReceiveFactory(), FactoryVo.class) : null);
+        vo.setContainerType(shipmentOrder.getContainerType());
+        vo.setContainerQuantity(shipmentOrder.getContainerQuantity());
         return vo;
     }
 }

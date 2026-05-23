@@ -87,10 +87,10 @@ public class ExportOrderService {
                 return b.exists(sq);
             })
             .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(ExportOrder.Fields.customer).get("id"), query.getCustomerId()))
-            .and(StringUtils.isNotBlank(query.getPortOfLoading()), (root, q, b) -> b.equal(root.get(ExportOrder.Fields.portOfLoading), query.getPortOfLoading()))
-            .and(StringUtils.isNotBlank(query.getPortOfDestination()), (root, q, b) -> b.equal(root.get(ExportOrder.Fields.portOfDestination), query.getPortOfDestination()))
-            .and(Objects.nonNull(query.getDeliveryDateFrom()), (root, q, b) -> b.greaterThanOrEqualTo(root.get(ExportOrder.Fields.deliveryDate), query.getDeliveryDateFrom()))
-            .and(Objects.nonNull(query.getDeliveryDateTo()), (root, q, b) -> b.lessThanOrEqualTo(root.get(ExportOrder.Fields.deliveryDate), query.getDeliveryDateTo()))
+            .and(StringUtils.isNotBlank(query.getPortOfLoading()), (root, q, b) -> b.equal(root.get(ExportOrder.Fields.shipmentOrder).get(ShipmentOrder.Fields.portOfLoading), query.getPortOfLoading()))
+            .and(StringUtils.isNotBlank(query.getPortOfDestination()), (root, q, b) -> b.equal(root.get(ExportOrder.Fields.shipmentOrder).get(ShipmentOrder.Fields.portOfDestination), query.getPortOfDestination()))
+            .and(Objects.nonNull(query.getDeliveryDateFrom()), (root, q, b) -> b.greaterThanOrEqualTo(root.get(ExportOrder.Fields.shipmentOrder).get(ShipmentOrder.Fields.deliveryDate), query.getDeliveryDateFrom()))
+            .and(Objects.nonNull(query.getDeliveryDateTo()), (root, q, b) -> b.lessThanOrEqualTo(root.get(ExportOrder.Fields.shipmentOrder).get(ShipmentOrder.Fields.deliveryDate), query.getDeliveryDateTo()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(ExportOrder.Fields.status), query.getStatus()))
             .and(Objects.nonNull(query.getExportProgress()), (root, q, b) -> b.equal(root.get(ExportOrder.Fields.exportProgress), query.getExportProgress()))
             .and(StringUtils.isNotBlank(query.getBulkOrderNo()), (root, q, b) -> {
@@ -116,27 +116,24 @@ public class ExportOrderService {
             AssertionUtils.must(dto.getCustomerId() != null, "客户必填");
             AssertionUtils.must(dto.getSellerId() != null, "往来账户必填");
             AssertionUtils.must(dto.getDeliveryType() != null, "货物类型必填");
-            // 规则：创建出口单时，必须关联已订舱的出货单
-            if (dto.getShipmentOrderId() != null) {
-                ShipmentOrder shipmentOrder = exportShipmentOrderRepository.require(dto.getShipmentOrderId());
-                AssertionUtils.must(
-                    shipmentOrder.getShipmentProgress() == ShipmentProgress.ONGOING,
-                    "只有已订舱的出货单才能创建出口单"
-                );
-            }
+            AssertionUtils.must(dto.getShipmentOrderId() != null, "出货单必填");
+            ShipmentOrder shipmentOrder = exportShipmentOrderRepository.require(dto.getShipmentOrderId());
+            AssertionUtils.must(
+                shipmentOrder.getShipmentProgress() == ShipmentProgress.ONGOING,
+                "只有已订舱的出货单才能创建出口单"
+            );
             order.setCustomer(customerRepository.require(dto.getCustomerId()));
             order.setSeller(companyRepository.require(dto.getSellerId()));
             order.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_SHIPMENT_ORDER));
             order.setGoodType(dto.getDeliveryType());
             order.setStatus(ExportOrderStatus.DRAFT);
+            order.setShipmentOrder(shipmentOrder);
+            order.setCustomer(shipmentOrder.getCustomer());
         } else {
             AssertionUtils.must(order.getStatus() == ExportOrderStatus.DRAFT, "仅草稿可修改");
         }
 
-        order.setDeliveryDate(dto.getDeliveryDate());
         order.setCustomsDate(dto.getCustomsDate());
-        order.setPortOfLoading(dto.getPortOfLoading());
-        order.setPortOfDestination(dto.getPortOfDestination());
         order.setCustomMaster(dto.getCustomMaster());
         order.setIeCustom(dto.getIeCustom());
         order.setDepartureCountry(dto.getDepartureCountry());
@@ -149,17 +146,7 @@ public class ExportOrderService {
         order.setIncoterms(dto.getIncoterms());
         order.setSeller(dto.getSellerId() != null ? companyRepository.require(dto.getSellerId()) : null);
         order.setBuyer(dto.getBuyerId() != null ? companyRepository.require(dto.getBuyerId()) : null);
-        // 设置出货单关联
-        if (dto.getShipmentOrderId() != null) {
-            ShipmentOrder shipmentOrder = exportShipmentOrderRepository.require(dto.getShipmentOrderId());
-            order.setShipmentOrder(shipmentOrder);
-        } else {
-            order.setShipmentOrder(null);
-        }
         order.determineBusinessMode();
-        if (order.getGoodType() == GoodType.MATERIAL) {
-            order.setInvoiceNo(dto.getInvoiceNo());
-        }
 
         var saved = shipmentOrderRepository.save(order);
         return shipmentOrderConverter.toDto(saved);

@@ -18,14 +18,14 @@ public class CustomsAcceptanceExportAggregator {
             return new RequestHeaderAgg(null, null, null);
         }
         String shipFrom = exportOrders.stream()
-            .map(ExportOrder::getPortOfLoading)
+            .map(o -> o.getShipmentOrder() != null ? o.getShipmentOrder().getPortOfLoading() : null)
             .filter(s -> s != null && !s.isBlank())
             .distinct()
             .sorted()
             .reduce((a, b) -> a + "/" + b)
             .orElse(null);
         String destination = exportOrders.stream()
-            .map(ExportOrder::getPortOfDestination)
+            .map(o -> o.getShipmentOrder() != null ? o.getShipmentOrder().getPortOfDestination() : null)
             .filter(s -> s != null && !s.isBlank())
             .distinct()
             .sorted()

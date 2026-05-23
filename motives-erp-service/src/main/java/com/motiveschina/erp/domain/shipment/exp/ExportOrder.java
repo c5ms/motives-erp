@@ -60,26 +60,10 @@ public class ExportOrder extends AbstractDomainRoot {
     @JoinColumn(name = "shipment_order_id")
     private ShipmentOrder shipmentOrder;
 
-    // 交付日期（公共输入字段）
-    @Column(name = "delivery_date")
-    private LocalDate deliveryDate;
-
-    // 走货发票号（物料可手工维护，大货来自走货计划汇总的首条）
-    @Column(name = "invoice_no", length = 100)
-    private String invoiceNo;
-
-    // 相关发票
+    // 相关发票（来自走货计划汇总）
     @Type(JsonType.class)
     @Column(name = "invoice_nos", columnDefinition = "JSON")
     private List<String> invoiceNos = new ArrayList<>();
-
-    // 起运港（共用）
-    @Column(name = "port_of_loading", length = 100)
-    private String portOfLoading;
-
-    // 目的港（共用）
-    @Column(name = "port_of_destination", length = 100)
-    private String portOfDestination;
 
     // 备注
     @Column(name = "remark", length = 1000)
@@ -189,8 +173,6 @@ public class ExportOrder extends AbstractDomainRoot {
             .map(BulkShipment::getInvoiceNo)
             .filter(java.util.Objects::nonNull)
             .toList();
-        // 兼容字段：取首条走货发票号
-        this.invoiceNo = !this.invoiceNos.isEmpty() ? this.invoiceNos.get(0) : null;
     }
 
     public void updateFromMaterialShipments(Collection<MaterialExport> materialExports) {

@@ -4,6 +4,7 @@ import com.motiveschina.erp.application.model.dto.CustomsAcceptanceFileDto;
 import com.motiveschina.erp.domain.shipment.exp.*;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.GoodType;
+import com.motiveschina.erp.domain.shipment.order.ShipmentOrder;
 import com.motiveschina.erp.domain.shipment.singwindow.CusDeclareGood;
 import com.motiveschina.erp.domain.shipment.singwindow.CusDeclareHead;
 import com.motiveschina.erp.domain.shipment.singwindow.CusDeclareHeadRepository;
@@ -37,7 +38,7 @@ public class CustomsAcceptanceDocumentBuilder {
     private final CustomsAcceptanceExportAggregator customsAcceptanceExportAggregator;
 
     public String buildMaterialGroupKey(Long acceptanceId, ExportOrder exportOrder, MaterialExport shipment) {
-        var invoiceNo = Optional.ofNullable(exportOrder.getInvoiceNo()).orElse("");
+        var invoiceNo = Optional.ofNullable(exportOrder.getShipmentOrder()).map(ShipmentOrder::getInvoiceNo).orElse("");
         var split = Optional.ofNullable(shipment.getSplitLabel()).orElse("");
         return acceptanceId + ":MATERIAL:" + invoiceNo + ":" + split;
     }
@@ -89,10 +90,12 @@ public class CustomsAcceptanceDocumentBuilder {
         var dto = new CustomsAcceptanceFileDto();
         dto.setCustomsAcceptanceId(request.getCustomsAcceptanceId());
         dto.setGoodType(GoodType.MATERIAL);
-        dto.setGroupInvoiceNo(request.getInvoiceNo());
+        var shipmentOrder = request.getShipmentOrder();
+        var invoiceNo = shipmentOrder != null ? shipmentOrder.getInvoiceNo() : null;
+        dto.setGroupInvoiceNo(invoiceNo);
         dto.setGroupSplitLabel(first.getSplitLabel());
         dto.setGroupEmlHeadId(first.getEmlHead() != null ? first.getEmlHead().getId() : null);
-        dto.setInvoiceNo(request.getInvoiceNo());
+        dto.setInvoiceNo(invoiceNo);
         return dto;
     }
 
@@ -138,13 +141,13 @@ public class CustomsAcceptanceDocumentBuilder {
         var request = shipmentOrderRepository.require(first.getExportOrderId());
         var supplier = first.getSupplier();
         var head = new CusDeclareHead();
-        head.setInvNo(request.getInvoiceNo());
+        head.setInvNo(request.getShipmentOrder() != null ? request.getShipmentOrder().getInvoiceNo() : null);
         head.setTradeName(supplier != null ? supplier.getName() : null);
         head.setFeeCurr(customsAcceptance.getCurrency());
         head.setIeDate(LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
         if (exportOrders != null && !exportOrders.isEmpty()) {
             head.setGoodsPlace(exportOrders.stream()
-                .map(ExportOrder::getPortOfLoading)
+                .map(o -> o.getShipmentOrder() != null ? o.getShipmentOrder().getPortOfLoading() : null)
                 .filter(s -> s != null && !s.isBlank())
                 .distinct()
                 .sorted()
@@ -213,7 +216,7 @@ public class CustomsAcceptanceDocumentBuilder {
         head.setTransMode(first.getIncoterms());
         if (exportOrders != null && !exportOrders.isEmpty()) {
             head.setGoodsPlace(exportOrders.stream()
-                .map(ExportOrder::getPortOfLoading)
+                .map(o -> o.getShipmentOrder() != null ? o.getShipmentOrder().getPortOfLoading() : null)
                 .filter(s -> s != null && !s.isBlank())
                 .distinct()
                 .sorted()

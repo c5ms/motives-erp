@@ -30,6 +30,33 @@
     </template>
 
     <div class="space-y-1">
+      <app-panel :icon="Document" title="出货单信息">
+        <el-descriptions v-if="detail.data?.shipmentOrder" :column="4" border label-width="8em">
+          <el-descriptions-item label="出货单号">{{ detail.data.shipmentOrder.no }}</el-descriptions-item>
+          <el-descriptions-item label="发票号">{{ detail.data.shipmentOrder.invoiceNo || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="交付日期">{{ detail.data.shipmentOrder.deliveryDate || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="客户">{{ detail.data.shipmentOrder.customer?.shortName || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="启运港">
+            <app-dict-render v-if="detail.data.shipmentOrder.portOfLoading" :dictionary="BizDictionary.Port" :value="detail.data.shipmentOrder.portOfLoading" />
+            <span v-else>-</span>
+          </el-descriptions-item>
+          <el-descriptions-item label="目的港">
+            <app-dict-render v-if="detail.data.shipmentOrder.portOfDestination" :dictionary="BizDictionary.Port" :value="detail.data.shipmentOrder.portOfDestination" />
+            <span v-else>-</span>
+          </el-descriptions-item>
+          <el-descriptions-item label="运输方式">
+            <app-dict-render v-if="detail.data.shipmentOrder.transportType" :dictionary="SysDictionary.TransportType" :value="detail.data.shipmentOrder.transportType" />
+            <span v-else>-</span>
+          </el-descriptions-item>
+          <el-descriptions-item label="收料工厂">{{ detail.data.shipmentOrder.receiveFactory?.name || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="发货人">{{ detail.data.shipmentOrder.shipper || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="收货人">{{ detail.data.shipmentOrder.consignee || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="箱型">{{ detail.data.shipmentOrder.containerType || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="箱量">{{ detail.data.shipmentOrder.containerQuantity ?? '-' }}</el-descriptions-item>
+        </el-descriptions>
+        <div v-else class="text-gray-400 py-4 text-center">未关联出货单</div>
+      </app-panel>
+
       <app-panel :icon="Document" title="出口单信息">
         <template #buttons>
           <el-button-group>
@@ -40,65 +67,39 @@
         </template>
         <div class="px-2 py-2">
           <el-form ref="requestFormRef" :disabled="formDisabled" :model="detail.data" class="grid grid-cols-6 pr-24" label-width="8em">
-            <el-form-item label="发票号" prop="invoiceNo">
-              <template v-if="detail.data?.deliveryType === 'MATERIAL'">
-                <el-input v-model="detail.data!.invoiceNo" clearable maxlength="100"  />
-              </template>
-              <template v-else>
-                <div>{{ invoiceNoDisplay }}</div>
-              </template>
-            </el-form-item>
-            <el-form-item label="交付日期" prop="deliveryDate">
-              <el-date-picker v-model="detail.data!.deliveryDate" format="YYYY-MM-DD" type="date" value-format="YYYY-MM-DD" />
-            </el-form-item>
             <el-form-item label="往来账户" prop="sellerId">
               <company-select v-model="detail.data!.sellerId" />
             </el-form-item>
-            <el-form-item label="出货单" prop="shipmentOrderId">
-              <shipment-order-select v-model="detail.data!.shipmentOrderId" />
+            <el-form-item label="买方" prop="buyerId">
+              <company-select v-model="detail.data!.buyerId" />
             </el-form-item>
-            <el-form-item label="启运港" prop="portOfLoading">
-              <app-dict-select v-model="detail.data!.portOfLoading" :dictionary="BizDictionary.Port" clearable  />
+            <el-form-item label="价格条款" prop="incoterms">
+              <app-dict-select v-model="detail.data!.incoterms" :dictionary="SysDictionary.Incoterms" clearable />
             </el-form-item>
-            <el-form-item label="目的港" prop="portOfDestination">
-              <app-dict-select v-model="detail.data!.portOfDestination" :dictionary="BizDictionary.Port" clearable  />
+            <el-form-item label="申报地海关" prop="customMaster">
+              <app-dict-select v-model="detail.data!.customMaster" :dictionary="BizDictionary.Customs" clearable />
+            </el-form-item>
+            <el-form-item label="进出境海关" prop="ieCustom">
+              <app-dict-select v-model="detail.data!.ieCustom" :dictionary="BizDictionary.Customs" clearable />
+            </el-form-item>
+            <el-form-item label="启运国" prop="departureCountry">
+              <app-dict-select v-model="detail.data!.departureCountry" :dictionary="BizDictionary.Country" clearable />
+            </el-form-item>
+            <el-form-item label="目的国" prop="destinationCountry">
+              <app-dict-select v-model="detail.data!.destinationCountry" :dictionary="BizDictionary.Country" clearable />
+            </el-form-item>
+            <el-form-item label="报关日期" prop="customsDate">
+              <el-date-picker v-model="detail.data!.customsDate" format="YYYY-MM-DD" type="date" value-format="YYYY-MM-DD" />
             </el-form-item>
             <el-form-item class="col-span-6" label="备注" prop="remark">
               <el-input v-model="detail.data!.remark" :rows="2" type="textarea" />
             </el-form-item>
           </el-form>
-          
-          <fieldset class="border border-gray-200 rounded-md px-4 py-3 mt-2">
-            <legend class="text-sm font-medium text-gray-600 px-2">报关补充信息</legend>
-            <el-form :disabled="formDisabled" :model="detail.data" class="grid grid-cols-6 pr-24" label-width="8em">
-              <el-form-item label="买方" prop="buyerId">
-                <company-select v-model="detail.data!.buyerId" />
-              </el-form-item>
-              <el-form-item label="价格条款" prop="incoterms">
-                <app-dict-select v-model="detail.data!.incoterms" :dictionary="SysDictionary.Incoterms" clearable />
-              </el-form-item>
-              <el-form-item label="申报地海关" prop="customMaster">
-                <app-dict-select v-model="detail.data!.customMaster" :dictionary="BizDictionary.Customs" clearable />
-              </el-form-item>
-              <el-form-item label="进出境海关" prop="ieCustom">
-                <app-dict-select v-model="detail.data!.ieCustom" :dictionary="BizDictionary.Customs" clearable />
-              </el-form-item>
-              <el-form-item label="启运国" prop="departureCountry">
-                <app-dict-select v-model="detail.data!.departureCountry" :dictionary="BizDictionary.Country" clearable />
-              </el-form-item>
-              <el-form-item label="目的国" prop="destinationCountry">
-                <app-dict-select v-model="detail.data!.destinationCountry" :dictionary="BizDictionary.Country" clearable />
-              </el-form-item>
-              <el-form-item label="报关日期" prop="customsDate">
-                <el-date-picker v-model="detail.data!.customsDate" format="YYYY-MM-DD" type="date" value-format="YYYY-MM-DD" />
-              </el-form-item>
-            </el-form>
-          </fieldset>
         </div>
       </app-panel>
 
-      <shipment-order-bulks v-if="detail.data?.id && detail.data?.deliveryType === 'BULK'" :can-edit="canEdit" :order="detail.data" :order-id="detail.data.id" @updated="(dto: ExportOrderDto) => detail.merge(dto)" />
-      <shipment-order-materials v-if="detail.data?.id && detail.data?.deliveryType === 'MATERIAL'" :can-edit="canEdit" :order="detail.data" :order-id="detail.data.id" @updated="(dto: ExportOrderDto) => detail.merge(dto)" />
+      <export-order-bulks v-if="detail.data?.id && detail.data?.deliveryType === 'BULK'" :can-edit="canEdit" :order="detail.data" :order-id="detail.data.id" @updated="(dto: ExportOrderDto) => detail.merge(dto)" />
+      <export-order-materials v-if="detail.data?.id && detail.data?.deliveryType === 'MATERIAL'" :can-edit="canEdit" :order="detail.data" :order-id="detail.data.id" @updated="(dto: ExportOrderDto) => detail.merge(dto)" />
     </div>
   </app-page>
 </template>
@@ -126,7 +127,7 @@ import utils from '@/framework/util/Utils.ts';
 import AppPage from '@/framework/layout/AppPage.vue';
 import HeroHeader from '@/application/view/common/HeroHeader.vue';
 import CompanySelect from '@/application/view/support/select/CompanySelect.vue';
-import ShipmentOrderSelect from '@/application/view/support/select/ShipmentOrderSelect.vue';
+import AppDictRender from '@/framework/component/AppDictRender.vue';
 
 const props = defineProps<{ id: number }>();
 const emits = defineEmits<{ (e: 'deleted'): void; (e: 'back'): void }>();
@@ -138,8 +139,6 @@ const isRevoking = ref(false);
 const isDeleting = ref(false);
 
 const formDisabled = computed(() => !detail.isEditing);
-
-const invoiceNoDisplay = computed(() => detail.data?.invoiceNo ?? '-');
 
 const canEdit = computed(() => ExportOrderService.canEdit(detail.data));
 const canDelete = computed(() => ExportOrderService.canDelete(detail.data));

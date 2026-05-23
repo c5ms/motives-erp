@@ -18,15 +18,15 @@ const shipmentOrderApi = {
   },
 
   submit(id: number) {
-    return client.post<ShipmentOrderDto>(`shipmentOrder.submit?id=${id}`);
+    return client.post<ShipmentOrderDto>(`shipmentOrder.submit?orderId=${id}`);
   },
 
   delete(id: number) {
-    return client.post<void>(`shipmentOrder.delete?id=${id}`);
+    return client.post<void>(`shipmentOrder.delete?orderId=${id}`);
   },
 
   revoke(id: number) {
-    return client.post<ShipmentOrderDto>(`shipmentOrder.revoke?id=${id}`);
+    return client.post<ShipmentOrderDto>(`shipmentOrder.revoke?orderId=${id}`);
   },
 
   saveGoods(orderId: number, goods: ShipmentOrderGoodDto[]) {

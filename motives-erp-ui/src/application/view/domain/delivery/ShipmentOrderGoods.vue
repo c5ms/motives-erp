@@ -79,17 +79,17 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { Check, Close, Delete, Plus } from '@element-plus/icons-vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
+import AppTag from '@/framework/component/AppTag.vue';
 import AppArrayEditorState from '@/framework/component/AppArrayEditorState.vue';
 import RichCellEditor from '@/application/view/common/RichCellEditor.vue';
-import SysDictionary from '@/application/dictionary/SysDictionary.ts';
-import Notifier from '@/framework/util/Notifier';
 import utils from '@/framework/util/Utils';
-import shipmentOrderApi from '@/application/api/shipmentOrderApi';
-import { EditableItem, useArrayEditor } from '@/framework/util/useArrayEditor';
+import notifier from '@/framework/util/Notifier';
 import { useLoading } from '@/framework/util/UseLoading';
+import { EditableItem, useArrayEditor } from '@/framework/util/useArrayEditor';
+import SysDictionary from '@/application/dictionary/SysDictionary.ts';
+import shipmentOrderApi from '@/application/api/shipmentOrderApi';
 import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
 import type { ShipmentOrderGoodDto } from '@/application/model/dto/ShipmentOrderGoodDto';
-import AppTag from '@/framework/component/AppTag.vue';
 
 const props = defineProps<{
   orderId: number;
@@ -160,7 +160,7 @@ const handleDelete = (row: EditableItem<ShipmentOrderGoodDto>) => {
   if (row.isNew) {
     markDeleted(row);
   } else {
-    Notifier.messageConfirm('确定要删除该货物明细吗？').then(() => {
+    notifier.messageConfirm('确定要删除该货物明细吗？').then(() => {
       markDeleted(row);
     });
   }
@@ -169,7 +169,7 @@ const handleDelete = (row: EditableItem<ShipmentOrderGoodDto>) => {
 const handleSaveAll = async () => {
   const { changed, deleted } = getChangedItems();
   if (changed.length === 0 && deleted.length === 0) {
-    Notifier.messageWarning('没有需要保存的更改');
+    notifier.messageWarning('没有需要保存的更改');
     return;
   }
 
@@ -181,9 +181,9 @@ const handleSaveAll = async () => {
     const saved = await shipmentOrderApi.saveGoods(props.orderId, allGoods);
     merge();
     emits('updated', saved);
-    Notifier.messageSuccess('保存成功');
+    notifier.messageSuccess('保存成功');
   } catch (error) {
-    Notifier.messageError('保存失败: ' + (error as Error).message);
+    notifier.messageError('保存失败: ' + (error as Error).message);
   } finally {
     isSaving.value = false;
   }
@@ -191,7 +191,7 @@ const handleSaveAll = async () => {
 
 const handleCancel = async () => {
   if (isAnyChange.value) {
-    await Notifier.messageConfirm('您有未保存的更改，确认取消吗？');
+    await notifier.messageConfirm('您有未保存的更改，确认取消吗？');
   }
   restore();
 };

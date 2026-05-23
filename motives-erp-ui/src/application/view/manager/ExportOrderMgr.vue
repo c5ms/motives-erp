@@ -68,14 +68,14 @@
     <app-editor-view :editor="requestCreator" show-logs @save="saveNewRequest">
       <el-form ref="CreateFormRef" :model="requestCreator.data" label-width="7em" @submit.prevent>
         <div class="gap-x-4 p-4 pr-8">
-          <el-form-item :rules="[{ required: true, message: '请选择客户' }]" label="关联客户" prop="customerId">
-            <customer-select-v2 v-model="requestCreator.data.customerId" placeholder="请选择客户" />
+          <el-form-item :rules="[{ required: true, message: '请选择出货单' }]" label="出货单" prop="shipmentOrderId">
+            <shipment-order-select v-model="requestCreator.data.shipmentOrderId" class="w-full" />
           </el-form-item>
           <el-form-item :rules="[{ required: true, message: '请选择往来账户' }]" label="往来账户" prop="sellerId">
-            <company-select v-model="requestCreator.data.sellerId" placeholder="请选择往来账户" />
+            <company-select v-model="requestCreator.data.sellerId" />
           </el-form-item>
           <el-form-item :rules="[{ required: true, message: '请选择货物类型' }]" label="货物类型" prop="deliveryType">
-            <app-dict-select v-model="requestCreator.data.deliveryType" :dictionary="SysDictionary.DeliveryType" placeholder="请选择货物类型" class="w-full" />
+            <app-dict-select v-model="requestCreator.data.deliveryType" :dictionary="SysDictionary.DeliveryType" class="w-full" />
           </el-form-item>
         </div>
       </el-form>
@@ -85,7 +85,7 @@
     </app-editor-view>
   </app-editor-window>
 
-  <shipment-order-edit v-if="!!id" :id="id" @deleted="backToList()" />
+  <export-order-edit v-if="!!id" :id="id" @deleted="backToList()" />
 </template>
 
 <script lang="ts" setup>
@@ -109,6 +109,7 @@ import bizDictionary from '@/application/dictionary/BizDictionary.ts';
 import AppDictSelect from '@/framework/component/AppDictSelect.vue';
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
 import CompanySelect from '@/application/view/support/select/CompanySelect.vue';
+import ShipmentOrderSelect from '@/application/view/support/select/ShipmentOrderSelect.vue';
 
 import ExportOrderEdit from '@/application/view/domain/delivery/ExportOrderEdit.vue';
 import { useOpenById } from '@/framework/util/useOpenById.ts';
@@ -142,7 +143,7 @@ function handleOpenDetail(row: ExportOrderDto) {
 
 function handleCreate() {
   requestCreator.edit({
-    customerId: undefined as unknown as number,
+    shipmentOrderId: undefined as unknown as number,
     sellerId: undefined as unknown as number,
     deliveryType: undefined,
   });
