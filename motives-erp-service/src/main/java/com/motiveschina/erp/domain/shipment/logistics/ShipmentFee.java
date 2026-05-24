@@ -1,10 +1,12 @@
-package com.motiveschina.erp.domain.shipment.shipment;
+package com.motiveschina.erp.domain.shipment.logistics;
 
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.FeeType;
+import com.motiveschina.erp.domain.financial.settlement.LogisticsSettlement;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Forwarder;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -55,4 +57,19 @@ public class ShipmentFee extends AbstractDomainRoot {
 
     @Column(name = "remark", length = 500)
     private String remark;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "logistics_settlement_id")
+    private LogisticsSettlement settlement;
+
+    @Column(name = "is_settled", columnDefinition = "boolean default false")
+    private Boolean isSettled = false;
+
+    @PrePersist
+    @PreUpdate
+    public void tidy() {
+        if (Boolean.TRUE.equals(this.isSettled)) {
+            AssertionUtils.must(this.settlement != null, "已结算的费用必须关联结算单");
+        }
+    }
 }

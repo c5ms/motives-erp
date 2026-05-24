@@ -119,6 +119,10 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "logistics_acceptance_id")
     private Long logisticsAcceptanceId;
 
+    // 订舱单ID
+    @Column(name = "shipment_order_id")
+    private Long shipmentOrderId;
+
     // ====== 数量与重量 ======
 
     // 走货数量

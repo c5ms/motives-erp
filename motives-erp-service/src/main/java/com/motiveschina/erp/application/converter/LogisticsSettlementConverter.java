@@ -6,12 +6,13 @@ import com.motiveschina.erp.application.actions.LogisticsSettlementAction;
 import com.motiveschina.erp.application.model.dto.LogisticsSettlementDto;
 import com.motiveschina.erp.application.model.dto.LogisticsSettlementFeeDto;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
-import com.motiveschina.erp.application.model.vo.LogisticsAcceptanceVo;
+import com.motiveschina.erp.application.model.vo.ShipmentOrderVo;
 import com.motiveschina.erp.application.model.vo.ForwarderVo;
-import com.motiveschina.erp.domain.shipment.logistics.LogisticsAcceptance;
+import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
 import com.motiveschina.erp.domain.financial.settlement.LogisticsSettlement;
 import com.motiveschina.erp.domain.financial.settlement.LogisticsSettlementFee;
-import com.motiveschina.erp.domain.sys.company.Company;
+import com.motiveschina.erp.domain.sys.partner.Customer;
+import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.framework.core.DomainRoot;
 import com.motiveschina.erp.framework.core.action.ActionManager;
 import lombok.RequiredArgsConstructor;
@@ -30,15 +31,15 @@ public class LogisticsSettlementConverter {
         if (settlement == null) return null;
 
         var dto = BeanUtil.copyProperties(settlement, LogisticsSettlementDto.class,
-            LogisticsSettlement.Fields.logisticsAcceptance,
+            LogisticsSettlement.Fields.shipmentOrder,
             LogisticsSettlement.Fields.payer,
             LogisticsSettlement.Fields.payee,
             LogisticsSettlement.Fields.settlementFees);
 
-        dto.setLogisticsAcceptanceId(Optional.ofNullable(settlement.getLogisticsAcceptance())
+        dto.setShipmentOrderId(Optional.ofNullable(settlement.getShipmentOrder())
             .map(DomainRoot::getId).orElse(null));
-        dto.setLogisticsAcceptance(Optional.ofNullable(settlement.getLogisticsAcceptance())
-            .map(this::toLogisticsAcceptanceVo)
+        dto.setShipmentOrder(Optional.ofNullable(settlement.getShipmentOrder())
+            .map(this::toShipmentOrderVo)
             .orElse(null));
 
         dto.setPayerId(Optional.ofNullable(settlement.getPayer())
@@ -66,16 +67,16 @@ public class LogisticsSettlementConverter {
         if (fee == null) return null;
 
         var dto = BeanUtil.copyProperties(fee, LogisticsSettlementFeeDto.class,
-            LogisticsSettlementFee.Fields.logisticsFee);
+            LogisticsSettlementFee.Fields.shipmentFee);
 
-        dto.setLogisticsFeeId(Optional.ofNullable(fee.getLogisticsFee())
+        dto.setShipmentFeeId(Optional.ofNullable(fee.getShipmentFee())
             .map(DomainRoot::getId).orElse(null));
 
-        var bookingFee = fee.getLogisticsFee();
-        dto.setCurrency(bookingFee != null ? bookingFee.getCurrency()
+        var shipmentFee = fee.getShipmentFee();
+        dto.setCurrency(shipmentFee != null ? shipmentFee.getCurrency()
             : Optional.ofNullable(fee.getSettlement()).map(LogisticsSettlement::getCurrency).orElse(null));
-        dto.setBookingFeeSettled(bookingFee != null
-            ? Boolean.TRUE.equals(bookingFee.getIsSettled())
+        dto.setShipmentFeeSettled(shipmentFee != null
+            ? Boolean.TRUE.equals(shipmentFee.getIsSettled())
             : false);
         dto.setSettlementPaid(Boolean.TRUE.equals(Optional.ofNullable(fee.getSettlement())
             .map(LogisticsSettlement::getIsPaid).orElse(false)));
@@ -83,20 +84,20 @@ public class LogisticsSettlementConverter {
         return dto;
     }
 
-    private LogisticsAcceptanceVo toLogisticsAcceptanceVo(LogisticsAcceptance b) {
-        var vo = BeanUtil.copyProperties(b, LogisticsAcceptanceVo.class,
-            LogisticsAcceptance.Fields.buyer,
-            LogisticsAcceptance.Fields.sellers);
+    private ShipmentOrderVo toShipmentOrderVo(ShipmentOrder b) {
+        var vo = BeanUtil.copyProperties(b, ShipmentOrderVo.class,
+            ShipmentOrder.Fields.customer,
+            ShipmentOrder.Fields.receiveFactory);
 
-        vo.setBuyerId(Optional.ofNullable(b.getBuyer())
+        vo.setCustomerId(Optional.ofNullable(b.getCustomer())
             .map(DomainRoot::getId).orElse(null));
-        vo.setBuyerName(Optional.ofNullable(b.getBuyer())
-            .map(Company::getName).orElse(null));
+        vo.setCustomerName(Optional.ofNullable(b.getCustomer())
+            .map(Customer::getName).orElse(null));
 
-        vo.setSellerId(Optional.ofNullable(b.getSellers())
+        vo.setReceiveFactoryId(Optional.ofNullable(b.getReceiveFactory())
             .map(DomainRoot::getId).orElse(null));
-        vo.setSellerName(Optional.ofNullable(b.getSellers())
-            .map(Company::getName).orElse(null));
+        vo.setReceiveFactoryName(Optional.ofNullable(b.getReceiveFactory())
+            .map(Factory::getName).orElse(null));
 
         return vo;
     }

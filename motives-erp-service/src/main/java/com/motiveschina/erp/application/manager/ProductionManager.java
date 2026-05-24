@@ -6,7 +6,7 @@ import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipmentStatus;
-import com.motiveschina.erp.domain.shipment.logistics.LogisticsAcceptance;
+import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferSchedule;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleRepository;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleStatus;
@@ -191,8 +191,8 @@ public class ProductionManager {
      * 2. 重算每个排产的已交付数量
      * 3. 更新排产交付状态和订单状态
      */
-    public void syncLogisticsStatus(LogisticsAcceptance acceptance) {
-        for (BulkShipment bulkShipment : bulkShipmentRepository.findByLogisticsAcceptanceId(acceptance.getId())) {
+    public void syncLogisticsStatus(ShipmentOrder acceptance) {
+        for (BulkShipment bulkShipment : bulkShipmentRepository.findByShipmentOrderId(acceptance.getId())) {
             var scheduleRef = bulkShipment.getProductionSchedule();
             if (scheduleRef == null) {
                 continue;

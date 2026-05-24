@@ -2,17 +2,16 @@ package com.motiveschina.erp.application.service;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
-import com.motiveschina.erp.application.converter.LogisticsAcceptanceConverter;
 import com.motiveschina.erp.application.converter.LogisticsSettlementConverter;
-import com.motiveschina.erp.application.converter.LogisticsSettlementFeeConverter;
+import com.motiveschina.erp.application.converter.ShipmentFeeConverter;
 import com.motiveschina.erp.application.model.command.AddCustomFeeCommand;
-import com.motiveschina.erp.application.model.dto.LogisticsFeeDto;
+import com.motiveschina.erp.application.model.dto.ShipmentFeeDto;
 import com.motiveschina.erp.application.model.dto.LogisticsSettlementDto;
 import com.motiveschina.erp.application.model.dto.LogisticsSettlementFeeDto;
 import com.motiveschina.erp.application.model.query.LogisticsSettlementQuery;
 import com.motiveschina.erp.application.infra.ServiceUtils;
-import com.motiveschina.erp.domain.shipment.logistics.LogisticsFeeRepository;
-import com.motiveschina.erp.domain.shipment.logistics.LogisticsAcceptanceRepository;
+import com.motiveschina.erp.domain.shipment.logistics.ShipmentFeeRepository;
+import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderRepository;
 import com.motiveschina.erp.domain.financial.settlement.LogisticsSettlement;
 import com.motiveschina.erp.domain.financial.settlement.LogisticsSettlementFee;
 import com.motiveschina.erp.domain.financial.settlement.LogisticsSettlementFeeRepository;
@@ -40,21 +39,20 @@ public class LogisticsSettlementService {
 
     private final LogisticsSettlementRepository settlementRepository;
     private final LogisticsSettlementFeeRepository settlementFeeRepository;
-    private final LogisticsAcceptanceRepository logisticsAcceptanceRepository;
-    private final LogisticsFeeRepository logisticsFeeRepository;
+    private final ShipmentOrderRepository shipmentOrderRepository;
+    private final ShipmentFeeRepository shipmentFeeRepository;
     private final ForwarderRepository forwarderRepository;
     private final CompanyRepository companyRepository;
     private final LogisticsSettlementConverter converter;
-    private final LogisticsSettlementFeeConverter feeConverter;
-    private final LogisticsAcceptanceConverter logisticsAcceptanceConverter;
+    private final ShipmentFeeConverter shipmentFeeConverter;
 
     @Transactional(rollbackFor = Exception.class)
-    public LogisticsSettlementDto create(Long logisticsAcceptanceId, Long payerId, Long payeeId, String currency) {
-        var logisticsAcceptance = logisticsAcceptanceRepository.require(logisticsAcceptanceId);
+    public LogisticsSettlementDto create(Long shipmentOrderId, Long payerId, Long payeeId, String currency) {
+        var shipmentOrder = shipmentOrderRepository.require(shipmentOrderId);
         var payer = companyRepository.require(payerId);
         var payee = forwarderRepository.require(payeeId);
 
-        var settlement = LogisticsSettlement.create(logisticsAcceptance, payer, payee, currency);
+        var settlement = LogisticsSettlement.create(shipmentOrder, payer, payee, currency);
         settlement.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_LOGISTICS_SETTLEMENT));
         settlementRepository.save(settlement);
 
@@ -62,22 +60,22 @@ public class LogisticsSettlementService {
     }
 
     @Transactional(readOnly = true)
-    public List<LogisticsFeeDto> availableFees(Long settlementId) {
+    public List<ShipmentFeeDto> availableFees(Long settlementId) {
         var settlement = settlementRepository.require(settlementId);
         AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可编辑");
 
-        var logisticsAcceptanceId = settlement.getLogisticsAcceptance().getId();
+        var shipmentOrderId = settlement.getShipmentOrder().getId();
         var payeeId = settlement.getPayee().getId();
         var currency = settlement.getCurrency();
-        var linkedFeeIds = new HashSet<>(settlementFeeRepository.findAllLinkedLogisticsFeeIds());
+        var linkedFeeIds = new HashSet<>(settlementFeeRepository.findAllLinkedShipmentFeeIds());
 
-        return logisticsFeeRepository.findAll().stream()
-            .filter(fee -> fee.getLogisticsAcceptance().getId().equals(logisticsAcceptanceId))
+        return shipmentFeeRepository.findAll().stream()
+            .filter(fee -> fee.getShipmentOrder().getId().equals(shipmentOrderId))
             .filter(fee -> fee.getForwarder() != null && fee.getForwarder().getId().equals(payeeId))
             .filter(fee -> Objects.equals(fee.getCurrency(), currency))
             .filter(fee -> !Boolean.TRUE.equals(fee.getIsSettled()))
             .filter(fee -> !linkedFeeIds.contains(fee.getId()))
-            .map(logisticsAcceptanceConverter::toFeeDto)
+            .map(shipmentFeeConverter::toDto)
             .toList();
     }
 
@@ -86,9 +84,9 @@ public class LogisticsSettlementService {
         var settlement = settlementRepository.require(settlementId);
         AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可编辑");
 
-        var fees = logisticsFeeRepository.findAllById(feeIds);
+        var fees = shipmentFeeRepository.findAllById(feeIds);
         for (var fee : fees) {
-            AssertionUtils.must(fee.getLogisticsAcceptance().getId().equals(settlement.getLogisticsAcceptance().getId()),
+            AssertionUtils.must(fee.getShipmentOrder().getId().equals(settlement.getShipmentOrder().getId()),
                 "费用不属于该订舱");
             AssertionUtils.must(fee.getForwarder().getId().equals(settlement.getPayee().getId()),
                 "费用货代不一致");
@@ -96,7 +94,7 @@ public class LogisticsSettlementService {
                 "费用币种不一致");
             AssertionUtils.must(!Boolean.TRUE.equals(fee.getIsSettled()),
                 "费用已被结算");
-            AssertionUtils.must(!settlementFeeRepository.existsByLogisticsFee_Id(fee.getId()),
+            AssertionUtils.must(!settlementFeeRepository.existsByShipmentFee_Id(fee.getId()),
                 "费用已绑定其他结算单");
 
             var settlementFee = LogisticsSettlementFee.from(fee);
@@ -195,11 +193,11 @@ public class LogisticsSettlementService {
 
         for (var settlementFee : settlement.getSettlementFees()) {
             if (!Boolean.TRUE.equals(settlementFee.getIsCustom())) {
-                var logisticsAcceptanceFee = settlementFee.getLogisticsFee();
-                if (logisticsAcceptanceFee != null) {
-                    logisticsAcceptanceFee.setIsSettled(true);
-                    logisticsAcceptanceFee.setSettlement(settlement);
-                    logisticsFeeRepository.save(logisticsAcceptanceFee);
+                var shipmentFee = settlementFee.getShipmentFee();
+                if (shipmentFee != null) {
+                    shipmentFee.setIsSettled(true);
+                    shipmentFee.setSettlement(settlement);
+                    shipmentFeeRepository.save(shipmentFee);
                 }
             }
         }
@@ -219,11 +217,11 @@ public class LogisticsSettlementService {
 
         for (var settlementFee : settlement.getSettlementFees()) {
             if (!Boolean.TRUE.equals(settlementFee.getIsCustom())) {
-                var logisticsAcceptanceFee = settlementFee.getLogisticsFee();
-                if (logisticsAcceptanceFee != null) {
-                    logisticsAcceptanceFee.setIsSettled(false);
-                    logisticsAcceptanceFee.setSettlement(null);
-                    logisticsFeeRepository.save(logisticsAcceptanceFee);
+                var shipmentFee = settlementFee.getShipmentFee();
+                if (shipmentFee != null) {
+                    shipmentFee.setIsSettled(false);
+                    shipmentFee.setSettlement(null);
+                    shipmentFeeRepository.save(shipmentFee);
                 }
             }
         }
@@ -247,11 +245,11 @@ public class LogisticsSettlementService {
 
         for (var settlementFee : settlement.getSettlementFees()) {
             if (!Boolean.TRUE.equals(settlementFee.getIsCustom())) {
-                var logisticsAcceptanceFee = settlementFee.getLogisticsFee();
-                if (logisticsAcceptanceFee != null) {
-                    logisticsAcceptanceFee.setIsSettled(false);
-                    logisticsAcceptanceFee.setSettlement(null);
-                    logisticsFeeRepository.save(logisticsAcceptanceFee);
+                var shipmentFee = settlementFee.getShipmentFee();
+                if (shipmentFee != null) {
+                    shipmentFee.setIsSettled(false);
+                    shipmentFee.setSettlement(null);
+                    shipmentFeeRepository.save(shipmentFee);
                 }
             }
         }
@@ -271,11 +269,11 @@ public class LogisticsSettlementService {
         var spec = Specifications.query(LogisticsSettlement.class)
             .and(Objects.nonNull(query.getNo()),
                 (root, q, b) -> b.equal(root.get(LogisticsSettlement.Fields.no), query.getNo()))
-            .and(StrUtil.isNotBlank(query.getLogisticsAcceptanceNo()),
+            .and(StrUtil.isNotBlank(query.getShipmentOrderNo()),
                 (root, q, b) -> {
-                    var join = root.join(LogisticsSettlement.Fields.logisticsAcceptance, JoinType.LEFT);
+                    var join = root.join(LogisticsSettlement.Fields.shipmentOrder, JoinType.LEFT);
                     return b.like(join.get("no").as(String.class),
-                        "%" + query.getLogisticsAcceptanceNo() + "%");
+                        "%" + query.getShipmentOrderNo() + "%");
                 })
             .and(Objects.nonNull(query.getStatus()),
                 (root, q, b) -> b.equal(root.get(LogisticsSettlement.Fields.status), query.getStatus()))
@@ -285,9 +283,9 @@ public class LogisticsSettlementService {
             .and(Objects.nonNull(query.getPayeeId()),
                 (root, q, b) -> b.equal(root.get(LogisticsSettlement.Fields.payee).get("id"),
                     query.getPayeeId()))
-            .and(Objects.nonNull(query.getLogisticsAcceptanceId()),
-                (root, q, b) -> b.equal(root.get(LogisticsSettlement.Fields.logisticsAcceptance).get("id"),
-                    query.getLogisticsAcceptanceId()))
+            .and(Objects.nonNull(query.getShipmentOrderId()),
+                (root, q, b) -> b.equal(root.get(LogisticsSettlement.Fields.shipmentOrder).get("id"),
+                    query.getShipmentOrderId()))
             .and(StrUtil.isNotBlank(query.getCurrency()),
                 (root, q, b) -> b.equal(root.get(LogisticsSettlement.Fields.currency), query.getCurrency()))
             .getSpec();

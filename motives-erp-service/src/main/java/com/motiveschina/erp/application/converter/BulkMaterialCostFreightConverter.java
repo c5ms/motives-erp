@@ -3,9 +3,8 @@ package com.motiveschina.erp.application.converter;
 import com.motiveschina.erp.application.model.dto.BulkMaterialCostFreightDto;
 import com.motiveschina.erp.domain.bulk.cost.BulkFreightCost;
 import com.motiveschina.erp.domain.shipment.exp.MaterialExport;
-import com.motiveschina.erp.domain.shipment.logistics.LogisticsAcceptanceRepository;
-import com.motiveschina.erp.domain.shipment.exp.ExportOrder;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
+import com.motiveschina.erp.domain.shipment.exp.ExportOrder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -15,8 +14,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class BulkMaterialCostFreightConverter {
 
-    private final ExportOrderRepository shipmentOrderRepository;
-    private final LogisticsAcceptanceRepository logisticsAcceptanceRepository;
+    private final ExportOrderRepository exportOrderRepository;
 
     public BulkMaterialCostFreightDto toDto(BulkFreightCost entity) {
         if (entity == null) return null;
@@ -40,7 +38,7 @@ public class BulkMaterialCostFreightConverter {
 
             Long exportOrderId = shipment.getExportOrderId();
             if (exportOrderId != null) {
-                Optional<ExportOrder> requestOpt = shipmentOrderRepository.findById(exportOrderId);
+                Optional<ExportOrder> requestOpt = exportOrderRepository.findById(exportOrderId);
             }
 
             if (shipment.getMaterialBatch() != null && shipment.getMaterialBatch().getMaterialReceipt() != null) {

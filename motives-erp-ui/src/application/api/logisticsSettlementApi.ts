@@ -15,8 +15,8 @@ const logisticsSettlementApi = {
     return client.get<LogisticsSettlementDto>(`logisticsSettlement.getById?id=${id}`);
   },
 
-  create(logisticsAcceptanceId: number, payerId: number, payeeId: number, currency: string) {
-    return client.post<LogisticsSettlementDto>(`logisticsSettlement.create?logisticsAcceptanceId=${logisticsAcceptanceId}&payerId=${payerId}&payeeId=${payeeId}&currency=${currency}`);
+  create(shipmentOrderId: number, payerId: number, payeeId: number, currency: string) {
+    return client.post<LogisticsSettlementDto>(`logisticsSettlement.create?shipmentOrderId=${shipmentOrderId}&payerId=${payerId}&payeeId=${payeeId}&currency=${currency}`);
   },
 
   save(dto: LogisticsSettlementDto) {

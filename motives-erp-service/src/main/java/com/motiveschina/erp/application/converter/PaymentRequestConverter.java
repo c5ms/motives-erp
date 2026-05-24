@@ -26,7 +26,7 @@ import com.motiveschina.erp.application.model.dto.SettlementReceiptGroupDto;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
-import com.motiveschina.erp.application.model.vo.LogisticsAcceptanceVo;
+import com.motiveschina.erp.application.model.vo.ShipmentOrderVo;
 import com.motiveschina.erp.application.model.vo.ExportOrderVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.ForwarderVo;
@@ -42,7 +42,7 @@ import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipmentItem;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
-import com.motiveschina.erp.domain.shipment.logistics.LogisticsAcceptanceRepository;
+import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderRepository;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
 import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequestDept;
 import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequestDeptRepository;
@@ -111,8 +111,8 @@ public class PaymentRequestConverter {
     private final ProductionContractFeeRepository productionContractFeeRepository;
     private final LogisticsSettlementFeeRepository logisticsAcceptanceSettlementFeeRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
-    private final ExportOrderRepository shipmentOrderRepository;
-    private final LogisticsAcceptanceRepository logisticsAcceptanceRepository;
+    private final ExportOrderRepository exportOrderRepository;
+    private final ShipmentOrderRepository shipmentOrderRepository;
     private final ProductionReportRepository productionReportRepository;
     private final OtherFeeRepository otherFeeRepository;
     private final ActionManager actionManager;
@@ -681,8 +681,8 @@ public class PaymentRequestConverter {
         dto.setTakingFactory(Optional.ofNullable(taking).map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null));
         dto.setEmlFactoryId(emlFactory != null ? emlFactory.getId() : null);
         dto.setEmlFactory(Optional.ofNullable(emlFactory).map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null));
-        dto.setExportOrder(Optional.ofNullable(shipment.getExportOrderId()).flatMap(shipmentOrderRepository::findById).map(d -> BeanUtil.copyProperties(d, ExportOrderVo.class)).orElse(null));
-        dto.setLogisticsAcceptance(Optional.ofNullable(shipment.getLogisticsAcceptanceId()).flatMap(logisticsAcceptanceRepository::findById).map(d -> BeanUtil.copyProperties(d, LogisticsAcceptanceVo.class)).orElse(null));
+        dto.setExportOrder(Optional.ofNullable(shipment.getExportOrderId()).flatMap(exportOrderRepository::findById).map(d -> BeanUtil.copyProperties(d, ExportOrderVo.class)).orElse(null));
+        dto.setShipmentOrder(Optional.ofNullable(shipment.getShipmentOrderId()).flatMap(shipmentOrderRepository::findById).map(d -> BeanUtil.copyProperties(d, ShipmentOrderVo.class)).orElse(null));
 
         var schedule = shipment.getProductionSchedule();
         if (schedule != null) {
@@ -757,12 +757,14 @@ public class PaymentRequestConverter {
     private LogisticsSettlementDto toLogisticsSettlementDto(LogisticsSettlement entity) {
         if (entity == null) return null;
         var dto = BeanUtil.copyProperties(entity, LogisticsSettlementDto.class,
-            LogisticsSettlement.Fields.logisticsAcceptance,
+            LogisticsSettlement.Fields.shipmentOrder,
             LogisticsSettlement.Fields.settlementFees);
 
-        if (entity.getLogisticsAcceptance() != null) {
-            dto.setLogisticsAcceptanceId(entity.getLogisticsAcceptance().getId());
-            dto.setLogisticsAcceptance(BeanUtil.copyProperties(entity.getLogisticsAcceptance(), LogisticsAcceptanceVo.class));
+        if (entity.getShipmentOrder() != null) {
+            dto.setShipmentOrderId(entity.getShipmentOrder().getId());
+            var vo = new ShipmentOrderVo();
+            BeanUtil.copyProperties(entity.getShipmentOrder(), vo);
+            dto.setShipmentOrder(vo);
         }
 
         var fees = logisticsAcceptanceSettlementFeeRepository.findBySettlement_Id(entity.getId());

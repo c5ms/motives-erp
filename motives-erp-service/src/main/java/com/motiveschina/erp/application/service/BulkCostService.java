@@ -22,8 +22,8 @@ import com.motiveschina.erp.domain.shipment.exp.MaterialExport;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.Money;
 import com.motiveschina.erp.domain.core.model.PayeeType;
-import com.motiveschina.erp.domain.shipment.shipment.ShipmentFeeAllocation;
-import com.motiveschina.erp.domain.shipment.shipment.ShipmentFeeAllocationRepository;
+import com.motiveschina.erp.domain.shipment.logistics.ShipmentFeeAllocation;
+import com.motiveschina.erp.domain.shipment.logistics.ShipmentFeeAllocationRepository;
 import com.motiveschina.erp.domain.sys.exchange.ExchangeRateList;
 import com.motiveschina.erp.domain.sys.exchange.ExchangeRateProvider;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
@@ -57,7 +57,7 @@ public class BulkCostService {
     private final CustomerRepository customerRepository;
     private final StyleRepository styleRepository;
     private final ExchangeRateProvider exchangeRateProvider;
-    private final LogisticsFeeRepository logisticsFeeRepository;
+    private final ShipmentFeeRepository shipmentFeeRepository;
     private final ShipmentFeeAllocationRepository feeAllocationRepository;
     private final MaterialExportRepository materialExportRepository;
     private final MaterialBatchRepository materialBatchRepository;
@@ -476,7 +476,7 @@ public class BulkCostService {
 
     private void collectBookingFeeCurrencies(Set<String> currencies, List<BulkShipment> shipments) {
         Set<Long> acceptanceIds = shipments.stream()
-            .map(BulkShipment::getLogisticsAcceptanceId)
+            .map(BulkShipment::getShipmentOrderId)
             .filter(Objects::nonNull)
             .collect(Collectors.toSet());
 
@@ -484,7 +484,7 @@ public class BulkCostService {
             return;
         }
 
-        var fees = logisticsFeeRepository.findByLogisticsAcceptanceIdIn(new ArrayList<>(acceptanceIds));
+        var fees = shipmentFeeRepository.findByShipmentOrderIdIn(new ArrayList<>(acceptanceIds));
         for (var fee : fees) {
             if (fee.getCurrency() != null && !Money.USD.equals(fee.getCurrency())) {
                 currencies.add(fee.getCurrency());
@@ -668,15 +668,15 @@ public class BulkCostService {
 
         if (allocations.isEmpty()) return;
 
-        Map<Long, LogisticsFee> feeMap = new HashMap<>();
-        Map<Long, LogisticsAcceptance> bookingMap = new HashMap<>();
+        Map<Long, ShipmentFee> feeMap = new HashMap<>();
+        Map<Long, ShipmentOrder> bookingMap = new HashMap<>();
 
         for (var allocation : allocations) {
-            var fee = allocation.getLogisticsFee();
+            var fee = allocation.getShipmentFee();
             if (fee != null && !feeMap.containsKey(fee.getId())) {
                 feeMap.put(fee.getId(), fee);
             }
-            var booking = allocation.getLogisticsAcceptance();
+            var booking = allocation.getShipmentOrder();
             if (booking != null && !bookingMap.containsKey(booking.getId())) {
                 bookingMap.put(booking.getId(), booking);
             }
@@ -687,8 +687,8 @@ public class BulkCostService {
 
         for (var allocation : allocations) {
             var shipment = shipmentMap.get(allocation.getBulkShipmentId());
-            var fee = feeMap.get(allocation.getLogisticsFeeId());
-            var booking = bookingMap.get(allocation.getLogisticsAcceptanceId());
+            var fee = feeMap.get(allocation.getShipmentFeeId());
+            var booking = bookingMap.get(allocation.getShipmentOrderId());
 
             if (shipment == null || fee == null || booking == null) continue;
 
@@ -711,9 +711,9 @@ public class BulkCostService {
             detail.setBulkCost(cost);
             detail.setBulkShipment(shipment);
             detail.setBulkShipmentId(shipment.getId());
-            detail.setAcceptanceId(booking.getId());
+            detail.setShipmentOrderId(booking.getId());
             detail.setAcceptanceNo(booking.getNo() != null ? booking.getNo().toString() : null);
-            detail.setLogisticsFeeId(fee.getId());
+            detail.setShipmentFeeId(fee.getId());
             detail.setFeeType(fee.getFeeType());
             if (fee.getForwarder() != null) {
                 detail.setForwarder(fee.getForwarder());
@@ -974,7 +974,7 @@ public class BulkCostService {
                 if (shipmentAllocations == null) continue;
 
                 for (var allocation : shipmentAllocations) {
-                    var fee = allocation.getLogisticsFee();
+                    var fee = allocation.getShipmentFee();
                     if (fee == null) continue;
 
                     var feeType = fee.getFeeType();
@@ -1027,7 +1027,7 @@ public class BulkCostService {
                         var freight = new BulkFreightCost();
                         freight.setMaterialCost(mc);
                         freight.setMaterialExport(allocation.getMaterialExport());
-                        freight.setLogisticsFeeId(allocation.getLogisticsFeeId());
+                        freight.setShipmentFeeId(allocation.getShipmentFeeId());
                         freight.setFeeType(feeType);
 
                         freight.setCurrency(sourceCurrency);

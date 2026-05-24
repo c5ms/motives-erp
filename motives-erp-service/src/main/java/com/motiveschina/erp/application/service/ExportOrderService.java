@@ -21,9 +21,9 @@ import java.math.BigDecimal;
 
 import com.motiveschina.erp.domain.shipment.exp.ExportOrder;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
-import com.motiveschina.erp.domain.shipment.shipment.ShipmentOrder;
-import com.motiveschina.erp.domain.shipment.shipment.ShipmentOrderRepository;
-import com.motiveschina.erp.domain.shipment.shipment.ShipmentOrderStatus;
+import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
+import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderRepository;
+import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderStatus;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrderStatus;
 import com.motiveschina.erp.domain.shipment.exp.ExportDeclare;
 import com.motiveschina.erp.domain.shipment.exp.ExportDeclareRepository;

@@ -1,25 +1,24 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.motiveschina.erp.application.actions.ShipmentOrderAction;
+import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
-import com.motiveschina.erp.domain.core.model.FeeAllocationMethod;
+import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderStatus;
 import com.motiveschina.erp.domain.core.model.GoodType;
-import com.motiveschina.erp.domain.core.model.TransportType;
-import com.motiveschina.erp.domain.shipment.shipment.ShipmentOrderStatus;
+import com.motiveschina.erp.domain.core.model.FeeAllocationMethod;
+import com.motiveschina.erp.domain.core.model.CustomsType;
+import com.motiveschina.erp.domain.core.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.Valid;
 import lombok.Data;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
-import static com.fasterxml.jackson.annotation.JsonProperty.Access.READ_ONLY;
-
 @Data
-@JsonInclude(JsonInclude.Include.NON_NULL)
-@Schema(description = "出货单")
+@Schema(description = "订舱单")
 public class ShipmentOrderDto {
 
     @Schema(description = "ID")
@@ -28,34 +27,61 @@ public class ShipmentOrderDto {
     @Schema(description = "版本", accessMode = Schema.AccessMode.READ_ONLY)
     private Long version;
 
-    @Schema(description = "出货单编号", accessMode = Schema.AccessMode.READ_ONLY)
-    private String no;
+    @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime createAt;
 
-    @Schema(description = "进舱编号")
-    private String loadingNo;
+    @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime updateAt;
+
+    @Schema(description = "订舱单编号", accessMode = Schema.AccessMode.READ_ONLY)
+    private OrderNo no;
 
     @Schema(description = "发票号")
     private String invoiceNo;
 
+    @Schema(description = "交货日期")
+    private LocalDate deliveryDate;
+
+    @Schema(description = "收货工厂ID")
+    private Long receiveFactoryId;
+
+    @Schema(description = "收货工厂信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private FactoryVo receiveFactory;
+
+    @Schema(description = "装柜号")
+    private String loadingNo;
+
     @Schema(description = "客户ID")
     private Long customerId;
 
-    @Schema(description = "客户", accessMode = Schema.AccessMode.READ_ONLY)
-    private CustomerVo customerVo;
+    @Schema(description = "客户信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private CustomerVo customer;
 
-    @Schema(description = "收料工厂ID")
-    private Long receiveFactoryId;
+    @Schema(description = "买方ID")
+    private Long buyerId;
 
-    @Schema(description = "收料工厂", accessMode = Schema.AccessMode.READ_ONLY)
-    private FactoryVo receiveFactoryVo;
+    @Schema(description = "买方信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private CompanyVo buyer;
+
+    @Schema(description = "卖方ID")
+    private Long sellerId;
+
+    @Schema(description = "卖方信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private CompanyVo seller;
 
     @Schema(description = "货物类型")
     private GoodType goodType;
 
-    @Schema(description = "走货船期")
-    private LocalDate deliveryDate;
+    @Schema(description = "报关类型")
+    private CustomsType customsType;
 
-    @Schema(description = "启运港")
+    @Schema(description = "运输成本分摊方式")
+    private FeeAllocationMethod feeAllocationMethod;
+
+    @Schema(description = "备注")
+    private String remark;
+
+    @Schema(description = "装运港")
     private String portOfLoading;
 
     @Schema(description = "目的港")
@@ -73,34 +99,38 @@ public class ShipmentOrderDto {
     @Schema(description = "通知人")
     private String notifier;
 
-    @Schema(description = "装货联系人")
+    @Schema(description = "装运联系人")
     private String loadingContact;
 
-    @Schema(description = "运输方式")
-    private TransportType transportType;
+    @Schema(description = "总毛重", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal totalGrossWeight;
 
-    @Schema(description = "集装箱规格")
-    private String containerType;
+    @Schema(description = "总净重", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal totalNetWeight;
 
-    @Schema(description = "集装箱数量")
-    private Integer containerQuantity;
+    @Schema(description = "总箱数", accessMode = Schema.AccessMode.READ_ONLY)
+    private Integer totalCarton;
 
-    @Schema(description = "装箱方式")
-    private String packingDescription;
+    @Schema(description = "总集装箱数", accessMode = Schema.AccessMode.READ_ONLY)
+    private Integer totalContainerQuantity;
 
-    @Schema(description = "状态")
+    @Schema(description = "总体积", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal totalVolume;
+
+    @Schema(description = "总价值", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal totalValue;
+
+    @Schema(description = "加价后总价值", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal adjustedTotalValue;
+
+    @Schema(description = "发票号汇总", accessMode = Schema.AccessMode.READ_ONLY)
+    private List<String> invoiceNos;
+
+    @Schema(description = "状态", accessMode = Schema.AccessMode.READ_ONLY)
     private ShipmentOrderStatus status;
 
-    @Schema(description = "费用分摊方式")
-    private FeeAllocationMethod feeAllocationMethod;
+    @Valid
+    @Schema(description = "运输成本预计")
+    private List<ShipmentFeeDto> fees;
 
-    @Schema(description = "备注")
-    private String remark;
-
-    @JsonProperty(access = READ_ONLY, value = "$action")
-    @Schema(description = "操作权限", accessMode = Schema.AccessMode.READ_ONLY)
-    private ShipmentOrderAction action;
-
-    @Schema(description = "商品明细")
-    private List<ShipmentOrderGoodDto> goods;
 }

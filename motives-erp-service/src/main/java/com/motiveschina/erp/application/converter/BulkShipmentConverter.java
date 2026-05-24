@@ -7,8 +7,8 @@ import com.motiveschina.erp.application.model.vo.BulkCostVo;
 import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipmentItem;
-import com.motiveschina.erp.domain.shipment.logistics.LogisticsAcceptanceRepository;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
+import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderRepository;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
@@ -21,8 +21,8 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class BulkShipmentConverter {
 
-    private final ExportOrderRepository shipmentOrderRepository;
-    private final LogisticsAcceptanceRepository logisticsAcceptanceRepository;
+    private final ExportOrderRepository exportOrderRepository;
+    private final ShipmentOrderRepository shipmentOrderRepository;
     private final ProductionReportRepository productionReportRepository;
 
     public BulkShipmentDto toDto(BulkShipment shipment) {
@@ -41,8 +41,8 @@ public class BulkShipmentConverter {
         dto.setTakingFactory(Optional.ofNullable(taking).map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null));
         dto.setEmlFactoryId(emlFactory != null ? emlFactory.getId() : null);
         dto.setEmlFactory(Optional.ofNullable(emlFactory).map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null));
-        dto.setExportOrder(Optional.ofNullable(shipment.getExportOrderId()).flatMap(shipmentOrderRepository::findById).map(d -> BeanUtil.copyProperties(d, ExportOrderVo.class)).orElse(null));
-        dto.setLogisticsAcceptance(Optional.ofNullable(shipment.getLogisticsAcceptanceId()).flatMap(logisticsAcceptanceRepository::findById).map(d -> BeanUtil.copyProperties(d, LogisticsAcceptanceVo.class)).orElse(null));
+        dto.setExportOrder(Optional.ofNullable(shipment.getExportOrderId()).flatMap(exportOrderRepository::findById).map(d -> BeanUtil.copyProperties(d, ExportOrderVo.class)).orElse(null));
+        dto.setShipmentOrder(Optional.ofNullable(shipment.getLogisticsAcceptanceId()).flatMap(shipmentOrderRepository::findById).map(d -> BeanUtil.copyProperties(d, ShipmentOrderVo.class)).orElse(null));
 
         var schedule = shipment.getProductionSchedule();
         if (schedule != null) {

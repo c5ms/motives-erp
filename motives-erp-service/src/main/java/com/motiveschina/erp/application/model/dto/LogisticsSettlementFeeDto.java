@@ -19,8 +19,8 @@ public class LogisticsSettlementFeeDto {
     @Schema(description = "结算单ID")
     private Long settlementId;
 
-    @Schema(description = "出运订舱费用ID")
-    private Long logisticsFeeId;
+    @Schema(description = "出运费用ID")
+    private Long shipmentFeeId;
 
     @Schema(description = "费用类型")
     private FeeType feeType;
@@ -40,8 +40,8 @@ public class LogisticsSettlementFeeDto {
     @Schema(description = "是否自定义费用")
     private Boolean isCustom;
 
-    @Schema(description = "订舱费用是否已结算（出运订舱费用表 is_settled，仅订舱来源行有值）")
-    private Boolean bookingFeeSettled;
+    @Schema(description = "出运费用是否已结算（出运费用表 is_settled，仅出运费用来源行有值）")
+    private Boolean shipmentFeeSettled;
 
     @Schema(description = "所属结算单是否已付款")
     private Boolean settlementPaid;

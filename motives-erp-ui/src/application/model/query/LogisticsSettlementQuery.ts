@@ -3,7 +3,7 @@ export interface LogisticsSettlementQuery {
   status?: string;
   payerId?: number;
   payeeId?: number;
-  logisticsAcceptanceId?: number;
-  logisticsAcceptanceNo?: string;
+  shipmentOrderId?: number;
+  shipmentOrderNo?: string;
   currency?: string;
 }

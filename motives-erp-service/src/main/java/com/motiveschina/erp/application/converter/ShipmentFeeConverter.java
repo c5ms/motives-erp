@@ -3,7 +3,7 @@ package com.motiveschina.erp.application.converter;
 import com.motiveschina.erp.application.model.dto.ShipmentFeeDto;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.ForwarderVo;
-import com.motiveschina.erp.domain.shipment.shipment.ShipmentFee;
+import com.motiveschina.erp.domain.shipment.logistics.ShipmentFee;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -17,7 +17,7 @@ public class ShipmentFeeConverter {
         if (entity == null) return null;
         var dto = new ShipmentFeeDto();
         dto.setId(entity.getId());
-        dto.setVersion(entity.getVersion() != null ? entity.getVersion().intValue() : null);
+        dto.setVersion(entity.getVersion());
         dto.setShipmentOrderId(entity.getShipmentOrderId());
         dto.setCompanyId(entity.getCompanyId());
         if (entity.getCompany() != null) {
@@ -35,7 +35,7 @@ public class ShipmentFeeConverter {
             vo.setShortName(entity.getForwarder().getShortName());
             dto.setForwarderVo(vo);
         }
-        dto.setFeeType(entity.getFeeType() != null ? entity.getFeeType().name() : null);
+        dto.setFeeType(entity.getFeeType());
         dto.setCurrency(entity.getCurrency());
         dto.setExpectedAmount(entity.getExpectedAmount());
         dto.setActualAmount(entity.getActualAmount());

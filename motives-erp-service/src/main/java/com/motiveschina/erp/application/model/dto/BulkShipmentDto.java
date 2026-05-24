@@ -101,10 +101,10 @@ public class BulkShipmentDto {
     private ExportOrderVo exportOrder;
 
     @Schema(description = "订舱 ID")
-    private Long logisticsAcceptanceId;
+    private Long shipmentOrderId;
 
     @Schema(description = "订舱", accessMode = Schema.AccessMode.READ_ONLY)
-    private LogisticsAcceptanceVo logisticsAcceptance;
+    private ShipmentOrderVo shipmentOrder;
 
     @Schema(description = "货运单 ID")
     private Long deliveryOrderId;

@@ -1,18 +1,24 @@
-package com.motiveschina.erp.domain.shipment.shipment;
+package com.motiveschina.erp.domain.shipment.logistics;
 
+import com.motiveschina.erp.domain.core.model.CustomsType;
 import com.motiveschina.erp.domain.core.model.FeeAllocationMethod;
 import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
+import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import io.hypersistence.utils.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
+import org.hibernate.annotations.Type;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 @Table(name = "shipment_order")
 @Entity
@@ -39,6 +45,25 @@ public class ShipmentOrder extends AbstractDomainRoot {
     @Enumerated(EnumType.STRING)
     @Column(name = "good_type", length = 20)
     private GoodType goodType = GoodType.BULK;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "customs_type", length = 30)
+    private CustomsType customsType = CustomsType.EXPORT;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "buyer_id")
+    private Company buyer;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "sellers_id")
+    private Company sellers;
+
+    @Type(JsonType.class)
+    @Column(name = "invoice_nos", columnDefinition = "JSON")
+    private List<String> invoiceNos = new ArrayList<>();
+
+    @OneToMany(mappedBy = "shipmentOrder", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ShipmentFee> fees = new ArrayList<>();
 
     @Column(name = "invoice_no", length = 100)
     private String invoiceNo;

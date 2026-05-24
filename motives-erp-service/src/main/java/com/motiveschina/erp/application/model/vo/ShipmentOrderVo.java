@@ -1,5 +1,7 @@
 package com.motiveschina.erp.application.model.vo;
 
+import com.motiveschina.erp.domain.core.model.GoodType;
+import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -26,6 +28,9 @@ public class ShipmentOrderVo {
 
     @Schema(description = "客户全称")
     private String customerName;
+
+    @Schema(description = "货物类型")
+    private GoodType goodType;
 
     @Schema(description = "发票号")
     private String invoiceNo;
@@ -62,4 +67,7 @@ public class ShipmentOrderVo {
 
     @Schema(description = "包装描述")
     private String packingDescription;
+
+    @Schema(description = "状态")
+    private ShipmentOrderStatus status;
 }

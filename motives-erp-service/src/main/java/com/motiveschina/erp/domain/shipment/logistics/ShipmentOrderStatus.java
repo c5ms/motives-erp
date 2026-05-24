@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.shipment.shipment;
+package com.motiveschina.erp.domain.shipment.logistics;
 
 import com.motiveschina.erp.framework.core.DomainEnum;
 

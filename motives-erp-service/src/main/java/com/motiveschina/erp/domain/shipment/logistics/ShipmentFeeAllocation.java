@@ -1,11 +1,9 @@
-package com.motiveschina.erp.domain.shipment.shipment;
+package com.motiveschina.erp.domain.shipment.logistics;
 
 import com.motiveschina.erp.domain.bulk.cost.BulkCost;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import com.motiveschina.erp.domain.shipment.exp.MaterialExport;
-import com.motiveschina.erp.domain.shipment.logistics.LogisticsAcceptance;
-import com.motiveschina.erp.domain.shipment.logistics.LogisticsFee;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -20,20 +18,6 @@ import java.math.BigDecimal;
 @Setter
 @FieldNameConstants
 public class ShipmentFeeAllocation extends AbstractDomainRoot {
-
-    @Column(name = "logistics_acceptance_id", insertable = false, updatable = false)
-    private Long logisticsAcceptanceId;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "logistics_acceptance_id")
-    private LogisticsAcceptance logisticsAcceptance;
-
-    @Column(name = "logistics_fee_id", insertable = false, updatable = false)
-    private Long logisticsFeeId;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "logistics_fee_id")
-    private LogisticsFee logisticsFee;
 
     @Column(name = "bulk_shipment_id", insertable = false, updatable = false)
     private Long bulkShipmentId;

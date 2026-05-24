@@ -44,7 +44,7 @@ public class ExportOrderConverter {
             .setIeCustom(exportOrder.getIeCustom());
     }
 
-    private ShipmentOrderVo buildShipmentOrderVo(com.motiveschina.erp.domain.shipment.shipment.ShipmentOrder shipmentOrder) {
+    private ShipmentOrderVo buildShipmentOrderVo(com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder shipmentOrder) {
         if (shipmentOrder == null) return null;
         ShipmentOrderVo vo = new ShipmentOrderVo();
         vo.setId(shipmentOrder.getId());

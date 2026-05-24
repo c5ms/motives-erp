@@ -12,8 +12,8 @@ import com.motiveschina.erp.application.model.dto.OtherFeeSimpleDto;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
-import com.motiveschina.erp.application.model.vo.LogisticsAcceptanceVo;
 import com.motiveschina.erp.application.model.vo.ExportOrderVo;
+import com.motiveschina.erp.application.model.vo.ShipmentOrderVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.MaterialReceiptVo;
 import com.motiveschina.erp.application.model.vo.MaterialVo;
@@ -25,7 +25,7 @@ import com.motiveschina.erp.domain.bulk.cost.*;
 import com.motiveschina.erp.domain.bulk.cost.BulkFreightCost;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import com.motiveschina.erp.domain.shipment.exp.MaterialExport;
-import com.motiveschina.erp.domain.shipment.logistics.LogisticsAcceptanceRepository;
+import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderRepository;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFee;
@@ -46,8 +46,8 @@ public class BulkCostConverter {
 
     private final ActionManager actionManager;
     private final BulkOtherCostRepository costOtherFeeRepository;
-    private final ExportOrderRepository shipmentOrderRepository;
-    private final LogisticsAcceptanceRepository logisticsAcceptanceRepository;
+    private final ExportOrderRepository exportOrderRepository;
+    private final ShipmentOrderRepository shipmentOrderRepository;
     private final ProductionReportRepository productionReportRepository;
 
     public BulkCostDto toDto(BulkCost entity) {
@@ -309,12 +309,12 @@ public class BulkCostConverter {
         dto.setEmlFactory(Optional.ofNullable(emlFactory).map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null));
 
         dto.setExportOrder(Optional.ofNullable(entity.getExportOrderId())
-            .flatMap(shipmentOrderRepository::findById)
+            .flatMap(exportOrderRepository::findById)
             .map(d -> BeanUtil.copyProperties(d, ExportOrderVo.class))
             .orElse(null));
-        dto.setLogisticsAcceptance(Optional.ofNullable(entity.getLogisticsAcceptanceId())
-            .flatMap(logisticsAcceptanceRepository::findById)
-            .map(d -> BeanUtil.copyProperties(d, LogisticsAcceptanceVo.class))
+        dto.setShipmentOrder(Optional.ofNullable(entity.getLogisticsAcceptanceId())
+            .flatMap(shipmentOrderRepository::findById)
+            .map(d -> BeanUtil.copyProperties(d, ShipmentOrderVo.class))
             .orElse(null));
 
         var schedule = entity.getProductionSchedule();
@@ -389,7 +389,7 @@ public class BulkCostConverter {
 
             Long exportOrderId = shipment.getExportOrderId();
             if (exportOrderId != null) {
-                var requestOpt = shipmentOrderRepository.findById(exportOrderId);
+                var requestOpt = exportOrderRepository.findById(exportOrderId);
             }
 
             if (shipment.getMaterialBatch() != null && shipment.getMaterialBatch().getMaterialReceipt() != null) {

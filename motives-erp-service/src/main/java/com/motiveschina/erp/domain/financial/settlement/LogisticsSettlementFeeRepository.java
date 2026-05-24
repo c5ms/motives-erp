@@ -17,8 +17,8 @@ public interface LogisticsSettlementFeeRepository extends DomainRepository<Logis
     @Query("DELETE FROM LogisticsSettlementFee f WHERE f.settlement.id = :settlementId AND f.id = :id")
     void deleteBySettlement_IdAndId(@Param("settlementId") Long settlementId, @Param("id") Long id);
 
-    boolean existsByLogisticsFee_Id(Long logisticsFeeId);
+    boolean existsByShipmentFee_Id(Long shipmentFeeId);
 
-    @Query("select distinct f.logisticsFee.id from LogisticsSettlementFee f where f.logisticsFee is not null")
-    List<Long> findAllLinkedLogisticsFeeIds();
+    @Query("select distinct f.shipmentFee.id from LogisticsSettlementFee f where f.shipmentFee is not null")
+    List<Long> findAllLinkedShipmentFeeIds();
 }
