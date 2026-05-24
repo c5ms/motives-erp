@@ -7,15 +7,14 @@ import com.motiveschina.erp.application.model.dto.ShipmentOrderDto;
 import com.motiveschina.erp.application.model.dto.ShipmentOrderGoodDto;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
-import com.motiveschina.erp.domain.shipment.order.ShipmentOrder;
-import com.motiveschina.erp.domain.shipment.order.ShipmentOrderGood;
-import com.motiveschina.erp.domain.shipment.order.ShipmentOrderGoodRepository;
+import com.motiveschina.erp.domain.shipment.shipment.ShipmentOrder;
+import com.motiveschina.erp.domain.shipment.shipment.ShipmentOrderGood;
+import com.motiveschina.erp.domain.shipment.shipment.ShipmentOrderGoodRepository;
 import com.motiveschina.erp.framework.core.action.ActionManager;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
 import java.util.Optional;
 
 @Component
