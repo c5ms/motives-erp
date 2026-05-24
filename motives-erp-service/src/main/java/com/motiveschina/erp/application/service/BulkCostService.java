@@ -953,7 +953,7 @@ public class BulkCostService {
 
             // 计算总出运数量
             BigDecimal totalShipmentQty = relatedShipments.stream()
-                .map(MaterialExport::getShipQuantity)
+                .map(MaterialExport::getExportQuantity)
                 .filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
@@ -1033,8 +1033,8 @@ public class BulkCostService {
                         freight.setAllocatedAmountUsd(allocatedUsd);
                         freight.setRate(rate);
 
-                        freight.setShipQuantity(shipment.getShipQuantity() != null
-                            ? shipment.getShipQuantity().intValue() : null);
+                        freight.setShipQuantity(shipment.getExportQuantity() != null
+                            ? shipment.getExportQuantity().intValue() : null);
                         freight.setShipDate(mc.getBulkShipment() != null
                             ? mc.getBulkShipment().getShipDate() : null);
 

@@ -8,6 +8,7 @@ import com.motiveschina.erp.domain.core.model.*;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.model.command.UpdateCustomsInfoCommand;
 import com.motiveschina.erp.application.model.command.UpdateMaterialCustomsCommand;
+import com.motiveschina.erp.application.model.command.UpdateMaterialExportCommand;
 import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.ExportOrderQuery;
 import com.motiveschina.erp.application.service.support.*;
@@ -15,6 +16,8 @@ import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipmentStatus;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
+
+import java.math.BigDecimal;
 
 import com.motiveschina.erp.domain.shipment.exp.ExportOrder;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
@@ -423,8 +426,9 @@ public class ExportOrderService {
             shipment.setCustomer(item.getCustomer());
             shipment.setStyle(item.getStyle());
             shipment.setCompany(item.getCompany());
-            shipment.setExpectedQty(item.getExpectedQty());
-            shipment.setCurrency(item.getPurchaseCurrency());
+            shipment.setExportQuantity(item.getExpectedQty());
+            shipment.setHsCode(item.getMaterial() != null ? item.getMaterial().getHsCode() : null);
+            shipment.setPurchaseCurrency(item.getPurchaseCurrency());
             shipment.setContractUnitPrice(item.getContractUnitPrice());
             shipment.setSettledUnitPrice(item.getSettledUnitPrice());
             shipment.tidy();
@@ -586,6 +590,26 @@ public class ExportOrderService {
         }
     }
 
+    @Transactional(rollbackFor = Exception.class)
+    public void updateMaterialExports(Long exportOrderId, List<UpdateMaterialExportCommand> commands) {
+        shipmentOrderRepository.require(exportOrderId);
+        for (var cmd : commands) {
+            if (cmd.getId() == null) continue;
+            var shipment = materialExportRepository.findById(cmd.getId()).orElse(null);
+            if (shipment == null) continue;
+            shipment.setExportQuantity(cmd.getExportQuantity());
+            shipment.setBrand(cmd.getBrand());
+            shipment.setInlandOrigin(cmd.getInlandOrigin());
+            shipment.setHsCode(cmd.getHsCode());
+            shipment.setTotalGrossWeight(cmd.getTotalGrossWeight());
+            shipment.setTotalNetWeight(cmd.getTotalNetWeight());
+            shipment.setTotalVolume(cmd.getTotalVolume());
+            shipment.setTotalPackages(cmd.getTotalPackages());
+            shipment.setPackagingMethod(cmd.getPackagingMethod());
+            materialExportRepository.save(shipment);
+        }
+    }
+
     @Transactional(readOnly = true)
     public List<BulkShipmentDto> listBulkShipments(Long exportOrderId) {
         return bulkShipmentRepository.findByExportOrderId(exportOrderId).stream()
@@ -657,13 +681,13 @@ public class ExportOrderService {
     }
 
     @Transactional(readOnly = true)
-    public List<CustomsAcceptanceFileDto> listDocuments(Long orderId) {
+    public List<ExportDeclareDto> listDocuments(Long orderId) {
         var files = exportDeclareRepository.findByExportOrderId(orderId);
-        return files.stream().map(this::toFileDto).toList();
+        return files.stream().map(this::toExportDeclareDto).toList();
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public List<CustomsAcceptanceFileDto> generateDocuments(Long orderId) {
+    public List<ExportDeclareDto> generateDocuments(Long orderId) {
         var order = shipmentOrderRepository.require(orderId);
 
         var existingDocs = exportDeclareRepository.findByExportOrderId(orderId);
@@ -691,7 +715,7 @@ public class ExportOrderService {
             }
         }
 
-        return exportDeclareRepository.saveAll(saveList).stream().map(this::toFileDto).toList();
+        return exportDeclareRepository.saveAll(saveList).stream().map(this::toExportDeclareDto).toList();
     }
 
     @Transactional(readOnly = true)
@@ -720,12 +744,6 @@ public class ExportOrderService {
         dto.setHead(head);
 
         var materialShipments = materialExportRepository.findByExportOrderId(order.getId());
-        var firstShipment = materialShipments.stream().findFirst().orElse(null);
-
-        if (firstShipment != null) {
-            head.setInvNo(firstShipment.getInvoiceNo());
-            head.setBillNo(firstShipment.getBlNo());
-        }
 
         head.setTradeName(order.getCustomer() != null ? order.getCustomer().getShortName() : null);
         head.setTradeCode(order.getCustomer() != null ? order.getCustomer().getCode() : null);
@@ -733,7 +751,7 @@ public class ExportOrderService {
         head.setOverseasConsignorName(order.getSeller() != null ? order.getSeller().getShortName() : null);
 
         var goods = materialShipments.stream()
-            .map(this::toCusDeclareGoodDto)
+            .map(s -> toCusDeclareGoodDto(s, order))
             .toList();
         head.setCusDeclareGoods(goods);
 
@@ -749,9 +767,6 @@ public class ExportOrderService {
 
         if (firstShipment != null) {
             head.setInvNo(firstShipment.getInvoiceNo());
-            head.setBillNo(firstShipment.getBlNo());
-            head.setTrafName(firstShipment.getVesselName());
-            head.setVoyNo(firstShipment.getVoyageNo());
         }
 
         head.setTradeName(order.getCustomer() != null ? order.getCustomer().getShortName() : null);
@@ -760,41 +775,44 @@ public class ExportOrderService {
         head.setOverseasConsignorName(order.getSeller() != null ? order.getSeller().getShortName() : null);
 
         var goods = shipments.stream()
-            .map(this::toCusDeclareGoodDto)
+            .map(s -> toCusDeclareGoodDto(s, order))
             .toList();
         head.setCusDeclareGoods(goods);
 
         return dto;
     }
 
-    private ExportOrderPreviewDto.CusDeclareGoodDto toCusDeclareGoodDto(MaterialExport shipment) {
+    private ExportOrderPreviewDto.CusDeclareGoodDto toCusDeclareGoodDto(MaterialExport shipment, ExportOrder order) {
         var dto = new ExportOrderPreviewDto.CusDeclareGoodDto();
         var batch = shipment.getMaterialBatch();
         if (batch != null) {
-            dto.setGdsHsCode(batch.getHsCode());
-            dto.setGdsName(batch.getMaterialName());
-            dto.setMaterialCode(batch.getMaterialCode());
-            dto.setMaterialName(batch.getMaterialName());
+            try {
+                var material = batch.getMaterial();
+                if (material != null) {
+                    dto.setGdsName(material.getCode());
+                    dto.setMaterialCode(material.getCode());
+                }
+            } catch (Exception ignored) {
+            }
         }
-        dto.setDeclQty(shipment.getQuantity());
-        dto.setDeclUnit(shipment.getUnit());
-        dto.setDeclPrice(shipment.getUnitPrice());
-        dto.setDeclPriceTotal(shipment.getAmount());
-        dto.setDeclCurr(shipment.getCurrency());
+        dto.setDeclQty(shipment.getExportQuantity());
         return dto;
     }
 
-    private ExportOrderPreviewDto.CusDeclareGoodDto toCusDeclareGoodDto(BulkShipment shipment) {
+    private ExportOrderPreviewDto.CusDeclareGoodDto toCusDeclareGoodDto(BulkShipment shipment, ExportOrder order) {
         var dto = new ExportOrderPreviewDto.CusDeclareGoodDto();
-        dto.setGdsHsCode(shipment.getHsCode());
-        dto.setGdsName(shipment.getStyleName());
-        dto.setStyleNo(shipment.getStyleNo());
-        dto.setStyleName(shipment.getStyleName());
-        dto.setDeclQty(shipment.getQuantity());
-        dto.setDeclUnit(shipment.getUnit());
-        dto.setDeclPrice(shipment.getUnitPrice());
-        dto.setDeclPriceTotal(shipment.getAmount());
-        dto.setDeclCurr(shipment.getCurrency());
+        try {
+            var style = shipment.getStyle();
+            if (style != null) {
+                dto.setGdsName(style.getStyleName());
+                dto.setStyleNo(style.getStyleNo());
+                dto.setStyleName(style.getStyleName());
+            }
+        } catch (Exception ignored) {
+        }
+        if (shipment.getShipQuantity() != null) {
+            dto.setDeclQty(BigDecimal.valueOf(shipment.getShipQuantity()));
+        }
         return dto;
     }
 
@@ -835,8 +853,8 @@ public class ExportOrderService {
             .collect(Collectors.groupingBy(BulkShipment::getInvoiceNo));
     }
 
-    private CustomsAcceptanceFileDto toFileDto(ExportDeclare file) {
-        var dto = new CustomsAcceptanceFileDto();
+    private ExportDeclareDto toExportDeclareDto(ExportDeclare file) {
+        var dto = new ExportDeclareDto();
         dto.setId(file.getId());
         dto.setGoodType(file.getGoodType());
         dto.setInvoiceNo(file.getInvoiceNo());

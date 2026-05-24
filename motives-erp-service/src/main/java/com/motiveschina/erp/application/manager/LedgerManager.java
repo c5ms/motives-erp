@@ -95,7 +95,7 @@ public class LedgerManager {
 
                     // 规则：出口单已提交才进行成本台账出账转移
                     if (!alreadyLedgerOut && isExportOrderSubmitted(shipment.getExportOrderId())) {
-                        var shipQty = NumberUtil.nullToZero(shipment.getShipQuantity());
+                        var shipQty = NumberUtil.nullToZero(shipment.getExportQuantity());
                         // 成本台账出账转移
                         inboundLedger.ledgerOut(MaterialInboundBizType.INTERNAL_TRANSFER, shipQty, settlement.getSettlementDate(), null, shipment.getId());
                     }
@@ -197,7 +197,7 @@ public class LedgerManager {
             // 扣减成本台账
             if (receiptItem != null) {
                 ledgerRepository.findByMaterialBatchId(receiptItem.getId()).ifPresent(inboundLedger -> {
-                    var shipQty = NumberUtil.nullToZero(shipment.getShipQuantity());
+                    var shipQty = NumberUtil.nullToZero(shipment.getExportQuantity());
                     inboundLedger.ledgerOut(MaterialInboundBizType.INTERNAL_TRANSFER, shipQty, businessDate, null, shipment.getId());
                     ledgerRepository.save(inboundLedger);
                 });
@@ -259,7 +259,7 @@ public class LedgerManager {
             ledger.setProductionSchedule(receiptItem.getProductionSchedule());
         }
 
-        var qty = NumberUtil.nullToZero(shipment.getShipQuantity());
+        var qty = NumberUtil.nullToZero(shipment.getExportQuantity());
         // 公式：成本金额（美元）= 出运数量 × 清关单价（美元）
         var clearanceUnitPrice = NumberUtil.nullToZero(shipment.getClearanceUnitPrice());
         var originalAmount = NumberUtil.mul(qty, clearanceUnitPrice);

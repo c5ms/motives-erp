@@ -17,7 +17,7 @@ public record MaterialExportAgg(
         return new MaterialExportAgg(
             s.getItemNo(),
             s,
-            nzDec(s.getShipQuantity()),
+            nzDec(s.getExportQuantity()),
             nzDec(s.getTotalAmount()),
             nzDec(s.getTotalNetWeight()),
             nzDec(s.getTotalGrossWeight()),
@@ -29,7 +29,7 @@ public record MaterialExportAgg(
         return new MaterialExportAgg(
             itemNo,
             first,
-            shipQty.add(nzDec(s.getShipQuantity())),
+            shipQty.add(nzDec(s.getExportQuantity())),
             totalAmount.add(nzDec(s.getTotalAmount())),
             totalNet.add(nzDec(s.getTotalNetWeight())),
             totalGross.add(nzDec(s.getTotalGrossWeight())),

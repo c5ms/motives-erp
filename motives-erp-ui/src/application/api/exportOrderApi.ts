@@ -123,6 +123,10 @@ const exportOrderApi = {
     return client.get<MaterialExportDto[]>(`exportOrder.listMaterials?orderId=${orderId}`);
   },
 
+  listCustomsMaterials(orderId: number) {
+    return client.get<MaterialDto[]>(`exportOrder.listCustomsMaterials?orderId=${orderId}`);
+  },
+
   listAvailableReceiptItems(orderId: number) {
     return client.get<MaterialBatchDto[]>(`exportOrder.listAvailableReceiptItems?orderId=${orderId}`);
   },
@@ -173,6 +177,10 @@ const exportOrderApi = {
 
   updateMaterialCustomsInfo(orderId: number, commands: UpdateMaterialCustomsCommand[]) {
     return client.post(`exportOrder.updateMaterialCustomsInfo?orderId=${orderId}`, commands);
+  },
+
+  updateMaterialExports(orderId: number, commands: { id: number; exportQuantity?: number; brand?: string; inlandOrigin?: string; hsCode?: string; totalGrossWeight?: number; totalNetWeight?: number; totalVolume?: number; totalPackages?: number; packagingMethod?: string }[]) {
+    return client.post(`exportOrder.updateMaterialExports?orderId=${orderId}`, commands);
   },
 
   previewDocuments(orderId: number) {

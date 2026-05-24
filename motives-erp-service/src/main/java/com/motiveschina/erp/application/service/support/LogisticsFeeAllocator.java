@@ -167,8 +167,8 @@ public class LogisticsFeeAllocator {
 
     private BigDecimal getMaterialAllocationWeight(MaterialExport shipment, FeeAllocationMethod method) {
         return switch (method) {
-            case QUANTITY -> shipment.getShipQuantity() != null
-                ? shipment.getShipQuantity() : BigDecimal.ZERO;
+            case QUANTITY -> shipment.getExportQuantity() != null
+                ? shipment.getExportQuantity() : BigDecimal.ZERO;
             case GROSS_WEIGHT -> shipment.getTotalGrossWeight() != null
                 ? shipment.getTotalGrossWeight() : BigDecimal.ZERO;
             case NET_WEIGHT -> shipment.getTotalNetWeight() != null

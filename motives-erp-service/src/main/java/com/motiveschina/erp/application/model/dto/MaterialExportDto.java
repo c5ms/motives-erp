@@ -56,11 +56,8 @@ public class MaterialExportDto {
     @Schema(description = "关联款式", accessMode = Schema.AccessMode.READ_ONLY)
     private StyleVo style;
 
-    @Schema(description = "计划数量")
-    private BigDecimal expectedQty;
-
-    @Schema(description = "出运数量")
-    private BigDecimal shipQuantity;
+    @Schema(description = "出口数量")
+    private BigDecimal exportQuantity;
 
     @Schema(description = "总毛重")
     private BigDecimal totalGrossWeight;
@@ -70,6 +67,12 @@ public class MaterialExportDto {
 
     @Schema(description = "总体积")
     private BigDecimal totalVolume;
+
+    @Schema(description = "总件数")
+    private Integer totalPackages;
+
+    @Schema(description = "包装方式")
+    private String packagingMethod;
 
     @Schema(description = "总金额")
     private BigDecimal totalAmount;
@@ -88,8 +91,8 @@ public class MaterialExportDto {
     @Schema(description = "汇率")
     private BigDecimal exchangeRate;
 
-    @Schema(description = "币种")
-    private String currency;
+    @Schema(description = "采购币种")
+    private String purchaseCurrency;
 
     @Schema(description = "利润率ID")
     private Long profitRateId;
@@ -129,6 +132,9 @@ public class MaterialExportDto {
 
     @Schema(description = "境内货源地")
     private String inlandOrigin;
+
+    @Schema(description = "海关编码")
+    private String hsCode;
 
     @Schema(description = "往来账户（公司抬头/卖方）", accessMode = Schema.AccessMode.READ_ONLY)
     private CompanyVo company;

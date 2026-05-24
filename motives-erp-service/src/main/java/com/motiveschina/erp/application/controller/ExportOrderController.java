@@ -7,6 +7,7 @@ import com.motiveschina.erp.application.model.dto.MaterialDto;
 import com.motiveschina.erp.application.model.dto.MaterialExportDto;
 import com.motiveschina.erp.application.model.command.UpdateCustomsInfoCommand;
 import com.motiveschina.erp.application.model.command.UpdateMaterialCustomsCommand;
+import com.motiveschina.erp.application.model.command.UpdateMaterialExportCommand;
 import com.motiveschina.erp.application.model.query.ExportOrderQuery;
 import com.motiveschina.erp.application.service.ExportOrderService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -117,6 +118,12 @@ public class ExportOrderController {
         return exportOrderService.listMaterials(orderId);
     }
 
+    @Operation(summary = "出口单下的物料申报要素列表")
+    @GetMapping("exportOrder.listCustomsMaterials")
+    public List<MaterialDto> listCustomsMaterials(@Parameter(description = "出口单ID") @RequestParam Long orderId) {
+        return exportOrderService.listCustomsMaterials(orderId);
+    }
+
     @Operation(summary = "可添加的收料条目（已生效、未完成出运）")
     @GetMapping("exportOrder.listAvailableReceiptItems")
     public List<MaterialBatchDto> listAvailableReceiptItems(@Parameter(description = "出口单ID") @RequestParam Long orderId) {
@@ -152,6 +159,12 @@ public class ExportOrderController {
     @PostMapping("exportOrder.completeCustoms")
     public ExportOrderDto completeCustoms(@Parameter(description = "出口单ID") @RequestParam Long orderId) {
         return exportOrderService.complete(orderId);
+    }
+
+    @Operation(summary = "更新物料出运信息")
+    @PostMapping("exportOrder.updateMaterialExports")
+    public void updateMaterialExports(@Parameter(description = "出口单ID") @RequestParam Long orderId, @RequestBody List<UpdateMaterialExportCommand> commands) {
+        exportOrderService.updateMaterialExports(orderId, commands);
     }
 
     @Operation(summary = "预览报关单据")

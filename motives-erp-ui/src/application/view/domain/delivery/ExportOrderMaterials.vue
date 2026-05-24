@@ -1,85 +1,129 @@
 <template>
   <app-panel :is-loading="loading.isLoading" :icon="List">
     <template #title>
-      <span>出运物料</span>
-      <span v-if="materialsList.length" class="ml-2 text-gray-500">（{{ materialsList.length }} 条）</span>
+      <span>出口物料</span>
+      <span v-if="editableItems.length" class="ml-2 text-gray-500">（{{ editableItems.length }} 条）</span>
     </template>
     <template #buttons>
       <el-button-group>
-        <el-button v-if="canEdit" :icon="Plus" :loading="loading.isLoading" type="primary" @click="showReceiptItemSelector = true">添加物料</el-button>
-        <el-button :icon="Operation" :loading="loading.isLoading" type="warning" @click="handleRecalculatePrices">价格计算</el-button>
-        <el-button :icon="Refresh" :loading="loading.isLoading" @click="loadMaterials">刷新</el-button>
+        <template v-if="!isAnyEditing">
+          <el-button v-if="canEdit" :icon="Plus" :loading="loading.isLoading" type="primary" @click="showReceiptItemSelector = true">添加物料</el-button>
+          <el-button v-if="canEdit" :icon="Edit" :loading="loading.isLoading" type="success" @click="startEditAll()">编辑</el-button>
+          <el-button :icon="Operation" :loading="loading.isLoading" type="warning" @click="handleRecalculatePrices">价格计算</el-button>
+          <el-button :icon="Refresh" :loading="loading.isLoading" @click="loadMaterials">刷新</el-button>
+        </template>
+        <template v-else>
+          <el-button :icon="Check" :loading="loading.isLoading" type="primary" @click="handleSave">保存</el-button>
+          <el-button :icon="Close" :loading="loading.isLoading" @click="cancelEdit()">取消</el-button>
+        </template>
       </el-button-group>
     </template>
-    <el-table :data="materialsList" border empty-text="暂无采购物料出运" row-key="id" show-overflow-tooltip native-scrollbar>
-      <el-table-column label="批次号" prop="materialBatch.id" width="60" />
+    <el-table :data="editableItems" border empty-text="暂无出口物料" row-key="item.id" show-overflow-tooltip native-scrollbar>
+      <el-table-column label="批次号" prop="item.materialBatch.id" width="60" />
       <el-table-column label="出运状态" width="90" align="center">
         <template #default="{ row }">
-          <app-dict-render :dictionary="SysDictionary.ShipmentProgress" :value="row.materialBatch?.shipmentProgress" />
+          <app-dict-render :dictionary="SysDictionary.ShipmentProgress" :value="row.item.materialBatch?.shipmentProgress" />
         </template>
       </el-table-column>
       <el-table-column label="报关状态" width="90" align="center">
         <template #default="{ row }">
-          <app-dict-render :dictionary="SysDictionary.ExportProgress" :value="row.materialBatch?.exportProgress" />
+          <app-dict-render :dictionary="SysDictionary.ExportProgress" :value="row.item.materialBatch?.exportProgress" />
         </template>
       </el-table-column>
       <el-table-column label="收料单号" width="120">
-        <template #default="{ row }">{{ row.materialBatch?.materialReceiptNo ?? '-' }}</template>
+        <template #default="{ row }">{{ row.item.materialBatch?.materialReceiptNo ?? '-' }}</template>
       </el-table-column>
       <el-table-column label="物料" min-width="140" show-overflow-tooltip>
-        <template #default="{ row }">{{ row.material?.invoiceName ?? row.material?.code ?? '-' }}</template>
+        <template #default="{ row }">{{ row.item.material?.invoiceName ?? row.item.material?.code ?? '-' }}</template>
       </el-table-column>
       <el-table-column label="供应商品号" width="120" show-overflow-tooltip>
-        <template #default="{ row }">{{ row.material?.supplierArticle ?? '-' }}</template>
+        <template #default="{ row }">{{ row.item.material?.supplierArticle ?? '-' }}</template>
       </el-table-column>
       <el-table-column label="大货订单" width="100" show-overflow-tooltip>
-        <template #default="{ row }">{{ row.bulkOrder?.no ?? '-' }}</template>
+        <template #default="{ row }">{{ row.item.bulkOrder?.no ?? '-' }}</template>
       </el-table-column>
       <el-table-column label="款式" width="100" show-overflow-tooltip>
-        <template #default="{ row }">{{ row.style?.styleNo ?? '-' }}</template>
+        <template #default="{ row }">{{ row.item.style?.styleNo ?? '-' }}</template>
       </el-table-column>
       <el-table-column label="合同" width="120" show-overflow-tooltip>
-        <template #default="{ row }">{{ row.purchaseOrder?.no ?? '-' }}</template>
+        <template #default="{ row }">{{ row.item.purchaseOrder?.no ?? '-' }}</template>
       </el-table-column>
       <el-table-column label="供应商" width="120" show-overflow-tooltip>
-        <template #default="{ row }">{{ row.supplier?.shortName ?? '-' }}</template>
+        <template #default="{ row }">{{ row.item.supplier?.shortName ?? '-' }}</template>
       </el-table-column>
       <el-table-column label="往来账户" width="120" show-overflow-tooltip>
-        <template #default="{ row }">{{ row.company?.shortName ?? '-' }}</template>
+        <template #default="{ row }">{{ row.item.company?.shortName ?? '-' }}</template>
       </el-table-column>
       <el-table-column label="客户" width="100" show-overflow-tooltip>
-        <template #default="{ row }">{{ row.customer?.shortName ?? '-' }}</template>
+        <template #default="{ row }">{{ row.item.customer?.shortName ?? '-' }}</template>
       </el-table-column>
       <el-table-column label="收料工厂" width="120" show-overflow-tooltip>
-        <template #default="{ row }">{{ row.receiveFactory?.shortName ?? '-' }}</template>
+        <template #default="{ row }">{{ row.item.receiveFactory?.shortName ?? '-' }}</template>
       </el-table-column>
       <el-table-column label="加贸手册号" width="130" show-overflow-tooltip>
-        <template #default="{ row }">{{ row.emlHead?.emlNo ?? '-' }}</template>
+        <template #default="{ row }">{{ row.item.emlHead?.emlNo ?? '-' }}</template>
       </el-table-column>
-      <el-table-column label="计划数量" prop="expectedQty" width="110" align="right" :formatter="appGridFormatter.number(3)" />
-      <el-table-column label="出运数量" prop="shipQuantity" width="110" align="right" :formatter="appGridFormatter.number(3)" />
-      <el-table-column label="采购单位" prop="material.purchaseUnit" width="85" align="center" :formatter="appGridFormatter.dict(BizDictionary.MaterialUnit)" />
-      <el-table-column label="品牌" prop="brand" width="120" show-overflow-tooltip />
-      <el-table-column label="境内货源地" prop="inlandOrigin" width="140" show-overflow-tooltip />
-      <el-table-column label="海关编码" prop="hsCode" width="110" show-overflow-tooltip />
-      <el-table-column label="总毛重" prop="totalGrossWeight" width="90" align="right" :formatter="appGridFormatter.number(3)" />
-      <el-table-column label="总净重" prop="totalNetWeight" width="90" align="right" :formatter="appGridFormatter.number(3)" />
-      <el-table-column label="总体积" prop="totalVolume" width="90" align="right" :formatter="appGridFormatter.number(3)" />
-      <el-table-column label="成本单价" prop="costUnitPrice" width="95" align="right" :formatter="appGridFormatter.moneyFromRow(row => row.purchaseOrder?.currency)" />
-      <el-table-column label="成本率" prop="costRate" width="80" align="right" :formatter="appGridFormatter.percent(2)" />
-      <el-table-column label="美元汇率" prop="exchangeRate" width="80" align="right" :formatter="appGridFormatter.number(4)" />
-      <el-table-column label="报关单价" prop="customsUnitPrice" width="95" align="right" :formatter="appGridFormatter.money(SystemConsts.currency_usd)" />
-      <el-table-column label="清关单价" prop="clearanceUnitPrice" width="95" align="right" :formatter="appGridFormatter.money(SystemConsts.currency_usd)" />
-      <el-table-column label="税率(%)" width="80" align="right">
+      <el-table-column label="出口数量" prop="item.exportQuantity" width="110" align="right">
         <template #default="{ row }">
-          <span>{{ row.tariffRate != null ? (row.tariffRate * 100).toFixed(2) : '-' }}</span>
+          <rich-cell-editor v-model="row.item.exportQuantity" :is-editing="row.isEditing && canEdit" :precision="3" type="number" @change="markChanged(row)" />
         </template>
       </el-table-column>
-      <el-table-column label="税金" prop="tariffAmount" width="95" align="right" :formatter="appGridFormatter.money(SystemConsts.currency_usd)" />
-      <el-table-column label="合同币种" prop="currency" width="72" align="center" :formatter="appGridFormatter.dict(BizDictionary.Currency)" />
-      <el-table-column label="报关总金额(USD)" prop="totalAmount" width="115" align="right" :formatter="appGridFormatter.money(SystemConsts.currency_usd)" />
-      <el-table-column label="出运费用" prop="allocatedShippingCost" width="95" align="right" :formatter="appGridFormatter.moneyFromRow(row => row.purchaseOrder?.currency)" />
-      <el-table-column label="操作" width="100" align="center" fixed="right" v-if="canEdit">
+      <el-table-column label="品牌" prop="item.brand" width="120" show-overflow-tooltip>
+        <template #default="{ row }">
+          <rich-cell-editor v-model="row.item.brand" :is-editing="row.isEditing && canEdit" type="text" @change="markChanged(row)" />
+        </template>
+      </el-table-column>
+      <el-table-column label="境内货源地" prop="item.inlandOrigin" width="140" show-overflow-tooltip>
+        <template #default="{ row }">
+          <rich-cell-editor v-model="row.item.inlandOrigin" :is-editing="row.isEditing && canEdit" type="text" @change="markChanged(row)" />
+        </template>
+      </el-table-column>
+      <el-table-column label="海关编码" prop="item.hsCode" width="110" show-overflow-tooltip>
+        <template #default="{ row }">
+          <rich-cell-editor v-model="row.item.hsCode" :is-editing="row.isEditing && canEdit" type="text" @change="markChanged(row)" />
+        </template>
+      </el-table-column>
+      <el-table-column label="总毛重" prop="item.totalGrossWeight" width="90" align="right">
+        <template #default="{ row }">
+          <rich-cell-editor v-model="row.item.totalGrossWeight" :is-editing="row.isEditing && canEdit" :precision="3" type="number" @change="markChanged(row)" />
+        </template>
+      </el-table-column>
+      <el-table-column label="总净重" prop="item.totalNetWeight" width="90" align="right">
+        <template #default="{ row }">
+          <rich-cell-editor v-model="row.item.totalNetWeight" :is-editing="row.isEditing && canEdit" :precision="3" type="number" @change="markChanged(row)" />
+        </template>
+      </el-table-column>
+      <el-table-column label="总体积" prop="item.totalVolume" width="90" align="right">
+        <template #default="{ row }">
+          <rich-cell-editor v-model="row.item.totalVolume" :is-editing="row.isEditing && canEdit" :precision="3" type="number" @change="markChanged(row)" />
+        </template>
+      </el-table-column>
+      <el-table-column label="总件数" prop="item.totalPackages" width="80" align="right">
+        <template #default="{ row }">
+          <rich-cell-editor v-model="row.item.totalPackages" :is-editing="row.isEditing && canEdit" :precision="0" type="number" @change="markChanged(row)" />
+        </template>
+      </el-table-column>
+      <el-table-column label="包装方式" prop="item.packagingMethod" width="100" show-overflow-tooltip>
+        <template #default="{ row }">
+          <rich-cell-editor v-model="row.item.packagingMethod" :is-editing="row.isEditing && canEdit" type="text" @change="markChanged(row)" />
+        </template>
+      </el-table-column>
+      <el-table-column label="采购单位" prop="item.material.purchaseUnit" width="85" align="center" :formatter="appGridFormatter.dict(BizDictionary.MaterialUnit)" />
+      <el-table-column label="采购币种" prop="item.purchaseCurrency" width="72" align="center" :formatter="appGridFormatter.dict(BizDictionary.Currency)" />
+      <el-table-column label="成本单价" prop="item.costUnitPrice" width="95" align="right" :formatter="appGridFormatter.moneyFromRow(row => row.item.purchaseOrder?.currency)" />
+      <el-table-column label="成本率" prop="item.costRate" width="80" align="right" :formatter="appGridFormatter.percent(2)" />
+      <el-table-column label="美元汇率" prop="item.exchangeRate" width="80" align="right" :formatter="appGridFormatter.number(4)" />
+      <el-table-column label="报关单价" prop="item.customsUnitPrice" width="95" align="right" :formatter="appGridFormatter.money(SystemConsts.currency_usd)" />
+      <el-table-column label="清关单价" prop="item.clearanceUnitPrice" width="95" align="right" :formatter="appGridFormatter.money(SystemConsts.currency_usd)" />
+      <el-table-column label="税率(%)" width="80" align="right">
+        <template #default="{ row }">
+          <span>{{ row.item.tariffRate != null ? (row.item.tariffRate * 100).toFixed(2) : '-' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="税金" prop="item.tariffAmount" width="95" align="right" :formatter="appGridFormatter.money(SystemConsts.currency_usd)" />
+      <el-table-column label="报关总金额(USD)" prop="item.totalAmount" width="115" align="right" :formatter="appGridFormatter.money(SystemConsts.currency_usd)" />
+      <el-table-column label="出运费用" prop="item.allocatedShippingCost" width="95" align="right" :formatter="appGridFormatter.moneyFromRow(row => row.item.purchaseOrder?.currency)" />
+      <el-table-column label="操作" width="100" align="center" fixed="right" v-if="canEdit && !isAnyEditing">
         <template #default="{ row }">
           <el-button :icon="Delete" link type="danger" @click="handleRemove(row)">移除</el-button>
         </template>
@@ -136,10 +180,12 @@
 import { ref, useTemplateRef, watch } from 'vue';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 
-import { Delete, List, Operation, Plus, Refresh } from '@element-plus/icons-vue';
+import { Check, Close, Delete, Edit, List, Operation, Plus, Refresh } from '@element-plus/icons-vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
+import RichCellEditor from '@/application/view/common/RichCellEditor.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
+import { useArrayEditor } from '@/framework/util/useArrayEditor.ts';
 import exportOrderApi from '@/application/api/exportOrderApi.ts';
 import type { ExportOrderDto } from '@/application/model/dto/ExportOrderDto';
 import type { MaterialExportDto } from '@/application/model/dto/MaterialExportDto.ts';
@@ -161,12 +207,12 @@ const emit = defineEmits<{ (e: 'updated', dto: ExportOrderDto): void }>();
 
 const loading = useLoading();
 const materialsList = ref<MaterialExportDto[]>([]);
+const { editableItems, isAnyEditing, initial, startEditAll, markChanged, restore, merge } = useArrayEditor<MaterialExportDto>(materialsList);
 const showReceiptItemSelector = ref(false);
 const availableReceiptItems = ref<MaterialBatchDto[]>([]);
 const availableLoading = ref(false);
 const selectedReceiptItems = ref<MaterialBatchDto[]>([]);
 const receiptItemTable = useTemplateRef<TableInstance>('receiptItemTable');
-const exportOrder = ref<ExportOrderDto | null>(null);
 
 function materialDisplay(material: MaterialBatchDto['material']) {
   if (!material) return '-';
@@ -178,8 +224,8 @@ async function loadMaterials() {
   if (!props.orderId) return;
   try {
     loading.startLoading();
-    materialsList.value = await exportOrderApi.listMaterials(props.orderId);
-    exportOrder.value = await exportOrderApi.getById(props.orderId);
+    const data = await exportOrderApi.listMaterials(props.orderId);
+    initial(data || []);
   } finally {
     loading.finishLoading();
   }
@@ -195,8 +241,8 @@ async function loadAvailableReceiptItems() {
   }
 }
 
-async function handleRemove(row: MaterialExportDto) {
-  const id = row.id;
+async function handleRemove(row: { item: MaterialExportDto }) {
+  const id = row.item.id;
   if (id == null || !props.orderId) return;
   try {
     await notifier.messageConfirm('确认从本委托移除该物料出运？');
@@ -246,6 +292,37 @@ async function handleRecalculatePrices() {
   } finally {
     loading.finishLoading();
   }
+}
+
+async function handleSave() {
+  if (!props.orderId) return;
+  try {
+    loading.startLoading();
+    const commands = editableItems.map((row) => ({
+      id: row.item.id!,
+      exportQuantity: row.item.exportQuantity,
+      brand: row.item.brand,
+      inlandOrigin: row.item.inlandOrigin,
+      hsCode: row.item.hsCode,
+      totalGrossWeight: row.item.totalGrossWeight,
+      totalNetWeight: row.item.totalNetWeight,
+      totalVolume: row.item.totalVolume,
+      totalPackages: row.item.totalPackages,
+      packagingMethod: row.item.packagingMethod,
+    }));
+    await exportOrderApi.updateMaterialExports(props.orderId, commands);
+    merge();
+    notifier.messageSuccess('保存成功');
+    await loadMaterials();
+  } catch (e) {
+    notifier.messageError((e as Error)?.message ?? '保存失败');
+  } finally {
+    loading.finishLoading();
+  }
+}
+
+function cancelEdit() {
+  restore();
 }
 
 watch(() => props.orderId, (id) => {

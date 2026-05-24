@@ -68,11 +68,8 @@ public class MaterialExport extends AbstractDomainRoot {
 
     // ==================== 数量与重量 ====================
 
-    @Column(name = "expected_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal expectedQty;
-
-    @Column(name = "ship_quantity", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal shipQuantity;
+    @Column(name = "export_quantity", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal exportQuantity;
 
     @Column(name = "total_gross_weight", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalGrossWeight;
@@ -83,6 +80,12 @@ public class MaterialExport extends AbstractDomainRoot {
     @Column(name = "total_volume", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalVolume;
 
+    @Column(name = "total_packages")
+    private Integer totalPackages;
+
+    @Column(name = "packaging_method", length = 200)
+    private String packagingMethod;
+
     // 公式：总金额（美元）= 报关单价 × 出运数量
     @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalAmount;
@@ -90,9 +93,9 @@ public class MaterialExport extends AbstractDomainRoot {
 
     // ==================== 价格计算（原币→美元转换链） ====================
 
-    // 原币币种，从采购订单获取
-    @Column(name = "currency", length = 20)
-    private String currency;
+    // 采购币种，从采购订单获取
+    @Column(name = "purchase_currency", length = 20)
+    private String purchaseCurrency;
 
     // 汇率（原币/USD），例如CNY时为7.0表示1USD=7CNY，用于将原币转换为美元
     @Column(name = "exchange_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
@@ -147,6 +150,9 @@ public class MaterialExport extends AbstractDomainRoot {
 
     // ==================== 报关信息 ====================
 
+    @Column(name = "hs_code", length = 50)
+    private String hsCode;
+
     @Column(name = "brand", length = 100)
     private String brand;
 
@@ -187,31 +193,19 @@ public class MaterialExport extends AbstractDomainRoot {
         this.isProfitLedgered = false;
     }
 
-    public void clearCustomsPrices() {
-        this.customsUnitPrice = null;
-        this.clearanceUnitPrice = null;
-        this.tariffRate = null;
-        this.tariffAmount = null;
-        this.totalAmount = null;
-        this.costUnitPrice = null;
-        this.costRate = null;
-        this.exchangeRate = null;
-        this.profitRateId = null;
-    }
-
     @PrePersist
     @PreUpdate
     public void tidy() {
-        // 公式：总金额（美元）= 出运数量 × 报关单价（基本单位单价）
-        if (customsUnitPrice != null && shipQuantity != null && shipQuantity.compareTo(BigDecimal.ZERO) > 0) {
-            totalAmount = customsUnitPrice.multiply(shipQuantity).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+        // 公式：总金额（美元）= 出口数量 × 报关单价（基本单位单价）
+        if (customsUnitPrice != null && exportQuantity != null && exportQuantity.compareTo(BigDecimal.ZERO) > 0) {
+            totalAmount = customsUnitPrice.multiply(exportQuantity).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
         } else {
             totalAmount = null;
         }
 
-        // 公式：关税金额（美元）= 清关单价 × 总税率 × 出运数量
-        if (clearanceUnitPrice != null && tariffRate != null && shipQuantity != null && shipQuantity.compareTo(BigDecimal.ZERO) > 0) {
-            tariffAmount = clearanceUnitPrice.multiply(tariffRate).multiply(shipQuantity).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+        // 公式：关税金额（美元）= 清关单价 × 总税率 × 出口数量
+        if (clearanceUnitPrice != null && tariffRate != null && exportQuantity != null && exportQuantity.compareTo(BigDecimal.ZERO) > 0) {
+            tariffAmount = clearanceUnitPrice.multiply(tariffRate).multiply(exportQuantity).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
         } else {
             tariffAmount = BigDecimal.ZERO;
         }

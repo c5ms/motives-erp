@@ -84,7 +84,7 @@ const load = async () => {
   }
   loading.value = true;
   try {
-    const data = await exportOrderApi.listMaterials(props.order.id);
+    const data = await exportOrderApi.listCustomsMaterials(props.order.id);
     initial(data || []);
   } catch (e) {
     Notifier.messageError('加载物料申报要素失败');

@@ -511,7 +511,7 @@ public class ProfitManager {
             }
         }
 
-        var quantity = materialExport.getShipQuantity() != null ? materialExport.getShipQuantity().intValue() : 0;
+        var quantity = materialExport.getExportQuantity() != null ? materialExport.getExportQuantity().intValue() : 0;
         var businessMode = exportOrder.getBusinessMode();
 
         var ledger = new ShipmentProfitLedger();
@@ -798,7 +798,7 @@ public class ProfitManager {
             }
         }
 
-        var quantity = materialExport.getShipQuantity() != null ? materialExport.getShipQuantity().intValue() : 0;
+        var quantity = materialExport.getExportQuantity() != null ? materialExport.getExportQuantity().intValue() : 0;
 
         var businessMode = exportOrder.getBusinessMode();
 

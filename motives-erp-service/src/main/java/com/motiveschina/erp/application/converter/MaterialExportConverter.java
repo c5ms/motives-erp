@@ -76,7 +76,7 @@ public class MaterialExportConverter {
         dto.setClearanceUnitPrice(shipment.getClearanceUnitPrice());
         dto.setCostUnitPrice(shipment.getCostUnitPrice());
         dto.setCostRate(shipment.getCostRate());
-        dto.setCurrency(Optional.ofNullable(shipment.getCurrency())
+        dto.setPurchaseCurrency(Optional.ofNullable(shipment.getPurchaseCurrency())
             .or(() -> Optional.ofNullable(receiptItem).map(MaterialBatch::getPurchaseCurrency))
             .or(() -> Optional.ofNullable(contract).map(PurchaseOrder::getCurrency))
             .orElse(null));

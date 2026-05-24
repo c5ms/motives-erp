@@ -57,7 +57,7 @@
         <div v-else class="text-gray-400 py-4 text-center">未关联出货单</div>
       </app-panel>
 
-      <app-panel :icon="Document" title="出口单信息">
+      <app-panel :icon="Document" title="出口信息">
         <template #buttons>
           <el-button-group>
             <el-button v-if="detail.isEditing" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSaveOrder">保存</el-button>
@@ -65,7 +65,7 @@
             <el-button v-if="detail.isEditing" :icon="Back" :loading="detail.isWriting" type="primary" @click="handleCancelEdit">取消</el-button>
           </el-button-group>
         </template>
-        <el-form ref="requestFormRef" :disabled="formDisabled" :model="detail.data" class="grid grid-cols-6 pr-24" label-width="8em">
+        <el-form ref="requestFormRef" :disabled="formDisabled" :model="detail.data" class="grid grid-cols-4 pr-24" label-width="8em">
           <el-form-item label="往来账户" prop="sellerId">
             <company-select v-model="detail.data!.sellerId" />
           </el-form-item>
@@ -90,7 +90,7 @@
           <el-form-item label="报关日期" prop="customsDate">
             <el-date-picker v-model="detail.data!.customsDate" format="YYYY-MM-DD" type="date" value-format="YYYY-MM-DD" />
           </el-form-item>
-          <el-form-item class="col-span-6" label="备注" prop="remark">
+          <el-form-item class="col-span-4" label="备注" prop="remark">
             <el-input v-model="detail.data!.remark" :rows="2" type="textarea" />
           </el-form-item>
         </el-form>
