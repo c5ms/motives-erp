@@ -3,7 +3,7 @@
     <hero-header :title="detail.data?.no">
       <template #meta>
         <div class="space-x-1">
-          <span>{{ detail.data?.customer?.shortName ?? detail.data?.customer?.name ?? '-' }}</span>
+          <span>{{ detail.data?.customerVo?.shortName ?? detail.data?.customerVo?.name ?? '-' }}</span>
           <span>·</span>
           <span>{{ SysDictionary.DeliveryType.findLabel(detail.data?.goodType) }}</span>
         </div>
@@ -17,10 +17,10 @@
 
     <template #buttons>
       <el-button-group>
-        <el-button v-if="canDelete" :icon="Delete" :loading="isDeleting" type="danger" @click="handleDelete">删除</el-button>
-        <el-button v-if="canSubmit" :icon="Check" :loading="isSubmitting" type="primary" @click="handleSubmit">提交</el-button>
-        <el-button v-if="canMarkBooked" :icon="Check" :loading="isMarkingBooked" type="primary" @click="handleMarkBooked">安排进舱</el-button>
-        <el-button v-if="canMarkShipped" :icon="Check" :loading="isMarkingShipped" type="success" @click="handleMarkShipped">标记已发货</el-button>
+        <el-button :disabled="!canDelete" :icon="Delete" :loading="isDeleting" type="danger" @click="handleDelete">删除</el-button>
+        <el-button :disabled="!canSubmit" :icon="Check" :loading="isSubmitting" type="primary" @click="handleSubmit">提交</el-button>
+        <el-button :disabled="!canMarkBooked" :icon="Check" :loading="isMarkingBooked" type="primary" @click="handleMarkBooked">安排进舱</el-button>
+        <el-button :disabled="!canMarkShipped" :icon="Check" :loading="isMarkingShipped" type="success" @click="handleMarkShipped">标记已发货</el-button>
       </el-button-group>
     </template>
 
@@ -81,13 +81,13 @@
           <el-form-item label="箱量" prop="containerQuantity">
             <el-input-number v-model="detail.data!.containerQuantity" :min="0" controls-position="right" />
           </el-form-item>
-          <el-form-item label="包装描述" prop="packingDescription">
-            <el-input v-model="detail.data!.packingDescription" type="textarea" />
-          </el-form-item>
-          <el-form-item label="费用分摊方式" prop="feeAllocationMethod">
+            <el-form-item label="费用分摊方式" prop="feeAllocationMethod">
             <app-dict-select v-model="detail.data!.feeAllocationMethod" :dictionary="SysDictionary.FeeAllocationMethod" clearable />
           </el-form-item>
-          <el-form-item label="备注" prop="remark">
+          <el-form-item label="包装描述" prop="packingDescription" class="col-span-4">
+            <el-input v-model="detail.data!.packingDescription" type="textarea" />
+          </el-form-item>
+          <el-form-item label="备注" prop="remark"  class="col-span-4">
             <el-input v-model="detail.data!.remark" type="textarea" />
           </el-form-item>
         </el-form>

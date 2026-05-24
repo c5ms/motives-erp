@@ -22,7 +22,6 @@
 
     <template #buttons>
       <el-button-group>
-        <el-button v-if="canAllocateFees" :icon="Coin" :loading="isAllocating" type="warning" @click="handleAllocateFees">费用分摊</el-button>
         <el-button :disabled="detail.isEditing || !canSubmit" :icon="Upload" :loading="isSubmitting" type="primary" @click="handleSubmit">提交</el-button>
         <el-button :disabled="detail.isEditing || !canRevoke" :icon="RefreshLeft" :loading="isRevoking" type="warning" @click="handleRevoke">撤销</el-button>
         <el-button v-if="canCompleteCustoms" :icon="CircleCheck" :loading="isCompleting" type="success" @click="handleCompleteCustoms">完成报关</el-button>
@@ -36,7 +35,7 @@
           <el-descriptions-item label="出货单号">{{ detail.data.shipmentOrderVo.no }}</el-descriptions-item>
           <el-descriptions-item label="发票号">{{ detail.data.shipmentOrderVo.invoiceNo || '-' }}</el-descriptions-item>
           <el-descriptions-item label="走货船期">{{ detail.data.shipmentOrderVo.deliveryDate || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="客户">{{ detail.data.shipmentOrderVo.customerShortName || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="客户">{{ detail.data.shipmentOrderVo.customerVo?.shortName || '-' }}</el-descriptions-item>
           <el-descriptions-item label="启运港">
             <app-dict-render v-if="detail.data.shipmentOrderVo.portOfLoading" :dictionary="BizDictionary.Port" :value="detail.data.shipmentOrderVo.portOfLoading" />
             <span v-else>-</span>
@@ -49,7 +48,7 @@
             <app-dict-render v-if="detail.data.shipmentOrderVo.transportType" :dictionary="SysDictionary.TransportType" :value="detail.data.shipmentOrderVo.transportType" />
             <span v-else>-</span>
           </el-descriptions-item>
-          <el-descriptions-item label="收料工厂">{{ detail.data.shipmentOrderVo.receiveFactoryName || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="收料工厂">{{ detail.data.shipmentOrderVo.receiveFactoryVo?.name || '-' }}</el-descriptions-item>
           <el-descriptions-item label="发货人">{{ detail.data.shipmentOrderVo.shipper || '-' }}</el-descriptions-item>
           <el-descriptions-item label="收货人">{{ detail.data.shipmentOrderVo.consignee || '-' }}</el-descriptions-item>
           <el-descriptions-item label="箱型">{{ detail.data.shipmentOrderVo.containerType || '-' }}</el-descriptions-item>
@@ -110,7 +109,7 @@
 
 <script lang="ts" setup>
 import { computed, onMounted, ref, useTemplateRef } from 'vue';
-import { Back, Check, CircleCheck, Coin, Delete, Document, Edit, RefreshLeft, Upload } from '@element-plus/icons-vue';
+import { Back, Check, CircleCheck, Delete, Document, Edit, RefreshLeft, Upload } from '@element-plus/icons-vue';
 import { get } from '@vueuse/core';
 import type { FormInstance } from 'element-plus';
 import HeroStat from '@/application/view/common/HeroStat.vue';
@@ -145,7 +144,6 @@ const isSubmitting = ref(false);
 const isRevoking = ref(false);
 const isDeleting = ref(false);
 const isCompleting = ref(false);
-const isAllocating = ref(false);
 
 const formDisabled = computed(() => !detail.isEditing);
 
@@ -154,7 +152,6 @@ const canDelete = computed(() => ExportOrderService.canDelete(detail.data));
 const canSubmit = computed(() => ExportOrderService.canSubmit(detail.data));
 const canRevoke = computed(() => ExportOrderService.canRevoke(detail.data));
 const canCompleteCustoms = computed(() => detail.data?.status === ExportOrderStatus.SUBMITTED.name);
-const canAllocateFees = computed(() => detail.data?.shipmentOrderVo?.id && detail.data?.status === ExportOrderStatus.DRAFT.name);
 
 async function load() {
   if (!props.id) return;
@@ -249,21 +246,6 @@ async function handleCompleteCustoms() {
     notifier.messageError((e as Error)?.message || '完成报关失败');
   } finally {
     isCompleting.value = false;
-  }
-}
-
-async function handleAllocateFees() {
-  if (!props.id || !canAllocateFees.value) return;
-  try {
-    await notifier.messageConfirm('确认分摊出货单费用？将根据分摊方式计算各出运明细的运输成本。');
-    isAllocating.value = true;
-    await exportOrderApi.allocateFees(props.id);
-    notifier.messageSuccess('费用分摊完成');
-    load();
-  } catch (e) {
-    notifier.messageError((e as Error)?.message || '费用分摊失败');
-  } finally {
-    isAllocating.value = false;
   }
 }
 

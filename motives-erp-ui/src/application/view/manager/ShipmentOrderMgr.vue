@@ -20,7 +20,7 @@
         <app-grid-param label="状态">
           <app-dict-select v-model="params.query.status" :dictionary="SysDictionary.ShipmentOrderStatus" clearable />
         </app-grid-param>
-        <app-grid-param label="走货船期">
+        <app-grid-param label="船期" label-width="4em"> 
           <el-date-picker
             v-model="deliveryDateRange"
             end-placeholder="结束日期"
@@ -28,6 +28,7 @@
             start-placeholder="开始日期"
             type="daterange"
             value-format="YYYY-MM-DD"
+            single-panel
             @change="handleDeliveryDateRangeChange"
           />
         </app-grid-param>
@@ -42,16 +43,7 @@
         <el-table :data="grid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip @selection-change="(rows: ShipmentOrderDto[]) => grid.select(rows)">
           <el-table-column type="selection" width="55" align="center" />
           <el-table-column label="编号" prop="no" width="130" fixed="left" :formatter="appGridFormatter.link(handleOpen)" />
-          <el-table-column label="客户" prop="customer.shortName" width="150" />
-          <el-table-column label="走货发票号" prop="invoiceNo" width="150" />
-          <el-table-column label="货物类型" prop="goodType" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.DeliveryType)" />
-          <el-table-column label="状态" prop="status" width="90" align="center">
-            <template #default="{ row }">
-              <el-tag :type="getStatusTagType(row.status)" effect="dark">
-                {{ SysDictionary.ShipmentOrderStatus.findLabel(row.status) }}
-              </el-tag>
-            </template>
-          </el-table-column>
+          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.ShipmentOrderStatus)" />
           <el-table-column label="走货船期" prop="deliveryDate" width="110" align="center">
             <template #default="{ row }">
               <span :class="getDeliveryDateClass(row.deliveryDate)">
@@ -59,24 +51,27 @@
               </span>
             </template>
           </el-table-column>
+          <el-table-column label="客户" prop="customerVo.shortName" width="150" />
+          <el-table-column label="走货发票号" prop="invoiceNo" width="150" />
+          <el-table-column label="货物类型" prop="goodType" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.DeliveryType)" />
           <el-table-column label="进舱编号" prop="loadingNo" width="150" />
           <el-table-column label="启运港" prop="portOfLoading" width="100" :formatter="appGridFormatter.dict(BizDictionary.Port)" />
           <el-table-column label="目的港" prop="portOfDestination" width="100" :formatter="appGridFormatter.dict(BizDictionary.Port)" />
           <el-table-column label="运输方式" prop="transportType" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.TransportType)" />
-          <el-table-column label="发货人" prop="shipper" width="150" />
-          <el-table-column label="收货人" prop="consignee" width="150" />
+          <el-table-column label="发货人" prop="shipper" width="120" />
+          <el-table-column label="收货人" prop="consignee" width="120" />
           <el-table-column label="箱型" prop="containerType" width="80" />
           <el-table-column label="箱量" prop="containerQuantity" width="70" align="right" />
-          <el-table-column label="收料工厂" prop="receiveFactory.name" width="120" />
+          <el-table-column label="收料工厂" prop="receiveFactoryVo.name" width="120" />
           <el-table-column label="备注" prop="remark" width="200" />
         </el-table>
       </template>
     </app-grid-view>
 
-    <app-editor-window :editor="creator" title="新建出货单" width="600px" @close="creator.close()">
+    <app-editor-window :editor="creator" title="新建出货单" width="600px" height="400px" @close="creator.close()">
       <app-editor-view :editor="creator" show-logs @save="save">
-        <el-form ref="formRef" :model="creator.data" label-width="6em" @submit.prevent>
-          <div class="grid grid-cols-2 gap-x-4 pt-4 pr-8">
+        <el-form ref="formRef" :model="creator.data" label-width="8em" @submit.prevent>
+          <div class="pt-4 pr-8">
             <el-form-item :rules="[{ required: true, message: '请选择客户' }]" label="客户" prop="customerId">
               <customer-select-v2 v-model="creator.data.customerId" />
             </el-form-item>
@@ -105,7 +100,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, onMounted, ref, useTemplateRef } from 'vue';
+import { onMounted, ref, useTemplateRef } from 'vue';
 import { Check, Plus, Search, RefreshLeft } from '@element-plus/icons-vue';
 import type { FormInstance } from 'element-plus';
 import AppPage from '@/framework/layout/AppPage.vue';
@@ -146,13 +141,6 @@ const handleDeliveryDateRangeChange = (val: [string, string] | null) => {
     params.query.deliveryDateFrom = undefined;
     params.query.deliveryDateTo = undefined;
   }
-};
-
-const getStatusTagType = (status: string): 'warning' | 'success' | 'info' | '' => {
-  if (status === ShipmentOrderStatus.PENDING_BOOKING.name) return 'warning';
-  if (status === ShipmentOrderStatus.BOOKED.name) return 'success';
-  if (status === ShipmentOrderStatus.SHIPPED.name) return 'info';
-  return '';
 };
 
 const getDeliveryDateClass = (deliveryDate: string): string => {

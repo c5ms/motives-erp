@@ -14,7 +14,7 @@
   >
     <template #default="{ item }">
       <div class="flex items-center justify-center">
-        <span class="grow">{{ item.no }} - {{ item.loadingNo }} ({{ item.customer?.shortName || '-' }})</span>
+        <span class="grow">{{ item.no }} - {{ item.loadingNo }} ({{ item.customerVo?.shortName || '-' }})</span>
       </div>
     </template>
     <template #suffix>
@@ -102,7 +102,7 @@ const select = (shipmentOrder: ShipmentOrderDto | null) => {
   }
   modelValue.value = shipmentOrder.id;
   selected.value = shipmentOrder;
-  display.value = `${shipmentOrder.no} - ${shipmentOrder.loadingNo} (${shipmentOrder.customer?.shortName || '-'})`;
+  display.value = `${shipmentOrder.no} - ${shipmentOrder.loadingNo} (${shipmentOrder.customerVo?.shortName || '-'})`;
   emits('select', shipmentOrder);
 };
 
