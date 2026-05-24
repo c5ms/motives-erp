@@ -55,8 +55,8 @@ public class ShipmentOrder extends AbstractDomainRoot {
     private Company buyer;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "sellers_id")
-    private Company sellers;
+    @JoinColumn(name = "seller_id")
+    private Company seller;
 
     @Type(JsonType.class)
     @Column(name = "invoice_nos", columnDefinition = "JSON")

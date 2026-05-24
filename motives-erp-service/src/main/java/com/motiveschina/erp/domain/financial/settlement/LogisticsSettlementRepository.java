@@ -19,7 +19,7 @@ public interface LogisticsSettlementRepository extends DomainRepository<Logistic
     @Query("SELECT DISTINCT s FROM LogisticsSettlement s " +
         "LEFT JOIN FETCH s.logisticsAcceptance db " +
         "LEFT JOIN FETCH db.buyer " +
-        "LEFT JOIN FETCH db.sellers " +
+        "LEFT JOIN FETCH db.seller " +
         "LEFT JOIN FETCH s.payer " +
         "LEFT JOIN FETCH s.payee " +
         "LEFT JOIN FETCH s.settlementFees sf " +

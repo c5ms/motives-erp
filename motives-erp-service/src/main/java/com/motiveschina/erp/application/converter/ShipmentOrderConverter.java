@@ -37,7 +37,7 @@ public class ShipmentOrderConverter {
             ShipmentOrder.Fields.customer,
             ShipmentOrder.Fields.receiveFactory,
             ShipmentOrder.Fields.buyer,
-            ShipmentOrder.Fields.sellers,
+            ShipmentOrder.Fields.seller,
             ShipmentOrder.Fields.fees);
 
         dto.setCustomerId(Optional.ofNullable(entity.getCustomer())
@@ -55,9 +55,9 @@ public class ShipmentOrderConverter {
         dto.setBuyer(Optional.ofNullable(entity.getBuyer())
             .map(b -> BeanUtil.copyProperties(b, CompanyVo.class)).orElse(null));
 
-        dto.setSellerId(Optional.ofNullable(entity.getSellers())
+        dto.setSellerId(Optional.ofNullable(entity.getSeller())
             .map(DomainRoot::getId).orElse(null));
-        dto.setSeller(Optional.ofNullable(entity.getSellers())
+        dto.setSeller(Optional.ofNullable(entity.getSeller())
             .map(s -> BeanUtil.copyProperties(s, CompanyVo.class)).orElse(null));
 
         return dto;
@@ -70,9 +70,9 @@ public class ShipmentOrderConverter {
             dto.setBuyerId(booking.getBuyer().getId());
             dto.setBuyer(modelMapper.map(booking.getBuyer(), CompanyVo.class));
         }
-        if (booking.getSellers() != null) {
-            dto.setSellerId(booking.getSellers().getId());
-            dto.setSeller(modelMapper.map(booking.getSellers(), CompanyVo.class));
+        if (booking.getSeller() != null) {
+            dto.setSellerId(booking.getSeller().getId());
+            dto.setSeller(modelMapper.map(booking.getSeller(), CompanyVo.class));
         }
         dto.setFees(toFeeDtos(booking.getFees()));
         dto.setAdjustedTotalValue(calculateAdjustedTotalValue(booking));
