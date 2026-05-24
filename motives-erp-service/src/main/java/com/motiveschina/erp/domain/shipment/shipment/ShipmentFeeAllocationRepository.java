@@ -27,6 +27,12 @@ public interface LogisticsFeeAllocationRepository extends DomainRepository<Logis
 
     List<LogisticsFeeAllocation> findByMaterialExportIdIn(List<Long> materialExportIds);
 
+    List<LogisticsFeeAllocation> findByShipmentOrderId(Long shipmentOrderId);
+
+    List<LogisticsFeeAllocation> findByShipmentFeeId(Long shipmentFeeId);
+
+    void deleteByShipmentOrderId(Long shipmentOrderId);
+
     @Query("SELECT a FROM LogisticsFeeAllocation a " +
         "LEFT JOIN FETCH a.logisticsFee f " +
         "LEFT JOIN FETCH f.forwarder " +
