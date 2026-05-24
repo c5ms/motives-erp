@@ -695,27 +695,107 @@ public class ExportOrderService {
     }
 
     @Transactional(readOnly = true)
-    public List<CustomsAcceptanceFileDto> previewDocuments(Long orderId) {
+    public List<ExportOrderPreviewDto> previewDocuments(Long orderId) {
         var order = shipmentOrderRepository.require(orderId);
-        List<CustomsAcceptanceFileDto> result = new ArrayList<>();
+        List<ExportOrderPreviewDto> result = new ArrayList<>();
 
         if (order.getGoodType() == GoodType.MATERIAL) {
-            var dto = new CustomsAcceptanceFileDto();
-            dto.setGoodType(GoodType.MATERIAL);
-            dto.setInvoiceNo(String.join(",", order.getInvoiceNos()));
+            var dto = buildMaterialPreviewDto(order);
             result.add(dto);
         } else {
             var bulkShipments = bulkShipmentRepository.findByExportOrderId(orderId);
             var groups = groupBulkByInvoiceNo(bulkShipments);
             for (var entry : groups.entrySet()) {
-                var dto = new CustomsAcceptanceFileDto();
-                dto.setGoodType(GoodType.BULK);
-                dto.setInvoiceNo(entry.getKey());
+                var dto = buildBulkPreviewDto(order, entry.getValue());
                 result.add(dto);
             }
         }
 
         return result;
+    }
+
+    private ExportOrderPreviewDto buildMaterialPreviewDto(ExportOrder order) {
+        var dto = new ExportOrderPreviewDto();
+        var head = new ExportOrderPreviewDto.CusDeclareHeadDto();
+        dto.setHead(head);
+
+        var materialShipments = materialExportRepository.findByExportOrderId(order.getId());
+        var firstShipment = materialShipments.stream().findFirst().orElse(null);
+
+        if (firstShipment != null) {
+            head.setInvNo(firstShipment.getInvoiceNo());
+            head.setBillNo(firstShipment.getBlNo());
+        }
+
+        head.setTradeName(order.getCustomer() != null ? order.getCustomer().getShortName() : null);
+        head.setTradeCode(order.getCustomer() != null ? order.getCustomer().getCode() : null);
+        head.setOverseasConsigneeName(order.getBuyer() != null ? order.getBuyer().getShortName() : null);
+        head.setOverseasConsignorName(order.getSeller() != null ? order.getSeller().getShortName() : null);
+
+        var goods = materialShipments.stream()
+            .map(this::toCusDeclareGoodDto)
+            .toList();
+        head.setCusDeclareGoods(goods);
+
+        return dto;
+    }
+
+    private ExportOrderPreviewDto buildBulkPreviewDto(ExportOrder order, List<BulkShipment> shipments) {
+        var dto = new ExportOrderPreviewDto();
+        var head = new ExportOrderPreviewDto.CusDeclareHeadDto();
+        dto.setHead(head);
+
+        var firstShipment = shipments.stream().findFirst().orElse(null);
+
+        if (firstShipment != null) {
+            head.setInvNo(firstShipment.getInvoiceNo());
+            head.setBillNo(firstShipment.getBlNo());
+            head.setTrafName(firstShipment.getVesselName());
+            head.setVoyNo(firstShipment.getVoyageNo());
+        }
+
+        head.setTradeName(order.getCustomer() != null ? order.getCustomer().getShortName() : null);
+        head.setTradeCode(order.getCustomer() != null ? order.getCustomer().getCode() : null);
+        head.setOverseasConsigneeName(order.getBuyer() != null ? order.getBuyer().getShortName() : null);
+        head.setOverseasConsignorName(order.getSeller() != null ? order.getSeller().getShortName() : null);
+
+        var goods = shipments.stream()
+            .map(this::toCusDeclareGoodDto)
+            .toList();
+        head.setCusDeclareGoods(goods);
+
+        return dto;
+    }
+
+    private ExportOrderPreviewDto.CusDeclareGoodDto toCusDeclareGoodDto(MaterialExport shipment) {
+        var dto = new ExportOrderPreviewDto.CusDeclareGoodDto();
+        var batch = shipment.getMaterialBatch();
+        if (batch != null) {
+            dto.setGdsHsCode(batch.getHsCode());
+            dto.setGdsName(batch.getMaterialName());
+            dto.setMaterialCode(batch.getMaterialCode());
+            dto.setMaterialName(batch.getMaterialName());
+        }
+        dto.setDeclQty(shipment.getQuantity());
+        dto.setDeclUnit(shipment.getUnit());
+        dto.setDeclPrice(shipment.getUnitPrice());
+        dto.setDeclPriceTotal(shipment.getAmount());
+        dto.setDeclCurr(shipment.getCurrency());
+        return dto;
+    }
+
+    private ExportOrderPreviewDto.CusDeclareGoodDto toCusDeclareGoodDto(BulkShipment shipment) {
+        var dto = new ExportOrderPreviewDto.CusDeclareGoodDto();
+        dto.setGdsHsCode(shipment.getHsCode());
+        dto.setGdsName(shipment.getStyleName());
+        dto.setStyleNo(shipment.getStyleNo());
+        dto.setStyleName(shipment.getStyleName());
+        dto.setDeclQty(shipment.getQuantity());
+        dto.setDeclUnit(shipment.getUnit());
+        dto.setDeclPrice(shipment.getUnitPrice());
+        dto.setDeclPriceTotal(shipment.getAmount());
+        dto.setDeclCurr(shipment.getCurrency());
+        return dto;
     }
 
     @Transactional(readOnly = true)
