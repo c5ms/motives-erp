@@ -1,7 +1,7 @@
 <template>
   <app-panel title="货物明细">
     <template #buttons>
-      <el-button :disabled="!canEdit" :icon="Plus" type="primary" size="small" @click="handleAdd">新增</el-button>
+      <el-button :disabled="!canEditEstimated" :icon="Plus" type="primary" size="small" @click="handleAdd">新增</el-button>
       <el-button v-if="isAnyEditing" :icon="Check" :loading="isSaving" type="success" size="small" @click="handleSaveAll">保存</el-button>
       <el-button v-if="isAnyEditing" :icon="Close" type="warning" size="small" @click="handleCancel">取消</el-button>
     </template>
@@ -14,49 +14,49 @@
       </el-table-column>
       <el-table-column label="类型" prop="goodType" width="100" align="center">
         <template #default="{ row }">
-          <rich-cell-editor v-if="canEdit" v-model="row.item.goodType" :is-editing="row.isEditing" type="select" :options="goodTypeOptions" @change="markChanged(row)" />
+          <rich-cell-editor v-if="canEditEstimated" v-model="row.item.goodType" :is-editing="row.isEditing" type="select" :options="goodTypeOptions" @change="markChanged(row)" />
           <span v-else>{{ SysDictionary.DeliveryType.findLabel(row.item.goodType) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="包装单位" prop="packingUnit" width="120">
         <template #default="{ row }">
-          <rich-cell-editor v-if="canEdit" v-model="row.item.packingUnit" :is-editing="row.isEditing" type="text" @change="markChanged(row)" />
+          <rich-cell-editor v-if="canEditEstimated" v-model="row.item.packingUnit" :is-editing="row.isEditing" type="text" @change="markChanged(row)" />
           <span v-else>{{ row.item.packingUnit || '-' }}</span>
         </template>
       </el-table-column>
       <el-table-column label="预计件数" prop="estimatedQty" width="100" align="right">
         <template #default="{ row }">
-          <rich-cell-editor v-if="canEdit" v-model="row.item.estimatedQty" :is-editing="row.isEditing" type="number" @change="markChanged(row)" />
+          <rich-cell-editor v-if="canEditEstimated" v-model="row.item.estimatedQty" :is-editing="row.isEditing" type="number" @change="markChanged(row)" />
           <span v-else>{{ formatNumber(row.item.estimatedQty) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="预计重量" prop="estimatedWeight" width="120" align="right">
         <template #default="{ row }">
-          <rich-cell-editor v-if="canEdit" v-model="row.item.estimatedWeight" :is-editing="row.isEditing" type="number" @change="markChanged(row)" />
+          <rich-cell-editor v-if="canEditEstimated" v-model="row.item.estimatedWeight" :is-editing="row.isEditing" type="number" @change="markChanged(row)" />
           <span v-else>{{ formatNumber(row.item.estimatedWeight) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="预计体积" prop="estimatedVolume" width="120" align="right">
         <template #default="{ row }">
-          <rich-cell-editor v-if="canEdit" v-model="row.item.estimatedVolume" :is-editing="row.isEditing" type="number" @change="markChanged(row)" />
+          <rich-cell-editor v-if="canEditEstimated" v-model="row.item.estimatedVolume" :is-editing="row.isEditing" type="number" @change="markChanged(row)" />
           <span v-else>{{ formatNumber(row.item.estimatedVolume) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="实际件数" prop="actualQty" width="100" align="right">
         <template #default="{ row }">
-          <rich-cell-editor v-if="canEdit" v-model="row.item.actualQty" :is-editing="row.isEditing" type="number" @change="markChanged(row)" />
+          <rich-cell-editor v-if="canEditActual" v-model="row.item.actualQty" :is-editing="row.isEditing" type="number" @change="markChanged(row)" />
           <span v-else>{{ formatNumber(row.item.actualQty) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="实际重量" prop="actualWeight" width="120" align="right">
         <template #default="{ row }">
-          <rich-cell-editor v-if="canEdit" v-model="row.item.actualWeight" :is-editing="row.isEditing" type="number" @change="markChanged(row)" />
+          <rich-cell-editor v-if="canEditActual" v-model="row.item.actualWeight" :is-editing="row.isEditing" type="number" @change="markChanged(row)" />
           <span v-else>{{ formatNumber(row.item.actualWeight) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="实际体积" prop="actualVolume" width="120" align="right">
         <template #default="{ row }">
-          <rich-cell-editor v-if="canEdit" v-model="row.item.actualVolume" :is-editing="row.isEditing" type="number" @change="markChanged(row)" />
+          <rich-cell-editor v-if="canEditActual" v-model="row.item.actualVolume" :is-editing="row.isEditing" type="number" @change="markChanged(row)" />
           <span v-else>{{ formatNumber(row.item.actualVolume) }}</span>
         </template>
       </el-table-column>
@@ -66,7 +66,7 @@
           <app-tag v-else text type="warning">否</app-tag>
         </template>
       </el-table-column>
-      <el-table-column v-if="canEdit" label="操作" width="80" align="center" fixed="right">
+      <el-table-column v-if="canEditEstimated || canEditActual" label="操作" width="80" align="center" fixed="right">
         <template #default="{ row }">
           <el-button :icon="Delete" circle size="small" type="danger" @click="handleDelete(row)" />
         </template>
@@ -94,7 +94,8 @@ import type { ShipmentOrderGoodDto } from '@/application/model/dto/ShipmentOrder
 const props = defineProps<{
   orderId: number;
   order?: ShipmentOrderDto;
-  canEdit?: boolean;
+  canEditEstimated?: boolean;
+  canEditActual?: boolean;
 }>();
 
 const emits = defineEmits<{
@@ -153,7 +154,7 @@ const handleAdd = () => {
 };
 
 const handleRowDblClick = (row: EditableItem<ShipmentOrderGoodDto>) => {
-  if (!row.isEditing && props.canEdit) startEdit(row);
+  if (!row.isEditing && (props.canEditEstimated || props.canEditActual)) startEdit(row);
 };
 
 const handleDelete = (row: EditableItem<ShipmentOrderGoodDto>) => {

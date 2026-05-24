@@ -128,9 +128,18 @@ public class ExportOrder extends AbstractDomainRoot {
 
     // ====== 系统字段 ======
 
-    // 关务受理 ID
+    // 关务受理 ID（已过时，使用出口单直接生成报关单）
     @Column(name = "customs_acceptance_id")
+    @Deprecated
     private Long customsAcceptanceId;
+
+    // 报关单文件 ID
+    @Column(name = "customs_file_id")
+    private Long customsFileId;
+
+    // 报关单生成时间
+    @Column(name = "customs_generated_at")
+    private LocalDate customsGeneratedAt;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)

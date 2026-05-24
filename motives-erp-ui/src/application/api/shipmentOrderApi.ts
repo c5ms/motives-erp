@@ -5,6 +5,10 @@ import type { ShipmentOrderGoodDto } from '@/application/model/dto/ShipmentOrder
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 const shipmentOrderApi = {
+  search(keyword: string) {
+    return client.get<ShipmentOrderDto[]>(`shipmentOrder.search?keyword=${encodeURIComponent(keyword)}`);
+  },
+
   getById(id: number) {
     return client.get<ShipmentOrderDto>(`shipmentOrder.getById?id=${id}`);
   },
@@ -18,7 +22,7 @@ const shipmentOrderApi = {
   },
 
   submit(id: number) {
-    return client.post<ShipmentOrderDto>(`shipmentOrder.submit?orderId=${id}`);
+    return client.post<ShipmentOrderDto>(`shipmentOrder.submit?id=${id}`);
   },
 
   delete(id: number) {
@@ -37,8 +41,8 @@ const shipmentOrderApi = {
     return client.post<void>(`shipmentOrder.deleteGoods?orderId=${orderId}`, goodIds);
   },
 
-  markBooked(id: number) {
-    return client.post<ShipmentOrderDto>(`shipmentOrder.markBooked?id=${id}`);
+  markBooked(id: number, loadingNo: string) {
+    return client.post<ShipmentOrderDto>(`shipmentOrder.markBooked?id=${id}&loadingNo=${encodeURIComponent(loadingNo)}`);
   },
 
   markShipped(id: number) {

@@ -1,6 +1,5 @@
 package com.motiveschina.erp.application.model.vo;
 
-import com.motiveschina.erp.domain.core.model.ShipmentProgress;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -19,19 +18,19 @@ public class ShipmentOrderVo {
     @Schema(description = "进舱编号")
     private String loadingNo;
 
+    @Schema(description = "客户ID")
+    private Long customerId;
+
     @Schema(description = "客户简称")
     private String customerShortName;
 
-    @Schema(description = "客户")
-    private CustomerVo customer;
-
-    @Schema(description = "出运进度")
-    private ShipmentProgress shipmentProgress;
+    @Schema(description = "客户全称")
+    private String customerName;
 
     @Schema(description = "发票号")
     private String invoiceNo;
 
-    @Schema(description = "交付日期")
+    @Schema(description = "走货船期")
     private LocalDate deliveryDate;
 
     @Schema(description = "启运港")
@@ -49,8 +48,11 @@ public class ShipmentOrderVo {
     @Schema(description = "收货人")
     private String consignee;
 
-    @Schema(description = "收料工厂")
-    private FactoryVo receiveFactory;
+    @Schema(description = "收料工厂ID")
+    private Long receiveFactoryId;
+
+    @Schema(description = "收料工厂名称")
+    private String receiveFactoryName;
 
     @Schema(description = "箱型")
     private String containerType;

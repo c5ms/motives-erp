@@ -24,7 +24,9 @@ import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -61,6 +63,19 @@ public class ShipmentOrderService {
     }
 
     @Transactional(readOnly = true)
+    public List<ShipmentOrderDto> search(String keyword) {
+        var spec = Specifications.query(ShipmentOrder.class)
+            .and((r, q, b) -> b.or(
+                b.like(r.get(ShipmentOrder.Fields.no).as(String.class), "%" + keyword + "%"),
+                b.like(r.get(ShipmentOrder.Fields.loadingNo), "%" + keyword + "%"),
+                b.like(r.get(ShipmentOrder.Fields.invoiceNo), "%" + keyword + "%")
+            ))
+            .getSpec();
+        var page = shipmentOrderRepository.findAll(spec, PageRequest.of(0, 20, Sort.by(Sort.Direction.DESC, "id")));
+        return page.map(shipmentOrderConverter::toDto).toList();
+    }
+
+    @Transactional(readOnly = true)
     public ShipmentOrderDto getById(Long id) {
         var order = shipmentOrderRepository.require(id);
         return shipmentOrderConverter.toDto(order);
@@ -73,24 +88,26 @@ public class ShipmentOrderService {
             .orElseGet(ShipmentOrder::new);
 
         if (order.isNew()) {
-            // 规则：新建时必填字段校验
+            // 1. 必填字段校验
             AssertionUtils.must(dto.getCustomerId() != null, "客户必填");
             AssertionUtils.must(dto.getGoodType() != null, "货物类型必填");
-            order.setCustomer(customerRepository.require(dto.getCustomerId()));
+            AssertionUtils.must(StringUtils.isNotBlank(dto.getInvoiceNo()), "走货发票号必填");
+            AssertionUtils.must(dto.getDeliveryDate() != null, "走货船期必填");
+            AssertionUtils.must(dto.getReceiveFactoryId() != null, "收料工厂必填");
+            // 2. 生成单号
             order.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_SHIPMENT_ORDER));
+            // 3. 设置客户、货物类型、收料工厂（创建后不可修改）
+            order.setCustomer(customerRepository.require(dto.getCustomerId()));
             order.setGoodType(dto.getGoodType());
+            order.setReceiveFactory(factoryRepository.require(dto.getReceiveFactoryId()));
+            order.setInvoiceNo(dto.getInvoiceNo());
             order.setStatus(ShipmentOrderStatus.DRAFT);
-            // 规则：物料类型创建时生成发票号
-            if (order.getGoodType() == GoodType.MATERIAL) {
-                order.setInvoiceNo(ServiceUtils.nextNo(DomainConstants.BIZ_SHIPMENT_ORDER).toString());
-            }
         } else {
             // 规则：仅草稿可修改
             AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.DRAFT, "仅草稿可修改");
         }
 
         order.setLoadingNo(dto.getLoadingNo());
-        order.setReceiveFactory(dto.getReceiveFactoryId() != null ? factoryRepository.require(dto.getReceiveFactoryId()) : null);
         order.setDeliveryDate(dto.getDeliveryDate());
         order.setPortOfLoading(dto.getPortOfLoading());
         order.setPortOfDestination(dto.getPortOfDestination());
@@ -106,21 +123,6 @@ public class ShipmentOrderService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ShipmentOrderDto submit(Long id) {
-        var order = shipmentOrderRepository.require(id);
-        // 规则：仅草稿可提交
-        AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.DRAFT, "仅草稿可提交");
-        // 规则：物料类型提交时生成发票号
-        String invoiceNo = null;
-        if (order.getGoodType() == GoodType.MATERIAL && StringUtils.isBlank(order.getInvoiceNo())) {
-            invoiceNo = ServiceUtils.nextNo(DomainConstants.BIZ_SHIPMENT_ORDER).toString();
-        }
-        order.submit(invoiceNo);
-        var saved = shipmentOrderRepository.save(order);
-        return shipmentOrderConverter.toDto(saved);
-    }
-
-    @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var order = shipmentOrderRepository.require(id);
         // 规则：仅草稿可删除
@@ -129,20 +131,15 @@ public class ShipmentOrderService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ShipmentOrderDto revoke(Long id) {
-        var order = shipmentOrderRepository.require(id);
-        // 规则：仅生效可撤销
-        AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.EFFECTIVE, "仅生效可撤销");
-        order.revoke();
-        var saved = shipmentOrderRepository.save(order);
-        return shipmentOrderConverter.toDto(saved);
-    }
-
-    @Transactional(rollbackFor = Exception.class)
     public List<ShipmentOrderGoodDto> saveGoods(Long orderId, List<ShipmentOrderGoodDto> goods) {
         var order = shipmentOrderRepository.require(orderId);
-        // 规则：仅草稿可编辑商品明细
-        AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.DRAFT, "仅草稿可编辑商品明细");
+        // 规则：仅草稿、待订舱、已订舱可编辑商品明细
+        AssertionUtils.must(
+            order.getStatus() == ShipmentOrderStatus.DRAFT
+                || order.getStatus() == ShipmentOrderStatus.PENDING_BOOKING
+                || order.getStatus() == ShipmentOrderStatus.BOOKED,
+            "仅草稿、待订舱、已订舱可编辑商品明细"
+        );
 
         var savedGoods = CollectionUtil.emptyIfNull(goods).stream()
             .map(dto -> {
@@ -152,12 +149,18 @@ public class ShipmentOrderService {
                 good.setShipmentOrder(order);
                 good.setGoodType(dto.getGoodType() != null ? dto.getGoodType() : order.getGoodType());
                 good.setPackingUnit(dto.getPackingUnit());
-                good.setEstimatedQty(dto.getEstimatedQty());
-                good.setEstimatedWeight(dto.getEstimatedWeight());
-                good.setEstimatedVolume(dto.getEstimatedVolume());
-                good.setActualQty(dto.getActualQty());
-                good.setActualWeight(dto.getActualWeight());
-                good.setActualVolume(dto.getActualVolume());
+                // 规则：预计数量仅在草稿和待订舱可编辑
+                if (order.getStatus() == ShipmentOrderStatus.DRAFT || order.getStatus() == ShipmentOrderStatus.PENDING_BOOKING) {
+                    good.setEstimatedQty(dto.getEstimatedQty());
+                    good.setEstimatedWeight(dto.getEstimatedWeight());
+                    good.setEstimatedVolume(dto.getEstimatedVolume());
+                }
+                // 规则：实际数量仅在已订舱可编辑
+                if (order.getStatus() == ShipmentOrderStatus.BOOKED) {
+                    good.setActualQty(dto.getActualQty());
+                    good.setActualWeight(dto.getActualWeight());
+                    good.setActualVolume(dto.getActualVolume());
+                }
                 good.setIsStocked(dto.getIsStocked() != null ? dto.getIsStocked() : false);
                 return shipmentOrderGoodRepository.save(good);
             })
@@ -179,13 +182,33 @@ public class ShipmentOrderService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ShipmentOrderDto markBooked(Long id) {
+    public ShipmentOrderDto submit(Long id) {
         var order = shipmentOrderRepository.require(id);
-        // 规则：只有生效状态可以标记订舱
-        AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.EFFECTIVE, "仅生效可标记订舱");
-        // 规则：只有待订舱状态可以标记
-        AssertionUtils.must(order.getShipmentProgress() == ShipmentProgress.PENDING, "仅待订舱可标记");
-        order.setShipmentProgress(ShipmentProgress.ONGOING);
+        // 规则：仅草稿可提交
+        AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.DRAFT, "仅草稿可提交");
+        // 规则：DRAFT → PENDING_BOOKING
+        order.setStatus(ShipmentOrderStatus.PENDING_BOOKING);
+        var saved = shipmentOrderRepository.save(order);
+        return shipmentOrderConverter.toDto(saved);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public ShipmentOrderDto markBooked(Long id, String loadingNo) {
+        var order = shipmentOrderRepository.require(id);
+        // 规则：仅待订舱可标记订舱
+        AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.PENDING_BOOKING, "仅待订舱可标记订舱");
+        // 规则：进舱编号必填
+        AssertionUtils.must(StringUtils.isNotBlank(loadingNo), "请填写进舱编号");
+        // 规则：预计数量必填
+        var goods = shipmentOrderGoodRepository.findByShipmentOrderId(id);
+        AssertionUtils.must(!goods.isEmpty(), "请添加商品明细");
+        for (var good : goods) {
+            AssertionUtils.must(good.getEstimatedQty() != null && good.getEstimatedQty() > 0, "商品明细预计数量必填");
+        }
+        // 保存进舱编号
+        order.setLoadingNo(loadingNo);
+        // 规则：PENDING_BOOKING → BOOKED
+        order.setStatus(ShipmentOrderStatus.BOOKED);
         var saved = shipmentOrderRepository.save(order);
         return shipmentOrderConverter.toDto(saved);
     }
@@ -193,9 +216,10 @@ public class ShipmentOrderService {
     @Transactional(rollbackFor = Exception.class)
     public ShipmentOrderDto markShipped(Long id) {
         var order = shipmentOrderRepository.require(id);
-        // 规则：只有订舱中状态可以标记发货
-        AssertionUtils.must(order.getShipmentProgress() == ShipmentProgress.ONGOING, "仅订舱中可标记发货");
-        order.setShipmentProgress(ShipmentProgress.COMPLETED);
+        // 规则：仅已订舱可标记发货
+        AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.BOOKED, "仅已订舱可标记发货");
+        // 规则：BOOKED → SHIPPED
+        order.setStatus(ShipmentOrderStatus.SHIPPED);
 
         // 规则：标记发货时，更新关联出口单的物料批次状态
         var exportOrders = exportOrderRepository.findByShipmentOrderId(id);

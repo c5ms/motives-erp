@@ -6,7 +6,6 @@ import com.motiveschina.erp.application.actions.ShipmentOrderAction;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.domain.core.model.GoodType;
-import com.motiveschina.erp.domain.core.model.ShipmentProgress;
 import com.motiveschina.erp.domain.core.model.TransportType;
 import com.motiveschina.erp.domain.shipment.order.ShipmentOrderStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -52,7 +51,7 @@ public class ShipmentOrderDto {
     @Schema(description = "货物类型")
     private GoodType goodType;
 
-    @Schema(description = "交付日期")
+    @Schema(description = "走货船期")
     private LocalDate deliveryDate;
 
     @Schema(description = "启运港")
@@ -90,9 +89,6 @@ public class ShipmentOrderDto {
 
     @Schema(description = "状态")
     private ShipmentOrderStatus status;
-
-    @Schema(description = "出运进度")
-    private ShipmentProgress shipmentProgress;
 
     @Schema(description = "备注")
     private String remark;

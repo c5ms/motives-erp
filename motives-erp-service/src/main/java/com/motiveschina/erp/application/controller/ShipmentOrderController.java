@@ -25,6 +25,12 @@ public class ShipmentOrderController {
 
     private final ShipmentOrderService shipmentOrderService;
 
+    @Operation(summary = "搜索出货单")
+    @GetMapping("shipmentOrder.search")
+    public List<ShipmentOrderDto> search(@Parameter(description = "关键词") @RequestParam String keyword) {
+        return shipmentOrderService.search(keyword);
+    }
+
     @Operation(summary = "根据ID获取出货单")
     @GetMapping("shipmentOrder.getById")
     public Optional<ShipmentOrderDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
@@ -45,22 +51,16 @@ public class ShipmentOrderController {
         return shipmentOrderService.save(dto);
     }
 
-    @Operation(summary = "提交出货单（草稿→生效）")
-    @PostMapping("shipmentOrder.submit")
-    public ShipmentOrderDto submit(@Parameter(description = "出货单ID") @RequestParam Long orderId) {
-        return shipmentOrderService.submit(orderId);
-    }
-
     @Operation(summary = "删除出货单（仅草稿可删）")
     @PostMapping("shipmentOrder.delete")
     public void delete(@Parameter(description = "出货单ID") @RequestParam Long orderId) {
         shipmentOrderService.delete(orderId);
     }
 
-    @Operation(summary = "撤销出货单（生效→草稿）")
-    @PostMapping("shipmentOrder.revoke")
-    public ShipmentOrderDto revoke(@Parameter(description = "出货单ID") @RequestParam Long orderId) {
-        return shipmentOrderService.revoke(orderId);
+    @Operation(summary = "提交出货单（草稿→待订舱）")
+    @PostMapping("shipmentOrder.submit")
+    public ShipmentOrderDto submit(@Parameter(description = "出货单ID") @RequestParam Long id) {
+        return shipmentOrderService.submit(id);
     }
 
     @Operation(summary = "批量保存商品明细")
@@ -77,10 +77,12 @@ public class ShipmentOrderController {
         shipmentOrderService.deleteGoods(orderId, goodIds);
     }
 
-    @Operation(summary = "标记已订舱")
+    @Operation(summary = "安排进舱（待订舱→已订舱）")
     @PostMapping("shipmentOrder.markBooked")
-    public ShipmentOrderDto markBooked(@Parameter(description = "出货单ID") @RequestParam Long id) {
-        return shipmentOrderService.markBooked(id);
+    public ShipmentOrderDto markBooked(
+        @Parameter(description = "出货单ID") @RequestParam Long id,
+        @Parameter(description = "进舱编号") @RequestParam String loadingNo) {
+        return shipmentOrderService.markBooked(id, loadingNo);
     }
 
     @Operation(summary = "标记已发货")

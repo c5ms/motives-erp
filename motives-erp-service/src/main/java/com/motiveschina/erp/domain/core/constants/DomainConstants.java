@@ -81,6 +81,8 @@ public class DomainConstants {
     public static final String BIZ_LOGISTICS_SETTLEMENT = "CWJS";
     // 走货成本单
     public static final String BIZ_SHIPMENT_COST = "ZKCB";
+    // 走货发票
+    public static final String BIZ_SHIPMENT_INVOICE = "INV";
     // 付款申请
     public static final String BIZ_PAYMENT_REQUEST = "FKSQ";
     // VAS BOM

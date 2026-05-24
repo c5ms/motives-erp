@@ -1,14 +1,15 @@
 <template>
   <el-autocomplete
     v-model="display"
-    v-bind="$attrs"
+    :append-to="body"
     :debounce="300"
     :disabled="disabled === true ? true : undefined"
     :fetch-suggestions="search"
     :trigger-on-focus="false"
-    :append-to="body"
+    clearable
     highlight-first-item
     @clear="clear"
+    @dblclick.stop.prevent="showSelectWindow = true"
     @select="select"
   >
     <template #default="{ item }">
@@ -16,53 +17,52 @@
         <span class="grow">{{ item.no }} - {{ item.loadingNo }} ({{ item.customer?.shortName || '-' }})</span>
       </div>
     </template>
+    <template #suffix>
+      <el-button :disabled="disabled" :icon="Search" link @click="showSelectWindow = true" />
+    </template>
   </el-autocomplete>
+  <shipment-order-select-window v-model="showSelectWindow" :effective-only="effectiveOnly" @change="select" />
 </template>
 
 <script lang="ts" setup>
 import { ref, watch } from 'vue';
+import { Search } from '@element-plus/icons-vue';
+import { useDebounceFn } from '@vueuse/core';
+import ShipmentOrderSelectWindow from '@/application/view/support/select/ShipmentOrderSelectWindow.vue';
 import shipmentOrderApi from '@/application/api/shipmentOrderApi.ts';
 import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
-import { useDebounceFn } from '@vueuse/core';
 
-defineOptions({
-  inheritAttrs: false,
-});
-
-defineProps<{
-  disabled?: boolean;
-}>();
+const props = withDefaults(
+  defineProps<{
+    disabled?: boolean;
+    effectiveOnly?: boolean;
+  }>(),
+  {
+    effectiveOnly: true,
+  },
+);
 
 const body = window.document.body;
 
-const emits = defineEmits<{
-  select: [shipmentOrder: ShipmentOrderDto | null];
-}>();
+const emits = defineEmits<{ select: [shipmentOrder: ShipmentOrderDto | null] }>();
 
 const display = ref('');
 const loading = ref(false);
+const showSelectWindow = ref(false);
 const selected = ref<ShipmentOrderDto | null>(null);
 const modelValue = defineModel<number | null>();
 
 const load = async (id: number | null) => {
   if (!id) {
-    display.value = '';
-    selected.value = null;
+    clear();
     return;
   }
-
-  if (loading.value) {
-    return;
-  }
-
+  if (loading.value) return;
   loading.value = true;
   try {
     const shipmentOrder = await shipmentOrderApi.getById(id);
-    if (shipmentOrder) {
-      select(shipmentOrder);
-    } else {
-      clear();
-    }
+    if (shipmentOrder) select(shipmentOrder);
+    else clear();
   } finally {
     loading.value = false;
   }
@@ -82,8 +82,11 @@ const search = async (queryString: string, cb: (list: ShipmentOrderDto[]) => voi
   }
   try {
     loading.value = true;
-    const res = await shipmentOrderApi.query({ no: queryString.trim() }, { page: 1, size: 20 });
-    const list = res?.items ?? [];
+    const res = await shipmentOrderApi.search(queryString.trim());
+    let list = res ?? [];
+    if (props.effectiveOnly) {
+      list = list.filter(item => item.status === 'EFFECTIVE');
+    }
     cb(list);
   } catch {
     cb([]);
@@ -103,14 +106,12 @@ const select = (shipmentOrder: ShipmentOrderDto | null) => {
   emits('select', shipmentOrder);
 };
 
-const debouncedLoadShipmentOrder = useDebounceFn(load, 300);
+const debouncedLoad = useDebounceFn(load, 300);
 
 watch(
   modelValue,
   newId => {
-    if (newId !== selected.value?.id) {
-      debouncedLoadShipmentOrder(newId!);
-    }
+    if (newId !== selected.value?.id) debouncedLoad(newId ?? null);
   },
   { immediate: true },
 );

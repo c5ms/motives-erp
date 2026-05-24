@@ -1,19 +1,14 @@
 package com.motiveschina.erp.application.service;
 
-import com.motiveschina.erp.application.converter.BulkShipmentConverter;
-import com.motiveschina.erp.application.converter.ExportOrderConverter;
-import com.motiveschina.erp.application.converter.MaterialConverter;
-import com.motiveschina.erp.application.converter.StyleConverter;
+import com.motiveschina.erp.application.converter.*;
 import com.motiveschina.erp.application.manager.PriceCalculator;
 import com.motiveschina.erp.domain.core.model.*;
-import com.motiveschina.erp.application.converter.MaterialBatchConverter;
-import com.motiveschina.erp.application.converter.MaterialExportConverter;
 import com.motiveschina.erp.application.infra.ServiceUtils;
-import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
-import com.motiveschina.erp.application.model.dto.ExportOrderDto;
-import com.motiveschina.erp.application.model.dto.MaterialBatchDto;
-import com.motiveschina.erp.application.model.dto.MaterialExportDto;
+import com.motiveschina.erp.application.model.command.UpdateCustomsInfoCommand;
+import com.motiveschina.erp.application.model.command.UpdateMaterialCustomsCommand;
+import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.ExportOrderQuery;
+import com.motiveschina.erp.application.service.support.*;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipmentStatus;
@@ -23,14 +18,19 @@ import com.motiveschina.erp.domain.shipment.exp.ExportOrder;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
 import com.motiveschina.erp.domain.shipment.order.ShipmentOrder;
 import com.motiveschina.erp.domain.shipment.order.ShipmentOrderRepository;
+import com.motiveschina.erp.domain.shipment.order.ShipmentOrderStatus;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrderStatus;
 import com.motiveschina.erp.domain.shipment.customs.CustomsAcceptanceRepository;
+import com.motiveschina.erp.domain.shipment.customs.CustomsAcceptanceFile;
+import com.motiveschina.erp.domain.shipment.customs.CustomsAcceptanceFileRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
 import com.motiveschina.erp.domain.material.receive.MaterialReceiptRepository;
 import com.motiveschina.erp.domain.shipment.exp.MaterialExport;
 import com.motiveschina.erp.domain.shipment.exp.MaterialExportRepository;
+import com.motiveschina.erp.domain.shipment.singwindow.CusDeclareHeadRepository;
+import com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlHeadRepository;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
@@ -47,6 +47,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.IOException;
+import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -58,6 +60,7 @@ public class ExportOrderService {
     private final ExportOrderRepository shipmentOrderRepository;
     private final ShipmentOrderRepository exportShipmentOrderRepository;
     private final CustomsAcceptanceRepository customsAcceptanceRepository;
+    private final CustomsAcceptanceFileRepository customsAcceptanceFileRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
     private final MaterialExportRepository materialExportRepository;
     private final MaterialBatchRepository materialBatchRepository;
@@ -66,13 +69,18 @@ public class ExportOrderService {
     private final CompanyRepository companyRepository;
     private final StyleRepository styleRepository;
     private final MaterialRepository materialRepository;
+    private final CusDeclareHeadRepository cusDeclareHeadRepository;
+    private final SasNptsEmlHeadRepository sasNptsEmlHeadRepository;
     private final ExportOrderConverter shipmentOrderConverter;
     private final BulkShipmentConverter bulkShipmentConverter;
     private final MaterialExportConverter materialExportConverter;
     private final MaterialBatchConverter materialBatchConverter;
     private final StyleConverter styleConverter;
     private final MaterialConverter materialConverter;
+    private final CustomsAcceptanceFileConverter customsAcceptanceFileConverter;
+    private final CusDeclareHeadConverter cusDeclareHeadConverter;
     private final PriceCalculator priceCalculator;
+    private final CustomsAcceptanceDocumentBuilder customsAcceptanceDocumentBuilder;
 
     @Transactional(readOnly = true)
     public Page<ExportOrderDto> query(ExportOrderQuery query, Pageable pageable) {
@@ -119,8 +127,8 @@ public class ExportOrderService {
             AssertionUtils.must(dto.getShipmentOrderId() != null, "出货单必填");
             ShipmentOrder shipmentOrder = exportShipmentOrderRepository.require(dto.getShipmentOrderId());
             AssertionUtils.must(
-                shipmentOrder.getShipmentProgress() == ShipmentProgress.ONGOING,
-                "只有已订舱的出货单才能创建出口单"
+                shipmentOrder.getStatus() == ShipmentOrderStatus.SHIPPED,
+                "只有已发货的出货单才能创建出口单"
             );
             order.setCustomer(customerRepository.require(dto.getCustomerId()));
             order.setSeller(companyRepository.require(dto.getSellerId()));
@@ -558,5 +566,153 @@ public class ExportOrderService {
                 }
             }
         }
+    }
+
+    @Transactional(readOnly = true)
+    public List<MaterialDto> listCustomsMaterials(Long exportOrderId) {
+        var materialShipments = materialExportRepository.findByExportOrderId(exportOrderId);
+        var materialIds = materialShipments.stream()
+            .map(s -> s.getMaterial() != null ? s.getMaterial().getId() : null)
+            .filter(Objects::nonNull)
+            .distinct()
+            .toList();
+
+        return materialRepository.findAllById(materialIds).stream()
+            .map(materialConverter::toDto)
+            .toList();
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void updateMaterialCustomsInfo(Long exportOrderId, List<UpdateMaterialCustomsCommand> commands) {
+        shipmentOrderRepository.require(exportOrderId);
+        var now = java.time.LocalDateTime.now();
+        for (var cmd : commands) {
+            if (cmd.getMaterialId() == null) continue;
+            var material = materialRepository.require(cmd.getMaterialId());
+            material.setHsCode(cmd.getHsCode());
+            material.setGdsModelDesc(cmd.getGdsModelDesc());
+            material.setCustomsUnit(cmd.getCustomsUnit());
+            material.setCustomsAt(now);
+            materialRepository.save(material);
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public List<BulkShipmentDto> listBulkShipments(Long exportOrderId) {
+        return bulkShipmentRepository.findByExportOrderId(exportOrderId).stream()
+            .map(bulkShipmentConverter::toDto)
+            .toList();
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void updateCustomsInfo(UpdateCustomsInfoCommand command) {
+        if (command.getBulkShipments() != null && !command.getBulkShipments().isEmpty()) {
+            for (var info : command.getBulkShipments()) {
+                var shipment = bulkShipmentRepository.findById(info.getId()).orElse(null);
+                if (shipment == null) continue;
+                shipment.setItemNo(info.getItemNo());
+                if (info.getEmlHeadId() != null) {
+                    shipment.setEmlHead(sasNptsEmlHeadRepository.findById(info.getEmlHeadId()).orElse(null));
+                } else {
+                    shipment.setEmlHead(null);
+                }
+                shipment.setEmlItemNo(info.getEmlItemNo());
+                bulkShipmentRepository.save(shipment);
+            }
+        }
+
+        if (command.getMaterialShipments() != null && !command.getMaterialShipments().isEmpty()) {
+            for (var info : command.getMaterialShipments()) {
+                var shipment = materialExportRepository.findById(info.getId()).orElse(null);
+                if (shipment == null) continue;
+                shipment.setItemNo(info.getItemNo());
+                if (info.getEmlHeadId() != null) {
+                    shipment.setEmlHead(sasNptsEmlHeadRepository.findById(info.getEmlHeadId()).orElse(null));
+                } else {
+                    shipment.setEmlHead(null);
+                }
+                shipment.setEmlItemNo(info.getEmlItemNo());
+                shipment.setSplitLabel(info.getSplitLabel());
+                shipment.setBrand(info.getBrand());
+                shipment.setInlandOrigin(info.getInlandOrigin());
+                materialExportRepository.save(shipment);
+            }
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public List<CustomsAcceptancePreviewDto> previewDocuments(Long exportOrderId) {
+        var exportOrder = shipmentOrderRepository.require(exportOrderId);
+        List<CustomsAcceptancePreviewDto> result = new ArrayList<>();
+        if (exportOrder.getGoodType() == GoodType.MATERIAL) {
+            var materialGroups = customsAcceptanceDocumentBuilder.buildMaterialGroups(exportOrderId);
+            for (var entry : materialGroups.entrySet()) {
+                var group = entry.getValue();
+                var dto = customsAcceptanceDocumentBuilder.buildFileDtoFromMaterialGroup(group);
+                if (dto == null) continue;
+                var head = customsAcceptanceDocumentBuilder.buildCusDeclareHeadFromMaterialGroup(null, group, List.of(exportOrder));
+                var previewDto = new CustomsAcceptancePreviewDto();
+                previewDto.setGoodType(GoodType.MATERIAL);
+                previewDto.setGroupInvoiceNo(dto.getGroupInvoiceNo());
+                previewDto.setGroupSplitLabel(dto.getGroupSplitLabel());
+                previewDto.setGroupEmlHeadId(dto.getGroupEmlHeadId());
+                previewDto.setInvoiceNo(dto.getInvoiceNo());
+                previewDto.setHead(cusDeclareHeadConverter.toDto(head));
+                result.add(previewDto);
+            }
+        } else if (exportOrder.getGoodType() == GoodType.BULK) {
+            var bulkGroups = customsAcceptanceDocumentBuilder.buildBulkGroups(exportOrderId);
+            for (var entry : bulkGroups.entrySet()) {
+                var group = entry.getValue();
+                var dto = customsAcceptanceDocumentBuilder.buildFileDtoFromBulkGroup(group);
+                if (dto == null) continue;
+                var head = customsAcceptanceDocumentBuilder.buildCusDeclareHeadFromBulkGroup(null, group, List.of(exportOrder));
+                var previewDto = new CustomsAcceptancePreviewDto();
+                previewDto.setGoodType(GoodType.BULK);
+                previewDto.setGroupInvoiceNo(dto.getGroupInvoiceNo());
+                previewDto.setGroupSplitLabel(dto.getGroupSplitLabel());
+                previewDto.setGroupEmlHeadId(dto.getGroupEmlHeadId());
+                previewDto.setInvoiceNo(dto.getInvoiceNo());
+                previewDto.setHead(cusDeclareHeadConverter.toDto(head));
+                result.add(previewDto);
+            }
+        }
+        return result;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public List<CustomsAcceptanceFileDto> generateDocuments(Long exportOrderId) {
+        return List.of();
+    }
+
+    @Transactional(readOnly = true)
+    public List<CustomsAcceptanceFileDto> listDocuments(Long exportOrderId) {
+        return List.of();
+    }
+
+    @Transactional(readOnly = true)
+    public DocumentExportResult exportDocument(Long fileId) throws IOException {
+        return new DocumentExportResult("export.xlsx", new byte[0]);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public ExportOrderDto completeCustoms(Long exportOrderId) {
+        var exportOrder = shipmentOrderRepository.require(exportOrderId);
+
+        AssertionUtils.must(exportOrder.getStatus() == ExportOrderStatus.EFFECTIVE, "仅生效状态可完成报关");
+        AssertionUtils.must(exportOrder.getExportProgress() == ExportProgress.ONGOING, "报关状态非执行中");
+
+        exportOrder.completeCustoms();
+
+        var materialShipments = materialExportRepository.findByExportOrderId(exportOrderId);
+        for (var ship : materialShipments) {
+            var batch = ship.getMaterialBatch();
+            if (batch != null) {
+                batch.setExportProgress(ExportProgress.COMPLETED);
+                materialBatchRepository.save(batch);
+            }
+        }
+
+        return shipmentOrderConverter.toDto(shipmentOrderRepository.save(exportOrder));
     }
 }

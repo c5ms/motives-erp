@@ -1,0 +1,1 @@
+ALTER TABLE shipment_order DROP COLUMN IF EXISTS shipment_progress;

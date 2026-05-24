@@ -2,13 +2,11 @@ package com.motiveschina.erp.domain.shipment.order;
 
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.GoodType;
-import com.motiveschina.erp.domain.core.model.ShipmentProgress;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -76,10 +74,6 @@ public class ShipmentOrder extends AbstractDomainRoot {
     @Column(name = "status", length = 20)
     private ShipmentOrderStatus status = ShipmentOrderStatus.DRAFT;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "shipment_progress", length = 20)
-    private ShipmentProgress shipmentProgress = ShipmentProgress.PENDING;
-
     @Column(name = "container_type", length = 50)
     private String containerType;
 
@@ -96,19 +90,6 @@ public class ShipmentOrder extends AbstractDomainRoot {
         return this.status == ShipmentOrderStatus.DRAFT;
     }
 
-    public void submit(String generatedInvoiceNo) {
-        AssertionUtils.must(this.status == ShipmentOrderStatus.DRAFT, "仅草稿可提交");
-        this.status = ShipmentOrderStatus.EFFECTIVE;
-        if (this.goodType == GoodType.MATERIAL && generatedInvoiceNo != null) {
-            this.invoiceNo = generatedInvoiceNo;
-        }
-    }
-
-    public void revoke() {
-        AssertionUtils.must(this.status == ShipmentOrderStatus.EFFECTIVE, "仅生效可撤销");
-        this.status = ShipmentOrderStatus.DRAFT;
-    }
-
     @PrePersist
     @PreUpdate
     public void tidy() {
@@ -117,9 +98,6 @@ public class ShipmentOrder extends AbstractDomainRoot {
         }
         if (this.status == null) {
             this.status = ShipmentOrderStatus.DRAFT;
-        }
-        if (this.shipmentProgress == null) {
-            this.shipmentProgress = ShipmentProgress.PENDING;
         }
     }
 }

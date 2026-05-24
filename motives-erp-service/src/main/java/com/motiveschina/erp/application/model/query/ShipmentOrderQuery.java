@@ -26,9 +26,9 @@ public class ShipmentOrderQuery {
     @Schema(description = "状态")
     private ShipmentOrderStatus status;
 
-    @Schema(description = "交付日期起")
+    @Schema(description = "走货船期起")
     private LocalDate deliveryDateFrom;
 
-    @Schema(description = "交付日期止")
+    @Schema(description = "走货船期止")
     private LocalDate deliveryDateTo;
 }

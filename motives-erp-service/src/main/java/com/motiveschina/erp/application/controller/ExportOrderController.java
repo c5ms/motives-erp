@@ -1,12 +1,18 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
+import com.motiveschina.erp.application.model.dto.CustomsAcceptanceFileDto;
+import com.motiveschina.erp.application.model.dto.CustomsAcceptancePreviewDto;
 import com.motiveschina.erp.application.model.dto.ExportOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialBatchDto;
+import com.motiveschina.erp.application.model.dto.MaterialDto;
 import com.motiveschina.erp.application.model.dto.MaterialExportDto;
+import com.motiveschina.erp.application.model.command.UpdateCustomsInfoCommand;
+import com.motiveschina.erp.application.model.command.UpdateMaterialCustomsCommand;
 import com.motiveschina.erp.application.model.query.ExportOrderQuery;
 import com.motiveschina.erp.application.service.ExportOrderService;
 import com.motiveschina.erp.framework.core.PageResult;
+import com.motiveschina.erp.framework.web.Download;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -16,8 +22,11 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
@@ -122,5 +131,56 @@ public class ExportOrderController {
     @PostMapping("exportOrder.recalculatePrices")
     public ExportOrderDto recalculatePrices(@Parameter(description = "出口单ID") @RequestParam Long orderId) {
         return exportOrderService.recalculatePrices(orderId);
+    }
+
+    @Operation(summary = "更新物料申报要素")
+    @PostMapping("exportOrder.updateMaterialCustomsInfo")
+    public void updateMaterialCustomsInfo(@Parameter(description = "出口单ID") @RequestParam Long orderId,
+                                          @Valid @RequestBody List<UpdateMaterialCustomsCommand> commands) {
+        exportOrderService.updateMaterialCustomsInfo(orderId, commands);
+    }
+
+    @Operation(summary = "获取大货出货列表")
+    @GetMapping("exportOrder.listBulkShipments")
+    public List<BulkShipmentDto> listBulkShipments(@Parameter(description = "出口单ID") @RequestParam Long orderId) {
+        return exportOrderService.listBulkShipments(orderId);
+    }
+
+    @Operation(summary = "更新出货申报信息")
+    @PostMapping("exportOrder.updateCustomsInfo")
+    public void updateCustomsInfo(@Valid @RequestBody UpdateCustomsInfoCommand command) {
+        exportOrderService.updateCustomsInfo(command);
+    }
+
+    @Operation(summary = "预览报关单")
+    @GetMapping("exportOrder.previewDocuments")
+    public List<CustomsAcceptancePreviewDto> previewDocuments(@Parameter(description = "出口单ID") @RequestParam Long orderId) {
+        return exportOrderService.previewDocuments(orderId);
+    }
+
+    @Operation(summary = "生成报关单")
+    @PostMapping("exportOrder.generateDocuments")
+    public List<CustomsAcceptanceFileDto> generateDocuments(@Parameter(description = "出口单ID") @RequestParam Long orderId) {
+        return exportOrderService.generateDocuments(orderId);
+    }
+
+    @Operation(summary = "获取报关单列表")
+    @GetMapping("exportOrder.listDocuments")
+    public List<CustomsAcceptanceFileDto> listDocuments(@Parameter(description = "出口单ID") @RequestParam Long orderId) {
+        return exportOrderService.listDocuments(orderId);
+    }
+
+    @Operation(summary = "导出报关单")
+    @GetMapping(value = "exportOrder.exportDocument", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+    public Download exportDocument(@Parameter(description = "单据ID") @RequestParam Long fileId) throws IOException {
+        var result = exportOrderService.exportDocument(fileId);
+        return Download.of(result.filename(), new ByteArrayInputStream(result.bytes()))
+            .setContentLength((long) result.bytes().length);
+    }
+
+    @Operation(summary = "完成报关")
+    @PostMapping("exportOrder.completeCustoms")
+    public ExportOrderDto completeCustoms(@Parameter(description = "出口单ID") @RequestParam Long orderId) {
+        return exportOrderService.completeCustoms(orderId);
     }
 }
