@@ -2,6 +2,7 @@ import client from '@/framework/util/apiClient.ts';
 import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
 import type { ShipmentOrderQuery } from '@/application/model/query/ShipmentOrderQuery';
 import type { ShipmentOrderGoodDto } from '@/application/model/dto/ShipmentOrderGoodDto';
+import type { ShipmentFeeDto } from '@/application/model/dto/ShipmentFeeDto';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 const shipmentOrderApi = {
@@ -47,6 +48,14 @@ const shipmentOrderApi = {
 
   markShipped(id: number) {
     return client.post<ShipmentOrderDto>(`shipmentOrder.markShipped?id=${id}`);
+  },
+
+  findFees(orderId: number) {
+    return client.get<ShipmentFeeDto[]>(`shipmentOrder.findFees?orderId=${orderId}`);
+  },
+
+  saveFees(orderId: number, fees: ShipmentFeeDto[]) {
+    return client.post<ShipmentFeeDto[]>(`shipmentOrder.saveFees?orderId=${orderId}`, fees);
   },
 };
 

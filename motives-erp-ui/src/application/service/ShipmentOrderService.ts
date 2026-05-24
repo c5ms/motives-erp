@@ -15,7 +15,7 @@ function canSubmit(request: ExportOrderDto) {
 }
 
 function canRevoke(request: ExportOrderDto) {
-  return allTrue([isExisting(request?.id), isStatusEqual(request?.status, ExportOrderStatus.EFFECTIVE.name)]);
+  return allTrue([isExisting(request?.id), isStatusEqual(request?.status, ExportOrderStatus.SUBMITTED.name)]);
 }
 
 export default {

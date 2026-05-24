@@ -40,7 +40,6 @@ export interface ExportOrderDto {
   customsAcceptanceId?: number;
   customsAcceptanceNo?: string;
   status?: string;
-  exportProgress?: string;
   shipmentOrderId?: number;
-  shipmentOrder?: Partial<ShipmentOrderDto>;
+  shipmentOrderVo?: Partial<ShipmentOrderDto>;
 }

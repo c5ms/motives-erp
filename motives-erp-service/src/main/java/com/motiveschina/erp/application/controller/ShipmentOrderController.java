@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.controller;
 
+import com.motiveschina.erp.application.model.dto.ShipmentFeeDto;
 import com.motiveschina.erp.application.model.dto.ShipmentOrderDto;
 import com.motiveschina.erp.application.model.dto.ShipmentOrderGoodDto;
 import com.motiveschina.erp.application.model.query.ShipmentOrderQuery;
@@ -96,5 +97,18 @@ public class ShipmentOrderController {
     public void markGoodStocked(@Parameter(description = "商品明细ID") @RequestParam Long goodId,
                                  @Parameter(description = "是否已到仓") @RequestParam Boolean isStocked) {
         shipmentOrderService.markGoodStocked(goodId, isStocked);
+    }
+
+    @Operation(summary = "查询出货单费用列表")
+    @GetMapping("shipmentOrder.findFees")
+    public List<ShipmentFeeDto> findFees(@Parameter(description = "出货单ID") @RequestParam Long orderId) {
+        return shipmentOrderService.findFees(orderId);
+    }
+
+    @Operation(summary = "保存出货单费用列表")
+    @PostMapping("shipmentOrder.saveFees")
+    public List<ShipmentFeeDto> saveFees(@Parameter(description = "出货单ID") @RequestParam Long orderId,
+                                          @RequestBody List<ShipmentFeeDto> fees) {
+        return shipmentOrderService.saveFees(orderId, fees);
     }
 }

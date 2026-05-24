@@ -40,8 +40,8 @@
         <el-table :data="requestGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip @selection-change="(rows: ExportOrderDto[]) => requestGrid.select(rows)">
           <el-table-column type="selection" width="55" align="center" />
           <el-table-column label="出口单号" prop="no" width="130" fixed="left" :formatter="appGridFormatter.link(handleOpenDetail)" />
+          <el-table-column label="出货单号" prop="shipmentOrderVo.no" width="130" :formatter="appGridFormatter.onEmpty('-')" />
           <el-table-column label="状态" prop="status" width="85" align="center" :formatter="appGridFormatter.dict(SysDictionary.ExportOrderStatus)" />
-          <el-table-column label="报关状态" prop="exportProgress" width="85" align="center" :formatter="appGridFormatter.dict(SysDictionary.ExportProgress)" />
           <el-table-column label="交付日期" prop="deliveryDate" width="105" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
           <el-table-column label="客户" prop="customerVo.shortName" width="95" />
           <el-table-column label="买方" prop="buyer.shortName" width="95" :formatter="appGridFormatter.onEmpty('-')" />

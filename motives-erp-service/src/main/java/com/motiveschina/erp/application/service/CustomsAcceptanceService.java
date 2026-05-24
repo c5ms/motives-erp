@@ -145,8 +145,7 @@ public class CustomsAcceptanceService {
             var order = shipmentOrderRepository.findById(orderId).orElse(null);
             if (order == null) continue;
 
-            AssertionUtils.must(order.getStatus() == ExportOrderStatus.EFFECTIVE, "委托未生效，不可添加到关务受理");
-            AssertionUtils.must(order.getExportProgress() == ExportProgress.PENDING, "委托报关状态已非待分配，不可重复添加");
+            AssertionUtils.must(order.getStatus() == ExportOrderStatus.SUBMITTED, "委托未提交，不可添加到关务受理");
             AssertionUtils.mustHasTheSameId(order.getCustomer(), acceptance.getCustomer(), "委托客户与关务受理客户不一致");
             AssertionUtils.must(order.getGoodType() == acceptance.getGoodType(), "委托货物类型与关务受理不一致");
 
@@ -171,7 +170,7 @@ public class CustomsAcceptanceService {
                 }
             }
 
-            order.assignToCustomsAcceptance(acceptanceId);
+            order.setCustomsAcceptanceId(acceptanceId);
             shipmentOrderRepository.save(order);
         }
 
@@ -213,7 +212,7 @@ public class CustomsAcceptanceService {
             }
         }
 
-        order.unassignCustomsAcceptance();
+        order.setCustomsAcceptanceId(null);
         shipmentOrderRepository.save(order);
 
         var orders = shipmentOrderRepository.findByCustomsAcceptanceId(acceptanceId);
@@ -236,11 +235,10 @@ public class CustomsAcceptanceService {
             || acceptance.getGoodType() == null || acceptance.getCustomsType() == null) {
             return List.of();
         }
-        var requests = shipmentOrderRepository.findAvailableRequestsForCustomsAcceptance(
+        var requests = shipmentOrderRepository.findByCustomerIdAndStatusAndGoodType(
             acceptance.getCustomer().getId(),
-            List.of(ExportOrderStatus.EFFECTIVE),
-            acceptance.getGoodType(),
-            ExportProgress.PENDING
+            ExportOrderStatus.SUBMITTED,
+            acceptance.getGoodType()
         );
         return requests.stream()
             .map(shipmentOrderConverter::toDto)
@@ -272,7 +270,7 @@ public class CustomsAcceptanceService {
 
         var orders = shipmentOrderRepository.findByCustomsAcceptanceId(acceptanceId);
         for (var order : orders) {
-            order.completeCustoms();
+            order.complete();
         }
 
         for (var order : orders) {
@@ -318,7 +316,7 @@ public class CustomsAcceptanceService {
 
         var orders = shipmentOrderRepository.findByCustomsAcceptanceId(acceptanceId);
         for (var order : orders) {
-            order.uncompleteCustoms();
+            order.revoke();
         }
 
         for (var order : orders) {
@@ -344,7 +342,7 @@ public class CustomsAcceptanceService {
 
         var orders = shipmentOrderRepository.findByCustomsAcceptanceId(acceptanceId);
         for (var order : orders) {
-            order.unassignCustomsAcceptance();
+            order.setCustomsAcceptanceId(null);
         }
         shipmentOrderRepository.saveAll(orders);
 

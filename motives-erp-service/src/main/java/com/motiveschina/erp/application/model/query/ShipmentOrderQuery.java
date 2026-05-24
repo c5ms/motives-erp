@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @Data
 @Schema(description = "出货单查询条件")
@@ -25,6 +26,9 @@ public class ShipmentOrderQuery {
 
     @Schema(description = "状态")
     private ShipmentOrderStatus status;
+
+    @Schema(description = "状态列表")
+    private List<ShipmentOrderStatus> statuses;
 
     @Schema(description = "走货船期起")
     private LocalDate deliveryDateFrom;

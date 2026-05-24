@@ -4,13 +4,18 @@ import com.motiveschina.erp.framework.core.DomainEnum;
 
 public enum ExportOrderStatus implements DomainEnum {
     DRAFT,
-    EFFECTIVE;
+    SUBMITTED,
+    COMPLETED;
 
     public Boolean isDraft() {
         return this == DRAFT;
     }
 
-    public Boolean isEffective() {
-        return this == EFFECTIVE;
+    public Boolean isSubmitted() {
+        return this == SUBMITTED;
+    }
+
+    public Boolean isCompleted() {
+        return this == COMPLETED;
     }
 }

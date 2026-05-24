@@ -9,8 +9,11 @@ export interface ShipmentOrderDto {
   loadingNo?: string;
   customerId?: number;
   customer?: Partial<CustomerDto>;
+  customerShortName?: string;
+  customerName?: string;
   receiveFactoryId?: number;
   receiveFactory?: Partial<FactoryDto>;
+  receiveFactoryName?: string;
   goodType?: string;
   invoiceNo?: string;
   deliveryDate?: string;

@@ -1,8 +1,10 @@
 package com.motiveschina.erp.application.service;
 
 import cn.hutool.core.collection.CollectionUtil;
+import com.motiveschina.erp.application.converter.ShipmentFeeConverter;
 import com.motiveschina.erp.application.converter.ShipmentOrderConverter;
 import com.motiveschina.erp.application.infra.ServiceUtils;
+import com.motiveschina.erp.application.model.dto.ShipmentFeeDto;
 import com.motiveschina.erp.application.model.dto.ShipmentOrderDto;
 import com.motiveschina.erp.application.model.dto.ShipmentOrderGoodDto;
 import com.motiveschina.erp.application.model.query.ShipmentOrderQuery;
@@ -12,6 +14,8 @@ import com.motiveschina.erp.domain.core.model.ShipmentProgress;
 import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
 import com.motiveschina.erp.domain.shipment.exp.MaterialExportRepository;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
+import com.motiveschina.erp.domain.shipment.order.ShipmentFee;
+import com.motiveschina.erp.domain.shipment.order.ShipmentFeeRepository;
 import com.motiveschina.erp.domain.shipment.order.ShipmentOrder;
 import com.motiveschina.erp.domain.shipment.order.ShipmentOrderGood;
 import com.motiveschina.erp.domain.shipment.order.ShipmentOrderGoodRepository;
@@ -19,6 +23,8 @@ import com.motiveschina.erp.domain.shipment.order.ShipmentOrderRepository;
 import com.motiveschina.erp.domain.shipment.order.ShipmentOrderStatus;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
+import com.motiveschina.erp.domain.sys.partner.ForwarderRepository;
+import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +36,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -40,12 +47,16 @@ public class ShipmentOrderService {
 
     private final ShipmentOrderRepository shipmentOrderRepository;
     private final ShipmentOrderGoodRepository shipmentOrderGoodRepository;
+    private final ShipmentFeeRepository shipmentFeeRepository;
     private final CustomerRepository customerRepository;
     private final FactoryRepository factoryRepository;
+    private final CompanyRepository companyRepository;
+    private final ForwarderRepository forwarderRepository;
     private final ExportOrderRepository exportOrderRepository;
     private final MaterialExportRepository materialExportRepository;
     private final MaterialBatchRepository materialBatchRepository;
     private final ShipmentOrderConverter shipmentOrderConverter;
+    private final ShipmentFeeConverter shipmentFeeConverter;
 
     @Transactional(readOnly = true)
     public Page<ShipmentOrderDto> query(ShipmentOrderQuery query, Pageable pageable) {
@@ -55,6 +66,7 @@ public class ShipmentOrderService {
             .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(ShipmentOrder.Fields.customer).get("id"), query.getCustomerId()))
             .and(Objects.nonNull(query.getGoodType()), (root, q, b) -> b.equal(root.get(ShipmentOrder.Fields.goodType), query.getGoodType()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(ShipmentOrder.Fields.status), query.getStatus()))
+            .and(CollectionUtil.isNotEmpty(query.getStatuses()), (root, q, b) -> root.get(ShipmentOrder.Fields.status).in(query.getStatuses()))
             .and(Objects.nonNull(query.getDeliveryDateFrom()), (root, q, b) -> b.greaterThanOrEqualTo(root.get(ShipmentOrder.Fields.deliveryDate), query.getDeliveryDateFrom()))
             .and(Objects.nonNull(query.getDeliveryDateTo()), (root, q, b) -> b.lessThanOrEqualTo(root.get(ShipmentOrder.Fields.deliveryDate), query.getDeliveryDateTo()))
             .getSpec();
@@ -246,5 +258,48 @@ public class ShipmentOrderService {
         var good = shipmentOrderGoodRepository.require(goodId);
         good.setIsStocked(isStocked);
         shipmentOrderGoodRepository.save(good);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ShipmentFeeDto> findFees(Long orderId) {
+        var fees = shipmentFeeRepository.findByShipmentOrderId(orderId);
+        return shipmentFeeConverter.toDtoList(fees);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public List<ShipmentFeeDto> saveFees(Long orderId, List<ShipmentFeeDto> fees) {
+        var order = shipmentOrderRepository.require(orderId);
+        // 规则：仅待订舱和已订舱可编辑费用
+        AssertionUtils.must(
+            order.getStatus() == ShipmentOrderStatus.PENDING_BOOKING
+                || order.getStatus() == ShipmentOrderStatus.BOOKED,
+            "仅待订舱和已订舱可编辑费用"
+        );
+
+        // 规则：校验费用数据
+        for (var fee : CollectionUtil.emptyIfNull(fees)) {
+            AssertionUtils.must(fee.getCompanyId() != null, "往来账户必填");
+            AssertionUtils.must(fee.getExpectedAmount() != null && fee.getExpectedAmount().compareTo(BigDecimal.ZERO) > 0, "预计金额必须大于0");
+        }
+
+        // 删除旧费用
+        shipmentFeeRepository.deleteByShipmentOrderId(orderId);
+
+        // 保存新费用
+        var savedFees = CollectionUtil.emptyIfNull(fees).stream()
+            .map(dto -> {
+                var entity = new ShipmentFee();
+                entity.setShipmentOrder(order);
+                entity.setCompany(companyRepository.require(dto.getCompanyId()));
+                entity.setForwarder(dto.getForwarderId() != null ? forwarderRepository.require(dto.getForwarderId()) : null);
+                entity.setFeeType(dto.getFeeType() != null ? com.motiveschina.erp.domain.core.model.FeeType.valueOf(dto.getFeeType()) : null);
+                entity.setCurrency(dto.getCurrency());
+                entity.setExpectedAmount(dto.getExpectedAmount());
+                entity.setActualAmount(dto.getActualAmount());
+                entity.setRemark(dto.getRemark());
+                return shipmentFeeRepository.save(entity);
+            })
+            .toList();
+        return shipmentFeeConverter.toDtoList(savedFees);
     }
 }

@@ -123,7 +123,4 @@ public class ExportOrderDto {
 
     @Schema(description = "状态")
     private ExportOrderStatus status;
-
-    @Schema(description = "报关状态")
-    private ExportProgress exportProgress;
 }

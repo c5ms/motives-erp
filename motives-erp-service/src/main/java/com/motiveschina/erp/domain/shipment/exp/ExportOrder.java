@@ -145,9 +145,7 @@ public class ExportOrder extends AbstractDomainRoot {
     @Column(name = "status", length = 20)
     private ExportOrderStatus status = ExportOrderStatus.DRAFT;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "customs_progress", length = 20)
-    private ExportProgress exportProgress = ExportProgress.NA;
+
 
 
     public void update(Collection<BulkShipment> bulkShipments) {
@@ -220,36 +218,18 @@ public class ExportOrder extends AbstractDomainRoot {
 
     public void submit() {
         AssertionUtils.must(this.status == ExportOrderStatus.DRAFT, "仅草稿可提交");
-        this.status = ExportOrderStatus.EFFECTIVE;
+        this.status = ExportOrderStatus.SUBMITTED;
     }
 
     public void revoke() {
-        AssertionUtils.must(this.status == ExportOrderStatus.EFFECTIVE, "仅生效可撤销");
+        AssertionUtils.must(this.status == ExportOrderStatus.SUBMITTED, "仅已提交可撤销");
         this.customsAcceptanceId = null;
         this.status = ExportOrderStatus.DRAFT;
     }
 
-    public void assignToCustomsAcceptance(Long customsAcceptanceId) {
-        AssertionUtils.must(this.status == ExportOrderStatus.EFFECTIVE, "只有生效状态可添加到关务受理");
-        AssertionUtils.must(this.exportProgress == ExportProgress.PENDING, "报关状态已非待分配");
-        this.customsAcceptanceId = customsAcceptanceId;
-        this.exportProgress = ExportProgress.ONGOING;
-    }
-
-    public void unassignCustomsAcceptance() {
-        AssertionUtils.must(this.customsAcceptanceId != null, "关务受理未关联");
-        this.customsAcceptanceId = null;
-        this.exportProgress = ExportProgress.PENDING;
-    }
-
-    public void completeCustoms() {
-        AssertionUtils.must(this.exportProgress == ExportProgress.ONGOING, "报关状态非执行中");
-        this.exportProgress = ExportProgress.COMPLETED;
-    }
-
-    public void uncompleteCustoms() {
-        AssertionUtils.must(this.exportProgress == ExportProgress.COMPLETED, "报关状态非已完成");
-        this.exportProgress = ExportProgress.ONGOING;
+    public void complete() {
+        AssertionUtils.must(this.status == ExportOrderStatus.SUBMITTED, "仅已提交可完成");
+        this.status = ExportOrderStatus.COMPLETED;
     }
 
     public void determineBusinessMode() {
@@ -268,15 +248,5 @@ public class ExportOrder extends AbstractDomainRoot {
         }
 
         this.businessMode = BusinessMode.OTHER;
-    }
-
-    public void inferProgressFromMaterials(Collection<MaterialExport> shipments) {
-        // 规则：报关状态默认为 NA
-        this.exportProgress = ExportProgress.NA;
-    }
-
-    public void inferProgressFromBulks(Collection<BulkShipment> bulkShipments) {
-        // 规则：报关状态默认为 NA
-        this.exportProgress = ExportProgress.NA;
     }
 }

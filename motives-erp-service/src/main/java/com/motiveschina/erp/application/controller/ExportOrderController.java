@@ -181,6 +181,6 @@ public class ExportOrderController {
     @Operation(summary = "完成报关")
     @PostMapping("exportOrder.completeCustoms")
     public ExportOrderDto completeCustoms(@Parameter(description = "出口单ID") @RequestParam Long orderId) {
-        return exportOrderService.completeCustoms(orderId);
+        return exportOrderService.complete(orderId);
     }
 }

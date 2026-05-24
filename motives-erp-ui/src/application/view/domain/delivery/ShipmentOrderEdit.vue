@@ -32,76 +32,67 @@
           <el-button v-if="detail.isEditing" :icon="Close" @click="handleCancelEdit">取消</el-button>
         </template>
 
-        <el-form ref="formRef" :disabled="!detail.isEditing" :model="detail.data" class="space-y-4 pr-24" label-width="8em">
-          <fieldset class="border rounded p-4">
-            <legend class="px-2 text-gray-600 font-medium">走货信息</legend>
-            <div class="grid grid-cols-4 gap-x-4">
-              <el-form-item label="客户" prop="customerId">
-                <customer-select-v2 v-model="detail.data!.customerId" disabled />
-              </el-form-item>
-              <el-form-item label="货物类型" prop="goodType">
-                <app-dict-select v-model="detail.data!.goodType" :dictionary="SysDictionary.DeliveryType" disabled />
-              </el-form-item>
-              <el-form-item label="走货发票号" prop="invoiceNo">
-                <el-input v-model="detail.data!.invoiceNo" disabled />
-              </el-form-item>
-              <el-form-item label="走货船期" prop="deliveryDate">
-                <el-date-picker v-model="detail.data!.deliveryDate" type="date" value-format="YYYY-MM-DD" />
-              </el-form-item>
-              <el-form-item label="收料工厂" prop="receiveFactoryId">
-                <factory-select-v2 v-model="detail.data!.receiveFactoryId" disabled />
-              </el-form-item>
-            </div>
-          </fieldset>
-
-          <fieldset class="border rounded p-4">
-            <legend class="px-2 text-gray-600 font-medium">订舱信息</legend>
-            <div class="grid grid-cols-4 gap-x-4">
-              <el-form-item label="进舱编号" prop="loadingNo">
-                <el-input v-model="detail.data!.loadingNo" />
-              </el-form-item>
-              <el-form-item label="启运港" prop="portOfLoading">
-                <app-dict-select v-model="detail.data!.portOfLoading" :dictionary="BizDictionary.Port" clearable />
-              </el-form-item>
-              <el-form-item label="目的港" prop="portOfDestination">
-                <app-dict-select v-model="detail.data!.portOfDestination" :dictionary="BizDictionary.Port" clearable />
-              </el-form-item>
-              <el-form-item label="运输方式" prop="transportType">
-                <app-dict-select v-model="detail.data!.transportType" :dictionary="SysDictionary.TransportType" clearable />
-              </el-form-item>
-              <el-form-item label="发货人" prop="shipper">
-                <el-input v-model="detail.data!.shipper" />
-              </el-form-item>
-              <el-form-item label="收货人" prop="consignee">
-                <el-input v-model="detail.data!.consignee" />
-              </el-form-item>
-              <el-form-item label="收货地址" prop="consigneeAddress">
-                <el-input v-model="detail.data!.consigneeAddress" />
-              </el-form-item>
-              <el-form-item label="通知人" prop="notifier">
-                <el-input v-model="detail.data!.notifier" />
-              </el-form-item>
-              <el-form-item label="装运联系人" prop="loadingContact">
-                <el-input v-model="detail.data!.loadingContact" />
-              </el-form-item>
-              <el-form-item label="箱型" prop="containerType">
-                <el-input v-model="detail.data!.containerType" />
-              </el-form-item>
-              <el-form-item label="箱量" prop="containerQuantity">
-                <el-input-number v-model="detail.data!.containerQuantity" :min="0" controls-position="right" />
-              </el-form-item>
-              <el-form-item class="col-span-2" label="包装描述" prop="packingDescription">
-                <el-input v-model="detail.data!.packingDescription" type="textarea" />
-              </el-form-item>
-              <el-form-item class="col-span-2" label="备注" prop="remark">
-                <el-input v-model="detail.data!.remark" type="textarea" />
-              </el-form-item>
-            </div>
-          </fieldset>
+        <el-form ref="formRef" :disabled="!detail.isEditing" :model="detail.data" class="grid grid-cols-4 pr-24" label-width="8em">
+          <el-form-item label="客户" prop="customerId">
+            <customer-select-v2 v-model="detail.data!.customerId" disabled />
+          </el-form-item>
+          <el-form-item label="货物类型" prop="goodType">
+            <app-dict-select v-model="detail.data!.goodType" :dictionary="SysDictionary.DeliveryType" disabled />
+          </el-form-item>
+          <el-form-item label="走货发票号" prop="invoiceNo">
+            <el-input v-model="detail.data!.invoiceNo" disabled />
+          </el-form-item>
+          <el-form-item label="走货船期" prop="deliveryDate">
+            <el-date-picker v-model="detail.data!.deliveryDate" type="date" value-format="YYYY-MM-DD" />
+          </el-form-item>
+          <el-form-item label="收料工厂" prop="receiveFactoryId">
+            <factory-select-v2 v-model="detail.data!.receiveFactoryId" disabled />
+          </el-form-item>
+          <el-form-item label="进舱编号" prop="loadingNo">
+            <el-input v-model="detail.data!.loadingNo" />
+          </el-form-item>
+          <el-form-item label="启运港" prop="portOfLoading">
+            <app-dict-select v-model="detail.data!.portOfLoading" :dictionary="BizDictionary.Port" clearable />
+          </el-form-item>
+          <el-form-item label="目的港" prop="portOfDestination">
+            <app-dict-select v-model="detail.data!.portOfDestination" :dictionary="BizDictionary.Port" clearable />
+          </el-form-item>
+          <el-form-item label="运输方式" prop="transportType">
+            <app-dict-select v-model="detail.data!.transportType" :dictionary="SysDictionary.TransportType" clearable />
+          </el-form-item>
+          <el-form-item label="发货人" prop="shipper">
+            <el-input v-model="detail.data!.shipper" />
+          </el-form-item>
+          <el-form-item label="收货人" prop="consignee">
+            <el-input v-model="detail.data!.consignee" />
+          </el-form-item>
+          <el-form-item label="收货地址" prop="consigneeAddress">
+            <el-input v-model="detail.data!.consigneeAddress" />
+          </el-form-item>
+          <el-form-item label="通知人" prop="notifier">
+            <el-input v-model="detail.data!.notifier" />
+          </el-form-item>
+          <el-form-item label="装运联系人" prop="loadingContact">
+            <el-input v-model="detail.data!.loadingContact" />
+          </el-form-item>
+          <el-form-item label="箱型" prop="containerType">
+            <el-input v-model="detail.data!.containerType" />
+          </el-form-item>
+          <el-form-item label="箱量" prop="containerQuantity">
+            <el-input-number v-model="detail.data!.containerQuantity" :min="0" controls-position="right" />
+          </el-form-item>
+          <el-form-item label="包装描述" prop="packingDescription">
+            <el-input v-model="detail.data!.packingDescription" type="textarea" />
+          </el-form-item>
+          <el-form-item label="备注" prop="remark">
+            <el-input v-model="detail.data!.remark" type="textarea" />
+          </el-form-item>
         </el-form>
       </app-panel>
 
       <shipment-order-goods v-if="detail.data?.id" :can-edit-estimated="canEditEstimatedGoods" :can-edit-actual="canEditActualGoods" :order="detail.data" :order-id="detail.data.id" @updated="(dto: ShipmentOrderDto) => detail.merge(dto)" />
+
+      <shipment-order-fees v-if="detail.data?.id" :order="detail.data" @updated="load" />
     </div>
   </app-page>
 </template>
@@ -120,6 +111,7 @@ import HeroStat from '@/application/view/common/HeroStat.vue';
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
 import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.vue';
 import ShipmentOrderGoods from '@/application/view/domain/delivery/ShipmentOrderGoods.vue';
+import ShipmentOrderFees from '@/application/view/domain/delivery/ShipmentOrderFees.vue';
 import useDataDetail from '@/framework/util/useDataDetail.ts';
 import notifier from '@/framework/util/Notifier.ts';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';

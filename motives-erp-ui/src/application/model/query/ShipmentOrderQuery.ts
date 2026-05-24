@@ -4,6 +4,7 @@ export interface ShipmentOrderQuery {
   customerId?: number;
   goodType?: string;
   status?: string;
+  statuses?: string[];
   deliveryDateFrom?: string;
   deliveryDateTo?: string;
 }

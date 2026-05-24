@@ -213,7 +213,7 @@ public class LogisticsAcceptanceService {
             .filter(Objects::nonNull)
             .map(id -> shipmentOrderRepository.findById(id).orElse(null))
             .filter(Objects::nonNull)
-            .filter(r -> r.getStatus() == ExportOrderStatus.EFFECTIVE)
+            .filter(r -> r.getStatus() == ExportOrderStatus.SUBMITTED)
             .filter(r -> r.getCustomer() != null && booking.getCustomer() != null
                          && Objects.equals(r.getCustomer().getId(), booking.getCustomer().getId()))
             .filter(r -> Objects.equals(r.getGoodType(), booking.getGoodType()))
@@ -241,7 +241,7 @@ public class LogisticsAcceptanceService {
         for (Long orderId : exportOrderIds) {
             if (orderId == null) continue;
             var order = shipmentOrderRepository.findById(orderId).orElse(null);
-            if (order == null || order.getStatus() != ExportOrderStatus.EFFECTIVE) continue;
+            if (order == null || order.getStatus() != ExportOrderStatus.SUBMITTED) continue;
             if (order.getCustomer() == null || booking.getCustomer() == null
                 || !Objects.equals(order.getCustomer().getId(), booking.getCustomer().getId())) continue;
             AssertionUtils.must(Objects.equals(order.getGoodType(), booking.getGoodType()), "货物类型与物流受理单不一致");

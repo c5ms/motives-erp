@@ -100,7 +100,6 @@ public class ExportOrderService {
             .and(Objects.nonNull(query.getDeliveryDateFrom()), (root, q, b) -> b.greaterThanOrEqualTo(root.get(ExportOrder.Fields.shipmentOrder).get(ShipmentOrder.Fields.deliveryDate), query.getDeliveryDateFrom()))
             .and(Objects.nonNull(query.getDeliveryDateTo()), (root, q, b) -> b.lessThanOrEqualTo(root.get(ExportOrder.Fields.shipmentOrder).get(ShipmentOrder.Fields.deliveryDate), query.getDeliveryDateTo()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(ExportOrder.Fields.status), query.getStatus()))
-            .and(Objects.nonNull(query.getExportProgress()), (root, q, b) -> b.equal(root.get(ExportOrder.Fields.exportProgress), query.getExportProgress()))
             .and(StringUtils.isNotBlank(query.getBulkOrderNo()), (root, q, b) -> {
                 var subBulk = q.subquery(Long.class);
                 var rootBulk = subBulk.from(BulkShipment.class);
@@ -121,22 +120,21 @@ public class ExportOrderService {
             .orElseGet(ExportOrder::new);
 
         if (order.isNew()) {
-            AssertionUtils.must(dto.getCustomerId() != null, "客户必填");
             AssertionUtils.must(dto.getSellerId() != null, "往来账户必填");
             AssertionUtils.must(dto.getDeliveryType() != null, "货物类型必填");
             AssertionUtils.must(dto.getShipmentOrderId() != null, "出货单必填");
             ShipmentOrder shipmentOrder = exportShipmentOrderRepository.require(dto.getShipmentOrderId());
             AssertionUtils.must(
-                shipmentOrder.getStatus() == ShipmentOrderStatus.SHIPPED,
-                "只有已发货的出货单才能创建出口单"
+                shipmentOrder.getStatus() == ShipmentOrderStatus.PENDING_BOOKING
+                    || shipmentOrder.getStatus() == ShipmentOrderStatus.BOOKED,
+                "只有待订舱或已订舱的出货单才能创建出口单"
             );
-            order.setCustomer(customerRepository.require(dto.getCustomerId()));
+            order.setCustomer(shipmentOrder.getCustomer());
             order.setSeller(companyRepository.require(dto.getSellerId()));
             order.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_SHIPMENT_ORDER));
             order.setGoodType(dto.getDeliveryType());
             order.setStatus(ExportOrderStatus.DRAFT);
             order.setShipmentOrder(shipmentOrder);
-            order.setCustomer(shipmentOrder.getCustomer());
         } else {
             AssertionUtils.must(order.getStatus() == ExportOrderStatus.DRAFT, "仅草稿可修改");
         }
@@ -170,7 +168,6 @@ public class ExportOrderService {
 
         order.submit();
 
-        // 规则：提交后计算价格（PriceCalculator 内部会判断 exportProgress 和 customsDate）
         var bulkShipments = bulkShipmentRepository.findByExportOrderId(order.getId());
         var materialShipments = materialExportRepository.findByExportOrderId(order.getId());
         priceCalculator.recalculateAllPricesForExportOrder(order, bulkShipments, materialShipments);
@@ -208,15 +205,7 @@ public class ExportOrderService {
     @Transactional(rollbackFor = Exception.class)
     public ExportOrderDto revoke(Long orderId) {
         var order = shipmentOrderRepository.require(orderId);
-
-        AssertionUtils.must(order.getStatus() == ExportOrderStatus.EFFECTIVE, "仅生效状态可撤销");
-
-        if (order.getCustomsAcceptanceId() != null) {
-            var declaration = customsAcceptanceRepository.findById(order.getCustomsAcceptanceId()).orElse(null);
-            if (declaration != null) {
-                throw BusinessException.of("已分配到关务受理【" + declaration.getNo() + "】，请先取消分配");
-            }
-        }
+        AssertionUtils.must(order.getStatus() == ExportOrderStatus.SUBMITTED, "仅已提交状态可撤销");
 
         order.revoke();
         return shipmentOrderConverter.toDto(shipmentOrderRepository.save(order));
@@ -254,7 +243,6 @@ public class ExportOrderService {
         materialExportRepository.saveAll(allMaterialShipments);
 
         order.update(allBulkShipments);
-        order.inferProgressFromBulks(allBulkShipments);
         return shipmentOrderConverter.toDto(shipmentOrderRepository.save(order));
     }
 
@@ -266,7 +254,6 @@ public class ExportOrderService {
         bulkShipmentRepository.save(bulkShipment);
         var added = bulkShipmentRepository.findByExportOrderId(orderId);
         order.update(added);
-        order.inferProgressFromBulks(added);
         return shipmentOrderConverter.toDto(shipmentOrderRepository.save(order));
     }
 
@@ -427,8 +414,6 @@ public class ExportOrderService {
             item.setMaterialExport(shipment);
             // 规则：添加到出口单后，批次状态改为待出运
             item.setShipmentProgress(ShipmentProgress.PENDING);
-            // 规则：报关状态默认为待报关
-            item.setExportProgress(ExportProgress.PENDING);
             materialBatchRepository.save(item);
         }
 
@@ -449,7 +434,6 @@ public class ExportOrderService {
             }
         }
         order.updateFromMaterialShipments(allMaterialShipments);
-        order.inferProgressFromMaterials(allMaterialShipments);
         return shipmentOrderConverter.toDto(shipmentOrderRepository.save(order));
     }
 
@@ -464,9 +448,8 @@ public class ExportOrderService {
         MaterialReceipt receiptToUpdate = null;
         if (receiptItem != null && Objects.equals(receiptItem.getMaterialExport() != null ? receiptItem.getMaterialExport().getId() : null, materialExportId)) {
             receiptItem.setMaterialExport(null);
-            // 规则：移除出口单后，批次状态回退到未出运、未报关
+            // 规则：移除出口单后，批次状态回退到未出运
             receiptItem.setShipmentProgress(ShipmentProgress.NONE);
-            receiptItem.setExportProgress(ExportProgress.NONE);
             materialBatchRepository.save(receiptItem);
             receiptToUpdate = receiptItem.getMaterialReceipt();
         }
@@ -480,7 +463,6 @@ public class ExportOrderService {
 
         var materialShipments = materialExportRepository.findByExportOrderId(orderId);
         order.updateFromMaterialShipments(materialShipments);
-        order.inferProgressFromMaterials(materialShipments);
         return shipmentOrderConverter.toDto(shipmentOrderRepository.save(order));
     }
 
@@ -511,7 +493,6 @@ public class ExportOrderService {
     @Transactional(rollbackFor = Exception.class)
     public ExportOrderDto recalculatePrices(Long orderId) {
         var order = shipmentOrderRepository.require(orderId);
-        AssertionUtils.must(order.getExportProgress() == ExportProgress.PENDING, "无需报关，无需计算价格");
         AssertionUtils.mustNotNull(order.getCustomsDate(), "报关日期为空，无法计算价格");
         var bulkShipments = bulkShipmentRepository.findByExportOrderId(orderId);
         var materialShipments = materialExportRepository.findByExportOrderId(orderId);
@@ -524,18 +505,6 @@ public class ExportOrderService {
     private void validateRequiredFieldsBeforeSubmit(ExportOrder exportOrder) {
         // 规则：提交时必须关联出货单
         AssertionUtils.must(exportOrder.getShipmentOrder() != null, "提交时必须关联出货单");
-
-        if (exportOrder.getExportProgress() != ExportProgress.NA && exportOrder.getExportProgress() != ExportProgress.NONE) {
-            AssertionUtils.must(StringUtils.isNotBlank(exportOrder.getCustomMaster()), "需要报关时申报地海关必填");
-            AssertionUtils.must(StringUtils.isNotBlank(exportOrder.getIeCustom()), "需要报关时进出境海关必填");
-            AssertionUtils.must(StringUtils.isNotBlank(exportOrder.getDepartureCountry()), "需要报关时启运国必填");
-            AssertionUtils.must(StringUtils.isNotBlank(exportOrder.getDestinationCountry()), "需要报关时目的国必填");
-        }
-
-        // 规则：exportProgress == PENDING 时，报关日期必须非空
-        if (exportOrder.getExportProgress() == ExportProgress.PENDING) {
-            AssertionUtils.mustNotNull(exportOrder.getCustomsDate(), "报关日期不能为空");
-        }
     }
 
     private void validateSellerConsistencyBeforeSubmit(ExportOrder exportOrder) {
@@ -690,29 +659,17 @@ public class ExportOrderService {
         return List.of();
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(rollbackFor = Exception.class)
     public DocumentExportResult exportDocument(Long fileId) throws IOException {
         return new DocumentExportResult("export.xlsx", new byte[0]);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ExportOrderDto completeCustoms(Long exportOrderId) {
-        var exportOrder = shipmentOrderRepository.require(exportOrderId);
+    public ExportOrderDto complete(Long orderId) {
+        var order = shipmentOrderRepository.require(orderId);
+        AssertionUtils.must(order.getStatus() == ExportOrderStatus.SUBMITTED, "仅已提交状态可完成");
 
-        AssertionUtils.must(exportOrder.getStatus() == ExportOrderStatus.EFFECTIVE, "仅生效状态可完成报关");
-        AssertionUtils.must(exportOrder.getExportProgress() == ExportProgress.ONGOING, "报关状态非执行中");
-
-        exportOrder.completeCustoms();
-
-        var materialShipments = materialExportRepository.findByExportOrderId(exportOrderId);
-        for (var ship : materialShipments) {
-            var batch = ship.getMaterialBatch();
-            if (batch != null) {
-                batch.setExportProgress(ExportProgress.COMPLETED);
-                materialBatchRepository.save(batch);
-            }
-        }
-
-        return shipmentOrderConverter.toDto(shipmentOrderRepository.save(exportOrder));
+        order.complete();
+        return shipmentOrderConverter.toDto(shipmentOrderRepository.save(order));
     }
 }
