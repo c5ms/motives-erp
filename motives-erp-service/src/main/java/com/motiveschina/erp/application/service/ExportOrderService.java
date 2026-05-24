@@ -86,6 +86,7 @@ public class ExportOrderService {
     private final PriceCalculator priceCalculator;
     private final LedgerManager ledgerManager;
     private final ProfitManager profitManager;
+    private final ShipmentFeeAllocator shipmentFeeAllocator;
 
     @Transactional(readOnly = true)
     public Page<ExportOrderDto> query(ExportOrderQuery query, Pageable pageable) {
@@ -862,5 +863,14 @@ public class ExportOrderService {
         dto.setGroupSplitLabel(file.getGroupSplitLabel());
         dto.setGroupEmlHeadId(file.getGroupEmlHeadId());
         return dto;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void allocateFees(Long exportOrderId) {
+        var exportOrder = shipmentOrderRepository.require(exportOrderId);
+        var shipmentOrder = exportOrder.getShipmentOrder();
+        AssertionUtils.must(shipmentOrder != null, "未关联出货单，无法分摊费用");
+        AssertionUtils.must(exportOrder.getStatus() == ExportOrderStatus.DRAFT, "只有草稿状态可执行费用分摊");
+        shipmentFeeAllocator.allocate(shipmentOrder);
     }
 }

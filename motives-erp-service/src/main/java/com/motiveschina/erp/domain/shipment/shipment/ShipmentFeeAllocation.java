@@ -1,11 +1,11 @@
-package com.motiveschina.erp.domain.shipment.logistics;
+package com.motiveschina.erp.domain.shipment.shipment;
 
 import com.motiveschina.erp.domain.bulk.cost.BulkCost;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import com.motiveschina.erp.domain.shipment.exp.MaterialExport;
-import com.motiveschina.erp.domain.shipment.shipment.ShipmentFee;
-import com.motiveschina.erp.domain.shipment.shipment.ShipmentOrder;
+import com.motiveschina.erp.domain.shipment.logistics.LogisticsAcceptance;
+import com.motiveschina.erp.domain.shipment.logistics.LogisticsFee;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -19,7 +19,7 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 @FieldNameConstants
-public class LogisticsFeeAllocation extends AbstractDomainRoot {
+public class ShipmentFeeAllocation extends AbstractDomainRoot {
 
     @Column(name = "logistics_acceptance_id", insertable = false, updatable = false)
     private Long logisticsAcceptanceId;

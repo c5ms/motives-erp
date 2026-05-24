@@ -29,6 +29,7 @@ export interface ShipmentOrderDto {
   containerQuantity?: number;
   packingDescription?: string;
   status?: string;
+  feeAllocationMethod?: string;
   remark?: string;
   $action?: {
     edit?: boolean;

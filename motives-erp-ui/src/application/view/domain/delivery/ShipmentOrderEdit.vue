@@ -84,6 +84,9 @@
           <el-form-item label="包装描述" prop="packingDescription">
             <el-input v-model="detail.data!.packingDescription" type="textarea" />
           </el-form-item>
+          <el-form-item label="费用分摊方式" prop="feeAllocationMethod">
+            <app-dict-select v-model="detail.data!.feeAllocationMethod" :dictionary="SysDictionary.FeeAllocationMethod" clearable />
+          </el-form-item>
           <el-form-item label="备注" prop="remark">
             <el-input v-model="detail.data!.remark" type="textarea" />
           </el-form-item>

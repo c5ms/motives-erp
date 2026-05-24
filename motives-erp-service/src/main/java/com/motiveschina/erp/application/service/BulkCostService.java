@@ -22,6 +22,8 @@ import com.motiveschina.erp.domain.shipment.exp.MaterialExport;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.Money;
 import com.motiveschina.erp.domain.core.model.PayeeType;
+import com.motiveschina.erp.domain.shipment.shipment.ShipmentFeeAllocation;
+import com.motiveschina.erp.domain.shipment.shipment.ShipmentFeeAllocationRepository;
 import com.motiveschina.erp.domain.sys.exchange.ExchangeRateList;
 import com.motiveschina.erp.domain.sys.exchange.ExchangeRateProvider;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
@@ -56,7 +58,7 @@ public class BulkCostService {
     private final StyleRepository styleRepository;
     private final ExchangeRateProvider exchangeRateProvider;
     private final LogisticsFeeRepository logisticsFeeRepository;
-    private final LogisticsFeeAllocationRepository feeAllocationRepository;
+    private final ShipmentFeeAllocationRepository feeAllocationRepository;
     private final MaterialExportRepository materialExportRepository;
     private final MaterialBatchRepository materialBatchRepository;
     private final OtherFeeRepository otherFeeRepository;
@@ -869,7 +871,7 @@ public class BulkCostService {
      * 分摊物料出运费用到物料成本明细
      * <p>
      * 当物料出运产生船务费用（海运费、报关费、港杂费等）时，
-     * 这些费用已通过 LogisticsFeeAllocation 分摊到 MaterialExport。
+     * 这些费用已通过 ShipmentFeeAllocation 分摊到 MaterialExport。
      * 大货出货时，物料消耗成本通过 BulkMaterialCost 记录（FIFO算法）。
      * 本方法将出运费用继续分摊到 BulkMaterialCost，作为物料成本的一部分。
      * </p>
@@ -933,8 +935,8 @@ public class BulkCostService {
             .collect(Collectors.groupingBy(s -> s.getMaterialBatch().getId()));
 
         // 6. 按 materialExportId 分组运输成本分摊
-        Map<Long, List<LogisticsFeeAllocation>> allocationsByShipment = allocations.stream()
-            .collect(Collectors.groupingBy(LogisticsFeeAllocation::getMaterialExportId));
+        Map<Long, List<ShipmentFeeAllocation>> allocationsByShipment = allocations.stream()
+            .collect(Collectors.groupingBy(ShipmentFeeAllocation::getMaterialExportId));
 
         // 7. 按 receiptItem + feeType 分组物料成本明细
         Map<Long, List<BulkMaterialCost>> mcByReceiptItem = cost.getMaterialCosts().stream()
@@ -1055,7 +1057,7 @@ public class BulkCostService {
         // 9. 设置运输成本分摊的占用标记
         if (!allocations.isEmpty()) {
             var usedAllocationIds = allocations.stream()
-                .map(LogisticsFeeAllocation::getId)
+                .map(ShipmentFeeAllocation::getId)
                 .filter(Objects::nonNull)
                 .toList();
             feeAllocationRepository.occupyByIds(usedAllocationIds, cost.getId());

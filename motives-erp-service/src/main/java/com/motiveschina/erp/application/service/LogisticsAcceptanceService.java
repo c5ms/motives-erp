@@ -21,6 +21,7 @@ import com.motiveschina.erp.domain.material.receive.MaterialReceiptRepository;
 import com.motiveschina.erp.domain.shipment.exp.MaterialExport;
 import com.motiveschina.erp.domain.shipment.exp.MaterialExportRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
+import com.motiveschina.erp.domain.shipment.shipment.ShipmentFeeAllocationRepository;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.ForwarderRepository;
@@ -63,7 +64,7 @@ public class LogisticsAcceptanceService {
     private final BulkShipmentConverter bulkShipmentConverter;
     private final ForwarderRepository forwarderRepository;
     private final MaterialExportConverter materialExportConverter;
-    private final LogisticsFeeAllocationRepository feeAllocationRepository;
+    private final ShipmentFeeAllocationRepository feeAllocationRepository;
     private final LogisticsFeeAllocationConverter feeAllocationConverter;
     private final LogisticsFeeAllocator logisticsFeeAllocator;
 

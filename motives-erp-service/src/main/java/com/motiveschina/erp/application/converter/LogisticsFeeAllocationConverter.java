@@ -3,7 +3,7 @@ package com.motiveschina.erp.application.converter;
 import com.motiveschina.erp.application.model.dto.LogisticsFeeAllocationDto;
 import com.motiveschina.erp.domain.shipment.exp.MaterialExport;
 import com.motiveschina.erp.domain.shipment.logistics.LogisticsFee;
-import com.motiveschina.erp.domain.shipment.logistics.LogisticsFeeAllocation;
+import com.motiveschina.erp.domain.shipment.shipment.ShipmentFeeAllocation;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class LogisticsFeeAllocationConverter {
 
-    public LogisticsFeeAllocationDto toDto(LogisticsFeeAllocation entity) {
+    public LogisticsFeeAllocationDto toDto(ShipmentFeeAllocation entity) {
         if (entity == null) return null;
 
         var dto = new LogisticsFeeAllocationDto();

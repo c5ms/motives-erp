@@ -191,4 +191,10 @@ public class ExportOrderController {
         var result = exportOrderService.exportDocument(fileId);
         return Download.of(result.filename(), os -> os.write(result.bytes()));
     }
+
+    @Operation(summary = "费用分摊")
+    @PostMapping("exportOrder.allocateFees")
+    public void allocateFees(@Parameter(description = "出口单ID") @RequestParam Long id) {
+        exportOrderService.allocateFees(id);
+    }
 }

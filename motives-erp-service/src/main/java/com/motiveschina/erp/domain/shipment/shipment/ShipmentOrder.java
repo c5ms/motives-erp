@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.shipment.shipment;
 
+import com.motiveschina.erp.domain.core.model.FeeAllocationMethod;
 import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
@@ -84,6 +85,10 @@ public class ShipmentOrder extends AbstractDomainRoot {
 
     @Column(name = "packing_description", length = 500)
     private String packingDescription;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "fee_allocation_method", length = 30)
+    private FeeAllocationMethod feeAllocationMethod = FeeAllocationMethod.VOLUME;
 
     public boolean canDelete() {
         return this.status == ShipmentOrderStatus.DRAFT;

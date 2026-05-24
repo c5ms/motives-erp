@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.motiveschina.erp.application.actions.ShipmentOrderAction;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
+import com.motiveschina.erp.domain.core.model.FeeAllocationMethod;
 import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.core.model.TransportType;
 import com.motiveschina.erp.domain.shipment.shipment.ShipmentOrderStatus;
@@ -89,6 +90,9 @@ public class ShipmentOrderDto {
 
     @Schema(description = "状态")
     private ShipmentOrderStatus status;
+
+    @Schema(description = "费用分摊方式")
+    private FeeAllocationMethod feeAllocationMethod;
 
     @Schema(description = "备注")
     private String remark;

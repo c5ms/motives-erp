@@ -202,6 +202,10 @@ const exportOrderApi = {
   completeCustoms(orderId: number) {
     return client.post<ExportOrderDto>(`exportOrder.completeCustoms?orderId=${orderId}`);
   },
+
+  allocateFees(id: number) {
+    return client.post(`exportOrder.allocateFees?id=${id}`);
+  },
 };
 
 export default exportOrderApi;

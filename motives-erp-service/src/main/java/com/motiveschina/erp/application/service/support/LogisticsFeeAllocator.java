@@ -6,8 +6,8 @@ import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.FeeAllocationMethod;
 import com.motiveschina.erp.domain.core.model.Money;
 import com.motiveschina.erp.domain.shipment.logistics.LogisticsAcceptance;
-import com.motiveschina.erp.domain.shipment.logistics.LogisticsFeeAllocation;
-import com.motiveschina.erp.domain.shipment.logistics.LogisticsFeeAllocationRepository;
+import com.motiveschina.erp.domain.shipment.shipment.ShipmentFeeAllocation;
+import com.motiveschina.erp.domain.shipment.shipment.ShipmentFeeAllocationRepository;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
 import com.motiveschina.erp.domain.shipment.exp.MaterialExport;
 import com.motiveschina.erp.domain.shipment.exp.MaterialExportRepository;
@@ -46,7 +46,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class LogisticsFeeAllocator {
 
-    private final LogisticsFeeAllocationRepository feeAllocationRepository;
+    private final ShipmentFeeAllocationRepository feeAllocationRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
     private final MaterialExportRepository materialExportRepository;
     private final ExportOrderRepository shipmentOrderRepository;
@@ -87,7 +87,7 @@ public class LogisticsFeeAllocator {
         // 公式：运输成本（美元）= 运输成本（原币）÷ 汇率（若原币为美元则直接使用原金额）
         Map<Long, BigDecimal> shipmentCostMap = new HashMap<>();
         Map<Long, BigDecimal> shipmentCostUsdMap = new HashMap<>();
-        List<LogisticsFeeAllocation> allocationsToSave = new ArrayList<>();
+        List<ShipmentFeeAllocation> allocationsToSave = new ArrayList<>();
 
         for (var fee : fees) {
             if (fee.getExpectedAmount() == null || fee.getExpectedAmount().compareTo(BigDecimal.ZERO) == 0) continue;
@@ -107,7 +107,7 @@ public class LogisticsFeeAllocator {
                 }
 
                 // 创建分摊记录（批量保存）
-                var allocation = new LogisticsFeeAllocation();
+                var allocation = new ShipmentFeeAllocation();
                 allocation.setLogisticsAcceptance(booking);
                 allocation.setLogisticsFee(fee);
                 allocation.setBulkShipment(shipment);
