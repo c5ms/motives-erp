@@ -1,5 +1,5 @@
-import type { CustomerVo } from '@/application/model/vo/CustomerVo.ts';
-import type { FactoryVo } from '@/application/model/vo/FactoryVo.ts';
+import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
+import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
 import type { ShipmentOrderGoodDto } from '@/application/model/dto/ShipmentOrderGoodDto.ts';
 
 export interface ShipmentOrderDto {
@@ -8,9 +8,9 @@ export interface ShipmentOrderDto {
   no?: string;
   loadingNo?: string;
   customerId?: number;
-  customerVo?: CustomerVo;
+  customerVo?: Partial<CustomerDto>;
   receiveFactoryId?: number;
-  receiveFactoryVo?: FactoryVo;
+  receiveFactoryVo?: Partial<FactoryDto>;
   goodType?: string;
   invoiceNo?: string;
   deliveryDate?: string;
