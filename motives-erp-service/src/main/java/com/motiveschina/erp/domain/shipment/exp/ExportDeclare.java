@@ -1,7 +1,6 @@
-package com.motiveschina.erp.domain.shipment.customs;
+package com.motiveschina.erp.domain.shipment.exp;
 
 import com.motiveschina.erp.domain.core.model.GoodType;
-import com.motiveschina.erp.domain.shipment.exp.ExportOrder;
 import com.motiveschina.erp.domain.shipment.singwindow.CusDeclareHead;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
@@ -14,7 +13,7 @@ import lombok.experimental.FieldNameConstants;
 @Getter
 @Setter
 @FieldNameConstants
-public class CustomsAcceptanceFile extends AbstractDomainRoot {
+public class ExportDeclare extends AbstractDomainRoot {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "export_order_id")

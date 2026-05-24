@@ -22,8 +22,8 @@ import com.motiveschina.erp.domain.shipment.order.ShipmentOrder;
 import com.motiveschina.erp.domain.shipment.order.ShipmentOrderRepository;
 import com.motiveschina.erp.domain.shipment.order.ShipmentOrderStatus;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrderStatus;
-import com.motiveschina.erp.domain.shipment.customs.CustomsAcceptanceFile;
-import com.motiveschina.erp.domain.shipment.customs.CustomsAcceptanceFileRepository;
+import com.motiveschina.erp.domain.shipment.exp.ExportDeclare;
+import com.motiveschina.erp.domain.shipment.exp.ExportDeclareRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
@@ -37,7 +37,6 @@ import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.style.StyleRepository;
-import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.criteria.Subquery;
@@ -53,10 +52,6 @@ import org.apache.poi.ss.usermodel.Workbook;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -67,7 +62,7 @@ public class ExportOrderService {
 
     private final ExportOrderRepository shipmentOrderRepository;
     private final ShipmentOrderRepository exportShipmentOrderRepository;
-    private final CustomsAcceptanceFileRepository customsAcceptanceFileRepository;
+    private final ExportDeclareRepository exportDeclareRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
     private final MaterialExportRepository materialExportRepository;
     private final MaterialBatchRepository materialBatchRepository;
@@ -663,7 +658,7 @@ public class ExportOrderService {
 
     @Transactional(readOnly = true)
     public List<CustomsAcceptanceFileDto> listDocuments(Long orderId) {
-        var files = customsAcceptanceFileRepository.findByExportOrderId(orderId);
+        var files = exportDeclareRepository.findByExportOrderId(orderId);
         return files.stream().map(this::toFileDto).toList();
     }
 
@@ -671,15 +666,15 @@ public class ExportOrderService {
     public List<CustomsAcceptanceFileDto> generateDocuments(Long orderId) {
         var order = shipmentOrderRepository.require(orderId);
 
-        var existingDocs = customsAcceptanceFileRepository.findByExportOrderId(orderId);
+        var existingDocs = exportDeclareRepository.findByExportOrderId(orderId);
         if (!existingDocs.isEmpty()) {
-            cusDeclareHeadRepository.deleteAll(existingDocs.stream().map(CustomsAcceptanceFile::getCusDeclareHead).filter(Objects::nonNull).toList());
-            customsAcceptanceFileRepository.deleteAll(existingDocs);
+            cusDeclareHeadRepository.deleteAll(existingDocs.stream().map(ExportDeclare::getCusDeclareHead).filter(Objects::nonNull).toList());
+            exportDeclareRepository.deleteAll(existingDocs);
         }
 
-        List<CustomsAcceptanceFile> saveList = new ArrayList<>();
+        List<ExportDeclare> saveList = new ArrayList<>();
         if (order.getGoodType() == GoodType.MATERIAL) {
-            var file = new CustomsAcceptanceFile();
+            var file = new ExportDeclare();
             file.setExportOrder(order);
             file.setGoodType(GoodType.MATERIAL);
             file.setInvoiceNo(String.join(",", order.getInvoiceNos()));
@@ -688,7 +683,7 @@ public class ExportOrderService {
             var bulkShipments = bulkShipmentRepository.findByExportOrderId(orderId);
             var groups = groupBulkByInvoiceNo(bulkShipments);
             for (var entry : groups.entrySet()) {
-                var file = new CustomsAcceptanceFile();
+                var file = new ExportDeclare();
                 file.setExportOrder(order);
                 file.setGoodType(GoodType.BULK);
                 file.setInvoiceNo(entry.getKey());
@@ -696,7 +691,7 @@ public class ExportOrderService {
             }
         }
 
-        return customsAcceptanceFileRepository.saveAll(saveList).stream().map(this::toFileDto).toList();
+        return exportDeclareRepository.saveAll(saveList).stream().map(this::toFileDto).toList();
     }
 
     @Transactional(readOnly = true)
@@ -725,7 +720,7 @@ public class ExportOrderService {
 
     @Transactional(readOnly = true)
     public DocumentExportResult exportDocument(Long fileId) {
-        var file = customsAcceptanceFileRepository.findById(fileId).orElse(null);
+        var file = exportDeclareRepository.findById(fileId).orElse(null);
         if (file == null || file.getExportOrder() == null) {
             AssertionUtils.must(false, "文件不存在或未关联出口单");
         }
@@ -760,7 +755,7 @@ public class ExportOrderService {
             .collect(Collectors.groupingBy(BulkShipment::getInvoiceNo));
     }
 
-    private CustomsAcceptanceFileDto toFileDto(CustomsAcceptanceFile file) {
+    private CustomsAcceptanceFileDto toFileDto(ExportDeclare file) {
         var dto = new CustomsAcceptanceFileDto();
         dto.setId(file.getId());
         dto.setGoodType(file.getGoodType());
