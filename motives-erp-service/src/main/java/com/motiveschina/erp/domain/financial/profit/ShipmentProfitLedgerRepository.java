@@ -40,4 +40,8 @@ public interface ShipmentProfitLedgerRepository extends DomainRepository<Shipmen
     @Modifying
     @Query("DELETE FROM ShipmentProfitLedger p WHERE p.materialExportId IN :materialExportIds")
     void deleteByMaterialExportIdIn(@Param("materialExportIds") List<Long> materialExportIds);
+
+    @Modifying
+    @Query("DELETE FROM ShipmentProfitLedger p WHERE p.exportOrderId = :exportOrderId")
+    void deleteByExportOrderId(@Param("exportOrderId") Long exportOrderId);
 }

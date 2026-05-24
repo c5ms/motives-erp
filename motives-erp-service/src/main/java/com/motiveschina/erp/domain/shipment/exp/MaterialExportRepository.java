@@ -12,8 +12,6 @@ public interface MaterialExportRepository extends DomainRepository<MaterialExpor
 
     List<MaterialExport> findByExportOrderIdIn(List<Long> exportOrderIds);
 
-    List<MaterialExport> findByCustomsAcceptanceId(Long customsAcceptanceId);
-
     List<MaterialExport> findByMaterialBatch_Id(Long materialBatchId);
 
     List<MaterialExport> findByMaterialBatch_IdIn(List<Long> materialBatchIds);

@@ -108,6 +108,10 @@ public class ShipmentProfitLedger extends AbstractDomainRoot {
     @Column(name = "business_mode", length = 30)
     private BusinessMode businessMode;
 
+    // 关联出口单ID（利润账归属的出口单）
+    @Column(name = "export_order_id")
+    private Long exportOrderId;
+
     // 物料独立出口时记录来源物流受理ID
     @Column(name = "source_acceptance_id")
     private Long sourceAcceptanceId;

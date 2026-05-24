@@ -110,7 +110,6 @@ import Region from '@/application/model/enums/Region.ts';
 import SampleBomAcquireType from '@/application/model/enums/SampleBomAcquireType.ts';
 import { SampleMaterialPurchaseStatusDisplay, SampleMaterialReceiveStatusDisplay } from '@/application/model/enums/SampleMaterialPurchaseStatus.ts';
 import SampleMaterialRequestType from '@/application/model/enums/SampleMaterialRequestType.ts';
-import CustomsAcceptanceStatus from '@/application/model/enums/CustomsAcceptanceStatus.ts';
 import SampleGarmentInboundStatus from '@/application/model/enums/SampleGarmentInboundStatus.ts';
 import SampleGarmentOutboundStatus from '@/application/model/enums/SampleGarmentOutboundStatus.ts';
 import SampleGarmentSource from '@/application/model/enums/SampleGarmentSource.ts';
@@ -149,7 +148,6 @@ export default {
   BulkShipmentStatus: Dictionary.fromObject(BulkShipmentStatus),
   BulkShipmentMaterialRemainStatus: Dictionary.fromObject(BulkShipmentMaterialRemainStatus),
   LogisticsAcceptanceStatus: Dictionary.fromObject(LogisticsAcceptanceStatus),
-  CustomsAcceptanceStatus: Dictionary.fromObject(CustomsAcceptanceStatus),
   ExportOrderStatus: Dictionary.fromObject(ExportOrderStatus),
   ShipmentOrderStatus: Dictionary.fromObject(ShipmentOrderStatus),
   DeliveryType: Dictionary.fromObject(DeliveryType),

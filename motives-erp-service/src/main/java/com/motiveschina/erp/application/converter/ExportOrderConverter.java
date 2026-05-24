@@ -4,7 +4,6 @@ import com.motiveschina.erp.application.model.dto.ExportOrderDto;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.ShipmentOrderVo;
-import com.motiveschina.erp.domain.shipment.customs.CustomsAcceptanceRepository;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrder;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
@@ -16,7 +15,6 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class ExportOrderConverter {
 
-    private final CustomsAcceptanceRepository customsAcceptanceRepository;
     private final ModelMapper modelMapper;
 
 
@@ -27,11 +25,6 @@ public class ExportOrderConverter {
         var deliveryDate = shipmentOrder != null ? shipmentOrder.getDeliveryDate() : null;
         var portOfLoading = shipmentOrder != null ? shipmentOrder.getPortOfLoading() : null;
         var portOfDestination = shipmentOrder != null ? shipmentOrder.getPortOfDestination() : null;
-        var customsAcceptanceId = exportOrder.getCustomsAcceptanceId();
-        var customsAcceptanceNo = Optional.ofNullable(customsAcceptanceId)
-            .flatMap(customsAcceptanceRepository::findById)
-            .map(d -> d.getNo() != null ? d.getNo().toString() : null)
-            .orElse(null);
         return modelMapper.map(exportOrder, ExportOrderDto.class)
             .setDeliveryType(exportOrder.getGoodType())
             .setCustomerVo(Optional.ofNullable(exportOrder.getCustomer()).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null))
@@ -42,8 +35,6 @@ public class ExportOrderConverter {
             .setDeliveryDate(deliveryDate)
             .setPortOfLoading(portOfLoading)
             .setPortOfDestination(portOfDestination)
-            .setCustomsAcceptanceId(customsAcceptanceId)
-            .setCustomsAcceptanceNo(customsAcceptanceNo)
             .setBuyerId(exportOrder.getBuyer() != null ? exportOrder.getBuyer().getId() : null)
             .setBuyer(Optional.ofNullable(exportOrder.getBuyer()).map(b -> modelMapper.map(b, CompanyVo.class)).orElse(null))
             .setSellerId(exportOrder.getSeller() != null ? exportOrder.getSeller().getId() : null)

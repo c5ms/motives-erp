@@ -52,7 +52,6 @@ import PurchaseApprovalMgr from "@/application/view/manager/PurchaseApprovalMgr.
 import ProductionApprovalMgr from "@/application/view/manager/ProductionApprovalMgr.vue";
 import BulkShipmentMgr from "@/application/view/manager/BulkShipmentMgr.vue";
 import LogisticsAcceptanceMgr from "@/application/view/manager/LogisticsAcceptanceMgr.vue";
-import CustomsAcceptanceMgr from "@/application/view/manager/CustomsAcceptanceMgr.vue";
 import ExportOrderMgr from "@/application/view/manager/ExportOrderMgr.vue";
 import ShipmentOrderMgr from "@/application/view/manager/ShipmentOrderMgr.vue";
 import MaterialReceiptMgr from "@/application/view/manager/MaterialReceiptMgr.vue";
@@ -174,7 +173,6 @@ export default createApplication({
         {label: "出货单", name: SystemPages.shipment_order_mgr, path: "/ShipmentOrderMgr", component: ShipmentOrderMgr},
         {label: "出口单", name: SystemPages.export_order_mgr, path: "/ExportOrderMgr", component: ExportOrderMgr},
         {label: "物流受理", name: SystemPages.logistics_acceptance_mgr, path: "/LogisticsAcceptanceMgr", component: LogisticsAcceptanceMgr},
-        {label: "关务受理", name: SystemPages.customs_acceptance_mgr, path: "/CustomsAcceptanceMgr", component: CustomsAcceptanceMgr},
         {label: "加贸手册", name: SystemPages.sas_npts_eml_mgr, path: "/SasNptsEmlMgr", component: SasNptsEmlMgr},
         {label: "核注清单", name: SystemPages.sas_invt_head_mgr, path: "/SasInvtHeadMgr", component: SasInvtHeadMgr},
       ]

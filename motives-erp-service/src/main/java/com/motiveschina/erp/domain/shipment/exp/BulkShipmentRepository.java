@@ -16,8 +16,6 @@ public interface BulkShipmentRepository extends DomainRepository<BulkShipment, L
 
     List<BulkShipment> findByLogisticsAcceptanceId(Long logisticsAcceptanceId);
 
-    List<BulkShipment> findByCustomsAcceptanceId(Long customsAcceptanceId);
-
     // 找可用于出口单的走货计划：同客户、未提出口单、已确认
     @Query("SELECT s FROM BulkShipment s " +
         "WHERE s.customer.id = :customerId " +

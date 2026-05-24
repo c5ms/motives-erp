@@ -48,7 +48,6 @@ export const SystemPages = {
   shipment_order_mgr: 'shipping.shipment-order',
   logistics_acceptance_mgr: 'shipping.logistics-acceptance',
   customs_request_mgr: 'shipping.customs-request',
-  customs_acceptance_mgr: 'shipping.customs-acceptance',
   declaration_element_mgr: 'shipping.declaration-element',
   
   sas_npts_eml_mgr: 'shipping.sas-npts-eml',

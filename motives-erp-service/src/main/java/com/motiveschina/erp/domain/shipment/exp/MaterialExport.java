@@ -31,9 +31,6 @@ public class MaterialExport extends AbstractDomainRoot {
     @Column(name = "export_order_id")
     private Long exportOrderId;
 
-    @Column(name = "customs_acceptance_id")
-    private Long customsAcceptanceId;
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_batch_id")
     private MaterialBatch materialBatch;

@@ -1,8 +1,6 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
-import com.motiveschina.erp.application.model.dto.CustomsAcceptanceFileDto;
-import com.motiveschina.erp.application.model.dto.CustomsAcceptancePreviewDto;
 import com.motiveschina.erp.application.model.dto.ExportOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialBatchDto;
 import com.motiveschina.erp.application.model.dto.MaterialDto;
@@ -22,10 +20,8 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
-import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
@@ -152,35 +148,34 @@ public class ExportOrderController {
         exportOrderService.updateCustomsInfo(command);
     }
 
-    @Operation(summary = "预览报关单")
-    @GetMapping("exportOrder.previewDocuments")
-    public List<CustomsAcceptancePreviewDto> previewDocuments(@Parameter(description = "出口单ID") @RequestParam Long orderId) {
-        return exportOrderService.previewDocuments(orderId);
-    }
-
-    @Operation(summary = "生成报关单")
-    @PostMapping("exportOrder.generateDocuments")
-    public List<CustomsAcceptanceFileDto> generateDocuments(@Parameter(description = "出口单ID") @RequestParam Long orderId) {
-        return exportOrderService.generateDocuments(orderId);
-    }
-
-    @Operation(summary = "获取报关单列表")
-    @GetMapping("exportOrder.listDocuments")
-    public List<CustomsAcceptanceFileDto> listDocuments(@Parameter(description = "出口单ID") @RequestParam Long orderId) {
-        return exportOrderService.listDocuments(orderId);
-    }
-
-    @Operation(summary = "导出报关单")
-    @GetMapping(value = "exportOrder.exportDocument", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
-    public Download exportDocument(@Parameter(description = "单据ID") @RequestParam Long fileId) throws IOException {
-        var result = exportOrderService.exportDocument(fileId);
-        return Download.of(result.filename(), new ByteArrayInputStream(result.bytes()))
-            .setContentLength((long) result.bytes().length);
-    }
-
     @Operation(summary = "完成报关")
     @PostMapping("exportOrder.completeCustoms")
     public ExportOrderDto completeCustoms(@Parameter(description = "出口单ID") @RequestParam Long orderId) {
         return exportOrderService.complete(orderId);
+    }
+
+    @Operation(summary = "预览报关单据")
+    @GetMapping("exportOrder.previewDocuments")
+    public List<?> previewDocuments(@Parameter(description = "出口单ID") @RequestParam Long orderId) {
+        return exportOrderService.previewDocuments(orderId);
+    }
+
+    @Operation(summary = "生成报关单据")
+    @PostMapping("exportOrder.generateDocuments")
+    public List<?> generateDocuments(@Parameter(description = "出口单ID") @RequestParam Long orderId) {
+        return exportOrderService.generateDocuments(orderId);
+    }
+
+    @Operation(summary = "获取已生成的报关单据列表")
+    @GetMapping("exportOrder.listDocuments")
+    public List<?> listDocuments(@Parameter(description = "出口单ID") @RequestParam Long orderId) {
+        return exportOrderService.listDocuments(orderId);
+    }
+
+    @Operation(summary = "导出报关单据")
+    @GetMapping("exportOrder.exportDocument")
+    public Download exportDocument(@Parameter(description = "文件ID") @RequestParam Long fileId) {
+        var result = exportOrderService.exportDocument(fileId);
+        return Download.of(result.filename(), os -> os.write(result.bytes()));
     }
 }

@@ -12,8 +12,6 @@ import java.util.List;
 @Repository
 public interface ExportOrderRepository extends DomainRepository<ExportOrder, Long> {
 
-    List<ExportOrder> findByCustomsAcceptanceId(Long customsAcceptanceId);
-
     List<ExportOrder> findByShipmentOrderId(Long shipmentOrderId);
 
     List<ExportOrder> findByCustomerIdAndStatusAndGoodType(Long customerId, ExportOrderStatus status, GoodType goodType);

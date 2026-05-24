@@ -128,11 +128,6 @@ public class ExportOrder extends AbstractDomainRoot {
 
     // ====== 系统字段 ======
 
-    // 关务受理 ID（已过时，使用出口单直接生成报关单）
-    @Column(name = "customs_acceptance_id")
-    @Deprecated
-    private Long customsAcceptanceId;
-
     // 报关单文件 ID
     @Column(name = "customs_file_id")
     private Long customsFileId;
@@ -223,7 +218,6 @@ public class ExportOrder extends AbstractDomainRoot {
 
     public void revoke() {
         AssertionUtils.must(this.status == ExportOrderStatus.SUBMITTED, "仅已提交可撤销");
-        this.customsAcceptanceId = null;
         this.status = ExportOrderStatus.DRAFT;
     }
 
