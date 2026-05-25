@@ -144,13 +144,22 @@
         <el-table-column label="成本明细(美元)" align="center" header-cell-class-name="block-detail">
           <el-table-column v-for="company in companies" :key="company.id" :label="company.shortName || company.name" align="center">
             <el-table-column label="$面料" width="90" align="right">
-              <template #default="{row}">{{ utils.formatter.money(getCompanyCost(row, company.id!, 'FABRIC')?.amountUsd ?? 0, {currency: 'USD'}) }}</template>
+              <template #default="{row}">{{ utils.formatter.money(getCompanyCost(row, company.id!, 'FABRIC_RAW')?.amountUsd ?? 0, {currency: 'USD'}) }}</template>
+            </el-table-column>
+            <el-table-column v-if="company.region === 'DOMESTIC'" label="$面料毛利" width="90" align="right">
+              <template #default="{row}">{{ utils.formatter.money(getCompanyCost(row, company.id!, 'FABRIC_MARKUP')?.amountUsd ?? 0, {currency: 'USD'}) }}</template>
             </el-table-column>
             <el-table-column label="$辅料" width="90" align="right">
-              <template #default="{row}">{{ utils.formatter.money(getCompanyCost(row, company.id!, 'ACCESSORY')?.amountUsd ?? 0, {currency: 'USD'}) }}</template>
+              <template #default="{row}">{{ utils.formatter.money(getCompanyCost(row, company.id!, 'ACCESSORY_RAW')?.amountUsd ?? 0, {currency: 'USD'}) }}</template>
+            </el-table-column>
+            <el-table-column v-if="company.region === 'DOMESTIC'" label="$辅料毛利" width="90" align="right">
+              <template #default="{row}">{{ utils.formatter.money(getCompanyCost(row, company.id!, 'ACCESSORY_MARKUP')?.amountUsd ?? 0, {currency: 'USD'}) }}</template>
             </el-table-column>
             <el-table-column label="$加工费" width="90" align="right">
-              <template #default="{row}">{{ utils.formatter.money(getCompanyCost(row, company.id!, 'PROCESSING')?.amountUsd ?? 0, {currency: 'USD'}) }}</template>
+              <template #default="{row}">{{ utils.formatter.money(getCompanyCost(row, company.id!, 'PROCESSING_RAW')?.amountUsd ?? 0, {currency: 'USD'}) }}</template>
+            </el-table-column>
+            <el-table-column v-if="company.region === 'DOMESTIC'" label="$加工费毛利" width="90" align="right">
+              <template #default="{row}">{{ utils.formatter.money(getCompanyCost(row, company.id!, 'PROCESSING_MARKUP')?.amountUsd ?? 0, {currency: 'USD'}) }}</template>
             </el-table-column>
             <el-table-column label="$成衣启运港杂" width="110" align="right">
               <template #default="{row}">{{ utils.formatter.money(getCompanyShippingCost(row, company.id!, 'BULK', 'ORIGIN_PORT_FEE') ?? 0, {currency: 'USD'}) }}</template>
@@ -181,7 +190,7 @@
             <el-table-column label="$其他杂费" prop="otherCostUsd" width="100" align="right">
               <template #default="{row}">{{ utils.formatter.money(row.otherCostUsd ?? 0, {currency: 'USD'}) }}</template>
             </el-table-column>
-            <el-table-column label="$总成本" prop="totalCostUsd" width="120" align="right">
+            <el-table-column label="$成本合计" prop="totalCostUsd" width="120" align="right">
               <template #default="{row}">{{ utils.formatter.money(row.totalCostUsd ?? 0, {currency: 'USD'}) }}</template>
             </el-table-column>
             <el-table-column label="$收汇金额" prop="foreignExchangeAmountUsd" width="120" align="right">

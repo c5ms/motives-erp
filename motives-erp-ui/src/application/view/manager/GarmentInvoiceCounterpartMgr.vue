@@ -22,8 +22,8 @@
       </template>
 
       <template #data>
-<el-table ref="tableRef" :data="grid.rows" border height="100%" row-key="id" show-overflow-tooltip :expand-row-keys="expandedRowKeys" @expand-change="handleExpandChange" @row-dblclick="handleOpen">
-           <el-table-column type="expand" class-name="hidden-expand-icon">
+<el-table ref="tableRef" :data="grid.rows" border height="100%" row-key="id" show-overflow-tooltip @row-dblclick="handleOpen">
+           <el-table-column type="expand">
             <template #default="{ row: parentRow }">
               <div class="p-4 bg-gray-50">
                 <div class="mb-2 text-sm text-gray-500">物料明细</div>
@@ -74,15 +74,7 @@
               </div>
             </template>
           </el-table-column>
-          <el-table-column fixed label="对开单号" min-width="130">
-             <template #default="{ row }">
-               <el-icon class="cursor-pointer mr-1 transition-transform" @click.stop="toggleExpand(row)">
-                 <ArrowDown v-if="isExpanded(row)" />
-                 <ArrowRight v-else />
-               </el-icon>
-               <span>{{ row.no }}</span>
-             </template>
-           </el-table-column>
+<el-table-column fixed label="对开单号" min-width="130" prop="no"/>
           <el-table-column label="状态" prop="status" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.GarmentInvoiceCounterpartStatus)"/>
           <el-table-column label="出货单号" min-width="130" prop="shipmentNo"/>
           <el-table-column label="发票号" min-width="120" prop="invoiceNo"/>
@@ -161,34 +153,17 @@ import utils from '@/framework/util/Utils.ts';
 import type { GarmentInvoiceCounterpartItemDto } from '@/application/model/dto/GarmentInvoiceCounterpartItemDto.ts';
 import type { GarmentInvoiceCounterpartItemSaveCommand } from '@/application/model/command/GarmentInvoiceCounterpartItemSaveCommand.ts';
 import { ref } from 'vue';
-import { ArrowRight, ArrowDown } from '@element-plus/icons-vue';
 
 const { openById } = useOpenById();
 const grid = useDataGrid<GarmentInvoiceCounterpartDto>();
 const params = useDataGridParams<{ no?: string; status?: string; companyId?: number; outboundFactoryId?: number; customerId?: number; styleId?: number }>({});
-const expandedRowKeys = ref<number[]>([]);
 const tableRef = ref();
 
 const handleOpen = (row: GarmentInvoiceCounterpartDto) => openById(row.id);
 
-const handleExpandChange = (row: GarmentInvoiceCounterpartDto, expandedRows: GarmentInvoiceCounterpartDto[]) => {
-  expandedRowKeys.value = expandedRows.map(r => r.id!);
-};
-
-const toggleExpand = (row: GarmentInvoiceCounterpartDto) => {
-  if (tableRef.value) {
-    tableRef.value.toggleRowExpansion(row);
-  }
-};
-
-const isExpanded = (row: GarmentInvoiceCounterpartDto) => {
-  return expandedRowKeys.value.includes(row.id!);
-};
-
 const query = async (reset = false) => {
   try {
     reset && params.reset();
-    expandedRowKeys.value = [];
     grid.startLoading();
     const result = await garmentInvoiceCounterpartApi.query(params.query, grid.pagination);
     grid.updatePage(result);
@@ -242,9 +217,3 @@ const handleItemAmountChange = async (parentRow: GarmentInvoiceCounterpartDto, i
 
 query();
 </script>
-
-<style scoped>
-.hidden-expand-icon .el-table__expand-icon {
-  display: none;
-}
-</style>

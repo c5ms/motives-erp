@@ -217,6 +217,7 @@ public class Stock extends AbstractDomainRoot {
         spec.setColor(line.getColor());
         spec.setSize(line.getSize());
         spec.setComposition(line.getComposition());
+        spec.setSampleGarmentSource(line.getOrder() != null ? line.getOrder().getSource() : null);
         stock.sampleSpec = spec;
 
         stock.customer = line.getOrder() != null ? line.getOrder().getCustomer() : null;

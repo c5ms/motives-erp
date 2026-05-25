@@ -15,7 +15,10 @@ public class CompanyConverter {
 
     public CompanyDto toDto(Company company) {
         if (company == null) return null;
-        return modelMapper.map(company, CompanyDto.class);
+        var dto = modelMapper.map(company, CompanyDto.class);
+        dto.setIsTariffBearer(company.isTariffBearer());
+        dto.setIsCommissionBearer(company.isCommissionBearer());
+        return dto;
     }
 
     public CompanyVo toVo(Company company) {

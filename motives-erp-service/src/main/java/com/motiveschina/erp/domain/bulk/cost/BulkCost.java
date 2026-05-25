@@ -194,7 +194,7 @@ public class BulkCost extends AbstractDomainRoot {
 
     // 公式：物料成本(USD) = Σ(mc.consumeAmountUsd + mc.freightCostUsd)
     // 公式：美金成本合计 = 物料成本(USD) + 加工成本(USD) + 出运成本
-    // 公式：总成本(USD) = 美金成本合计 + 税金 + 佣金1 + 佣金2 + 其他杂费
+    // 公式：总成本(USD) = 美金成本合计 + 税金 + 佣金1 + 佣金2 + 其他杂费 + 物料出口费用
     public void calculateUsdTotals() {
         this.materialCostUsd = this.materialCosts.stream()
             .map(mc -> {
@@ -215,7 +215,8 @@ public class BulkCost extends AbstractDomainRoot {
             this.taxCostUsd,
             this.commissionCost1,
             this.commissionCost2,
-            this.otherCost
+            this.otherCost,
+            this.materialExportCostUsd
         );
     }
 
@@ -263,7 +264,7 @@ public class BulkCost extends AbstractDomainRoot {
             .sum();
     }
 
-    // 规则：按收汇金额比例分摊佣金/其他杂费/物料出口费用到出货单，末条出货取剩余金额（尾差处理）
+    // 规则：按收汇金额比例分摊佣金/其他杂费/物料出口费用/税金到出货单，末条出货取剩余金额（尾差处理）
     public void allocateCostsToShipments(List<BulkShipment> shipments) {
         if (shipments == null || shipments.isEmpty()) return;
 
@@ -271,6 +272,7 @@ public class BulkCost extends AbstractDomainRoot {
         var totalCommission2 = this.commissionCost2 != null ? this.commissionCost2 : BigDecimal.ZERO;
         var totalOther = this.otherCost != null ? this.otherCost : BigDecimal.ZERO;
         var totalFreight = this.materialExportCostUsd != null ? this.materialExportCostUsd : BigDecimal.ZERO;
+        var totalTax = this.taxCostUsd != null ? this.taxCostUsd : BigDecimal.ZERO;
 
         BigDecimal totalForexUsd = shipments.stream()
             .map(this::getShipmentForexUsd)
@@ -285,6 +287,7 @@ public class BulkCost extends AbstractDomainRoot {
         BigDecimal allocatedCost2Sum = BigDecimal.ZERO;
         BigDecimal allocatedOtherSum = BigDecimal.ZERO;
         BigDecimal allocatedFreightSum = BigDecimal.ZERO;
+        BigDecimal allocatedTaxSum = BigDecimal.ZERO;
 
         List<BulkShipment> sortedShipments = shipments.stream()
             .sorted((a, b) -> {
@@ -308,6 +311,7 @@ public class BulkCost extends AbstractDomainRoot {
                 shipment.setCommissionCost2Usd(totalCommission2.subtract(allocatedCost2Sum));
                 shipment.setAllocatedOtherCostUsd(totalOther.subtract(allocatedOtherSum));
                 shipment.setAllocatedMaterialExportCostUsd(totalFreight.subtract(allocatedFreightSum));
+                shipment.setAllocatedTaxCostUsd(totalTax.subtract(allocatedTaxSum));
             } else {
                 BigDecimal ratio = forexUsd.divide(totalForexUsd, 6, RoundingMode.HALF_UP);
 
@@ -315,16 +319,19 @@ public class BulkCost extends AbstractDomainRoot {
                 BigDecimal allocatedCost2 = totalCommission2.multiply(ratio).setScale(2, RoundingMode.HALF_UP);
                 BigDecimal allocatedOther = totalOther.multiply(ratio).setScale(2, RoundingMode.HALF_UP);
                 BigDecimal allocatedFreight = totalFreight.multiply(ratio).setScale(2, RoundingMode.HALF_UP);
+                BigDecimal allocatedTax = totalTax.multiply(ratio).setScale(2, RoundingMode.HALF_UP);
 
                 shipment.setCommissionCost1Usd(allocatedCost1);
                 shipment.setCommissionCost2Usd(allocatedCost2);
                 shipment.setAllocatedOtherCostUsd(allocatedOther);
                 shipment.setAllocatedMaterialExportCostUsd(allocatedFreight);
+                shipment.setAllocatedTaxCostUsd(allocatedTax);
 
                 allocatedCost1Sum = allocatedCost1Sum.add(allocatedCost1);
                 allocatedCost2Sum = allocatedCost2Sum.add(allocatedCost2);
                 allocatedOtherSum = allocatedOtherSum.add(allocatedOther);
                 allocatedFreightSum = allocatedFreightSum.add(allocatedFreight);
+                allocatedTaxSum = allocatedTaxSum.add(allocatedTax);
             }
         }
     }
@@ -348,5 +355,6 @@ public class BulkCost extends AbstractDomainRoot {
         shipment.setCommissionCost2Usd(BigDecimal.ZERO);
         shipment.setAllocatedOtherCostUsd(BigDecimal.ZERO);
         shipment.setAllocatedMaterialExportCostUsd(BigDecimal.ZERO);
+        shipment.setAllocatedTaxCostUsd(BigDecimal.ZERO);
     }
 }

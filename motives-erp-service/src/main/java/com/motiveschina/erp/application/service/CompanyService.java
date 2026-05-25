@@ -51,6 +51,28 @@ public class CompanyService {
         company.setRegion(dto.getRegion());
         company.setDisplayOrder(dto.getDisplayOrder() != null ? dto.getDisplayOrder() : 0);
 
+        if (Boolean.TRUE.equals(dto.getIsTariffBearer())) {
+            var existing = companyRepository.findAllByStatus(CompanyStatus.ENABLED).stream()
+                .filter(Company::isTariffBearer)
+                .findFirst();
+            AssertionUtils.must(existing.isEmpty() || existing.get().getId().equals(dto.getId()),
+                "已有其他往来账户配置为关税承担方，只能配置一个");
+            company.setTariffBearer(true);
+        } else {
+            company.setTariffBearer(false);
+        }
+
+        if (Boolean.TRUE.equals(dto.getIsCommissionBearer())) {
+            var existing = companyRepository.findAllByStatus(CompanyStatus.ENABLED).stream()
+                .filter(Company::isCommissionBearer)
+                .findFirst();
+            AssertionUtils.must(existing.isEmpty() || existing.get().getId().equals(dto.getId()),
+                "已有其他往来账户配置为佣金承担方，只能配置一个");
+            company.setCommissionBearer(true);
+        } else {
+            company.setCommissionBearer(false);
+        }
+
         companyRepository.save(company);
         return companyConverter.toDto(company);
     }
