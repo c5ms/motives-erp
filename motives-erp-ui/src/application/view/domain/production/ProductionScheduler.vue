@@ -249,7 +249,7 @@ async function handleSave() {
 async function handleSubmit() {
   if (!props.schedule?.id) return;
   try {
-    await Notifier.messageConfirm('确认提交排产？提交后禁止拆分，如需更换工厂请使用调厂功能。');
+    await Notifier.messageConfirm('确认提交排产？提交后禁止拆分。');
     isSubmitting.value = true;
     await productionScheduleApi.submit(props.schedule.id);
     Notifier.messageSuccess('排产已提交');

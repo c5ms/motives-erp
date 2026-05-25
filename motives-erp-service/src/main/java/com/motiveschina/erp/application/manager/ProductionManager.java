@@ -21,7 +21,6 @@ import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
 import com.motiveschina.erp.domain.production.report.ProductionReport;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
 import com.motiveschina.erp.domain.production.schedule.*;
-import com.motiveschina.erp.domain.production.transfer.ProductionTransfer;
 import com.motiveschina.erp.domain.core.model.MaterialCheckProgress;
 import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -66,7 +65,6 @@ public class ProductionManager {
 
         // 1. 先计算 SKU 维度排产进度
         var allScheduleItems = schedules.stream()
-            .filter(s -> s.getStatus() != ProductionScheduleStatus.TRANSFERRED)
             .flatMap(s -> s.getItems().stream())
             .toList();
         for (var orderItem : order.getItems()) {
@@ -111,7 +109,7 @@ public class ProductionManager {
         var originalSchedule = productionScheduleRepository.require(scheduleId);
 
         AssertionUtils.must(originalSchedule.getStatus() == ProductionScheduleStatus.DRAFT,
-            "排产已生效，不允许拆分。如需更换工厂请使用调厂功能");
+            "排产已生效，不允许拆分");
 
         var bulkOrder = originalSchedule.getBulkOrder();
 
@@ -298,63 +296,6 @@ public class ProductionManager {
             request.setReceivedQty(purchaseReceived.add(transferReceived));
             productionMaterialRequestRepository.save(request);
         }
-    }
-
-    // ==================== 调厂管理 ====================
-
-    /**
-     * 排产调厂，将原排产转移至新工厂
-     * <p>
-     * 场景：排产调厂时，将原排产转移至新工厂
-     * <br>
-     * 流程：校验无生产/发货记录 → 原排产状态变为已调厂 → 创建新排产
-     * </p>
-     */
-    public ProductionSchedule transferSchedule(ProductionTransfer transfer, ProductionSchedule fromSchedule) {
-        // 规则：已有生产记录不可全部调厂
-        AssertionUtils.must(!productionReportRepository.existsBySchedule_Id(fromSchedule.getId()), "已有生产记录，不可全部调厂");
-        // 规则：已有走货计划需先取消后调厂
-        AssertionUtils.must(!bulkShipmentRepository.existsByProductionScheduleId(fromSchedule.getId()), "已有走货计划，请先取消后调厂");
-
-        fromSchedule.setStatus(ProductionScheduleStatus.TRANSFERRED);
-        fromSchedule.tidy();
-        productionScheduleRepository.save(fromSchedule);
-
-        var newSchedule = ProductionSchedule.create(fromSchedule.getBulkOrder());
-        newSchedule.setFactory(transfer.getToFactory());
-        newSchedule.setDeliveryDate(transfer.getDeliveryDate());
-        newSchedule.setUnitPrice(transfer.getUnitPrice());
-        newSchedule.setCurrency(transfer.getCurrency());
-        newSchedule.setEmlHead(transfer.getEmlHead());
-        productionScheduleRepository.save(newSchedule);
-
-        syncOrderScheduleProgress(fromSchedule.getBulkOrder());
-
-        return newSchedule;
-    }
-
-    /**
-     * 撤销调厂，恢复原排产状态
-     * <p>
-     * 场景：调厂撤销时，恢复原排产状态
-     * <br>
-     * 流程：校验新排产无生产数据/合同关联 → 删除新排产 → 恢复原排产状态
-     * </p>
-     */
-    public void revokeScheduleTransfer(ProductionSchedule fromSchedule, ProductionSchedule toSchedule) {
-        // 规则：新排产已有生产数据不可撤销
-        AssertionUtils.must(productionReportRepository.findBySchedule_Id(toSchedule.getId()).isEmpty(),
-            "新排产已有生产数据，不可撤销");
-        // 规则：新排产已关联合同不可撤销
-        AssertionUtils.must(toSchedule.getContract() == null, "新排产已关联合同，不可撤销");
-
-        productionScheduleRepository.delete(toSchedule);
-
-        fromSchedule.setStatus(ProductionScheduleStatus.EFFECTIVE);
-        fromSchedule.tidy();
-        productionScheduleRepository.save(fromSchedule);
-
-        syncOrderScheduleProgress(fromSchedule.getBulkOrder());
     }
 
 // ==================== 合同-排产关联 ====================

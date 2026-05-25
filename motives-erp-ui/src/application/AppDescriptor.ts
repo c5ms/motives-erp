@@ -28,7 +28,6 @@ import NotFound from "@/application/page/NotFound.vue";
 import ProductionContractMgr from "@/application/view/manager/ProductionContractMgr.vue";
 import ProductionReportMgr from "@/application/view/manager/ProductionReportMgr.vue";
 import ProductionMaterialReturnMgr from "@/application/view/manager/ProductionMaterialReturnMgr.vue";
-import ProductionTransferMgr from "@/application/view/manager/ProductionTransferMgr.vue";
 import ProductionMaterialRequestMgr from "@/application/view/manager/ProductionMaterialRequestMgr.vue";
 import PurchaseScheduleMgr from "@/application/view/manager/PurchaseScheduleMgr.vue";
 import MaterialTransferScheduleMgr from "@/application/view/manager/MaterialTransferScheduleMgr.vue";
@@ -151,7 +150,6 @@ export default createApplication({
         {label: "生产日报", name: SystemPages.production_report, path: "/ProductionReportMgr", component: ProductionReportMgr},
         {label: "加工合同", name: SystemPages.production_contract_mgr, path: "/ProductionContractMgr", component: ProductionContractMgr},
         {label: "生产核料", name: SystemPages.production_material_return_mgr, path: "/ProductionMaterialReturnMgr", component: ProductionMaterialReturnMgr},
-        {label: "调厂申请", name: SystemPages.production_transfer_mgr, path: "/ProductionTransferMgr", component: ProductionTransferMgr},
       ]
     },
     {

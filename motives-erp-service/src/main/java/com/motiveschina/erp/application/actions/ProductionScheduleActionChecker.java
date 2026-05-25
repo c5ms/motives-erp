@@ -12,15 +12,15 @@ import org.springframework.stereotype.Component;
  * 生产排产权限检查器
  *
  * 状态权限矩阵：
- * | 操作          | DRAFT | EFFECTIVE | CONTRACTED | TRANSFERRED |
- * |--------------|-------|-----------|------------|-------------|
- * | 提交排产       | ✅    | ❌        | ❌         | ❌          |
- * | 编辑排产       | ✅    | ❌        | ❌         | ❌          |
- * | 拆分排产       | ✅    | ❌        | ❌         | ❌          |
- * | 取消排产       | ✅    | ✅        | ❌         | ❌          |
- * | 签合同         | ❌    | ✅        | ❌         | ❌          |
- * | 创建核料单     | ❌    | ✅        | ✅         | ❌          |
- * | 报工           | ❌    | ✅        | ✅         | ❌          |
+ * | 操作          | DRAFT | EFFECTIVE | CONTRACTED |
+ * |--------------|-------|-----------|------------|
+ * | 提交排产       | ✅    | ❌        | ❌         |
+ * | 编辑排产       | ✅    | ❌        | ❌         |
+ * | 拆分排产       | ✅    | ❌        | ❌         |
+ * | 取消排产       | ✅    | ✅        | ❌         |
+ * | 签合同         | ❌    | ✅        | ❌         |
+ * | 创建核料单     | ❌    | ✅        | ✅         |
+ * | 报工           | ❌    | ✅        | ✅         |
  */
 @Component
 public class ProductionScheduleActionChecker extends AbstractActionChecker<ProductionSchedule, ProductionScheduleAction> {
@@ -39,7 +39,7 @@ public class ProductionScheduleActionChecker extends AbstractActionChecker<Produ
             .setEdit(Allow.allowWhen(isDraft, "只有草稿状态可以编辑排产"))
             .setSchedule(Allow.allowWhen(isDraft, "只有草稿状态可以排产"))
             .setCancelSchedule(Allow.allowWhen(isDraft || isEffective, "只有草稿或生效状态可以取消排产"))
-            .setSplit(Allow.allowWhen(isDraft, "只有草稿状态可以拆分排产。如需更换工厂请使用调厂功能"))
+            .setSplit(Allow.allowWhen(isDraft, "只有草稿状态可以拆分排产"))
             .setDelete(Allow.allowWhen(isDraft || isEffective, "只有草稿或生效状态可以删除排产"))
             .setCreateContract(Allow.allowWhen(isEffective, "只有生效状态可以签合同"))
             .setCreateMaterialReturn(Allow.allowWhen((isEffective || isContracted) && materialCheckPending,

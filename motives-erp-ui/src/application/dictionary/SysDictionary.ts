@@ -79,8 +79,6 @@ import PayeeType from '@/application/model/enums/PayeeType.ts';
 import LogisticsBillRequestStatus from '@/application/model/enums/LogisticsBillRequestStatus.ts';
 import LogisticsBillRequestItemStatus from '@/application/model/enums/LogisticsBillRequestItemStatus.ts';
 import LogisticsBillPaymentStatus from '@/application/model/enums/LogisticsBillPaymentStatus.ts';
-import ProductionTransferMode from '@/application/model/enums/ProductionTransferMode.ts';
-import ProductionTransferStatus from '@/application/model/enums/ProductionTransferStatus.ts';
 import OtherFeeStatus from '@/application/model/enums/OtherFeeStatus.ts';
 import FeeRelationType from '@/application/model/enums/FeeRelationType.ts';
 import InvoiceStatus from '@/application/model/enums/InvoiceStatus.ts';
@@ -200,8 +198,6 @@ export default {
   FeeRelationType: Dictionary.fromObject(FeeRelationType),
   InvoiceStatus: Dictionary.fromObject(InvoiceStatus),
   InvoiceProgress: Dictionary.fromObject(InvoiceProgress),
-  ProductionTransferMode: Dictionary.fromObject(ProductionTransferMode),
-  ProductionTransferStatus: Dictionary.fromObject(ProductionTransferStatus),
   InvoiceMatchRequestStatus: Dictionary.fromObject(InvoiceMatchRequestStatus),
   PurchaseSettlementStatus: Dictionary.fromObject(PurchaseSettlementStatus),
   MaterialReceiptInvoiceStatus: Dictionary.fromObject(MaterialReceiptInvoiceStatus),

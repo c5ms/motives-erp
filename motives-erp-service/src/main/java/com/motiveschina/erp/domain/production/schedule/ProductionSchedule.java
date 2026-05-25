@@ -159,8 +159,6 @@ public class ProductionSchedule extends AbstractDomainRoot {
      * - DRAFT → EFFECTIVE：用户提交排产（submitSchedule）
      * - EFFECTIVE → CONTRACTED：合同生效后（在 tidy 中自动变更）
      * - CONTRACTED → EFFECTIVE：合同取消/失效后（在 tidy 中自动回退）
-     * - * → TRANSFERRED：调厂审批通过后（transferSchedule）
-     * - TRANSFERRED → EFFECTIVE：撤销调厂后（revokeScheduleTransfer）
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "status")
@@ -282,20 +280,18 @@ public class ProductionSchedule extends AbstractDomainRoot {
             this.setExtraAmount(extraAmount);
         }
 
-        if (this.status != ProductionScheduleStatus.TRANSFERRED) {
-            if (this.contract != null && this.contract.getStatus() == ProductionContractStatus.EFFECTIVE) {
-                if (this.status == ProductionScheduleStatus.EFFECTIVE) {
-                    this.status = ProductionScheduleStatus.CONTRACTED;
-                }
-                var taxRate = this.getContract().getTaxRate();
-                var totalAmountWithTax = this.productionAmount.add(this.extraAmount);
-                this.contractAmount = ContractAmount.create(totalAmountWithTax, taxRate);
-            } else {
-                if (this.status == ProductionScheduleStatus.CONTRACTED) {
-                    this.status = ProductionScheduleStatus.EFFECTIVE;
-                }
-                this.contractAmount = ContractAmount.empty();
+        if (this.contract != null && this.contract.getStatus() == ProductionContractStatus.EFFECTIVE) {
+            if (this.status == ProductionScheduleStatus.EFFECTIVE) {
+                this.status = ProductionScheduleStatus.CONTRACTED;
             }
+            var taxRate = this.getContract().getTaxRate();
+            var totalAmountWithTax = this.productionAmount.add(this.extraAmount);
+            this.contractAmount = ContractAmount.create(totalAmountWithTax, taxRate);
+        } else {
+            if (this.status == ProductionScheduleStatus.CONTRACTED) {
+                this.status = ProductionScheduleStatus.EFFECTIVE;
+            }
+            this.contractAmount = ContractAmount.empty();
         }
     }
 
