@@ -44,7 +44,7 @@
       </el-table-column>
       <el-table-column label="实际件数" prop="actualQty" width="90" align="right">
         <template #default="{ row }">
-          <rich-cell-editor v-if="canEditActual" v-model="row.item.actualQty" :is-editing="row.isEditing" type="number" @change="markChanged(row)" />
+          <rich-cell-editor v-if="canEditStockInfo" v-model="row.item.actualQty" :is-editing="row.isEditing" type="number" @change="markChanged(row)" />
           <span v-else>{{ formatNumber(row.item.actualQty) }}</span>
         </template>
       </el-table-column>
@@ -93,11 +93,12 @@
       </el-table-column>
       <el-table-column label="已到仓" prop="isStocked" width="70" align="center">
         <template #default="{ row }">
-          <app-tag v-if="row.item.isStocked" text type="success">是</app-tag>
+          <el-checkbox v-if="canEditStockInfo && row.isEditing" v-model="row.item.isStocked" size="small" @change="markChanged(row)" />
+          <app-tag v-else-if="row.item.isStocked" text type="success">是</app-tag>
           <app-tag v-else text type="warning">否</app-tag>
         </template>
       </el-table-column>
-      <el-table-column v-if="canEditEstimated || canEditActual" label="操作" width="70" align="center" fixed="right">
+      <el-table-column v-if="canEditEstimated" label="操作" width="70" align="center" fixed="right">
         <template #default="{ row }">
           <el-button :icon="Delete" circle size="small" type="danger" @click="handleDelete(row)" />
         </template>
@@ -128,6 +129,7 @@ const props = defineProps<{
   order?: ShipmentOrderDto;
   canEditEstimated?: boolean;
   canEditActual?: boolean;
+  canEditStockInfo?: boolean;
 }>();
 
 const emits = defineEmits<{
@@ -191,7 +193,7 @@ const handleAdd = () => {
 };
 
 const handleRowDblClick = (row: EditableItem<ShipmentOrderGoodDto>) => {
-  if (!row.isEditing && (props.canEditEstimated || props.canEditActual)) startEdit(row);
+  if (!row.isEditing && (props.canEditEstimated || props.canEditStockInfo)) startEdit(row);
 };
 
 const handleDelete = (row: EditableItem<ShipmentOrderGoodDto>) => {

@@ -81,10 +81,7 @@ const emits = defineEmits<{ (e: 'updated', updated?: ShipmentOrderDto): void }>(
 
 const loading = useLoading();
 
-const canEdit = computed(() => {
-  const status = props.order?.status;
-  return status === 'BOOKING' || status === 'BOOKED';
-});
+const canEdit = computed(() => !!props.order?.$action?.editFees);
 
 const {
   markChanged,

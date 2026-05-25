@@ -19,4 +19,6 @@ public class ShipmentOrderAction implements Action {
     private Allow editActualGoods = Allow.deny();
     private Allow markBooked = Allow.deny();
     private Allow markShipped = Allow.deny();
+    private Allow editFees = Allow.deny();
+    private Allow editStockInfo = Allow.deny();
 }

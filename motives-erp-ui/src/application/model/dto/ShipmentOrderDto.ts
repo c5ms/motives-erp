@@ -48,6 +48,8 @@ export interface ShipmentOrderDto {
     editActualGoods?: boolean;
     markBooked?: boolean;
     markShipped?: boolean;
+    editFees?: boolean;
+    editStockInfo?: boolean;
   };
   goods?: Array<ShipmentOrderGoodDto>;
 }

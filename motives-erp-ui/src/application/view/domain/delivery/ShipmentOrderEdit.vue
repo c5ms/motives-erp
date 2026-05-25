@@ -34,98 +34,98 @@
     <div class="space-y-2">
       <app-panel title="基本信息">
         <template #buttons>
-          <el-button v-if="!detail.isEditing && detail.data?.$action?.edit" :icon="Edit" @click="detail.startEdit()">编辑</el-button>
+          <el-button v-if="!detail.isEditing && (detail.data?.$action?.edit || detail.data?.$action?.editStockInfo)" :icon="Edit" @click="detail.startEdit()">编辑</el-button>
           <el-button v-if="detail.isEditing" :icon="Check" :loading="detail.isWriting" type="primary" @click="handleSave">保存</el-button>
           <el-button v-if="detail.isEditing" :icon="Close" @click="handleCancelEdit">取消</el-button>
         </template>
 
-        <el-form ref="formRef" :disabled="!detail.isEditing" :model="detail.data" class="pr-24" label-width="8em">
+        <el-form ref="formRef" :model="detail.data" class="pr-24" label-width="8em">
          <div class="grid grid-cols-4">
            <el-form-item label="客户" prop="customerId">
-             <customer-select-v2 v-model="detail.data!.customerId" disabled />
+             <customer-select-v2 v-model="detail.data!.customerId" :disabled="!detail.isEditing || !canEdit" />
            </el-form-item>
            <el-form-item label="货物类型" prop="goodType">
-             <app-dict-select v-model="detail.data!.goodType" :dictionary="SysDictionary.DeliveryType" disabled />
+             <app-dict-select v-model="detail.data!.goodType" :dictionary="SysDictionary.DeliveryType" :disabled="!detail.isEditing || !canEdit" />
            </el-form-item>
            <el-form-item label="走货发票号" prop="invoiceNo">
-             <el-input v-model="detail.data!.invoiceNo" disabled />
+             <el-input v-model="detail.data!.invoiceNo" :disabled="!detail.isEditing || !canEdit" />
            </el-form-item>
            <el-form-item label="走货船期" prop="deliveryDate">
-             <el-date-picker v-model="detail.data!.deliveryDate" type="date" value-format="YYYY-MM-DD" />
+             <el-date-picker v-model="detail.data!.deliveryDate" type="date" value-format="YYYY-MM-DD" :disabled="!detail.isEditing || !canEdit" />
            </el-form-item>
            <el-form-item label="付款方式" prop="paymentMethod">
-             <app-dict-select v-model="detail.data!.paymentMethod" :dictionary="BizDictionary.PaymentMethod" clearable />
+             <app-dict-select v-model="detail.data!.paymentMethod" :dictionary="BizDictionary.PaymentMethod" clearable :disabled="!detail.isEditing || !canEdit" />
            </el-form-item>
            <el-form-item label="贸易条款" prop="incoterms">
-             <app-dict-select v-model="detail.data!.incoterms" :dictionary="SysDictionary.Incoterms" clearable />
+             <app-dict-select v-model="detail.data!.incoterms" :dictionary="SysDictionary.Incoterms" clearable :disabled="!detail.isEditing || !canEdit" />
            </el-form-item>
            <el-form-item label="运输方式" prop="transportType">
-             <app-dict-select v-model="detail.data!.transportType" :dictionary="SysDictionary.TransportType" clearable />
+             <app-dict-select v-model="detail.data!.transportType" :dictionary="SysDictionary.TransportType" clearable :disabled="!detail.isEditing || !canEdit" />
            </el-form-item>
            <el-form-item label="目的港" prop="portOfDestination">
-             <app-dict-select v-model="detail.data!.portOfDestination" :dictionary="BizDictionary.Port" clearable />
+             <app-dict-select v-model="detail.data!.portOfDestination" :dictionary="BizDictionary.Port" clearable :disabled="!detail.isEditing || !canEdit" />
            </el-form-item>
            <el-form-item label="品名中文" prop="productName">
-             <el-input v-model="detail.data!.productName" />
+             <el-input v-model="detail.data!.productName" :disabled="!detail.isEditing || !canEdit" />
            </el-form-item>
            <el-form-item label="品名外文" prop="productNameEn">
-             <el-input v-model="detail.data!.productNameEn" />
+             <el-input v-model="detail.data!.productNameEn" :disabled="!detail.isEditing || !canEdit" />
            </el-form-item>
 
            <el-form-item label="收料工厂" prop="receiveFactoryId">
-             <factory-select-v2 v-model="detail.data!.receiveFactoryId" disabled />
+             <factory-select-v2 v-model="detail.data!.receiveFactoryId" :disabled="!detail.isEditing || !canEdit" />
            </el-form-item>
 
            <el-form-item label="收货人" prop="consignee">
-             <el-input v-model="detail.data!.consignee" />
+             <el-input v-model="detail.data!.consignee" :disabled="!detail.isEditing || !canEdit" />
            </el-form-item>
            <el-form-item label="收货人外文" prop="consigneeEn">
-             <el-input v-model="detail.data!.consigneeEn" />
+             <el-input v-model="detail.data!.consigneeEn" :disabled="!detail.isEditing || !canEdit" />
            </el-form-item>
            <el-form-item label="收货地址" prop="consigneeAddress" class="col-span-2">
-             <el-input v-model="detail.data!.consigneeAddress" />
+             <el-input v-model="detail.data!.consigneeAddress" :disabled="!detail.isEditing || !canEdit" />
            </el-form-item>
            <el-form-item label="通知人" prop="notifier">
-             <el-input v-model="detail.data!.notifier" />
+             <el-input v-model="detail.data!.notifier" :disabled="!detail.isEditing || !canEdit" />
            </el-form-item>
            <el-form-item label="装运联系人" prop="loadingContact">
-             <el-input v-model="detail.data!.loadingContact" />
+             <el-input v-model="detail.data!.loadingContact" :disabled="!detail.isEditing || !canEdit" />
            </el-form-item>
            <el-form-item label="到仓日期" prop="warehouseDate">
-             <el-date-picker v-model="detail.data!.warehouseDate" type="date" value-format="YYYY-MM-DD" />
+             <el-date-picker v-model="detail.data!.warehouseDate" type="date" value-format="YYYY-MM-DD" :disabled="!detail.isEditing || !canEditStockInfo" />
            </el-form-item>
            <el-form-item label="装箱时间" prop="packingDate">
-             <el-date-picker v-model="detail.data!.packingDate" type="date" value-format="YYYY-MM-DD" />
+             <el-date-picker v-model="detail.data!.packingDate" type="date" value-format="YYYY-MM-DD" :disabled="!detail.isEditing || !canEditStockInfo" />
            </el-form-item>
 
          </div>
 
           <div class="grid grid-cols-4">
             <el-form-item label="箱型" prop="containerType">
-              <el-input v-model="detail.data!.containerType" type="textarea" :rows="2" />
+              <el-input v-model="detail.data!.containerType" type="textarea" :rows="2" :disabled="!detail.isEditing || !canEdit" />
             </el-form-item>
             <el-form-item label="箱量" prop="containerQuantity">
-              <el-input v-model="detail.data!.containerQuantity" type="textarea" :rows="2" />
+              <el-input v-model="detail.data!.containerQuantity" type="textarea" :rows="2" :disabled="!detail.isEditing || !canEdit" />
             </el-form-item>
             <el-form-item label="备注" prop="remark" >
-              <el-input v-model="detail.data!.remark" type="textarea" :rows="2" />
+              <el-input v-model="detail.data!.remark" type="textarea" :rows="2" :disabled="!detail.isEditing || !canEdit" />
             </el-form-item>
           </div>
           <div class="grid grid-cols-4">
           <el-form-item label="进舱编号" prop="loadingNo">
-            <el-input v-model="detail.data!.loadingNo" />
+            <el-input v-model="detail.data!.loadingNo" :disabled="!detail.isEditing || !canEditStockInfo" />
           </el-form-item>
           <el-form-item label="启运港" prop="portOfLoading">
-            <app-dict-select v-model="detail.data!.portOfLoading" :dictionary="BizDictionary.Port" clearable />
+            <app-dict-select v-model="detail.data!.portOfLoading" :dictionary="BizDictionary.Port" clearable :disabled="!detail.isEditing || !canEditStockInfo" />
           </el-form-item>
           <el-form-item label="费用分摊方式" prop="feeAllocationMethod">
-            <app-dict-select v-model="detail.data!.feeAllocationMethod" :dictionary="SysDictionary.FeeAllocationMethod" clearable />
+            <app-dict-select v-model="detail.data!.feeAllocationMethod" :dictionary="SysDictionary.FeeAllocationMethod" clearable :disabled="!detail.isEditing || !canEdit" />
           </el-form-item>
           </div>
         </el-form>
       </app-panel>
 
-      <shipment-order-goods v-if="detail.data?.id" :can-edit-estimated="canEditEstimatedGoods" :can-edit-actual="canEditActualGoods" :order="detail.data" :order-id="detail.data.id" @updated="(dto: ShipmentOrderDto) => detail.merge(dto)" />
+      <shipment-order-goods v-if="detail.data?.id" :can-edit-estimated="canEditEstimatedGoods" :can-edit-actual="canEditActualGoods" :can-edit-stock-info="canEditStockInfo" :order="detail.data" :order-id="detail.data.id" @updated="(dto: ShipmentOrderDto) => detail.merge(dto)" />
 
       <shipment-order-fees v-if="detail.data?.id" :order="detail.data" @updated="load" />
     </div>
@@ -171,6 +171,7 @@ const canSubmit = computed(() => !!detail.data?.$action?.submit);
 const canRevoke = computed(() => !!detail.data?.$action?.revoke);
 const canEditEstimatedGoods = computed(() => !!detail.data?.$action?.editEstimatedGoods);
 const canEditActualGoods = computed(() => !!detail.data?.$action?.editActualGoods);
+const canEditStockInfo = computed(() => !!detail.data?.$action?.editStockInfo);
 const canMarkBooked = computed(() => !!detail.data?.$action?.markBooked);
 const canMarkShipped = computed(() => !!detail.data?.$action?.markShipped);
 

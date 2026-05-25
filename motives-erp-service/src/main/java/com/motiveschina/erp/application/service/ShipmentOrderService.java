@@ -120,30 +120,46 @@ public class ShipmentOrderService {
             order.setInvoiceNo(dto.getInvoiceNo());
             order.setStatus(ShipmentOrderStatus.DRAFT);
         } else {
-            // 规则：仅草稿可修改
-            AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.DRAFT, "仅草稿可修改");
+            // 规则：仅草稿、待订舱、已订舱可编辑基本信息
+            AssertionUtils.must(
+                order.getStatus() == ShipmentOrderStatus.DRAFT
+                    || order.getStatus() == ShipmentOrderStatus.BOOKING
+                    || order.getStatus() == ShipmentOrderStatus.BOOKED,
+                "仅草稿、待订舱、已订舱可编辑基本信息"
+            );
         }
 
-        order.setLoadingNo(dto.getLoadingNo());
-        order.setDeliveryDate(dto.getDeliveryDate());
-        order.setPortOfLoading(dto.getPortOfLoading());
-        order.setPortOfDestination(dto.getPortOfDestination());
-        order.setProductName(dto.getProductName());
-        order.setProductNameEn(dto.getProductNameEn());
-        order.setConsignee(dto.getConsignee());
-        order.setConsigneeEn(dto.getConsigneeEn());
-        order.setConsigneeAddress(dto.getConsigneeAddress());
-        order.setNotifier(dto.getNotifier());
-        order.setLoadingContact(dto.getLoadingContact());
-        order.setPaymentMethod(dto.getPaymentMethod());
-        order.setIncoterms(dto.getIncoterms());
-        order.setTransportType(dto.getTransportType());
-        order.setWarehouseDate(dto.getWarehouseDate());
-        order.setPackingDate(dto.getPackingDate());
-        order.setContainerType(dto.getContainerType());
-        order.setContainerQuantity(dto.getContainerQuantity());
-        order.setFeeAllocationMethod(dto.getFeeAllocationMethod());
-        order.setRemark(dto.getRemark());
+        // DRAFT状态可编辑全部字段
+        if (order.getStatus() == ShipmentOrderStatus.DRAFT) {
+            order.setDeliveryDate(dto.getDeliveryDate());
+            order.setPortOfDestination(dto.getPortOfDestination());
+            order.setProductName(dto.getProductName());
+            order.setProductNameEn(dto.getProductNameEn());
+            order.setConsignee(dto.getConsignee());
+            order.setConsigneeEn(dto.getConsigneeEn());
+            order.setConsigneeAddress(dto.getConsigneeAddress());
+            order.setNotifier(dto.getNotifier());
+            order.setLoadingContact(dto.getLoadingContact());
+            order.setPaymentMethod(dto.getPaymentMethod());
+            order.setIncoterms(dto.getIncoterms());
+            order.setTransportType(dto.getTransportType());
+            order.setWarehouseDate(dto.getWarehouseDate());
+            order.setPackingDate(dto.getPackingDate());
+            order.setContainerType(dto.getContainerType());
+            order.setContainerQuantity(dto.getContainerQuantity());
+            order.setLoadingNo(dto.getLoadingNo());
+            order.setPortOfLoading(dto.getPortOfLoading());
+            order.setFeeAllocationMethod(dto.getFeeAllocationMethod());
+            order.setRemark(dto.getRemark());
+        }
+        // BOOKING/BOOKED状态可编辑进仓相关信息
+        if (order.getStatus() == ShipmentOrderStatus.BOOKING || order.getStatus() == ShipmentOrderStatus.BOOKED) {
+            order.setLoadingNo(dto.getLoadingNo());
+            order.setPortOfLoading(dto.getPortOfLoading());
+            order.setFeeAllocationMethod(dto.getFeeAllocationMethod());
+            order.setWarehouseDate(dto.getWarehouseDate());
+            order.setPackingDate(dto.getPackingDate());
+        }
 
         var saved = shipmentOrderRepository.save(order);
         return shipmentOrderConverter.toDto(saved);
@@ -173,11 +189,15 @@ public class ShipmentOrderService {
                 var good = Optional.ofNullable(dto.getId())
                     .map(shipmentOrderGoodRepository::require)
                     .orElseGet(ShipmentOrderGood::new);
+                // 规则：新增货物明细只能在草稿状态
+                if (good.isNew() && order.getStatus() != ShipmentOrderStatus.DRAFT) {
+                    AssertionUtils.must(false, "非草稿状态不能新增货物明细");
+                }
                 good.setShipmentOrder(order);
                 good.setGoodType(dto.getGoodType() != null ? dto.getGoodType() : order.getGoodType());
                 good.setPackingUnit(dto.getPackingUnit());
-                // 规则：预计数量仅在草稿和待订舱可编辑
-                if (order.getStatus() == ShipmentOrderStatus.DRAFT || order.getStatus() == ShipmentOrderStatus.BOOKING) {
+                // 规则：预计数量仅在草稿可编辑
+                if (order.getStatus() == ShipmentOrderStatus.DRAFT) {
                     good.setEstimatedQty(dto.getEstimatedQty());
                     good.setEstimatedWeight(dto.getEstimatedWeight());
                     good.setEstimatedVolume(dto.getEstimatedVolume());
@@ -187,13 +207,16 @@ public class ShipmentOrderService {
                     good.setIsWarehouseFeeOnSite(dto.getIsWarehouseFeeOnSite() != null ? dto.getIsWarehouseFeeOnSite() : false);
                     good.setLatestDeliveryDate(dto.getLatestDeliveryDate());
                 }
-                // 规则：实际数量仅在已订舱可编辑
-                if (order.getStatus() == ShipmentOrderStatus.BOOKED) {
+                // 规则：实际数量和已到仓标记在待订舱和已订舱可编辑
+                if (order.getStatus() == ShipmentOrderStatus.BOOKING || order.getStatus() == ShipmentOrderStatus.BOOKED) {
                     good.setActualQty(dto.getActualQty());
                     good.setActualWeight(dto.getActualWeight());
                     good.setActualVolume(dto.getActualVolume());
+                    good.setIsStocked(dto.getIsStocked() != null ? dto.getIsStocked() : false);
+                } else {
+                    // DRAFT状态也可以设置已到仓标记
+                    good.setIsStocked(dto.getIsStocked() != null ? dto.getIsStocked() : false);
                 }
-                good.setIsStocked(dto.getIsStocked() != null ? dto.getIsStocked() : false);
                 return shipmentOrderGoodRepository.save(good);
             })
             .toList();
