@@ -28,9 +28,9 @@
                 {{ row.customer?.shortName ?? '-' }}
               </template>
             </el-table-column>
-            <el-table-column label="样衣类型" width="100">
+            <el-table-column label="样衣来源" width="100">
               <template #default="{ row }">
-                <app-dict-render :dictionary="SysDictionary.SampleGarmentType" :value="row.sampleGarmentType" />
+                <app-dict-render :dictionary="SysDictionary.SampleGarmentSource" :value="row.sampleGarmentSource" />
               </template>
             </el-table-column>
             <el-table-column label="成分描述" prop="composition" width="150" show-overflow-tooltip />

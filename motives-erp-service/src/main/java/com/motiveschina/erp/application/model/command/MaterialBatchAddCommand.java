@@ -36,9 +36,9 @@ public class MaterialBatchAddCommand {
         @Schema(description = "产线物料需求ID")
         private Long productionMaterialRequestId;
 
-        @NotNull(message = "发料数量不能为空")
-        @DecimalMin(value = "0.01", message = "发料数量必须大于0")
-        @Schema(description = "发料数量")
-        private BigDecimal dispatchQty;
+        @NotNull(message = "预计数量不能为空")
+        @DecimalMin(value = "0.01", message = "预计数量必须大于0")
+        @Schema(description = "预计数量")
+        private BigDecimal expectedQty;
     }
 }

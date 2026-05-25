@@ -1,6 +1,8 @@
 package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.converter.InvoiceMatchRequestConverter;
+import com.motiveschina.erp.application.infra.ServiceUtils;
+import com.motiveschina.erp.application.manager.FinancialManager;
 import com.motiveschina.erp.application.model.command.InvoiceMatchRequestBatchAllocateCommand;
 import com.motiveschina.erp.application.model.command.InvoiceMatchRequestInvoiceIdsCommand;
 import com.motiveschina.erp.application.model.command.InvoiceMatchRequestInvoiceReceiptAllocationCommand;
@@ -10,23 +12,20 @@ import com.motiveschina.erp.application.model.dto.InvoiceMatchRequestDto;
 import com.motiveschina.erp.application.model.dto.InvoiceMatchRequestItemDto;
 import com.motiveschina.erp.application.model.dto.InvoiceMatchRequestItemInvoiceUsageDetailDto;
 import com.motiveschina.erp.application.model.query.InvoiceMatchRequestQuery;
-import com.motiveschina.erp.application.manager.FinancialManager;
-import com.motiveschina.erp.application.infra.ServiceUtils;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.financial.invoice.*;
 import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
-import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
 import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import org.apache.commons.lang3.StringUtils;
 
 import java.math.BigDecimal;
 import java.util.*;
@@ -147,7 +146,12 @@ public class InvoiceMatchRequestService {
             .toList();
 
         var materialBatchesForSettlement = materialBatchRepository.findAllById(allBatchIds);
-        entity.setSettlementTotalAmount(MaterialBatch.sumSettlementAmount(materialBatchesForSettlement));
+        var settlementTotalAmount = materialBatchesForSettlement.stream()
+            .filter(Objects::nonNull)
+            .map(MaterialBatch::getSettledAmount)
+            .filter(Objects::nonNull)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        entity.setSettlementTotalAmount(settlementTotalAmount);
         invoiceMatchRequestRepository.save(entity);
         return invoiceMatchRequestConverter.toEnrichedDto(entity);
 

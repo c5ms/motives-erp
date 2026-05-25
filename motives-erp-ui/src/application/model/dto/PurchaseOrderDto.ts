@@ -26,7 +26,6 @@ export interface PurchaseOrderDto {
   contractFileId?: number;
   contractFile?: Partial<SysFileDto>;
   status?: string;
-  settlementStatus?: string;
   companyId?: number;
   company?: Partial<CompanyDto>;
   clauseId?: number;

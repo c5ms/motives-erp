@@ -9,10 +9,16 @@ import com.motiveschina.erp.framework.core.DomainEnum;
  * </p>
  */
 public enum SampleMaterialPurchaseStatus implements DomainEnum {
-    /** 待采购 - 申请单创建后的初始状态 */
+    /**
+     * 待采购 - 申请单创建后的初始状态
+     */
     PENDING_PURCHASE,
-    /** 已采购 - 已向供应商下单采购 */
+    /**
+     * 已采购 - 已向供应商下单采购
+     */
     PURCHASED,
-    /** 已取消 - 采购取消 */
+    /**
+     * 已取消 - 采购取消
+     */
     CANCELLED
 }

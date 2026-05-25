@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.model.query;
 
-import com.motiveschina.erp.domain.inventory.sample.SampleGarmentOutboundStatus;
+import com.motiveschina.erp.domain.sample.outbound.SampleGarmentOutboundStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -13,7 +13,4 @@ public class SampleGarmentOutboundQuery {
 
     @Schema(description = "状态")
     private SampleGarmentOutboundStatus status;
-
-    @Schema(description = "样衣库存ID")
-    private Long stockId;
 }

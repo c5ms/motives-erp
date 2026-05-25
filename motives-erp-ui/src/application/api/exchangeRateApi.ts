@@ -1,8 +1,8 @@
 import client from '@/framework/util/apiClient.ts';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 import type { BizDictDto } from '@/application/model/dto/BizDictDto';
-import type { MonthlyExchangeRateMonthDto } from '@/application/model/dto/MonthlyExchangeRateMonthDto';
-import type { MonthlyExchangeRateSummaryDto } from '@/application/model/dto/MonthlyExchangeRateSummaryDto';
+import type { ExchangeRateMonthDto } from '@/application/model/dto/ExchangeRateMonthDto';
+import type { ExchangeRateSummaryDto } from '@/application/model/dto/ExchangeRateSummaryDto';
 import type { ExchangeRateMaintainCommand } from '@/application/model/command/ExchangeRateMaintainCommand';
 
 export type ExchangeRateMonthSummaryQuery = {
@@ -12,22 +12,22 @@ export type ExchangeRateMonthSummaryQuery = {
 
 const exchangeRateApi = {
   listMonthSummaries(params: ExchangeRateMonthSummaryQuery, page: PageQuery) {
-    return client.get<PageResult<MonthlyExchangeRateSummaryDto>>('exchangeRate.listMonthSummaries', {
+    return client.get<PageResult<ExchangeRateSummaryDto>>('exchangeRate.listMonthSummaries', {
       ...params,
       ...page,
     });
   },
 
   getByYearMonth(year: number, month: number) {
-    return client.get<MonthlyExchangeRateMonthDto>(`exchangeRate.getByYearMonth?year=${year}&month=${month}`);
+    return client.get<ExchangeRateMonthDto>(`exchangeRate.getByYearMonth?year=${year}&month=${month}`);
   },
 
   maintain(command: ExchangeRateMaintainCommand) {
-    return client.post<MonthlyExchangeRateMonthDto>('exchangeRate.maintain', command);
+    return client.post<ExchangeRateMonthDto>('exchangeRate.maintain', command);
   },
 
   copyFromLastMonth(year: number, month: number) {
-    return client.post<MonthlyExchangeRateMonthDto>(`exchangeRate.copyFromLastMonth?year=${year}&month=${month}`);
+    return client.post<ExchangeRateMonthDto>(`exchangeRate.copyFromLastMonth?year=${year}&month=${month}`);
   },
 
   listEnabledCurrencies() {

@@ -19,6 +19,7 @@ public class PurchaseOrderAction implements Action {
     private Allow delete = Allow.deny();
     private Allow review = Allow.deny();
     private Allow revoke = Allow.deny();
+    private Allow invalidate = Allow.deny();
     private Allow regenerateContract = Allow.deny();
 
 }

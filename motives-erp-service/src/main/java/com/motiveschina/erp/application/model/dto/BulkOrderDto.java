@@ -5,7 +5,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.application.actions.BulkOrderAction;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
-import com.motiveschina.erp.domain.core.model.CompleteStatus;
+import com.motiveschina.erp.domain.core.model.BudgetProgress;
+import com.motiveschina.erp.domain.core.model.QuotationProgress;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -183,23 +184,12 @@ public class BulkOrderDto {
     private List<BulkOrderItemDto> items;
 
 
-    @Schema(description = "报价状态")
-    private CompleteStatus quotationStatus = CompleteStatus.PENDING;
+    @Schema(description = "报价进度")
+    private QuotationProgress quotationProgress = QuotationProgress.PENDING;
 
 
-    @Schema(description = "预算状态")
-    private CompleteStatus budgetStatus = CompleteStatus.PENDING;
-
-
-    @Schema(description = "排产完成状态")
-    private CompleteStatus scheduleStatus = CompleteStatus.PENDING;
-
-
-    @Schema(description = "生产完成状态")
-    private CompleteStatus productionStatus = CompleteStatus.PENDING;
-
-    @Schema(description = "发货完成状态")
-    private CompleteStatus deliveryStatus = CompleteStatus.PENDING;
+    @Schema(description = "预算进度")
+    private BudgetProgress budgetProgress = BudgetProgress.PENDING;
 
     @Schema(description = "已排产数量")
     private Integer scheduledQty = 0;
@@ -211,6 +201,6 @@ public class BulkOrderDto {
     private Long productionScheduleId;
 
     @Schema(description = "排产汇总")
-    private BulkOrderScheduleSummaryVo scheduleSummary;
+    private BulkOrderScheduleSummaryDto scheduleSummary;
 }
 

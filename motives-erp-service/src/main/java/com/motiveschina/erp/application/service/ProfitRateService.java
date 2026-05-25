@@ -4,8 +4,8 @@ import cn.hutool.core.collection.CollUtil;
 import com.motiveschina.erp.application.converter.ProfitRateConverter;
 import com.motiveschina.erp.application.model.dto.ProfitRateDto;
 import com.motiveschina.erp.application.model.query.ProfitRateQuery;
+import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.sys.profit.ProfitRate;
-import com.motiveschina.erp.domain.sys.profit.ProfitRateBizType;
 import com.motiveschina.erp.domain.sys.profit.ProfitRateRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.user.identity.DingDeptRepository;
@@ -27,7 +27,7 @@ import java.util.Optional;
  *
  * <h3>业务规则</h3>
  * <ul>
- *   <li>规则：同一客户+业务类型时间段不可重叠</li>
+ *   <li>规则：同一客户+货物类型时间段不可重叠</li>
  *   <li>规则：利润率范围 0%~99%</li>
  * </ul>
  */
@@ -45,7 +45,7 @@ public class ProfitRateService {
         var spec = Specifications.query(ProfitRate.class)
             .and(query.getCustomerId() != null, (r, q, b) -> b.equal(r.get(ProfitRate.Fields.customer).get("id"), query.getCustomerId()))
             .and(query.getDepartmentId() != null, (r, q, b) -> b.equal(r.get(ProfitRate.Fields.department).get("id"), query.getDepartmentId()))
-            .and(query.getBizType() != null, (r, q, b) -> b.equal(r.get(ProfitRate.Fields.bizType), ProfitRateBizType.valueOf(query.getBizType())))
+            .and(query.getGoodType() != null, (r, q, b) -> b.equal(r.get(ProfitRate.Fields.goodType), GoodType.valueOf(query.getGoodType())))
             .and(query.getEffectiveDateFrom() != null, (r, q, b) -> b.greaterThanOrEqualTo(r.get(ProfitRate.Fields.effectiveDate), query.getEffectiveDateFrom()))
             .and(query.getEffectiveDateTo() != null, (r, q, b) -> b.lessThanOrEqualTo(r.get(ProfitRate.Fields.effectiveDate), query.getEffectiveDateTo()))
             .getSpec();
@@ -60,7 +60,7 @@ public class ProfitRateService {
     @Transactional(rollbackFor = Exception.class)
     public ProfitRateDto save(ProfitRateDto dto) {
         AssertionUtils.must(dto.getCustomerId() != null, "客户不能为空");
-        AssertionUtils.must(dto.getBizType() != null, "业务类型不能为空");
+        AssertionUtils.must(dto.getGoodType() != null, "货物类型不能为空");
 
         var entity = Optional.ofNullable(dto.getId())
             .map(repository::require)
@@ -78,7 +78,7 @@ public class ProfitRateService {
             entity.setDepartment(null);
         }
 
-        entity.setBizType(ProfitRateBizType.valueOf(dto.getBizType()));
+        entity.setGoodType(GoodType.valueOf(dto.getGoodType()));
         entity.setProfitRate(dto.getProfitRate());
         entity.setEffectiveDate(dto.getEffectiveDate());
         entity.setExpiryDate(dto.getExpiryDate());
@@ -86,13 +86,13 @@ public class ProfitRateService {
 
         entity.validate();
 
-        var overlapping = repository.findOverlappingByCustomerIdAndBizTypeAndDateRange(
+        var overlapping = repository.findOverlappingByCustomerIdAndGoodTypeAndDateRange(
             entity.getCustomer().getId(),
-            entity.getBizType(),
+            entity.getGoodType(),
             entity.getId(),
             entity.getEffectiveDate(),
             entity.getExpiryDate());
-        AssertionUtils.must(CollUtil.isEmpty(overlapping), "该客户在此业务类型时间段已存在利润率配置");
+        AssertionUtils.must(CollUtil.isEmpty(overlapping), "该客户在此货物类型时间段已存在利润率配置");
 
         repository.save(entity);
         return converter.toDto(entity);

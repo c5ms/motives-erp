@@ -54,13 +54,13 @@ class ApplicationArchitectureTest {
     // @ArchTest
     // static final ArchRule converter_should_not_access_converter = ...
 
-    // infra 不应依赖应用层其他模块
+    // infra 不应依赖应用层其他模块（但可以依赖 domain.core.model）
     @ArchTest
     static final ArchRule infra_should_not_depend_on_other_application_layers =
         noClasses().that().resideInAPackage("..infra..")
             .should().dependOnClassesThat()
-            .resideInAnyPackage("..controller..", "..service..", "..manager..", "..converter..","..model..")
-            .because("infra 是应用层基础设施，不应依赖 Controller/Service/Manager/Converter/Model");
+            .resideInAnyPackage("..controller..", "..service..", "..manager..", "..converter..", "..application.model..")
+            .because("infra 是应用层基础设施，不应依赖 Controller/Service/Manager/Converter/应用层Model，但可以依赖 domain.core.model");
 
     // Service 不能直接使用 EntityManager
     @ArchTest

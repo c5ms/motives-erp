@@ -7,6 +7,7 @@ import com.motiveschina.erp.application.model.dto.MaterialBatchDto;
 import com.motiveschina.erp.application.model.dto.PurchaseOrderEntryDto;
 import com.motiveschina.erp.application.model.dto.MaterialReceiptDto;
 import com.motiveschina.erp.application.model.vo.*;
+import com.motiveschina.erp.domain.core.model.SettlementProgress;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderEntry;
 import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
@@ -46,9 +47,13 @@ public class MaterialReceiptConverter {
             dto.setOrderNo(orderVo.getNo());
             dto.setPurchaseOrder(orderVo);
         }
+        if (receipt.getPurchaseSettlement() != null) {
+            dto.setPurchaseSettlement(BeanUtil.copyProperties(receipt.getPurchaseSettlement(), PurchaseSettlementVo.class));
+        }
         dto.setItems(CollectionUtil.emptyIfNull(receipt.getItems()).stream().map(this::toBatchDto).toList());
         dto.setDeliveryInfos(buildDeliveryInfos(receipt));
         dto.setReceiveStatus(receipt.getReceiveStatus());
+        dto.setSettlementProgress(receipt.getSettlementProgress());
         dto.setAction(actionManager.getPermission(receipt, MaterialReceiptAction.class));
         return dto;
     }

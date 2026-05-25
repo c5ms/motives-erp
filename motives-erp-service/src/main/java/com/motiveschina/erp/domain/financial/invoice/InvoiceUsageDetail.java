@@ -2,12 +2,7 @@ package com.motiveschina.erp.domain.financial.invoice;
 
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -26,7 +21,9 @@ public class InvoiceUsageDetail extends AbstractDomainRoot {
     @Column(name = "invoice_id")
     private Long invoiceId;
 
-    /** 使用发票金额(含税) */
+    /**
+     * 使用发票金额(含税)
+     */
     @Column(name = "used_amount_with_tax", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal usedAmountWithTax;
 }

@@ -71,6 +71,22 @@ public class StyleDto {
     @Schema(description = "备注说明")
     private String remark;
 
+    @Size(max = 50)
+    @Schema(description = "HS编码")
+    private String hsCode;
+
+    @Size(max = 500)
+    @Schema(description = "规格型号描述")
+    private String gdsModelDesc;
+
+    @Size(max = 20)
+    @Schema(description = "海关单位")
+    private String customsUnit;
+
+    @Size(max = 50)
+    @Schema(description = "境内货源地")
+    private String domesticSource;
+
     @Schema(description = "款式图文件ID")
     private Long styleImageFileId;
 

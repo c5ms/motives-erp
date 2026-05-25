@@ -26,11 +26,11 @@ const purchaseRequestApi = {
   revoke(id: number) {
     return client.post<PurchaseRequestDto>(`purchaseRequest.revoke?id=${id}`);
   },
-  saveItem(orderId: number, item: PurchaseRequestItemDto) {
-    return client.post<PurchaseRequestItemDto>(`purchaseRequest.saveItem?orderId=${orderId}`, item);
+  saveItem(requestId: number, item: PurchaseRequestItemDto) {
+    return client.post<PurchaseRequestItemDto>(`purchaseRequest.saveItem?requestId=${requestId}`, item);
   },
-  deleteItem(orderId: number, itemId: number) {
-    return client.post<void>(`purchaseRequest.deleteItem?orderId=${orderId}&itemId=${itemId}`);
+  deleteItem(requestId: number, itemId: number) {
+    return client.post<void>(`purchaseRequest.deleteItem?requestId=${requestId}&itemId=${itemId}`);
   },
 };
 

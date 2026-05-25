@@ -36,9 +36,9 @@
       <template #data>
         <el-table :data="scheduleGrid.rows" height="100%" highlight-current-row row-key="id" border @current-change="(selection: PurchaseScheduleDto) => (current = selection)">
           <el-table-column label="ID" prop="id" align="center" width="60" />
-          <el-table-column label="大货订单/采购单" min-width="140" v-slot="{ row }">
+          <el-table-column label="大货订单/采购申请" min-width="140" v-slot="{ row }">
             <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no" />
-            <material-purchase-order-link v-if="row.purchaseOrder?.no" :no="row.purchaseOrder.no" />
+            <purchase-request-link v-if="row.purchaseRequest?.no" :no="row.purchaseRequest.no" />
           </el-table-column>
           <el-table-column label="客户" prop="customer.shortName" min-width="100" />
           <el-table-column label="PO号" prop="bulkOrder.po" width="120" :formatter="formatPo" />
@@ -48,7 +48,7 @@
           <el-table-column label="供应商" prop="supplier.shortName" min-width="120" />
           <el-table-column label="开票品名" prop="material.invoiceName" min-width="150" show-overflow-tooltip />
           <el-table-column label="物料类型" prop="material.category" min-width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)" />
-          <el-table-column label="客户指定" prop="isCustomerSpecified" width="90" align="center" :formatter="appGridFormatter.yesOrNo('客户指定', '自主开发')" />
+          <el-table-column label="客户指定" prop="isCustomerSpecified" width="90" align="center" :formatter="appGridFormatter.boolean('客户指定', '自主开发')" />
           <el-table-column label="供应商品号" prop="material.supplierArticle" width="120" show-overflow-tooltip />
           <el-table-column label="客户品号" prop="material.customerArticle" width="120" show-overflow-tooltip />
           <el-table-column label="规格" prop="material.specification" width="100" show-overflow-tooltip />

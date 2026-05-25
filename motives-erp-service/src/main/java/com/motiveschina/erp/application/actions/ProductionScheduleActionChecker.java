@@ -2,7 +2,7 @@ package com.motiveschina.erp.application.actions;
 
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleStatus;
-import com.motiveschina.erp.domain.core.model.CompleteStatus;
+import com.motiveschina.erp.domain.core.model.MaterialCheckProgress;
 import com.motiveschina.erp.framework.core.action.AbstractActionChecker;
 import com.motiveschina.erp.framework.core.action.Allow;
 import org.springframework.stereotype.Component;
@@ -32,7 +32,7 @@ public class ProductionScheduleActionChecker extends AbstractActionChecker<Produ
         boolean isDraft = status == ProductionScheduleStatus.DRAFT;
         boolean isEffective = status == ProductionScheduleStatus.EFFECTIVE;
         boolean isContracted = status == ProductionScheduleStatus.CONTRACTED;
-        boolean stockStatusPending = schedule.getStockStatus() == CompleteStatus.PENDING;
+        boolean materialCheckPending = schedule.getMaterialCheckProgress() == MaterialCheckProgress.PENDING;
 
         return new ProductionScheduleAction()
             .setSubmit(Allow.allowWhen(isDraft, "只有草稿状态可以提交排产"))
@@ -42,7 +42,7 @@ public class ProductionScheduleActionChecker extends AbstractActionChecker<Produ
             .setSplit(Allow.allowWhen(isDraft, "只有草稿状态可以拆分排产。如需更换工厂请使用调厂功能"))
             .setDelete(Allow.allowWhen(isDraft || isEffective, "只有草稿或生效状态可以删除排产"))
             .setCreateContract(Allow.allowWhen(isEffective, "只有生效状态可以签合同"))
-            .setCreateMaterialReturn(Allow.allowWhen((isEffective || isContracted) && stockStatusPending,
+            .setCreateMaterialReturn(Allow.allowWhen((isEffective || isContracted) && materialCheckPending,
                 "只有生效或已签合同且核料未完成时可以创建核料单"))
             .setReport(Allow.allowWhen(isEffective || isContracted, "只有生效或已签合同状态可以报工"));
     }

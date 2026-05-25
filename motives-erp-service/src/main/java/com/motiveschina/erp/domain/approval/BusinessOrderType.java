@@ -1,7 +1,3 @@
-package com.motiveschina.erp.domain.approval;
-
-import com.motiveschina.erp.application.common.DingProperties;
-import com.motiveschina.erp.framework.core.DomainEnum;
 
 public enum BusinessOrderType implements DomainEnum {
     PURCHASE_ORDER,

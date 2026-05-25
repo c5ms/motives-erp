@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.controller;
 
-import com.motiveschina.erp.application.model.dto.DeliveryBookingSettlementDto;
+import com.motiveschina.erp.application.model.dto.LogisticsSettlementDto;
 import com.motiveschina.erp.application.model.dto.LogisticsBillRequestDeptDto;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementDto;
 import com.motiveschina.erp.application.model.dto.OtherFeeSimpleDto;
@@ -232,25 +232,25 @@ public class PaymentRequestController {
     }
 
     @Operation(summary = "查询可添加的船务费结算单")
-    @GetMapping("paymentRequest.listAvailableDeliveryBookingSettlements")
-    public List<DeliveryBookingSettlementDto> listAvailableDeliveryBookingSettlements(
+    @GetMapping("paymentRequest.listAvailableLogisticsSettlements")
+    public List<LogisticsSettlementDto> listAvailableLogisticsSettlements(
         @Parameter(description = "付款申请ID") @RequestParam Long paymentRequestId) {
-        return service.listAvailableDeliveryBookingSettlements(paymentRequestId);
+        return service.listAvailableLogisticsSettlements(paymentRequestId);
     }
 
     @Operation(summary = "添加船务费结算单")
-    @PostMapping("paymentRequest.addDeliveryBookingSettlement")
-    public PaymentRequestDto addDeliveryBookingSettlement(
+    @PostMapping("paymentRequest.addLogisticsSettlement")
+    public PaymentRequestDto addLogisticsSettlement(
         @Parameter(description = "付款申请ID") @RequestParam Long paymentRequestId,
         @Parameter(description = "结算单ID") @RequestParam Long settlementId) {
-        return service.addDeliveryBookingSettlement(paymentRequestId, settlementId);
+        return service.addLogisticsSettlement(paymentRequestId, settlementId);
     }
 
     @Operation(summary = "移除船务费结算单")
-    @PostMapping("paymentRequest.removeDeliveryBookingSettlement")
-    public PaymentRequestDto removeDeliveryBookingSettlement(
+    @PostMapping("paymentRequest.removeLogisticsSettlement")
+    public PaymentRequestDto removeLogisticsSettlement(
         @Parameter(description = "付款申请ID") @RequestParam Long paymentRequestId,
         @Parameter(description = "结算单ID") @RequestParam Long settlementId) {
-        return service.removeDeliveryBookingSettlement(paymentRequestId, settlementId);
+        return service.removeLogisticsSettlement(paymentRequestId, settlementId);
     }
 }

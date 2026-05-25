@@ -2,11 +2,11 @@
   <app-page :is-loading="detail.isLoading" :is-ready="detail.isReady" use-scrollbar>
     <hero-header :title="detail.data!.no ?? '新建物料采购单'">
       <template #meta>
-        <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="detail.data!.category" text />
+        <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="detail.data!.category" />
       </template>
       <template #stats>
         <hero-stat label="状态">
-          <app-dict-render :dictionary="SysDictionary.PurchaseRequestStatus" :value="detail.data!.status" text />
+          <app-dict-render :dictionary="SysDictionary.PurchaseRequestStatus" :value="detail.data!.status" />
         </hero-stat>
       </template>
     </hero-header>
@@ -88,7 +88,7 @@
         </app-panel>
       </div>
 
-      <material-purchase-order-items :order="detail.data!" @saved="loadDetail()" />
+      <purchase-request-items :order="detail.data!" @saved="loadDetail()" />
     </div>
 
     <style-select-window v-model="showChangeStyleDialog" @change="handleStyleChange" />

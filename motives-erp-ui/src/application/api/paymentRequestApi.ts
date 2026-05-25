@@ -3,7 +3,7 @@ import type { PaymentRequestDto } from '@/application/model/dto/PaymentRequestDt
 import type { PaymentRequestQuery } from '@/application/model/query/PaymentRequestQuery';
 import type { PurchaseSettlementDto } from '@/application/model/dto/PurchaseSettlementDto';
 import type { ProductionSettlementDto } from '@/application/model/dto/ProductionSettlementDto';
-import type { DeliveryBookingSettlementDto } from '@/application/model/dto/DeliveryBookingSettlementDto';
+import type { LogisticsSettlementDto } from '@/application/model/dto/LogisticsSettlementDto';
 import type { PurchaseOrderDto } from '@/application/model/dto/PurchaseOrderDto';
 import type { ProductionContractDto } from '@/application/model/dto/ProductionContractDto';
 import type { PaymentRequestContractAdvanceGroupDto } from '@/application/model/dto/PaymentRequestContractAdvanceGroupDto';
@@ -135,18 +135,18 @@ create(biz: string, companyId: number, payeeId: number, currency: string, paymen
     return client.post<PaymentRequestDto>(`paymentRequest.removeLogisticsDeptFee?paymentRequestId=${paymentRequestId}&deptFeeId=${deptFeeId}`);
   },
 
-  listAvailableDeliveryBookingSettlements(paymentRequestId: number) {
-    return client.get<DeliveryBookingSettlementDto[]>('paymentRequest.listAvailableDeliveryBookingSettlements', {
+  listAvailableLogisticsSettlements(paymentRequestId: number) {
+    return client.get<LogisticsSettlementDto[]>('paymentRequest.listAvailableLogisticsSettlements', {
       paymentRequestId,
     });
   },
 
-  addDeliveryBookingSettlement(paymentRequestId: number, settlementId: number) {
-    return client.post<PaymentRequestDto>(`paymentRequest.addDeliveryBookingSettlement?paymentRequestId=${paymentRequestId}&settlementId=${settlementId}`);
+  addLogisticsSettlement(paymentRequestId: number, settlementId: number) {
+    return client.post<PaymentRequestDto>(`paymentRequest.addLogisticsSettlement?paymentRequestId=${paymentRequestId}&settlementId=${settlementId}`);
   },
 
-  removeDeliveryBookingSettlement(paymentRequestId: number, settlementId: number) {
-    return client.post<PaymentRequestDto>(`paymentRequest.removeDeliveryBookingSettlement?paymentRequestId=${paymentRequestId}&settlementId=${settlementId}`);
+  removeLogisticsSettlement(paymentRequestId: number, settlementId: number) {
+    return client.post<PaymentRequestDto>(`paymentRequest.removeLogisticsSettlement?paymentRequestId=${paymentRequestId}&settlementId=${settlementId}`);
   },
 
   listAvailableOtherFees(paymentRequestId: number) {

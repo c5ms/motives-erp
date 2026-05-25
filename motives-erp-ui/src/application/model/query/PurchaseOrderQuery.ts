@@ -6,7 +6,6 @@ export interface PurchaseOrderQuery {
   purpose?: string;
   companyId?: number;
   status?: string;
-  settlementStatus?: string;
   no?: string;
   hasReceipt?: boolean;
 }

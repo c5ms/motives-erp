@@ -17,7 +17,7 @@ import java.util.List;
  * 功能角色实体。
  * 定义一组功能权限的集合，用于RBAC权限控制。
  * 用户通过关联UserRole获得对应角色的所有权限。
- * 
+ * <p>
  * 核心概念：
  * - 功能角色是权限的集合，非业务岗位概念
  * - 与PurchasePosition区分：Role管理功能权限，PurchasePosition管理业务职责

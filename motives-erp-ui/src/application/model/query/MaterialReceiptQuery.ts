@@ -2,9 +2,10 @@ export interface MaterialReceiptQuery {
   no?: string;
   keyword?: string;
   status?: string;
-  receiveStatus?: string;
-  isSettled?: boolean;
+  isOwnTransport?: boolean;
+  settlementProgress?: string;
   bulkOrderNo?: string;
   styleId?: number;
   supplierId?: number;
+  receiveStatus?: string;
 }

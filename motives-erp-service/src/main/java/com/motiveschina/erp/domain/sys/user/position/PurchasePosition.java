@@ -9,7 +9,7 @@ import lombok.experimental.FieldNameConstants;
 /**
  * 采购岗位实体。
  * 定义采购业务中的岗位角色，用于业务职责分配和数据权限过滤。
- * 
+ * <p>
  * 核心概念：
  * - 采购岗位是业务职责概念，非功能权限概念
  * - 与Role区分：PurchasePosition管理业务职责，Role管理功能权限

@@ -18,7 +18,7 @@ export interface GarmentInvoiceCounterpartItemDto {
   unitPrice?: number;
   counterpartAmount?: number;
   counterpartUnitPrice?: number;
-  invoiceStatus?: string;
+  invoiceProgress?: string;
   invoicedAmount?: number;
   invoiceNos?: Array<string>;
   remark?: string;

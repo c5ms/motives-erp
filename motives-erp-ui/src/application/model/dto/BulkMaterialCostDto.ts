@@ -1,6 +1,6 @@
 import type { BulkMaterialCostFreightDto } from '@/application/model/dto/BulkMaterialCostFreightDto.ts';
 import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
-import type { BulkCostDto } from '@/application/model/dto/BulkCostDto.ts';
+import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto.ts';
 import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
@@ -16,7 +16,7 @@ export interface BulkMaterialCostDto {
   id?: number;
   bulkShipmentCostId?: number;
   bulkShipmentId?: number;
-  bulkShipment?: Partial<BulkCostDto>;
+  bulkShipment?: Partial<BulkShipmentDto>;
   consumeQty?: number;
   ledgerQty?: number;
   conversionRate?: number;
@@ -24,7 +24,6 @@ export interface BulkMaterialCostDto {
   baseUnit?: string;
   invoiceUnitPrice?: number;
   consumeAmount?: number;
-  consumeAmountWithoutTax?: number;
   consumeAmountUsd?: number;
   currency?: string;
   materialColor?: string;

@@ -37,11 +37,15 @@ public class InvoiceMatchRequest extends AbstractDomainRoot {
     @Column(name = "settlement_total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal settlementTotalAmount = BigDecimal.ZERO;
 
-    /** 发票总金额 */
+    /**
+     * 发票总金额
+     */
     @Column(name = "invoice_total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal invoiceTotalAmount = BigDecimal.ZERO;
 
-    /** 已匹配发票总额 */
+    /**
+     * 已匹配发票总额
+     */
     @Column(name = "matched_invoice_total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal matchedInvoiceTotalAmount = BigDecimal.ZERO;
 

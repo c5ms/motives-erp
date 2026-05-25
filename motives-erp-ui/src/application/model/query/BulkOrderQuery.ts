@@ -5,6 +5,4 @@ export interface BulkOrderQuery {
   status?: string;
   styleId?: number;
   factoryId?: number;
-  scheduleStatus?: string;
-  productionStatus?: string;
 }

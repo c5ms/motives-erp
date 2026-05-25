@@ -23,14 +23,11 @@
         <app-grid-param label="往来账户">
           <company-select v-model="contractGridParams.query.companyId" clearable placeholder="全部" />
         </app-grid-param>
-        <app-grid-param label="合同状态">
+        <app-grid-param label="采购状态">
           <app-dict-select v-model="contractGridParams.query.status" :dictionary="SysDictionary.PurchaseOrderStatus" clearable placeholder="全部" />
         </app-grid-param>
-        <app-grid-param label="结算状态">
-          <app-dict-select v-model="contractGridParams.query.settlementStatus" :dictionary="SysDictionary.SettlementStatus" clearable placeholder="全部" />
-        </app-grid-param>
-        <app-grid-param label="合同编号">
-          <el-input v-model.trim="contractGridParams.query.no" clearable placeholder="请输入合同编号" />
+        <app-grid-param label="采购编号">
+          <el-input v-model.trim="contractGridParams.query.no" clearable placeholder="请输入采购编号" />
         </app-grid-param>
       </template>
 
@@ -45,59 +42,51 @@
 
       <template #data>
         <el-table :data="contractGrid.rows" border show-overflow-tooltip>
-          <el-table-column label="合同编号" prop="no" width="140" :formatter="appGridFormatter.link(handleOpenContract)" />
-          <el-table-column label="往来账户" width="120">
+          <el-table-column label="采购单号" prop="no" width="140" :formatter="appGridFormatter.link(handleOpenContract)" />
+          <el-table-column label="状态" width="90" align="center" v-slot="{row}">
+            <app-dict-render :dictionary="SysDictionary.PurchaseOrderStatus" :value="row.status" />
+          </el-table-column>
+          <el-table-column label="供应商" width="130" prop="supplier.shortName" />
+
+          <el-table-column label="客户" width="130" prop="customer.shortName" />
+          <el-table-column label="税率" prop="taxRate" width="70" align="center" :formatter="appGridFormatter.percent()"/>
+          <el-table-column label="金额" width="100" align="right">
+            <template #default="{ row }">
+              <span class="text-orange-600 font-bold">
+                {{ utils.formatter.money(row.totalAmountWithTax) || '-' }}
+              </span>
+            </template>
+          </el-table-column>
+          <el-table-column label="币种" width="70" align="center">
+            <template #default="{ row }">
+              <app-dict-render :dictionary="BizDictionary.Currency" :value="row.currency" />
+            </template>
+          </el-table-column>
+          <el-table-column label="物料大类" width="90" align="center">
+            <template #default="{ row }">
+              <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="row.materialCategory" />
+            </template>
+          </el-table-column>
+          <el-table-column label="客户指定" width="100" prop="isCustomerSpecified" align="center" :formatter="appGridFormatter.boolean('客户指定', '自主开发')"/>
+          <el-table-column label="采购原因" width="90" align="center">
+            <template #default="{ row }">
+              <app-dict-render :dictionary="SysDictionary.PurchasePurpose" :value="row.purpose" />
+            </template>
+          </el-table-column>
+          <el-table-column label="采购地域" prop="supplier.region" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.Region)"/>
+          <el-table-column label="付款方式" width="90" align="center">
+            <template #default="{ row }">
+              <app-dict-render :dictionary="BizDictionary.PaymentMethod" :value="row.paymentMethod" />
+            </template>
+          </el-table-column>
+          <el-table-column label="价格条款" width="90" align="center">
+            <template #default="{ row }">
+              <app-dict-render :dictionary="SysDictionary.Incoterms" :value="row.incoterms" />
+            </template>
+          </el-table-column>
+          <el-table-column label="往来账户" width="100">
             <template #default="{ row }">
               {{ row.company?.shortName || '-' }}
-            </template>
-          </el-table-column>
-          <el-table-column label="供应商" prop="supplier.shortName" width="120" />
-          <el-table-column label="客户" prop="customer.shortName" width="120" />
-          <el-table-column label="物料大类" width="80" align="center">
-            <template #default="{ row }">
-              <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="row.materialCategory" text />
-            </template>
-          </el-table-column>
-          <el-table-column label="客户指定" width="80" align="center">
-            <template #default="{ row }">
-              <app-tag v-if="row.isCustomerSpecified" type="warning" text>客户指定</app-tag>
-              <app-tag v-else type="success" text>自主采购</app-tag>
-            </template>
-          </el-table-column>
-          <el-table-column label="采购原因" width="80" align="center">
-            <template #default="{ row }">
-              <app-dict-render :dictionary="SysDictionary.PurchasePurpose" :value="row.purpose" text />
-            </template>
-          </el-table-column>
-          <el-table-column label="金额信息" width="250" align="right">
-            <template #default="{ row }">
-              <div class="leading-tight">
-                <div class="flex justify-end items-center gap-1">
-                  <span class="text-orange-600 font-bold">
-                    {{ utils.formatter.money(row.totalAmountWithTax, { currency: row.currency }) || '-' }}
-                  </span>
-                  <app-dict-render :dictionary="BizDictionary.Currency" :value="row.currency" text />
-                </div>
-                <div class="flex justify-end items-center gap-2 text-xs text-gray-500 mt-0.5">
-                  <span>不含税: {{ utils.formatter.money(row.totalAmount, { currency: row.currency }) || '-' }}</span>
-                  <span>税额: {{ utils.formatter.money(row.taxAmount, { currency: row.currency }) || '-' }}</span>
-                </div>
-              </div>
-            </template>
-          </el-table-column>
-          <el-table-column label="合同状态" width="80" align="center">
-            <template #default="{ row }">
-              <app-dict-render :dictionary="SysDictionary.PurchaseOrderStatus" :value="row.status" />
-            </template>
-          </el-table-column>
-          <el-table-column label="结算状态" width="80" align="center">
-            <template #default="{ row }">
-              <app-dict-render :dictionary="SysDictionary.SettlementStatus" :value="row.settlementStatus" />
-            </template>
-          </el-table-column>
-          <el-table-column label="付款方式" width="80" align="center">
-            <template #default="{ row }">
-              <app-dict-render :dictionary="BizDictionary.PaymentMethod" :value="row.paymentMethod" text />
             </template>
           </el-table-column>
           <el-table-column label="签订日期" prop="signingDate" width="100" />
@@ -106,11 +95,12 @@
               {{ row.createAt ? utils.formatter.date(row.createAt, 'YYYY-MM-DD') : '-' }}
             </template>
           </el-table-column>
-          <el-table-column label="操作" width="120" fixed="right" align="center">
+          <el-table-column label="操作" width="90" fixed="right" align="center">
             <template #default="{ row }">
               <el-button-group size="small">
-                <el-button :disabled="!row.$action?.review" :icon="Check" type="warning" @click="handleReviewContract(row)" />
-                <el-button :icon="CopyDocument" type="primary" @click="handleCopyContract(row)" />
+                <el-tooltip content="复制采购单信息创建新单" placement="top">
+                  <el-button :icon="CopyDocument" type="primary" @click="handleCopyContract(row)" />
+                </el-tooltip>
                 <el-button :disabled="!row.$action?.delete" :icon="Delete" type="danger" @click="handleDeleteContract(row)" />
               </el-button-group>
             </template>
@@ -124,6 +114,7 @@
     <app-editor-view :editor="contractCreator" show-logs @save="saveContract">
       <el-form ref="ContractCreateForm" :model="contractCreator.data" label-width="8em" @submit.prevent>
         <div class="p-4 pr-8">
+          <div class="text-gray-600 text-sm font-medium mb-3 border-b border-gray-200 pb-1">主体信息</div>
           <el-form-item :rules="[{ required: true, message: '往来帐户必填' }]" label="往来帐户" prop="companyId">
             <company-select v-model="contractCreator.data.companyId" :disabled="contractCreator.isEdit" placeholder="请选择往来帐户" />
           </el-form-item>
@@ -133,9 +124,11 @@
           <el-form-item :rules="[{ required: true, message: '客户必填' }]" label="客户" prop="customerId">
             <customer-select-v2 v-model="contractCreator.data.customerId" :disabled="contractCreator.isEdit" placeholder="请选择客户" />
           </el-form-item>
-          <el-form-item :rules="[{ required: true, message: '合同币种必填' }]" label="合同币种" prop="currency">
-            <app-dict-select v-model="contractCreator.data.currency" :dictionary="BizDictionary.Currency" :disabled="contractCreator.isEdit" placeholder="请选择合同币种" />
+          <el-form-item :rules="[{ required: true, message: '采购币种必填' }]" label="采购币种" prop="currency">
+            <app-dict-select v-model="contractCreator.data.currency" :dictionary="BizDictionary.Currency" :disabled="contractCreator.isEdit" placeholder="请选择采购币种" />
           </el-form-item>
+
+          <div class="text-gray-600 text-sm font-medium mb-3 mt-4 border-b border-gray-200 pb-1">采购属性</div>
           <el-form-item :rules="[{ required: true, message: '物料大类必填' }]" label="物料大类" prop="materialCategory">
             <app-dict-select v-model="contractCreator.data.materialCategory" :dictionary="SysDictionary.MaterialCategory" :disabled="contractCreator.isEdit" placeholder="请选择物料大类" />
           </el-form-item>
@@ -145,23 +138,27 @@
           <el-form-item :rules="[{ required: true, message: '采购原因必填' }]" label="采购原因" prop="purpose">
             <app-dict-select v-model="contractCreator.data.purpose" :dictionary="SysDictionary.PurchasePurpose" :disabled="contractCreator.isEdit" placeholder="请选择采购原因" />
           </el-form-item>
-          <el-form-item :rules="[{ required: true, message: '合同账期必填' }]" label="合同账期" prop="paymentTerm">
-            <el-input v-model.trim="contractCreator.data.paymentTerm" :disabled="contractCreator.isEdit" maxlength="50" placeholder="请输入合同账期" />
+
+          <div class="text-gray-600 text-sm font-medium mb-3 mt-4 border-b border-gray-200 pb-1">条款信息</div>
+          <el-form-item :rules="[{ required: true, message: '采购账期必填' }]" label="采购账期" prop="paymentTerm">
+            <el-input v-model.trim="contractCreator.data.paymentTerm" :disabled="contractCreator.isEdit" maxlength="50" style="width: 200px" placeholder="如：月结30天" />
           </el-form-item>
           <el-form-item :rules="[{ required: true, message: '价格条款必填' }]" label="价格条款" prop="incoterms">
             <app-dict-select v-model="contractCreator.data.incoterms" :dictionary="SysDictionary.Incoterms" :disabled="contractCreator.isEdit" placeholder="请选择价格条款" />
           </el-form-item>
+          <el-form-item label="采购条款" prop="clauseId">
+            <clause-select v-model="contractCreator.data.clauseId" :disabled="contractCreator.isEdit" :type="ClauseType.PURCHASE_CONTRACT.name" placeholder="请选择采购条款" @change="handleClauseChange" />
+          </el-form-item>
+
+          <div class="text-gray-600 text-sm font-medium mb-3 mt-4 border-b border-gray-200 pb-1">其他信息</div>
           <el-form-item label="对色光源" prop="lightSource">
-            <el-input v-model.trim="contractCreator.data.lightSource" :disabled="contractCreator.isEdit" maxlength="50" placeholder="请输入对色光源" />
+            <el-input v-model.trim="contractCreator.data.lightSource" :disabled="contractCreator.isEdit" maxlength="50" style="width: 200px" placeholder="如：D65光源" />
           </el-form-item>
           <el-form-item label="签约地点" prop="signingPlace">
-            <el-input v-model.trim="contractCreator.data.signingPlace" :disabled="contractCreator.isEdit" clearable maxlength="50" placeholder="请输入签约地点" />
+            <el-input v-model.trim="contractCreator.data.signingPlace" :disabled="contractCreator.isEdit" clearable maxlength="50" style="width: 200px" placeholder="请输入签约地点" />
           </el-form-item>
           <el-form-item label="签订日期" prop="signingDate">
             <el-date-picker v-model="contractCreator.data.signingDate" :disabled="contractCreator.isEdit" clearable placeholder="请选择签订日期" type="date" value-format="YYYY-MM-DD" />
-          </el-form-item>
-          <el-form-item label="合同条款" prop="clauseId">
-            <clause-select v-model="contractCreator.data.clauseId" :disabled="contractCreator.isEdit" :type="ClauseType.PURCHASE_CONTRACT.name" placeholder="请选择合同条款" @change="handleClauseChange" />
           </el-form-item>
         </div>
       </el-form>
@@ -175,15 +172,13 @@
 </template>
 
 <script lang="ts" setup>
-import { useTemplateRef, onMounted, ref, watch } from 'vue';
+import { onMounted, useTemplateRef } from 'vue';
 import type { FormInstance } from 'element-plus';
 import { Check, CopyDocument, Delete, Plus, RefreshLeft, Search } from '@element-plus/icons-vue';
 import useDataEditor from '@/framework/util/useDataEditor.ts';
 import purchaseOrderApi from '@/application/api/purchaseOrderApi.ts';
-import purchasePositionApi from '@/application/api/purchasePositionApi.ts';
 import type { PurchaseOrderDto } from '@/application/model/dto/PurchaseOrderDto.ts';
 import type { PurchaseOrderQuery } from '@/application/model/query/PurchaseOrderQuery.ts';
-import type { PurchasePositionDto } from '@/application/model/dto/PurchasePositionDto';
 import useDataGrid from '@/framework/util/useDataGrid.ts';
 import AppGridView from '@/framework/component/AppGridView.vue';
 import Notifier from '@/framework/util/Notifier.ts';
@@ -317,25 +312,9 @@ const handleCopyContract = (contract: PurchaseOrderDto) => {
     signingDate: contract.signingDate,
     paymentTerm: contract.paymentTerm,
     paymentMethod: contract.paymentMethod,
-    taxRate: contract.taxRate,
+    taxRate: contract.taxRate
   };
   contractCreator.edit(copyData);
-};
-
-const handleReviewContract = async (contract: PurchaseOrderDto) => {
-  if (!contract.$action?.review) {
-    Notifier.messageWarning('只有草稿或撤销状态的采购单可以审批');
-    return;
-  }
-  await Notifier.messageConfirm('确认提交该采购单进行审批吗？');
-  try {
-    contractGrid.startLoading();
-    await purchaseOrderApi.review(contract.id!);
-    Notifier.messageSuccess('采购单已提交审批');
-    await queryContract();
-  } finally {
-    contractGrid.finishLoading();
-  }
 };
 
 onQuickAction(SystemConsts.quick_action_create_purchase_order, async (contractData: any) => {
@@ -347,7 +326,7 @@ onQuickAction(SystemConsts.quick_action_create_purchase_order, async (contractDa
     materialCategory: contractData.materialCategory,
     isCustomerSpecified: contractData.isCustomerSpecified,
     paymentMethod: contractData.paymentMethod,
-    paymentTerm: contractData.paymentTerm,
+    paymentTerm: contractData.paymentTerm
   });
 });
 

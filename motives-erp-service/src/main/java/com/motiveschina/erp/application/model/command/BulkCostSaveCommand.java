@@ -26,7 +26,7 @@ public class BulkCostSaveCommand {
     private BigDecimal commissionRate2;
 
     @Schema(description = "出口报关日期")
-    private LocalDate customsDeclarationDate;
+    private LocalDate customsAcceptanceDate;
 
     @Schema(description = "其他杂费（美元）")
     private BigDecimal otherCost;

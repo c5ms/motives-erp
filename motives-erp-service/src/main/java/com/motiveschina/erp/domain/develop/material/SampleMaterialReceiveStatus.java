@@ -9,10 +9,16 @@ import com.motiveschina.erp.framework.core.DomainEnum;
  * </p>
  */
 public enum SampleMaterialReceiveStatus implements DomainEnum {
-    /** 待收货 - 等待物料到达 */
+    /**
+     * 待收货 - 等待物料到达
+     */
     PENDING_RECEIVE,
-    /** 已收货 - 物料已入库 */
+    /**
+     * 已收货 - 物料已入库
+     */
     RECEIVED,
-    /** 已完成 - 收货完毕，流程结束 */
+    /**
+     * 已完成 - 收货完毕，流程结束
+     */
     COMPLETED
 }

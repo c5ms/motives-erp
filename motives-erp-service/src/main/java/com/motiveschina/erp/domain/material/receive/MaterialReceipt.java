@@ -1,15 +1,10 @@
 package com.motiveschina.erp.domain.material.receive;
 
-import com.motiveschina.erp.domain.core.model.CompleteStatus;
-import com.motiveschina.erp.domain.core.model.InvoiceProgress;
-import com.motiveschina.erp.domain.material.receive.MaterialReceiptReceiveStatus;
-import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
-import com.motiveschina.erp.domain.purchase.order.PurchasePurpose;
-import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlement;
-import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.model.*;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
-import com.motiveschina.erp.domain.core.model.MaterialCategory;
+import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlement;
+import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
@@ -21,7 +16,6 @@ import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 import org.apache.commons.collections4.CollectionUtils;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -98,29 +92,15 @@ public class MaterialReceipt extends AbstractDomainRoot {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "receive_status", length = 20)
-    private MaterialReceiptReceiveStatus receiveStatus = MaterialReceiptReceiveStatus.PENDING;
+    private MaterialReceiveStatus receiveStatus = MaterialReceiveStatus.PENDING;
+
+    // ==================== 进度字段 ====================
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "shipment_status", length = 20)
-    private CompleteStatus shipmentStatus = CompleteStatus.NA;
+    @Column(name = "settlement_progress", length = 20)
+    private SettlementProgress settlementProgress = SettlementProgress.PENDING;
 
-    // 是否我司负责运输
-    @Column(name = "is_own_transport")
-    private Boolean isOwnTransport = false;
-
-    @Column(name = "is_settled")
-    private Boolean isSettled = false;
-
-    // 已对应发票金额
-    @Column(name = "invoiced_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal invoicedAmount = BigDecimal.ZERO;
-
-    // 开票状态：未开票、部分开票、全部开票
-    @Enumerated(EnumType.STRING)
-    @Column(name = "invoice_status", length = 20)
-    private InvoiceProgress invoiceStatus = InvoiceProgress.NONE;
-
-    // ==================== 收料明细 ====================
+    // ==================== 收料明细 =====  ===============
 
     @OneToMany(mappedBy = "materialReceipt", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MaterialBatch> items = new ArrayList<>();
@@ -158,23 +138,4 @@ public class MaterialReceipt extends AbstractDomainRoot {
         return CollectionUtils.isEmpty(this.items);
     }
 
-    public void calculateShipmentStatus() {
-        if (items == null || items.isEmpty()) {
-            this.shipmentStatus = CompleteStatus.NA;
-            return;
-        }
-        if (items.stream().allMatch(item -> item.getShipmentStatus() == CompleteStatus.NA)) {
-            this.shipmentStatus = CompleteStatus.NA;
-            return;
-        }
-        if (items.stream().allMatch(item -> item.getShipmentStatus() == CompleteStatus.COMPLETED)) {
-            this.shipmentStatus = CompleteStatus.COMPLETED;
-            return;
-        }
-        if (items.stream().allMatch(item -> item.getShipmentStatus() == CompleteStatus.PENDING)) {
-            this.shipmentStatus = CompleteStatus.PENDING;
-            return;
-        }
-        this.shipmentStatus = CompleteStatus.ONGOING;
-    }
 }

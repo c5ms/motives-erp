@@ -18,6 +18,7 @@ import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * 审批管理器
@@ -44,15 +45,23 @@ public class ReviewManager {
      */
     @SuppressWarnings("unchecked")
     public void startReview(AbstractDomainRoot entity) {
-        var approval = handlers.stream()
-            .filter(handler -> handler.supports(entity))
-            .findFirst()
-            .map(handler -> (ReviewHandler<AbstractDomainRoot>) handler)
-            .map(handler -> handler.startReview(entity))
-            .orElseThrow(() -> BusinessException.of("触发审批失败"));
+        var handler = getHandler(entity).orElseThrow(() -> BusinessException.of("触发审批失败"));
+
+        if(dingProperties.isAutoApprovePass()){
+            handler.agree(entity);
+            return;
+        }
+
+        var approval = handler.toDingApproval(entity);
+        var formValues = handler.toDingForm(entity);
+
+        var processInstanceId = dingClient.startProcessInstance(approval.getProcessCode(), approval.getOriginatorUserId(), approval.getOriginatorDeptId(), formValues);
+        approval.setProcessInstanceId(processInstanceId);
 
         this.refreshReview(approval);
         dingApprovalRepository.save(approval);
+
+        handler.start(entity);
     }
 
     /**
@@ -64,26 +73,18 @@ public class ReviewManager {
      * 3. 同步审批状态
      * 4. 调用 Handler 处理业务逻辑
      */
-    @SuppressWarnings("unchecked")
-    public void revokeReview(AbstractDomainRoot entity) {
-        var approval = dingApprovalRepository.findByBasicInfoId(entity.getId())
-            .orElseThrow(() -> BusinessException.of("审批实例不存在"));
 
-        dingClient.revokeProcessInstance(
-            approval.getProcessInstanceId(),
-            ServiceUtils.getDingUser().getUserId(),
-            "发起人撤回"
-        );
+    public void revokeReview(AbstractDomainRoot entity) {
+        var approval = dingApprovalRepository.findByBasicInfoId(entity.getId()).orElseThrow(() -> BusinessException.of("审批实例不存在"));
+
+        dingClient.revokeProcessInstance(approval.getProcessInstanceId(), ServiceUtils.getDingUser().getUserId(), "发起人撤回");
 
         approval.setStatus(DingApprovalStatus.TERMINATED);
         dingApprovalRepository.save(approval);
 
-        handlers.stream()
-            .filter(handler -> handler.supports(entity))
-            .findFirst()
-            .map(handler -> (ReviewHandler<AbstractDomainRoot>) handler)
-            .ifPresent(handler -> handler.revokeReview(entity, approval));
+        getHandler(entity).ifPresent(handler -> handler.terminate(entity));
     }
+
 
     /**
      * 从钉钉API同步审批数据
@@ -100,15 +101,45 @@ public class ReviewManager {
         applyProcessInstanceToApproval(approval, vo);
         dingApprovalRepository.save(approval);
 
-        if (dingProperties.isSkip()) {
+        if (dingProperties.isAutoApprovePass()) {
             approval.setStatus(DingApprovalStatus.COMPLETED);
             approval.setResult(DingApprovalResult.agree);
         }
 
-        handlers.stream()
-            .filter(handler -> handler.supports(approval))
-            .forEach(handler -> handler.handleResult(approval));
+        var handler = getHandler(approval).orElseThrow(() -> BusinessException.of("处理审批结果失败，无法获取审批处理器"));
+
+        var domain = handler.retrieveDomain(approval);
+        var status = approval.getStatus();
+        var result = approval.getResult();
+
+        if (status == DingApprovalStatus.COMPLETED && result == DingApprovalResult.agree) {
+            handler.agree(domain);
+
+        }
+        if (status == DingApprovalStatus.COMPLETED && result == DingApprovalResult.refuse) {
+            handler.refuse(domain);
+        }
+        if (status == DingApprovalStatus.TERMINATED) {
+            handler.terminate(domain);
+        }
     }
+
+    @SuppressWarnings("unchecked")
+    private Optional<ReviewHandler<AbstractDomainRoot>> getHandler(DingApproval approval) {
+        return handlers.stream()
+            .filter(h -> h.supports(approval))
+            .findFirst()
+            .map(handler -> (ReviewHandler<AbstractDomainRoot>) handler);
+    }
+
+    @SuppressWarnings("unchecked")
+    private Optional<ReviewHandler<AbstractDomainRoot>> getHandler(AbstractDomainRoot entity) {
+        return handlers.stream()
+            .filter(handler -> handler.supports(entity))
+            .findFirst()
+            .map(handler -> (ReviewHandler<AbstractDomainRoot>) handler);
+    }
+
 
     private void applyProcessInstanceToApproval(DingApproval approval, ProcessInstanceTopVo vo) {
         applyBasicInfo(approval, vo);

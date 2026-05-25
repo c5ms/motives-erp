@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.*;
-import com.motiveschina.erp.domain.inventory.sample.SampleGarmentType;
+import com.motiveschina.erp.domain.core.model.SampleGarmentSource;
 import com.motiveschina.erp.domain.inventory.stock.StockStatus;
 import com.motiveschina.erp.domain.inventory.stock.StockType;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -59,8 +59,8 @@ public class StockDto {
     @Schema(description = "成分描述")
     private String composition;
 
-    @Schema(description = "样衣类型")
-    private SampleGarmentType sampleGarmentType;
+    @Schema(description = "样衣来源")
+    private SampleGarmentSource sampleGarmentSource;
 
     @Schema(description = "样衣入库明细ID")
     private Long sampleGarmentInboundItemId;

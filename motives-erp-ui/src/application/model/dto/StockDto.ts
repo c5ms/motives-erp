@@ -24,7 +24,7 @@ export interface StockDto {
   color?: string;
   size?: string;
   composition?: string;
-  sampleGarmentType?: string;
+  sampleGarmentSource?: string;
   sampleGarmentInboundItemId?: number;
   inboundId?: number;
   inboundNo?: string;

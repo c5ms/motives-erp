@@ -6,14 +6,13 @@ import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.vas.VasBom;
 import com.motiveschina.erp.domain.bulk.vas.VasBomItem;
-import com.motiveschina.erp.domain.core.model.CompleteStatus;
-import com.motiveschina.erp.domain.core.model.InvoiceProgress;
-import com.motiveschina.erp.domain.purchase.order.PurchaseOrderEntry;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.model.*;
+import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlement;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
-import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlement;
-import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.purchase.order.PurchaseOrderEntry;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Customer;
@@ -110,9 +109,6 @@ public class MaterialBatch extends AbstractDomainRoot {
     @Column(name = "receive_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal receiveQty;
 
-    @Column(name = "dispatch_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal dispatchQty = BigDecimal.ZERO;
-
     @Column(name = "settled_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal settledQty;
 
@@ -128,6 +124,15 @@ public class MaterialBatch extends AbstractDomainRoot {
     @Column(name = "contract_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal contractUnitPrice = BigDecimal.ZERO;
 
+    @Column(name = "purchase_currency", length = 10)
+    private String purchaseCurrency;
+
+    @Column(name = "purchase_tax_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal purchaseTaxRate;
+
+    @Column(name = "purchase_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal purchaseUnitPrice;
+
     @Column(name = "settlement_remark", length = 200)
     private String settlementRemark;
 
@@ -135,14 +140,29 @@ public class MaterialBatch extends AbstractDomainRoot {
     @Column(name = "invoiced_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal invoicedAmount = BigDecimal.ZERO;
 
-    // 开票状态：未开票、部分开票、全部开票
+    // 开票进度：未开票、部分开票、全部开票
     @Enumerated(EnumType.STRING)
-    @Column(name = "invoice_status", length = 20)
-    private InvoiceProgress invoiceStatus = InvoiceProgress.NONE;
+    @Column(name = "invoice_progress", length = 20)
+    private InvoiceProgress invoiceProgress = InvoiceProgress.NONE;
+
+    // 出运进度
+    @Enumerated(EnumType.STRING)
+    @Column(name = "shipment_progress", length = 20)
+    private ShipmentProgress shipmentProgress = ShipmentProgress.NONE;
+
+    // 报关进度
+    @Enumerated(EnumType.STRING)
+    @Column(name = "customs_progress", length = 20)
+    private CustomsProgress customsProgress = CustomsProgress.NONE;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "shipment_status", length = 20)
-    private CompleteStatus shipmentStatus = CompleteStatus.NA;
+    @Column(name = "settlement_progress", length = 20)
+    private SettlementProgress settlementProgress = SettlementProgress.PENDING;
+
+    // 入库状态
+    @Enumerated(EnumType.STRING)
+    @Column(name = "receive_status", length = 20)
+    private MaterialReceiveStatus receiveStatus = MaterialReceiveStatus.PENDING;
 
     @Column(name = "remark", length = 500)
     private String remark;
@@ -157,9 +177,6 @@ public class MaterialBatch extends AbstractDomainRoot {
     public void tidy() {
         if (receiveQty == null) {
             receiveQty = BigDecimal.ZERO;
-        }
-        if (dispatchQty == null) {
-            dispatchQty = BigDecimal.ZERO;
         }
 
         // 公式：总结算金额 = 结算金额 + 扣补款 + 费用分摊
@@ -183,17 +200,6 @@ public class MaterialBatch extends AbstractDomainRoot {
         tidy();
     }
 
-    /** 多条收料条目的结算金额（settledAmount）合计；null 视为 0。 */
-    public static BigDecimal sumSettlementAmount(Iterable<MaterialBatch> items) {
-        BigDecimal total = BigDecimal.ZERO;
-        if (items == null) {
-            return total;
-        }
-        for (MaterialBatch it : items) {
-            if (it != null && it.getSettledAmount() != null) {
-                total = total.add(it.getSettledAmount());
-            }
-        }
-        return total;
-    }
+
+
 }

@@ -2,9 +2,9 @@ package com.motiveschina.erp.domain.develop.bom;
 
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.MaterialCategory;
+import com.motiveschina.erp.domain.develop.material.SampleMaterialRequest;
 import com.motiveschina.erp.domain.develop.order.SampleOrder;
 import com.motiveschina.erp.domain.develop.order.SampleOrderItem;
-import com.motiveschina.erp.domain.develop.material.SampleMaterialRequest;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -23,84 +23,66 @@ import java.util.List;
 import static jakarta.persistence.FetchType.LAZY;
 
 /**
-     * 样品BOM明细
-     * 只能选择物料字典，不能手填品名品号
-     *
-     * <h3>物料来源类型</h3>
-     * <ul>
-     *   <li>我司采购：需要创建样料采购单</li>
-     *   <li>客户提供：直接标记齐备</li>
-     * </ul>
-     *
-     * <h3>物料配置模式</h3>
-     * <ul>
-     *   <li>统一物料：所有条目使用同一物料</li>
-     *   <li>分色分码：每个条目可配置不同物料</li>
-     * </ul>
-     *
-     * <h3>计算公式</h3>
-     * <ul>
-     *   <li>公式：需求量 = 采购单耗 × 条目数量</li>
-     *   <li>公式：总需求量 = Σ(skuConfigs.demandQty)</li>
-     * </ul>
-     *
-     * <h3>齐备规则</h3>
-     * <ul>
-     *   <li>齐备来源：PURCHASED(采购完成)/MANUAL(手动标记)/CUSTOMER(客供料到达)</li>
-     *   <li>规则：齐备状态基于样料申请单完成状态自动计算</li>
-     *   <li>场景：无样料申请单时允许手动标记齐备</li>
-     * </ul>
-     */
-    @Entity
-    @Table(name = "sample_bom")
-    @Getter
-    @Setter
-    @FieldNameConstants
-    public class SampleBom extends AbstractDomainRoot {
-
-/**
-     * 齐备来源枚举
-         */
-        public enum ReadySource {
-            COMPLETED,  // 标记完成（样料申请单COMPLETED）
-            MANUAL      // 手动标记（利用库存等场景）
-        }
+ * 样品BOM明细
+ * 只能选择物料字典，不能手填品名品号
+ *
+ * <h3>物料来源类型</h3>
+ * <ul>
+ *   <li>我司采购：需要创建样料采购单</li>
+ *   <li>客户提供：直接标记齐备</li>
+ * </ul>
+ *
+ * <h3>物料配置模式</h3>
+ * <ul>
+ *   <li>统一物料：所有条目使用同一物料</li>
+ *   <li>分色分码：每个条目可配置不同物料</li>
+ * </ul>
+ *
+ * <h3>计算公式</h3>
+ * <ul>
+ *   <li>公式：需求量 = 采购单耗 × 条目数量</li>
+ *   <li>公式：总需求量 = Σ(skuConfigs.demandQty)</li>
+ * </ul>
+ *
+ * <h3>齐备规则</h3>
+ * <ul>
+ *   <li>齐备来源：PURCHASED(采购完成)/MANUAL(手动标记)/CUSTOMER(客供料到达)</li>
+ *   <li>规则：齐备状态基于样料申请单完成状态自动计算</li>
+ *   <li>场景：无样料申请单时允许手动标记齐备</li>
+ * </ul>
+ */
+@Entity
+@Table(name = "sample_bom")
+@Getter
+@Setter
+@FieldNameConstants
+public class SampleBom extends AbstractDomainRoot {
 
     @ManyToOne(fetch = LAZY)
     @JoinColumn(name = "sample_order_id")
     private SampleOrder sampleOrder;
-
     @ManyToOne(fetch = LAZY)
     @JoinColumn(name = "material_id")
     private Material material;
-
     @Enumerated(EnumType.STRING)
     @Column(name = "category", length = 20)
     private MaterialCategory category;
-
     @Column(name = "purchase_consumption", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal purchaseConsumption;
-
     @Enumerated(EnumType.STRING)
     @Column(name = "acquire_type", length = 20)
     private SampleBomAcquireType acquireType = SampleBomAcquireType.SELF_PURCHASE;
-
     @Column(name = "is_sku_based")
     private Boolean isSkuBased = false;
-
     @Type(JsonType.class)
     @Column(name = "sku_configs", columnDefinition = "JSON")
     private List<SampleBomSkuConfig> skuConfigs = new ArrayList<>();
-
     @Column(name = "total_demand_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalDemandQty = BigDecimal.ZERO;
-
     @Column(name = "is_ready")
     private Boolean isReady = false;
-
     @Column(name = "ready_source", length = 20)
     private String readySource;
-
     @Column(name = "remark", length = 500)
     private String remark;
 
@@ -224,5 +206,13 @@ import static jakarta.persistence.FetchType.LAZY;
     public boolean canCreateSampleMaterialRequest() {
         return this.acquireType == SampleBomAcquireType.SELF_PURCHASE
             && this.getTotalDemandQty().compareTo(BigDecimal.ZERO) > 0;
+    }
+
+    /**
+     * 齐备来源枚举
+     */
+    public enum ReadySource {
+        COMPLETED,  // 标记完成（样料申请单COMPLETED）
+        MANUAL      // 手动标记（利用库存等场景）
     }
 }

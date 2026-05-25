@@ -1,8 +1,8 @@
 package com.motiveschina.erp.domain.production.material;
 
 import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
-import com.motiveschina.erp.domain.production.schedule.ProductionScheduleItem;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.production.schedule.ProductionScheduleItem;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
 import jakarta.persistence.*;
@@ -58,11 +58,11 @@ public class ProductionMaterialRequestItem {
     private BulkOrderItem bulkOrderItem;
 
     public static ProductionMaterialRequestItem create(
-            Material material,
-            BigDecimal demandQty,
-            BigDecimal productionConsumption,
-            BigDecimal purchaseDemandQty,
-            BigDecimal purchaseConsumption) {
+        Material material,
+        BigDecimal demandQty,
+        BigDecimal productionConsumption,
+        BigDecimal purchaseDemandQty,
+        BigDecimal purchaseConsumption) {
         var item = new ProductionMaterialRequestItem();
         item.material = material;
         item.supplier = material.getSupplier();

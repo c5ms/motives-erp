@@ -7,19 +7,20 @@ import com.motiveschina.erp.application.manager.CostManager;
 import com.motiveschina.erp.application.manager.GarmentInvoiceCounterpartManager;
 import com.motiveschina.erp.application.manager.ProfitManager;
 import com.motiveschina.erp.application.model.command.BulkCostSaveCommand;
-import com.motiveschina.erp.application.model.command.BulkShipmentTariffRateCommand;
+
 import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.BulkCostQuery;
 import com.motiveschina.erp.domain.bulk.cost.*;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
-import com.motiveschina.erp.domain.delivery.booking.*;
+import com.motiveschina.erp.domain.shipment.logistics.*;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFee;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeCostStatus;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeRepository;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeSettlementFeeStatus;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeStatus;
+import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipmentRepository;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
@@ -41,6 +42,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -58,9 +60,10 @@ public class BulkCostService {
     private final CustomerRepository customerRepository;
     private final StyleRepository styleRepository;
     private final ExchangeRateProvider exchangeRateProvider;
-    private final DeliveryBookingFeeRepository deliveryBookingFeeRepository;
-    private final DeliveryBookingFeeAllocationRepository feeAllocationRepository;
+    private final LogisticsFeeRepository logisticsFeeRepository;
+    private final LogisticsFeeAllocationRepository feeAllocationRepository;
     private final MaterialShipmentRepository materialShipmentRepository;
+    private final MaterialBatchRepository materialBatchRepository;
     private final OtherFeeRepository otherFeeRepository;
     private final BulkOtherCostRepository costOtherFeeRepository;
     private final GarmentInvoiceCounterpartManager garmentInvoiceCounterpartManager;
@@ -174,6 +177,9 @@ public class BulkCostService {
      * <p>
      * 规则：成本单提交时生成成本账，从物料成本按公司+币种+成本类型分组汇总
      * </p>
+     * <p>
+     * 注意：利润账生成逻辑已迁移至关务受理提交环节触发，此处不再调用
+     * </p>
      */
     @Transactional(rollbackFor = Exception.class)
     public BulkCostDto submit(Long id) {
@@ -190,7 +196,6 @@ public class BulkCostService {
 
         cost.setStatus(BulkCostStatus.EFFECTIVE);
         costManager.submitBulkCost(cost);
-        profitManager.generateProfitLedgers(shipments);
 
         for (var shipment : shipments) {
             garmentInvoiceCounterpartManager.autoCreateIfNeeded(shipment);
@@ -214,7 +219,9 @@ public class BulkCostService {
 
         costManager.revokeBulkCost(cost);
         for (var shipment : shipments) {
-            profitManager.revokeProfitLedgers(shipment);
+            if (Boolean.TRUE.equals(shipment.getIsProfitLedgered())) {
+                profitManager.revokeProfitLedgers(shipment);
+            }
         }
 
         cost.setStatus(BulkCostStatus.DRAFT);
@@ -259,7 +266,7 @@ public class BulkCostService {
 
         cost.setCommissionRate1(command.getCommissionRate1());
         cost.setCommissionRate2(command.getCommissionRate2());
-        cost.setCustomsDeclarationDate(command.getCustomsDeclarationDate());
+        cost.setCustomsAcceptanceDate(command.getCustomsAcceptanceDate());
         cost.setOtherCost(command.getOtherCost() != null ? command.getOtherCost() : BigDecimal.ZERO);
         cost.setMaterialExportCostUsd(command.getMaterialExportCostUsd() != null ? command.getMaterialExportCostUsd() : BigDecimal.ZERO);
 
@@ -284,35 +291,7 @@ public class BulkCostService {
         saveShipments(shipments);
     }
 
-    @Transactional(rollbackFor = Exception.class)
-    public BulkCostDto updateTariffRates(Long costId, List<BulkShipmentTariffRateCommand> commands) {
-        AssertionUtils.must(costId != null, "成本单ID不能为空");
-        AssertionUtils.must(commands != null && !commands.isEmpty(), "关税税率数据不能为空");
-
-        var cost = costRepository.require(costId, "成本单不存在");
-        AssertionUtils.must(cost.getStatus() == BulkCostStatus.DRAFT, "只有草稿可编辑");
-
-        var shipments = shipmentRepository.findByBulkCost_Id(costId);
-        processUpdateTariffRates(cost, shipments, commands);
-
-        costRepository.save(cost);
-        return converter.toDto(cost);
-    }
-
-    private void processUpdateTariffRates(BulkCost cost, List<BulkShipment> shipments, List<BulkShipmentTariffRateCommand> commands) {
-        Map<Long, BulkShipment> shipmentMap = shipments.stream().collect(Collectors.toMap(BulkShipment::getId, s -> s));
-
-        for (var cmd : commands) {
-            var shipment = shipmentMap.get(cmd.getShipmentId());
-            if (shipment != null && cmd.getTariffRate() != null) {
-                shipment.setTariffRate(cmd.getTariffRate());
-            }
-        }
-
-        calculateFobAmounts(cost, shipments);
-        saveShipments(shipments);
-        cost.calculateProfit();
-    }
+    
 
     @Transactional(rollbackFor = Exception.class)
     public BulkCostDto recalculate(Long costId) {
@@ -490,7 +469,7 @@ public class BulkCostService {
             .collect(Collectors.toSet());
 
         if (!newCurrencies.isEmpty()) {
-            ExchangeRateList rates = exchangeRateProvider.findAll(YearMonth.now(), newCurrencies);
+            ExchangeRateList rates = exchangeRateProvider.get(LocalDate.now(), newCurrencies);
             for (var currency : newCurrencies) {
                 var er = cost.findOrCreateExchangeRate(currency);
                 er.setRate(rates.get(currency).orElse(null));
@@ -499,16 +478,16 @@ public class BulkCostService {
     }
 
     private void collectBookingFeeCurrencies(Set<String> currencies, List<BulkShipment> shipments) {
-        Set<Long> bookingIds = shipments.stream()
-            .map(BulkShipment::getDeliveryBookingId)
+        Set<Long> acceptanceIds = shipments.stream()
+            .map(BulkShipment::getLogisticsAcceptanceId)
             .filter(Objects::nonNull)
             .collect(Collectors.toSet());
 
-        if (bookingIds.isEmpty()) {
+        if (acceptanceIds.isEmpty()) {
             return;
         }
 
-        var fees = deliveryBookingFeeRepository.findByDeliveryBookingIdIn(new ArrayList<>(bookingIds));
+        var fees = logisticsFeeRepository.findByLogisticsAcceptanceIdIn(new ArrayList<>(acceptanceIds));
         for (var fee : fees) {
             if (fee.getCurrency() != null && !Money.USD.equals(fee.getCurrency())) {
                 currencies.add(fee.getCurrency());
@@ -692,15 +671,15 @@ public class BulkCostService {
 
         if (allocations.isEmpty()) return;
 
-        Map<Long, DeliveryBookingFee> feeMap = new HashMap<>();
-        Map<Long, DeliveryBooking> bookingMap = new HashMap<>();
+        Map<Long, LogisticsFee> feeMap = new HashMap<>();
+        Map<Long, LogisticsAcceptance> bookingMap = new HashMap<>();
 
         for (var allocation : allocations) {
-            var fee = allocation.getDeliveryBookingFee();
+            var fee = allocation.getLogisticsFee();
             if (fee != null && !feeMap.containsKey(fee.getId())) {
                 feeMap.put(fee.getId(), fee);
             }
-            var booking = allocation.getDeliveryBooking();
+            var booking = allocation.getLogisticsAcceptance();
             if (booking != null && !bookingMap.containsKey(booking.getId())) {
                 bookingMap.put(booking.getId(), booking);
             }
@@ -711,8 +690,8 @@ public class BulkCostService {
 
         for (var allocation : allocations) {
             var shipment = shipmentMap.get(allocation.getBulkShipmentId());
-            var fee = feeMap.get(allocation.getDeliveryBookingFeeId());
-            var booking = bookingMap.get(allocation.getDeliveryBookingId());
+            var fee = feeMap.get(allocation.getLogisticsFeeId());
+            var booking = bookingMap.get(allocation.getLogisticsAcceptanceId());
 
             if (shipment == null || fee == null || booking == null) continue;
 
@@ -735,9 +714,9 @@ public class BulkCostService {
             detail.setBulkCost(cost);
             detail.setBulkShipment(shipment);
             detail.setBulkShipmentId(shipment.getId());
-            detail.setBookingId(booking.getId());
-            detail.setBookingNo(booking.getNo() != null ? booking.getNo().toString() : null);
-            detail.setDeliveryBookingFeeId(fee.getId());
+            detail.setAcceptanceId(booking.getId());
+            detail.setAcceptanceNo(booking.getNo() != null ? booking.getNo().toString() : null);
+            detail.setLogisticsFeeId(fee.getId());
             detail.setFeeType(fee.getFeeType());
             if (fee.getForwarder() != null) {
                 detail.setForwarder(fee.getForwarder());
@@ -871,8 +850,7 @@ public class BulkCostService {
     }
 
     // 公式：FOB金额(USD) = 物料成本(USD) + 加工成本(USD)
-    // 规则：报关单价使用出运订舱计算的值，不再重新计算
-    // 公式：报关税金(USD) = 报关单价 × 报关税率 × 出货数量（报关单价为空时跳过）
+    // 规则：报关单价、关税税率、关税金额使用出运委托计算的值，不再重新计算
     private void calculateFobAmounts(BulkCost cost, List<BulkShipment> shipments) {
         if (shipments.isEmpty()) return;
 
@@ -883,25 +861,9 @@ public class BulkCostService {
             // 公式：FOB金额(USD) = 物料成本(USD) + 加工成本(USD)
             var fobAmountUsd = materialCostUsd.add(processingCostUsd);
             shipment.setFobAmountUsd(fobAmountUsd);
-
-            // 规则：报关单价使用出运订舱计算的值，不再重新计算
-            var customsUnitPrice = shipment.getCustomsUnitPrice();
-
-            // 公式：报关税金(USD) = 报关单价 × 报关税率 × 出货数量
-            // 规则：报关单价为空时跳过计算
-            if (customsUnitPrice != null && NumberUtil.isGreater(customsUnitPrice, BigDecimal.ZERO)) {
-                var shipQuantity = shipment.getShipQuantity() != null && shipment.getShipQuantity() > 0
-                    ? BigDecimal.valueOf(shipment.getShipQuantity()) : null;
-                if (shipQuantity != null) {
-                    var tariffRate = shipment.getTariffRate() != null ? shipment.getTariffRate() : BigDecimal.ZERO;
-                    var tariffAmount = customsUnitPrice.multiply(tariffRate)
-                        .multiply(shipQuantity)
-                        .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
-                    shipment.setTariffAmount(tariffAmount);
-                }
-            }
         }
 
+        // 规则：关税金额来自出运委托计算，直接汇总
         var totalCustomsTaxUsd = shipments.stream()
             .map(s -> s.getTariffAmount() != null ? s.getTariffAmount() : BigDecimal.ZERO)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -912,7 +874,7 @@ public class BulkCostService {
      * 分摊物料出运费用到物料成本明细
      * <p>
      * 当物料出运产生船务费用（海运费、报关费、港杂费等）时，
-     * 这些费用已通过 DeliveryBookingFeeAllocation 分摊到 MaterialShipment。
+     * 这些费用已通过 LogisticsFeeAllocation 分摊到 MaterialShipment。
      * 大货出货时，物料消耗成本通过 BulkMaterialCost 记录（FIFO算法）。
      * 本方法将出运费用继续分摊到 BulkMaterialCost，作为物料成本的一部分。
      * </p>
@@ -976,8 +938,8 @@ public class BulkCostService {
             .collect(Collectors.groupingBy(s -> s.getMaterialBatch().getId()));
 
         // 6. 按 materialShipmentId 分组运输成本分摊
-        Map<Long, List<DeliveryBookingFeeAllocation>> allocationsByShipment = allocations.stream()
-            .collect(Collectors.groupingBy(DeliveryBookingFeeAllocation::getMaterialShipmentId));
+        Map<Long, List<LogisticsFeeAllocation>> allocationsByShipment = allocations.stream()
+            .collect(Collectors.groupingBy(LogisticsFeeAllocation::getMaterialShipmentId));
 
         // 7. 按 receiptItem + feeType 分组物料成本明细
         Map<Long, List<BulkMaterialCost>> mcByReceiptItem = cost.getMaterialCosts().stream()
@@ -1015,7 +977,7 @@ public class BulkCostService {
                 if (shipmentAllocations == null) continue;
 
                 for (var allocation : shipmentAllocations) {
-                    var fee = allocation.getDeliveryBookingFee();
+                    var fee = allocation.getLogisticsFee();
                     if (fee == null) continue;
 
                     var feeType = fee.getFeeType();
@@ -1068,7 +1030,7 @@ public class BulkCostService {
                         var freight = new BulkFreightCost();
                         freight.setMaterialCost(mc);
                         freight.setMaterialShipment(allocation.getMaterialShipment());
-                        freight.setDeliveryBookingFeeId(allocation.getDeliveryBookingFeeId());
+                        freight.setLogisticsFeeId(allocation.getLogisticsFeeId());
                         freight.setFeeType(feeType);
 
                         freight.setCurrency(sourceCurrency);
@@ -1098,7 +1060,7 @@ public class BulkCostService {
         // 9. 设置运输成本分摊的占用标记
         if (!allocations.isEmpty()) {
             var usedAllocationIds = allocations.stream()
-                .map(DeliveryBookingFeeAllocation::getId)
+                .map(LogisticsFeeAllocation::getId)
                 .filter(Objects::nonNull)
                 .toList();
             feeAllocationRepository.occupyByIds(usedAllocationIds, cost.getId());

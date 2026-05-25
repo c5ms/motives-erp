@@ -1,12 +1,13 @@
 package com.motiveschina.erp.domain.bulk.order;
 
+import com.motiveschina.erp.domain.bulk.bom.BulkBom;
 import com.motiveschina.erp.domain.bulk.budget.BulkBudget;
 import com.motiveschina.erp.domain.bulk.budget.BulkBudgetItem;
-import com.motiveschina.erp.domain.bulk.bom.BulkBom;
-import com.motiveschina.erp.domain.bulk.vas.VasBom;
 import com.motiveschina.erp.domain.bulk.quotation.BulkQuotation;
+import com.motiveschina.erp.domain.bulk.vas.VasBom;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
-import com.motiveschina.erp.domain.core.model.CompleteStatus;
+import com.motiveschina.erp.domain.core.model.BudgetProgress;
+import com.motiveschina.erp.domain.core.model.QuotationProgress;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.partner.Customer;
@@ -85,10 +86,10 @@ public class BulkOrder extends AbstractDomainRoot {
     @JoinColumn(name = "quotation_id")
     private BulkQuotation quotation;
 
-    // 报价状态
+    // 报价进度
     @Enumerated(EnumType.STRING)
-    @Column(name = "quotation_status", length = 20)
-    private CompleteStatus quotationStatus = CompleteStatus.PENDING;
+    @Column(name = "quotation_progress", length = 20)
+    private QuotationProgress quotationProgress = QuotationProgress.PENDING;
 
     // 订单预算
     @ManyToOne(fetch = FetchType.LAZY)
@@ -100,10 +101,10 @@ public class BulkOrder extends AbstractDomainRoot {
     @JoinColumn(name = "budget_item_id")
     private BulkBudgetItem budgetItem;
 
-    // 预算状态
+    // 预算进度
     @Enumerated(EnumType.STRING)
-    @Column(name = "budget_status", length = 20)
-    private CompleteStatus budgetStatus = CompleteStatus.PENDING;
+    @Column(name = "budget_progress", length = 20)
+    private BudgetProgress budgetProgress = BudgetProgress.PENDING;
 
     // 大货物料清单
     @ManyToOne(fetch = FetchType.LAZY)
@@ -166,16 +167,6 @@ public class BulkOrder extends AbstractDomainRoot {
     // 大货件数总数(根据订单明细自动计算)
     @Column(name = "total_quantity")
     private Integer totalOrderQuantity = 0;
-
-    // 生产状态
-    @Enumerated(EnumType.STRING)
-    @Column(name = "production_status", length = 20)
-    private CompleteStatus productionStatus = CompleteStatus.PENDING;
-
-    // 发货状态
-    @Enumerated(EnumType.STRING)
-    @Column(name = "delivery_status", length = 20)
-    private CompleteStatus deliveryStatus = CompleteStatus.PENDING;
 
     // 已排产数量（排除已调厂状态）
     @Column(name = "scheduled_qty")

@@ -1,13 +1,12 @@
 package com.motiveschina.erp.application.service.support;
 
-import cn.hutool.core.collection.CollUtil;
 import com.motiveschina.erp.application.common.SystemConstants;
 import com.motiveschina.erp.application.infra.FileManager;
-import com.motiveschina.erp.domain.customs.SasInvtHeadFileHistory;
-import com.motiveschina.erp.domain.customs.SasNptsEmlConsume;
-import com.motiveschina.erp.domain.customs.SasNptsEmlExg;
-import com.motiveschina.erp.domain.customs.SasNptsEmlHead;
-import com.motiveschina.erp.domain.customs.SasNptsEmlImg;
+import com.motiveschina.erp.domain.shipment.singwindow.SasInvtHeadFileHistory;
+import com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlConsume;
+import com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlExg;
+import com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlHead;
+import com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlImg;
 import com.motiveschina.erp.domain.sys.file.SysFile;
 import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.utils.ExcelUtils;
@@ -26,9 +25,9 @@ import java.util.Map;
 
 /**
  * 加贸手册Excel导入支持类。
- * 
+ *
  * 职责：Excel数据解析和转换，不包含业务校验逻辑。
- * 
+ *
  * 特点：
  * - 纯技术逻辑：Sheet查找、Row解析、Entity填充
  * - 无业务校验：不判断唯一性、不触发Manager
@@ -201,7 +200,7 @@ public class SasNptsEmlImportSupport {
 
     /**
      * 保存导入文件历史（创建SysFile和FileHistory，但不保存）。
-     * 
+     *
      * 注意：Repository.save由Service层调用，保持事务控制。
      */
     public void saveEmlImportFile(SasNptsEmlHead head, byte[] data, String originalFileName) {

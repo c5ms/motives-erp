@@ -2,12 +2,15 @@ package com.motiveschina.erp.application.manager.support;
 
 import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.bulk.cost.BulkMaterialCost;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.model.Money;
 import com.motiveschina.erp.domain.financial.material.*;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -29,7 +32,8 @@ import java.util.Set;
  * <h3>核心概念</h3>
  * <ul>
  *   <li>公式：消耗数量 = 台账数量 × 换算率</li>
- *   <li>公式：成本金额 = 台账数量 × 开票单价</li>
+ *   <li>公式：成本金额(原币) = 台账数量 × 开票单价 ÷ (1 + taxRate/100)（去税，与台账口径一致）</li>
+ *   <li>规则：非人民币不去税，成本金额 = 台账数量 × 开票单价</li>
  *   <li>规则：FIFO按结算日期排序，先入先出扣减台账余额</li>
  *   <li>规则：末次出货清空所有台账余额，不计消耗数量</li>
  * </ul>
@@ -173,9 +177,18 @@ public class BulkCostCalculator {
         cost.setBaseUnit(material != null ? material.getBaseUnit() : null);
         cost.setConsumeQty(consumeQty);
         cost.setLedgerQty(ledgerQty);
-        cost.setInvoiceUnitPrice(materialBatch.getInvoiceUnitPrice());
-        // 规则：从台账继承收料明细的所有业务属性
-        cost.calculateAmount();
+        var invoiceUnitPrice = materialBatch.getInvoiceUnitPrice();
+        cost.setInvoiceUnitPrice(invoiceUnitPrice);
+
+        // 公式：成本金额(原币) = 台账数量 × 开票单价 ÷ (1 + taxRate/100)（去税）
+        // 规则：非人民币不去税
+        var consumeAmount = NumberUtil.mul(ledgerQty, invoiceUnitPrice);
+        var taxRateValue = contract != null ? contract.getTaxRate() : null;
+        if (taxRateValue != null && taxRateValue.compareTo(BigDecimal.ZERO) > 0 && Money.isRmb(cost.getCurrency())) {
+            var taxRateDecimal = taxRateValue.divide(BigDecimal.valueOf(100), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+            consumeAmount = consumeAmount.divide(BigDecimal.ONE.add(taxRateDecimal), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+        }
+        cost.setConsumeAmount(consumeAmount);
 
         return cost;
     }
@@ -197,7 +210,12 @@ public class BulkCostCalculator {
     private List<MaterialIntercompanyLedger> findIntercompanyLedgersSortedBySettlementDate(Long scheduleId, Long materialId) {
         return findIntercompanyLedgers(scheduleId, materialId).stream()
             .sorted(Comparator.comparing(
-                ledger -> ledger.getMaterialBatch().getPurchaseSettlement().getSettlementDate(),
+                ledger -> {
+                    var batch = ledger.getMaterialBatch();
+                    if (batch == null) return null;
+                    var settlement = batch.getPurchaseSettlement();
+                    return settlement != null ? settlement.getSettlementDate() : null;
+                },
                 Comparator.nullsLast(Comparator.naturalOrder())))
             .toList();
     }
@@ -251,8 +269,18 @@ public class BulkCostCalculator {
         cost.setBaseUnit(material != null ? material.getBaseUnit() : null);
         cost.setConsumeQty(consumeQty);
         cost.setLedgerQty(ledgerQty);
-        cost.setInvoiceUnitPrice(materialBatch.getInvoiceUnitPrice());
-        cost.calculateAmount();
+        var invoiceUnitPrice = materialBatch.getInvoiceUnitPrice();
+        cost.setInvoiceUnitPrice(invoiceUnitPrice);
+
+        // 公式：成本金额(原币) = 台账数量 × 开票单价 ÷ (1 + taxRate/100)（去税）
+        // 规则：非人民币不去税
+        var consumeAmount = NumberUtil.mul(ledgerQty, invoiceUnitPrice);
+        var taxRateValue = contract != null ? contract.getTaxRate() : null;
+        if (taxRateValue != null && taxRateValue.compareTo(BigDecimal.ZERO) > 0 && Money.isRmb(cost.getCurrency())) {
+            var taxRateDecimal = taxRateValue.divide(BigDecimal.valueOf(100), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+            consumeAmount = consumeAmount.divide(BigDecimal.ONE.add(taxRateDecimal), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+        }
+        cost.setConsumeAmount(consumeAmount);
 
         return cost;
     }

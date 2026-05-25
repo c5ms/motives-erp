@@ -16,7 +16,7 @@
             <factory-select-v2 v-model="stockGridParams.query.factoryId" clearable placeholder="全部" />
           </app-grid-param>
           <app-grid-param label="订单编号">
-            <el-input v-model.trim="stockGridParams.query.bulkOrderNo" clearable placeholder="请输入大货订单号" />
+            <el-input v-model.trim="stockGridParams.query.bulkOrderNo" clearable placeholder="请输入大货单号" />
           </app-grid-param>
         </template>
 

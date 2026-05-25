@@ -6,9 +6,6 @@ server:
             timeout: 24h
 
 spring:
-    application:
-        name: @artifactId@
-        version: @version@
     profiles:
         active: local
 
@@ -25,6 +22,7 @@ spring:
         properties:
             'hibernate.jdbc.batch_size': 200
             'hibernate.order_inserts': true
+            'schema_generation.foreign_keys.enabled': false
         open-in-view: false
 
     cache:
@@ -45,7 +43,6 @@ motives:
     open-api:
         title: 景泰蓝企业资源规划系统
         description: Motives-China Enterprise Resource Planning system
-        version: @version@
         terms-of-service: https://www.motivesinternational.io/
         contact:
             email: "-"

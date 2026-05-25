@@ -2,7 +2,7 @@ package com.motiveschina.erp.application.manager;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.NumberUtil;
-import com.motiveschina.erp.domain.customs.*;
+import com.motiveschina.erp.domain.shipment.singwindow.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

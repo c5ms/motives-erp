@@ -8,9 +8,9 @@ export interface BulkOrderScheduleDto {
   currency?: string;
   contractId?: number;
   contractNo?: string;
-  stockStatus?: string;
+  materialCheckProgress?: string;
   quantity?: number;
   deliveredQty?: number;
   isCompleted?: boolean;
-  deliveryStatus?: string;
+  deliveryProgress?: string;
 }

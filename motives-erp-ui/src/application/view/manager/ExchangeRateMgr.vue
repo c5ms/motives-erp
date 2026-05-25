@@ -64,7 +64,7 @@ import useDataGrid from '@/framework/util/useDataGrid.ts';
 import useDataGridParams from '@/framework/util/useDataGridParams.ts';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import exchangeRateApi from '@/application/api/exchangeRateApi.ts';
-import type { MonthlyExchangeRateSummaryDto } from '@/application/model/dto/MonthlyExchangeRateSummaryDto';
+import type { ExchangeRateSummaryDto } from '@/application/model/dto/ExchangeRateSummaryDto';
 import type { ExchangeRateMonthSummaryQuery } from '@/application/api/exchangeRateApi';
 import Notifier from '@/framework/util/Notifier.ts';
 import { SystemConsts } from '@/application/common/SystemConsts';
@@ -75,7 +75,7 @@ interface RateRow {
   rate?: number;
 }
 
-const summaryGrid = useDataGrid<MonthlyExchangeRateSummaryDto>();
+const summaryGrid = useDataGrid<ExchangeRateSummaryDto>();
 const summaryGridParams = useDataGridParams<ExchangeRateMonthSummaryQuery>({});
 
 const editorVisible = ref(false);
@@ -85,7 +85,7 @@ const editYear = ref<number>();
 const editMonth = ref<number>();
 const rateRows = ref<RateRow[]>([]);
 
-const rowKey = (row: MonthlyExchangeRateSummaryDto) => `${row.year ?? ''}-${row.month ?? ''}`;
+const rowKey = (row: ExchangeRateSummaryDto) => `${row.year ?? ''}-${row.month ?? ''}`;
 
 const querySummaries = async (reset = false) => {
   try {
@@ -131,7 +131,7 @@ const openEditor = async () => {
   }
 };
 
-const openEditFromRow = async (row: MonthlyExchangeRateSummaryDto) => {
+const openEditFromRow = async (row: ExchangeRateSummaryDto) => {
   if (row.year == null || row.month == null) {
     return;
   }

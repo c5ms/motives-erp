@@ -1,20 +1,11 @@
-import type { SampleGarmentInboundItemDto } from '../dto/SampleGarmentInboundItemDto';
-
-export interface SampleGarmentInboundItemCommand {
-  id?: number;
-  styleId?: number;
-  color?: string;
-  size?: string;
-  qty?: number;
-  sampleGarmentType?: string | null;
-  customerId?: number;
-  unitPrice?: number;
-  composition?: string;
-}
+import type { SampleGarmentInboundLineCommand } from '@/application/model/command/SampleGarmentInboundLineCommand.ts';
 
 export interface SampleGarmentInboundCommand {
   id?: number;
+  source?: string;
+  customerId?: number;
+  styleId?: number;
   warehouseId?: number;
-  reason?: string;
-  items: SampleGarmentInboundItemCommand[];
+  remark?: string;
+  items?: Array<SampleGarmentInboundLineCommand>;
 }

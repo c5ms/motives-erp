@@ -9,20 +9,33 @@
 
     <template #buttons>
       <el-button :disabled="!canEdit" :icon="Plus" size="small" type="primary" @click="showSelector = true">添加收料单</el-button>
-      <el-button :icon="Refresh" size="small" @click="emits('changed')">刷新</el-button>
+      <el-button :icon="Refresh" :loading="loadingReceipts" size="small" @click="loadReceipts">刷新</el-button>
     </template>
 
     <el-table v-if="receipts.length" :data="receipts" border empty-text="暂无收料单" row-key="id" show-overflow-tooltip size="small">
-      <el-table-column label="收料单号" width="160">
+      <el-table-column label="收料单号" width="140">
         <template #default="{ row }">
           <router-link :to="{ name: SystemPages.material_receipt_mgr, query: { id: row.id } }" class="text-blue-600 hover:underline">
             {{ row.no }}
           </router-link>
         </template>
       </el-table-column>
-      <el-table-column :formatter="appGridFormatter.date(SystemConsts.format_date)" label="批次日期" prop="batchDate" width="110" />
-      <el-table-column :formatter="appGridFormatter.dict(SysDictionary.MaterialReceiptStatus)" align="center" label="状态" prop="status" width="90" />
-      <el-table-column :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)" label="物料类别" prop="materialCategory" width="110" />
+      <el-table-column label="采购单号" prop="purchaseOrder.no" width="140" />
+      <el-table-column label="供应商" prop="supplier.shortName" width="120" />
+      <el-table-column label="客户" prop="customer.shortName" width="120" />
+      <el-table-column label="币种" prop="purchaseOrder.currency" width="72" align="center" :formatter="appGridFormatter.dict(BizDictionary.Currency)" />
+      <el-table-column label="物料类型" prop="materialCategory" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)" />
+      <el-table-column label="运输责任" prop="shipmentResponsibility" align="center" width="100" :formatter="appGridFormatter.dict(BizDictionary.ShipmentResponsibility)" />
+      <el-table-column label="报关责任" prop="customsResponsibility" align="center" width="110" :formatter="appGridFormatter.dict(BizDictionary.CustomsResponsibility)" />
+      <el-table-column label="批次" prop="batchDate" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
+      <el-table-column label="单据状态" prop="status" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialReceiptStatus)" />
+      <el-table-column label="入库状态" prop="receiveStatus" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialReceiveStatus)" />
+      <el-table-column label="结算状态" prop="settlementProgress" align="center" :formatter="appGridFormatter.dict(SysDictionary.SettlementProgress)" />
+      <el-table-column label="条目数" width="80" align="center">
+        <template #default="{ row }">
+          {{ row.items?.length ?? 0 }}
+        </template>
+      </el-table-column>
       <el-table-column v-if="canEdit" align="center" fixed="right" label="操作" width="80">
         <template #default="{ row }">
           <el-button :disabled="row.isSettled" :icon="Delete" link type="danger" @click="handleRemove(row.id)" />
@@ -38,15 +51,22 @@
       <el-table ref="availableTableRef" :data="availableReceipts" border empty-text="暂无可添加的收料单" row-key="id" show-overflow-tooltip @row-click="handleAvailableRowClick" @selection-change="handleSelectionChange">
         <el-table-column align="center" type="selection" width="50" />
         <el-table-column label="收料单号" prop="no" width="140" />
-        <el-table-column :formatter="appGridFormatter.date(SystemConsts.format_date)" label="批次日期" prop="batchDate" width="100" />
-        <el-table-column :formatter="appGridFormatter.dict(SysDictionary.MaterialReceiptStatus)" align="center" label="状态" prop="status" width="80" />
-        <el-table-column :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)" label="物料类别" prop="materialCategory" width="80" />
-        <el-table-column align="center" label="条目数" width="80">
+        <el-table-column label="采购单号" prop="purchaseOrder.no" width="140" />
+        <el-table-column label="供应商" prop="supplier.shortName" width="120" />
+        <el-table-column label="客户" prop="customer.shortName" width="120" />
+        <el-table-column label="币种" prop="purchaseOrder.currency" width="72" align="center" :formatter="appGridFormatter.dict(BizDictionary.Currency)" />
+        <el-table-column label="物料类型" prop="materialCategory" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)" />
+        <el-table-column label="运输责任" prop="shipmentResponsibility" align="center" width="100" :formatter="appGridFormatter.dict(BizDictionary.ShipmentResponsibility)" />
+        <el-table-column label="报关责任" prop="customsResponsibility" align="center" width="110" :formatter="appGridFormatter.dict(BizDictionary.CustomsResponsibility)" />
+        <el-table-column label="批次" prop="batchDate" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
+        <el-table-column label="单据状态" prop="status" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialReceiptStatus)" />
+        <el-table-column label="入库状态" prop="receiveStatus" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialReceiveStatus)" />
+        <el-table-column label="结算状态" prop="settlementProgress" align="center" :formatter="appGridFormatter.dict(SysDictionary.SettlementProgress)" />
+        <el-table-column label="条目数" width="80" align="center">
           <template #default="{ row }">
             {{ row.items?.length ?? 0 }}
           </template>
         </el-table-column>
-        <el-table-column :formatter="appGridFormatter.date(SystemConsts.format_datetime)" label="创建时间" prop="createAt" width="160" />
       </el-table>
       <template #footer>
         <div class="flex justify-between items-center">
@@ -67,6 +87,7 @@ import { Delete, Plus, Refresh, Tickets } from '@element-plus/icons-vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter';
 import SysDictionary from '@/application/dictionary/SysDictionary';
+import BizDictionary from '@/application/dictionary/BizDictionary';
 import { SystemConsts } from '@/application/common/SystemConsts';
 import { SystemPages } from '@/application/common/SystemPages';
 import purchaseSettlementApi from '@/application/api/purchaseSettlementApi';
@@ -83,7 +104,7 @@ const emits = defineEmits<{ (e: 'changed'): void }>();
 
 const settlementId = computed(() => props.settlement?.id ?? 0);
 const contractId = computed(() => props.settlement?.purchaseOrderId ?? 0);
-const receipts = computed(() => props.settlement?.receipts ?? []);
+const receipts = ref<MaterialReceiptDto[]>([]);
 
 const showSelector = ref(false);
 const availableReceipts = ref<MaterialReceiptDto[]>([]);
@@ -91,6 +112,17 @@ const availableTableRef = ref<any>(null);
 const selectedReceiptIds = ref<number[]>([]);
 const loadingAvailable = ref(false);
 const addingReceipts = ref(false);
+const loadingReceipts = ref(false);
+
+const loadReceipts = async () => {
+  if (!settlementId.value) return;
+  try {
+    loadingReceipts.value = true;
+    receipts.value = await purchaseSettlementApi.getReceipts(settlementId.value);
+  } finally {
+    loadingReceipts.value = false;
+  }
+};
 
 const loadAvailable = async () => {
   if (!contractId.value) return;
@@ -134,4 +166,12 @@ const handleRemove = async (receiptId: number) => {
 watch(showSelector, val => {
   if (val) loadAvailable();
 });
+
+watch(
+  () => props.settlement?.version,
+  () => {
+    loadReceipts();
+  },
+  { immediate: true },
+);
 </script>

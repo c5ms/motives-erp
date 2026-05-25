@@ -11,5 +11,5 @@ public enum StockCollateOrderStatus implements DomainEnum {
     ONGOING,
     REVIEW,
     REFUSE,
-    COMPLETED;
+    COMPLETED
 }

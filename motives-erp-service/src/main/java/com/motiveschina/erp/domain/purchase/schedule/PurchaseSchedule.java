@@ -3,12 +3,12 @@ package com.motiveschina.erp.domain.purchase.schedule;
 import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
-import com.motiveschina.erp.domain.material.request.MaterialRequest;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.ContractAmount;
+import com.motiveschina.erp.domain.material.request.MaterialRequest;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderEntry;
-import com.motiveschina.erp.domain.purchase.order.PurchasePurpose;
+import com.motiveschina.erp.domain.core.model.PurchasePurpose;
 import com.motiveschina.erp.domain.purchase.request.PurchaseRequest;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Customer;
@@ -130,7 +130,7 @@ public class PurchaseSchedule extends AbstractDomainRoot {
             this.effectiveQty = NumberUtil.mul(this.purchaseQuantity, this.material.getConversionRate());
         }
 
-        this.purchaseAmount = NumberUtil.mul(this.unitPrice,this.purchaseQuantity).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+        this.purchaseAmount = NumberUtil.mul(this.unitPrice, this.purchaseQuantity).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
 
         this.status = PurchaseScheduleStatus.CONTRACT_PENDING;
         this.contractAmount = ContractAmount.empty();
@@ -140,8 +140,9 @@ public class PurchaseSchedule extends AbstractDomainRoot {
             var totalAmountWithTax = this.purchaseAmount;
             var contractAmount = ContractAmount.create(totalAmountWithTax, taxRate);
             var scheduleStatus = switch (this.purchaseOrder.getStatus()) {
-                case DRAFT, REVOKED, REVIEW, REFUSE -> PurchaseScheduleStatus.CONTRACT_DRAFT;
+                case DRAFT, REVOKED, REVIEWING, REFUSED -> PurchaseScheduleStatus.CONTRACT_DRAFT;
                 case EFFECTIVE -> PurchaseScheduleStatus.CONTRACT_EFFECTIVE;
+                case INVALID -> PurchaseScheduleStatus.CONTRACT_DRAFT;
             };
 
             this.setContractAmount(contractAmount);

@@ -13,7 +13,7 @@ export type SampleMaterialReceiveStatus = 'PENDING_RECEIVE' | 'RECEIVED' | 'COMP
  */
 export const SampleMaterialPurchaseStatusDisplay = {
   PENDING_PURCHASE: { name: 'PENDING_PURCHASE', label: '待采购', type: 'warning' },
-  PURCHASED: { name: 'PURCHASED', label: '已采购', type: 'primary' },
+  PURCHASED: { name: 'PURCHASED', label: '已采购', type: 'success' },
   CANCELLED: { name: 'CANCELLED', label: '已取消', type: 'danger' },
 }
 

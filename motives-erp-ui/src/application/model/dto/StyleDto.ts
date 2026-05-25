@@ -11,12 +11,16 @@ export interface StyleDto {
   styleNo?: string;
   styleSeason?: string;
   styleYear?: number;
-  styleCategory?: string;
   styleName?: string;
   garmentUnit?: string;
+  styleCategory?: string;
   status?: string;
   styleDescription?: string;
   remark?: string;
+  hsCode?: string;
+  gdsModelDesc?: string;
+  customsUnit?: string;
+  domesticSource?: string;
   styleImageFileId?: number;
   styleImageFile?: Partial<SysFileDto>;
 }

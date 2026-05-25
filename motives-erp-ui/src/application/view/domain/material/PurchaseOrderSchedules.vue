@@ -7,27 +7,33 @@
       <el-button :disabled="!props.purchaseOrder?.$action?.edit" :icon="Calendar" :loading="loading.isLoading" type="primary" @click="handleAddSchedule()">添加采购计划</el-button>
     </template>
     <el-table :data="items" border empty-text="暂无合同项目" row-key="id" show-overflow-tooltip native-scrollbar>
-      <el-table-column align="right" label="计划编号" prop="id" width="80" />
-      <el-table-column v-slot="{ row }" label="业务" min-width="260">
-        <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" show-biz-type border />
-        <purchase-order-cell v-if="row.purchaseOrder" :order="row.purchaseOrder as any" border />
+      <el-table-column label="计划编号" prop="id" align="center" width="70" />
+      <el-table-column v-if="!isPreparePurchase" label="大货订单" min-width="140" v-slot="{ row }">
+        <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no" />
       </el-table-column>
-      <el-table-column v-slot="{ row }" label="物料" min-width="300">
-        <material-cell :columns="2" :material="row.material" show-main border />
+      <el-table-column v-if="!isPreparePurchase" label="PO号" width="120" :formatter="formatPo" />
+      <el-table-column v-if="!isPreparePurchase" label="订单交期" prop="bulkOrder.deliveryDate" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
+      <el-table-column v-if="!isPreparePurchase" label="订单颜色" prop="bulkOrder.color" width="80" />
+      <el-table-column v-if="!isPreparePurchase" label="订单数量" prop="bulkOrder.totalOrderQuantity" width="90" align="right" :formatter="appGridFormatter.number(0)" />
+      <el-table-column label="供应商" prop="supplier.shortName" min-width="120" />
+      <el-table-column label="开票品名" prop="material.invoiceName" min-width="150" show-overflow-tooltip />
+      <el-table-column label="物料类型" prop="material.category" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)" />
+      <el-table-column label="客户指定" prop="isCustomerSpecified" width="90" align="center" :formatter="appGridFormatter.boolean('客户指定', '自主开发')" />
+      <el-table-column label="供应商品号" prop="material.supplierArticle" width="120" show-overflow-tooltip />
+      <el-table-column label="客户品号" prop="material.customerArticle" width="120" show-overflow-tooltip />
+      <el-table-column label="规格" prop="material.specification" width="100" show-overflow-tooltip />
+      <el-table-column label="物料颜色" prop="material.color" width="80" show-overflow-tooltip />
+      <el-table-column label="成分" prop="material.composition" min-width="100" show-overflow-tooltip />
+      <el-table-column label="采购组" prop="purchasePosition.name" width="100" align="center" />
+      <el-table-column label="采购数量" prop="purchaseQuantity" width="100" align="right" :formatter="appGridFormatter.number(2)" />
+      <el-table-column label="单价" prop="unitPrice" width="80" align="right" />
+      <el-table-column label="物料价格" width="100" align="right" v-slot="{ row }">
+        <span v-if="row.material?.price">{{ row.material.price }} {{ BizDictionary.Currency.findLabel(row.material.purchaseCurrency) }}</span>
+        <span v-else>-</span>
       </el-table-column>
-      <el-table-column v-slot="{ row }" label="数量·金额" min-width="120">
-        <div class="flex flex-col .5 rich-cell-box">
-          <div class="flex items-center space-x-1">
-            <span class="text-gray-500">数量</span>
-            <span class="text-gray-800">{{ utils.formatter.number(row.purchaseQuantity, { digits: 2 }) || '-' }} {{ BizDictionary.MaterialUnit.findLabel(row.material?.purchaseUnit) }}</span>
-          </div>
-          <div class="flex items-center space-x-1">
-            <span class="text-gray-500">金额</span>
-            <span class="font-bold text-orange-600">{{ utils.formatter.money(row.purchaseAmount ?? 0, { currency: props.purchaseOrder?.currency }) }}</span>
-          </div>
-        </div>
-      </el-table-column>
-      <el-table-column v-slot="{ row }" align="center" fixed="right" label="操作" width="100">
+      <el-table-column label="金额" prop="purchaseAmount" width="110" align="right" :formatter="appGridFormatter.moneyFromRow(() => props.purchaseOrder?.currency)" />
+      <el-table-column label="状态" prop="status" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.PurchaseScheduleStatus)" />
+      <el-table-column v-slot="{ row }" align="center" fixed="right" label="操作" width="80">
         <el-button :disabled="!props.purchaseOrder?.$action?.edit" :icon="Delete" :loading="loading.isLoading" type="danger" @click="handleDeleteItem(row)">删除</el-button>
       </el-table-column>
     </el-table>
@@ -41,7 +47,7 @@
       <el-table ref="scheduleTable" height="100%" :data="scheduleGrid.rows" border empty-text="暂无可选择的物料计划" row-key="id" show-overflow-tooltip @selection-change="(selection: PurchaseScheduleDto[]) => scheduleGrid.select(selection)" @row-click="handleScheduleRowClick">
         <el-table-column align="center" type="selection" width="55" />
         <el-table-column label="ID" prop="id" align="center" width="60" />
-        <el-table-column v-slot="{ row }" label="大货订单/采购单" min-width="140">
+        <el-table-column v-slot="{ row }" label="大货订单/采购申请" min-width="140">
           <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no" />
           <purchase-order-link v-if="row.purchaseOrder?.no" :no="row.purchaseOrder.no" />
         </el-table-column>
@@ -75,7 +81,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, useTemplateRef, watch } from 'vue';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 import { Calendar, Delete, List, Refresh } from '@element-plus/icons-vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
@@ -87,15 +93,12 @@ import { useLoading } from '@/framework/util/UseLoading.ts';
 import useDataGrid from '@/framework/util/useDataGrid.ts';
 import type { PurchaseScheduleDto } from '@/application/model/dto/PurchaseScheduleDto';
 import { get } from '@vueuse/core';
-import utils from '@/framework/util/Utils.ts';
 import BizDictionary from '@/application/dictionary/BizDictionary.ts';
 import BulkOrderLink from '@/application/view/support/link/BulkOrderLink.vue';
 import PurchaseOrderItemStatLine from './PurchaseOrderSchedulesStatLine.vue';
 import type { PurchaseOrderDto } from '@/application/model/dto/PurchaseOrderDto.ts';
-import BulkOrderCell from '@/application/view/support/cell/BulkOrderCell.vue';
-import MaterialCell from '@/application/view/support/cell/MaterialCell.vue';
 import PurchaseOrderLink from "@/application/view/support/link/PurchaseOrderLink.vue";
-import PurchaseOrderCell from "@/application/view/support/cell/PurchaseOrderCell.vue";
+import PurchasePurpose from '@/application/model/enums/PurchasePurpose.ts';
 
 const props = defineProps<{
   purchaseOrder?: PurchaseOrderDto;
@@ -108,6 +111,7 @@ const items = ref<PurchaseScheduleDto[]>([]);
 const showScheduleSelector = ref(false);
 const scheduleGrid = useDataGrid<PurchaseScheduleDto>();
 const scheduleTable = useTemplateRef<{ toggleRowSelection: (row: PurchaseScheduleDto) => void }>('scheduleTable');
+const isPreparePurchase = computed(() => props.purchaseOrder?.purpose === PurchasePurpose.PREPARE.name);
 
 const formatPo = (row: PurchaseScheduleDto) => {
   if (!row.bulkOrder?.po) return '';

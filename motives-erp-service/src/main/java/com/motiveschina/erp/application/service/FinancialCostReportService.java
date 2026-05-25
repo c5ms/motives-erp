@@ -165,7 +165,7 @@ public class FinancialCostReportService {
             }
             if (CollUtil.isNotEmpty(cost.getExchangeRates())) {
                 item.setExchangeRates(cost.getExchangeRates().stream().map(er -> {
-                    var erDto = new CurrencyExchangeRateDto();
+                    var erDto = new ExchangeRateDto();
                     erDto.setCurrency(er.getCurrency());
                     erDto.setRate(er.getRate());
                     return erDto;

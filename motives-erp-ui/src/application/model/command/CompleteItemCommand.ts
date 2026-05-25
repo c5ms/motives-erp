@@ -1,4 +1,4 @@
 export interface CompleteItemCommand {
-  itemId: number;
-  locationRemark: string;
+  itemId?: number;
+  locationRemark?: string;
 }

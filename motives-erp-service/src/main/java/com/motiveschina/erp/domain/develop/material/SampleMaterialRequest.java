@@ -13,6 +13,7 @@ import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 
 /**
@@ -122,7 +123,7 @@ public class SampleMaterialRequest extends AbstractDomainRoot {
     public void calculatePurchaseAmount() {
         if (unitPrice != null && purchaseQty != null) {
             this.purchaseAmount = unitPrice.multiply(purchaseQty)
-                .setScale(DomainConstants.DECIMAL_SCALE, BigDecimal.ROUND_HALF_UP);
+                .setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
         }
     }
 

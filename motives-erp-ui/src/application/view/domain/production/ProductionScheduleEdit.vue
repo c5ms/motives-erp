@@ -10,7 +10,7 @@
       </template>
       <template #stats>
         <hero-stat label="排产状态">
-          <app-dict-render :dictionary="SysDictionary.ProductionScheduleStatus" :value="scheduleDetail.data?.status" text />
+          <app-dict-render :dictionary="SysDictionary.ProductionScheduleStatus" :value="scheduleDetail.data?.status" />
         </hero-stat>
         <hero-stat label="已生产">{{ utils.formatter.number(scheduleDetail.data?.producedQty || 0) }}</hero-stat>
         <hero-stat label="进度">{{ progressPercent }}%</hero-stat>
@@ -58,7 +58,7 @@
                 <span v-else class="text-gray-400">未选择</span>
               </el-descriptions-item>
               <el-descriptions-item label="合同状态">
-                <app-dict-render :dictionary="SysDictionary.ProductionContractStatus" :value="scheduleDetail.data?.contract?.status" text />
+                <app-dict-render :dictionary="SysDictionary.ProductionContractStatus" :value="scheduleDetail.data?.contract?.status" />
               </el-descriptions-item>
               <el-descriptions-item v-if="scheduleDetail.data?.contract?.no" label="合同编号">
                 <production-contract-link v-if="scheduleDetail.data?.contract?.id" :contract-id="scheduleDetail.data.contract.id" :contract-no="scheduleDetail.data.contract.no">

@@ -34,6 +34,7 @@ export interface MaterialInboundLedgerDto {
   settledUnitPrice?: number;
   invoiceUnitPrice?: number;
   currency?: string;
+  taxRate?: number;
   inQty?: number;
   inAmount?: number;
   outQty?: number;
@@ -42,6 +43,6 @@ export interface MaterialInboundLedgerDto {
   balanceAmount?: number;
   invoicedAmount?: number;
   uninvoicedAmount?: number;
-  invoiceStatus?: string;
+  invoiceProgress?: string;
   invoiceNos?: Array<string>;
 }

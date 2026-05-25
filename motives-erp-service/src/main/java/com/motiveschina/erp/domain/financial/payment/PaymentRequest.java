@@ -1,17 +1,13 @@
 package com.motiveschina.erp.domain.financial.payment;
 
-import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
-import com.motiveschina.erp.domain.production.schedule.ProductionContract;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.PayeeType;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
+import com.motiveschina.erp.domain.production.schedule.ProductionContract;
+import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
 import com.motiveschina.erp.domain.sys.company.Company;
-import com.motiveschina.erp.domain.sys.partner.Customer;
-import com.motiveschina.erp.domain.sys.partner.Factory;
-import com.motiveschina.erp.domain.sys.partner.Forwarder;
-import com.motiveschina.erp.domain.sys.partner.Supplier;
-import com.motiveschina.erp.domain.sys.partner.ThirdCompany;
+import com.motiveschina.erp.domain.sys.partner.*;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
@@ -101,19 +97,27 @@ public class PaymentRequest extends AbstractDomainRoot {
     @Column(name = "contract_total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal contractTotalAmount;
 
-    /** 结算付款申请：本单预付款抵扣合计 */
+    /**
+     * 结算付款申请：本单预付款抵扣合计
+     */
     @Column(name = "advance_offset_total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal advanceOffsetTotalAmount;
 
-    /** 预付款申请：已被核销抵扣的合计 */
+    /**
+     * 预付款申请：已被核销抵扣的合计
+     */
     @Column(name = "advance_consumed_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal advanceConsumedAmount;
 
-    /** 预付款申请：剩余可抵扣金额 */
+    /**
+     * 预付款申请：剩余可抵扣金额
+     */
     @Column(name = "advance_remaining_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal advanceRemainingAmount;
 
-    /** 已付款费用关联扣除金额 */
+    /**
+     * 已付款费用关联扣除金额
+     */
     @Column(name = "paid_other_fee_offset_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal paidOtherFeeOffsetAmount;
 
@@ -152,8 +156,8 @@ public class PaymentRequest extends AbstractDomainRoot {
         return this.biz == PaymentRequestBiz.LOGISTICS;
     }
 
-    public boolean isDeliveryBookingSettlementPayment() {
-        return this.biz == PaymentRequestBiz.DELIVERY_BOOKING_SETTLEMENT;
+    public boolean isLogisticsSettlementPayment() {
+        return this.biz == PaymentRequestBiz.LOGISTICS_ACCEPTANCE_SETTLEMENT;
     }
 
     public boolean hasContract() {

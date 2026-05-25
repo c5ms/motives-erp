@@ -41,6 +41,7 @@ public class MaterialInboundLedgerDto {
     private BigDecimal settledUnitPrice;
     private BigDecimal invoiceUnitPrice;
     private String currency;
+    private BigDecimal taxRate;
     private BigDecimal inQty;
     private BigDecimal inAmount;
     private BigDecimal outQty;

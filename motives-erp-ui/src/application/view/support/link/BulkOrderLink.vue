@@ -16,15 +16,11 @@
               </div>
               <div class="flex items-center gap-1.5">
                 <span class="text-gray-500 text-sm">报价</span>
-                <app-dict-render :dictionary="SysDictionary.CompleteStatus" :value="bulkOrderDetail.data.quotationStatus" />
+                <app-dict-render :dictionary="SysDictionary.QuotationProgress" :value="bulkOrderDetail.data.quotationProgress" />
               </div>
               <div class="flex items-center gap-1.5">
                 <span class="text-gray-500 text-sm">预算</span>
-                <app-dict-render :dictionary="SysDictionary.CompleteStatus" :value="bulkOrderDetail.data.budgetStatus" />
-              </div>
-              <div class="flex items-center gap-1.5">
-                <span class="text-gray-500 text-sm">排产</span>
-                <app-dict-render :dictionary="SysDictionary.CompleteStatus" :value="bulkOrderDetail.data.productionStatus" />
+                <app-dict-render :dictionary="SysDictionary.BudgetProgress" :value="bulkOrderDetail.data.budgetProgress" />
               </div>
             </div>
           </el-descriptions-item>

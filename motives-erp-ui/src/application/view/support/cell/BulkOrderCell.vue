@@ -29,7 +29,7 @@
         <div v-for="factory in props.bulkOrder.scheduleSummary.factories" :key="factory.factoryId" class="flex justify-between">
           <span>{{ factory.factoryName }}</span>
           <span class="font-semibold">{{ factory.scheduleQty }}</span>
-          <app-dict-render :dictionary="SysDictionary.ProductionScheduleStatus" :value="factory.status" text />
+          <app-dict-render :dictionary="SysDictionary.ProductionScheduleStatus" :value="factory.status" />
         </div>
       </div>
     </div>

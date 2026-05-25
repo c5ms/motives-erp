@@ -65,7 +65,9 @@ public class StockCollateOrder extends AbstractDomainRoot {
         return items.stream().filter(item -> Objects.equals(item.getId(), itemId)).findFirst();
     }
 
-    /** 按 Stock 新增明细 */
+    /**
+     * 按 Stock 新增明细
+     */
     public StockCollateOrderItem addItem(Long stockId) {
         StockCollateOrderItem orderItem = new StockCollateOrderItem();
         orderItem.setCollateOrder(this);

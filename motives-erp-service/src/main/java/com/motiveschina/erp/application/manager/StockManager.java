@@ -6,11 +6,11 @@ import com.motiveschina.erp.domain.develop.receive.SampleOrderReceipt;
 import com.motiveschina.erp.domain.develop.usage.SampleUsage;
 import com.motiveschina.erp.domain.inventory.collate.StockCollateOrder;
 import com.motiveschina.erp.domain.inventory.collate.StockCollateOrderItem;
-import com.motiveschina.erp.domain.inventory.sample.SampleGarmentBorrow;
-import com.motiveschina.erp.domain.inventory.sample.SampleGarmentBorrowItem;
-import com.motiveschina.erp.domain.inventory.sample.SampleGarmentInbound;
-import com.motiveschina.erp.domain.inventory.sample.SampleGarmentOutbound;
-import com.motiveschina.erp.domain.inventory.sample.SampleGarmentOutboundItem;
+import com.motiveschina.erp.domain.sample.inbound.SampleGarmentInboundLine;
+import com.motiveschina.erp.domain.sample.inbound.SampleGarmentInboundOrder;
+import com.motiveschina.erp.domain.sample.borrow.SampleGarmentBorrowLine;
+import com.motiveschina.erp.domain.sample.borrow.SampleGarmentBorrowOrder;
+import com.motiveschina.erp.application.model.command.SampleGarmentInboundCompleteCommand;
 import com.motiveschina.erp.domain.inventory.stock.Stock;
 import com.motiveschina.erp.domain.inventory.stock.StockRepository;
 import com.motiveschina.erp.domain.inventory.transaction.StockTransaction;
@@ -500,11 +500,11 @@ public class StockManager {
      * 前置条件：入库后无出库记录
      * </p>
      */
-    public void cancelSampleGarmentInbound(SampleGarmentInbound inbound) {
+    public void cancelSampleGarmentInbound(SampleGarmentInboundOrder inbound) {
         if (inbound == null || inbound.getId() == null) {
             return;
         }
-        var logs = stockTransactionRepository.findByDirectionAndBizAndSampleGarmentInbound_Id(
+        var logs = stockTransactionRepository.findByDirectionAndBizAndSampleGarmentInboundOrder_Id(
             StockTransactionType.IN, StockTransactionBiz.SAMPLE_GARMENT_STOCK_IN, inbound.getId());
         for (StockTransaction tx : logs) {
             var stock = stockRepository.require(tx.getStock().getId());
@@ -647,143 +647,198 @@ public class StockManager {
         }
     }
 
+    // ==================== 样衣入库 ====================
+
+    /**
+     * 记录样衣入库交易
+     * 注意：必须在事务中调用，依赖调用方的事务边界
+     * 公式：新库存 = 原库存 + 入库数量
+     * 流程：遍历入库明细 → 创建样衣库存（库位备注填入Stock） → 创建入库交易 → 整理余额
+     */
+    public void recordSampleGarmentInbound(SampleGarmentInboundOrder inbound, SampleGarmentInboundCompleteCommand command) {
+        if (inbound == null || CollectionUtils.isEmpty(inbound.getLines())) {
+            return;
+        }
+        
+        // 构建明细ID到库位备注的映射
+        java.util.Map<Long, String> locationRemarkMap = new java.util.HashMap<>();
+        if (command != null && command.getItems() != null) {
+            for (var item : command.getItems()) {
+                if (item.getLineId() != null && item.getLocationRemark() != null) {
+                    locationRemarkMap.put(item.getLineId(), item.getLocationRemark());
+                }
+            }
+        }
+        
+        for (SampleGarmentInboundLine line : inbound.getLines()) {
+            if (line.getQty() == null || line.getQty() <= 0) {
+                continue;
+            }
+            String locationRemark = locationRemarkMap.get(line.getId());
+            Stock stock = Stock.createForSampleGarmentInbound(line, locationRemark);
+            stockRepository.save(stock);
+
+            BigDecimal qty = BigDecimal.valueOf(line.getQty());
+            var transaction = StockTransaction.in(stock, StockTransactionBiz.SAMPLE_GARMENT_STOCK_IN, qty);
+            transaction.setSampleGarmentInboundOrder(inbound);
+            transaction.setSampleGarmentInboundLineId(line.getId());
+            stockTransactionRepository.save(transaction);
+
+            tidyStock(stock);
+        }
+    }
+
     // ==================== 样衣出库 ====================
+
+    /**
+     * 校验样衣出库库存可用数量
+     * 场景：样衣出库提交时校验库存是否充足
+     * 流程：遍历出库明细 → 校验库存锁定状态 → 校验可用数量
+     */
+    public void validateSampleGarmentOutboundStock(com.motiveschina.erp.domain.sample.outbound.SampleGarmentOutboundOrder outbound) {
+        if (outbound == null || CollectionUtils.isEmpty(outbound.getLines())) {
+            return;
+        }
+        for (com.motiveschina.erp.domain.sample.outbound.SampleGarmentOutboundLine line : outbound.getLines()) {
+            if (line.getStock() == null || line.getQty() == null || line.getQty() <= 0) {
+                continue;
+            }
+            Stock stock = stockRepository.require(line.getStock().getId());
+            AssertionUtils.must(!Boolean.TRUE.equals(stock.getLocked()), "库存已被锁定，无法出库");
+            BigDecimal availableQty = stock.getQuantity() != null ? stock.getQuantity().getAvailableQty() : BigDecimal.ZERO;
+            BigDecimal qty = BigDecimal.valueOf(line.getQty());
+            AssertionUtils.must(availableQty.compareTo(qty) >= 0, "库存不足，stockId=" + stock.getId() + " 可用数量：" + availableQty + "，出库数量：" + qty);
+        }
+    }
 
     /**
      * 记录样衣出库交易
      * 注意：必须在事务中调用，依赖调用方的事务边界
      * 公式：新库存 = 原库存 - 出库数量
-     * 并发保护：Stock实体有version字段，JPA乐观锁会在save时自动检查，
-     *          如果version变化会抛出ObjectOptimisticLockingFailureException，
-     *          Service层应捕获此异常并提示用户"库存已被其他操作修改，请重试"
+     * 流程：遍历出库明细 → 校验库存可用量 → 扣减库存 → 创建出库交易 → 整理余额
      */
-    public void recordSampleGarmentOutbound(SampleGarmentOutbound outbound) {
-        if (outbound == null || CollectionUtils.isEmpty(outbound.getItems())) {
+    public void recordSampleGarmentOutbound(com.motiveschina.erp.domain.sample.outbound.SampleGarmentOutboundOrder outbound) {
+        if (outbound == null || CollectionUtils.isEmpty(outbound.getLines())) {
             return;
         }
-        for (SampleGarmentOutboundItem item : outbound.getItems()) {
-            if (item.getStock() == null || item.getQty() == null || item.getQty() <= 0) {
+        for (com.motiveschina.erp.domain.sample.outbound.SampleGarmentOutboundLine line : outbound.getLines()) {
+            if (line.getStock() == null || line.getQty() == null || line.getQty() <= 0) {
                 continue;
             }
-            Stock stock = stockRepository.require(item.getStock().getId());
-            BigDecimal qty = BigDecimal.valueOf(item.getQty());
-            
-            // 规则：校验库存充足（基于当前读取的值）
-            // 注意：校验与扣减有微小时间窗口，乐观锁会在save时保护并发冲突
+            Stock stock = stockRepository.require(line.getStock().getId());
+            BigDecimal qty = BigDecimal.valueOf(line.getQty());
+
             BigDecimal availableQty = stock.getQuantity() != null ? stock.getQuantity().getAvailableQty() : BigDecimal.ZERO;
             AssertionUtils.must(availableQty.compareTo(qty) >= 0, "库存不足，可用数量：" + availableQty + "，出库数量：" + qty);
-            
-            // 公式：新库存 = 原库存 - 出库数量
+
             stock.getQuantity().setTotalQty(stock.getQuantity().getTotalQty().subtract(qty));
             stock.getQuantity().setAvailableQty(stock.getQuantity().getAvailableQty().subtract(qty));
-            stock.setStockOutTime(LocalDateTime.now());
-            
+
             var transaction = StockTransaction.out(stock, StockTransactionBiz.SAMPLE_GARMENT_STOCK_OUT, qty);
-            transaction.setSampleGarmentOutbound(outbound);
-            transaction.setSampleGarmentOutboundItemId(item.getId());
+            transaction.setSampleGarmentOutboundOrder(outbound);
+            transaction.setSampleGarmentOutboundLineId(line.getId());
             stockTransactionRepository.save(transaction);
-            
-            tidyStock(stock);
+
+tidyStock(stock);
         }
     }
 
-    // ==================== 样衣借样 ====================
+    // ==================== 样衣借出 ====================
+
+    /**
+     * 校验样衣借出库存可用数量
+     * 场景：样衣借出提交时校验库存是否充足
+     * 流程：遍历借出明细 → 校验库存锁定状态 → 校验可用数量
+     */
+    public void validateSampleGarmentBorrowStock(SampleGarmentBorrowOrder order) {
+        if (order == null || CollectionUtils.isEmpty(order.getLines())) {
+            return;
+        }
+        for (SampleGarmentBorrowLine line : order.getLines()) {
+            if (line.getStock() == null || line.getBorrowQty() == null || line.getBorrowQty() <= 0) {
+                continue;
+            }
+            Stock stock = stockRepository.require(line.getStock().getId());
+            AssertionUtils.must(!Boolean.TRUE.equals(stock.getLocked()), "库存已被锁定，无法借出");
+            BigDecimal availableQty = stock.getQuantity() != null ? stock.getQuantity().getAvailableQty() : BigDecimal.ZERO;
+            BigDecimal qty = BigDecimal.valueOf(line.getBorrowQty());
+            AssertionUtils.must(availableQty.compareTo(qty) >= 0, "库存不足，stockId=" + stock.getId() + " 可用数量：" + availableQty + "，借出数量：" + qty);
+        }
+    }
 
     /**
      * 记录样衣借出交易
      * 注意：必须在事务中调用，依赖调用方的事务边界
      * 公式：新库存 = 原库存 - 借出数量
-     * 并发保护：Stock实体有version字段，JPA乐观锁会在save时自动检查，
-     *          如果version变化会抛出ObjectOptimisticLockingFailureException，
-     *          Service层应捕获此异常并提示用户"库存已被其他操作修改，请重试"
+     * 流程：遍历借出明细 → 校验库存可用量 → 扣减库存 → 创建借出交易 → 整理余额
      */
-public void recordSampleGarmentBorrowOut(SampleGarmentBorrow borrow) {
-        if (borrow == null || CollectionUtils.isEmpty(borrow.getItems())) {
+    public void recordSampleGarmentBorrow(SampleGarmentBorrowOrder order) {
+        if (order == null || CollectionUtils.isEmpty(order.getLines())) {
             return;
         }
-        for (SampleGarmentBorrowItem item : borrow.getItems()) {
-            if (item.getStock() == null || item.getBorrowQty() == null || item.getBorrowQty() <= 0) {
+        for (SampleGarmentBorrowLine line : order.getLines()) {
+            if (line.getStock() == null || line.getBorrowQty() == null || line.getBorrowQty() <= 0) {
                 continue;
             }
-            Stock stock = stockRepository.require(item.getStock().getId());
-            BigDecimal qty = BigDecimal.valueOf(item.getBorrowQty());
-            
+            Stock stock = stockRepository.require(line.getStock().getId());
+            BigDecimal qty = BigDecimal.valueOf(line.getBorrowQty());
+
             BigDecimal availableQty = stock.getQuantity() != null ? stock.getQuantity().getAvailableQty() : BigDecimal.ZERO;
             AssertionUtils.must(availableQty.compareTo(qty) >= 0, "库存不足，可用数量：" + availableQty + "，借出数量：" + qty);
-            
-            stock.getQuantity().setTotalQty(stock.getQuantity().getTotalQty().subtract(qty));
-            stock.getQuantity().setAvailableQty(stock.getQuantity().getAvailableQty().subtract(qty));
-            
+
             var transaction = StockTransaction.out(stock, StockTransactionBiz.SAMPLE_GARMENT_BORROW_OUT, qty);
-            transaction.setSampleGarmentBorrow(borrow);
-            transaction.setSampleGarmentBorrowItemId(item.getId());
+            transaction.setSampleGarmentBorrowOrder(order);
+            transaction.setSampleGarmentBorrowItemId(line.getId());
             stockTransactionRepository.save(transaction);
-            
-tidyStock(stock);
+
+            tidyStock(stock);
         }
-    }
-
-/**
-     * 明细归还信息
-     */
-    public static class ItemReturnInfo {
-        private Long borrowItemId;
-        private Integer returnQty;
-
-        public ItemReturnInfo(Long borrowItemId, Integer returnQty) {
-            this.borrowItemId = borrowItemId;
-            this.returnQty = returnQty;
-        }
-
-        public Long getBorrowItemId() { return borrowItemId; }
-        public Integer getReturnQty() { return returnQty; }
     }
 
     /**
      * 记录样衣归还交易
      * 注意：必须在事务中调用，依赖调用方的事务边界
      * 公式：新库存 = 原库存 + 归还数量
-     * 规则：每个明细的归还数量记录到对应的库存上
+     * 流程：校验归还数量 → 恢复库存 → 创建归还交易 → 整理余额
      */
-    public void recordSampleGarmentBorrowReturn(SampleGarmentBorrow borrow, List<ItemReturnInfo> returnInfos) {
-        if (borrow == null || CollectionUtils.isEmpty(returnInfos)) {
+    public void recordSampleGarmentReturn(SampleGarmentBorrowLine line, Integer qty) {
+        if (line == null || line.getStock() == null || qty == null || qty <= 0) {
             return;
         }
-        
-        var itemMap = borrow.getItems().stream()
-            .collect(java.util.stream.Collectors.toMap(
-                SampleGarmentBorrowItem::getId,
-                java.util.function.Function.identity()
-            ));
-        
-        for (ItemReturnInfo info : returnInfos) {
-            if (info.getReturnQty() == null || info.getReturnQty() <= 0) continue;
-            
-            SampleGarmentBorrowItem item = itemMap.get(info.getBorrowItemId());
-            if (item == null || item.getStock() == null) continue;
-            
-            Stock stock = stockRepository.require(item.getStock().getId());
-            BigDecimal qty = BigDecimal.valueOf(info.getReturnQty());
-            
-            stock.getQuantity().setTotalQty(stock.getQuantity().getTotalQty().add(qty));
-            stock.getQuantity().setAvailableQty(stock.getQuantity().getAvailableQty().add(qty));
-            
-            var transaction = StockTransaction.in(stock, StockTransactionBiz.SAMPLE_GARMENT_BORROW_RETURN, qty);
-            transaction.setSampleGarmentBorrow(borrow);
-            transaction.setSampleGarmentBorrowItemId(item.getId());
-            stockTransactionRepository.save(transaction);
-            
-            tidyStock(stock);
-        }
+        Stock stock = stockRepository.require(line.getStock().getId());
+        BigDecimal returnQty = BigDecimal.valueOf(qty);
+
+        var transaction = StockTransaction.in(stock, StockTransactionBiz.SAMPLE_GARMENT_BORROW_RETURN, returnQty);
+        transaction.setSampleGarmentBorrowOrder(line.getOrder());
+        transaction.setSampleGarmentBorrowItemId(line.getId());
+        stockTransactionRepository.save(transaction);
+
+        tidyStock(stock);
     }
 
     /**
-     * 记录样衣丢失交易
+     * 撤销样衣借出库存
      * 注意：必须在事务中调用，依赖调用方的事务边界
-     * 规则：丢失不扣减库存，因为借出时已经扣减，不生成交易记录
+     * 场景：样衣借出单撤销时，删除借出交易记录
+     * 前置条件：借出后无归还记录
+     * 流程：遍历借出交易 → 校验可撤销 → 删除交易 → 整理余额
      */
-    public void recordSampleGarmentBorrowLost(SampleGarmentBorrow borrow, Integer lostQty) {
-        // 丢失不扣减库存，因为借出时已经扣减
-        // 不生成交易记录，仅通过明细的lostQty记录丢失数量
+    public void revertSampleGarmentBorrow(SampleGarmentBorrowOrder order) {
+        if (order == null || order.getId() == null) {
+            return;
+        }
+        var logs = stockTransactionRepository.findByDirectionAndBizAndSampleGarmentBorrowOrder_Id(
+            StockTransactionType.OUT, StockTransactionBiz.SAMPLE_GARMENT_BORROW_OUT, order.getId());
+        for (StockTransaction tx : logs) {
+            var stock = stockRepository.require(tx.getStock().getId());
+            stock.validateCanCancel();
+
+            boolean hasReturnAfter = stockTransactionRepository.existsByDirectionAndBizAndStock_IdAndIdGreaterThan(
+                StockTransactionType.IN, StockTransactionBiz.SAMPLE_GARMENT_BORROW_RETURN, stock.getId(), tx.getId());
+            AssertionUtils.mustNot(hasReturnAfter, "样衣借出后存在归还记录，无法撤销");
+
+            stockTransactionRepository.delete(tx);
+            tidyStock(stock);
+        }
     }
 }

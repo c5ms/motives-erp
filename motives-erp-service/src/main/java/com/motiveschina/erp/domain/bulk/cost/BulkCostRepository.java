@@ -1,7 +1,7 @@
 package com.motiveschina.erp.domain.bulk.cost;
 
 import com.motiveschina.erp.framework.core.DomainRepository;
-import java.util.List;
+
 import java.util.Optional;
 
 public interface BulkCostRepository extends DomainRepository<BulkCost, Long> {

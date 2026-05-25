@@ -8,8 +8,8 @@ import com.motiveschina.erp.application.actions.ProductionSettlementAction;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentItemDto;
 import com.motiveschina.erp.application.model.vo.BulkCostVo;
-import com.motiveschina.erp.application.model.dto.DeliveryBookingSettlementDto;
-import com.motiveschina.erp.application.model.dto.DeliveryBookingSettlementFeeDto;
+import com.motiveschina.erp.application.model.dto.LogisticsSettlementDto;
+import com.motiveschina.erp.application.model.dto.LogisticsSettlementFeeDto;
 import com.motiveschina.erp.application.model.dto.MaterialBatchDto;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementDto;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementFeeDto;
@@ -26,8 +26,8 @@ import com.motiveschina.erp.application.model.dto.SettlementReceiptGroupDto;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
-import com.motiveschina.erp.application.model.vo.DeliveryBookingVo;
-import com.motiveschina.erp.application.model.vo.DeliveryRequestVo;
+import com.motiveschina.erp.application.model.vo.LogisticsAcceptanceVo;
+import com.motiveschina.erp.application.model.vo.ShipmentOrderVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.ForwarderVo;
 import com.motiveschina.erp.application.model.vo.PurchaseOrderVo;
@@ -42,8 +42,8 @@ import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentItem;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
-import com.motiveschina.erp.domain.delivery.booking.DeliveryBookingRepository;
-import com.motiveschina.erp.domain.delivery.request.DeliveryRequestRepository;
+import com.motiveschina.erp.domain.shipment.logistics.LogisticsAcceptanceRepository;
+import com.motiveschina.erp.domain.shipment.order.ShipmentOrderRepository;
 import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequestDept;
 import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequestDeptRepository;
 import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequestRepository;
@@ -62,10 +62,10 @@ import com.motiveschina.erp.domain.financial.payment.PaymentRequestSettlementOff
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionContractFee;
 import com.motiveschina.erp.domain.production.schedule.ProductionContractFeeRepository;
-import com.motiveschina.erp.domain.financial.settlement.DeliveryBookingSettlement;
-import com.motiveschina.erp.domain.financial.settlement.DeliveryBookingSettlementFee;
-import com.motiveschina.erp.domain.financial.settlement.DeliveryBookingSettlementFeeRepository;
-import com.motiveschina.erp.domain.financial.settlement.DeliveryBookingSettlementRepository;
+import com.motiveschina.erp.domain.financial.settlement.LogisticsSettlement;
+import com.motiveschina.erp.domain.financial.settlement.LogisticsSettlementFee;
+import com.motiveschina.erp.domain.financial.settlement.LogisticsSettlementFeeRepository;
+import com.motiveschina.erp.domain.financial.settlement.LogisticsSettlementRepository;
 import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlement;
 import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlementFee;
 import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlementFeeRepository;
@@ -101,7 +101,7 @@ public class PaymentRequestConverter {
     private final PaymentRequestSettlementOffsetRepository settlementOffsetRepository;
     private final PurchaseSettlementRepository materialSettlementRepository;
     private final ProductionSettlementRepository productionSettlementRepository;
-    private final DeliveryBookingSettlementRepository deliveryBookingSettlementRepository;
+    private final LogisticsSettlementRepository logisticsSettlementRepository;
     private final LogisticsBillRequestRepository logisticsBillRequestRepository;
     private final LogisticsBillRequestDeptRepository logisticsBillRequestDeptRepository;
     private final MaterialReceiptRepository materialReceiptRepository;
@@ -109,10 +109,10 @@ public class PaymentRequestConverter {
     private final PurchaseOrderFeeRepository materialPurchaseContractFeeRepository;
     private final ProductionSettlementFeeRepository productionSettlementFeeRepository;
     private final ProductionContractFeeRepository productionContractFeeRepository;
-    private final DeliveryBookingSettlementFeeRepository deliveryBookingSettlementFeeRepository;
+    private final LogisticsSettlementFeeRepository logisticsAcceptanceSettlementFeeRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
-    private final DeliveryRequestRepository deliveryRequestRepository;
-    private final DeliveryBookingRepository deliveryBookingRepository;
+    private final ShipmentOrderRepository shipmentOrderRepository;
+    private final LogisticsAcceptanceRepository logisticsAcceptanceRepository;
     private final ProductionReportRepository productionReportRepository;
     private final OtherFeeRepository otherFeeRepository;
     private final ActionManager actionManager;
@@ -209,13 +209,13 @@ public class PaymentRequestConverter {
             dto.setLogisticsDepts(Collections.emptyList());
         }
 
-        if (entity.getBiz() == PaymentRequestBiz.DELIVERY_BOOKING_SETTLEMENT) {
-            var deliveryBookingSettlements = deliveryBookingSettlementRepository.findByPaymentRequestId(entity.getId());
-            dto.setDeliveryBookingSettlements(deliveryBookingSettlements.stream()
-                .map(this::toDeliveryBookingSettlementDto)
+        if (entity.getBiz() == PaymentRequestBiz.LOGISTICS_ACCEPTANCE_SETTLEMENT) {
+            var logisticsAcceptanceSettlements = logisticsSettlementRepository.findByPaymentRequestId(entity.getId());
+            dto.setLogisticsSettlements(logisticsAcceptanceSettlements.stream()
+                .map(this::toLogisticsSettlementDto)
                 .toList());
         } else {
-            dto.setDeliveryBookingSettlements(Collections.emptyList());
+            dto.setLogisticsSettlements(Collections.emptyList());
         }
 
         if (entity.getBiz() == PaymentRequestBiz.OTHER_FEE) {
@@ -681,8 +681,8 @@ public class PaymentRequestConverter {
         dto.setTakingFactory(Optional.ofNullable(taking).map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null));
         dto.setEmlFactoryId(emlFactory != null ? emlFactory.getId() : null);
         dto.setEmlFactory(Optional.ofNullable(emlFactory).map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null));
-        dto.setDeliveryRequest(Optional.ofNullable(shipment.getDeliveryRequestId()).flatMap(deliveryRequestRepository::findById).map(d -> BeanUtil.copyProperties(d, DeliveryRequestVo.class)).orElse(null));
-        dto.setDeliveryBooking(Optional.ofNullable(shipment.getDeliveryBookingId()).flatMap(deliveryBookingRepository::findById).map(d -> BeanUtil.copyProperties(d, DeliveryBookingVo.class)).orElse(null));
+        dto.setShipmentOrder(Optional.ofNullable(shipment.getShipmentOrderId()).flatMap(shipmentOrderRepository::findById).map(d -> BeanUtil.copyProperties(d, ShipmentOrderVo.class)).orElse(null));
+        dto.setLogisticsAcceptance(Optional.ofNullable(shipment.getLogisticsAcceptanceId()).flatMap(logisticsAcceptanceRepository::findById).map(d -> BeanUtil.copyProperties(d, LogisticsAcceptanceVo.class)).orElse(null));
 
         var schedule = shipment.getProductionSchedule();
         if (schedule != null) {
@@ -754,20 +754,20 @@ public class PaymentRequestConverter {
         return dto;
     }
 
-    private DeliveryBookingSettlementDto toDeliveryBookingSettlementDto(DeliveryBookingSettlement entity) {
+    private LogisticsSettlementDto toLogisticsSettlementDto(LogisticsSettlement entity) {
         if (entity == null) return null;
-        var dto = BeanUtil.copyProperties(entity, DeliveryBookingSettlementDto.class,
-            DeliveryBookingSettlement.Fields.deliveryBooking,
-            DeliveryBookingSettlement.Fields.settlementFees);
+        var dto = BeanUtil.copyProperties(entity, LogisticsSettlementDto.class,
+            LogisticsSettlement.Fields.logisticsAcceptance,
+            LogisticsSettlement.Fields.settlementFees);
 
-        if (entity.getDeliveryBooking() != null) {
-            dto.setDeliveryBookingId(entity.getDeliveryBooking().getId());
-            dto.setDeliveryBooking(BeanUtil.copyProperties(entity.getDeliveryBooking(), DeliveryBookingVo.class));
+        if (entity.getLogisticsAcceptance() != null) {
+            dto.setLogisticsAcceptanceId(entity.getLogisticsAcceptance().getId());
+            dto.setLogisticsAcceptance(BeanUtil.copyProperties(entity.getLogisticsAcceptance(), LogisticsAcceptanceVo.class));
         }
 
-        var fees = deliveryBookingSettlementFeeRepository.findBySettlement_Id(entity.getId());
+        var fees = logisticsAcceptanceSettlementFeeRepository.findBySettlement_Id(entity.getId());
         if (CollUtil.isNotEmpty(fees)) {
-            dto.setSettlementFees(fees.stream().map(this::toDeliveryBookingSettlementFeeDto).toList());
+            dto.setSettlementFees(fees.stream().map(this::toLogisticsSettlementFeeDto).toList());
         } else {
             dto.setSettlementFees(Collections.emptyList());
         }
@@ -775,9 +775,9 @@ public class PaymentRequestConverter {
         return dto;
     }
 
-    private DeliveryBookingSettlementFeeDto toDeliveryBookingSettlementFeeDto(DeliveryBookingSettlementFee fee) {
+    private LogisticsSettlementFeeDto toLogisticsSettlementFeeDto(LogisticsSettlementFee fee) {
         if (fee == null) return null;
-        var dto = BeanUtil.copyProperties(fee, DeliveryBookingSettlementFeeDto.class);
+        var dto = BeanUtil.copyProperties(fee, LogisticsSettlementFeeDto.class);
         if (fee.getSettlement() != null) {
             dto.setSettlementId(fee.getSettlement().getId());
         }

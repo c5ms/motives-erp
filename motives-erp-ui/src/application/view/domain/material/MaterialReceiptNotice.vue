@@ -82,7 +82,7 @@
                   <td class="border border-black px-1 py-1 text-center wrap-break-word">{{ row.specification || '-' }}</td>
                   <td class="border border-black px-1 py-1 text-center wrap-break-word">{{ row.composition || '-' }}</td>
                   <td class="border border-black px-1 py-1 text-center wrap-break-word">{{ row.unit || '-' }}</td>
-                  <td class="border border-black px-1 py-1 text-right wrap-break-word">{{ fmtNum(row.dispatchQty) }}</td>
+                  <td class="border border-black px-1 py-1 text-right wrap-break-word">{{ fmtNum(row.expectedQty) }}</td>
                 </tr>
                 <tr class="summary-row">
                   <td class="border border-black px-2 py-1 font-bold text-center" colspan="9">小计</td>
@@ -162,7 +162,7 @@
                     <td class="border border-black px-1 py-1 text-center wrap-break-word">{{ row.unit || '-' }}</td>
                     <td class="border border-black px-1 py-1 text-center wrap-break-word">{{ row.bulkOrderNo || '-' }}</td>
                     <td class="border border-black px-1 py-1 text-center wrap-break-word">{{ row.styleNo || '-' }}</td>
-                    <td class="border border-black px-1 py-1 text-right wrap-break-word">{{ fmtNum(row.dispatchQty) }}</td>
+                    <td class="border border-black px-1 py-1 text-right wrap-break-word">{{ fmtNum(row.expectedQty) }}</td>
                   </tr>
                   <tr class="summary-row">
                     <td class="border border-black px-2 py-1 font-bold text-center" colspan="7">合计</td>
@@ -222,7 +222,7 @@ interface SupplierNoticeRow {
   specification: string;
   composition: string;
   unit: string;
-  dispatchQty: number;
+  expectedQty: number;
 }
 
 interface SupplierNoticeGroup {
@@ -242,7 +242,7 @@ interface FactoryNoticeRow {
   unit: string;
   bulkOrderNo: string;
   styleNo: string;
-  dispatchQty: number;
+  expectedQty: number;
 }
 
 interface FactoryNoticeGroup {
@@ -303,9 +303,9 @@ const supplierGroups = computed<SupplierNoticeGroup[]>(() => {
       specification: s(item.material?.specification),
       composition: s(item.material?.composition),
       unit: BizDictionary.MaterialUnit.findLabel(item.material?.baseUnit) || s(item.material?.baseUnit),
-      dispatchQty: n(item.dispatchQty),
+      expectedQty: n(item.expectedQty),
     });
-    group.totalQty += n(item.dispatchQty);
+    group.totalQty += n(item.expectedQty);
   }
 
   return [...factoryMap.values()];
@@ -334,16 +334,16 @@ const factoryGroups = computed<FactoryNoticeGroup[]>(() => {
       unit,
       bulkOrderNo: s(item.bulkOrder?.no),
       styleNo: s(item.style?.styleNo),
-      dispatchQty: n(item.dispatchQty),
+      expectedQty: n(item.expectedQty),
     });
-    group.totalQty += n(item.dispatchQty);
+    group.totalQty += n(item.expectedQty);
   }
 
   return [...factoryMap.values()];
 });
 
 const totalDispatchQty = computed(() => {
-  return (props.receipt?.items || []).reduce((sum, item) => sum + n(item.dispatchQty), 0);
+  return (props.receipt?.items || []).reduce((sum, item) => sum + n(item.expectedQty), 0);
 });
 
 const totalUnit = computed(() => {

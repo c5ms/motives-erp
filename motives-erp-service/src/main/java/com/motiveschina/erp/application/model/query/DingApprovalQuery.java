@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.model.query;
 
-import com.motiveschina.erp.domain.approval.DingApprovalTabType;
+import com.motiveschina.erp.framework.core.DomainEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -32,7 +32,30 @@ public class DingApprovalQuery {
     @Schema(description = "抄送人ID")
     private String ccUserId;
 
-    @Schema(description = "页面标签页类型")
-    private DingApprovalTabType tabType;
+    @Schema(description = "查询范围")
+    private DingApprovalScope scope;
+
+    public enum DingApprovalScope implements DomainEnum {
+        /**
+         * 全部审批
+         */
+        ALL,
+        /**
+         * 我发起的
+         */
+        MY_INITIATED,
+        /**
+         * 待处理的
+         */
+        PENDING,
+        /**
+         * 已处理的
+         */
+        PROCESSED,
+        /**
+         * 抄送我的
+         */
+        CC_TO_ME
+    }
 }
 

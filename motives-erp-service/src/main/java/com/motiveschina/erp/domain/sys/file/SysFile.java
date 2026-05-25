@@ -11,14 +11,14 @@ import lombok.experimental.FieldNameConstants;
 
 /**
  * 系统文件实体。
- * 
+ * <p>
  * 职责：管理系统中上传的文件，包括合同、图片、报表等业务文件。
- * 
+ * <p>
  * 核心概念：
  * - category：业务分类标签（如CONTRACT_PRODUCTION），用于文件分类统计
  * - storePath：物理存储路径，由FileStore生成，使用UUID避免冲突
  * - hash：文件内容哈希值，用于完整性校验
- * 
+ * <p>
  * 使用场景：
  * - 前端上传：通过SysFileService上传，返回文件ID供业务使用
  * - 业务生成：业务系统通过FileManager直接存储，关联到业务实体

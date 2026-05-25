@@ -34,7 +34,7 @@ export default {
         }
         return <span class="text-gray-300">{empty}</span>;
       }
-      return <AppDictRender dictionary={dict} value={cellValue} text />;
+      return <AppDictRender dictionary={dict} value={cellValue} />;
     };
   },
 
@@ -151,7 +151,8 @@ export default {
       if (!cellValue && cellValue !== 0) {
         return <span class="text-gray-300">-</span>;
       }
-      return <span>{utils.formatter.number(cellValue, { digits })}%</span>;
+      // 公式：百分比显示 = 小数值 × 100
+      return <span>{utils.formatter.number(cellValue * 100, { digits })}%</span>;
     };
   },
 

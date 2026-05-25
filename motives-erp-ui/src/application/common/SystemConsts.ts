@@ -17,4 +17,8 @@ export const SystemConsts = {
   quick_action_create_bulk_budget: 'quick-action-create-bulk-budget',
   quick_action_create_vas_bom: 'quick-action-create-vas-bom',
   quick_action_create_transfer_order: 'quick-action-create-transfer-order',
+
+  // ========== 业务单据类型（编号前缀） ==========
+  biz_purchase_contract: 'CGHT',
+  biz_production_contract: 'MQI',
 };

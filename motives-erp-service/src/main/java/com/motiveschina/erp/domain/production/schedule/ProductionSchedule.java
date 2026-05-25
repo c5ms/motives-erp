@@ -2,10 +2,10 @@ package com.motiveschina.erp.domain.production.schedule;
 
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
-import com.motiveschina.erp.domain.core.model.CompleteStatus;
 import com.motiveschina.erp.domain.core.model.ContractAmount;
+import com.motiveschina.erp.domain.core.model.MaterialCheckProgress;
 import com.motiveschina.erp.domain.core.model.Region;
-import com.motiveschina.erp.domain.customs.SasNptsEmlHead;
+import com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlHead;
 import com.motiveschina.erp.domain.production.report.ProductionReport;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
@@ -174,18 +174,17 @@ public class ProductionSchedule extends AbstractDomainRoot {
     private Region region = Region.DOMESTIC;
 
     /**
-     * 核料状态
+     * 核料进度
      */
     @Enumerated(EnumType.STRING)
-    @Column(name = "stock_status")
-    private CompleteStatus stockStatus = CompleteStatus.PENDING;
+    @Column(name = "material_check_progress")
+    private MaterialCheckProgress materialCheckProgress = MaterialCheckProgress.PENDING;
 
     /**
-     * 走货状态
+     * 走货是否完成
      */
-    @Enumerated(EnumType.STRING)
-    @Column(name = "delivery_status")
-    private CompleteStatus deliveryStatus = CompleteStatus.PENDING;
+    @Column(name = "is_shipped", nullable = false)
+    private Boolean isShipped = false;
 
     /**
      * 合同金额 含税总额/不含税总额/税额
@@ -284,18 +283,17 @@ public class ProductionSchedule extends AbstractDomainRoot {
         }
 
         if (this.status != ProductionScheduleStatus.TRANSFERRED) {
-            if (this.status == ProductionScheduleStatus.EFFECTIVE
-                && this.contract != null
-                && this.contract.getStatus() == ProductionContractStatus.EFFECTIVE) {
-                this.status = ProductionScheduleStatus.CONTRACTED;
-                var taxRate = this.getContract().getTaxRate();
-                var totalAmountWithTax = this.productionAmount.add(this.extraAmount);
-                this.contractAmount = ContractAmount.create(totalAmountWithTax, taxRate);
-            } else if (this.contract != null && this.contract.getStatus() == ProductionContractStatus.EFFECTIVE) {
+            if (this.contract != null && this.contract.getStatus() == ProductionContractStatus.EFFECTIVE) {
+                if (this.status == ProductionScheduleStatus.EFFECTIVE) {
+                    this.status = ProductionScheduleStatus.CONTRACTED;
+                }
                 var taxRate = this.getContract().getTaxRate();
                 var totalAmountWithTax = this.productionAmount.add(this.extraAmount);
                 this.contractAmount = ContractAmount.create(totalAmountWithTax, taxRate);
             } else {
+                if (this.status == ProductionScheduleStatus.CONTRACTED) {
+                    this.status = ProductionScheduleStatus.EFFECTIVE;
+                }
                 this.contractAmount = ContractAmount.empty();
             }
         }
@@ -331,13 +329,13 @@ public class ProductionSchedule extends AbstractDomainRoot {
     public Optional<ProductionScheduleItem> findItemByBulkOrderItemId(Long bulkOrderItemId) {
         return this.items.stream()
             .filter(item -> item.getBulkOrderItem() != null
-                            && item.getBulkOrderItem().getId().equals(bulkOrderItemId))
+                && item.getBulkOrderItem().getId().equals(bulkOrderItemId))
             .findFirst();
     }
 
     public void removeItemByBulkOrderItemId(Long bulkOrderItemId) {
         this.items.removeIf(item -> item.getBulkOrderItem() != null
-                                    && item.getBulkOrderItem().getId().equals(bulkOrderItemId));
+            && item.getBulkOrderItem().getId().equals(bulkOrderItemId));
     }
 
     /**

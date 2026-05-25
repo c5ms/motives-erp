@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.vo;
 
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleStatus;
-import com.motiveschina.erp.domain.core.model.CompleteStatus;
+import com.motiveschina.erp.domain.core.model.MaterialCheckProgress;
 import com.motiveschina.erp.domain.core.model.Region;
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -77,20 +77,17 @@ public class ProductionScheduleVo {
     @Schema(description = "合同编号")
     private String contractNo;
 
-    @Schema(description = "合同状态")
-    private CompleteStatus contractStatus;
-
     @Schema(description = "排产状态")
     private ProductionScheduleStatus status;
 
     @Schema(description = "生产地域")
     private Region region;
 
-    @Schema(description = "核料状态")
-    private CompleteStatus stockStatus;
+    @Schema(description = "核料进度")
+    private MaterialCheckProgress materialCheckProgress;
 
-    @Schema(description = "走货状态")
-    private CompleteStatus deliveryStatus;
+    @Schema(description = "走货是否完成")
+    private Boolean isShipped;
 
     @Schema(description = "已生产数量")
     private Integer producedQty;

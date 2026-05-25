@@ -10,9 +10,9 @@ export interface CusDeclareGoodDto {
   declPrice?: number;
   declPriceTotal?: number;
   originCountry?: string;
+  dutyMode?: string;
   hsCode?: string;
   declarationName?: string;
-  declarationElement?: string;
   stuff?: string;
   goodsSpec?: string;
   goodsModel?: string;

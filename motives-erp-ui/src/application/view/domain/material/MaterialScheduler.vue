@@ -36,7 +36,7 @@
       <div v-if="materialRequest.bulkOrder?.id" class="bg-white rounded border border-gray-200 p-3 space-y-1">
         <div class="flex items-center justify-between mb-2">
           <span class="text-sm font-semibold text-gray-700">大货订单</span>
-          <app-dict-render :dictionary="SysDictionary.BulkOrderStatus" :value="bulkOrderDetail?.status" text />
+          <app-dict-render :dictionary="SysDictionary.BulkOrderStatus" :value="bulkOrderDetail?.status" />
         </div>
         <div class="bg-gray-50 rounded p-2.5">
           <div class="flex justify-between items-center mb-2">

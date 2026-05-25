@@ -1,6 +1,7 @@
 import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
 import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
+import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
 import type { MaterialBatchDto } from '@/application/model/dto/MaterialBatchDto.ts';
 import type { MaterialDto } from '@/application/model/dto/MaterialDto.ts';
 import type { PurchaseOrderDto } from '@/application/model/dto/PurchaseOrderDto.ts';
@@ -13,17 +14,17 @@ export interface MaterialShipmentDto {
   version?: number;
   createAt?: string;
   updateAt?: string;
-  deliveryRequestId?: number;
+  shipmentOrderId?: number;
   materialBatchId?: number;
   materialBatch?: Partial<MaterialBatchDto>;
   contractId?: number;
   purchaseOrder?: Partial<PurchaseOrderDto>;
   material?: Partial<MaterialDto>;
   supplier?: Partial<SupplierDto>;
+  receiveFactory?: Partial<FactoryDto>;
   bulkOrder?: Partial<BulkOrderDto>;
   customer?: Partial<CustomerDto>;
   style?: Partial<StyleDto>;
-  hsCode?: string;
   warehouseNo?: string;
   shipQuantity?: number;
   totalGrossWeight?: number;
@@ -42,7 +43,6 @@ export interface MaterialShipmentDto {
   tariffRate?: number;
   tariffAmount?: number;
   isStocked?: boolean;
-  supplierCustoms?: boolean;
   emlHeadId?: number;
   emlHead?: Partial<SasNptsEmlHeadDto>;
   emlItemNo?: number;
@@ -50,8 +50,6 @@ export interface MaterialShipmentDto {
   brand?: string;
   inlandOrigin?: string;
   company?: Partial<CompanyDto>;
-  cnyExchangeRate?: number;
-  cnyAmount?: number;
   itemNo?: number;
   allocatedShippingCost?: number;
   allocatedShippingCostUsd?: number;

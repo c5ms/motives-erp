@@ -57,12 +57,12 @@ public class ApprovalService {
         if (!ServiceUtils.getCurrentUser().isAnonymous()) {
             CurrentUser currentUser = ServiceUtils.getCurrentUser();
             DingUser dingUser = dingUserRepository.require(currentUser.getId());
-            DingApprovalTabType tabType = query.getTabType();
-            if (DingApprovalTabType.ALL == tabType) allExecutedUserIds = dingUser.getUserId();
-            else if (DingApprovalTabType.PENDING == tabType) waitExecutorUserIds = dingUser.getUserId();
-            else if (DingApprovalTabType.PROCESSED == tabType) executedUserIds =dingUser.getUserId();
-            else if (DingApprovalTabType.MY_INITIATED == tabType) originatorUserId = dingUser.getUserId();
-            else if (DingApprovalTabType.CC_TO_ME == tabType) ccUserId = dingUser.getUserId();
+            DingApprovalQuery.DingApprovalScope scope = query.getScope();
+            if (DingApprovalQuery.DingApprovalScope.ALL == scope) allExecutedUserIds = dingUser.getUserId();
+            else if (DingApprovalQuery.DingApprovalScope.PENDING == scope) waitExecutorUserIds = dingUser.getUserId();
+            else if (DingApprovalQuery.DingApprovalScope.PROCESSED == scope) executedUserIds = dingUser.getUserId();
+            else if (DingApprovalQuery.DingApprovalScope.MY_INITIATED == scope) originatorUserId = dingUser.getUserId();
+            else if (DingApprovalQuery.DingApprovalScope.CC_TO_ME == scope) ccUserId = dingUser.getUserId();
         }
         var spec = buildDingApprovalSpec(query.getProcessInstanceId(), query.getTitle(), query.getStatus(),
             dingProperties.getCode().getPurchase(), query.getBusinessId(), query.getNo(),
@@ -77,12 +77,12 @@ public class ApprovalService {
         if (!ServiceUtils.getCurrentUser().isAnonymous()) {
             CurrentUser currentUser = ServiceUtils.getCurrentUser();
             DingUser dingUser = dingUserRepository.require(currentUser.getId());
-            DingApprovalTabType tabType = query.getTabType();
-            if (DingApprovalTabType.ALL == tabType) allExecutedUserIds = dingUser.getUserId();
-            else if (DingApprovalTabType.PENDING == tabType) waitExecutorUserIds = dingUser.getUserId();
-            else if (DingApprovalTabType.PROCESSED == tabType) executedUserIds = dingUser.getUserId();
-            else if (DingApprovalTabType.MY_INITIATED == tabType) originatorUserId = dingUser.getUserId();
-            else if (DingApprovalTabType.CC_TO_ME == tabType) ccUserId = dingUser.getUserId();
+            DingApprovalQuery.DingApprovalScope scope = query.getScope();
+            if (DingApprovalQuery.DingApprovalScope.ALL == scope) allExecutedUserIds = dingUser.getUserId();
+            else if (DingApprovalQuery.DingApprovalScope.PENDING == scope) waitExecutorUserIds = dingUser.getUserId();
+            else if (DingApprovalQuery.DingApprovalScope.PROCESSED == scope) executedUserIds = dingUser.getUserId();
+            else if (DingApprovalQuery.DingApprovalScope.MY_INITIATED == scope) originatorUserId = dingUser.getUserId();
+            else if (DingApprovalQuery.DingApprovalScope.CC_TO_ME == scope) ccUserId = dingUser.getUserId();
         }
         var spec = buildDingApprovalSpec(query.getProcessInstanceId(), query.getTitle(), query.getStatus(),
             dingProperties.getCode().getProduction(), query.getBusinessId(), query.getNo(),
@@ -244,10 +244,7 @@ public class ApprovalService {
         if (approval.getBasicInfo() != null && approval.getBasicInfo().getId() != null) {
             dto.setBusinessOrderId(approval.getBasicInfo().getId());
             dto.setBusinessOrderNo(approval.getBasicInfo().getNo() != null ? approval.getBasicInfo().getNo().toString() : null);
-            BusinessOrderType businessOrderType = BusinessOrderType.fromProcessCode(approval.getProcessCode(), dingProperties);
-            if (businessOrderType != null) {
-                dto.setBusinessOrderType(businessOrderType.name());
-            }
+            dto.setBusinessOrderType(approval.getBasicInfo().getNo().getType());
         }
         return dto;
     }

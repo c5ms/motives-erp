@@ -15,7 +15,7 @@
           <el-descriptions-item label="供应商品号">{{ detail.data.material?.supplierArticle || '-' }}</el-descriptions-item>
           <el-descriptions-item label="开票品名">{{ detail.data.material?.invoiceName || '-' }}</el-descriptions-item>
           <el-descriptions-item label="币种">
-            <app-dict-render :dictionary="BizDictionary.Currency" :value="detail.data.currency" text />
+            <app-dict-render :dictionary="BizDictionary.Currency" :value="detail.data.currency" />
           </el-descriptions-item>
           <el-descriptions-item label="出运时间">{{ detail.data.businessDate || '-' }}</el-descriptions-item>
         </el-descriptions>

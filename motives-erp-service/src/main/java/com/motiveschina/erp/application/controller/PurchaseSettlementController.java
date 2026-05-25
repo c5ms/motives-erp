@@ -56,6 +56,13 @@ public class PurchaseSettlementController {
         return service.listAvailableReceipts(contractId);
     }
 
+    @Operation(summary = "查询结算单关联的收料单")
+    @GetMapping("purchaseSettlement.getReceipts")
+    public List<MaterialReceiptDto> getReceipts(
+        @Parameter(description = "结算单ID") @RequestParam Long settlementId) {
+        return service.getReceipts(settlementId);
+    }
+
     @Operation(summary = "已绑定的收料条目列表")
     @GetMapping("purchaseSettlement.listBoundBatches")
     public List<MaterialBatchDto> listBoundBatches(

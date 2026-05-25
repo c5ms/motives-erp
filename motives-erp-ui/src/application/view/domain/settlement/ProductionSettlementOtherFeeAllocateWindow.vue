@@ -3,7 +3,7 @@
     <div class="p-2">
       <div class="mb-4 flex items-center gap-4 p-3 bg-gray-50 rounded">
         <span class="font-semibold">费用编号: {{ otherFee?.no || '-' }}</span>
-        <span>费用类型: <app-dict-render :dictionary="SysDictionary.FeeType" :value="otherFee?.feeType" text /></span>
+        <span>费用类型: <app-dict-render :dictionary="SysDictionary.FeeType" :value="otherFee?.feeType" /></span>
         <span v-if="unallocatedAmount > 0">
           待分摊金额: <span class="text-red-600 font-bold">{{ utils.formatter.money(unallocatedAmount) }}</span>
         </span>

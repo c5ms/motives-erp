@@ -7,18 +7,17 @@ import com.motiveschina.erp.domain.develop.receive.SampleOrderReceipt;
 import com.motiveschina.erp.domain.develop.usage.SampleUsage;
 import com.motiveschina.erp.domain.inventory.collate.StockCollateOrder;
 import com.motiveschina.erp.domain.inventory.collate.StockCollateOrderItem;
-import com.motiveschina.erp.domain.inventory.sample.SampleGarmentBorrow;
-import com.motiveschina.erp.domain.inventory.sample.SampleGarmentInbound;
-import com.motiveschina.erp.domain.inventory.sample.SampleGarmentOutbound;
 import com.motiveschina.erp.domain.inventory.stock.Stock;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferSchedule;
 import com.motiveschina.erp.domain.inventory.transfer.StockTransferOrder;
-import com.motiveschina.erp.domain.purchase.request.PurchaseRequest;
-import com.motiveschina.erp.domain.purchase.schedule.PurchaseSchedule;
-import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
 import com.motiveschina.erp.domain.material.receive.MaterialBatch;
+import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
+import com.motiveschina.erp.domain.purchase.request.PurchaseRequest;
+import com.motiveschina.erp.domain.purchase.schedule.PurchaseSchedule;
+import com.motiveschina.erp.domain.sample.borrow.SampleGarmentBorrowOrder;
+import com.motiveschina.erp.domain.sample.inbound.SampleGarmentInboundOrder;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -122,31 +121,31 @@ public class StockTransaction extends AbstractDomainRoot {
     private Long sampleUsageItemId;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "sample_garment_outbound_id")
-    private SampleGarmentOutbound sampleGarmentOutbound;
-
-    @Column(name = "sample_garment_outbound_item_id")
-    private Long sampleGarmentOutboundItemId;
-
-    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "sample_garment_borrow_id")
-    private SampleGarmentBorrow sampleGarmentBorrow;
+    private SampleGarmentBorrowOrder sampleGarmentBorrowOrder;
 
     @Column(name = "sample_garment_borrow_item_id")
     private Long sampleGarmentBorrowItemId;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "sample_garment_inbound_id")
-    private SampleGarmentInbound sampleGarmentInbound;
+    @JoinColumn(name = "sample_garment_inbound_order_id")
+    private SampleGarmentInboundOrder sampleGarmentInboundOrder;
 
-    @Column(name = "sample_garment_inbound_item_id")
-    private Long sampleGarmentInboundItemId;
+    @Column(name = "sample_garment_inbound_line_id")
+    private Long sampleGarmentInboundLineId;
 
-    public static StockTransaction in(Stock stock, StockTransactionBiz biz, BigDecimal qty){
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "sample_garment_outbound_order_id")
+    private com.motiveschina.erp.domain.sample.outbound.SampleGarmentOutboundOrder sampleGarmentOutboundOrder;
+
+    @Column(name = "sample_garment_outbound_line_id")
+    private Long sampleGarmentOutboundLineId;
+
+    public static StockTransaction in(Stock stock, StockTransactionBiz biz, BigDecimal qty) {
         return in(stock, biz, qty, null);
     }
 
-    public static StockTransaction out(Stock stock, StockTransactionBiz biz, BigDecimal qty){
+    public static StockTransaction out(Stock stock, StockTransactionBiz biz, BigDecimal qty) {
         return out(stock, biz, qty, null);
     }
 

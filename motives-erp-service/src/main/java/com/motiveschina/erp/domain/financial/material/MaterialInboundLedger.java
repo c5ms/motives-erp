@@ -3,13 +3,13 @@ package com.motiveschina.erp.domain.financial.material;
 import cn.hutool.core.util.NumberUtil;
 import com.google.common.collect.Lists;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.model.InvoiceProgress;
 import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlement;
-import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
 import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
-import com.motiveschina.erp.domain.core.model.InvoiceProgress;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
-import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
@@ -25,6 +25,7 @@ import lombok.experimental.FieldNameConstants;
 import org.hibernate.annotations.Type;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -146,6 +147,12 @@ public class MaterialInboundLedger extends AbstractDomainRoot {
     @Column(name = "currency", length = 20)
     private String currency;
 
+    /**
+     * 税率，来源：采购合同，用途：去税计算、一步读取
+     */
+    @Column(name = "tax_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal taxRate = BigDecimal.ZERO;
+
     // ====== 入账字段 ======
 
     /**
@@ -155,7 +162,7 @@ public class MaterialInboundLedger extends AbstractDomainRoot {
     private BigDecimal inQty = BigDecimal.ZERO;
 
     /**
-     * 入账金额，公式：入账数量 × 开票单价（基本单位单价），用途：采购成本入账金额
+     * 入账金额（去税），公式：入账数量 × 开票单价 ÷ (1 + taxRate)，用途：采购成本入账金额
      */
     @Column(name = "in_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal inAmount = BigDecimal.ZERO;
@@ -169,7 +176,7 @@ public class MaterialInboundLedger extends AbstractDomainRoot {
     private BigDecimal outQty = BigDecimal.ZERO;
 
     /**
-     * 出账金额，公式：出账数量 × 开票单价，用途：出账金额
+     * 出账金额（去税），公式：出账数量 × 开票单价 ÷ (1 + taxRate)，用途：出账金额
      */
     @Column(name = "out_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal outAmount = BigDecimal.ZERO;
@@ -231,6 +238,7 @@ public class MaterialInboundLedger extends AbstractDomainRoot {
             ? item.getMaterialReceipt().getPurchaseOrder().getCurrency()
             : null;
         this.purchaseOrder = item.getMaterialReceipt() != null ? item.getMaterialReceipt().getPurchaseOrder() : null;
+        this.taxRate = this.purchaseOrder != null ? this.purchaseOrder.getTaxRate() : BigDecimal.ZERO;
     }
 
     public void addTransaction(MaterialInboundLedgerTransaction tx) {
@@ -251,14 +259,18 @@ public class MaterialInboundLedger extends AbstractDomainRoot {
      * <p>
      * 场景：内部调拨或大货消耗出账
      * <br>
-     * 规则：出账金额由入账单价计算
+     * 规则：出账金额由去税单价计算
      * <br>
-     * 公式：出账金额 = 出账数量 × 入账单价（基本单位单价）
+     * 公式：出账金额（去税）= 出账数量 × 开票单价 ÷ (1 + taxRate/100)
      * </p>
      */
     public void ledgerOut(MaterialInboundBizType bizType, BigDecimal qty, LocalDate businessDate, Long bulkMaterialCostId, Long materialShipmentId) {
-        var unitPrice = NumberUtil.nullToZero(this.invoiceUnitPrice);
-        var amount = NumberUtil.mul(qty, unitPrice);
+        var taxRate = NumberUtil.nullToZero(this.taxRate);
+        var taxRateDecimal = taxRate.divide(BigDecimal.valueOf(100), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+        var unitPriceExcludingTax = taxRate.compareTo(BigDecimal.ZERO) > 0
+            ? NumberUtil.div(this.invoiceUnitPrice, BigDecimal.ONE.add(taxRateDecimal))
+            : NumberUtil.nullToZero(this.invoiceUnitPrice);
+        var amount = NumberUtil.mul(qty, unitPriceExcludingTax);
         var tx = MaterialInboundLedgerTransaction.out(bizType, qty, amount, businessDate);
         tx.setBulkMaterialCostId(bulkMaterialCostId);
         tx.setMaterialShipmentId(materialShipmentId);

@@ -15,8 +15,8 @@ public class ProfitRateQuery {
     @Schema(description = "部门ID")
     private Long departmentId;
 
-    @Schema(description = "业务类型")
-    private String bizType;
+    @Schema(description = "货物类型")
+    private String goodType;
 
     @Schema(description = "生效日期起")
     private LocalDate effectiveDateFrom;

@@ -1,6 +1,7 @@
 package com.motiveschina.erp.domain.sys.profit;
 
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.user.identity.DingDept;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -41,7 +42,7 @@ import java.time.LocalDate;
  *   <li>公式：成本率 = 1 - 利润率</li>
  *   <li>公式：售价 = 成本价 / 成本率</li>
  *   <li>公式：出运台账单价 = 结算单价 / 成本率</li>
- *   <li>公式：报关单价 = 成本单价 / 成本率</li>
+* <li>公式：报关单价 = 成本单价 ÷ 成本率（成衣，成本单价已转美元）或 成本单价 ÷ 汇率 ÷ 成本率（物料）</li>
  * </ul>
  */
 @Getter
@@ -60,8 +61,8 @@ public class ProfitRate extends AbstractDomainRoot {
     private DingDept department;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "biz_type", length = 20, nullable = false)
-    private ProfitRateBizType bizType;
+    @Column(name = "good_type", length = 20, nullable = false)
+    private GoodType goodType;
 
     /**
      * 利润率（用户输入）
@@ -99,8 +100,8 @@ public class ProfitRate extends AbstractDomainRoot {
         AssertionUtils.must(effectiveDate != null, "生效日期不能为空");
         AssertionUtils.must(expiryDate != null, "失效日期不能为空");
         // 规则：失效日期必须大于等于生效日期
-        AssertionUtils.must(expiryDate.compareTo(effectiveDate) >= 0, "失效日期必须大于等于生效日期");
-        AssertionUtils.must(bizType != null, "业务类型不能为空");
+        AssertionUtils.must(!expiryDate.isBefore(effectiveDate), "失效日期必须大于等于生效日期");
+        AssertionUtils.must(goodType != null, "货物类型不能为空");
         // 公式：成本率 = 1 - 利润率
         this.costRate = BigDecimal.ONE.subtract(profitRate);
     }

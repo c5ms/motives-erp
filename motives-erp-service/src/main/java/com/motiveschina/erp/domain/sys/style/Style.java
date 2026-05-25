@@ -45,6 +45,30 @@ public class Style extends AbstractDomainRoot {
     @Column(name = "remark", length = 2000)
     private String remark;
 
+    /**
+     * HS编码
+     */
+    @Column(name = "hs_code", length = 20)
+    private String hsCode;
+
+    /**
+     * 规格型号描述（申报要素）
+     */
+    @Column(name = "gds_model_desc", length = 1000)
+    private String gdsModelDesc;
+
+    /**
+     * 报关单位
+     */
+    @Column(name = "customs_unit", length = 20)
+    private String customsUnit;
+
+    /**
+     * 境内货源地
+     */
+    @Column(name = "domestic_source", length = 200)
+    private String domesticSource;
+
     @ManyToOne(fetch = LAZY)
     @JoinColumn(name = "style_image_file_id")
     private SysFile styleImageFile;

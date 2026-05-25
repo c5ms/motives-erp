@@ -176,8 +176,8 @@ window.document.body.addEventListener('refresh_app_page', () => {
 }
 
 .top-menu-bar-dropdown {
-  @apply absolute top-full left-0 bg-gray-800 border border-gray-700 rounded shadow-lg;
-  @apply min-w-54 py-1 z-50;
+  @apply absolute top-full left-0 bg-gray-800 border border-gray-700 rounded shadow-lg ;
+  @apply min-w-54 py-1 z-999999999;
   margin-top: 2px; /* 移除间隙，让菜单组和下拉菜单紧密连接 */
   /* 添加一个小的向上延伸区域，确保鼠标移动时不会触发 mouseleave */
 

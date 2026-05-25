@@ -8,14 +8,24 @@ import lombok.Getter;
  */
 @Getter
 public enum StockType implements DomainEnum {
-    /** 普通物料（备料采购入库等） */
+    /**
+     * 普通物料（备料采购入库等）
+     */
     NORMAL_MATERIAL,
-    /** 余料物料（生产余料结转） */
+    /**
+     * 余料物料（生产余料结转）
+     */
     LEFTOVER_MATERIAL,
-    /** 成衣 */
+    /**
+     * 成衣
+     */
     NORMAL_GARMENT,
-    /** 样衣 */
+    /**
+     * 样衣
+     */
     SAMPLE_GARMENT,
-    /** 样料 */
+    /**
+     * 样料
+     */
     SAMPLE_MATERIAL,
 }

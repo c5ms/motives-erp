@@ -144,7 +144,7 @@ public class ProductionContractService {
         AssertionUtils.must(contract.getProductionFactory() != null, "生产工厂未设置");
         AssertionUtils.must(contract.getPaymentFactory() != null, "收款工厂未设置");
         AssertionUtils.must(StringUtils.isNotBlank(contract.getClauseContent()), "合同条款未设置");
-        AssertionUtils.mustNot(contract.getStatus() == ProductionContractStatus.REVIEW, "合同已处于审批中，不可重复审批");
+        AssertionUtils.mustNot(contract.getStatus() == ProductionContractStatus.REVIEWING, "合同已处于审批中，不可重复审批");
 
         for (ProductionSchedule schedule : schedules) {
             AssertionUtils.must(schedule.getScheduleQty() != null && schedule.getScheduleQty() > 0, "排产 [" + schedule.getId() + "] 数量必须大于 0");
@@ -153,10 +153,7 @@ public class ProductionContractService {
             AssertionUtils.must(schedule.getFactory() != null && schedule.getFactory().hasTheSameId(contract.getProductionFactory()), "排产 [" + schedule.getId() + "] 的生产工厂与合同生产工厂不一致");
         }
 
-//        reviewManager.startReview(contract);
-        productionManager.effectiveContract(contract);
-
-        productionContractRepository.save(contract);
+        reviewManager.startReview(contract);
         return productionContractConverter.toDto(contract);
     }
 
@@ -167,8 +164,7 @@ public class ProductionContractService {
     @Transactional(rollbackFor = Exception.class)
     public ProductionContractDto revoke(Long id) {
         var contract = productionContractRepository.require(id);
-//        reviewManager.revokeReview(contract);
-        productionManager.revokeContract( contract);
+        productionManager.revoke( contract);
         return productionContractConverter.toDto(contract);
     }
 

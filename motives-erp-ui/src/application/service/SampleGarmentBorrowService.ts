@@ -1,57 +1,53 @@
-import type { SampleGarmentBorrowDto } from '@/application/model/dto/SampleGarmentDto';
+import type { SampleGarmentBorrowDto } from '@/application/model/dto/SampleGarmentBorrowDto.ts';
 import { isExisting } from '@/framework/util/Checks.ts';
-import SampleGarmentBorrowStatus from '@/application/model/enums/SampleGarmentBorrowStatus.ts';
 
 function canDelete(dto: SampleGarmentBorrowDto) {
   if (!isExisting(dto.id)) return false;
-  return dto.status === SampleGarmentBorrowStatus.DRAFT.name 
-    || dto.status === SampleGarmentBorrowStatus.SUBMITTED.name;
+  return dto.status === 'DRAFT';
+}
+
+function canEdit(dto: SampleGarmentBorrowDto) {
+  if (!isExisting(dto.id)) return true;
+  return dto.status === 'DRAFT';
 }
 
 function canSubmit(dto: SampleGarmentBorrowDto) {
   if (!isExisting(dto.id)) return false;
-  return dto.status === SampleGarmentBorrowStatus.DRAFT.name;
+  return dto.status === 'DRAFT';
+}
+
+function canApprove(dto: SampleGarmentBorrowDto) {
+  if (!isExisting(dto.id)) return false;
+  return dto.status === 'DRAFT';
 }
 
 function canComplete(dto: SampleGarmentBorrowDto) {
   if (!isExisting(dto.id)) return false;
-  return dto.status === SampleGarmentBorrowStatus.SUBMITTED.name;
+  return dto.status === 'EFFECTIVE';
 }
 
-function canConfirmReceived(dto: SampleGarmentBorrowDto) {
+function canClose(dto: SampleGarmentBorrowDto) {
   if (!isExisting(dto.id)) return false;
-  return dto.status === SampleGarmentBorrowStatus.BORROWED.name;
+  return dto.status === 'EFFECTIVE';
 }
 
-function canGiveBack(dto: SampleGarmentBorrowDto) {
+function canReturn(dto: SampleGarmentBorrowDto) {
   if (!isExisting(dto.id)) return false;
-  return dto.status === SampleGarmentBorrowStatus.RECEIVED.name;
+  return dto.status === 'EFFECTIVE' && (dto.unreturnedQty || 0) > 0;
 }
 
-function canConfirmLost(dto: SampleGarmentBorrowDto) {
+function canLost(dto: SampleGarmentBorrowDto) {
   if (!isExisting(dto.id)) return false;
-  return dto.status === SampleGarmentBorrowStatus.RECEIVED.name;
-}
-
-function canExtendDueDate(dto: SampleGarmentBorrowDto) {
-  if (!isExisting(dto.id)) return false;
-  return dto.status === SampleGarmentBorrowStatus.RECEIVED.name;
-}
-
-function canEdit(dto: SampleGarmentBorrowDto) {
-  // 新增时（id不存在）可以编辑
-  if (!isExisting(dto.id)) return true;
-  // 更新时，只有草稿状态可编辑
-  return dto.status === SampleGarmentBorrowStatus.DRAFT.name;
+  return dto.status === 'EFFECTIVE' && (dto.unreturnedQty || 0) > 0;
 }
 
 export default {
   canDelete,
-  canSubmit,
-  canComplete,
-  canConfirmReceived,
-  canGiveBack,
-  canConfirmLost,
-  canExtendDueDate,
   canEdit,
+  canSubmit,
+  canApprove,
+  canComplete,
+  canClose,
+  canReturn,
+  canLost,
 };

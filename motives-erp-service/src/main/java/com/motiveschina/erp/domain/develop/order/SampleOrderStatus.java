@@ -13,7 +13,7 @@ public enum SampleOrderStatus implements DomainEnum {
     QUALITY_CHECK,   // 质量确认
     COMPLETED,       // 已完成
     CANCELED,        // 已取消
-    
+
     // 兼容旧状态
     ONGOING          // 进行中（兼容旧数据）
 }

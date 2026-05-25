@@ -3,7 +3,7 @@ package com.motiveschina.erp.application.model.query;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-import com.motiveschina.erp.domain.customs.SasNptsEmlHeadStatus;
+import com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlHeadStatus;
 
 @Data
 @Schema(description = "加贸手册查询")

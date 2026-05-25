@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.approval;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import lombok.Getter;
 import lombok.Setter;
@@ -21,10 +22,5 @@ public class DingApprovalBasicInfo implements Serializable {
      * 业务ID
      */
     private Long id;
-
-    /**
-     * 业务类型
-     */
-    private String name;
 
 }

@@ -106,7 +106,19 @@ public class ProductionContract extends AbstractDomainRoot {
 
 
     public boolean canDelete() {
-        return this.status == DRAFT || this.status == REFUSE || this.status == REVOKED;
+        return this.status == DRAFT || this.status == REFUSED || this.status == REVOKED;
+    }
+
+    public void reviewing() {
+        this.status = REVIEWING;
+    }
+
+    public void refused() {
+        this.status = REFUSED;
+    }
+
+    public void invalidate() {
+        this.status = INVALID;
     }
 
     public void tidy(List<ProductionSchedule> schedules) {

@@ -1,9 +1,9 @@
 package com.motiveschina.erp.domain.bulk.budget;
 
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.model.MaterialCategory;
 import com.motiveschina.erp.domain.core.model.Money;
 import com.motiveschina.erp.domain.sys.material.Material;
-import com.motiveschina.erp.domain.core.model.MaterialCategory;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;

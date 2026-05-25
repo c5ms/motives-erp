@@ -59,6 +59,12 @@ public class DingApproval extends AbstractDomainRoot {
     private String originatorUserId;
 
     /**
+     * 发起人部门id
+     */
+    @Column(name = "originator_dept_id")
+    private long originatorDeptId;
+
+    /**
      * 发起人部门名称
      */
     @Column(name = "originator_dept_name")

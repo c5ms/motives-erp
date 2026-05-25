@@ -4,7 +4,7 @@
       <el-table-column v-slot="{ row }" label="费用类型" min-width="140" prop="item.feeType">
         <rich-cell-editor v-model="row.item.feeType" :is-editing="row.isEditing" type="select" :options="feeTypeOptions" @change="() => markChanged(row)">
           <template #display>
-            <app-dict-render :dictionary="SysDictionary.FeeType" :value="row.item.feeType" text />
+            <app-dict-render :dictionary="SysDictionary.FeeType" :value="row.item.feeType" />
           </template>
         </rich-cell-editor>
       </el-table-column>

@@ -14,7 +14,7 @@
         </div>
         <div>
           <div class="text-gray-500 text-xs mb-1">状态</div>
-          <app-dict-render :dictionary="SysDictionary.InvoiceStatus" :value="editor.data.status" text />
+          <app-dict-render :dictionary="SysDictionary.InvoiceStatus" :value="editor.data.status" />
         </div>
         <div>
           <div class="text-gray-500 text-xs mb-1">价税合计</div>

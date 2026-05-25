@@ -20,12 +20,12 @@
           </el-tooltip>
           <span v-else>{{ payeeDisplayName }}</span>
           <span>·</span>
-          <app-dict-render :dictionary="SysDictionary.PaymentRequestBiz" :value="detail.data?.biz" text />
+          <app-dict-render :dictionary="SysDictionary.PaymentRequestBiz" :value="detail.data?.biz" />
         </div>
       </template>
       <template #stats>
         <hero-stat label="状态">
-          <app-dict-render :dictionary="SysDictionary.PaymentRequestStatus" :value="detail.data?.status" text />
+          <app-dict-render :dictionary="SysDictionary.PaymentRequestStatus" :value="detail.data?.status" />
         </hero-stat>
         <hero-stat :label="isAdvancePayment ? '预付款金额' : '本次付款'">
           {{ utils.formatter.money(detail.data?.totalAmount, { currency: detail.data?.currency }) }}
@@ -94,7 +94,7 @@
       </app-panel>
 
       <PaymentRequestSettlements
-        v-if="!isAdvancePayment && !isLogisticsPayment && !isDeliveryBookingSettlementPayment && detail.data?.biz !== 'OTHER_FEE'"
+        v-if="!isAdvancePayment && !isLogisticsPayment && !isLogisticsSettlementPayment && detail.data?.biz !== 'OTHER_FEE'"
         :can-edit="!!detail.data?.$action?.edit"
         :payment-request="detail.data!"
         @changed="load"
@@ -117,25 +117,25 @@
         <div v-if="!detail.data?.logisticsDepts?.length" class="text-center py-8 text-gray-400">暂无部门费用</div>
       </app-panel>
 
-      <app-panel v-if="isDeliveryBookingSettlementPayment" :icon="List" title="船务费结算单">
+      <app-panel v-if="isLogisticsSettlementPayment" :icon="List" title="船务费结算单">
         <template v-if="detail.data?.$action?.edit" #buttons>
-          <el-button :icon="Plus" type="primary" @click="showDeliveryBookingSettlementSelector = true">添加结算单</el-button>
+          <el-button :icon="Plus" type="primary" @click="showLogisticsSettlementSelector = true">添加结算单</el-button>
         </template>
-        <el-table :data="detail.data?.deliveryBookingSettlements || []" border size="small" row-key="id">
+        <el-table :data="detail.data?.logisticsSettlements || []" border size="small" row-key="id">
           <el-table-column label="结算单编号" prop="no" min-width="130" />
-          <el-table-column label="状态" prop="status" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.DeliveryBookingSettlementStatus)" />
-          <el-table-column label="订舱单号" prop="deliveryBooking.no" min-width="120" />
+          <el-table-column label="状态" prop="status" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.LogisticsSettlementStatus)" />
+          <el-table-column label="订舱单号" prop="logisticsAcceptance.no" min-width="120" />
           <el-table-column label="付款方" prop="payer.shortName" min-width="120" />
           <el-table-column label="收款方" prop="payee.shortName" min-width="100" />
           <el-table-column label="币种" prop="currency" align="center" width="72" :formatter="appGridFormatter.dict(BizDictionary.Currency)" />
           <el-table-column label="金额" prop="totalAmount" width="120" align="right" :formatter="appGridFormatter.moneyFromRow(r => r.currency)" />
           <el-table-column v-if="detail.data?.$action?.edit" label="操作" width="80" align="center" fixed="right">
             <template #default="{ row }">
-              <el-button :icon="Delete" link type="danger" @click="handleRemoveDeliveryBookingSettlement(row)" />
+              <el-button :icon="Delete" link type="danger" @click="handleRemoveLogisticsSettlement(row)" />
             </template>
           </el-table-column>
         </el-table>
-        <div v-if="!detail.data?.deliveryBookingSettlements?.length" class="text-center py-8 text-gray-400">暂无船务结算单</div>
+        <div v-if="!detail.data?.logisticsSettlements?.length" class="text-center py-8 text-gray-400">暂无船务结算单</div>
       </app-panel>
 
       <app-panel v-if="isOtherFeePayment" :icon="List" title="费用登记明细">
@@ -175,11 +175,11 @@
       </template>
     </el-dialog>
 
-    <DeliveryBookingSettlementSelectWindowForPayment
+    <LogisticsSettlementSelectWindowForPayment
       v-if="detail.data?.id"
-      v-model="showDeliveryBookingSettlementSelector"
+      v-model="showLogisticsSettlementSelector"
       :payment-request-id="detail.data.id"
-      @change="handleSelectDeliveryBookingSettlement"
+      @change="handleSelectLogisticsSettlement"
     />
 
     <el-dialog v-model="showOtherFeeSelector" title="选择费用登记" width="1200px" top="5vh">
@@ -237,10 +237,10 @@ import paymentRequestApi from "@/application/api/paymentRequestApi";
 import type { PaymentRequestDto } from "@/application/model/dto/PaymentRequestDto";
 import type { PaymentRequestLogisticsDeptDto } from "@/application/model/dto/PaymentRequestLogisticsDeptDto";
 import type { LogisticsBillRequestDeptDto } from "@/application/model/dto/LogisticsBillRequestDeptDto";
-import type { DeliveryBookingSettlementDto } from "@/application/model/dto/DeliveryBookingSettlementDto";
+import type { LogisticsSettlementDto } from "@/application/model/dto/LogisticsSettlementDto";
 import type { OtherFeeSimpleDto } from "@/application/model/dto/OtherFeeSimpleDto";
 import PaymentRequestSettlements from "./PaymentRequestSettlements.vue";
-import DeliveryBookingSettlementSelectWindowForPayment from "@/application/view/support/select/DeliveryBookingSettlementSelectWindowForPayment.vue";
+import LogisticsSettlementSelectWindowForPayment from "@/application/view/support/select/LogisticsSettlementSelectWindowForPayment.vue";
 
 const props = defineProps<{ id: number }>();
 const emits = defineEmits(['deleted', 'saved']);
@@ -251,7 +251,7 @@ const showLogisticsDeptFeeSelector = ref(false);
 const availableLogisticsDeptFees = ref<LogisticsBillRequestDeptDto[]>([]);
 const selectedLogisticsDeptFeeIds = ref<number[]>([]);
 const addingLogisticsDeptFee = ref(false);
-const showDeliveryBookingSettlementSelector = ref(false);
+const showLogisticsSettlementSelector = ref(false);
 const showOtherFeeSelector = ref(false);
 const availableOtherFees = ref<OtherFeeSimpleDto[]>([]);
 const selectedOtherFeeIds = ref<number[]>([]);
@@ -277,8 +277,8 @@ const payeeContactInfo = computed(() => {
 const settlementsCount = computed(() => {
   const material = detail.data?.materialSettlements?.length ?? 0;
   const production = detail.data?.productionSettlements?.length ?? 0;
-  const deliveryBooking = detail.data?.deliveryBookingSettlements?.length ?? 0;
-  return material + production + deliveryBooking;
+  const logisticsAcceptance = detail.data?.logisticsSettlements?.length ?? 0;
+  return material + production + logisticsAcceptance;
 });
 
 const isAdvancePayment = computed(() => {
@@ -301,8 +301,8 @@ const filteredOtherFees = computed(() => {
   );
 });
 
-const isDeliveryBookingSettlementPayment = computed(() => {
-  return detail.data?.biz === 'DELIVERY_BOOKING_SETTLEMENT';
+const isLogisticsSettlementPayment = computed(() => {
+  return detail.data?.biz === 'LOGISTICS_ACCEPTANCE_SETTLEMENT';
 });
 
 const showAdvanceOffsetSummary = computed(() => {
@@ -350,7 +350,7 @@ const handleCancelEdit = () => {
 };
 
 const handleSubmit = async () => {
-  if (!isAdvancePayment.value && !isLogisticsPayment.value && !isDeliveryBookingSettlementPayment.value && !isOtherFeePayment.value && !settlementsCount.value) {
+  if (!isAdvancePayment.value && !isLogisticsPayment.value && !isLogisticsSettlementPayment.value && !isOtherFeePayment.value && !settlementsCount.value) {
     Notifier.messageWarning("请添加结算单");
     return;
   }
@@ -358,7 +358,7 @@ const handleSubmit = async () => {
     Notifier.messageWarning('请添加部门费用而非物流账单');
     return;
   }
-  if (isDeliveryBookingSettlementPayment.value && !detail.data?.deliveryBookingSettlements?.length) {
+  if (isLogisticsSettlementPayment.value && !detail.data?.logisticsSettlements?.length) {
     Notifier.messageWarning('请添加船务结算单');
     return;
   }
@@ -478,11 +478,11 @@ const openLogisticsDeptFeeSelector = async () => {
   showLogisticsDeptFeeSelector.value = true;
 };
 
-const handleSelectDeliveryBookingSettlement = async (settlement: DeliveryBookingSettlementDto | null) => {
+const handleSelectLogisticsSettlement = async (settlement: LogisticsSettlementDto | null) => {
   if (!settlement?.id) return;
   try {
     detail.startWriting();
-    const saved = await paymentRequestApi.addDeliveryBookingSettlement(props.id, settlement.id);
+    const saved = await paymentRequestApi.addLogisticsSettlement(props.id, settlement.id);
     detail.merge(saved);
     Notifier.messageSuccess('已添加');
   } finally {
@@ -490,12 +490,12 @@ const handleSelectDeliveryBookingSettlement = async (settlement: DeliveryBooking
   }
 };
 
-const handleRemoveDeliveryBookingSettlement = async (settlement: DeliveryBookingSettlementDto) => {
+const handleRemoveLogisticsSettlement = async (settlement: LogisticsSettlementDto) => {
   if (!settlement.id) return;
   await Notifier.messageConfirm('确定移除该船务结算单吗？');
   try {
     detail.startWriting();
-    const saved = await paymentRequestApi.removeDeliveryBookingSettlement(props.id, settlement.id);
+    const saved = await paymentRequestApi.removeLogisticsSettlement(props.id, settlement.id);
     detail.merge(saved);
     Notifier.messageSuccess('已移除');
   } finally {

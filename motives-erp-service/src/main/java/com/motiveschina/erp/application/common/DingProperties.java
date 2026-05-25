@@ -12,12 +12,11 @@ public class DingProperties {
     private String clientId;
     private String clientSecret;
     private DingApprovalCode code;
-    private boolean skip;
+    private boolean autoApprovePass;
 
     @Getter
     @Setter
     public static class DingApprovalCode {
-
         private String purchase;
         private String production;
         private String quotation;

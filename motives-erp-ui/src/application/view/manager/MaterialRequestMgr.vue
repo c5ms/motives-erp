@@ -8,8 +8,8 @@
         <app-grid-param label="物料名称">
           <el-input v-model.trim="materialPlanGridParams.query.materialName" clearable placeholder="请输入物料名称" />
         </app-grid-param>
-        <app-grid-param label="大货订单号">
-          <el-input v-model.trim="materialPlanGridParams.query.bulkOrderNo" clearable placeholder="请输入大货订单号" />
+        <app-grid-param label="大货单号">
+          <el-input v-model.trim="materialPlanGridParams.query.bulkOrderNo" clearable placeholder="请输入大货单号" />
         </app-grid-param>
         <app-grid-param label="款式">
           <style-select-v2 v-model="materialPlanGridParams.query.styleId" clearable placeholder="全部" />
@@ -17,10 +17,10 @@
         <app-grid-param label="供应商">
           <supplier-select-v2 v-model="materialPlanGridParams.query.supplierId" clearable placeholder="全部" />
         </app-grid-param>
-        <app-grid-param label="已采购">
+        <app-grid-param label="采购状态">
           <el-select v-model="materialPlanGridParams.query.purchaseCompleted" clearable placeholder="全部">
-            <el-option label="是" :value="true" />
-            <el-option label="否" :value="false" />
+            <el-option label="待采购" :value="false" />
+            <el-option label="已采购" :value="true" />
           </el-select>
         </app-grid-param>
         <app-grid-param label="采购组">
@@ -33,8 +33,16 @@
       <template #title>
         <div class="flex items-center space-x-2">
           <app-icon :icon="ShoppingCart" />
-          <span>大货物料采购需求</span>
+          <span>大货用料采购规划</span>
         </div>
+      </template>
+
+      <template #extra>
+        <el-radio-group v-model="materialPlanGridParams.query.purchaseCompleted" size="small" @change="queryMaterialPlan()">
+          <el-radio-button :value="undefined">全部</el-radio-button>
+          <el-radio-button :value="false">待采购</el-radio-button>
+          <el-radio-button :value="true">已采购</el-radio-button>
+        </el-radio-group>
       </template>
 
       <template #buttons>
@@ -49,55 +57,21 @@
               <material-request-schedules :material-request="row" />
             </div>
           </el-table-column>
-          <el-table-column label="ID" prop="id" align="center" width="60" />
-          <el-table-column label="大货订单" v-slot="{ row }" min-width="260" >
-            <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" border />
+          <el-table-column label="大货订单" v-slot="{ row }">
+            <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" />
           </el-table-column>
-          <el-table-column label="客户" v-slot="{ row }" min-width="200">
-            <customer-cell :customer="row.customer" border />
-          </el-table-column>
-          <el-table-column label="款式" v-slot="{ row }" width="200">
-            <style-cell :style="row.style" border />
-          </el-table-column>
-          <el-table-column label="供应商" v-slot="{ row }" min-width="200">
-            <supplier-cell :supplier="row.supplier" border />
-          </el-table-column>
-          <el-table-column label="需求物料" v-slot="{ row }" min-width="300">
-            <material-cell :columns="2" :material="row.material" show-main border />
-          </el-table-column>
-          <el-table-column label="物料清单" v-slot="{ row }" min-width="250">
-            <div class="rich-cell-box">
-              <div class="font-semibold flex space-x-2 items-center">
-                <span>{{ row.bulkBom?.no || '-' }}</span>
-              </div>
-              <div class="flex flex-wrap space-x-3">
-                <div class="text-xs">
-                  <span class="text-gray-400">类型：</span>
-                  <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="row.bulkMaterial?.category" text />
-                </div>
-                <div class="text-xs">
-                  <span class="text-gray-400">客户指定：</span>
-                  <span class="text-black">{{ row.bulkMaterial?.isCustomerSpecified ? '是' : '否' }}</span>
-                </div>
-                <div class="text-xs">
-                  <span class="text-gray-400">用途：</span>
-                  <span class="text-black">{{ row.bulkMaterial?.purpose || '-' }}</span>
-                </div>
-              </div>
-            </div>
-          </el-table-column>
-          <el-table-column label="规划情况" v-slot="{ row }" width="300">
-            <div class="rich-cell-box">
+          <el-table-column label="采购状态" v-slot="{ row }">
+            <div class="cursor-help">
               <div class="flex items-center space-x-1 justify-between">
                 <div>
                   <app-tag v-if="row.isPurchased" type="success">已采购</app-tag>
-                  <app-tag v-if="!row.isPurchased" type="primary">待采购</app-tag>
+                  <app-tag v-if="!row.isPurchased" type="warning" class="font-bold">待采购</app-tag>
                 </div>
                 <div class="grow">
                   <progress-line :total="row.demandQty || 0" :value="(row.purchaseQty || 0) + (row.transferQty || 0)" percentage-mode warning-if-overflow />
                 </div>
               </div>
-              <div class="space-y-1 text-xs grid grid-cols-3">
+              <div class="space-y-1 text-xs grid grid-cols-4">
                 <div class="flex items-center space-x-1">
                   <span class="text-gray-500">需求:</span>
                   <span class="text-gray-800">{{ utils.formatter.number(row.demandQty || 0) }}</span>
@@ -110,14 +84,48 @@
                   <span class="text-gray-500">调拨:</span>
                   <span class="text-blue-600">{{ utils.formatter.number(row.transferQty || 0) }}</span>
                 </div>
+                <div class="flex items-center space-x-1">
+                  <span class="text-gray-500">待处理:</span>
+                  <span :class="getPendingQtyClass(row)">{{ utils.formatter.number(row.pendingQty || 0) }}</span>
+                </div>
               </div>
             </div>
           </el-table-column>
-          <el-table-column label="操作" v-slot="{ row }" align="center" width="90">
-            <el-button-group direction="vertical">
-              <el-button :icon="ShoppingCart" type="primary" @click="handleOpenScheduler(row)">采购</el-button>
-              <el-button :icon="Sort" type="warning" @click="handleOpenScheduler(row)">调拨</el-button>
-            </el-button-group>
+          <el-table-column label="客户" v-slot="{ row }" width="120">
+            <customer-cell :customer="row.customer" />
+          </el-table-column>
+          <el-table-column label="款式" v-slot="{ row }" width="160">
+            <style-cell :style="row.style" />
+          </el-table-column>
+          <el-table-column label="供应商" v-slot="{ row }" width="120">
+            <supplier-cell :supplier="row.supplier" />
+          </el-table-column>
+          <el-table-column label="需求物料" v-slot="{ row }">
+            <material-cell :columns="2" :material="row.material" show-main />
+          </el-table-column>
+          <el-table-column label="物料清单" v-slot="{ row }">
+            <div>
+              <div class="font-semibold flex space-x-2 items-center">
+                <span>{{ row.bulkBom?.no || '-' }}</span>
+              </div>
+              <div class="flex flex-wrap space-x-3">
+                <div class="text-xs">
+                  <span class="text-gray-400">类型：</span>
+                  <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="row.bulkMaterial?.category" />
+                </div>
+                <div class="text-xs">
+                  <span class="text-gray-400">客户指定：</span>
+                  <span class="text-black">{{ row.bulkMaterial?.isCustomerSpecified ? '是' : '否' }}</span>
+                </div>
+                <div class="text-xs">
+                  <span class="text-gray-400">用途：</span>
+                  <span class="text-black">{{ row.bulkMaterial?.purpose || '-' }}</span>
+                </div>
+              </div>
+            </div>
+          </el-table-column>
+          <el-table-column label="操作" v-slot="{ row }" align="center" width="100">
+            <el-button :icon="ShoppingCart" type="primary" size="default" @click="handleOpenScheduler(row)">规划</el-button>
           </el-table-column>
         </el-table>
       </template>
@@ -130,8 +138,7 @@
 </template>
 
 <script lang="ts" setup>
-import { RefreshLeft, Search, ShoppingCart, Sort } from '@element-plus/icons-vue';
-import Notifier from '@/framework/util/Notifier.ts';
+import { RefreshLeft, Search, ShoppingCart } from '@element-plus/icons-vue';
 import AppPage from '@/framework/layout/AppPage.vue';
 import AppGridView from '@/framework/component/AppGridView.vue';
 import AppGridParam from '@/framework/component/AppGridParam.vue';
@@ -204,7 +211,7 @@ watch(
       queryMaterialPlan();
     }
   },
-  { immediate: true },
+  { immediate: true }
 );
 
 const handleOpenScheduler = (row: MaterialRequestDto) => {
@@ -215,4 +222,12 @@ const handleSchedulerClose = () => {
   requestScheduler.isVisible = false;
   setTimeout(() => requestScheduler.close(), 0);
 };
+
+const getPendingQtyClass = (row: MaterialRequestDto): string => {
+  const pending = row.pendingQty ?? 0;
+  if (pending > 0) return 'text-orange-500 font-bold';
+  return 'text-gray-800';
+};
+
+
 </script>

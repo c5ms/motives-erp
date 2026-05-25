@@ -31,6 +31,11 @@ export interface MaterialDto {
   minimumOrderQuantity?: number;
   productionCycleDays?: number;
   remark?: string;
+  hsCode?: string;
+  gdsModelDesc?: string;
+  customsUnit?: string;
+  domesticSource?: string;
+  customsAt?: string;
   color?: string;
   colorEn?: string;
   price?: number;

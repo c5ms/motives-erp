@@ -12,7 +12,7 @@
       </template>
       <template #stats>
         <hero-stat label="状态">
-          <app-dict-render :dictionary="SysDictionary.ProductionSettlementStatus" :value="detail.data?.status" text />
+          <app-dict-render :dictionary="SysDictionary.ProductionSettlementStatus" :value="detail.data?.status" />
         </hero-stat>
         <hero-stat label="付款">
           <app-tag v-if="detail.data?.isPaid" type="success" text>已付款</app-tag>

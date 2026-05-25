@@ -25,7 +25,7 @@ public class MaterialShipmentDto {
     private LocalDateTime updateAt;
 
     @Schema(description = "出运委托ID")
-    private Long deliveryRequestId;
+    private Long shipmentOrderId;
 
     @Schema(description = "收料条目ID")
     private Long materialBatchId;
@@ -45,6 +45,9 @@ public class MaterialShipmentDto {
     @Schema(description = "供应商", accessMode = Schema.AccessMode.READ_ONLY)
     private SupplierVo supplier;
 
+    @Schema(description = "收料工厂", accessMode = Schema.AccessMode.READ_ONLY)
+    private FactoryVo receiveFactory;
+
     @Schema(description = "大货订单", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkOrderVo bulkOrder;
 
@@ -53,9 +56,6 @@ public class MaterialShipmentDto {
 
     @Schema(description = "关联款式", accessMode = Schema.AccessMode.READ_ONLY)
     private StyleVo style;
-
-    @Schema(description = "海关编码")
-    private String hsCode;
 
     @Schema(description = "送仓编号", accessMode = Schema.AccessMode.READ_ONLY)
     private OrderNo warehouseNo;
@@ -113,9 +113,6 @@ public class MaterialShipmentDto {
     @Schema(description = "是否已到仓")
     private Boolean isStocked;
 
-    @Schema(description = "供应商自报关")
-    private Boolean supplierCustoms;
-
     @Schema(description = "加贸手册 ID")
     private Long emlHeadId;
 
@@ -145,4 +142,7 @@ public class MaterialShipmentDto {
 
     @Schema(description = "运输成本（美元），用于成本核算统一计算")
     private BigDecimal allocatedShippingCostUsd;
+
+    @Schema(description = "是否需要报关")
+    private Boolean needCustoms;
 }

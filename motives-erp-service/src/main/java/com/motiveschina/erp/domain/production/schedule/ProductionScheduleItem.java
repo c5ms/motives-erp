@@ -48,15 +48,15 @@ public class ProductionScheduleItem extends AbstractDomainRoot {
             this.deliveredQty = 0;
             return;
         }
-        
+
         var bulkOrderItemId = this.getBulkOrderItem().getId();
         var totalQty = shipments.stream()
             .flatMap(shipment -> shipment.getItems().stream())
-            .filter(item -> item.getBulkOrderItem() != null 
+            .filter(item -> item.getBulkOrderItem() != null
                 && item.getBulkOrderItem().getId().equals(bulkOrderItemId))
             .mapToInt(item -> item.getShipQuantity() != null ? item.getShipQuantity() : 0)
             .sum();
-        
+
         this.deliveredQty = totalQty;
     }
 

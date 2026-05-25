@@ -17,8 +17,7 @@
           </el-descriptions-item>
           <!-- 样衣库存特殊字段 -->
           <el-descriptions-item v-if="detail.data.stockType === 'SAMPLE_GARMENT'" label="入库单号">
-            <el-button v-if="detail.data.inboundNo" type="primary" link @click="openInboundDetail">{{ detail.data.inboundNo }}</el-button>
-            <span v-else>-</span>
+            {{ detail.data.inboundNo || '-' }}
           </el-descriptions-item>
           <el-descriptions-item v-if="detail.data.stockType === 'SAMPLE_GARMENT'" label="款式">
             {{ detail.data.style?.styleName || '-' }}
@@ -32,8 +31,8 @@
           <el-descriptions-item v-if="detail.data.stockType === 'SAMPLE_GARMENT'" label="成分描述" :span="2">
             {{ detail.data.composition || '-' }}
           </el-descriptions-item>
-          <el-descriptions-item v-if="detail.data.stockType === 'SAMPLE_GARMENT'" label="样衣类型">
-            <app-dict-render :dictionary="SysDictionary.SampleGarmentType" :value="detail.data.sampleGarmentType" />
+          <el-descriptions-item v-if="detail.data.stockType === 'SAMPLE_GARMENT'" label="样衣来源">
+            <app-dict-render :dictionary="SysDictionary.SampleGarmentSource" :value="detail.data.sampleGarmentSource" />
           </el-descriptions-item>
           <el-descriptions-item v-if="detail.data.stockType === 'SAMPLE_GARMENT'" label="客户">
             {{ detail.data.customer?.shortName || '-' }}
@@ -122,8 +121,6 @@
       </app-panel>
     </div>
     <div v-else-if="!detail.isLoading" class="text-center py-12 text-gray-500">库存不存在</div>
-
-    <sample-garment-inbound-detail v-model="showInboundDetail" :inbound-id="selectedInboundId" />
   </app-window>
 </template>
 
@@ -147,7 +144,6 @@ import utils from '@/framework/util/Utils.ts';
 import { SystemConsts } from '@/application/common/SystemConsts';
 import bizDictionary from '@/application/dictionary/BizDictionary.ts';
 import AppTag from '@/framework/component/AppTag.vue';
-import SampleGarmentInboundDetail from '@/application/view/domain/stock/components/SampleGarmentInboundDetail.vue';
 
 const props = defineProps<{
   modelValue: boolean;
@@ -167,15 +163,6 @@ watch(show, v => emits('update:modelValue', v));
 
 const detail = useDataDetail<StockDto>();
 const transactionRows = ref<StockTransactionDto[]>([]);
-const showInboundDetail = ref(false);
-const selectedInboundId = ref<number | undefined>();
-
-const openInboundDetail = () => {
-  if (detail.data?.inboundId) {
-    selectedInboundId.value = detail.data.inboundId;
-    showInboundDetail.value = true;
-  }
-};
 
 const formatMoney = (amount?: number | null) => {
   if (amount == null) return '-';

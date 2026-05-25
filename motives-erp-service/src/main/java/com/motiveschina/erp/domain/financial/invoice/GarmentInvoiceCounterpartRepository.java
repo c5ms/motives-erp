@@ -14,26 +14,26 @@ public interface GarmentInvoiceCounterpartRepository extends DomainRepository<Ga
     boolean existsByShipmentId(Long shipmentId);
 
     @Query("SELECT c FROM GarmentInvoiceCounterpart c " +
-           "LEFT JOIN FETCH c.items i " +
-           "LEFT JOIN FETCH i.material " +
-           "LEFT JOIN FETCH i.supplier " +
-           "LEFT JOIN FETCH i.factory " +
-           "LEFT JOIN FETCH i.company " +
-           "WHERE c.id = :id")
+        "LEFT JOIN FETCH c.items i " +
+        "LEFT JOIN FETCH i.material " +
+        "LEFT JOIN FETCH i.supplier " +
+        "LEFT JOIN FETCH i.factory " +
+        "LEFT JOIN FETCH i.company " +
+        "WHERE c.id = :id")
     Optional<GarmentInvoiceCounterpart> findByIdWithItems(@Param("id") Long id);
 
     @Query("SELECT c FROM GarmentInvoiceCounterpart c " +
-           "LEFT JOIN FETCH c.shipment s " +
-           "LEFT JOIN FETCH s.outboundFactory " +
-           "LEFT JOIN FETCH s.customer " +
-           "LEFT JOIN FETCH s.style " +
-           "LEFT JOIN FETCH c.company " +
-           "LEFT JOIN FETCH c.items i " +
-           "LEFT JOIN FETCH i.material " +
-           "LEFT JOIN FETCH i.supplier " +
-           "LEFT JOIN FETCH i.factory " +
-           "LEFT JOIN FETCH i.company " +
-           "WHERE c.id = :id")
+        "LEFT JOIN FETCH c.shipment s " +
+        "LEFT JOIN FETCH s.outboundFactory " +
+        "LEFT JOIN FETCH s.customer " +
+        "LEFT JOIN FETCH s.style " +
+        "LEFT JOIN FETCH c.company " +
+        "LEFT JOIN FETCH c.items i " +
+        "LEFT JOIN FETCH i.material " +
+        "LEFT JOIN FETCH i.supplier " +
+        "LEFT JOIN FETCH i.factory " +
+        "LEFT JOIN FETCH i.company " +
+        "WHERE c.id = :id")
     Optional<GarmentInvoiceCounterpart> findByIdWithDetails(@Param("id") Long id);
 
     List<GarmentInvoiceCounterpart> findByStatus(GarmentInvoiceCounterpartStatus status);

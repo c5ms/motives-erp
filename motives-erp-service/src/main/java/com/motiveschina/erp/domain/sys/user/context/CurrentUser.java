@@ -1,6 +1,7 @@
 package com.motiveschina.erp.domain.sys.user.context;
 
 import com.motiveschina.erp.domain.sys.user.identity.DingUser;
+
 import java.util.Set;
 
 /**

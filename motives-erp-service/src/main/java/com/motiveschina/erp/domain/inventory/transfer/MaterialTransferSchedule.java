@@ -1,11 +1,11 @@
 package com.motiveschina.erp.domain.inventory.transfer;
 
-import com.motiveschina.erp.domain.material.request.MaterialRequest;
-import com.motiveschina.erp.domain.purchase.order.PurchasePurpose;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
-import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.core.model.MaterialCategory;
+import com.motiveschina.erp.domain.material.request.MaterialRequest;
+import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest;
+import com.motiveschina.erp.domain.core.model.PurchasePurpose;
+import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
@@ -79,12 +79,16 @@ public class MaterialTransferSchedule extends AbstractDomainRoot {
     @Column(name = "is_customer_specified", columnDefinition = "boolean default false")
     private Boolean isCustomerSpecified = false;
 
-    /** 关联库存v2调拨单 */
+    /**
+     * 关联库存v2调拨单
+     */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "stock_transfer_order_id")
     private StockTransferOrder stockTransferOrder;
 
-    /** 库存 v2 ID，调拨来源库存 */
+    /**
+     * 库存 v2 ID，调拨来源库存
+     */
     @Column(name = "stock_id")
     private Long stockId;
 
@@ -107,7 +111,9 @@ public class MaterialTransferSchedule extends AbstractDomainRoot {
     @Column(name = "transfer_status", length = 30)
     private MaterialTransferScheduleStatus transferStatus = MaterialTransferScheduleStatus.ORDER_PENDING;
 
-    /** 产线物料需求：调拨单确认时关联 */
+    /**
+     * 产线物料需求：调拨单确认时关联
+     */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "production_material_request_id")
     private ProductionMaterialRequest productionMaterialRequest;

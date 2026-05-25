@@ -1,8 +1,12 @@
 import { Dictionary } from '@/framework/util/Dictionary.ts';
 import MaterialCategory from '@/application/model/enums/MaterialCategory.ts';
+import ShipmentResponsibility from '@/application/model/enums/ShipmentResponsibility.ts';
+import CustomsResponsibility from '@/application/model/enums/CustomsResponsibility.ts';
 
 const BizDictionary = {
   MaterialCategory: Dictionary.fromObject(MaterialCategory),
+  ShipmentResponsibility: Dictionary.fromObject(ShipmentResponsibility),
+  CustomsResponsibility: Dictionary.fromObject(CustomsResponsibility),
   Country: Dictionary.fromSchema({
     code: 'Country',
     label: '国家',

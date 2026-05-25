@@ -19,7 +19,7 @@
       </template>
       <template #stats>
         <hero-stat label="状态">
-          <app-dict-render :dictionary="SysDictionary.BulkShipmentCostStatus" :value="detail.data?.status" text/>
+          <app-dict-render :dictionary="SysDictionary.BulkShipmentCostStatus" :value="detail.data?.status" />
         </hero-stat>
         <hero-stat label="出货单数">{{ detail.data?.shipments?.length ?? 0 }} 单</hero-stat>
         <hero-stat label="总数量">{{ utils.formatter.number(detail.data?.totalShipQuantity, {digits: 0}) }} 件</hero-stat>
@@ -54,9 +54,9 @@
         </template>
 
         <el-form ref="costForm" :disabled="!detail.isEditing" :model="detail.data" class="grid grid-cols-4" label-width="8em">
-          <el-form-item label="出口报关日期" prop="customsDeclarationDate">
-            <span v-if="!detail.isEditing">{{ detail.data?.customsDeclarationDate ? utils.formatter.date(detail.data.customsDeclarationDate, SystemConsts.format_date) : '-' }}</span>
-            <el-date-picker v-else v-model="detail.data!.customsDeclarationDate" placeholder="选择日期" style="width: 100%" type="date" value-format="YYYY-MM-DD"/>
+          <el-form-item label="出口报关日期" prop="customsAcceptanceDate">
+            <span v-if="!detail.isEditing">{{ detail.data?.customsAcceptanceDate ? utils.formatter.date(detail.data.customsAcceptanceDate, SystemConsts.format_date) : '-' }}</span>
+            <el-date-picker v-else v-model="detail.data!.customsAcceptanceDate" placeholder="选择日期" style="width: 100%" type="date" value-format="YYYY-MM-DD"/>
           </el-form-item>
           <el-form-item label="美金成本合计">
             <span v-if="!detail.isEditing">{{ utils.formatter.money(detail.data?.coreCostUsd, {currency: 'USD'}) }} (不含税)</span>
@@ -125,7 +125,7 @@
         <el-table :data="detail.data.exchangeRates" border size="small" row-key="id">
           <el-table-column label="币种" width="100" align="center">
             <template #default="{row}">
-              <app-dict-render v-if="row.currency" :dictionary="BizDictionary.Currency" :value="row.currency" text/>
+              <app-dict-render v-if="row.currency" :dictionary="BizDictionary.Currency" :value="row.currency" />
             </template>
           </el-table-column>
           <el-table-column label="汇率" width="150" align="center">
@@ -165,21 +165,20 @@
              <el-table-column label="出运单价" width="100" align="right">
                <template #default="{row}">{{ row.shippingUnitPrice != null ? utils.formatter.money(row.shippingUnitPrice, {currency: row.currency ?? row.productionSchedule?.bulkOrder?.currency, digits: 4}) : '-' }}</template>
              </el-table-column>
-             <el-table-column label="报关单价(USD)" prop="customsUnitPrice" width="120" align="right">
+             <el-table-column label="报关单价" prop="customsUnitPrice" width="120" align="right">
               <template #default="{row}">{{ utils.formatter.money(row.customsUnitPrice ?? 0, {currency: 'USD', digits: 4}) }}</template>
             </el-table-column>
-            <el-table-column label="关税税率(%)" prop="tariffRate" width="100" align="right">
-              <template #default="{row}">
-                 <el-input-number v-if="canEditCost" v-model="row.tariffRate" :controls="false" :min="0" :precision="2" size="small" @change="handleTariffRateChange(row)"/>
-                 <span v-else>{{ row.tariffRate != null ? row.tariffRate.toFixed(2) : '-' }}</span>
-               </template>
-            </el-table-column>
+<el-table-column label="关税税率" prop="tariffRate" width="100" align="right">
+               <template #default="{row}">
+                  <span>{{ row.tariffRate != null ? (row.tariffRate * 100).toFixed(2) + '%' : '-' }}</span>
+                </template>
+             </el-table-column>
             <el-table-column label="税金(USD)" prop="tariffAmount" width="100" align="right">
               <template #default="{row}">{{ utils.formatter.money(row.tariffAmount ?? 0, {currency: 'USD'}) }}</template>
             </el-table-column>
 <el-table-column label="币种" width="70" align="center">
               <template #default="{row}">
-                <app-dict-render v-if="row.currency || row.bulkOrder?.currency" :dictionary="BizDictionary.Currency" :value="row.currency ?? row.bulkOrder?.currency" text/>
+                <app-dict-render v-if="row.currency || row.bulkOrder?.currency" :dictionary="BizDictionary.Currency" :value="row.currency ?? row.bulkOrder?.currency" />
                 <span v-else>-</span>
               </template>
             </el-table-column>
@@ -199,11 +198,11 @@
             <el-table-column label="加工成本(USD)" prop="processingCostUsd" width="120" align="right">
               <template #default="{row}">{{ utils.formatter.money(row.processingCostUsd ?? 0, {currency: 'USD'}) }}</template>
             </el-table-column>
+      <el-table-column label="FOB金额(USD)" prop="fobAmountUsd" width="120" align="right">
+        <template #default="{row}">{{ utils.formatter.money(row.fobAmountUsd ?? 0, {currency: 'USD'}) }}</template>
+      </el-table-column>
             <el-table-column label="出运成本(USD)" prop="shippingCostUsd" width="120" align="right">
               <template #default="{row}">{{ utils.formatter.money(row.shippingCostUsd ?? 0, {currency: 'USD'}) }}</template>
-            </el-table-column>
-            <el-table-column label="FOB金额(USD)" prop="fobAmountUsd" width="120" align="right">
-              <template #default="{row}">{{ utils.formatter.money(row.fobAmountUsd ?? 0, {currency: 'USD'}) }}</template>
             </el-table-column>
             <el-table-column label="佣金成本1(USD)" prop="commissionCost1Usd" width="120" align="right">
               <template #default="{row}">{{ utils.formatter.money(row.commissionCost1Usd ?? 0, {currency: 'USD'}) }}</template>
@@ -270,14 +269,14 @@
                    </el-table-column>
 
                    <el-table-column label="订舱单号" width="140">
-                     <template #default="{row}">{{ row.deliveryBookingNo ?? '-' }}</template>
+                     <template #default="{row}">{{ row.logisticsAcceptanceNo ?? '-' }}</template>
                    </el-table-column>
                    <el-table-column label="收料单号" width="120">
                      <template #default="{row}">{{ row.materialReceiptNo ?? '-' }}</template>
                    </el-table-column>
                   <el-table-column label="币种" width="80" align="center">
                     <template #default="{row}">
-                      <app-dict-render v-if="row.currency" :dictionary="BizDictionary.Currency" :value="row.currency" text/>
+                      <app-dict-render v-if="row.currency" :dictionary="BizDictionary.Currency" :value="row.currency" />
                       <span v-else>-</span>
                     </template>
                   </el-table-column>
@@ -322,7 +321,7 @@
           </el-table-column>
           <el-table-column label="物料分类" width="80" align="center">
             <template #default="{row}">
-              <app-dict-render v-if="row.material?.category" :dictionary="SysDictionary.MaterialCategory" :value="row.material.category" text/>
+              <app-dict-render v-if="row.material?.category" :dictionary="SysDictionary.MaterialCategory" :value="row.material.category" />
               <span v-else>-</span>
             </template>
           </el-table-column>
@@ -347,15 +346,12 @@
 <el-table-column label="开票单价" width="110" align="right">
               <template #default="{row}">{{ row.invoiceUnitPrice != null ? utils.formatter.money(row.invoiceUnitPrice, {currency: row.currency, digits: 4}) : '-' }}</template>
             </el-table-column>
-<el-table-column label="总成本额" width="120" align="right">
-             <template #default="{row}">{{ row.consumeAmount != null ? utils.formatter.money(row.consumeAmount, {currency: row.currency, digits: 2}) : '-' }}</template>
-           </el-table-column>
-           <el-table-column label="去税金额" width="120" align="right">
-             <template #default="{row}">{{ row.consumeAmountWithoutTax != null ? utils.formatter.money(row.consumeAmountWithoutTax, {currency: row.currency, digits: 2}) : '-' }}</template>
-           </el-table-column>
-           <el-table-column label="币种" width="60" align="center">
+<el-table-column label="成本金额" width="120" align="right">
+              <template #default="{row}">{{ row.consumeAmount != null ? utils.formatter.money(row.consumeAmount, {currency: row.currency, digits: 2}) : '-' }}</template>
+            </el-table-column>
+            <el-table-column label="币种" width="60" align="center">
             <template #default="{row}">
-              <app-dict-render v-if="row.currency" :dictionary="BizDictionary.Currency" :value="row.currency" text/>
+              <app-dict-render v-if="row.currency" :dictionary="BizDictionary.Currency" :value="row.currency" />
               <span v-else>-</span>
             </template>
           </el-table-column>
@@ -421,7 +417,7 @@
             </el-table-column>
           <el-table-column label="币种" width="60" align="center">
             <template #default="{row}">
-              <app-dict-render v-if="row.productionSchedule?.currency" :dictionary="BizDictionary.Currency" :value="row.productionSchedule.currency" text/>
+              <app-dict-render v-if="row.productionSchedule?.currency" :dictionary="BizDictionary.Currency" :value="row.productionSchedule.currency" />
               <span v-else>-</span>
             </template>
           </el-table-column>
@@ -440,19 +436,19 @@
           <el-table-column type="expand">
             <template #default="{row}">
               <div class="p-4 bg-gray-50">
-                <div class="mb-2 text-sm text-gray-500">订舱分摊明细</div>
+                <div class="mb-2 text-sm text-gray-500">物流受理分摊明细</div>
                 <el-table :data="getShipmentCostDetails(row.shipmentId)" border size="small">
                   <el-table-column label="往来账户" prop="payerName" width="100"/>
                   <el-table-column label="货代" prop="forwarderName" width="100"/>
-                  <el-table-column label="订舱编号" prop="bookingNo" width="120"/>
+                  <el-table-column label="物流受理编号" prop="acceptanceNo" width="120"/>
                   <el-table-column label="费用类型" width="100">
                      <template #default="{row}">
-                       <app-dict-render v-if="row.feeType" :dictionary="SysDictionary.FeeType" :value="row.feeType" text/>
+                       <app-dict-render v-if="row.feeType" :dictionary="SysDictionary.FeeType" :value="row.feeType" />
                      </template>
                    </el-table-column>
                   <el-table-column label="币种" width="70" align="center">
                     <template #default="{row}">
-                      <app-dict-render v-if="row.currency" :dictionary="BizDictionary.Currency" :value="row.currency" text/>
+                      <app-dict-render v-if="row.currency" :dictionary="BizDictionary.Currency" :value="row.currency" />
                     </template>
                   </el-table-column>
 <el-table-column label="原币金额" width="100" align="right">
@@ -469,7 +465,7 @@
              </template>
            </el-table-column>
            <el-table-column label="发票号" prop="invoiceNo" width="200"/>
-           <el-table-column label="大货订单号" prop="bulkOrderNo" width="190"/>
+           <el-table-column label="大货单号" prop="bulkOrderNo" width="190"/>
            <el-table-column label="出货日期" prop="shipDate" width="140" align="center" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
            <el-table-column label="出货数量" prop="shipQuantity" width="140" align="right" :formatter="appGridFormatter.number(0)"/>
            <el-table-column label="最后走货" width="120" align="center">
@@ -807,7 +803,7 @@ const handleSaveCost = async () => {
       id: detail.data!.id!,
       commissionRate1: detail.data!.commissionRate1 ?? 0,
       commissionRate2: detail.data!.commissionRate2 ?? 0,
-      customsDeclarationDate: detail.data!.customsDeclarationDate,
+      customsAcceptanceDate: detail.data!.customsAcceptanceDate,
       otherCost: detail.data!.otherCost ?? 0,
     })
     detail.merge(saved)
@@ -834,29 +830,7 @@ const handleSaveRates = async () => {
   }
 }
 
-const handleTariffRateChange = async (row: BulkShipmentDto) => {
-  if (!row.customsUnitPrice || !row.tariffRate || !row.shipQuantity) {
-    row.tariffAmount = 0
-  } else {
-    const tariffAmount = row.customsUnitPrice * row.tariffRate / 100 * row.shipQuantity
-    row.tariffAmount = Math.round(tariffAmount * 100) / 100
-  }
 
-  const totalTariffUsd = detail.data?.shipments?.reduce((sum, s) => sum + (s.tariffAmount ?? 0), 0) ?? 0
-  if (detail.data) {
-    detail.data.taxCostUsd = totalTariffUsd
-  }
-
-  if (canEditCost.value && row.id) {
-    try {
-      await bulkCostApi.updateTariffRates(props.id, [
-        { shipmentId: row.id, tariffRate: row.tariffRate ?? 0 }
-      ])
-    } catch (error) {
-      Notifier.messageError('保存税率失败')
-    }
-  }
-}
 
 const handleRecalculate = async () => {
   await Notifier.messageConfirm('确定重新计算？将根据最新的BOM单耗、出货明细、台账余额重新计算所有成本')

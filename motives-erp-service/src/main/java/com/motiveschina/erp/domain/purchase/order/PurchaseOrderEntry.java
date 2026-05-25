@@ -1,9 +1,10 @@
 package com.motiveschina.erp.domain.purchase.order;
 
 import cn.hutool.core.util.NumberUtil;
-import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.ContractAmount;
+import com.motiveschina.erp.domain.core.model.PurchasePurpose;
+import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseSchedule;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Customer;
@@ -109,7 +110,7 @@ public class PurchaseOrderEntry extends AbstractDomainRoot {
     // 是否匹配采购计划（按照物料、单价聚合）
     public boolean isMatch(PurchaseSchedule schedule) {
         return this.material.hasTheSameId(schedule.getMaterial())
-               && this.contractUnitPrice.equals(schedule.getUnitPrice());
+            && this.contractUnitPrice.equals(schedule.getUnitPrice());
     }
 
     // 增加采购数量

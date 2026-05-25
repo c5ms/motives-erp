@@ -168,7 +168,7 @@ public class FinancialManager {
         // 确定开票状态
         receiptItem.setInvoicedAmount(invoiced);
         var settled = NumberUtil.nullToZero(receiptItem.getSettledAmount());
-        receiptItem.setInvoiceStatus(determineInvoiceStatus(invoiced, settled));
+        receiptItem.setInvoiceProgress(determineInvoiceStatus(invoiced, settled));
 
         materialBatchRepository.save(receiptItem);
     }

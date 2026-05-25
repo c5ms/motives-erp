@@ -1,9 +1,11 @@
 package com.motiveschina.erp.application.model.vo;
 
-import com.motiveschina.erp.domain.material.receive.MaterialReceiptReceiveStatus;
+import com.motiveschina.erp.domain.core.model.MaterialCategory;
+import com.motiveschina.erp.domain.core.model.SettlementProgress;
+import com.motiveschina.erp.domain.core.model.ShipmentResponsibility;
+import com.motiveschina.erp.domain.core.model.MaterialReceiveStatus;
 import com.motiveschina.erp.domain.material.receive.MaterialReceiptStatus;
 import com.motiveschina.erp.domain.core.no.OrderNo;
-import com.motiveschina.erp.domain.core.model.MaterialCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -35,12 +37,12 @@ public class MaterialReceiptVo {
     private MaterialReceiptStatus status;
 
     @Schema(description = "收货状态")
-    private MaterialReceiptReceiveStatus receiveStatus;
+    private MaterialReceiveStatus receiveStatus;
 
-    @Schema(description = "是否我司负责运输")
-    private Boolean isOwnTransport;
+    @Schema(description = "出运责任方")
+    private ShipmentResponsibility shipmentResponsibility;
 
-    @Schema(description = "是否已结算")
-    private Boolean isSettled;
+    @Schema(description = "结算进度")
+    private SettlementProgress settlementProgress;
 
 }

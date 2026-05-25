@@ -12,8 +12,8 @@ public interface ShipmentCostLedgerRepository extends DomainRepository<ShipmentC
     List<ShipmentCostLedger> findByShipmentId(Long shipmentId);
 
     @Query("SELECT c FROM ShipmentCostLedger c " +
-           "LEFT JOIN FETCH c.ownerCompany " +
-           "WHERE c.shipment.id IN :shipmentIds")
+        "LEFT JOIN FETCH c.ownerCompany " +
+        "WHERE c.shipment.id IN :shipmentIds")
     List<ShipmentCostLedger> findByShipmentIdInWithDetails(@Param("shipmentIds") List<Long> shipmentIds);
 
     @Modifying

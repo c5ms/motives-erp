@@ -23,7 +23,7 @@ public class BulkMaterialCostFreightDto {
     private String materialShipmentNo;
 
     @Schema(description = "订舱费用项ID")
-    private Long deliveryBookingFeeId;
+    private Long logisticsFeeId;
 
     @Schema(description = "费用类型")
     private FeeType feeType;
@@ -44,7 +44,7 @@ public class BulkMaterialCostFreightDto {
     private String payerName;
 
     @Schema(description = "订舱单号")
-    private String deliveryBookingNo;
+    private String logisticsAcceptanceNo;
 
     @Schema(description = "收料单号")
     private String materialReceiptNo;

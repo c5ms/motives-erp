@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.manager.review;
 
+import cn.hutool.core.util.StrUtil;
 import com.dingtalk.api.request.OapiProcessinstanceCreateRequest.FormComponentValueVo;
 import com.google.common.collect.Lists;
 import com.motiveschina.erp.application.common.DingProperties;
@@ -10,6 +11,7 @@ import com.motiveschina.erp.application.manager.ReviewHandler;
 import com.motiveschina.erp.domain.approval.DingApproval;
 import com.motiveschina.erp.domain.approval.DingApprovalResult;
 import com.motiveschina.erp.domain.approval.DingApprovalStatus;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderRepository;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderStatus;
@@ -34,12 +36,9 @@ import java.util.List;
 @RequiredArgsConstructor
 public class PurchaseOrderReviewHandler implements ReviewHandler<PurchaseOrder> {
 
-    public static final String BUSINESS_TYPE = "采购单";
-
     private final PurchaseOrderRepository materialPurchaseContractRepository;
     private final PurchaseManager purchaseManager;
     private final DingProperties dingProperties;
-    private final DingClient dingClient;
 
     @Override
     public boolean supports(AbstractDomainRoot domain) {
@@ -48,83 +47,71 @@ public class PurchaseOrderReviewHandler implements ReviewHandler<PurchaseOrder> 
 
     @Override
     public boolean supports(DingApproval approval) {
-        return BUSINESS_TYPE.equals(approval.getBasicInfo().getName());
+        return StrUtil.equals(approval.getBasicInfo().getNo().getType(), DomainConstants.BIZ_MATERIAL_PURCHASE_CONTRACT);
     }
 
     @Override
-    public DingApproval startReview(PurchaseOrder contract) {
+    public PurchaseOrder retrieveDomain(DingApproval approval) {
+        Long contractId = approval.getBasicInfo().getId();
+        return materialPurchaseContractRepository.require(contractId);
+    }
+
+
+    @Override
+    public List<FormComponentValueVo> toDingForm(PurchaseOrder purchaseOrder) {
+        List<FormComponentValueVo> formValues = new ArrayList<>();
+        formValues.add(DingClient.buildTextComponent(buildTitle(purchaseOrder), "标题"));
+        formValues.add(DingClient.buildTextComponent(purchaseOrder.getNo() != null ? purchaseOrder.getNo().toString() : "", "合同编号"));
+        formValues.add(DingClient.buildTextComponent(purchaseOrder.getAmount().getTotalAmountWithTax() != null ? purchaseOrder.getAmount().getTotalAmountWithTax().setScale(2, RoundingMode.HALF_UP).toString() : "0.00", "完税金额"));
+        formValues.add(DingClient.buildTextComponent(purchaseOrder.getCustomer() != null ? purchaseOrder.getCustomer().getShortName() : "", "客户"));
+        formValues.add(DingClient.buildTextComponent(purchaseOrder.getSupplier() != null ? purchaseOrder.getSupplier().getShortName() : "", "供应商"));
+        formValues.add(DingClient.buildTextComponent(buildPurchaseDetailText(purchaseOrder), "采购明细"));
+        return formValues;
+    }
+
+
+    @Override
+    public DingApproval toDingApproval(PurchaseOrder purchaseOrder) {
         DingUser dingUser = ServiceUtils.getDingUser();
         String processCode = dingProperties.getCode().getPurchase();
-        String title = buildTitle(contract);
+        String title = buildTitle(purchaseOrder);
 
         DingApproval approval = new DingApproval();
         approval.setProcessCode(processCode);
         approval.setTitle(title);
         approval.setOriginatorUserId(dingUser.getUserId());
+        approval.setOriginatorDeptId(dingUser.getDeptId());
         approval.setAllExecutedUserIds(Lists.newArrayList(dingUser.getUserId()));
         approval.setStatus(DingApprovalStatus.RUNNING);
-        approval.getBasicInfo().setId(contract.getId());
-        approval.getBasicInfo().setNo(contract.getNo());
-        approval.getBasicInfo().setName(BUSINESS_TYPE);
-
-        List<FormComponentValueVo> formValues = buildFormValues(contract);
-        String processInstanceId = dingClient.startProcessInstance(processCode, dingUser.getUserId(), dingUser.getDeptId(), formValues);
-        approval.setProcessInstanceId(processInstanceId);
-
-        contract.setStatus(PurchaseOrderStatus.REVIEW);
-        materialPurchaseContractRepository.save(contract);
+        approval.getBasicInfo().setId(purchaseOrder.getId());
+        approval.getBasicInfo().setNo(purchaseOrder.getNo());
 
         return approval;
     }
 
+
     @Override
-    public void handleResult(DingApproval approval) {
-        Long contractId = approval.getBasicInfo().getId();
-        PurchaseOrder contract = materialPurchaseContractRepository.require(contractId);
-
-        if (contract == null) {
-            throw BusinessException.of(String.format("未找到采购单, contractId=%s, approvalId=%s", contractId, approval.getId()));
-        }
-
-        if (contract.getStatus() != PurchaseOrderStatus.REVIEW) {
-            return;
-        }
-
-        if (approval.getStatus() == DingApprovalStatus.COMPLETED) {
-            if (approval.getResult() == DingApprovalResult.agree) {
-                purchaseManager.submitOrder(contract);
-            } else if (approval.getResult() == DingApprovalResult.refuse) {
-                contract.refuse();
-            }
-        } else if (approval.getStatus() == DingApprovalStatus.TERMINATED) {
-            contract.refuse();
-        }
-
-        materialPurchaseContractRepository.save(contract);
+    public void start(PurchaseOrder purchaseOrder) {
+        purchaseOrder.setStatus(PurchaseOrderStatus.REVIEWING);
+        materialPurchaseContractRepository.save(purchaseOrder);
     }
 
     @Override
-    public void revokeReview(PurchaseOrder contract, DingApproval approval) {
-        if (contract.getStatus() == PurchaseOrderStatus.REVIEW) {
-            contract.refuse();
-            materialPurchaseContractRepository.save(contract);
-        } else if (contract.getStatus() == PurchaseOrderStatus.EFFECTIVE) {
-            purchaseManager.revokeOrder(contract);
-        } else {
-            throw BusinessException.of("只有审批中或已生效的合同可撤销");
-        }
+    public void terminate(PurchaseOrder purchaseOrder) {
+        purchaseManager.revokeOrder(purchaseOrder);
     }
 
-    private List<FormComponentValueVo> buildFormValues(PurchaseOrder contract) {
-        List<FormComponentValueVo> formValues = new ArrayList<>();
-        formValues.add(DingClient.buildTextComponent(buildTitle(contract), "标题"));
-        formValues.add(DingClient.buildTextComponent(contract.getNo() != null ? contract.getNo().toString() : "", "合同编号"));
-        formValues.add(DingClient.buildTextComponent(contract.getAmount().getTotalAmountWithTax() != null ? contract.getAmount().getTotalAmountWithTax().setScale(2, RoundingMode.HALF_UP).toString() : "0.00", "完税金额"));
-        formValues.add(DingClient.buildTextComponent(contract.getCustomer() != null ? contract.getCustomer().getShortName() : "", "客户"));
-        formValues.add(DingClient.buildTextComponent(contract.getSupplier() != null ? contract.getSupplier().getShortName() : "", "供应商"));
-        formValues.add(DingClient.buildTextComponent(buildPurchaseDetailText(contract), "采购明细"));
-        return formValues;
+    @Override
+    public void refuse(PurchaseOrder purchaseOrder) {
+        purchaseManager.revokeOrder(purchaseOrder);
     }
+
+    @Override
+    public void agree(PurchaseOrder purchaseOrder) {
+        purchaseManager.submitOrder(purchaseOrder);
+    }
+
+
 
     private String buildTitle(PurchaseOrder contract) {
         return String.format("客户%s&%s的采购单", contract.getCustomer().getShortName(), contract.getSupplier().getShortName());

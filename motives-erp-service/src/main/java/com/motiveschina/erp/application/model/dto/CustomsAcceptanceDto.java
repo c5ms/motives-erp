@@ -1,0 +1,94 @@
+package com.motiveschina.erp.application.model.dto;
+
+import com.motiveschina.erp.application.model.vo.CompanyVo;
+import com.motiveschina.erp.application.model.vo.CustomerVo;
+import com.motiveschina.erp.domain.shipment.customs.CustomsAcceptanceStatus;
+import com.motiveschina.erp.domain.core.model.GoodType;
+import com.motiveschina.erp.domain.core.model.CustomsType;
+import com.motiveschina.erp.domain.core.no.OrderNo;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Data
+@Schema(description = "关务受理")
+public class CustomsAcceptanceDto {
+
+    @Schema(description = "ID")
+    private Long id;
+
+    @Schema(description = "版本", accessMode = Schema.AccessMode.READ_ONLY)
+    private Long version;
+
+    @Schema(description = "创建时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime createAt;
+
+    @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
+    private LocalDateTime updateAt;
+
+    @Schema(description = "关务受理编号", accessMode = Schema.AccessMode.READ_ONLY)
+    private OrderNo no;
+
+    @Schema(description = "客户ID")
+    private Long customerId;
+
+    @Schema(description = "客户信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private CustomerVo customer;
+
+    @Schema(description = "买方ID")
+    private Long buyerId;
+
+    @Schema(description = "买方信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private CompanyVo buyer;
+
+    @Schema(description = "卖方ID")
+    private Long sellerId;
+
+    @Schema(description = "卖方信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private CompanyVo seller;
+
+    @Schema(description = "货物类型")
+    private GoodType goodType;
+
+    @Schema(description = "报关类型")
+    private CustomsType customsType;
+
+    @Schema(description = "币种")
+    private String currency;
+
+    @Schema(description = "起运港")
+    private String portOfLoading;
+
+    @Schema(description = "目的港")
+    private String portOfDestination;
+
+    @Schema(description = "备注")
+    private String remark;
+
+    @Schema(description = "总毛重", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal totalGrossWeight;
+
+    @Schema(description = "总净重", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal totalNetWeight;
+
+    @Schema(description = "总箱数", accessMode = Schema.AccessMode.READ_ONLY)
+    private Integer totalCarton;
+
+    @Schema(description = "总集装箱数", accessMode = Schema.AccessMode.READ_ONLY)
+    private Integer totalContainerQuantity;
+
+    @Schema(description = "总体积", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal totalVolume;
+
+    @Schema(description = "总价值", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal totalValue;
+
+    @Schema(description = "发票号汇总", accessMode = Schema.AccessMode.READ_ONLY)
+    private List<String> invoiceNos;
+
+    @Schema(description = "状态", accessMode = Schema.AccessMode.READ_ONLY)
+    private CustomsAcceptanceStatus status;
+}

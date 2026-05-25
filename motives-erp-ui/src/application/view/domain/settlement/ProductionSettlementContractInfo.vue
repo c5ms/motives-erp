@@ -16,7 +16,7 @@
       <el-descriptions-item label="合同账期">{{ contract.paymentTerm }}</el-descriptions-item>
       <el-descriptions-item label="付款方式">{{ BizDictionary.PaymentMethod.findLabel(contract.paymentMethod) }}</el-descriptions-item>
       <el-descriptions-item label="状态">
-        <app-dict-render :dictionary="SysDictionary.ProductionContractStatus" :value="contract.status" text />
+        <app-dict-render :dictionary="SysDictionary.ProductionContractStatus" :value="contract.status" />
       </el-descriptions-item>
       <el-descriptions-item label="税率">{{ contract.taxRate != null ? contract.taxRate + '%' : '-' }}</el-descriptions-item>
       <el-descriptions-item label="总数量">{{ contract.totalQuantity ?? '-' }}</el-descriptions-item>

@@ -35,7 +35,7 @@ import java.util.Objects;
  */
 @Entity
 @Table(name = "production_material_request",
-        indexes = @Index(name = "idx_request_return", columnList = "return_id"))
+    indexes = @Index(name = "idx_request_return", columnList = "return_id"))
 @Getter
 @Setter
 @FieldNameConstants

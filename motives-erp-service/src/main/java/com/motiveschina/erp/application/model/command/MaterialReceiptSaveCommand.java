@@ -23,9 +23,6 @@ public class MaterialReceiptSaveCommand {
     @Schema(description = "批次日期")
     private LocalDate batchDate;
 
-    @Schema(description = "是否我司负责运输")
-    private Boolean isOwnTransport;
-
     @Schema(description = "备注")
     private String remark;
 }

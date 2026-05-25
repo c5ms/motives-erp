@@ -8,7 +8,7 @@ import com.motiveschina.erp.domain.financial.otherfee.OtherFeeRepository;
 import com.motiveschina.erp.domain.financial.payment.PaymentRequest;
 import com.motiveschina.erp.domain.financial.payment.PaymentRequestAdvanceOffsetRepository;
 import com.motiveschina.erp.domain.financial.payment.PaymentRequestBiz;
-import com.motiveschina.erp.domain.financial.settlement.DeliveryBookingSettlementRepository;
+import com.motiveschina.erp.domain.financial.settlement.LogisticsSettlementRepository;
 import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlementRepository;
 import com.motiveschina.erp.domain.financial.settlement.ProductionSettlementRepository;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
@@ -30,7 +30,7 @@ public class PaymentManager {
 
     private final PurchaseSettlementRepository materialSettlementRepository;
     private final ProductionSettlementRepository productionSettlementRepository;
-    private final DeliveryBookingSettlementRepository deliveryBookingSettlementRepository;
+    private final LogisticsSettlementRepository logisticsSettlementRepository;
     private final LogisticsBillRequestRepository logisticsBillRequestRepository;
     private final LogisticsBillRequestDeptRepository logisticsBillRequestDeptRepository;
     private final PaymentRequestAdvanceOffsetRepository advanceOffsetRepository;
@@ -86,8 +86,8 @@ public class PaymentManager {
         }
 
         // 4. 船务结算单金额合计
-        var deliveryBookingSettlements = deliveryBookingSettlementRepository.findByPaymentRequestId(paymentRequest.getId());
-        for (var settlement : deliveryBookingSettlements) {
+        var logisticsAcceptanceSettlements = logisticsSettlementRepository.findByPaymentRequestId(paymentRequest.getId());
+        for (var settlement : logisticsAcceptanceSettlements) {
             // 公式：gross += settlement.totalAmount
             if (settlement.getTotalAmount() != null) {
                 gross = NumberUtil.add(gross, settlement.getTotalAmount());
@@ -148,10 +148,10 @@ public class PaymentManager {
         }
 
         // 3. 标记船务结算单已付款
-        var deliveryBookingSettlements = deliveryBookingSettlementRepository.findByPaymentRequestId(paymentRequest.getId());
-        for (var settlement : deliveryBookingSettlements) {
+        var logisticsAcceptanceSettlements = logisticsSettlementRepository.findByPaymentRequestId(paymentRequest.getId());
+        for (var settlement : logisticsAcceptanceSettlements) {
             settlement.markPaid();
-            deliveryBookingSettlementRepository.save(settlement);
+            logisticsSettlementRepository.save(settlement);
         }
 
         // 4. 更新物流账单付款状态（仅物流付款）
@@ -208,10 +208,10 @@ public class PaymentManager {
         }
 
         // 3. 解绑船务结算单
-        var deliveryBookingSettlements = deliveryBookingSettlementRepository.findByPaymentRequestId(paymentRequest.getId());
-        for (var settlement : deliveryBookingSettlements) {
+        var logisticsAcceptanceSettlements = logisticsSettlementRepository.findByPaymentRequestId(paymentRequest.getId());
+        for (var settlement : logisticsAcceptanceSettlements) {
             settlement.detachFromPaymentRequest(paymentRequest);
-            deliveryBookingSettlementRepository.save(settlement);
+            logisticsSettlementRepository.save(settlement);
         }
 
         // 4. 重置物流账单付款状态（仅物流付款）

@@ -47,6 +47,10 @@ const purchaseSettlementApi = {
     return client.get<MaterialReceiptDto[]>('purchaseSettlement.listAvailableReceipts', { contractId });
   },
 
+  getReceipts(settlementId: number) {
+    return client.get<MaterialReceiptDto[]>('purchaseSettlement.getReceipts', { settlementId });
+  },
+
   listBoundBatches(settlementId: number) {
     return client.get<MaterialBatchDto[]>('purchaseSettlement.listBoundBatches', { settlementId });
   },

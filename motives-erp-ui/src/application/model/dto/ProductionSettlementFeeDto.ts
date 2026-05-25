@@ -6,5 +6,4 @@ export interface ProductionSettlementFeeDto {
   feeType?: string;
   amount?: number;
   remark?: string;
-  otherFeeId?: number;
 }

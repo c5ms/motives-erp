@@ -14,12 +14,12 @@ public interface LogisticsBillRequestDeptRepository extends DomainRepository<Log
     List<LogisticsBillRequestDept> findByPaymentRequestId(Long paymentRequestId);
 
     @Query("SELECT d FROM LogisticsBillRequestDept d " +
-           "JOIN d.logisticsBillRequest b " +
-           "WHERE d.company.id = :companyId " +
-           "AND d.isPaid = false " +
-           "AND d.paymentRequest IS NULL " +
-           "AND (:forwarderId IS NULL OR b.forwarder.id = :forwarderId) " +
-           "AND (:currency IS NULL OR b.currency = :currency)")
+        "JOIN d.logisticsBillRequest b " +
+        "WHERE d.company.id = :companyId " +
+        "AND d.isPaid = false " +
+        "AND d.paymentRequest IS NULL " +
+        "AND (:forwarderId IS NULL OR b.forwarder.id = :forwarderId) " +
+        "AND (:currency IS NULL OR b.currency = :currency)")
     List<LogisticsBillRequestDept> findByCompanyIdAndIsPaidFalseWithFilters(
         @Param("companyId") Long companyId,
         @Param("forwarderId") Long forwarderId,

@@ -1,23 +1,17 @@
 package com.motiveschina.erp.application.converter;
 
-import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.application.model.dto.MaterialShipmentDto;
 import com.motiveschina.erp.application.model.vo.*;
+import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderEntry;
-import com.motiveschina.erp.domain.core.model.Money;
 import com.motiveschina.erp.domain.material.receive.MaterialBatch;
-import com.motiveschina.erp.domain.sys.profit.ProfitRateRepository;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
-import com.motiveschina.erp.domain.core.constants.DomainConstants;
-import com.motiveschina.erp.domain.sys.exchange.MonthlyExchangeRateRepository;
+import com.motiveschina.erp.domain.sys.exchange.ExchangeRateRepository;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.time.YearMonth;
 import java.util.Optional;
 
 @Component
@@ -26,8 +20,6 @@ public class MaterialShipmentConverter {
 
     private final ModelMapper modelMapper;
     private final BulkOrderRepository bulkOrderRepository;
-    private final MonthlyExchangeRateRepository monthlyExchangeRateRepository;
-    private final ProfitRateRepository profitRateRepository;
 
     public MaterialShipmentDto toDto(MaterialShipment shipment) {
         if (shipment == null) return null;
@@ -61,7 +53,11 @@ public class MaterialShipmentConverter {
         }
         dto.setEmlItemNo(shipment.getEmlItemNo());
         dto.setSplitLabel(shipment.getSplitLabel());
-        dto.setCompany(Optional.ofNullable(contract).map(c -> c.getCompany() != null ? c.getCompany() : null).map(c -> modelMapper.map(c, CompanyVo.class)).orElse(null));
+        dto.setCompany(Optional.ofNullable(shipment.getCompany())
+            .or(() -> Optional.ofNullable(receiptItem).map(MaterialBatch::getCompany))
+            .or(() -> Optional.ofNullable(contract).map(c -> c.getCompany()))
+            .map(c -> modelMapper.map(c, CompanyVo.class))
+            .orElse(null));
         dto.setItemNo(shipment.getItemNo());
 
         if (shipment.getCustomer() != null) {
@@ -69,6 +65,9 @@ public class MaterialShipmentConverter {
         }
         if (shipment.getStyle() != null) {
             dto.setStyle(modelMapper.map(shipment.getStyle(), StyleVo.class));
+        }
+        if (shipment.getReceiveFactory() != null) {
+            dto.setReceiveFactory(modelMapper.map(shipment.getReceiveFactory(), FactoryVo.class));
         }
 
         dto.setContractUnitPrice(shipment.getContractUnitPrice());
@@ -78,11 +77,23 @@ public class MaterialShipmentConverter {
         dto.setClearanceUnitPrice(shipment.getClearanceUnitPrice());
         dto.setCostUnitPrice(shipment.getCostUnitPrice());
         dto.setCostRate(shipment.getCostRate());
+        dto.setCurrency(Optional.ofNullable(shipment.getCurrency())
+            .or(() -> Optional.ofNullable(receiptItem).map(MaterialBatch::getPurchaseCurrency))
+            .or(() -> Optional.ofNullable(contract).map(PurchaseOrder::getCurrency))
+            .orElse(null));
 
-        if (shipment.getCurrency() != null) {
-            dto.setCurrency(shipment.getCurrency());
-        } else if (contract != null) {
-            dto.setCurrency(contract.getCurrency());
+        var material = shipment.getMaterial();
+        if (material != null) {
+            var materialVo = modelMapper.map(material, MaterialVo.class);
+            materialVo.setHsCode(material.getHsCode());
+            materialVo.setGdsModelDesc(material.getGdsModelDesc());
+            materialVo.setCustomsUnit(material.getCustomsUnit());
+            dto.setMaterial(materialVo);
+            dto.setBrand(material.getGdsModelDesc());
+            dto.setInlandOrigin(material.getDomesticSource());
+        } else {
+            dto.setBrand(shipment.getBrand());
+            dto.setInlandOrigin(shipment.getInlandOrigin());
         }
 
         return dto;

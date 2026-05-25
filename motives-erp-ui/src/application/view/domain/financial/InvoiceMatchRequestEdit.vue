@@ -13,7 +13,7 @@
       </template>
       <template #stats>
         <hero-stat label="状态">
-          <app-dict-render :dictionary="SysDictionary.InvoiceMatchRequestStatus" :value="detail.data?.status" text />
+          <app-dict-render :dictionary="SysDictionary.InvoiceMatchRequestStatus" :value="detail.data?.status" />
         </hero-stat>
         <hero-stat label="发票总额">{{ moneyCn(detail.data?.invoiceTotalAmount) }}</hero-stat>
         <hero-stat label="已开票">{{ moneyCn(detail.data?.matchedInvoiceTotalAmount) }}</hero-stat>

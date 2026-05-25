@@ -1,6 +1,5 @@
 package com.motiveschina.erp.application.manager.support;
 
-import cn.hutool.core.util.BooleanUtil;
 import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.bulk.cost.BulkFreightCost;
 import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCost;
@@ -131,7 +130,7 @@ public class FinancialCostCalculator {
         }
 
         var feeTypegory = detail.getFeeType();
-        var aggregate = findShippingCostAggregate(shippingCostAggregates, shipment, detail.getPayer(), feeTypegory, detail.getCurrency(), DeliveryGoodType.BULK, detail.getForwarder());
+        var aggregate = findShippingCostAggregate(shippingCostAggregates, shipment, detail.getPayer(), feeTypegory, detail.getCurrency(), GoodType.BULK, detail.getForwarder());
 
         var originalAmount = detail.getShippingCostOriginal() != null ? detail.getShippingCostOriginal() : BigDecimal.ZERO;
         var amountUsd = detail.getShippingCostUsd() != null ? detail.getShippingCostUsd() : BigDecimal.ZERO;
@@ -152,7 +151,7 @@ public class FinancialCostCalculator {
             return;
         }
 
-        var aggregate = findShippingCostAggregate(shippingCostAggregates, shipment, freight.getPayer(), freight.getFeeType(), freight.getCurrency(), DeliveryGoodType.MATERIAL, freight.getForwarder());
+        var aggregate = findShippingCostAggregate(shippingCostAggregates, shipment, freight.getPayer(), freight.getFeeType(), freight.getCurrency(), GoodType.MATERIAL, freight.getForwarder());
 
         var originalAmount = freight.getAllocatedAmountOriginal() != null ? freight.getAllocatedAmountOriginal() : BigDecimal.ZERO;
         var amountUsd = freight.getAllocatedAmountUsd() != null ? freight.getAllocatedAmountUsd() : BigDecimal.ZERO;
@@ -218,8 +217,8 @@ public class FinancialCostCalculator {
         var amount = shipment.getProcessingCost();
         var paymentFactory = shipment.getPaymentFactory();
 
-        var region = shipment.getProductionSchedule() != null 
-            ? shipment.getProductionSchedule().getRegion() 
+        var region = shipment.getProductionSchedule() != null
+            ? shipment.getProductionSchedule().getRegion()
             : Region.DOMESTIC;
         var ledger = region == Region.DOMESTIC
             ? ShipmentCostLedger.ofDomestic()
@@ -232,7 +231,7 @@ public class FinancialCostCalculator {
         ledger.setCounterpartyFactory(paymentFactory);
         ledger.setCounterpartyType(paymentFactory != null ? CounterpartyType.FACTORY : null);
         ledger.setCostType(CostType.PROCESSING_RAW);
-        ledger.setGoodType(DeliveryGoodType.BULK);
+        ledger.setGoodType(GoodType.BULK);
         ledger.setAmount(Money.of(currency, amount));
         ledger.setUsdRate(exchangeRateList.require(currency));
         ledger.setTaxRate(Money.isRmb(currency) ? taxRate : BigDecimal.ZERO);
@@ -269,8 +268,8 @@ public class FinancialCostCalculator {
         var company = shipment.getSettlementCompany();
         var amountUsd = shipment.getAllocatedTaxCostUsd();
 
-        var region = shipment.getProductionSchedule() != null 
-            ? shipment.getProductionSchedule().getRegion() 
+        var region = shipment.getProductionSchedule() != null
+            ? shipment.getProductionSchedule().getRegion()
             : Region.DOMESTIC;
         var ledger = region == Region.DOMESTIC
             ? ShipmentCostLedger.ofDomestic()
@@ -281,7 +280,7 @@ public class FinancialCostCalculator {
         ledger.setOwnerType(OwnerType.COMPANY);
         ledger.setOwnerRegion(company.getRegion());
         ledger.setCostType(CostType.TAX);
-        ledger.setGoodType(DeliveryGoodType.BULK);
+        ledger.setGoodType(GoodType.BULK);
         ledger.setAmount(Money.of(Money.USD, amountUsd));
         ledger.setUsdRate(BigDecimal.ONE);
         ledger.setTaxRate(BigDecimal.ZERO);
@@ -314,8 +313,8 @@ public class FinancialCostCalculator {
 
         var company = shipment.getSettlementCompany();
 
-        var region = shipment.getProductionSchedule() != null 
-            ? shipment.getProductionSchedule().getRegion() 
+        var region = shipment.getProductionSchedule() != null
+            ? shipment.getProductionSchedule().getRegion()
             : Region.DOMESTIC;
 
         var commissionAmounts = List.of(shipment.getCommissionCost1Usd(), shipment.getCommissionCost2Usd());
@@ -331,7 +330,7 @@ public class FinancialCostCalculator {
             ledger.setOwnerType(OwnerType.COMPANY);
             ledger.setOwnerRegion(company.getRegion());
             ledger.setCostType(CostType.COMMISSION);
-            ledger.setGoodType(DeliveryGoodType.BULK);
+            ledger.setGoodType(GoodType.BULK);
             ledger.setAmount(Money.of(Money.USD, commissionAmount));
             ledger.setUsdRate(BigDecimal.ONE);
             ledger.setTaxRate(BigDecimal.ZERO);
@@ -382,7 +381,7 @@ public class FinancialCostCalculator {
         ledger.setOwnerType(OwnerType.COMPANY);
         ledger.setOwnerRegion(payerCompany.getRegion());
         ledger.setCostType(CostType.OTHER);
-        ledger.setGoodType(DeliveryGoodType.BULK);
+        ledger.setGoodType(GoodType.BULK);
         ledger.setAmount(Money.of(currency, otherFee.getAmount()));
         ledger.setUsdRate(exchangeRateList.require(currency));
         ledger.setTaxRate(BigDecimal.ZERO);
@@ -436,7 +435,7 @@ public class FinancialCostCalculator {
             });
     }
 
-    private ShippingCostAggregate findShippingCostAggregate(List<ShippingCostAggregate> aggregates, BulkShipment shipment, Company payer, FeeType feeType, String currency, DeliveryGoodType goodType, Forwarder forwarder) {
+    private ShippingCostAggregate findShippingCostAggregate(List<ShippingCostAggregate> aggregates, BulkShipment shipment, Company payer, FeeType feeType, String currency, GoodType goodType, Forwarder forwarder) {
         return aggregates.stream()
             .filter(agg -> agg.matches(shipment, payer, feeType, currency, goodType, forwarder))
             .findFirst()
@@ -464,8 +463,8 @@ public class FinancialCostCalculator {
         return materialCostAggregates.stream()
             .filter(MaterialCostAggregate::hasAmount)
             .map(agg -> {
-                var region = agg.shipment.getProductionSchedule() != null 
-                    ? agg.shipment.getProductionSchedule().getRegion() 
+                var region = agg.shipment.getProductionSchedule() != null
+                    ? agg.shipment.getProductionSchedule().getRegion()
                     : Region.DOMESTIC;
                 var ledger = region == Region.DOMESTIC
                     ? ShipmentCostLedger.ofDomestic()
@@ -480,10 +479,10 @@ public class FinancialCostCalculator {
                 ledger.setCostType(agg.category == MaterialCategory.FABRIC
                     ? CostType.FABRIC_RAW
                     : CostType.ACCESSORY_RAW);
-                ledger.setGoodType(DeliveryGoodType.BULK);
+                ledger.setGoodType(GoodType.BULK);
                 ledger.setAmount(Money.of(agg.currency, agg.totalAmount));
                 ledger.setUsdRate(exchangeRateList.require(agg.currency));
-                ledger.setTaxRate(agg.taxRate);
+                ledger.setTaxRate(BigDecimal.ZERO);
                 ledger.calculateAmounts();
                 ledger.setCostDate(costDate);
 
@@ -500,8 +499,8 @@ public class FinancialCostCalculator {
     }
 
     private ShipmentCostLedger buildShippingLedger(ShippingCostAggregate agg) {
-        var region = agg.shipment.getProductionSchedule() != null 
-            ? agg.shipment.getProductionSchedule().getRegion() 
+        var region = agg.shipment.getProductionSchedule() != null
+            ? agg.shipment.getProductionSchedule().getRegion()
             : Region.DOMESTIC;
         var ledger = region == Region.DOMESTIC
             ? ShipmentCostLedger.ofDomestic()
@@ -530,8 +529,8 @@ public class FinancialCostCalculator {
         return markupAggregates.stream()
             .filter(IntercompanyMarkupAggregate::hasAmount)
             .map(agg -> {
-                var region = agg.shipment.getProductionSchedule() != null 
-                    ? agg.shipment.getProductionSchedule().getRegion() 
+                var region = agg.shipment.getProductionSchedule() != null
+                    ? agg.shipment.getProductionSchedule().getRegion()
                     : Region.DOMESTIC;
                 var ledger = region == Region.DOMESTIC
                     ? ShipmentCostLedger.ofDomestic()
@@ -546,7 +545,7 @@ public class FinancialCostCalculator {
                 ledger.setCostType(agg.category == MaterialCategory.FABRIC
                     ? CostType.FABRIC_MARKUP
                     : CostType.ACCESSORY_MARKUP);
-                ledger.setGoodType(DeliveryGoodType.MATERIAL);
+                ledger.setGoodType(GoodType.MATERIAL);
                 ledger.setAmount(Money.of(agg.currency, agg.markupAmount));
                 ledger.setIsInternal(true);
                 ledger.setUsdRate(exchangeRateList.require(agg.currency));
@@ -636,14 +635,14 @@ public class FinancialCostCalculator {
         final Company payer;            // 付款方
         final FeeType feeType;  // 费用类型
         final String currency;          // 币种
-        final DeliveryGoodType goodType;    // 货物类型（BULK 或 MATERIAL）
+        final GoodType goodType;    // 货物类型（BULK 或 MATERIAL）
         final Forwarder forwarder;      // 货代
 
         // ========== 聚合数据 ==========
         BigDecimal originalAmount = BigDecimal.ZERO;
         BigDecimal amountUsd = BigDecimal.ZERO;
 
-        ShippingCostAggregate(BulkShipment shipment, Company payer, FeeType feeType, String currency, DeliveryGoodType goodType, Forwarder forwarder) {
+        ShippingCostAggregate(BulkShipment shipment, Company payer, FeeType feeType, String currency, GoodType goodType, Forwarder forwarder) {
             this.shipment = shipment;
             this.payer = payer;
             this.feeType = feeType;
@@ -655,7 +654,7 @@ public class FinancialCostCalculator {
         /**
          * 分组匹配：判断是否属于同一分组
          */
-        boolean matches(BulkShipment shipment, Company payer, FeeType feeType, String currency, DeliveryGoodType goodType, Forwarder forwarder) {
+        boolean matches(BulkShipment shipment, Company payer, FeeType feeType, String currency, GoodType goodType, Forwarder forwarder) {
             return Objects.equals(this.shipment, shipment)
                    && Objects.equals(this.payer, payer)
                    && Objects.equals(this.feeType, feeType)

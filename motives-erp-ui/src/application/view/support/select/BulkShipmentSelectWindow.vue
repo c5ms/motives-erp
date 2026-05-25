@@ -12,7 +12,7 @@
           <app-grid-param label="款式">
             <style-select-v2 v-model="params.query.styleId" clearable placeholder="全部" />
           </app-grid-param>
-          <app-grid-param label="大货订单号">
+          <app-grid-param label="大货单号">
             <el-input v-model="params.query.bulkOrderNo" clearable placeholder="请输入订单号" />
           </app-grid-param>
         </template>
@@ -25,7 +25,7 @@
         <template #data>
           <el-table :data="grid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip @current-change="handleCurrentChange" @row-dblclick="handleSelectRow">
             <el-table-column label="发票号" prop="invoiceNo" width="140" :formatter="appGridFormatter.link(handleSelectRow)" />
-            <el-table-column label="大货订单号" width="130">
+            <el-table-column label="大货单号" width="130">
               <template #default="{ row }">
                 <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no" />
                 <span v-else>-</span>

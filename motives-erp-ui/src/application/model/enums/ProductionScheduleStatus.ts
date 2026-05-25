@@ -14,8 +14,8 @@
  * - TRANSFERRED 状态：禁止所有操作
  */
 export default {
-  DRAFT: { name: 'DRAFT', label: '草稿', type: 'info' },
-  EFFECTIVE: { name: 'EFFECTIVE', label: '生效', type: 'primary' },
+  DRAFT: { name: 'DRAFT', label: '草稿', type: 'warning' },
+  EFFECTIVE: { name: 'EFFECTIVE', label: '生效', type: 'warning' },
   CONTRACTED: { name: 'CONTRACTED', label: '已签合同', type: 'success' },
-  TRANSFERRED: { name: 'TRANSFERRED', label: '已调厂', type: 'warning' },
+  TRANSFERRED: { name: 'TRANSFERRED', label: '已调厂', type: 'danger' },
 };

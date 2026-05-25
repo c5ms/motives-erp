@@ -9,13 +9,11 @@ import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.manager.ProductionManager;
 import com.motiveschina.erp.application.manager.ReviewHandler;
 import com.motiveschina.erp.domain.approval.DingApproval;
-import com.motiveschina.erp.domain.approval.DingApprovalResult;
 import com.motiveschina.erp.domain.approval.DingApprovalStatus;
 import com.motiveschina.erp.domain.production.schedule.*;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.user.identity.DingUser;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import com.motiveschina.erp.framework.core.BusinessException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
@@ -36,16 +34,12 @@ import java.util.List;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class ProductionContractReviewHandler
-    implements ReviewHandler<ProductionContract> {
-
-    public static final String BUSINESS_TYPE = "加工合同";
+public class ProductionContractReviewHandler implements ReviewHandler<ProductionContract> {
 
     private final ProductionContractRepository productionContractRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
     private final ProductionManager productionManager;
     private final DingProperties dingProperties;
-    private final DingClient dingClient;
 
     @Override
     public boolean supports(AbstractDomainRoot domain) {
@@ -58,7 +52,44 @@ public class ProductionContractReviewHandler
     }
 
     @Override
-    public DingApproval startReview(ProductionContract contract) {
+    public ProductionContract retrieveDomain(DingApproval approval) {
+        Long contractId = approval.getBasicInfo().getId();
+        return productionContractRepository.require(contractId);
+    }
+
+    @Override
+    public List<FormComponentValueVo> toDingForm(ProductionContract t) {
+        List<FormComponentValueVo> formValues = new ArrayList<>();
+        formValues.add(DingClient.buildTextComponent(buildTitle(t), "标题"));
+        formValues.add(DingClient.buildTextComponent(
+            t.getNo() != null ? t.getNo().toString() : "",
+            "合同编号"
+        ));
+        formValues.add(DingClient.buildTextComponent(
+            t.getAmount().getTotalAmountWithTax() != null
+                ? t.getAmount().getTotalAmountWithTax().setScale(2, RoundingMode.HALF_UP).toString()
+                : "0.00",
+            "完税金额"
+        ));
+        formValues.add(DingClient.buildTextComponent(
+            t.getCustomer() != null ? t.getCustomer().getShortName() : "",
+            "客户"
+        ));
+        formValues.add(DingClient.buildTextComponent(
+            t.getProductionFactory() != null ? t.getProductionFactory().getShortName() : "",
+            "供应商"
+        ));
+        formValues.add(DingClient.buildTextComponent(
+            buildProductionDetailText(t),
+            "采购明细"
+        ));
+        return formValues;
+
+    }
+
+
+    @Override
+    public DingApproval toDingApproval(ProductionContract contract) {
         DingUser dingUser = ServiceUtils.getDingUser();
         String processCode = dingProperties.getCode().getProduction();
         String title = buildTitle(contract);
@@ -67,96 +98,39 @@ public class ProductionContractReviewHandler
         approval.setProcessCode(processCode);
         approval.setTitle(title);
         approval.setOriginatorUserId(dingUser.getUserId());
+        approval.setOriginatorDeptId(dingUser.getDeptId());
         approval.setAllExecutedUserIds(Lists.newArrayList(dingUser.getUserId()));
         approval.setStatus(DingApprovalStatus.RUNNING);
         approval.getBasicInfo().setId(contract.getId());
         approval.getBasicInfo().setNo(contract.getNo());
-        approval.getBasicInfo().setName(BUSINESS_TYPE);
-
-        List<FormComponentValueVo> formValues = buildFormValues(contract);
-        String processInstanceId = dingClient.startProcessInstance(
-            processCode,
-            dingUser.getUserId(),
-            dingUser.getDeptId(),
-            formValues
-        );
-        approval.setProcessInstanceId(processInstanceId);
-
-        contract.setStatus(ProductionContractStatus.REVIEW);
-        productionContractRepository.save(contract);
 
         return approval;
     }
 
+
     @Override
-    public void handleResult(DingApproval approval) {
-        Long contractId = approval.getBasicInfo().getId();
-        ProductionContract contract = productionContractRepository.require(contractId);
-
-        if (contract == null) {
-            throw BusinessException.of(String.format(
-                "未找到加工合同, contractId=%s, approvalId=%s",
-                contractId,
-                approval.getId()
-            ));
-        }
-
-        if (contract.getStatus() != ProductionContractStatus.REVIEW) {
-            return;
-        }
-
-        if (approval.getStatus() == DingApprovalStatus.COMPLETED) {
-            if (approval.getResult() == DingApprovalResult.agree) {
-                productionManager.effectiveContract(contract);
-            } else if (approval.getResult() == DingApprovalResult.refuse) {
-                contract.setStatus(ProductionContractStatus.REFUSE);
-                productionContractRepository.save(contract);
-            }
-        } else if (approval.getStatus() == DingApprovalStatus.TERMINATED) {
-            contract.setStatus(ProductionContractStatus.REFUSE);
-            productionContractRepository.save(contract);
-        }
+    public void start(ProductionContract contract) {
+        contract.reviewing();
+        productionContractRepository.save(contract);
     }
 
     @Override
-    public void revokeReview(ProductionContract contract, DingApproval approval) {
-        if (contract.getStatus() == ProductionContractStatus.REVIEW) {
-            contract.setStatus(ProductionContractStatus.REFUSE);
-            productionContractRepository.save(contract);
-        } else if (contract.getStatus() == ProductionContractStatus.EFFECTIVE) {
-            productionManager.revokeContract(contract);
-        } else {
-            throw BusinessException.of("只有审批中或已生效的合同可撤销");
-        }
+    public void terminate(ProductionContract productionContract) {
+        productionContract.refused();
+        productionContractRepository.save(productionContract);
     }
 
-    private List<FormComponentValueVo> buildFormValues(ProductionContract contract) {
-        List<FormComponentValueVo> formValues = new ArrayList<>();
-        formValues.add(DingClient.buildTextComponent(buildTitle(contract), "标题"));
-        formValues.add(DingClient.buildTextComponent(
-            contract.getNo() != null ? contract.getNo().toString() : "",
-            "合同编号"
-        ));
-        formValues.add(DingClient.buildTextComponent(
-            contract.getAmount().getTotalAmountWithTax() != null
-                ? contract.getAmount().getTotalAmountWithTax().setScale(2, RoundingMode.HALF_UP).toString()
-                : "0.00",
-            "完税金额"
-        ));
-        formValues.add(DingClient.buildTextComponent(
-            contract.getCustomer() != null ? contract.getCustomer().getShortName() : "",
-            "客户"
-        ));
-        formValues.add(DingClient.buildTextComponent(
-            contract.getProductionFactory() != null ? contract.getProductionFactory().getShortName() : "",
-            "供应商"
-        ));
-        formValues.add(DingClient.buildTextComponent(
-            buildProductionDetailText(contract),
-            "采购明细"
-        ));
-        return formValues;
+    @Override
+    public void refuse(ProductionContract productionContract) {
+        productionContract.refused();
+        productionContractRepository.save(productionContract);
     }
+
+    @Override
+    public void agree(ProductionContract productionContract) {
+        productionManager.submit(productionContract);
+    }
+
 
     private String buildTitle(ProductionContract contract) {
         return String.format(
