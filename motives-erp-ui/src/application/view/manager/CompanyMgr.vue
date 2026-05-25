@@ -120,6 +120,14 @@
               <el-form-item label="显示排序" prop="displayOrder">
                 <el-input-number v-model="companyEditor.data.displayOrder" :min="0" :max="9999" controls-position="right"/>
               </el-form-item>
+              <el-form-item label="关税承担方">
+                <el-switch v-model="companyEditor.data.isTariffBearer" />
+                <span class="ml-2 text-gray-500 text-sm">作为默认关税承担方，用于税金成本账归属</span>
+              </el-form-item>
+              <el-form-item label="佣金承担方">
+                <el-switch v-model="companyEditor.data.isCommissionBearer" />
+                <span class="ml-2 text-gray-500 text-sm">作为默认佣金承担方，用于佣金成本账归属</span>
+              </el-form-item>
             </el-form>
           </div>
         </template>

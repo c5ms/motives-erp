@@ -5,7 +5,7 @@ import type { SampleGarmentInboundQuery } from '@/application/model/query/Sample
 import type { SampleGarmentInboundCommand } from '@/application/model/command/SampleGarmentInboundCommand.ts';
 
 export interface SampleGarmentInboundCompleteItemCommand {
-  itemId: number;
+  lineId: number;
   locationRemark?: string;
 }
 

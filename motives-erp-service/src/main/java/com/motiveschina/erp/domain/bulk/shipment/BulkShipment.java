@@ -438,15 +438,17 @@ public class BulkShipment extends AbstractDomainRoot {
         this.tidy();
     }
 
-    // 公式：总成本(USD) = 物料成本 + 运输成本 + 佣金1 + 佣金2 + 税金 + 其他杂费
+    // 公式：总成本(USD) = 物料成本 + 加工成本 + 运输成本 + 佣金1 + 佣金2 + 税金 + 其他杂费 + 物料出口运费
     public void calculateTotalCostUsd() {
         this.totalCostUsd = NumberUtil.add(
             this.materialCostUsd,
+            this.processingCostUsd,
             this.shippingCostUsd,
             this.commissionCost1Usd,
             this.commissionCost2Usd,
             this.allocatedTaxCostUsd,
-            this.allocatedOtherCostUsd
+            this.allocatedOtherCostUsd,
+            this.allocatedMaterialExportCostUsd
         );
     }
 

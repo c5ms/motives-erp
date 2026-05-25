@@ -26,10 +26,15 @@ public enum CostType implements DomainEnum {
 
     // 其他相关
     TAX,               // 税金
-    COMMISSION,        // 佣金
+    COMMISSION1,       // 佣金1
+    COMMISSION2,       // 佣金2
     OTHER;             // 其他费用
 
     public boolean isLogisticsFee() {
         return this == FREIGHT || this == ORIGIN_PORT_FEE || this == DEST_PORT_FEE;
+    }
+
+    public boolean isMarkup() {
+        return this == FABRIC_MARKUP || this == ACCESSORY_MARKUP || this == PROCESSING_MARKUP;
     }
 }

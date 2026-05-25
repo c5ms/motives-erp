@@ -89,5 +89,11 @@ public class CompanyDto {
 
     @Schema(description = "状态")
     private CompanyStatus status;
+
+    @Schema(description = "是否为关税承担方")
+    private Boolean isTariffBearer;
+
+    @Schema(description = "是否为佣金承担方")
+    private Boolean isCommissionBearer;
 }
 

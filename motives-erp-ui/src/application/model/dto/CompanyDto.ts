@@ -19,4 +19,6 @@ export interface CompanyDto {
   region?: string;
   displayOrder?: number;
   status?: string;
+  isTariffBearer?: boolean;
+  isCommissionBearer?: boolean;
 }

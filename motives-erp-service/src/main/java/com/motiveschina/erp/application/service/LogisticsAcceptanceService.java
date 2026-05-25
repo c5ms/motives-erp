@@ -138,6 +138,10 @@ public class LogisticsAcceptanceService {
         var booking = logisticsAcceptanceRepository.require(id);
         AssertionUtils.must(booking.getStatus() == LogisticsAcceptanceStatus.DRAFT, "货运单状态无效");
 
+        // 规则：物流受理单提交前必须关联至少一个出运委托单
+        var requests = shipmentOrderRepository.findByLogisticsAcceptanceId(booking.getId());
+        AssertionUtils.must(!requests.isEmpty(), "物流受理单必须关联至少一个出运委托单才能提交");
+
         var fees = booking.getFees();
         if (fees != null && !fees.isEmpty()) {
             boolean hasFeeWithAmount = fees.stream()
@@ -158,7 +162,6 @@ public class LogisticsAcceptanceService {
         logisticsAcceptanceRepository.save(booking);
 
         // 规则：物流受理单提交后，关联的出运委托 deliveryStatus 推进到 COMPLETED
-        var requests = shipmentOrderRepository.findByLogisticsAcceptanceId(booking.getId());
         for (var request : requests) {
             request.completeDelivery();
         }
@@ -240,10 +243,11 @@ public class LogisticsAcceptanceService {
         }
         shipmentOrderRepository.saveAll(requests);
 
-        // 规则：物流受理单撤销后，撤销出货单走货状态
+        // 规则：物流受理单撤销后，撤销出货单走货状态并清除关联
         var shipments = bulkShipmentRepository.findByLogisticsAcceptanceId(booking.getId());
         for (var shipment : shipments) {
             shipment.revokeShipment();
+            shipment.setLogisticsAcceptanceId(null);
         }
         bulkShipmentRepository.saveAll(shipments);
 
@@ -374,8 +378,10 @@ public class LogisticsAcceptanceService {
 
     @Transactional(rollbackFor = Exception.class)
     public LogisticsAcceptanceDto removeShipmentOrders(Long acceptanceId, List<Long> orderIds) {
+        var booking = logisticsAcceptanceRepository.require(acceptanceId);
+        AssertionUtils.must(booking.getStatus() == LogisticsAcceptanceStatus.DRAFT, "只有草稿状态可移除出运委托");
         if (CollectionUtils.isEmpty(orderIds)) {
-            return logisticsAcceptanceConverter.toDto(logisticsAcceptanceRepository.require(acceptanceId));
+            return logisticsAcceptanceConverter.toDto(booking);
         }
         for (Long orderId : orderIds) {
             var order = shipmentOrderRepository.findById(orderId).orElse(null);
@@ -385,14 +391,31 @@ public class LogisticsAcceptanceService {
                 ship.setLogisticsAcceptanceId(null);
             }
             bulkShipmentRepository.saveAll(bulkShipments);
+            if (booking.getGoodType() == GoodType.MATERIAL) {
+                var materialShipments = materialShipmentRepository.findByShipmentOrderId(orderId);
+                for (var ship : materialShipments) {
+                    var batch = ship.getMaterialBatch();
+                    if (batch != null && batch.getShipmentProgress() != ShipmentProgress.NA) {
+                        batch.setShipmentProgress(ShipmentProgress.NONE);
+                        materialBatchRepository.save(batch);
+                    }
+                }
+            }
             order.unassignDelivery();
             shipmentOrderRepository.save(order);
+        }
+        var remainingRequests = shipmentOrderRepository.findByLogisticsAcceptanceId(acceptanceId);
+        if (remainingRequests.isEmpty()) {
+            booking.setSellers(null);
+            logisticsAcceptanceRepository.save(booking);
         }
         recalcAggregation(acceptanceId);
         return logisticsAcceptanceConverter.toDto(logisticsAcceptanceRepository.require(acceptanceId));
     }
 
     private void onBookingDetached(Long acceptanceId) {
+        var booking = logisticsAcceptanceRepository.findById(acceptanceId).orElse(null);
+        var goodType = booking != null ? booking.getGoodType() : null;
         var requests = shipmentOrderRepository.findByLogisticsAcceptanceId(acceptanceId);
         for (var req : requests) {
             var reqId = req.getId();
@@ -402,6 +425,16 @@ public class LogisticsAcceptanceService {
                 ship.setLogisticsAcceptanceId(null);
             }
             bulkShipmentRepository.saveAll(bulkShipments);
+            if (goodType == GoodType.MATERIAL) {
+                var materialShipments = materialShipmentRepository.findByShipmentOrderId(reqId);
+                for (var ship : materialShipments) {
+                    var batch = ship.getMaterialBatch();
+                    if (batch != null && batch.getShipmentProgress() != ShipmentProgress.NA) {
+                        batch.setShipmentProgress(ShipmentProgress.NONE);
+                        materialBatchRepository.save(batch);
+                    }
+                }
+            }
             req.unassignDelivery();
             shipmentOrderRepository.save(req);
         }
