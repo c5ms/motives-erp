@@ -42,6 +42,7 @@ public class ShipmentCostReportHelper {
 
     public List<BulkShipment> readShipments(FinancialCostReportQuery query) {
         var spec = Specifications.query(BulkShipment.class)
+            .and(query.getProductionRegion() != null, (root, q, b) -> b.equal(root.get("outboundFactory").get("region"), query.getProductionRegion()))
             .and(query.getCustomerId() != null, (root, q, b) -> b.equal(root.get("customer").get("id"), query.getCustomerId()))
             .and(query.getStyleId() != null, (root, q, b) -> b.equal(root.get("style").get("id"), query.getStyleId()))
             .and(query.getShipDateStart() != null, (root, q, b) -> b.greaterThanOrEqualTo(root.get("shipDate"), query.getShipDateStart()))

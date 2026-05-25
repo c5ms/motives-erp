@@ -32,6 +32,7 @@ public class OverseasShipmentCostReportService {
 
     @Transactional(readOnly = true)
     public OverseasShipmentCostReportDto query(FinancialCostReportQuery query) {
+        query.setProductionRegion(Region.OVERSEAS);
         var shipments = helper.readShipments(query);
         var costLedgers = helper.readCostLedgers(shipments);
         return assembleReport(shipments, costLedgers);

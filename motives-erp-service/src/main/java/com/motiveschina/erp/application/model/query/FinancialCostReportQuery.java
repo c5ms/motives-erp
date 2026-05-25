@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.query;
 
+import com.motiveschina.erp.domain.core.model.Region;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -8,6 +9,9 @@ import java.time.LocalDate;
 @Data
 @Schema(description = "财务成本报表查询条件")
 public class FinancialCostReportQuery {
+
+    @Schema(description = "生产区域（内部使用，用于区分国内/国外报表）")
+    private Region productionRegion;
 
     @Schema(description = "客户ID")
     private Long customerId;

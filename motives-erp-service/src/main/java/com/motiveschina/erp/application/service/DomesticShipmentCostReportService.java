@@ -28,6 +28,7 @@ public class DomesticShipmentCostReportService {
 
     @Transactional(readOnly = true)
     public DomesticShipmentCostReportDto query(FinancialCostReportQuery query) {
+        query.setProductionRegion(Region.DOMESTIC);
         var shipments = helper.readShipments(query);
         var costLedgers = helper.readCostLedgers(shipments);
         return assembleReport(shipments, costLedgers);

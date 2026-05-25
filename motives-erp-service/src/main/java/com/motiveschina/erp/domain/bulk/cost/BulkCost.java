@@ -284,7 +284,6 @@ public class BulkCost extends AbstractDomainRoot {
         var totalOther = AmountUtil.roundMoney(this.otherCost);
         var totalFreight = AmountUtil.roundMoney(this.materialExportCostUsd);
         var totalTax = AmountUtil.roundMoney(this.taxCostUsd);
-        var totalTax = this.taxCostUsd != null ? this.taxCostUsd : BigDecimal.ZERO;
 
         BigDecimal totalForexUsd = shipments.stream()
             .map(s -> AmountUtil.roundMoney(getShipmentForexUsd(s)))
