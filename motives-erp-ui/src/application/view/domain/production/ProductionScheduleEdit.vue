@@ -312,10 +312,10 @@ import type { FormInstance } from 'element-plus';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import productionScheduleApi from '@/application/api/productionScheduleApi.ts';
 import productionReportApi from '@/application/api/productionReportApi.ts';
-import productionMaterialRequestApi from '@/application/api/productionMaterialRequestApi.ts';
+import materialRequestApi from '@/application/api/materialRequestApi.ts';
 import type { ProductionScheduleDto } from '@/application/model/dto/ProductionScheduleDto';
 import type { ProductionReportDto } from '@/application/model/dto/ProductionReportDto';
-import type { ProductionMaterialRequestDto } from '@/application/model/dto/ProductionMaterialRequestDto';
+import type { MaterialRequestDto } from '@/application/model/dto/MaterialRequestDto';
 import ProductionReportChart from './ProductionReportChart.vue';
 import BulkOrderLink from '@/application/view/support/link/BulkOrderLink.vue';
 import ProductionContractLink from '@/application/view/support/link/ProductionContractLink.vue';
@@ -332,7 +332,7 @@ const scheduleDetail = useDataDetail<ProductionScheduleDto>();
 const reportLoading = useLoading();
 const materialLoading = useLoading();
 const reports = ref<ProductionReportDto[]>([]);
-const materialRequests = ref<ProductionMaterialRequestDto[]>([]);
+const materialRequests = ref<MaterialRequestDto[]>([]);
 const productionInfoFormRef = ref<FormInstance | null>(null);
 const reportFormRef = ref<FormInstance | null>(null);
 const reportEditor = useDataEditor<ProductionReportDto>();
@@ -377,9 +377,9 @@ const loadMaterialRequests = async () => {
   }
 };
 
-const handleMarkReady = async (row: ProductionMaterialRequestDto, isReady: boolean) => {
-  try {
-    await productionMaterialRequestApi.markReady(row.id!, isReady);
+const handleMarkReady = async (row: MaterialRequestDto, isReady: boolean) => {
+    try {
+      await materialRequestApi.markReady(row.id!);
     Notifier.messageSuccess(isReady ? '已标记为齐料' : '已取消齐料标记');
     await loadMaterialRequests();
   } catch (e) {

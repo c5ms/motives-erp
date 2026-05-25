@@ -58,13 +58,13 @@ public interface MaterialBatchRepository extends DomainRepository<MaterialBatch,
 
     List<MaterialBatch> findByProductionScheduleId(Long productionScheduleId);
 
-    List<MaterialBatch> findByProductionMaterialRequestId(Long productionMaterialRequestId);
+    List<MaterialBatch> findByMaterialRequestId(Long materialRequestId);
 
-    @Query("SELECT b FROM MaterialBatch b JOIN b.materialReceipt r WHERE b.productionMaterialRequest.id = :pmrId AND r.receiveStatus = :receiveStatus")
-    List<MaterialBatch> findByPmrIdAndReceiveStatus(@Param("pmrId") Long pmrId, @Param("receiveStatus") MaterialReceiveStatus receiveStatus);
+    @Query("SELECT b FROM MaterialBatch b JOIN b.materialReceipt r WHERE b.materialRequest.id = :mrId AND r.receiveStatus = :receiveStatus")
+    List<MaterialBatch> findByMrIdAndReceiveStatus(@Param("mrId") Long mrId, @Param("receiveStatus") MaterialReceiveStatus receiveStatus);
 
-    @Query("SELECT CASE WHEN COUNT(i) > 0 THEN true ELSE false END FROM MaterialBatch i WHERE i.productionMaterialRequest.id = :requestId")
-    boolean existsByProductionMaterialRequestId(@Param("requestId") Long requestId);
+    @Query("SELECT CASE WHEN COUNT(i) > 0 THEN true ELSE false END FROM MaterialBatch i WHERE i.materialRequest.id = :requestId")
+    boolean existsByMaterialRequestId(@Param("requestId") Long requestId);
 
     /**
      * 检查是否有收料记录使用指定物料

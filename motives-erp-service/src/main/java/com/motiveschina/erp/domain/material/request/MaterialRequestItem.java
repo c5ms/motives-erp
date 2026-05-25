@@ -5,6 +5,7 @@ import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
 import com.motiveschina.erp.domain.bulk.vas.VasBomItem;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.production.schedule.ProductionScheduleItem;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
@@ -43,7 +44,7 @@ public class MaterialRequestItem {
     @Column(name = "demand_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal demandQty = BigDecimal.ZERO;
 
-    @Column(name = "production_consumption")
+    @Column(name = "purchase_consumption", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal purchaseConsumption;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -65,6 +66,16 @@ public class MaterialRequestItem {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
     private Customer customer;
+
+    @Column(name = "production_demand_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal productionDemandQty = BigDecimal.ZERO;
+
+    @Column(name = "production_consumption", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal productionConsumption;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "production_schedule_item_id")
+    private ProductionScheduleItem productionScheduleItem;
 
     public static MaterialRequestItem create(Material material, BigDecimal demandQty) {
         var item = new MaterialRequestItem();

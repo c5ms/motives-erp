@@ -71,12 +71,12 @@ public class MaterialBatchDto {
     private SupplierVo supplier;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    @Schema(description = "生产物料需求ID", accessMode = Schema.AccessMode.READ_ONLY)
-    private Long productionMaterialRequestId;
+    @Schema(description = "物料需求ID", accessMode = Schema.AccessMode.READ_ONLY)
+    private Long materialRequestId;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    @Schema(description = "生产物料需求信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private ProductionMaterialRequestVo productionMaterialRequest;
+    @Schema(description = "物料需求信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private MaterialRequestVo materialRequest;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @Schema(description = "排产ID", accessMode = Schema.AccessMode.READ_ONLY)

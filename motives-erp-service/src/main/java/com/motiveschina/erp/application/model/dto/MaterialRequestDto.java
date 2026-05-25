@@ -1,7 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.*;
-import com.motiveschina.erp.domain.material.request.MaterialRequestQuantity;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import lombok.Data;
@@ -18,6 +17,9 @@ public class MaterialRequestDto {
 
     @Schema(description = "版本")
     private Long version;
+
+    @Schema(description = "物料ID")
+    private Long materialId;
 
     @Schema(description = "物料信息", accessMode = Schema.AccessMode.READ_ONLY)
     private MaterialVo material;
@@ -66,6 +68,33 @@ public class MaterialRequestDto {
 
     @Schema(description = "物料需求分类")
     private String category;
+
+    @Schema(description = "生产需求数量")
+    private BigDecimal productionDemandQty;
+
+    @Schema(description = "已领数量")
+    private BigDecimal receivedQty;
+
+    @Schema(description = "预计消耗数量")
+    private BigDecimal expectedConsumeQty;
+
+    @Schema(description = "预计余量")
+    private BigDecimal expectedRemainQty;
+
+    @Schema(description = "实际余量")
+    private BigDecimal actualRemainQty;
+
+    @Schema(description = "实际消耗数量")
+    private BigDecimal actualConsumeQty;
+
+    @Schema(description = "业务备注")
+    private String businessRemark;
+
+    @Schema(description = "工厂备注")
+    private String factoryRemark;
+
+    @Schema(description = "用途")
+    private String purpose;
 
     @Valid
     @Schema(description = "需求明细")

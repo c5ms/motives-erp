@@ -38,4 +38,10 @@ public class MaterialRequestQuery {
 
     @Schema(description = "物料需求分类")
     private String category;
+
+    @Schema(description = "工厂ID")
+    private Long factoryId;
+
+    @Schema(description = "是否就绪")
+    private Boolean isReady;
 }

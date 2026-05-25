@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.command.UpdateScheduleProductionInfoCommand;
-import com.motiveschina.erp.application.model.dto.ProductionMaterialRequestDto;
+import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.ProductionScheduleQuery;
 import com.motiveschina.erp.application.service.ProductionScheduleService;
@@ -87,7 +87,7 @@ public class ProductionScheduleController {
 
     @Operation(summary = "查询排产物料需求")
     @GetMapping("productionSchedule.listMaterialRequests")
-    public List<ProductionMaterialRequestDto> listMaterialRequests(@Parameter(description = "排产 ID") @RequestParam Long scheduleId) {
+    public List<MaterialRequestDto> listMaterialRequests(@Parameter(description = "排产 ID") @RequestParam Long scheduleId) {
         return productionScheduleService.listMaterialRequests(scheduleId);
     }
 

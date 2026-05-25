@@ -141,8 +141,8 @@ public class PurchaseManager {
      * </p>
      */
     private boolean isPurchaseCompleted(MaterialRequest request) {
-        var demandQty = request.getQuantity().getDemandQty();
-        var transferQty = request.getQuantity().getTransferQty();
+        var demandQty = request.getDemandQty();
+        var transferQty = request.getTransferQty();
 
         // 规则：需求量 > 0 才判断采购完成
         if (demandQty == null || !NumberUtil.isGreater(demandQty, BigDecimal.ZERO)) {
@@ -428,8 +428,8 @@ public class PurchaseManager {
      * 刷新 VAS BOM 的采购进度（按需求比例分配采购数量）
      */
     private void refreshVasBomPurchaseProgress(MaterialRequest request) {
-        var totalPurchaseQty = request.getQuantity().getPurchaseQty();
-        var totalTransferQty = request.getQuantity().getTransferQty();
+        var totalPurchaseQty = request.getPurchaseQty();
+        var totalTransferQty = request.getTransferQty();
         var totalQty = NumberUtil.add(
             totalPurchaseQty != null ? totalPurchaseQty : BigDecimal.ZERO,
             totalTransferQty != null ? totalTransferQty : BigDecimal.ZERO

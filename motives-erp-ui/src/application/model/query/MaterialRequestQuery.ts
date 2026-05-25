@@ -9,4 +9,6 @@ export interface MaterialRequestQuery {
   supplierId?: number;
   positionIds?: Array<number>;
   category?: string;
+  factoryId?: number;
+  isReady?: boolean;
 }

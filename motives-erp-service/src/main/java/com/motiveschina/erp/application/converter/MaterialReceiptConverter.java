@@ -83,9 +83,9 @@ public class MaterialReceiptConverter {
             dto.setMaterialReceiptNo(item.getMaterialReceipt().getNo() != null ? item.getMaterialReceipt().getNo().toString() : null);
             dto.setMaterialReceiptBatchDate(item.getMaterialReceipt().getBatchDate());
         }
-        if (item.getProductionMaterialRequest() != null) {
-            dto.setProductionMaterialRequestId(item.getProductionMaterialRequest().getId());
-            dto.setProductionMaterialRequest(BeanUtil.copyProperties(item.getProductionMaterialRequest(), ProductionMaterialRequestVo.class));
+        if (item.getMaterialRequest() != null) {
+            dto.setMaterialRequestId(item.getMaterialRequest().getId());
+            dto.setMaterialRequest(BeanUtil.copyProperties(item.getMaterialRequest(), MaterialRequestVo.class));
         }
         if (item.getProductionSchedule() != null) {
             dto.setProductionScheduleId(item.getProductionSchedule().getId());

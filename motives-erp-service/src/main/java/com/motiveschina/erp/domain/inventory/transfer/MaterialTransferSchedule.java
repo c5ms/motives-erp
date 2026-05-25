@@ -3,7 +3,6 @@ package com.motiveschina.erp.domain.inventory.transfer;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.MaterialCategory;
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest;
 import com.motiveschina.erp.domain.core.model.PurchasePurpose;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Customer;
@@ -110,13 +109,6 @@ public class MaterialTransferSchedule extends AbstractDomainRoot {
     @Enumerated(EnumType.STRING)
     @Column(name = "transfer_status", length = 30)
     private MaterialTransferScheduleStatus transferStatus = MaterialTransferScheduleStatus.ORDER_PENDING;
-
-    /**
-     * 产线物料需求：调拨单确认时关联
-     */
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "production_material_request_id")
-    private ProductionMaterialRequest productionMaterialRequest;
 
     public static MaterialTransferSchedule create(MaterialRequest plan, BigDecimal unitPrice) {
         var transfer = new MaterialTransferSchedule();

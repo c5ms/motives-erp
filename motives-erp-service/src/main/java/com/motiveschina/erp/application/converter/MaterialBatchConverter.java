@@ -34,9 +34,9 @@ public class MaterialBatchConverter {
             dto.setMaterialReceiptBatchDate(item.getMaterialReceipt().getBatchDate());
             dto.setMaterialReceiptStatus(item.getMaterialReceipt().getStatus() != null ? item.getMaterialReceipt().getStatus().name() : null);
         }
-        if (item.getProductionMaterialRequest() != null) {
-            dto.setProductionMaterialRequestId(item.getProductionMaterialRequest().getId());
-            dto.setProductionMaterialRequest(BeanUtil.copyProperties(item.getProductionMaterialRequest(), ProductionMaterialRequestVo.class));
+        if (item.getMaterialRequest() != null) {
+            dto.setMaterialRequestId(item.getMaterialRequest().getId());
+            dto.setMaterialRequest(BeanUtil.copyProperties(item.getMaterialRequest(), MaterialRequestVo.class));
         }
         if (item.getProductionSchedule() != null) {
             dto.setProductionScheduleId(item.getProductionSchedule().getId());

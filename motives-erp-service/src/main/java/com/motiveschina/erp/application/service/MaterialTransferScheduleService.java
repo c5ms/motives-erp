@@ -1,9 +1,9 @@
 package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.converter.MaterialTransferScheduleConverter;
-import com.motiveschina.erp.application.converter.ProductionMaterialRequestConverter;
+import com.motiveschina.erp.application.converter.MaterialRequestConverter;
 import com.motiveschina.erp.application.model.dto.MaterialTransferScheduleDto;
-import com.motiveschina.erp.application.model.dto.ProductionMaterialRequestDto;
+import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
 import com.motiveschina.erp.application.model.query.MaterialTransferScheduleQuery;
 import com.motiveschina.erp.application.manager.StockManager;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
@@ -13,7 +13,6 @@ import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferSchedule;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleRepository;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleStatus;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.domain.sys.style.StyleRepository;
 import com.motiveschina.erp.framework.core.Specifications;
@@ -35,12 +34,11 @@ public class MaterialTransferScheduleService {
 
     private final MaterialRequestRepository materialRequestRepository;
     private final MaterialTransferScheduleRepository materialTransferScheduleRepository;
-    private final ProductionMaterialRequestRepository productionMaterialRequestRepository;
     private final FactoryRepository factoryRepository;
     private final StyleRepository styleRepository;
 
     private final MaterialTransferScheduleConverter materialTransferScheduleConverter;
-    private final ProductionMaterialRequestConverter productionMaterialRequestConverter;
+    private final MaterialRequestConverter materialRequestConverter;
     private final StockRepository stockRepository;
     private final StockManager stockManager;
 
@@ -170,7 +168,7 @@ private org.springframework.data.jpa.domain.Specification<MaterialTransferSchedu
      * 流程：从调拨计划提取条件（工厂+物料+订单）→ 查询匹配的 PMR
      */
     @Transactional(readOnly = true)
-    public List<ProductionMaterialRequestDto> queryAvailableProductionMaterialRequests(Long scheduleId) {
+    public List<MaterialRequestDto> queryAvailableProductionMaterialRequests(Long scheduleId) {
         var schedule = materialTransferScheduleRepository.require(scheduleId);
 
         Long factoryId = schedule.getReceiveFactory() != null ? schedule.getReceiveFactory().getId() : null;
@@ -181,9 +179,9 @@ private org.springframework.data.jpa.domain.Specification<MaterialTransferSchedu
             return List.of();
         }
 
-        var requests = productionMaterialRequestRepository.findByFactoryIdAndBulkMaterialIdAndBulkOrderId(
+        var requests = materialRequestRepository.findByFactoryIdAndBulkMaterialIdAndBulkOrderId(
             factoryId, bulkMaterialId, bulkOrderId);
-        return productionMaterialRequestConverter.toDtoList(requests);
+        return materialRequestConverter.toDtoList(requests);
     }
 
     /**
@@ -192,7 +190,7 @@ private org.springframework.data.jpa.domain.Specification<MaterialTransferSchedu
      * 条件：同一 BOM 物料 + 同一大货订单（不限制工厂）
      */
     @Transactional(readOnly = true)
-    public List<ProductionMaterialRequestDto> queryAvailableForAllocation(Long scheduleId) {
+    public List<MaterialRequestDto> queryAvailableForAllocation(Long scheduleId) {
         var schedule = materialTransferScheduleRepository.require(scheduleId);
 
         Long bulkMaterialId = schedule.getBulkMaterialId();
@@ -202,8 +200,8 @@ private org.springframework.data.jpa.domain.Specification<MaterialTransferSchedu
             return List.of();
         }
 
-        var requests = productionMaterialRequestRepository.findByBulkMaterialIdAndBulkOrderId(bulkMaterialId, bulkOrderId);
-        return productionMaterialRequestConverter.toDtoList(requests);
+        var requests = materialRequestRepository.findByBulkMaterialIdAndBulkOrderId(bulkMaterialId, bulkOrderId);
+        return materialRequestConverter.toDtoList(requests);
     }
 
     /**
@@ -218,7 +216,7 @@ private org.springframework.data.jpa.domain.Specification<MaterialTransferSchedu
         AssertionUtils.must(schedule.getTransferStatus() == MaterialTransferScheduleStatus.ORDER_DRAFT,
             "只有草稿状态的调拨单可编辑产线需求");
 
-        var pmr = productionMaterialRequestRepository.require(pmrId);
+        var pmr = materialRequestRepository.require(pmrId);
 
         AssertionUtils.must(
             Objects.equals(schedule.getBulkMaterialId(), pmr.getBulkMaterial().getId()),
@@ -227,7 +225,7 @@ private org.springframework.data.jpa.domain.Specification<MaterialTransferSchedu
             Objects.equals(schedule.getBulkOrderId(), pmr.getBulkOrder().getId()),
             "产线物料需求的订单不匹配");
 
-        schedule.setProductionMaterialRequest(pmr);
+        schedule.setRequest(pmr);
         schedule.setReceiveFactory(pmr.getFactory());
 
         return materialTransferScheduleConverter.toDto(materialTransferScheduleRepository.save(schedule));

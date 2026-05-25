@@ -15,8 +15,8 @@ import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
 import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
 import com.motiveschina.erp.domain.core.model.MaterialReceiveStatus;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
+import com.motiveschina.erp.domain.material.request.MaterialRequest;
+import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
 import com.motiveschina.erp.domain.production.report.ProductionReport;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
@@ -48,7 +48,7 @@ public class ProductionManager {
     private final ProductionReportRepository productionReportRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
     private final ProductionScheduleItemRepository productionScheduleItemRepository;
-    private final ProductionMaterialRequestRepository productionMaterialRequestRepository;
+    private final MaterialRequestRepository materialRequestRepository;
     private final MaterialBatchRepository materialBatchRepository;
     private final MaterialTransferScheduleRepository materialTransferScheduleRepository;
     private final ProductionContractGenerator productionContractGenerator;
@@ -221,12 +221,12 @@ public class ProductionManager {
         if (receipt == null || receipt.getItems() == null || receipt.getItems().isEmpty()) {
             return;
         }
-        var pmrIds = receipt.getItems().stream()
-            .map(MaterialBatch::getProductionMaterialRequest)
-            .filter(pmr -> pmr != null && pmr.getId() != null)
-            .map(ProductionMaterialRequest::getId)
+        var mrIds = receipt.getItems().stream()
+            .map(MaterialBatch::getMaterialRequest)
+            .filter(mr -> mr != null && mr.getId() != null)
+            .map(MaterialRequest::getId)
             .distinct().toList();
-        syncMaterialRequestReceivedQtyByIds(pmrIds);
+        syncMaterialRequestReceivedQtyByIds(mrIds);
     }
 
     /**
@@ -236,36 +236,30 @@ public class ProductionManager {
         if (order == null || order.getId() == null) {
             return;
         }
-        var pmrIds = materialTransferScheduleRepository.findByStockTransferOrder_Id(order.getId())
+        var mrIds = materialTransferScheduleRepository.findByStockTransferOrder_Id(order.getId())
             .stream()
-            .map(MaterialTransferSchedule::getProductionMaterialRequest)
-            .filter(pmr -> pmr != null && pmr.getId() != null)
-            .map(ProductionMaterialRequest::getId)
+            .map(MaterialTransferSchedule::getRequest)
+            .filter(mr -> mr != null && mr.getId() != null)
+            .map(MaterialRequest::getId)
             .distinct().toList();
-        syncMaterialRequestReceivedQtyByIds(pmrIds);
+        syncMaterialRequestReceivedQtyByIds(mrIds);
     }
 
     /**
      * 核心逻辑：汇总采购收货 + 调拨计划
      */
-    private void syncMaterialRequestReceivedQtyByIds(List<Long> pmrIds) {
-        for (var pmrId : pmrIds) {
-            var request = productionMaterialRequestRepository.require(pmrId);
+    private void syncMaterialRequestReceivedQtyByIds(List<Long> mrIds) {
+        for (var mrId : mrIds) {
+            var request = materialRequestRepository.require(mrId);
 
-            var purchaseReceived = materialBatchRepository.findByProductionMaterialRequestId(pmrId)
+            var purchaseReceived = materialBatchRepository.findByMaterialRequestId(mrId)
                 .stream()
                 .filter(item -> item.getMaterialReceipt().getReceiveStatus() == MaterialReceiveStatus.RECEIVED)
                 .map(item -> item.getReceiveQty() != null ? item.getReceiveQty() : BigDecimal.ZERO)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-            var transferReceived = materialTransferScheduleRepository
-                .findByProductionMaterialRequestIdAndTransferStatus(pmrId, MaterialTransferScheduleStatus.ORDER_EFFECTIVE)
-                .stream()
-                .map(s -> s.getEffectiveQty() != null ? s.getEffectiveQty() : BigDecimal.ZERO)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-            request.setReceivedQty(purchaseReceived.add(transferReceived));
-            productionMaterialRequestRepository.save(request);
+            request.setReceivedQty(purchaseReceived);
+            materialRequestRepository.save(request);
         }
     }
 
@@ -383,7 +377,7 @@ public class ProductionManager {
         // 规则：排产核料状态为待核料才可发起
         AssertionUtils.must(schedule.getMaterialCheckProgress() == MaterialCheckProgress.PENDING, "该排产已核料，不可再次发起");
 
-        var requests = productionMaterialRequestRepository.findByProductionSchedule_Id(schedule.getId());
+        var requests = materialRequestRepository.findByProductionSchedule_Id(schedule.getId());
         AssertionUtils.mustNot(requests.isEmpty(), "该排产无物料需求，无法核料");
 
         boolean hasValidRequest = false;
@@ -399,7 +393,7 @@ public class ProductionManager {
         }
         AssertionUtils.must(hasValidRequest, "该排产无已收料物料，无法核料");
 
-        productionMaterialRequestRepository.saveAll(requests);
+        materialRequestRepository.saveAll(requests);
 
         schedule.setMaterialCheckProgress(MaterialCheckProgress.ONGOING);
         productionScheduleRepository.save(schedule);
@@ -429,7 +423,7 @@ public class ProductionManager {
      * 2. 恢复排产核料状态为待核料
      */
     public void cancelMaterialReturn(ProductionMaterialReturn returnDoc) {
-        var requests = productionMaterialRequestRepository.findByReturnId(returnDoc.getId());
+        var requests = materialRequestRepository.findByReturnId(returnDoc.getId());
         for (var request : requests) {
             request.setReturnDoc(null);
             request.setActualRemainQty(null);
@@ -439,7 +433,7 @@ public class ProductionManager {
             request.setBusinessRemark(null);
             request.setFactoryRemark(null);
         }
-        productionMaterialRequestRepository.saveAll(requests);
+        materialRequestRepository.saveAll(requests);
 
         var schedule = productionScheduleRepository.require(returnDoc.getProductionScheduleId());
         schedule.setMaterialCheckProgress(MaterialCheckProgress.PENDING);

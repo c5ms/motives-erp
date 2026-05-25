@@ -7,7 +7,7 @@ import com.motiveschina.erp.application.model.command.MaterialReceiptDeliverySav
 import com.motiveschina.erp.application.model.command.MaterialReceiptSaveCommand;
 import com.motiveschina.erp.application.model.dto.MaterialBatchDto;
 import com.motiveschina.erp.application.model.dto.MaterialReceiptDto;
-import com.motiveschina.erp.application.model.dto.ProductionMaterialRequestDto;
+import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
 import com.motiveschina.erp.application.model.query.MaterialReceiptQuery;
 import com.motiveschina.erp.application.service.MaterialReceiptService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -110,7 +110,7 @@ public class MaterialReceiptController {
 
     @Operation(summary = "查询可选的产线物料需求")
     @GetMapping("materialReceipt.listAvailableProductionMaterialRequests")
-    public List<ProductionMaterialRequestDto> listAvailableProductionMaterialRequests(
+    public List<MaterialRequestDto> listAvailableProductionMaterialRequests(
         @Parameter(description = "采购单条目ID") @RequestParam Long purchaseOrderEntryId) {
         return materialReceiptService.listAvailableProductionMaterialRequests(purchaseOrderEntryId);
     }

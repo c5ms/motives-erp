@@ -84,7 +84,7 @@ public class MaterialTransferScheduleDto {
     private Long productionMaterialRequestId;
 
     @Schema(description = "产线物料需求信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private ProductionMaterialRequestVo productionMaterialRequest;
+    private MaterialRequestVo productionMaterialRequest;
 
     @Schema(description = "币种")
     private String currency;

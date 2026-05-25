@@ -12,19 +12,11 @@ public class MaterialCalculateResultDto {
     @Schema(description = "更新后的VAS清单")
     private VasBomDto vasBom;
 
-    @Schema(description = "采购物料需求列表")
+    @Schema(description = "物料需求列表")
     private List<MaterialRequestDto> materialRequests;
 
-    @Schema(description = "生产物料需求列表")
-    private List<ProductionMaterialRequestDto> productionMaterialRequests;
-
-    public MaterialCalculateResultDto(VasBomDto vasBom, List<MaterialRequestDto> materialRequests, List<ProductionMaterialRequestDto> productionMaterialRequests) {
+    public MaterialCalculateResultDto(VasBomDto vasBom, List<MaterialRequestDto> materialRequests) {
         this.vasBom = vasBom;
         this.materialRequests = materialRequests;
-        this.productionMaterialRequests = productionMaterialRequests;
-    }
-
-    public MaterialCalculateResultDto(VasBomDto vasBom, List<MaterialRequestDto> materialRequests) {
-        this(vasBom, materialRequests, null);
     }
 }

@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.dto.MaterialTransferScheduleDto;
-import com.motiveschina.erp.application.model.dto.ProductionMaterialRequestDto;
+import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
 import com.motiveschina.erp.application.model.query.MaterialTransferScheduleQuery;
 import com.motiveschina.erp.application.service.MaterialTransferScheduleService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -65,14 +65,14 @@ public class MaterialTransferScheduleController {
 
     @Operation(summary = "查询调拨计划可关联的产线物料需求")
     @GetMapping("materialTransferSchedule.queryAvailableProductionMaterialRequests")
-    public List<ProductionMaterialRequestDto> queryAvailableProductionMaterialRequests(
+    public List<MaterialRequestDto> queryAvailableProductionMaterialRequests(
         @Parameter(description = "调拨计划ID") @RequestParam Long scheduleId) {
         return materialTransferScheduleService.queryAvailableProductionMaterialRequests(scheduleId);
     }
 
     @Operation(summary = "查询调拨计划可分配的产线物料需求（分配产线时使用）")
     @GetMapping("materialTransferSchedule.queryAvailableForAllocation")
-    public List<ProductionMaterialRequestDto> queryAvailableForAllocation(@Parameter(description = "调拨计划ID") @RequestParam Long scheduleId) {
+    public List<MaterialRequestDto> queryAvailableForAllocation(@Parameter(description = "调拨计划ID") @RequestParam Long scheduleId) {
         return materialTransferScheduleService.queryAvailableForAllocation(scheduleId);
     }
 

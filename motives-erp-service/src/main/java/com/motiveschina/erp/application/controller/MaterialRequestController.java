@@ -1,7 +1,9 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.dto.FactoryDto;
+import com.motiveschina.erp.application.model.dto.MaterialBatchDto;
 import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
+import com.motiveschina.erp.application.model.dto.MaterialTransferScheduleDto;
 import com.motiveschina.erp.application.model.query.MaterialRequestQuery;
 import com.motiveschina.erp.application.service.MaterialRequestService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -46,7 +48,24 @@ public class MaterialRequestController {
     @GetMapping("materialRequest.getReceiveFactories")
     public List<FactoryDto> getReceiveFactories(@Parameter(description = "物料需求 ID") @RequestParam Long id) {
         return materialRequestService.getReceiveFactories(id);
+    }
 
-}
+    @Operation(summary = "标记就绪", description = "将物料需求标记为就绪状态")
+    @PostMapping("materialRequest.markReady")
+    public void markReady(@Parameter(description = "物料需求 ID") @RequestParam Long id) {
+        materialRequestService.markReady(id);
+    }
+
+    @Operation(summary = "查询收料批次列表", description = "根据物料需求 ID 查询收料批次列表")
+    @GetMapping("materialRequest.listReceiptItems")
+    public List<MaterialBatchDto> listReceiptItems(@Parameter(description = "物料需求 ID") @RequestParam Long id) {
+        return materialRequestService.listReceiptItems(id);
+    }
+
+    @Operation(summary = "查询调拨计划列表", description = "根据物料需求 ID 查询调拨计划列表")
+    @GetMapping("materialRequest.listTransferSchedules")
+    public List<MaterialTransferScheduleDto> listTransferSchedules(@Parameter(description = "物料需求 ID") @RequestParam Long id) {
+        return materialRequestService.listTransferSchedules(id);
+    }
 
 }

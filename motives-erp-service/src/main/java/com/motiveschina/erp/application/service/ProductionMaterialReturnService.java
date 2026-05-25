@@ -2,13 +2,13 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.converter.ProductionMaterialReturnConverter;
 import com.motiveschina.erp.application.model.command.CreateProductionMaterialReturnCommand;
-import com.motiveschina.erp.application.model.dto.ProductionMaterialRequestDto;
+import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
 import com.motiveschina.erp.application.model.dto.ProductionMaterialReturnDto;
 import com.motiveschina.erp.application.model.query.ProductionMaterialReturnQuery;
 import com.motiveschina.erp.application.manager.ProductionManager;
 import com.motiveschina.erp.application.manager.StockManager;
 import com.motiveschina.erp.application.infra.ServiceUtils;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
+import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturnRepository;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturnStatus;
@@ -33,7 +33,7 @@ public class ProductionMaterialReturnService {
 
     private final ProductionMaterialReturnRepository productionMaterialReturnRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
-    private final ProductionMaterialRequestRepository productionMaterialRequestRepository;
+    private final MaterialRequestRepository materialRequestRepository;
     private final ProductionMaterialReturnConverter productionMaterialReturnConverter;
     private final ProductionManager productionManager;
     private final StockManager stockManager;
@@ -82,7 +82,7 @@ public class ProductionMaterialReturnService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ProductionMaterialReturnDto updateItems(Long id, List<ProductionMaterialRequestDto> itemDtos) {
+    public ProductionMaterialReturnDto updateItems(Long id, List<MaterialRequestDto> itemDtos) {
         var returnDoc = productionMaterialReturnRepository.require(id);
         AssertionUtils.must(returnDoc.getStatus() == ProductionMaterialReturnStatus.PENDING || returnDoc.getStatus() == ProductionMaterialReturnStatus.CANCELED, "只有待完成或已撤销状态的核料单可修改明细");
 
@@ -90,7 +90,7 @@ public class ProductionMaterialReturnService {
             if (dto.getId() == null) {
                 continue;
             }
-            var request = productionMaterialRequestRepository.findById(dto.getId()).orElse(null);
+            var request = materialRequestRepository.findById(dto.getId()).orElse(null);
             if (request == null) {
                 continue;
             }
@@ -105,8 +105,8 @@ public class ProductionMaterialReturnService {
             }
             request.tidyReturn();
         }
-        productionMaterialRequestRepository.saveAll(
-            productionMaterialRequestRepository.findByReturnId(id)
+        materialRequestRepository.saveAll(
+            materialRequestRepository.findByReturnId(id)
         );
 
         return productionMaterialReturnConverter.toDto(returnDoc);
@@ -117,7 +117,7 @@ public class ProductionMaterialReturnService {
         var returnDoc = productionMaterialReturnRepository.require(id);
         AssertionUtils.must(returnDoc.getStatus() == ProductionMaterialReturnStatus.PENDING || returnDoc.getStatus() == ProductionMaterialReturnStatus.CANCELED, "只有待完成或已撤销状态的核料单可提交");
 
-        var requests = productionMaterialRequestRepository.findByReturnId(id);
+        var requests = materialRequestRepository.findByReturnId(id);
         boolean allItemsHaveRemainQty = requests.stream()
             .allMatch(item -> item.getActualRemainQty() != null);
         AssertionUtils.must(allItemsHaveRemainQty, "请填写所有物料的实际余量后再提交");
@@ -126,7 +126,7 @@ public class ProductionMaterialReturnService {
             request.tidyReturn();
             request.setReturnTime(LocalDateTime.now());
         }
-        productionMaterialRequestRepository.saveAll(requests);
+        materialRequestRepository.saveAll(requests);
 
         returnDoc.setStatus(ProductionMaterialReturnStatus.COMPLETED);
         productionMaterialReturnRepository.save(returnDoc);
@@ -144,12 +144,12 @@ public class ProductionMaterialReturnService {
         returnDoc.setStatus(ProductionMaterialReturnStatus.CANCELED);
         productionMaterialReturnRepository.save(returnDoc);
 
-        var requests = productionMaterialRequestRepository.findByReturnId(id);
+        var requests = materialRequestRepository.findByReturnId(id);
         for (var request : requests) {
             request.setReturnTime(null);
             request.setReturnBy(null);
         }
-        productionMaterialRequestRepository.saveAll(requests);
+        materialRequestRepository.saveAll(requests);
 
         productionManager.revokeMaterialReturn(returnDoc);
 
@@ -164,8 +164,8 @@ public class ProductionMaterialReturnService {
     }
 
     @Transactional(readOnly = true)
-    public List<ProductionMaterialRequestDto> getRequests(Long returnId) {
-        return productionMaterialRequestRepository.findByReturnId(returnId).stream()
+    public List<MaterialRequestDto> getRequests(Long returnId) {
+        return materialRequestRepository.findByReturnId(returnId).stream()
             .map(productionMaterialReturnConverter::toRequestDto)
             .toList();
     }

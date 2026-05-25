@@ -5,7 +5,7 @@ import cn.hutool.core.util.BooleanUtil;
 import com.motiveschina.erp.domain.core.model.SettlementProgress;
 import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
 import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
+import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.framework.core.BusinessException;
 import lombok.RequiredArgsConstructor;
@@ -19,14 +19,14 @@ import java.util.ArrayList;
 @RequiredArgsConstructor
 public class ShipmentValidator {
 
-    private final ProductionMaterialRequestRepository productionMaterialRequestRepository;
+    private final MaterialRequestRepository materialRequestRepository;
     private final MaterialBatchRepository materialBatchRepository;
 
     public void validate(ProductionSchedule schedule) {
     }
 
     private void validateMaterialReady(ProductionSchedule schedule) {
-        var requests = productionMaterialRequestRepository.findByProductionSchedule_Id(schedule.getId());
+        var requests = materialRequestRepository.findByProductionSchedule_Id(schedule.getId());
         if (CollUtil.isEmpty(requests)) {
             return;
         }

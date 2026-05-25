@@ -3,13 +3,11 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.converter.BulkOrderConverter;
 import com.motiveschina.erp.application.converter.MaterialConverter;
 import com.motiveschina.erp.application.converter.MaterialRequestConverter;
-import com.motiveschina.erp.application.converter.ProductionMaterialRequestConverter;
 import com.motiveschina.erp.application.converter.VasBomConverter;
 import com.motiveschina.erp.application.actions.VasBomAction;
 import com.motiveschina.erp.application.model.dto.BulkOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialCalculateResultDto;
 import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
-import com.motiveschina.erp.application.model.dto.ProductionMaterialRequestDto;
 import com.motiveschina.erp.application.model.dto.VasBomDto;
 import com.motiveschina.erp.application.model.dto.VasBomSkuDto;
 import com.motiveschina.erp.application.model.command.VasBomAddItemCommand;
@@ -27,7 +25,6 @@ import com.motiveschina.erp.domain.bulk.vas.VasBomItemRepository;
 import com.motiveschina.erp.domain.bulk.vas.VasBomRepository;
 import com.motiveschina.erp.domain.bulk.vas.VasBomStatus;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
@@ -60,12 +57,10 @@ public class VasBomService {
     private final StyleRepository styleRepository;
     private final MaterialRepository materialRepository;
     private final MaterialRequestRepository materialRequestRepository;
-    private final ProductionMaterialRequestRepository productionMaterialRequestRepository;
 
     private final VasBomConverter vasBomConverter;
     private final BulkOrderConverter bulkOrderConverter;
     private final MaterialRequestConverter materialRequestConverter;
-    private final ProductionMaterialRequestConverter productionMaterialRequestConverter;
     private final MaterialConverter materialConverter;
     private final MaterialCalculator materialCalculator;
     private final ActionManager actionManager;
@@ -355,8 +350,7 @@ public class VasBomService {
 
         return new MaterialCalculateResultDto(
             vasBomConverter.toDto(vasBom),
-            listMaterialRequests(vasBomId),
-            listProductionMaterialRequests(vasBomId)
+            listMaterialRequests(vasBomId)
         );
     }
 
@@ -365,14 +359,6 @@ public class VasBomService {
         return materialRequestRepository.findByVasBom_Id(vasBomId)
             .stream()
             .map(materialRequestConverter::toDto)
-            .toList();
-    }
-
-    @Transactional(readOnly = true)
-    public List<ProductionMaterialRequestDto> listProductionMaterialRequests(Long vasBomId) {
-        return productionMaterialRequestRepository.findByVasBom_Id(vasBomId)
-            .stream()
-            .map(productionMaterialRequestConverter::toDto)
             .toList();
     }
 

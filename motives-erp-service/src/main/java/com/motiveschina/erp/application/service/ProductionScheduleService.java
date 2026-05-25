@@ -1,11 +1,11 @@
 package com.motiveschina.erp.application.service;
 
 import cn.hutool.core.util.StrUtil;
-import com.motiveschina.erp.application.converter.ProductionMaterialRequestConverter;
+import com.motiveschina.erp.application.converter.MaterialRequestConverter;
 import com.motiveschina.erp.application.converter.ProductionScheduleConverter;
 import com.motiveschina.erp.application.manager.ProductionManager;
 import com.motiveschina.erp.application.model.command.UpdateScheduleProductionInfoCommand;
-import com.motiveschina.erp.application.model.dto.ProductionMaterialRequestDto;
+import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleItemDto;
 import com.motiveschina.erp.application.model.query.ProductionScheduleQuery;
@@ -15,7 +15,7 @@ import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
 import com.motiveschina.erp.domain.core.model.MaterialCheckProgress;
 import com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlHeadRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
+import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleItem;
@@ -43,8 +43,8 @@ public class ProductionScheduleService {
     private final FactoryRepository factoryRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
     private final ProductionScheduleConverter productionScheduleConverter;
-    private final ProductionMaterialRequestConverter productionMaterialRequestConverter;
-    private final ProductionMaterialRequestRepository productionMaterialRequestRepository;
+    private final MaterialRequestConverter materialRequestConverter;
+    private final MaterialRequestRepository materialRequestRepository;
     private final BulkOrderRepository bulkOrderRepository;
     private final BulkOrderItemRepository bulkOrderItemRepository;
     private final SasNptsEmlHeadRepository sasNptsEmlHeadRepository;
@@ -91,7 +91,7 @@ public class ProductionScheduleService {
         var itemDtos = dto.getItems();
         if (itemDtos != null) {
             if (itemDtos.isEmpty()) {
-                productionMaterialRequestRepository.deleteByProductionSchedule_Id(schedule.getId());
+                materialRequestRepository.deleteByProductionSchedule_Id(schedule.getId());
                 schedule.getItems().clear();
             } else {
                 var orderId = Optional.ofNullable(schedule.getBulkOrder())
@@ -107,7 +107,7 @@ public class ProductionScheduleService {
                     .filter(item -> item.getBulkOrderItem() != null && !dtoBulkOrderItemIds.contains(item.getBulkOrderItem().getId()))
                     .toList()
                     .forEach(item -> {
-                        productionMaterialRequestRepository.deleteItemsByProductionScheduleItemId(item.getId());
+                        materialRequestRepository.deleteItemsByProductionScheduleItemId(item.getId());
                         schedule.getItems().remove(item);
                     });
 
@@ -163,14 +163,14 @@ public class ProductionScheduleService {
         var schedule = productionScheduleRepository.require(id);
 
         // 校验物料需求是否被采购收货单引用
-        var materialRequests = productionMaterialRequestRepository.findByProductionSchedule_Id(schedule.getId());
+        var materialRequests = materialRequestRepository.findByProductionSchedule_Id(schedule.getId());
         for (var request : materialRequests) {
-            AssertionUtils.must(!materialBatchRepository.existsByProductionMaterialRequestId(request.getId()), "物料需求已被采购收货单引用，不允许取消排产。请先处理采购收货单");
+            AssertionUtils.must(!materialBatchRepository.existsByMaterialRequestId(request.getId()), "物料需求已被采购收货单引用，不允许取消排产。请先处理采购收货单");
         }
 
         AssertionUtils.must(schedule.getMaterialCheckProgress() == MaterialCheckProgress.PENDING, "该排产已进入核料流程，不允许取消");
 
-        productionMaterialRequestRepository.deleteByProductionSchedule_Id(schedule.getId());
+        materialRequestRepository.deleteByProductionSchedule_Id(schedule.getId());
 
         schedule.setFactory(null);
         schedule.setDeliveryDate(null);
@@ -202,9 +202,9 @@ public class ProductionScheduleService {
         AssertionUtils.must(schedule.getStatus() == ProductionScheduleStatus.DRAFT || schedule.getStatus() == ProductionScheduleStatus.EFFECTIVE, "只有草稿或生效状态的排产可以删除");
 
         // 校验物料需求是否被采购收货单引用
-        var materialRequests = productionMaterialRequestRepository.findByProductionSchedule_Id(schedule.getId());
+        var materialRequests = materialRequestRepository.findByProductionSchedule_Id(schedule.getId());
         for (var request : materialRequests) {
-            AssertionUtils.must(!materialBatchRepository.existsByProductionMaterialRequestId(request.getId()), "物料需求已被采购收货单引用，不允许删除排产。请先处理采购收货单");
+            AssertionUtils.must(!materialBatchRepository.existsByMaterialRequestId(request.getId()), "物料需求已被采购收货单引用，不允许删除排产。请先处理采购收货单");
         }
 
         AssertionUtils.must(schedule.getMaterialCheckProgress() == MaterialCheckProgress.PENDING, "已进入核料流程的排产不允许删除");
@@ -212,7 +212,7 @@ public class ProductionScheduleService {
         AssertionUtils.must(productionReportRepository.findBySchedule_Id(schedule.getId()).isEmpty(), "有生产记录的排产不允许删除");
         AssertionUtils.must(!bulkShipmentRepository.existsByProductionScheduleId(schedule.getId()), "有发货记录的排产不允许删除");
 
-        productionMaterialRequestRepository.deleteByProductionSchedule_Id(schedule.getId());
+        materialRequestRepository.deleteByProductionSchedule_Id(schedule.getId());
         productionScheduleRepository.delete(schedule);
     }
 
@@ -239,9 +239,9 @@ public class ProductionScheduleService {
     }
 
     @Transactional(readOnly = true)
-    public List<ProductionMaterialRequestDto> listMaterialRequests(Long scheduleId) {
-        var requests = productionMaterialRequestRepository.findByProductionSchedule_Id(scheduleId);
-        return productionMaterialRequestConverter.toDtoList(requests);
+    public List<MaterialRequestDto> listMaterialRequests(Long scheduleId) {
+        var requests = materialRequestRepository.findByProductionSchedule_Id(scheduleId);
+        return materialRequestConverter.toDtoList(requests);
     }
 
 }
