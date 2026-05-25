@@ -58,7 +58,6 @@
           <el-table-column label="启运港" prop="portOfLoading" width="100" :formatter="appGridFormatter.dict(BizDictionary.Port)" />
           <el-table-column label="目的港" prop="portOfDestination" width="100" :formatter="appGridFormatter.dict(BizDictionary.Port)" />
           <el-table-column label="运输方式" prop="transportType" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.TransportType)" />
-          <el-table-column label="发货人" prop="shipper" width="120" />
           <el-table-column label="收货人" prop="consignee" width="120" />
           <el-table-column label="箱型" prop="containerType" width="80" />
           <el-table-column label="箱量" prop="containerQuantity" width="70" align="right" />

@@ -1,11 +1,10 @@
 package com.motiveschina.erp.domain.shipment.logistics;
 
-import com.motiveschina.erp.domain.core.model.CustomsType;
 import com.motiveschina.erp.domain.core.model.FeeAllocationMethod;
 import com.motiveschina.erp.domain.core.model.GoodType;
+import com.motiveschina.erp.domain.core.model.Incoterms;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
-import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -46,18 +45,6 @@ public class ShipmentOrder extends AbstractDomainRoot {
     @Column(name = "good_type", length = 20)
     private GoodType goodType = GoodType.BULK;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "customs_type", length = 30)
-    private CustomsType customsType = CustomsType.EXPORT;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "buyer_id")
-    private Company buyer;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "seller_id")
-    private Company seller;
-
     @Type(JsonType.class)
     @Column(name = "invoice_nos", columnDefinition = "JSON")
     private List<String> invoiceNos = new ArrayList<>();
@@ -71,17 +58,23 @@ public class ShipmentOrder extends AbstractDomainRoot {
     @Column(name = "delivery_date")
     private LocalDate deliveryDate;
 
+    @Column(name = "product_name", length = 200)
+    private String productName;
+
+    @Column(name = "product_name_en", length = 200)
+    private String productNameEn;
+
     @Column(name = "port_of_loading", length = 100)
     private String portOfLoading;
 
     @Column(name = "port_of_destination", length = 100)
     private String portOfDestination;
 
-    @Column(name = "shipper", length = 100)
-    private String shipper;
-
     @Column(name = "consignee", length = 100)
     private String consignee;
+
+    @Column(name = "consignee_en", length = 100)
+    private String consigneeEn;
 
     @Column(name = "consignee_address", length = 200)
     private String consigneeAddress;
@@ -91,6 +84,19 @@ public class ShipmentOrder extends AbstractDomainRoot {
 
     @Column(name = "loading_contact", length = 100)
     private String loadingContact;
+
+    @Column(name = "warehouse_date")
+    private LocalDate warehouseDate;
+
+    @Column(name = "payment_method", length = 50)
+    private String paymentMethod;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "incoterms", length = 20)
+    private Incoterms incoterms;
+
+    @Column(name = "packing_date")
+    private LocalDate packingDate;
 
     @Column(name = "remark", length = 1000)
     private String remark;
@@ -107,9 +113,6 @@ public class ShipmentOrder extends AbstractDomainRoot {
 
     @Column(name = "transport_type", length = 50)
     private String transportType;
-
-    @Column(name = "packing_description", length = 500)
-    private String packingDescription;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "fee_allocation_method", length = 30)

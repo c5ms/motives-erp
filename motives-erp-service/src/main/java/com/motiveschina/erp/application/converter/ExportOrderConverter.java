@@ -58,7 +58,6 @@ public class ExportOrderConverter {
         vo.setPortOfLoading(shipmentOrder.getPortOfLoading());
         vo.setPortOfDestination(shipmentOrder.getPortOfDestination());
         vo.setTransportType(shipmentOrder.getTransportType());
-        vo.setShipper(shipmentOrder.getShipper());
         vo.setConsignee(shipmentOrder.getConsignee());
         vo.setReceiveFactoryId(shipmentOrder.getReceiveFactory() != null ? shipmentOrder.getReceiveFactory().getId() : null);
         vo.setReceiveFactoryName(shipmentOrder.getReceiveFactory() != null ? shipmentOrder.getReceiveFactory().getName() : null);

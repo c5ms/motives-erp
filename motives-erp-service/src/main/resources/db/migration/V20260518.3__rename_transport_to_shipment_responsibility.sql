@@ -1,3 +1,0 @@
--- 重命名 transport_responsibility 列为 shipment_responsibility
-ALTER TABLE material_receipt RENAME COLUMN transport_responsibility TO shipment_responsibility;
-ALTER TABLE material_batch RENAME COLUMN transport_responsibility TO shipment_responsibility;

@@ -11,40 +11,19 @@ import java.util.List;
 @Repository
 public interface ShipmentFeeAllocationRepository extends DomainRepository<ShipmentFeeAllocation, Long> {
 
-    List<ShipmentFeeAllocation> findByLogisticsAcceptanceId(Long acceptanceId);
-
-    List<ShipmentFeeAllocation> findByBulkShipmentId(Long shipmentId);
-
-    List<ShipmentFeeAllocation> findByMaterialExportId(Long materialExportId);
-
-    @Modifying
-    @Query("DELETE FROM ShipmentFeeAllocation a WHERE a.logisticsFee.id = :feeId")
-    void deleteByLogisticsFeeId(@Param("feeId") Long feeId);
-
-    void deleteByLogisticsAcceptanceId(Long acceptanceId);
-
-    List<ShipmentFeeAllocation> findByBulkShipmentIdIn(List<Long> shipmentIds);
-
-    List<ShipmentFeeAllocation> findByMaterialExportIdIn(List<Long> materialExportIds);
-
-    List<ShipmentFeeAllocation> findByShipmentOrderId(Long shipmentOrderId);
-
-    List<ShipmentFeeAllocation> findByShipmentFeeId(Long shipmentFeeId);
-
     void deleteByShipmentOrderId(Long shipmentOrderId);
 
     @Query("SELECT a FROM ShipmentFeeAllocation a " +
-        "LEFT JOIN FETCH a.logisticsFee f " +
+        "LEFT JOIN FETCH a.shipmentFee f " +
         "LEFT JOIN FETCH f.forwarder " +
         "LEFT JOIN FETCH f.company " +
-        "LEFT JOIN FETCH a.logisticsAcceptance b " +
         "LEFT JOIN FETCH f.settlement s " +
         "LEFT JOIN FETCH s.payer " +
         "WHERE a.bulkShipmentId IN :shipmentIds")
     List<ShipmentFeeAllocation> findByBulkShipmentIdInWithDetails(@Param("shipmentIds") List<Long> shipmentIds);
 
     @Query("SELECT a FROM ShipmentFeeAllocation a " +
-        "LEFT JOIN FETCH a.logisticsFee f " +
+        "LEFT JOIN FETCH a.shipmentFee f " +
         "LEFT JOIN FETCH f.company " +
         "LEFT JOIN FETCH a.materialExport m " +
         "WHERE a.materialExportId IN :shipmentIds " +

@@ -83,7 +83,7 @@ const loading = useLoading();
 
 const canEdit = computed(() => {
   const status = props.order?.status;
-  return status === 'PENDING_BOOKING' || status === 'BOOKED';
+  return status === 'BOOKING' || status === 'BOOKED';
 });
 
 const {

@@ -92,6 +92,12 @@ public class ShipmentOrderController {
         return shipmentOrderService.markShipped(id);
     }
 
+    @Operation(summary = "撤销（按状态逆向处理）")
+    @PostMapping("shipmentOrder.revoke")
+    public ShipmentOrderDto revoke(@Parameter(description = "出货单ID") @RequestParam Long orderId) {
+        return shipmentOrderService.revoke(orderId);
+    }
+
     @Operation(summary = "标记商品到仓")
     @PostMapping("shipmentOrder.markGoodStocked")
     public void markGoodStocked(@Parameter(description = "商品明细ID") @RequestParam Long goodId,

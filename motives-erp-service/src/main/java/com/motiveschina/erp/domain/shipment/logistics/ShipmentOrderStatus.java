@@ -4,7 +4,7 @@ import com.motiveschina.erp.framework.core.DomainEnum;
 
 public enum ShipmentOrderStatus implements DomainEnum {
     DRAFT,
-    PENDING_BOOKING,
+    BOOKING,
     BOOKED,
     SHIPPED;
 
@@ -13,7 +13,7 @@ public enum ShipmentOrderStatus implements DomainEnum {
     }
 
     public Boolean isPendingBooking() {
-        return this == PENDING_BOOKING;
+        return this == BOOKING;
     }
 
     public Boolean isBooked() {

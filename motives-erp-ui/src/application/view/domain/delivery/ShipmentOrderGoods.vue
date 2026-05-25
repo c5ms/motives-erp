@@ -12,61 +12,92 @@
           <app-array-editor-state :item="row" />
         </template>
       </el-table-column>
-      <el-table-column label="类型" prop="goodType" width="100" align="center">
+      <el-table-column label="负责人" prop="responsiblePerson" width="100">
+        <template #default="{ row }">
+          <rich-cell-editor v-if="canEditEstimated" v-model="row.item.responsiblePerson" :is-editing="row.isEditing" type="text" @change="markChanged(row)" />
+          <span v-else>{{ row.item.responsiblePerson || '-' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="供应商" prop="supplierVo" width="150">
+        <template #default="{ row }">
+          <supplier-select-v2 v-if="canEditEstimated && row.isEditing" v-model="row.item.supplierId" size="small" style="width: 100%" @change="markChanged(row)" />
+          <span v-else>{{ row.item.supplierVo?.shortName || row.item.supplierVo?.name || '-' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="类型" prop="goodType" width="80" align="center">
         <template #default="{ row }">
           <rich-cell-editor v-if="canEditEstimated" v-model="row.item.goodType" :is-editing="row.isEditing" type="select" :options="goodTypeOptions" @change="markChanged(row)" />
           <span v-else>{{ SysDictionary.DeliveryType.findLabel(row.item.goodType) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="包装单位" prop="packingUnit" width="120">
+      <el-table-column label="包装单位" prop="packingUnit" width="100">
         <template #default="{ row }">
           <rich-cell-editor v-if="canEditEstimated" v-model="row.item.packingUnit" :is-editing="row.isEditing" type="text" @change="markChanged(row)" />
           <span v-else>{{ row.item.packingUnit || '-' }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="预计件数" prop="estimatedQty" width="100" align="right">
+      <el-table-column label="预计件数" prop="estimatedQty" width="90" align="right">
         <template #default="{ row }">
           <rich-cell-editor v-if="canEditEstimated" v-model="row.item.estimatedQty" :is-editing="row.isEditing" type="number" @change="markChanged(row)" />
           <span v-else>{{ formatNumber(row.item.estimatedQty) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="预计重量" prop="estimatedWeight" width="120" align="right">
-        <template #default="{ row }">
-          <rich-cell-editor v-if="canEditEstimated" v-model="row.item.estimatedWeight" :is-editing="row.isEditing" type="number" @change="markChanged(row)" />
-          <span v-else>{{ formatNumber(row.item.estimatedWeight) }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="预计体积" prop="estimatedVolume" width="120" align="right">
-        <template #default="{ row }">
-          <rich-cell-editor v-if="canEditEstimated" v-model="row.item.estimatedVolume" :is-editing="row.isEditing" type="number" @change="markChanged(row)" />
-          <span v-else>{{ formatNumber(row.item.estimatedVolume) }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="实际件数" prop="actualQty" width="100" align="right">
+      <el-table-column label="实际件数" prop="actualQty" width="90" align="right">
         <template #default="{ row }">
           <rich-cell-editor v-if="canEditActual" v-model="row.item.actualQty" :is-editing="row.isEditing" type="number" @change="markChanged(row)" />
           <span v-else>{{ formatNumber(row.item.actualQty) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="实际重量" prop="actualWeight" width="120" align="right">
+      <el-table-column label="预计重量" prop="estimatedWeight" width="100" align="right">
+        <template #default="{ row }">
+          <rich-cell-editor v-if="canEditEstimated" v-model="row.item.estimatedWeight" :is-editing="row.isEditing" type="number" @change="markChanged(row)" />
+          <span v-else>{{ formatNumber(row.item.estimatedWeight) }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="实际重量" prop="actualWeight" width="100" align="right">
         <template #default="{ row }">
           <rich-cell-editor v-if="canEditActual" v-model="row.item.actualWeight" :is-editing="row.isEditing" type="number" @change="markChanged(row)" />
           <span v-else>{{ formatNumber(row.item.actualWeight) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="实际体积" prop="actualVolume" width="120" align="right">
+      <el-table-column label="预计体积" prop="estimatedVolume" width="100" align="right">
+        <template #default="{ row }">
+          <rich-cell-editor v-if="canEditEstimated" v-model="row.item.estimatedVolume" :is-editing="row.isEditing" type="number" @change="markChanged(row)" />
+          <span v-else>{{ formatNumber(row.item.estimatedVolume) }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="实际体积" prop="actualVolume" width="100" align="right">
         <template #default="{ row }">
           <rich-cell-editor v-if="canEditActual" v-model="row.item.actualVolume" :is-editing="row.isEditing" type="number" @change="markChanged(row)" />
           <span v-else>{{ formatNumber(row.item.actualVolume) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="已到仓" prop="isStocked" width="80" align="center">
+      <el-table-column label="预计到货时间" prop="estimatedArrivalDate" width="120" align="center">
+        <template #default="{ row }">
+          <el-date-picker v-if="canEditEstimated && row.isEditing" v-model="row.item.estimatedArrivalDate" type="date" value-format="YYYY-MM-DD" size="small" style="width: 100%" @change="markChanged(row)" />
+          <span v-else>{{ row.item.estimatedArrivalDate || '-' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="最晚入货时间" prop="latestDeliveryDate" width="120" align="center">
+        <template #default="{ row }">
+          <el-date-picker v-if="canEditEstimated && row.isEditing" v-model="row.item.latestDeliveryDate" type="date" value-format="YYYY-MM-DD" size="small" style="width: 100%" @change="markChanged(row)" />
+          <span v-else>{{ row.item.latestDeliveryDate || '-' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="现场结算" prop="isWarehouseFeeOnSite" width="80" align="center">
+        <template #default="{ row }">
+          <el-checkbox v-if="canEditEstimated && row.isEditing" v-model="row.item.isWarehouseFeeOnSite" size="small" @change="markChanged(row)" />
+          <app-tag v-else-if="row.item.isWarehouseFeeOnSite" text type="success">是</app-tag>
+          <app-tag v-else text type="warning">否</app-tag>
+        </template>
+      </el-table-column>
+      <el-table-column label="已到仓" prop="isStocked" width="70" align="center">
         <template #default="{ row }">
           <app-tag v-if="row.item.isStocked" text type="success">是</app-tag>
           <app-tag v-else text type="warning">否</app-tag>
         </template>
       </el-table-column>
-      <el-table-column v-if="canEditEstimated || canEditActual" label="操作" width="80" align="center" fixed="right">
+      <el-table-column v-if="canEditEstimated || canEditActual" label="操作" width="70" align="center" fixed="right">
         <template #default="{ row }">
           <el-button :icon="Delete" circle size="small" type="danger" @click="handleDelete(row)" />
         </template>
@@ -82,6 +113,7 @@ import AppPanel from '@/framework/component/AppPanel.vue';
 import AppTag from '@/framework/component/AppTag.vue';
 import AppArrayEditorState from '@/framework/component/AppArrayEditorState.vue';
 import RichCellEditor from '@/application/view/common/RichCellEditor.vue';
+import SupplierSelectV2 from '@/application/view/support/select/SupplierSelectV2.vue';
 import utils from '@/framework/util/Utils';
 import notifier from '@/framework/util/Notifier';
 import { useLoading } from '@/framework/util/UseLoading';
@@ -148,6 +180,11 @@ const handleAdd = () => {
     actualWeight: undefined,
     actualVolume: undefined,
     isStocked: false,
+    responsiblePerson: undefined,
+    supplierId: undefined,
+    estimatedArrivalDate: undefined,
+    isWarehouseFeeOnSite: false,
+    latestDeliveryDate: undefined,
   });
   const newRow = editableItems[editableItems.length - 1];
   if (newRow) startEdit(newRow);

@@ -75,7 +75,7 @@ const query = async (reset = false) => {
       ...params.query,
     };
     if (props.effectiveOnly) {
-      queryParams.statuses = ['PENDING_BOOKING', 'BOOKED'];
+      queryParams.statuses = ['BOOKING', 'BOOKED'];
     }
     const result = await shipmentOrderApi.query(queryParams, grid.pagination);
     grid.updatePage(result);

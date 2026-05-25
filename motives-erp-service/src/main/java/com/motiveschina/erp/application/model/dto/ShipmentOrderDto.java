@@ -1,12 +1,11 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderStatus;
 import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.core.model.FeeAllocationMethod;
-import com.motiveschina.erp.domain.core.model.CustomsType;
+import com.motiveschina.erp.domain.core.model.Incoterms;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
@@ -57,23 +56,14 @@ public class ShipmentOrderDto {
     @Schema(description = "客户信息", accessMode = Schema.AccessMode.READ_ONLY)
     private CustomerVo customer;
 
-    @Schema(description = "买方ID")
-    private Long buyerId;
-
-    @Schema(description = "买方信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private CompanyVo buyer;
-
-    @Schema(description = "卖方ID")
-    private Long sellerId;
-
-    @Schema(description = "卖方信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private CompanyVo seller;
-
     @Schema(description = "货物类型")
     private GoodType goodType;
 
-    @Schema(description = "报关类型")
-    private CustomsType customsType;
+    @Schema(description = "品名中文")
+    private String productName;
+
+    @Schema(description = "品名外文")
+    private String productNameEn;
 
     @Schema(description = "运输成本分摊方式")
     private FeeAllocationMethod feeAllocationMethod;
@@ -87,11 +77,11 @@ public class ShipmentOrderDto {
     @Schema(description = "目的港")
     private String portOfDestination;
 
-    @Schema(description = "发货人")
-    private String shipper;
-
     @Schema(description = "收货人")
     private String consignee;
+
+    @Schema(description = "收货人外文")
+    private String consigneeEn;
 
     @Schema(description = "收货人地址")
     private String consigneeAddress;
@@ -101,6 +91,18 @@ public class ShipmentOrderDto {
 
     @Schema(description = "装运联系人")
     private String loadingContact;
+
+    @Schema(description = "到仓日期")
+    private LocalDate warehouseDate;
+
+    @Schema(description = "付款方式")
+    private String paymentMethod;
+
+    @Schema(description = "贸易条款")
+    private Incoterms incoterms;
+
+    @Schema(description = "装箱时间")
+    private LocalDate packingDate;
 
     @Schema(description = "总毛重", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal totalGrossWeight;
@@ -132,5 +134,8 @@ public class ShipmentOrderDto {
     @Valid
     @Schema(description = "运输成本预计")
     private List<ShipmentFeeDto> fees;
+
+    @Schema(description = "货物明细", accessMode = Schema.AccessMode.READ_ONLY)
+    private List<ShipmentOrderGoodDto> goods;
 
 }

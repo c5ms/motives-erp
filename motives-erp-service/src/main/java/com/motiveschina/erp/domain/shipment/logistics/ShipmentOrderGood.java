@@ -2,6 +2,7 @@ package com.motiveschina.erp.domain.shipment.logistics;
 
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.GoodType;
+import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -9,6 +10,7 @@ import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 @Table(name = "shipment_order_good")
 @Entity
@@ -49,11 +51,33 @@ public class ShipmentOrderGood extends AbstractDomainRoot {
     @Column(name = "is_stocked", nullable = false)
     private Boolean isStocked = false;
 
+    @Column(name = "responsible_person", length = 50)
+    private String responsiblePerson;
+
+    @Column(name = "supplier_id", insertable = false, updatable = false)
+    private Long supplierId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "supplier_id")
+    private Supplier supplier;
+
+    @Column(name = "estimated_arrival_date")
+    private LocalDate estimatedArrivalDate;
+
+    @Column(name = "is_warehouse_fee_on_site", nullable = false)
+    private Boolean isWarehouseFeeOnSite = false;
+
+    @Column(name = "latest_delivery_date")
+    private LocalDate latestDeliveryDate;
+
     @PrePersist
     @PreUpdate
     public void tidy() {
         if (this.isStocked == null) {
             this.isStocked = false;
+        }
+        if (this.isWarehouseFeeOnSite == null) {
+            this.isWarehouseFeeOnSite = false;
         }
         if (this.shipmentOrder != null && this.goodType == null) {
             this.goodType = this.shipmentOrder.getGoodType();

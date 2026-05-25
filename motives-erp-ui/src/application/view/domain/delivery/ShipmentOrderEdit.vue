@@ -21,6 +21,7 @@
         <el-button :disabled="!canSubmit" :icon="Check" :loading="isSubmitting" type="primary" @click="handleSubmit">提交</el-button>
         <el-button :disabled="!canMarkBooked" :icon="Check" :loading="isMarkingBooked" type="primary" @click="handleMarkBooked">安排进舱</el-button>
         <el-button :disabled="!canMarkShipped" :icon="Check" :loading="isMarkingShipped" type="success" @click="handleMarkShipped">标记已发货</el-button>
+        <el-button :disabled="!canRevoke" :icon="RefreshLeft" :loading="isRevoking" type="warning" @click="handleRevoke">撤销</el-button>
       </el-button-group>
     </template>
 
@@ -32,64 +33,89 @@
           <el-button v-if="detail.isEditing" :icon="Close" @click="handleCancelEdit">取消</el-button>
         </template>
 
-        <el-form ref="formRef" :disabled="!detail.isEditing" :model="detail.data" class="grid grid-cols-4 pr-24" label-width="8em">
-          <el-form-item label="客户" prop="customerId">
-            <customer-select-v2 v-model="detail.data!.customerId" disabled />
-          </el-form-item>
-          <el-form-item label="货物类型" prop="goodType">
-            <app-dict-select v-model="detail.data!.goodType" :dictionary="SysDictionary.DeliveryType" disabled />
-          </el-form-item>
-          <el-form-item label="走货发票号" prop="invoiceNo">
-            <el-input v-model="detail.data!.invoiceNo" disabled />
-          </el-form-item>
-          <el-form-item label="走货船期" prop="deliveryDate">
-            <el-date-picker v-model="detail.data!.deliveryDate" type="date" value-format="YYYY-MM-DD" />
-          </el-form-item>
-          <el-form-item label="收料工厂" prop="receiveFactoryId">
-            <factory-select-v2 v-model="detail.data!.receiveFactoryId" disabled />
-          </el-form-item>
+        <el-form ref="formRef" :disabled="!detail.isEditing" :model="detail.data" class="pr-24" label-width="8em">
+         <div class="grid grid-cols-4">
+           <el-form-item label="客户" prop="customerId">
+             <customer-select-v2 v-model="detail.data!.customerId" disabled />
+           </el-form-item>
+           <el-form-item label="货物类型" prop="goodType">
+             <app-dict-select v-model="detail.data!.goodType" :dictionary="SysDictionary.DeliveryType" disabled />
+           </el-form-item>
+           <el-form-item label="走货发票号" prop="invoiceNo">
+             <el-input v-model="detail.data!.invoiceNo" disabled />
+           </el-form-item>
+           <el-form-item label="走货船期" prop="deliveryDate">
+             <el-date-picker v-model="detail.data!.deliveryDate" type="date" value-format="YYYY-MM-DD" />
+           </el-form-item>
+           <el-form-item label="付款方式" prop="paymentMethod">
+             <app-dict-select v-model="detail.data!.paymentMethod" :dictionary="BizDictionary.PaymentMethod" clearable />
+           </el-form-item>
+           <el-form-item label="贸易条款" prop="incoterms">
+             <app-dict-select v-model="detail.data!.incoterms" :dictionary="SysDictionary.Incoterms" clearable />
+           </el-form-item>
+           <el-form-item label="运输方式" prop="transportType">
+             <app-dict-select v-model="detail.data!.transportType" :dictionary="SysDictionary.TransportType" clearable />
+           </el-form-item>
+           <el-form-item label="目的港" prop="portOfDestination">
+             <app-dict-select v-model="detail.data!.portOfDestination" :dictionary="BizDictionary.Port" clearable />
+           </el-form-item>
+           <el-form-item label="品名中文" prop="productName">
+             <el-input v-model="detail.data!.productName" />
+           </el-form-item>
+           <el-form-item label="品名外文" prop="productNameEn">
+             <el-input v-model="detail.data!.productNameEn" />
+           </el-form-item>
+
+           <el-form-item label="收料工厂" prop="receiveFactoryId">
+             <factory-select-v2 v-model="detail.data!.receiveFactoryId" disabled />
+           </el-form-item>
+
+           <el-form-item label="收货人" prop="consignee">
+             <el-input v-model="detail.data!.consignee" />
+           </el-form-item>
+           <el-form-item label="收货人外文" prop="consigneeEn">
+             <el-input v-model="detail.data!.consigneeEn" />
+           </el-form-item>
+           <el-form-item label="收货地址" prop="consigneeAddress" class="col-span-2">
+             <el-input v-model="detail.data!.consigneeAddress" />
+           </el-form-item>
+           <el-form-item label="通知人" prop="notifier">
+             <el-input v-model="detail.data!.notifier" />
+           </el-form-item>
+           <el-form-item label="装运联系人" prop="loadingContact">
+             <el-input v-model="detail.data!.loadingContact" />
+           </el-form-item>
+           <el-form-item label="到仓日期" prop="warehouseDate">
+             <el-date-picker v-model="detail.data!.warehouseDate" type="date" value-format="YYYY-MM-DD" />
+           </el-form-item>
+           <el-form-item label="装箱时间" prop="packingDate">
+             <el-date-picker v-model="detail.data!.packingDate" type="date" value-format="YYYY-MM-DD" />
+           </el-form-item>
+
+         </div>
+
+          <div class="grid grid-cols-4">
+            <el-form-item label="箱型" prop="containerType">
+              <el-input v-model="detail.data!.containerType" type="textarea" :rows="2" />
+            </el-form-item>
+            <el-form-item label="箱量" prop="containerQuantity">
+              <el-input v-model="detail.data!.containerQuantity" type="textarea" :rows="2" />
+            </el-form-item>
+            <el-form-item label="备注" prop="remark" >
+              <el-input v-model="detail.data!.remark" type="textarea" :rows="2" />
+            </el-form-item>
+          </div>
+          <div class="grid grid-cols-4">
           <el-form-item label="进舱编号" prop="loadingNo">
             <el-input v-model="detail.data!.loadingNo" />
           </el-form-item>
           <el-form-item label="启运港" prop="portOfLoading">
             <app-dict-select v-model="detail.data!.portOfLoading" :dictionary="BizDictionary.Port" clearable />
           </el-form-item>
-          <el-form-item label="目的港" prop="portOfDestination">
-            <app-dict-select v-model="detail.data!.portOfDestination" :dictionary="BizDictionary.Port" clearable />
-          </el-form-item>
-          <el-form-item label="运输方式" prop="transportType">
-            <app-dict-select v-model="detail.data!.transportType" :dictionary="SysDictionary.TransportType" clearable />
-          </el-form-item>
-          <el-form-item label="发货人" prop="shipper">
-            <el-input v-model="detail.data!.shipper" />
-          </el-form-item>
-          <el-form-item label="收货人" prop="consignee">
-            <el-input v-model="detail.data!.consignee" />
-          </el-form-item>
-          <el-form-item label="收货地址" prop="consigneeAddress">
-            <el-input v-model="detail.data!.consigneeAddress" />
-          </el-form-item>
-          <el-form-item label="通知人" prop="notifier">
-            <el-input v-model="detail.data!.notifier" />
-          </el-form-item>
-          <el-form-item label="装运联系人" prop="loadingContact">
-            <el-input v-model="detail.data!.loadingContact" />
-          </el-form-item>
-          <el-form-item label="箱型" prop="containerType">
-            <el-input v-model="detail.data!.containerType" />
-          </el-form-item>
-          <el-form-item label="箱量" prop="containerQuantity">
-            <el-input-number v-model="detail.data!.containerQuantity" :min="0" controls-position="right" />
-          </el-form-item>
-            <el-form-item label="费用分摊方式" prop="feeAllocationMethod">
+          <el-form-item label="费用分摊方式" prop="feeAllocationMethod">
             <app-dict-select v-model="detail.data!.feeAllocationMethod" :dictionary="SysDictionary.FeeAllocationMethod" clearable />
           </el-form-item>
-          <el-form-item label="包装描述" prop="packingDescription" class="col-span-4">
-            <el-input v-model="detail.data!.packingDescription" type="textarea" />
-          </el-form-item>
-          <el-form-item label="备注" prop="remark"  class="col-span-4">
-            <el-input v-model="detail.data!.remark" type="textarea" />
-          </el-form-item>
+          </div>
         </el-form>
       </app-panel>
 
@@ -132,14 +158,16 @@ const isDeleting = ref(false);
 const isSubmitting = ref(false);
 const isMarkingBooked = ref(false);
 const isMarkingShipped = ref(false);
+const isRevoking = ref(false);
 
 const canEdit = computed(() => detail.data?.status === ShipmentOrderStatus.DRAFT.name);
 const canDelete = computed(() => detail.data?.status === ShipmentOrderStatus.DRAFT.name);
 const canSubmit = computed(() => detail.data?.status === ShipmentOrderStatus.DRAFT.name);
-const canEditEstimatedGoods = computed(() => detail.data?.status === ShipmentOrderStatus.DRAFT.name || detail.data?.status === ShipmentOrderStatus.PENDING_BOOKING.name);
+const canEditEstimatedGoods = computed(() => detail.data?.status === ShipmentOrderStatus.DRAFT.name || detail.data?.status === ShipmentOrderStatus.BOOKING.name);
 const canEditActualGoods = computed(() => detail.data?.status === ShipmentOrderStatus.BOOKED.name);
-const canMarkBooked = computed(() => detail.data?.status === ShipmentOrderStatus.PENDING_BOOKING.name);
+const canMarkBooked = computed(() => detail.data?.status === ShipmentOrderStatus.BOOKING.name);
 const canMarkShipped = computed(() => detail.data?.status === ShipmentOrderStatus.BOOKED.name);
+const canRevoke = computed(() => detail.data?.status === ShipmentOrderStatus.BOOKING.name || detail.data?.status === ShipmentOrderStatus.BOOKED.name || detail.data?.status === ShipmentOrderStatus.SHIPPED.name);
 
 const load = async () => {
   try {
@@ -217,6 +245,18 @@ const handleMarkShipped = async () => {
     notifier.messageSuccess('标记已发货成功');
   } finally {
     isMarkingShipped.value = false;
+  }
+};
+
+const handleRevoke = async () => {
+  await notifier.messageConfirm('确定撤销？');
+  try {
+    isRevoking.value = true;
+    const result = await shipmentOrderApi.revoke(props.id);
+    detail.merge(result);
+    notifier.messageSuccess('撤销成功');
+  } finally {
+    isRevoking.value = false;
   }
 };
 

@@ -1,11 +1,13 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.core.model.GoodType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 @Data
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -47,4 +49,22 @@ public class ShipmentOrderGoodDto {
 
     @Schema(description = "是否已到仓")
     private Boolean isStocked;
+
+    @Schema(description = "负责人")
+    private String responsiblePerson;
+
+    @Schema(description = "供应商ID")
+    private Long supplierId;
+
+    @Schema(description = "供应商")
+    private SupplierVo supplierVo;
+
+    @Schema(description = "预计最早到货时间")
+    private LocalDate estimatedArrivalDate;
+
+    @Schema(description = "仓库费用是否司机现场结算")
+    private Boolean isWarehouseFeeOnSite;
+
+    @Schema(description = "最晚入货时间")
+    private LocalDate latestDeliveryDate;
 }

@@ -131,7 +131,7 @@ public class ExportOrderService {
             AssertionUtils.must(dto.getShipmentOrderId() != null, "出货单必填");
             ShipmentOrder shipmentOrder = exportShipmentOrderRepository.require(dto.getShipmentOrderId());
             AssertionUtils.must(
-                shipmentOrder.getStatus() == ShipmentOrderStatus.PENDING_BOOKING
+                shipmentOrder.getStatus() == ShipmentOrderStatus.BOOKING
                     || shipmentOrder.getStatus() == ShipmentOrderStatus.BOOKED,
                 "只有待订舱或已订舱的出货单才能创建出口单"
             );

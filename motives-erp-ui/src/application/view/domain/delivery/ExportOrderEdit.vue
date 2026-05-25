@@ -49,7 +49,6 @@
             <span v-else>-</span>
           </el-descriptions-item>
           <el-descriptions-item label="收料工厂">{{ detail.data.shipmentOrderVo.receiveFactoryVo?.name || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="发货人">{{ detail.data.shipmentOrderVo.shipper || '-' }}</el-descriptions-item>
           <el-descriptions-item label="收货人">{{ detail.data.shipmentOrderVo.consignee || '-' }}</el-descriptions-item>
           <el-descriptions-item label="箱型">{{ detail.data.shipmentOrderVo.containerType || '-' }}</el-descriptions-item>
           <el-descriptions-item label="箱量">{{ detail.data.shipmentOrderVo.containerQuantity ?? '-' }}</el-descriptions-item>

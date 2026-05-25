@@ -47,9 +47,6 @@ public class ShipmentOrderVo {
     @Schema(description = "运输方式")
     private String transportType;
 
-    @Schema(description = "发货人")
-    private String shipper;
-
     @Schema(description = "收货人")
     private String consignee;
 
@@ -64,9 +61,6 @@ public class ShipmentOrderVo {
 
     @Schema(description = "箱量")
     private Integer containerQuantity;
-
-    @Schema(description = "包装描述")
-    private String packingDescription;
 
     @Schema(description = "状态")
     private ShipmentOrderStatus status;

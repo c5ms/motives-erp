@@ -14,11 +14,14 @@ public class ShipmentOrderActionChecker extends AbstractActionChecker<ShipmentOr
         ShipmentOrderStatus status = shipmentOrder.getStatus();
         boolean isDraft = status == ShipmentOrderStatus.DRAFT;
         boolean isBooked = status == ShipmentOrderStatus.BOOKED;
+        boolean canRevoke = status == ShipmentOrderStatus.BOOKING
+            || status == ShipmentOrderStatus.BOOKED
+            || status == ShipmentOrderStatus.SHIPPED;
 
         return new ShipmentOrderAction()
             .setEdit(Allow.allowWhen(isDraft, "只有草稿状态可编辑"))
             .setSubmit(Allow.allowWhen(isDraft, "只有草稿状态可提交"))
             .setDelete(Allow.allowWhen(isDraft, "只有草稿状态可删除"))
-            .setRevoke(Allow.allowWhen(isBooked, "只有已订舱状态可撤销"));
+            .setRevoke(Allow.allowWhen(canRevoke, "只有待订舱、已订舱、已发货状态可撤销"));
     }
 }

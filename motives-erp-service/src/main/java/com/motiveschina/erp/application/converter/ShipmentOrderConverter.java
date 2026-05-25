@@ -4,10 +4,10 @@ import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.model.dto.ShipmentOrderDto;
 import com.motiveschina.erp.application.model.dto.ShipmentFeeDto;
 import com.motiveschina.erp.application.model.dto.ShipmentOrderGoodDto;
-import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.ForwarderVo;
+import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentFee;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderGood;
@@ -18,7 +18,6 @@ import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -36,8 +35,6 @@ public class ShipmentOrderConverter {
         var dto = BeanUtil.copyProperties(entity, ShipmentOrderDto.class,
             ShipmentOrder.Fields.customer,
             ShipmentOrder.Fields.receiveFactory,
-            ShipmentOrder.Fields.buyer,
-            ShipmentOrder.Fields.seller,
             ShipmentOrder.Fields.fees);
 
         dto.setCustomerId(Optional.ofNullable(entity.getCustomer())
@@ -50,40 +47,14 @@ public class ShipmentOrderConverter {
         dto.setReceiveFactory(Optional.ofNullable(entity.getReceiveFactory())
             .map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null));
 
-        dto.setBuyerId(Optional.ofNullable(entity.getBuyer())
-            .map(DomainRoot::getId).orElse(null));
-        dto.setBuyer(Optional.ofNullable(entity.getBuyer())
-            .map(b -> BeanUtil.copyProperties(b, CompanyVo.class)).orElse(null));
-
-        dto.setSellerId(Optional.ofNullable(entity.getSeller())
-            .map(DomainRoot::getId).orElse(null));
-        dto.setSeller(Optional.ofNullable(entity.getSeller())
-            .map(s -> BeanUtil.copyProperties(s, CompanyVo.class)).orElse(null));
-
         return dto;
     }
 
     public ShipmentOrderDto toDto(ShipmentOrder booking) {
         if (booking == null) return null;
         var dto = modelMapper.map(booking, ShipmentOrderDto.class);
-        if (booking.getBuyer() != null) {
-            dto.setBuyerId(booking.getBuyer().getId());
-            dto.setBuyer(modelMapper.map(booking.getBuyer(), CompanyVo.class));
-        }
-        if (booking.getSeller() != null) {
-            dto.setSellerId(booking.getSeller().getId());
-            dto.setSeller(modelMapper.map(booking.getSeller(), CompanyVo.class));
-        }
         dto.setFees(toFeeDtos(booking.getFees()));
-        dto.setAdjustedTotalValue(calculateAdjustedTotalValue(booking));
         return dto;
-    }
-
-    private BigDecimal calculateAdjustedTotalValue(ShipmentOrder booking) {
-        if (booking.getBuyer() == null || !booking.getBuyer().getIsOverseas()) {
-            return null;
-        }
-        return null;
     }
 
     private List<ShipmentFeeDto> toFeeDtos(List<ShipmentFee> fees) {
@@ -100,7 +71,7 @@ public class ShipmentOrderConverter {
         }
         if (fee.getCompany() != null) {
             dto.setCompanyId(fee.getCompany().getId());
-            dto.setCompanyVo(modelMapper.map(fee.getCompany(), CompanyVo.class));
+            dto.setCompanyVo(modelMapper.map(fee.getCompany(), com.motiveschina.erp.application.model.vo.CompanyVo.class));
         }
         return dto;
     }
@@ -120,6 +91,13 @@ public class ShipmentOrderConverter {
         dto.setActualWeight(good.getActualWeight());
         dto.setActualVolume(good.getActualVolume());
         dto.setIsStocked(good.getIsStocked());
+        dto.setResponsiblePerson(good.getResponsiblePerson());
+        dto.setSupplierId(good.getSupplierId());
+        dto.setSupplierVo(Optional.ofNullable(good.getSupplier())
+            .map(s -> BeanUtil.copyProperties(s, SupplierVo.class)).orElse(null));
+        dto.setEstimatedArrivalDate(good.getEstimatedArrivalDate());
+        dto.setIsWarehouseFeeOnSite(good.getIsWarehouseFeeOnSite());
+        dto.setLatestDeliveryDate(good.getLatestDeliveryDate());
         return dto;
     }
 

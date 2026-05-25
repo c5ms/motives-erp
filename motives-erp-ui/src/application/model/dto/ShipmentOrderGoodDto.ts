@@ -1,3 +1,5 @@
+import type { SupplierVo } from '../vo/SupplierVo';
+
 export interface ShipmentOrderGoodDto {
   id?: number;
   version?: number;
@@ -11,4 +13,10 @@ export interface ShipmentOrderGoodDto {
   actualWeight?: number;
   actualVolume?: number;
   isStocked?: boolean;
+  responsiblePerson?: string;
+  supplierId?: number;
+  supplierVo?: SupplierVo;
+  estimatedArrivalDate?: string;
+  isWarehouseFeeOnSite?: boolean;
+  latestDeliveryDate?: string;
 }

@@ -85,7 +85,7 @@ const search = async (queryString: string, cb: (list: ShipmentOrderDto[]) => voi
     const res = await shipmentOrderApi.search(queryString.trim());
     let list = res ?? [];
     if (props.effectiveOnly) {
-      list = list.filter(item => item.status === 'EFFECTIVE');
+      list = list.filter(item => item.status === 'BOOKING' || item.status === 'BOOKED');
     }
     cb(list);
   } catch {
