@@ -52,16 +52,19 @@
             </template>
           </el-table-column>
           <el-table-column label="客户" prop="customerVo.shortName" width="150" />
-          <el-table-column label="走货发票号" prop="invoiceNo" width="150" />
           <el-table-column label="货物类型" prop="goodType" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.DeliveryType)" />
-          <el-table-column label="进舱编号" prop="loadingNo" width="150" />
+          <el-table-column label="走货发票号" prop="invoiceNo" width="150" />
+          <el-table-column label="付款方式" prop="paymentMethod" width="100" :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)" />
+          <el-table-column label="贸易条款" prop="incoterms" width="100" :formatter="appGridFormatter.dict(SysDictionary.Incoterms)" />
+          <el-table-column label="运输方式" prop="transportType" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.TransportType)" />
           <el-table-column label="启运港" prop="portOfLoading" width="100" :formatter="appGridFormatter.dict(BizDictionary.Port)" />
           <el-table-column label="目的港" prop="portOfDestination" width="100" :formatter="appGridFormatter.dict(BizDictionary.Port)" />
-          <el-table-column label="运输方式" prop="transportType" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.TransportType)" />
-          <el-table-column label="收货人" prop="consignee" width="120" />
+          <el-table-column label="品名中文" prop="productName" width="150" />
+          <el-table-column label="品名外文" prop="productNameEn" width="150" />
+          <el-table-column label="收料工厂" prop="receiveFactoryVo.name" width="120" />
+          <el-table-column label="进舱编号" prop="loadingNo" width="150" />
           <el-table-column label="箱型" prop="containerType" width="80" />
           <el-table-column label="箱量" prop="containerQuantity" width="70" align="right" />
-          <el-table-column label="收料工厂" prop="receiveFactoryVo.name" width="120" />
           <el-table-column label="备注" prop="remark" width="200" />
         </el-table>
       </template>

@@ -13,7 +13,9 @@ import com.motiveschina.erp.domain.shipment.logistics.ShipmentFee;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderGood;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
 import com.motiveschina.erp.domain.shipment.exp.MaterialExportRepository;
+import com.motiveschina.erp.application.actions.ShipmentOrderAction;
 import com.motiveschina.erp.framework.core.DomainRoot;
+import com.motiveschina.erp.framework.core.action.ActionManager;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
@@ -26,6 +28,7 @@ import java.util.Optional;
 public class ShipmentOrderConverter {
 
     private final ModelMapper modelMapper;
+    private final ActionManager actionManager;
     private final ExportOrderRepository shipmentOrderRepository;
     private final MaterialExportRepository materialExportRepository;
 
@@ -39,13 +42,15 @@ public class ShipmentOrderConverter {
 
         dto.setCustomerId(Optional.ofNullable(entity.getCustomer())
             .map(DomainRoot::getId).orElse(null));
-        dto.setCustomer(Optional.ofNullable(entity.getCustomer())
+        dto.setCustomerVo(Optional.ofNullable(entity.getCustomer())
             .map(c -> BeanUtil.copyProperties(c, CustomerVo.class)).orElse(null));
 
         dto.setReceiveFactoryId(Optional.ofNullable(entity.getReceiveFactory())
             .map(DomainRoot::getId).orElse(null));
-        dto.setReceiveFactory(Optional.ofNullable(entity.getReceiveFactory())
+        dto.setReceiveFactoryVo(Optional.ofNullable(entity.getReceiveFactory())
             .map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null));
+
+        dto.setAction(actionManager.getPermission(entity, ShipmentOrderAction.class));
 
         return dto;
     }
@@ -54,6 +59,7 @@ public class ShipmentOrderConverter {
         if (booking == null) return null;
         var dto = modelMapper.map(booking, ShipmentOrderDto.class);
         dto.setFees(toFeeDtos(booking.getFees()));
+        dto.setAction(actionManager.getPermission(booking, ShipmentOrderAction.class));
         return dto;
     }
 

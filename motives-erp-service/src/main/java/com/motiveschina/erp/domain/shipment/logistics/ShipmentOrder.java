@@ -15,6 +15,7 @@ import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 import org.hibernate.annotations.Type;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -117,6 +118,24 @@ public class ShipmentOrder extends AbstractDomainRoot {
     @Enumerated(EnumType.STRING)
     @Column(name = "fee_allocation_method", length = 30)
     private FeeAllocationMethod feeAllocationMethod = FeeAllocationMethod.VOLUME;
+
+    @Column(name = "total_estimated_qty")
+    private Integer totalEstimatedQty;
+
+    @Column(name = "total_estimated_weight", precision = 18, scale = 4)
+    private BigDecimal totalEstimatedWeight;
+
+    @Column(name = "total_estimated_volume", precision = 18, scale = 4)
+    private BigDecimal totalEstimatedVolume;
+
+    @Column(name = "total_actual_qty")
+    private Integer totalActualQty;
+
+    @Column(name = "total_actual_weight", precision = 18, scale = 4)
+    private BigDecimal totalActualWeight;
+
+    @Column(name = "total_actual_volume", precision = 18, scale = 4)
+    private BigDecimal totalActualVolume;
 
     public boolean canDelete() {
         return this.status == ShipmentOrderStatus.DRAFT;

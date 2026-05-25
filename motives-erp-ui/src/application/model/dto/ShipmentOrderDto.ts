@@ -33,11 +33,21 @@ export interface ShipmentOrderDto {
   status?: string;
   feeAllocationMethod?: string;
   remark?: string;
+  totalEstimatedQty?: number;
+  totalEstimatedWeight?: number;
+  totalEstimatedVolume?: number;
+  totalActualQty?: number;
+  totalActualWeight?: number;
+  totalActualVolume?: number;
   $action?: {
     edit?: boolean;
     submit?: boolean;
     delete?: boolean;
     revoke?: boolean;
+    editEstimatedGoods?: boolean;
+    editActualGoods?: boolean;
+    markBooked?: boolean;
+    markShipped?: boolean;
   };
   goods?: Array<ShipmentOrderGoodDto>;
 }

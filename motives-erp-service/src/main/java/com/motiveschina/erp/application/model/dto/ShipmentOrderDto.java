@@ -1,5 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.motiveschina.erp.application.actions.ShipmentOrderAction;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderStatus;
@@ -45,7 +47,7 @@ public class ShipmentOrderDto {
     private Long receiveFactoryId;
 
     @Schema(description = "收货工厂信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private FactoryVo receiveFactory;
+    private FactoryVo receiveFactoryVo;
 
     @Schema(description = "装柜号")
     private String loadingNo;
@@ -54,7 +56,7 @@ public class ShipmentOrderDto {
     private Long customerId;
 
     @Schema(description = "客户信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private CustomerVo customer;
+    private CustomerVo customerVo;
 
     @Schema(description = "货物类型")
     private GoodType goodType;
@@ -104,6 +106,15 @@ public class ShipmentOrderDto {
     @Schema(description = "装箱时间")
     private LocalDate packingDate;
 
+    @Schema(description = "运输方式")
+    private String transportType;
+
+    @Schema(description = "箱型")
+    private String containerType;
+
+    @Schema(description = "箱量")
+    private Integer containerQuantity;
+
     @Schema(description = "总毛重", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal totalGrossWeight;
 
@@ -122,6 +133,24 @@ public class ShipmentOrderDto {
     @Schema(description = "总价值", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal totalValue;
 
+    @Schema(description = "预计总件数", accessMode = Schema.AccessMode.READ_ONLY)
+    private Integer totalEstimatedQty;
+
+    @Schema(description = "预计总重量", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal totalEstimatedWeight;
+
+    @Schema(description = "预计总体积", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal totalEstimatedVolume;
+
+    @Schema(description = "实际总件数", accessMode = Schema.AccessMode.READ_ONLY)
+    private Integer totalActualQty;
+
+    @Schema(description = "实际总重量", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal totalActualWeight;
+
+    @Schema(description = "实际总体积", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal totalActualVolume;
+
     @Schema(description = "加价后总价值", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal adjustedTotalValue;
 
@@ -137,5 +166,9 @@ public class ShipmentOrderDto {
 
     @Schema(description = "货物明细", accessMode = Schema.AccessMode.READ_ONLY)
     private List<ShipmentOrderGoodDto> goods;
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY, value = "$action")
+    @Schema(description = "操作权限", accessMode = Schema.AccessMode.READ_ONLY)
+    private ShipmentOrderAction action;
 
 }

@@ -128,10 +128,21 @@ public class ShipmentOrderService {
         order.setDeliveryDate(dto.getDeliveryDate());
         order.setPortOfLoading(dto.getPortOfLoading());
         order.setPortOfDestination(dto.getPortOfDestination());
+        order.setProductName(dto.getProductName());
+        order.setProductNameEn(dto.getProductNameEn());
         order.setConsignee(dto.getConsignee());
+        order.setConsigneeEn(dto.getConsigneeEn());
         order.setConsigneeAddress(dto.getConsigneeAddress());
         order.setNotifier(dto.getNotifier());
         order.setLoadingContact(dto.getLoadingContact());
+        order.setPaymentMethod(dto.getPaymentMethod());
+        order.setIncoterms(dto.getIncoterms());
+        order.setTransportType(dto.getTransportType());
+        order.setWarehouseDate(dto.getWarehouseDate());
+        order.setPackingDate(dto.getPackingDate());
+        order.setContainerType(dto.getContainerType());
+        order.setContainerQuantity(dto.getContainerQuantity());
+        order.setFeeAllocationMethod(dto.getFeeAllocationMethod());
         order.setRemark(dto.getRemark());
 
         var saved = shipmentOrderRepository.save(order);
@@ -186,7 +197,39 @@ public class ShipmentOrderService {
                 return shipmentOrderGoodRepository.save(good);
             })
             .toList();
+        // 更新主表汇总
+        updateGoodsSummary(orderId);
         return savedGoods.stream().map(shipmentOrderConverter::toGoodDto).toList();
+    }
+
+    private void updateGoodsSummary(Long orderId) {
+        var order = shipmentOrderRepository.require(orderId);
+        var goods = shipmentOrderGoodRepository.findByShipmentOrderId(orderId);
+        order.setTotalEstimatedQty(goods.stream()
+            .map(ShipmentOrderGood::getEstimatedQty)
+            .filter(Objects::nonNull)
+            .reduce(0, Integer::sum));
+        order.setTotalEstimatedWeight(goods.stream()
+            .map(ShipmentOrderGood::getEstimatedWeight)
+            .filter(Objects::nonNull)
+            .reduce(BigDecimal.ZERO, BigDecimal::add));
+        order.setTotalEstimatedVolume(goods.stream()
+            .map(ShipmentOrderGood::getEstimatedVolume)
+            .filter(Objects::nonNull)
+            .reduce(BigDecimal.ZERO, BigDecimal::add));
+        order.setTotalActualQty(goods.stream()
+            .map(ShipmentOrderGood::getActualQty)
+            .filter(Objects::nonNull)
+            .reduce(0, Integer::sum));
+        order.setTotalActualWeight(goods.stream()
+            .map(ShipmentOrderGood::getActualWeight)
+            .filter(Objects::nonNull)
+            .reduce(BigDecimal.ZERO, BigDecimal::add));
+        order.setTotalActualVolume(goods.stream()
+            .map(ShipmentOrderGood::getActualVolume)
+            .filter(Objects::nonNull)
+            .reduce(BigDecimal.ZERO, BigDecimal::add));
+        shipmentOrderRepository.save(order);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -200,6 +243,8 @@ public class ShipmentOrderService {
             AssertionUtils.must(good.getShipmentOrder().getId().equals(orderId), "商品明细不属于当前出货单");
             shipmentOrderGoodRepository.delete(good);
         });
+        // 更新主表汇总
+        updateGoodsSummary(orderId);
     }
 
     @Transactional(rollbackFor = Exception.class)

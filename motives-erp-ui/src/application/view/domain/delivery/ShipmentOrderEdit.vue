@@ -12,6 +12,12 @@
         <hero-stat label="状态">
           <app-dict-render :dictionary="SysDictionary.ShipmentOrderStatus" :value="detail.data?.status" text />
         </hero-stat>
+        <hero-stat label="预计件数">{{ detail.data?.totalEstimatedQty ?? '-' }}</hero-stat>
+        <hero-stat label="预计重量">{{ detail.data?.totalEstimatedWeight ?? '-' }} KG</hero-stat>
+        <hero-stat label="预计体积">{{ detail.data?.totalEstimatedVolume ?? '-' }} CBM</hero-stat>
+        <hero-stat label="实际件数">{{ detail.data?.totalActualQty ?? '-' }}</hero-stat>
+        <hero-stat label="实际重量">{{ detail.data?.totalActualWeight ?? '-' }} KG</hero-stat>
+        <hero-stat label="实际体积">{{ detail.data?.totalActualVolume ?? '-' }} CBM</hero-stat>
       </template>
     </hero-header>
 
@@ -145,7 +151,6 @@ import useDataDetail from '@/framework/util/useDataDetail.ts';
 import notifier from '@/framework/util/Notifier.ts';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import BizDictionary from '@/application/dictionary/BizDictionary.ts';
-import ShipmentOrderStatus from '@/application/model/enums/ShipmentOrderStatus.ts';
 import shipmentOrderApi from '@/application/api/shipmentOrderApi.ts';
 import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
 
@@ -160,14 +165,14 @@ const isMarkingBooked = ref(false);
 const isMarkingShipped = ref(false);
 const isRevoking = ref(false);
 
-const canEdit = computed(() => detail.data?.status === ShipmentOrderStatus.DRAFT.name);
-const canDelete = computed(() => detail.data?.status === ShipmentOrderStatus.DRAFT.name);
-const canSubmit = computed(() => detail.data?.status === ShipmentOrderStatus.DRAFT.name);
-const canEditEstimatedGoods = computed(() => detail.data?.status === ShipmentOrderStatus.DRAFT.name || detail.data?.status === ShipmentOrderStatus.BOOKING.name);
-const canEditActualGoods = computed(() => detail.data?.status === ShipmentOrderStatus.BOOKED.name);
-const canMarkBooked = computed(() => detail.data?.status === ShipmentOrderStatus.BOOKING.name);
-const canMarkShipped = computed(() => detail.data?.status === ShipmentOrderStatus.BOOKED.name);
-const canRevoke = computed(() => detail.data?.status === ShipmentOrderStatus.BOOKING.name || detail.data?.status === ShipmentOrderStatus.BOOKED.name || detail.data?.status === ShipmentOrderStatus.SHIPPED.name);
+const canEdit = computed(() => !!detail.data?.$action?.edit);
+const canDelete = computed(() => !!detail.data?.$action?.delete);
+const canSubmit = computed(() => !!detail.data?.$action?.submit);
+const canRevoke = computed(() => !!detail.data?.$action?.revoke);
+const canEditEstimatedGoods = computed(() => !!detail.data?.$action?.editEstimatedGoods);
+const canEditActualGoods = computed(() => !!detail.data?.$action?.editActualGoods);
+const canMarkBooked = computed(() => !!detail.data?.$action?.markBooked);
+const canMarkShipped = computed(() => !!detail.data?.$action?.markShipped);
 
 const load = async () => {
   try {
