@@ -61,12 +61,13 @@ public class ProductionManager {
      * 同步订单排产进度（先计算 SKU 维度，再汇总订单维度）
      */
     public void syncOrderScheduleProgress(BulkOrder order) {
-        var schedules = productionScheduleRepository.findByBulkOrderId(order.getId());
+        var schedule = productionScheduleRepository.findByBulkOrderId(order.getId()).orElse(null);
+        if (schedule == null) {
+            return;
+        }
 
         // 1. 先计算 SKU 维度排产进度
-        var allScheduleItems = schedules.stream()
-            .flatMap(s -> s.getItems().stream())
-            .toList();
+        var allScheduleItems = schedule.getItems();
         for (var orderItem : order.getItems()) {
             orderItem.updateScheduleProgress(allScheduleItems);
         }
@@ -94,36 +95,6 @@ public class ProductionManager {
         var schedule = ProductionSchedule.create(order);
         schedule.tidy();
         productionScheduleRepository.save(schedule);
-    }
-
-    /**
-     * 创建空白排产（拆分快捷入口）
-     * <p>
-     * 场景：排产拆分时创建空白排产，继承订单信息
-     * <br>
-     * 流程：校验原排产状态 → 创建空白排产 → 继承订单信息 → 初始化数量为0
-     * </p>
-     */
-    public ProductionSchedule createEmptySchedule(Long scheduleId) {
-
-        var originalSchedule = productionScheduleRepository.require(scheduleId);
-
-        AssertionUtils.must(originalSchedule.getStatus() == ProductionScheduleStatus.DRAFT,
-            "排产已生效，不允许拆分");
-
-        var bulkOrder = originalSchedule.getBulkOrder();
-
-        var newSchedule = ProductionSchedule.create(bulkOrder);
-
-        // 规则：拆分后排产数量设为0，工厂/交期/单价为空
-        for (var item : newSchedule.getItems()) {
-            item.setScheduleQty(0);
-        }
-
-        newSchedule.tidy();
-        productionScheduleRepository.save(newSchedule);
-
-        return newSchedule;
     }
 
     /**

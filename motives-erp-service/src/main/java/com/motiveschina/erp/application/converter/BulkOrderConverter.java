@@ -15,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Optional;
 
 
@@ -61,32 +62,22 @@ public class BulkOrderConverter {
     }
 
     private void enrichScheduleSummary(BulkOrder bulkOrder, BulkOrderDto dto) {
-        var schedules = productionScheduleRepository.findByBulkOrderId(bulkOrder.getId());
-        if (schedules.isEmpty()) {
-            return;
-        }
-        var summary = new BulkOrderScheduleSummaryDto();
-        summary.setTotalScheduleQty(schedules.stream()
-            .mapToInt(s -> s.getScheduleQty() != null ? s.getScheduleQty() : 0)
-            .sum());
-        summary.setTotalProducedQty(schedules.stream()
-            .mapToInt(s -> s.getProducedQty() != null ? s.getProducedQty() : 0)
-            .sum());
-        summary.setTotalDeliveredQty(schedules.stream()
-            .mapToInt(s -> s.getDeliveredQty() != null ? s.getDeliveredQty() : 0)
-            .sum());
-        summary.setFactories(schedules.stream()
-            .filter(s -> s.getFactory() != null)
-            .map(s -> {
-                var fs = new BulkOrderScheduleSummaryDto.FactorySummaryDto();
-                fs.setFactoryId(s.getFactory().getId());
-                fs.setFactoryName(s.getFactory().getShortName());
-                fs.setScheduleQty(s.getScheduleQty());
-                fs.setStatus(s.getStatus().name());
-                return fs;
-            })
-            .toList());
-        dto.setScheduleSummary(summary);
+        productionScheduleRepository.findByBulkOrderId(bulkOrder.getId())
+            .ifPresent(schedule -> {
+                var summary = new BulkOrderScheduleSummaryDto();
+                summary.setTotalScheduleQty(schedule.getScheduleQty() != null ? schedule.getScheduleQty() : 0);
+                summary.setTotalProducedQty(schedule.getProducedQty() != null ? schedule.getProducedQty() : 0);
+                summary.setTotalDeliveredQty(schedule.getDeliveredQty() != null ? schedule.getDeliveredQty() : 0);
+                if (schedule.getFactory() != null) {
+                    var fs = new BulkOrderScheduleSummaryDto.FactorySummaryDto();
+                    fs.setFactoryId(schedule.getFactory().getId());
+                    fs.setFactoryName(schedule.getFactory().getShortName());
+                    fs.setScheduleQty(schedule.getScheduleQty());
+                    fs.setStatus(schedule.getStatus().name());
+                    summary.setFactories(List.of(fs));
+                }
+                dto.setScheduleSummary(summary);
+            });
     }
 
 }

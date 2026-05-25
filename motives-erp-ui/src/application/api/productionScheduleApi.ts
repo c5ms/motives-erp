@@ -25,15 +25,11 @@ const productionScheduleApi = {
   },
 
   listByBulkOrderId(bulkOrderId: number) {
-    return client.get<ProductionScheduleDto[]>(`productionSchedule.listByBulkOrderId?bulkOrderId=${bulkOrderId}`);
+    return client.get<ProductionScheduleDto | null>(`productionSchedule.listByBulkOrderId?bulkOrderId=${bulkOrderId}`);
   },
 
   listMaterialRequests(scheduleId: number) {
     return client.get<ProductionMaterialRequestDto[]>(`productionSchedule.listMaterialRequests?scheduleId=${scheduleId}`);
-  },
-
-  createEmptySchedule(scheduleId: number) {
-    return client.post<ProductionScheduleDto>(`productionSchedule.createEmptySchedule?id=${scheduleId}`);
   },
 
   submit(scheduleId: number) {

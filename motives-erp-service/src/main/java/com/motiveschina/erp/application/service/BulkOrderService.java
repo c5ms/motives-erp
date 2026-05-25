@@ -144,9 +144,11 @@ public class BulkOrderService {
         var bulkOrder = bulkOrderRepository.require(id);
 
         AssertionUtils.must(bulkOrder.getStatus() == BulkOrderStatus.EFFECTIVE || bulkOrder.getStatus() == BulkOrderStatus.DELIVERED, "只有已生效或已走货状态可撤销");
-        var productionSchedules = productionScheduleRepository.findByBulkOrderId(bulkOrder.getId());
-        var hasActiveSchedule = productionSchedules.stream().anyMatch(s -> s.getStatus() != ProductionScheduleStatus.DRAFT);
-        AssertionUtils.must(!hasActiveSchedule, "订单已排产，不可撤销");
+        productionScheduleRepository.findByBulkOrderId(bulkOrder.getId())
+            .ifPresent(schedule -> {
+                AssertionUtils.must(schedule.getStatus() == ProductionScheduleStatus.DRAFT, "订单已排产，不可撤销");
+                productionScheduleRepository.delete(schedule);
+            });
         AssertionUtils.must(!materialPurchaseScheduleRepository.existsByBulkOrder_Id(bulkOrder.getId()), "订单已采购，不可撤销");
 
         var permission = actionManager.getPermission(bulkOrder, BulkOrderAction.class);
@@ -154,7 +156,6 @@ public class BulkOrderService {
 
         bulkOrder.setStatus(BulkOrderStatus.REVOKED);
         bulkOrderRepository.save(bulkOrder);
-        productionScheduleRepository.deleteAll(productionSchedules);
         return bulkOrderConverter.toDto(bulkOrder);
     }
 

@@ -135,10 +135,8 @@ public class MaterialCalculator {
             .toList();
 
         for (var order : effectiveOrders) {
-            var schedules = productionScheduleRepository.findByBulkOrderId(order.getId());
-            for (var schedule : schedules) {
-                calculateProductionDemand(schedule, materials);
-            }
+            productionScheduleRepository.findByBulkOrderId(order.getId())
+                .ifPresent(schedule -> calculateProductionDemand(schedule, materials));
         }
     }
 
@@ -825,41 +823,41 @@ public class MaterialCalculator {
             }
 
             for (var order : orders) {
-                var schedules = productionScheduleRepository.findByBulkOrderId(order.getId());
-                for (var schedule : schedules) {
-                    if (schedule.getFactory() == null) {
-                        continue;
-                    }
+                productionScheduleRepository.findByBulkOrderId(order.getId())
+                    .ifPresent(schedule -> {
+                        if (schedule.getFactory() == null) {
+                            return;
+                        }
 
-                    var scheduleQty = calculateScheduleSkuQuantity(schedule, sku.getBulkOrderItemIds());
-                    if (scheduleQty <= 0) {
-                        continue;
-                    }
+                        var scheduleQty = calculateScheduleSkuQuantity(schedule, sku.getBulkOrderItemIds());
+                        if (scheduleQty <= 0) {
+                            return;
+                        }
 
-                    var key = buildVasProductionKey(vasBomItem, schedule);
-                    processedKeys.add(key);
+                        var key = buildVasProductionKey(vasBomItem, schedule);
+                        processedKeys.add(key);
 
-                    var existing = existingMap.get(key);
-                    if (existing != null) {
-                        existing.setProductionDemandQty(BigDecimal.valueOf(scheduleQty));
-                        existing.setPurchaseDemandQty(BigDecimal.valueOf(scheduleQty));
-                        savedRequests.add(productionMaterialRequestRepository.save(existing));
-                    } else {
-                        var request = new ProductionMaterialRequest();
-                        request.setVasBom(vasBom);
-                        request.setVasBomItem(vasBomItem);
-                        request.setFactory(schedule.getFactory());
-                        request.setProductionSchedule(schedule);
-                        request.setBulkOrder(order);
-                        request.setMaterial(vasBomItem.getMaterial());
-                        request.setSupplier(vasBomItem.getMaterial().getSupplier());
-                        request.setCustomer(vasBom.getCustomer());
-                        request.setStyle(vasBom.getStyle());
-                        request.setProductionDemandQty(BigDecimal.valueOf(scheduleQty));
-                        request.setPurchaseDemandQty(BigDecimal.valueOf(scheduleQty));
-                        savedRequests.add(productionMaterialRequestRepository.save(request));
-                    }
-                }
+                        var existing = existingMap.get(key);
+                        if (existing != null) {
+                            existing.setProductionDemandQty(BigDecimal.valueOf(scheduleQty));
+                            existing.setPurchaseDemandQty(BigDecimal.valueOf(scheduleQty));
+                            savedRequests.add(productionMaterialRequestRepository.save(existing));
+                        } else {
+                            var request = new ProductionMaterialRequest();
+                            request.setVasBom(vasBom);
+                            request.setVasBomItem(vasBomItem);
+                            request.setFactory(schedule.getFactory());
+                            request.setProductionSchedule(schedule);
+                            request.setBulkOrder(order);
+                            request.setMaterial(vasBomItem.getMaterial());
+                            request.setSupplier(vasBomItem.getMaterial().getSupplier());
+                            request.setCustomer(vasBom.getCustomer());
+                            request.setStyle(vasBom.getStyle());
+                            request.setProductionDemandQty(BigDecimal.valueOf(scheduleQty));
+                            request.setPurchaseDemandQty(BigDecimal.valueOf(scheduleQty));
+                            savedRequests.add(productionMaterialRequestRepository.save(request));
+                        }
+                    });
             }
         }
 

@@ -212,34 +212,14 @@ public class ProductionScheduleService {
         AssertionUtils.must(productionReportRepository.findBySchedule_Id(schedule.getId()).isEmpty(), "有生产记录的排产不允许删除");
         AssertionUtils.must(!bulkShipmentRepository.existsByProductionScheduleId(schedule.getId()), "有发货记录的排产不允许删除");
 
-        var bulkOrder = schedule.getBulkOrder();
-        if (bulkOrder != null) {
-            var scheduleCount = productionScheduleRepository.countByBulkOrderId(bulkOrder.getId());
-            AssertionUtils.must(scheduleCount > 1, "该订单仅剩此排产，无法删除。如需清空排产信息，请使用取消功能");
-        }
-
         productionMaterialRequestRepository.deleteByProductionSchedule_Id(schedule.getId());
         productionScheduleRepository.delete(schedule);
     }
 
     @Transactional(readOnly = true)
-    public List<ProductionScheduleDto> listByBulkOrderId(Long bulkOrderId) {
-        var schedules = productionScheduleRepository.findByBulkOrderId(bulkOrderId);
-        return schedules.stream().map(productionScheduleConverter::toDto).toList();
-    }
-
-    /**
-     * 创建空白排产（拆分快捷入口）
-     * <p>
-     * 业务规则：
-     * 1. 仅 DRAFT 状态允许拆分（防止绕过调厂审批）
-     * 2. 创建空白排产，继承订单信息，状态为 DRAFT，数量为 0
-     * 3. 用户后续通过"编辑"按钮填写排产信息
-     */
-    @Transactional(rollbackFor = Exception.class)
-    public ProductionScheduleDto createEmptySchedule(Long scheduleId) {
-        var newSchedule = productionManager.createEmptySchedule(scheduleId);
-        return productionScheduleConverter.toDto(newSchedule);
+    public Optional<ProductionScheduleDto> listByBulkOrderId(Long bulkOrderId) {
+        return productionScheduleRepository.findByBulkOrderId(bulkOrderId)
+            .map(productionScheduleConverter::toDto);
     }
 
     /**

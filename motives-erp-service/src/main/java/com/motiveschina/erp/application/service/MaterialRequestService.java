@@ -77,10 +77,10 @@ public class MaterialRequestService {
         if (request.getBulkOrder() == null) {
             return Collections.emptyList();
         }
-        return productionScheduleRepository.
-            findByBulkOrderId(request.getBulkOrder().getId())
-            .stream()
-            .map(schedule -> factoryConverter.toDto(schedule.getFactory())).toList();
+        return productionScheduleRepository.findByBulkOrderId(request.getBulkOrder().getId())
+            .map(schedule -> factoryConverter.toDto(schedule.getFactory()))
+            .map(List::of)
+            .orElse(Collections.emptyList());
     }
 
 }

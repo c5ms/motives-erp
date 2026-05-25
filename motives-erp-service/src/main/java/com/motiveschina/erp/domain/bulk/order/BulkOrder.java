@@ -6,6 +6,7 @@ import com.motiveschina.erp.domain.bulk.budget.BulkBudgetItem;
 import com.motiveschina.erp.domain.bulk.quotation.BulkQuotation;
 import com.motiveschina.erp.domain.bulk.vas.VasBom;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.core.model.BudgetProgress;
 import com.motiveschina.erp.domain.core.model.QuotationProgress;
 import com.motiveschina.erp.domain.core.no.OrderNo;
@@ -100,6 +101,11 @@ public class BulkOrder extends AbstractDomainRoot {
     @OneToOne
     @JoinColumn(name = "budget_item_id")
     private BulkBudgetItem budgetItem;
+
+    // 生产排期
+    @OneToOne
+    @JoinColumn(name = "production_schedule_id")
+    private ProductionSchedule productionSchedule;
 
     // 预算进度
     @Enumerated(EnumType.STRING)

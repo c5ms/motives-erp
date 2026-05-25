@@ -34,7 +34,7 @@ public class ProductionSchedule extends AbstractDomainRoot {
     /**
      * 大货订单
      */
-    @ManyToOne(fetch = FetchType.LAZY)
+    @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "bulk_order_id")
     private BulkOrder bulkOrder;
 
