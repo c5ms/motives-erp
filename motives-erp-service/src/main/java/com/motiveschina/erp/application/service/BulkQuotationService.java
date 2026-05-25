@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.converter.BulkQuotationConverter;
+import com.motiveschina.erp.application.manager.ReviewManager;
 import com.motiveschina.erp.application.model.dto.BulkQuotationDto;
 import com.motiveschina.erp.application.model.query.BulkQuotationQuery;
 import com.motiveschina.erp.application.infra.ServiceUtils;
@@ -30,6 +31,7 @@ public class BulkQuotationService {
     private final StyleRepository styleRepository;
     private final BulkQuotationRepository quotationRepository;
     private final BulkQuotationConverter quotationConverter;
+    private final ReviewManager reviewManager;
 
     @Transactional(rollbackFor = Exception.class)
     public BulkQuotationDto save(BulkQuotationDto dto) {
@@ -68,8 +70,7 @@ public class BulkQuotationService {
     public BulkQuotationDto submit(Long id) {
         var entity = quotationRepository.require(id);
         AssertionUtils.must(entity.getStatus() == BulkQuotationStatus.DRAFT, "只有草稿可提交");
-        entity.submit();
-        quotationRepository.save(entity);
+        reviewManager.startReview(entity);
         return quotationConverter.toDto(entity);
     }
 
@@ -77,8 +78,7 @@ public class BulkQuotationService {
     public BulkQuotationDto revoke(Long id) {
         var entity = quotationRepository.require(id);
         AssertionUtils.must(entity.getStatus() == BulkQuotationStatus.EFFECTIVE, "只有已生效可撤销");
-        entity.setStatus(BulkQuotationStatus.DRAFT);
-        quotationRepository.save(entity);
+        reviewManager.revokeReview(entity);
         return quotationConverter.toDto(entity);
     }
 

@@ -15,6 +15,7 @@ import com.motiveschina.erp.application.manager.ReviewManager;
 import com.motiveschina.erp.application.infra.DingClient;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.approval.*;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.user.context.CurrentUser;
 import com.motiveschina.erp.domain.sys.user.identity.DingDeptRepository;
 import com.motiveschina.erp.domain.sys.user.identity.DingUser;
@@ -97,12 +98,12 @@ public class ApprovalService {
         if (!ServiceUtils.getCurrentUser().isAnonymous()) {
             CurrentUser currentUser = ServiceUtils.getCurrentUser();
             DingUser dingUser = dingUserRepository.require(currentUser.getId());
-            DingApprovalTabType tabType = query.getTabType();
-            if (DingApprovalTabType.ALL == tabType) allExecutedUserIds = dingUser.getUserId();
-            else if (DingApprovalTabType.PENDING == tabType) waitExecutorUserIds = dingUser.getUserId();
-            else if (DingApprovalTabType.PROCESSED == tabType) executedUserIds = dingUser.getUserId();
-            else if (DingApprovalTabType.MY_INITIATED == tabType) originatorUserId = dingUser.getUserId();
-            else if (DingApprovalTabType.CC_TO_ME == tabType) ccUserId = dingUser.getUserId();
+            DingApprovalQuery.DingApprovalScope scope = query.getScope();
+            if (DingApprovalQuery.DingApprovalScope.ALL == scope) allExecutedUserIds = dingUser.getUserId();
+            else if (DingApprovalQuery.DingApprovalScope.PENDING == scope) waitExecutorUserIds = dingUser.getUserId();
+            else if (DingApprovalQuery.DingApprovalScope.PROCESSED == scope) executedUserIds = dingUser.getUserId();
+            else if (DingApprovalQuery.DingApprovalScope.MY_INITIATED == scope) originatorUserId = dingUser.getUserId();
+            else if (DingApprovalQuery.DingApprovalScope.CC_TO_ME == scope) ccUserId = dingUser.getUserId();
         }
         var spec = buildDingApprovalSpec(query.getProcessInstanceId(), query.getTitle(), query.getStatus(),
             dingProperties.getCode().getQuotation(), query.getBusinessId(), query.getNo(),
@@ -244,7 +245,7 @@ public class ApprovalService {
         if (approval.getBasicInfo() != null && approval.getBasicInfo().getId() != null) {
             dto.setBusinessOrderId(approval.getBasicInfo().getId());
             dto.setBusinessOrderNo(approval.getBasicInfo().getNo() != null ? approval.getBasicInfo().getNo().toString() : null);
-            dto.setBusinessOrderType(approval.getBasicInfo().getNo().getType());
+            dto.setBusinessOrderType(convertNoTypeToBusinessType(approval.getBasicInfo().getNo().getType()));
         }
         return dto;
     }
@@ -370,5 +371,13 @@ public class ApprovalService {
             .and(StringUtils.isNotBlank(executedUserIds), (root, q, b) -> b.isTrue(b.function("JSON_CONTAINS", Boolean.class, root.get(DingApproval.Fields.executedUserIds).as(String.class), b.literal("\"" + executedUserIds + "\""))))
             .and(StringUtils.isNotBlank(ccUserId), (root, q, b) -> b.isTrue(b.function("JSON_CONTAINS", Boolean.class, root.get(DingApproval.Fields.ccUserIds).as(String.class), b.literal("\"" + ccUserId + "\""))))
             .getSpec();
+    }
+
+    private String convertNoTypeToBusinessType(String noType) {
+        if (noType == null) return null;
+        if (noType.equals(DomainConstants.BIZ_MATERIAL_PURCHASE_CONTRACT)) return "PURCHASE_ORDER";
+        if (noType.equals(DomainConstants.BIZ_PRODUCTION_CONTRACT)) return "PRODUCTION_CONTRACT";
+        if (noType.equals(DomainConstants.BIZ_BULK_QUOTATION)) return "QUOTATION";
+        return noType;
     }
 }

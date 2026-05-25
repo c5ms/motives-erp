@@ -78,12 +78,10 @@ public class BulkQuotation extends AbstractDomainRoot {
     private String incoterms;
 
     public void review() {
-        AssertionUtils.must(this.status == BulkQuotationStatus.DRAFT, "报价单状态无效");
         this.status = BulkQuotationStatus.REVIEW;
     }
 
     public void effective() {
-        AssertionUtils.must(this.status == BulkQuotationStatus.REVIEW, "报价单状态无效");
         this.status = BulkQuotationStatus.EFFECTIVE;
     }
 
@@ -98,7 +96,6 @@ public class BulkQuotation extends AbstractDomainRoot {
     }
 
     public void submit() {
-        AssertionUtils.must(this.status == BulkQuotationStatus.DRAFT, "报价单状态无效");
         this.status = BulkQuotationStatus.EFFECTIVE;
     }
 
