@@ -66,6 +66,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+
+import com.motiveschina.erp.framework.utils.AmountUtil;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -85,7 +87,7 @@ public class PaymentRequestService {
     private static final BigDecimal ADVANCE_PAYMENT_RATIO_MULTIPLIER = new BigDecimal("100");
     /** payment_request_settlement_offset.offset_amount 落库与分摊计算保留小数位 */
     private static final int SETTLEMENT_OFFSET_AMOUNT_SCALE = 2;
-    private static final int SETTLEMENT_OFFSET_DIVIDE_SCALE = SETTLEMENT_OFFSET_AMOUNT_SCALE + 8;
+    private static final int SETTLEMENT_OFFSET_DIVIDE_SCALE = DomainConstants.CALCULATION_SCALE;
 
     private final PaymentRequestRepository paymentRequestRepository;
     private final PaymentRequestAdvanceOffsetRepository advanceOffsetRepository;
@@ -442,17 +444,11 @@ public class PaymentRequestService {
     }
 
     private BigDecimal roundMoney(BigDecimal v) {
-        if (v == null) {
-            return BigDecimal.ZERO;
-        }
-        return v.setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+        return AmountUtil.roundMoney(v);
     }
 
     private BigDecimal roundSettlementOffsetAmount(BigDecimal v) {
-        if (v == null) {
-            return BigDecimal.ZERO.setScale(SETTLEMENT_OFFSET_AMOUNT_SCALE, RoundingMode.HALF_UP);
-        }
-        return v.setScale(SETTLEMENT_OFFSET_AMOUNT_SCALE, RoundingMode.HALF_UP);
+        return AmountUtil.roundMoney(v);
     }
 
     private Map<Long, BigDecimal> settlementTotalsByContract(PaymentRequest pr) {
@@ -964,13 +960,14 @@ public class PaymentRequestService {
         if (contractTotal.compareTo(BigDecimal.ZERO) <= 0) {
             return null;
         }
-        BigDecimal ratio = payAmount
-            .divide(contractTotal, 4, RoundingMode.HALF_UP)
+        // 规则：金额先舍入到2位，比例计算中间精度用2位
+        BigDecimal ratio = AmountUtil.roundMoney(payAmount)
+            .divide(AmountUtil.roundMoney(contractTotal), DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP)
             .multiply(ADVANCE_PAYMENT_RATIO_MULTIPLIER)
-            .setScale(2, RoundingMode.HALF_UP);
+            .setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP);
         BigDecimal max = new BigDecimal("999.99");
         if (ratio.compareTo(BigDecimal.ZERO) < 0) {
-            return BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+            return BigDecimal.ZERO.setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP);
         }
         if (ratio.compareTo(max) > 0) {
             return max;
@@ -1093,8 +1090,9 @@ public class PaymentRequestService {
         BigDecimal total = deptFees.stream()
             .map(LogisticsBillRequestDept::getAmount)
             .filter(Objects::nonNull)
+            .map(this::roundMoney)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
-        paymentRequest.setTotalAmount(roundMoney(total));
+        paymentRequest.setTotalAmount(total);
     }
 
     @Transactional(readOnly = true)
@@ -1255,8 +1253,8 @@ public class PaymentRequestService {
         BigDecimal total = otherFees.stream()
             .map(OtherFee::getAmount)
             .filter(Objects::nonNull)
-            .reduce(BigDecimal.ZERO, BigDecimal::add)
-            .setScale(2, RoundingMode.HALF_UP);
+            .map(this::roundMoney)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
         paymentRequest.setTotalAmount(total);
     }
 

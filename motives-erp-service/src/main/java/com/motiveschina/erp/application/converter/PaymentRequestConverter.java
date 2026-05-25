@@ -78,6 +78,7 @@ import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.PayeeType;
 import com.motiveschina.erp.framework.core.DomainRoot;
 import com.motiveschina.erp.framework.core.action.ActionManager;
+import com.motiveschina.erp.framework.utils.AmountUtil;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
@@ -269,7 +270,7 @@ public class PaymentRequestConverter {
                 BigDecimal alloc = byMaterial.getOrDefault(r.getId(), BigDecimal.ZERO);
                 r.setAllocatedAdvanceOffsetAmount(alloc);
                 r.setNetPayableAfterAdvanceOffset(roundMoney(r.getTotalAmount()).subtract(alloc).max(BigDecimal.ZERO)
-                    .setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP));
+                    .setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP));
             }
         }
         if (dto.getProductionSettlements() != null) {
@@ -277,7 +278,7 @@ public class PaymentRequestConverter {
                 BigDecimal alloc = byProduction.getOrDefault(r.getId(), BigDecimal.ZERO);
                 r.setAllocatedAdvanceOffsetAmount(alloc);
                 r.setNetPayableAfterAdvanceOffset(roundMoney(r.getTotalAmount()).subtract(alloc).max(BigDecimal.ZERO)
-                    .setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP));
+                    .setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP));
             }
         }
     }
@@ -290,17 +291,11 @@ public class PaymentRequestConverter {
     }
 
     private BigDecimal roundMoney(BigDecimal v) {
-        if (v == null) {
-            return BigDecimal.ZERO;
-        }
-        return v.setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+        return AmountUtil.roundMoney(v);
     }
 
     private BigDecimal roundSettlementOffsetAmount(BigDecimal v) {
-        if (v == null) {
-            return BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
-        }
-        return v.setScale(2, RoundingMode.HALF_UP);
+        return AmountUtil.roundMoney(v);
     }
 
     private void distributeNetPayableForMaterial(List<PurchaseSettlementDto> settlements, Map<Long, BigDecimal> offsetByContract) {
@@ -491,6 +486,7 @@ public class PaymentRequestConverter {
                 group.setTotalSettledAmount(itemDtos.stream()
                     .map(MaterialBatchDto::getSettledAmount)
                     .filter(java.util.Objects::nonNull)
+                    .map(AmountUtil::roundMoney)
                     .reduce(BigDecimal.ZERO, BigDecimal::add));
             } else {
                 group.setItems(Collections.emptyList());

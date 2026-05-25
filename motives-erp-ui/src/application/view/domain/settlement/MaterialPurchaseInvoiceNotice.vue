@@ -242,6 +242,7 @@ type Notice = {
 
 const n = (v: unknown): number => (typeof v === 'number' && !Number.isNaN(v) ? v : 0);
 const s = (v: unknown): string => (v == null ? '' : String(v));
+const roundMoney = (v: number): number => Math.round(v * 100) / 100;
 
 const materialSpec = (m?: Partial<MaterialDto>) => ({
   invoiceName: s(m?.invoiceName),
@@ -282,7 +283,7 @@ const buildNotice = (settlement: PurchaseSettlementDto, c: PurchaseOrderDto | nu
   }
   const mainRows = [...mainMap.values()];
   const mainTotalQty = mainRows.reduce((sum, r) => sum + n(r.invoiceQty), 0);
-  const mainTotalAmount = mainRows.reduce((sum, r) => sum + n(r.amountWithTax), 0);
+  const mainTotalAmount = mainRows.reduce((sum, r) => sum + roundMoney(n(r.amountWithTax)), 0);
 
   const contractNo = s(c?.no);
   const contractRows: ContractRow[] = items.map((it: MaterialBatchDto) => {
@@ -303,7 +304,7 @@ const buildNotice = (settlement: PurchaseSettlementDto, c: PurchaseOrderDto | nu
     };
   });
   const contractTotalQty = contractRows.reduce((sum, r) => sum + n(r.storageQty), 0);
-  const contractTotalAmount = contractRows.reduce((sum, r) => sum + n(r.storageAmount), 0);
+  const contractTotalAmount = contractRows.reduce((sum, r) => sum + roundMoney(n(r.storageAmount)), 0);
 
   const deductionRows: DeductionRow[] = items.flatMap(it =>
     (it.fees ?? []).map(f => ({
@@ -312,7 +313,7 @@ const buildNotice = (settlement: PurchaseSettlementDto, c: PurchaseOrderDto | nu
       amount: n(f.amount),
     })),
   );
-  const deductionTotal = deductionRows.reduce((sum, r) => sum + n(r.amount), 0);
+  const deductionTotal = deductionRows.reduce((sum, r) => sum + roundMoney(n(r.amount)), 0);
 
   return {
     currency: c?.currency,

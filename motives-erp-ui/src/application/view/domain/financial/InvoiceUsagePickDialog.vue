@@ -59,12 +59,14 @@ const presetAllocMap = ref<Map<number, number>>(new Map());
 
 const moneyCn = (n?: number) => utils.formatter.money(n ?? 0, SystemConsts.invoice_cny_money);
 
+const roundMoney = (n: number): number => Math.round(Number(n) * 100) / 100;
+
 const selectedCount = computed(() => {
   return rows.value.filter(x => (usageMap[x.id!]?.usedAmount ?? 0) > 0).length;
 });
 
 const totalAmount = computed(() => {
-  return rows.value.reduce((sum, x) => sum + (usageMap[x.id!]?.usedAmount ?? 0), 0);
+  return rows.value.reduce((sum, x) => sum + roundMoney(usageMap[x.id!]?.usedAmount ?? 0), 0);
 });
 
 const getMaxUsedAmount = (row: InvoiceDto) => {

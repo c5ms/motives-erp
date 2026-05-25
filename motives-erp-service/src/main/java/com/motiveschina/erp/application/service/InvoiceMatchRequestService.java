@@ -20,6 +20,7 @@ import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
 import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import com.motiveschina.erp.framework.utils.AmountUtil;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
@@ -150,6 +151,7 @@ public class InvoiceMatchRequestService {
             .filter(Objects::nonNull)
             .map(MaterialBatch::getSettledAmount)
             .filter(Objects::nonNull)
+            .map(AmountUtil::roundMoney)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         entity.setSettlementTotalAmount(settlementTotalAmount);
         invoiceMatchRequestRepository.save(entity);
@@ -298,7 +300,11 @@ public class InvoiceMatchRequestService {
     private void calculateInvoiceAmount(InvoiceMatchRequest entity) {
         var ids = entity.getInvoiceIds() == null ? List.<Long>of() : entity.getInvoiceIds();
         var invoices = invoiceRepository.findAllById(ids);
-        entity.setInvoiceTotalAmount(invoices.stream().map(Invoice::getTotalAmount).reduce(BigDecimal.ZERO, BigDecimal::add));
+        entity.setInvoiceTotalAmount(invoices.stream()
+            .map(Invoice::getTotalAmount)
+            .filter(Objects::nonNull)
+            .map(AmountUtil::roundMoney)
+            .reduce(BigDecimal.ZERO, BigDecimal::add));
         invoiceMatchRequestRepository.save(entity);
     }
 
@@ -359,6 +365,7 @@ public class InvoiceMatchRequestService {
                 .flatMap(item -> item.getInvoiceDetails().stream())
                 .map(InvoiceUsageDetail::getUsedAmountWithTax)
                 .filter(Objects::nonNull)
+                .map(AmountUtil::roundMoney)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
             financialManager.syncInvoiceInfoFromMatch(entry.getKey(), invoiceIds, invoicedAmount);

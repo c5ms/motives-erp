@@ -70,6 +70,9 @@ import MaterialInboundLedgerMgr from "@/application/view/manager/MaterialInbound
 import MaterialIntercompanyLedgerMgr from "@/application/view/manager/MaterialIntercompanyLedgerMgr.vue";
 import BulkCostMgr from "@/application/view/manager/BulkCostMgr.vue";
 import FinancialCostReport from "@/application/view/manager/FinancialCostReport.vue";
+import DomesticShipmentCostReport from "@/application/view/manager/DomesticShipmentCostReport.vue";
+import OverseasShipmentCostReport from "@/application/view/manager/OverseasShipmentCostReport.vue";
+import AmoebaConsolidatedCostReport from "@/application/view/manager/AmoebaConsolidatedCostReport.vue";
 import PaymentRequestMgr from "@/application/view/manager/PaymentRequestMgr.vue";
 import GarmentInvoiceCounterpartMgr from "@/application/view/manager/GarmentInvoiceCounterpartMgr.vue";
 import GarmentInvoiceCounterpartEdit from "@/application/view/domain/financial/GarmentInvoiceCounterpartEdit.vue";
@@ -203,6 +206,9 @@ export default createApplication({
         {label: "跨公司台账", name: SystemPages.material_intercompany_ledger_mgr, path: "/MaterialIntercompanyLedgerMgr", component: MaterialIntercompanyLedgerMgr},
         {label: "走货成本单", name: SystemPages.bulk_shipment_cost_mgr, path: "/BulkCostMgr", component: BulkCostMgr},
         {label: "财务成本表", name: SystemPages.financial_cost_report, path: "/FinancialCostReport", component: FinancialCostReport},
+        {label: "国内走货成本报表", name: SystemPages.domestic_shipment_cost_report, path: "/DomesticShipmentCostReport", component: DomesticShipmentCostReport},
+        {label: "国外走货成本报表", name: SystemPages.overseas_shipment_cost_report, path: "/OverseasShipmentCostReport", component: OverseasShipmentCostReport},
+        {label: "阿米巴成本报表", name: SystemPages.amoeba_consolidated_cost_report, path: "/AmoebaConsolidatedCostReport", component: AmoebaConsolidatedCostReport},
         {label: "物流账单", name: SystemPages.logistics_bill_request_mgr, path: "/LogisticsBillRequestMgr", component: LogisticsBillRequestMgr},
         {label: "费用登记", name: SystemPages.other_fee_mgr, path: "/OtherFeeMgr", component: OtherFeeMgr},
         {label: "发票单据", name: SystemPages.invoice_mgr, path: "/InvoiceMgr", component: InvoiceMgr},

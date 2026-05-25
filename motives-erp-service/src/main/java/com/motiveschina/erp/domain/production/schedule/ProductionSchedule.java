@@ -11,6 +11,7 @@ import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import com.motiveschina.erp.framework.utils.AmountUtil;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -275,8 +276,8 @@ public class ProductionSchedule extends AbstractDomainRoot {
                 .setScale(DomainConstants.DECIMAL_SCALE, java.math.RoundingMode.HALF_UP);
             var extraAmount = this.fees != null ? this.fees.stream()
                 .map(ProductionContractFee::getAmount)
-                .reduce(BigDecimal.ZERO, BigDecimal::add)
-                .setScale(DomainConstants.DECIMAL_SCALE, java.math.RoundingMode.HALF_UP) : BigDecimal.ZERO;
+                .map(AmountUtil::roundMoney)
+                .reduce(BigDecimal.ZERO, BigDecimal::add) : BigDecimal.ZERO;
 
             this.setProductionAmount(productionAmount);
             this.setExtraAmount(extraAmount);

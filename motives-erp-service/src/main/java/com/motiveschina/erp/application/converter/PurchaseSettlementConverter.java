@@ -28,6 +28,7 @@ import com.motiveschina.erp.domain.material.receive.MaterialReceiptRepository;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeRepository;
 import com.motiveschina.erp.application.converter.OtherFeeConverter;
 import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlement;
+import com.motiveschina.erp.framework.utils.AmountUtil;
 import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlementFee;
 import com.motiveschina.erp.framework.core.DomainRoot;
 import com.motiveschina.erp.framework.core.action.ActionManager;
@@ -168,6 +169,7 @@ public class PurchaseSettlementConverter {
                 group.setTotalSettledAmount(itemDtos.stream()
                     .map(MaterialBatchDto::getSettledAmount)
                     .filter(java.util.Objects::nonNull)
+                    .map(AmountUtil::roundMoney)
                     .reduce(BigDecimal.ZERO, BigDecimal::add));
             } else {
                 group.setItems(Collections.emptyList());

@@ -72,10 +72,12 @@ const shipments = ref<ShipmentWithAllocate[]>([]);
 const saving = ref(false);
 const loading = ref(false);
 
+const roundMoney = (n: number): number => Math.round(Number(n) * 100) / 100;
+
 const totalAmount = computed(() => props.otherFee?.amount ?? 0);
 const allocatedAmount = computed(() => props.otherFee?.allocatedAmount ?? 0);
 const unallocatedAmount = computed(() => totalAmount.value - allocatedAmount.value);
-const totalAllocated = computed(() => shipments.value.reduce((sum, b) => sum + (b.allocateAmount ?? 0), 0));
+const totalAllocated = computed(() => shipments.value.reduce((sum, b) => sum + roundMoney(b.allocateAmount ?? 0), 0));
 const isExactAllocated = computed(() => totalAllocated.value === totalAmount.value);
 const formatDifference = () => {
   const diff = totalAmount.value - totalAllocated.value;

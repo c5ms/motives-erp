@@ -14,6 +14,7 @@ import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
 import com.motiveschina.erp.domain.material.shipment.MaterialShipmentRepository;
 import com.motiveschina.erp.domain.sys.exchange.ExchangeRate;
 import com.motiveschina.erp.domain.sys.exchange.ExchangeRateRepository;
+import com.motiveschina.erp.framework.utils.AmountUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -101,10 +102,10 @@ public class LogisticsFeeAllocator {
 
                 BigDecimal share;
                 if (i == shipments.size() - 1) {
-                    share = fee.getExpectedAmount().subtract(allocated).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+                    share = AmountUtil.roundMoney(fee.getExpectedAmount().subtract(allocated));
                 } else {
-                    share = fee.getExpectedAmount().multiply(weight)
-                        .divide(totalWeight, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+                    share = AmountUtil.roundMoney(AmountUtil.roundMoney(fee.getExpectedAmount()).multiply(weight)
+                        .divide(totalWeight, DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP));
                     allocated = allocated.add(share);
                 }
 
@@ -126,7 +127,7 @@ public class LogisticsFeeAllocator {
                     shareUsd = share;
                     shipmentCostUsdMap.merge(shipment.getId(), shareUsd, BigDecimal::add);
                 } else if (usdRate != null && usdRate.compareTo(BigDecimal.ZERO) > 0) {
-                    shareUsd = share.divide(usdRate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+                    shareUsd = AmountUtil.roundMoney(share.divide(usdRate, DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP));
                     shipmentCostUsdMap.merge(shipment.getId(), shareUsd, BigDecimal::add);
                 }
                 // 规则：汇率不可用时跳过美元金额汇总，原币金额正常汇总
@@ -138,8 +139,8 @@ public class LogisticsFeeAllocator {
 
         // 规则：写入出运明细的运输成本字段
         for (var shipment : shipments) {
-            var cost = shipmentCostMap.getOrDefault(shipment.getId(), BigDecimal.ZERO);
-            var costUsd = shipmentCostUsdMap.getOrDefault(shipment.getId(), BigDecimal.ZERO);
+            var cost = AmountUtil.roundMoney(shipmentCostMap.getOrDefault(shipment.getId(), BigDecimal.ZERO));
+            var costUsd = AmountUtil.roundMoney(shipmentCostUsdMap.getOrDefault(shipment.getId(), BigDecimal.ZERO));
             shipment.setShippingCost(cost);
             shipment.setShippingCostUsd(costUsd);
         }
@@ -197,10 +198,10 @@ public class LogisticsFeeAllocator {
 
                 BigDecimal share;
                 if (i == shipments.size() - 1) {
-                    share = fee.getExpectedAmount().subtract(allocated).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+                    share = AmountUtil.roundMoney(fee.getExpectedAmount().subtract(allocated));
                 } else {
-                    share = fee.getExpectedAmount().multiply(weight)
-                        .divide(totalWeight, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+                    share = AmountUtil.roundMoney(AmountUtil.roundMoney(fee.getExpectedAmount()).multiply(weight)
+                        .divide(totalWeight, DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP));
                     allocated = allocated.add(share);
                 }
 
@@ -222,7 +223,7 @@ public class LogisticsFeeAllocator {
                     shareUsd = share;
                     shipmentCostUsdMap.merge(shipment.getId(), shareUsd, BigDecimal::add);
                 } else if (usdRate != null && usdRate.compareTo(BigDecimal.ZERO) > 0) {
-                    shareUsd = share.divide(usdRate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+                    shareUsd = AmountUtil.roundMoney(share.divide(usdRate, DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP));
                     shipmentCostUsdMap.merge(shipment.getId(), shareUsd, BigDecimal::add);
                 }
                 // 规则：汇率不可用时跳过美元金额汇总，原币金额正常汇总
@@ -234,8 +235,8 @@ public class LogisticsFeeAllocator {
 
         // 规则：写入出运明细的运输成本字段
         for (var shipment : shipments) {
-            var cost = shipmentCostMap.getOrDefault(shipment.getId(), BigDecimal.ZERO);
-            var costUsd = shipmentCostUsdMap.getOrDefault(shipment.getId(), BigDecimal.ZERO);
+            var cost = AmountUtil.roundMoney(shipmentCostMap.getOrDefault(shipment.getId(), BigDecimal.ZERO));
+            var costUsd = AmountUtil.roundMoney(shipmentCostUsdMap.getOrDefault(shipment.getId(), BigDecimal.ZERO));
             shipment.setAllocatedShippingCost(cost);
             shipment.setAllocatedShippingCostUsd(costUsd);
         }

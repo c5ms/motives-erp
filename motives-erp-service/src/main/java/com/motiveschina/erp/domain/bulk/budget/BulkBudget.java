@@ -9,6 +9,7 @@ import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import com.motiveschina.erp.framework.utils.AmountUtil;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -91,11 +92,13 @@ public class BulkBudget extends AbstractDomainRoot {
         this.fabricFee = this.materials.stream()
             .filter(m -> m.getCategory() == MaterialCategory.FABRIC)
             .map(BulkBudgetMaterial::getAmountIncludingTax)
+            .map(AmountUtil::roundMoney)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         this.accessoryFee = this.materials.stream()
             .filter(m -> m.getCategory() == MaterialCategory.ACCESSORY)
             .map(BulkBudgetMaterial::getAmountIncludingTax)
+            .map(AmountUtil::roundMoney)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         for (var item : items) {

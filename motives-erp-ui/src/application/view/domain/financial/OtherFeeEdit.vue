@@ -314,8 +314,10 @@ const feeSummaryMethod = ({ columns, data }: { columns: any[]; data: OtherFeeDto
       sums[index] = '合计';
       return;
     }
+    const roundMoney = (n: number): number => Math.round(Number(n) * 100) / 100;
+
     if (column.property === 'amount') {
-      const total = data.reduce((sum, row) => sum + (row.amount || 0), 0);
+      const total = data.reduce((sum, row) => sum + roundMoney(row.amount || 0), 0);
       sums[index] = formatMoney(total, props.editor.data?.currency);
     } else {
       sums[index] = '';

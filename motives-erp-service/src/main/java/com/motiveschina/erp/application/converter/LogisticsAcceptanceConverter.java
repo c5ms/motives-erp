@@ -17,6 +17,7 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
+import com.motiveschina.erp.framework.utils.AmountUtil;
 
 @Component
 @RequiredArgsConstructor
@@ -56,6 +57,7 @@ public class LogisticsAcceptanceConverter {
         return shipments.stream()
             .map(MaterialShipment::getTotalAmount)
             .filter(Objects::nonNull)
+            .map(AmountUtil::roundMoney)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 

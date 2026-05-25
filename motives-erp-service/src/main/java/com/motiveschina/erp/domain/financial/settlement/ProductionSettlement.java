@@ -14,6 +14,7 @@ import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import com.motiveschina.erp.framework.utils.AmountUtil;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -159,6 +160,7 @@ public class ProductionSettlement extends AbstractDomainRoot {
                 .filter(f -> this.contractFeeIds.contains(f.getId()))
                 .map(ProductionContractFee::getAmount)
                 .filter(Objects::nonNull)
+                .map(AmountUtil::roundMoney)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         }
 

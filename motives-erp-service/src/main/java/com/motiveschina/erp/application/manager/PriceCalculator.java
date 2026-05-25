@@ -17,6 +17,7 @@ import com.motiveschina.erp.domain.sys.tax.TariffRateList;
 import com.motiveschina.erp.domain.sys.tax.TariffRateeProvider;
 import com.motiveschina.erp.domain.core.model.CustomsProgress;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import com.motiveschina.erp.framework.utils.AmountUtil;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
@@ -324,7 +325,7 @@ public class PriceCalculator {
 
         var totalCostUsd = materialCosts.stream()
             .filter(mc -> AssertionUtils.hasTheSameId(mc.getBulkShipment(), shipment))
-            .map(mc -> NumberUtil.nullToZero(mc.getConsumeAmountUsd()))
+            .map(mc -> AmountUtil.roundMoney(NumberUtil.nullToZero(mc.getConsumeAmountUsd())))
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         if (NumberUtil.isLessOrEqual(totalCostUsd, BigDecimal.ZERO)) return null;

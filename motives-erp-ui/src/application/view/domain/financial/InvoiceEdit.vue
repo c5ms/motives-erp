@@ -199,9 +199,11 @@ const surplusClass = computed(() => {
   return surplus <= 0 ? 'text-green-600' : 'text-orange-600';
 });
 
+const roundMoney = (n: number): number => Math.round(Number(n) * 100) / 100;
+
 const usageCount = computed(() => props.editor.data?.usageDetails?.length ?? 0);
 
 const totalUsedAmount = computed(() => {
-  return (props.editor.data?.usageDetails ?? []).reduce((sum, d) => sum + (d.usedAmountWithTax ?? 0), 0);
+  return (props.editor.data?.usageDetails ?? []).reduce((sum, d) => sum + roundMoney(d.usedAmountWithTax ?? 0), 0);
 });
 </script>

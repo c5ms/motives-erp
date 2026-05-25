@@ -12,6 +12,7 @@ import com.motiveschina.erp.domain.purchase.order.PurchaseOrderFee;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import com.motiveschina.erp.framework.utils.AmountUtil;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -112,7 +113,7 @@ public class PurchaseSettlement extends AbstractDomainRoot {
             for (var receipt : receipts) {
                 if (CollUtil.isNotEmpty(receipt.getItems())) {
                     itemsAmount = itemsAmount.add(receipt.getItems().stream()
-                        .map(item -> NumberUtil.add(item.getSettledAmount(), item.getTotalFeeAmount(), item.getAllocatedFeeAmount()))
+                        .map(item -> AmountUtil.roundMoney(NumberUtil.add(item.getSettledAmount(), item.getTotalFeeAmount(), item.getAllocatedFeeAmount())))
                         .filter(Objects::nonNull)
                         .reduce(BigDecimal.ZERO, BigDecimal::add));
                 }
@@ -125,6 +126,7 @@ public class PurchaseSettlement extends AbstractDomainRoot {
                 .filter(f -> this.contractFeeIds.contains(f.getId()))
                 .map(PurchaseOrderFee::getAmount)
                 .filter(Objects::nonNull)
+                .map(AmountUtil::roundMoney)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         }
 
@@ -133,6 +135,7 @@ public class PurchaseSettlement extends AbstractDomainRoot {
             settlementFeeAmount = this.settlementFees.stream()
                 .map(PurchaseSettlementFee::getAmount)
                 .filter(Objects::nonNull)
+                .map(AmountUtil::roundMoney)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         }
 

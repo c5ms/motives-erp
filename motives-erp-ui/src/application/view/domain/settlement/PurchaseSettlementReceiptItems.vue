@@ -126,8 +126,10 @@ const settlementId = computed(() => props.settlement?.id ?? 0);
 const contractId = computed(() => props.settlement?.purchaseOrderId ?? 0);
 const currency = computed(() => props.settlement?.purchaseOrder?.currency ?? '');
 
+const roundMoney = (n: number): number => Math.round(Number(n) * 100) / 100;
+
 const settledAmountSummary = computed(() => {
-  return items.value.reduce((sum, row) => sum + (row.settledAmount ?? 0), 0);
+  return items.value.reduce((sum, row) => sum + roundMoney(row.settledAmount ?? 0), 0);
 });
 
 const loadItems = async () => {

@@ -309,10 +309,12 @@ const showAdvanceOffsetSummary = computed(() => {
   return detail.data?.biz === 'PURCHASE' || detail.data?.biz === 'PRODUCTION';
 });
 
+const roundMoney = (n: number): number => Math.round(Number(n) * 100) / 100;
+
 const advanceOffsetTotalAmount = computed(() => {
   const raw = detail.data?.advanceOffsetTotalAmount;
   if (raw != null && raw !== undefined) return Number(raw);
-  return (detail.data?.advanceOffsets ?? []).reduce((s, o) => s + Number(o.amount ?? 0), 0);
+  return (detail.data?.advanceOffsets ?? []).reduce((s, o) => s + roundMoney(Number(o.amount ?? 0)), 0);
 });
 
 const contractNo = computed(() => {
@@ -372,11 +374,11 @@ const handleSubmit = async () => {
     for (const g of groups) {
       if (!g.eligibleAdvances?.length) continue;
       const need = Number(g.settlementTotalAmount ?? 0);
-      const poolFromAdvances = (g.eligibleAdvances ?? []).reduce((s, a) => s + (Number(a.advanceRemainingAmount ?? a.totalAmount) || 0), 0);
+      const poolFromAdvances = (g.eligibleAdvances ?? []).reduce((s, a) => s + roundMoney(Number(a.advanceRemainingAmount ?? a.totalAmount) || 0), 0);
       const pool = g.eligiblePrepaymentTotalAmount ?? poolFromAdvances;
       const expected = g.expectedOffsetTotalAmount ?? expectedAdvanceOffsetTotal(need, pool);
       const biz = detail.data?.biz;
-      const sum = (detail.data?.advanceOffsets ?? []).filter(o => (biz === 'PURCHASE' ? o.advancePurchaseOrderId === g.contractId : o.advanceProductionContractId === g.contractId)).reduce((s, r) => s + (Number(r.amount) || 0), 0);
+      const sum = (detail.data?.advanceOffsets ?? []).filter(o => (biz === 'PURCHASE' ? o.advancePurchaseOrderId === g.contractId : o.advanceProductionContractId === g.contractId)).reduce((s, r) => s + roundMoney(Number(r.amount) || 0), 0);
       if (!moneyAmountEquals(sum, expected)) {
         const zeroHint = expected === 0 ? '。应抵扣为 0 时，表示本合同下「已付款」预付款的剩余可抵扣合计为 0（或无可抵预付），此时已抵扣也应为 0' : '';
         Notifier.messageWarning(`合同「${g.contractNo ?? g.contractId}」预付款抵扣须满足规则（应抵扣 ${expected}）${zeroHint}，请保存后再提交`);

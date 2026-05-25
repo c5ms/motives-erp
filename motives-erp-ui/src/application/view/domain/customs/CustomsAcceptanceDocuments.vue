@@ -163,9 +163,11 @@ const getTabLabel = (row: CustomsAcceptanceFileDto) => {
   return row.goodType === 'BULK' ? row.groupEmlNo || row.invoiceNo || `报关单${row.id}` : row.invoiceNo || `报关单${row.id}`;
 };
 
+const roundMoney = (n: number): number => Math.round(Number(n) * 100) / 100;
+
 const getSummaryAmount = (index: number) => {
   const goods = previewData.value[index]?.head?.cusDeclareGoods || [];
-  return goods.reduce((sum, g) => sum + (Number(g.declPriceTotal) || 0), 0).toFixed(2);
+  return goods.reduce((sum, g) => sum + roundMoney(Number(g.declPriceTotal) || 0), 0).toFixed(2);
 };
 
 const formatFee = (mark?: string, rate?: number, curr?: string) => {

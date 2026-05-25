@@ -20,6 +20,7 @@ import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.user.identity.DingDeptRepository;
 import com.motiveschina.erp.domain.sys.user.identity.DingUserRepository;
 import com.motiveschina.erp.framework.core.Specifications;
+import com.motiveschina.erp.framework.utils.AmountUtil;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
@@ -124,12 +125,12 @@ public class FinancialCostReportService {
         report.setItems(items);
         report.setCompanies(getAllCompanies());
         report.setTotalShipQuantity(items.stream().mapToInt(i -> NumberUtil.nullToZero(i.getShipQuantity())).sum());
-        report.setTotalMaterialCostUsd(items.stream().map(i -> NumberUtil.nullToZero(i.getMaterialCostUsd())).reduce(BigDecimal.ZERO, BigDecimal::add));
-        report.setTotalProcessingCostUsd(items.stream().map(i -> NumberUtil.nullToZero(i.getProcessingCostUsd())).reduce(BigDecimal.ZERO, BigDecimal::add));
-        report.setTotalShippingCostUsd(items.stream().map(i -> NumberUtil.nullToZero(i.getShippingCostUsd())).reduce(BigDecimal.ZERO, BigDecimal::add));
-        report.setTotalCostUsd(items.stream().map(i -> NumberUtil.nullToZero(i.getTotalCostUsd())).reduce(BigDecimal.ZERO, BigDecimal::add));
-        report.setTotalForeignExchange(items.stream().map(i -> NumberUtil.nullToZero(i.getForeignExchangeAmountUsd())).reduce(BigDecimal.ZERO, BigDecimal::add));
-        report.setTotalProfit(items.stream().map(i -> NumberUtil.nullToZero(i.getProfitUsd())).reduce(BigDecimal.ZERO, BigDecimal::add));
+        report.setTotalMaterialCostUsd(items.stream().map(i -> AmountUtil.roundMoney(NumberUtil.nullToZero(i.getMaterialCostUsd()))).reduce(BigDecimal.ZERO, BigDecimal::add));
+        report.setTotalProcessingCostUsd(items.stream().map(i -> AmountUtil.roundMoney(NumberUtil.nullToZero(i.getProcessingCostUsd()))).reduce(BigDecimal.ZERO, BigDecimal::add));
+        report.setTotalShippingCostUsd(items.stream().map(i -> AmountUtil.roundMoney(NumberUtil.nullToZero(i.getShippingCostUsd()))).reduce(BigDecimal.ZERO, BigDecimal::add));
+        report.setTotalCostUsd(items.stream().map(i -> AmountUtil.roundMoney(NumberUtil.nullToZero(i.getTotalCostUsd()))).reduce(BigDecimal.ZERO, BigDecimal::add));
+        report.setTotalForeignExchange(items.stream().map(i -> AmountUtil.roundMoney(NumberUtil.nullToZero(i.getForeignExchangeAmountUsd()))).reduce(BigDecimal.ZERO, BigDecimal::add));
+        report.setTotalProfit(items.stream().map(i -> AmountUtil.roundMoney(NumberUtil.nullToZero(i.getProfitUsd()))).reduce(BigDecimal.ZERO, BigDecimal::add));
         return report;
     }
 

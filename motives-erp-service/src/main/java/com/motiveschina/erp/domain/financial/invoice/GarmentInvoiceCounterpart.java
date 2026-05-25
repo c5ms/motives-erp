@@ -10,6 +10,7 @@ import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import com.motiveschina.erp.framework.utils.AmountUtil;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -96,6 +97,7 @@ public class GarmentInvoiceCounterpart extends AbstractDomainRoot {
         this.materialTotalAmount = items.stream()
             .map(GarmentInvoiceCounterpartItem::getCounterpartAmount)
             .filter(amount -> amount != null)
+            .map(AmountUtil::roundMoney)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         this.counterpartAmount = materialTotalAmount.add(

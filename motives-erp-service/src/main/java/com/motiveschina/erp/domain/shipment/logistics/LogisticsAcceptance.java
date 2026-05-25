@@ -10,6 +10,7 @@ import com.motiveschina.erp.domain.shipment.order.ShipmentOrder;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import com.motiveschina.erp.framework.utils.AmountUtil;
 import io.hypersistence.utils.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -162,6 +163,7 @@ public class LogisticsAcceptance extends AbstractDomainRoot {
         return this.fees.stream()
             .map(LogisticsFee::getExpectedAmount)
             .filter(Objects::nonNull)
+            .map(AmountUtil::roundMoney)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 

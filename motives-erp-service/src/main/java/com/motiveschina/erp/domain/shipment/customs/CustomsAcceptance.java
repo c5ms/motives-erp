@@ -10,6 +10,7 @@ import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import com.motiveschina.erp.framework.utils.AmountUtil;
 import io.hypersistence.utils.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -144,6 +145,7 @@ public class CustomsAcceptance extends AbstractDomainRoot {
         this.totalValue = shipmentOrders.stream()
             .map(ShipmentOrder::getTotalValue)
             .filter(Objects::nonNull)
+            .map(AmountUtil::roundMoney)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         this.totalContainerQuantity = shipmentOrders.stream()
             .map(ShipmentOrder::getContainerQuantity)

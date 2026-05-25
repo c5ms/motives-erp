@@ -303,11 +303,13 @@ const getCompanyCost = (row: FinancialCostReportItemDto, companyId: number, cost
   return row.companyShippingCosts?.find((c: CompanyShippingCost) => c.companyId === companyId && c.feeTypeCate === costType)
 }
 
+const roundMoney = (n: number): number => Math.round(Number(n) * 100) / 100;
+
 const getCompanyShippingCost = (row: FinancialCostReportItemDto, companyId: number, goodType: string, feeTypeCate?: string) => {
   if (feeTypeCate) {
     return row.companyShippingCosts?.find(c => c.companyId === companyId && c.goodType === goodType && c.feeTypeCate === feeTypeCate)?.amountUsd
   }
-  return row.companyShippingCosts?.filter(c => c.companyId === companyId && c.goodType === goodType).reduce((sum, c) => sum + (c.amountUsd ?? 0), 0)
+  return row.companyShippingCosts?.filter(c => c.companyId === companyId && c.goodType === goodType).reduce((sum, c) => sum + roundMoney(c.amountUsd ?? 0), 0)
 }
 
 const formatExchangeRates = (row: FinancialCostReportItemDto) => {

@@ -74,11 +74,13 @@ const batches = ref<BatchWithAllocate[]>([]);
 const saving = ref(false);
 const loading = ref(false);
 
+const roundMoney = (n: number): number => Math.round(Number(n) * 100) / 100;
+
 const currency = computed(() => props.otherFee?.currency ?? '');
 const totalAmount = computed(() => props.otherFee?.amount ?? 0);
 const allocatedAmount = computed(() => props.otherFee?.allocatedAmount ?? 0);
 const unallocatedAmount = computed(() => totalAmount.value - allocatedAmount.value);
-const totalAllocated = computed(() => batches.value.reduce((sum: number, b: BatchWithAllocate) => sum + (b.allocateAmount ?? 0), 0));
+const totalAllocated = computed(() => batches.value.reduce((sum: number, b) => sum + roundMoney(b.allocateAmount ?? 0), 0));
 const isExactAllocated = computed(() => totalAllocated.value === totalAmount.value);
 const formatDifference = () => {
   const diff = totalAmount.value - totalAllocated.value;

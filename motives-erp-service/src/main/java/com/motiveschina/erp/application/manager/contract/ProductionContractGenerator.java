@@ -164,9 +164,8 @@ public class ProductionContractGenerator {
                         Collectors.toList(),
                         fees -> {
                             BigDecimal totalAmount = fees.stream()
-                                .map(fee -> fee.getAmount() != null ? fee.getAmount() : BigDecimal.ZERO)
-                                .reduce(BigDecimal.ZERO, BigDecimal::add)
-                                .setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+                                .map(fee -> AmountUtil.roundMoney(fee.getAmount() != null ? fee.getAmount() : BigDecimal.ZERO))
+                                .reduce(BigDecimal.ZERO, BigDecimal::add);
                             String remark = fees.stream()
                                 .map(ProductionContractFee::getRemark)
                                 .filter(StringUtils::isNotBlank)

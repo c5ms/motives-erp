@@ -426,8 +426,10 @@ const summaryMethod = ({ columns, data }: any) => {
       sums[index] = '';
       return;
     }
+    const roundMoney = (n: number): number => Math.round(Number(n) * 100) / 100;
+
     if (column.property === 'amount') {
-      const totalAmount = data.reduce((sum: number, row: any) => sum + (row.amount ?? 0), 0);
+      const totalAmount = data.reduce((sum: number, row: any) => sum + roundMoney(row.amount ?? 0), 0);
       sums[index] = utils.formatter.money(totalAmount, {
         currency: detail.data?.currency || SystemConsts.currency_usd,
       });

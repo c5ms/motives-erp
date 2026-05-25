@@ -25,6 +25,7 @@ import com.motiveschina.erp.domain.core.model.Region;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import com.motiveschina.erp.framework.utils.AmountUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -815,7 +816,7 @@ public class ProfitManager {
     private BigDecimal sumDomesticCosts(List<ShipmentCostLedger> costLedgers) {
         return costLedgers.stream()
             .filter(c -> c.getOwnerRegion() == Region.DOMESTIC)
-            .map(c -> c.getAmountUsd() != null ? c.getAmountUsd() : BigDecimal.ZERO)
+            .map(c -> AmountUtil.roundMoney(c.getAmountUsd() != null ? c.getAmountUsd() : BigDecimal.ZERO))
             .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
@@ -828,7 +829,7 @@ public class ProfitManager {
     private BigDecimal sumOverseasCosts(List<ShipmentCostLedger> costLedgers) {
         return costLedgers.stream()
             .filter(c -> c.getOwnerRegion() == Region.OVERSEAS)
-            .map(c -> c.getAmountUsd() != null ? c.getAmountUsd() : BigDecimal.ZERO)
+            .map(c -> AmountUtil.roundMoney(c.getAmountUsd() != null ? c.getAmountUsd() : BigDecimal.ZERO))
             .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
@@ -840,7 +841,7 @@ public class ProfitManager {
      */
     private BigDecimal sumAllCosts(List<ShipmentCostLedger> costLedgers) {
         return costLedgers.stream()
-            .map(c -> c.getAmountUsd() != null ? c.getAmountUsd() : BigDecimal.ZERO)
+            .map(c -> AmountUtil.roundMoney(c.getAmountUsd() != null ? c.getAmountUsd() : BigDecimal.ZERO))
             .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 

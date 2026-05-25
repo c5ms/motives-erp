@@ -29,8 +29,8 @@
       <el-table-column align="right" label="出货数量" prop="shipQuantity" width="80" />
       <el-table-column align="right" label="结算单价" width="100">
         <template #default="{ row }">
-          <el-input-number v-if="isEditing(row.id)" v-model="row.settledUnitPrice" :controls="false" :precision="4" size="small" @change="handleItemChange(row)" />
-          <span v-else class="font-semibold">{{ utils.formatter.money(row.settledUnitPrice, { digits: 4 }) }}</span>
+          <el-input-number v-if="isEditing(row.id)" v-model="row.settledUnitPrice" :controls="false" :precision="2" size="small" @change="handleItemChange(row)" />
+          <span v-else class="font-semibold">{{ utils.formatter.money(row.settledUnitPrice) }}</span>
         </template>
       </el-table-column>
       <el-table-column align="right" label="结算金额" width="100">
@@ -103,7 +103,7 @@
         <el-table-column align="right" label="出货数量" prop="shipQuantity" width="100" />
         <el-table-column align="right" label="排产单价" width="100">
           <template #default="{ row }">
-            {{ utils.formatter.money(row.productionSchedule?.unitPrice, { digits: 4 }) }}
+            {{ utils.formatter.money(row.productionSchedule?.unitPrice) }}
           </template>
         </el-table-column>
         <el-table-column align="right" label="预估金额" width="100">
@@ -183,8 +183,10 @@ const addingShipments = ref(false);
 const feeEditorVisible = ref(false);
 const currentShipment = ref<BulkShipmentDto | null>(null);
 
+const roundMoney = (n: number): number => Math.round(Number(n) * 100) / 100;
+
 const totalSettledAmount = computed(() => {
-  return shipments.value.reduce((sum, s) => sum + (s.settledAmount || 0), 0);
+  return shipments.value.reduce((sum, s) => sum + roundMoney(s.settledAmount || 0), 0);
 });
 
 const loadShipments = async () => {
@@ -217,7 +219,7 @@ const selectedQuantityTotal = computed(() => {
 });
 
 const selectedAmountTotal = computed(() => {
-  return availableShipments.value.filter(s => selectedShipmentIds.value.includes(s.id!)).reduce((sum, s) => sum + (calcEstimatedAmount(s) || 0), 0);
+  return availableShipments.value.filter(s => selectedShipmentIds.value.includes(s.id!)).reduce((sum, s) => sum + roundMoney(calcEstimatedAmount(s) || 0), 0);
 });
 
 const isEditing = (shipmentId?: number) => shipmentId != null && editingShipmentIds.value.has(shipmentId);

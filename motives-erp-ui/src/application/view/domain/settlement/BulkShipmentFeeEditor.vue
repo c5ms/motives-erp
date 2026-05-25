@@ -82,10 +82,12 @@ const dialogTitle = computed(() => {
   return `扣补款 - ${styleNo}`;
 });
 
+const roundMoney = (n: number): number => Math.round(Number(n) * 100) / 100;
+
 const feeTypeOptions = computed(() => [{ label: '请选择', value: '' }, ...SysDictionary.FeeType.entries.map(e => ({ label: e.label, value: e.code }))]);
 
 const feeSummary = computed(() => {
-  return editableItems.filter(r => !r.isDeleted).reduce((sum, r) => sum + (r.item.amount ?? 0), 0);
+  return editableItems.filter(r => !r.isDeleted).reduce((sum, r) => sum + roundMoney(r.item.amount ?? 0), 0);
 });
 
 watch(

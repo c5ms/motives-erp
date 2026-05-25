@@ -55,10 +55,12 @@ const emits = defineEmits<{ (e: 'changed'): void }>();
 
 const { contractFees, contractFeeIds, canEdit } = toRefs(props);
 
+const roundMoney = (n: number): number => Math.round(Number(n) * 100) / 100;
+
 const selectedContractFeeIds = ref<number[]>([]);
 
 const totalAmount = computed(() => {
-  return contractFees.value?.filter(f => selectedContractFeeIds.value.includes(f.id!)).reduce((sum, f) => sum + (f.amount ?? 0), 0) ?? 0;
+  return contractFees.value?.filter(f => selectedContractFeeIds.value.includes(f.id!)).reduce((sum, f) => sum + roundMoney(f.amount ?? 0), 0) ?? 0;
 });
 
 watch(

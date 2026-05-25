@@ -1,0 +1,34 @@
+export interface DomesticShipmentCostReportItemDto {
+  id?: number;
+  shipmentId?: number;
+  shipmentCostId?: number;
+  costId?: number;
+  costNo?: string;
+  budgetId?: number;
+  budgetNo?: string;
+  costCreateBy?: number;
+  costCreateByName?: string;
+  costCreateByDeptName?: string;
+  customerId?: number;
+  customerShortName?: string;
+  styleId?: number;
+  styleNo?: string;
+  invoiceNo?: string;
+  orderPo?: string;
+  shipDate?: string;
+  emlHead?: string;
+  factoryName?: string;
+  shipQuantity?: number;
+  settlementCompanyName?: string;
+  exchangeRates?: string;
+  fabricCostUsd?: number;
+  accessoryCostUsd?: number;
+  fabricCostRmb?: number;
+  accessoryCostRmb?: number;
+  processingCostRmbWithoutTax?: number;
+  processingCostRmbWithTax?: number;
+  portFeeRmb?: number;
+  transportFeeRmb?: number;
+  domesticCostRmb?: number;
+  domesticCostUsd?: number;
+}
