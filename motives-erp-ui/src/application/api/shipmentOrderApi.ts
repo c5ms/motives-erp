@@ -3,6 +3,9 @@ import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto'
 import type { ShipmentOrderQuery } from '@/application/model/query/ShipmentOrderQuery';
 import type { ShipmentOrderGoodDto } from '@/application/model/dto/ShipmentOrderGoodDto';
 import type { ShipmentFeeDto } from '@/application/model/dto/ShipmentFeeDto';
+import type { MaterialShipmentDto } from '@/application/model/dto/MaterialShipmentDto';
+import type { AddMaterialFromContractCommand } from '@/application/model/command/AddMaterialFromContractCommand';
+import type { UpdateMaterialShipmentCommand } from '@/application/model/command/UpdateMaterialShipmentCommand';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 const shipmentOrderApi = {
@@ -56,6 +59,22 @@ const shipmentOrderApi = {
 
   saveFees(orderId: number, fees: ShipmentFeeDto[]) {
     return client.post<ShipmentFeeDto[]>(`shipmentOrder.saveFees?orderId=${orderId}`, fees);
+  },
+
+  addMaterialsFromContract(command: AddMaterialFromContractCommand) {
+    return client.post<MaterialShipmentDto[]>('shipmentOrder.addMaterialsFromContract', command);
+  },
+
+  removeMaterial(materialShipmentId: number) {
+    return client.post<void>(`shipmentOrder.removeMaterial?materialShipmentId=${materialShipmentId}`);
+  },
+
+  listMaterials(shipmentOrderId: number) {
+    return client.get<MaterialShipmentDto[]>(`shipmentOrder.listMaterials?shipmentOrderId=${shipmentOrderId}`);
+  },
+
+  updateMaterialExports(command: UpdateMaterialShipmentCommand) {
+    return client.post<MaterialShipmentDto>('shipmentOrder.updateMaterialExports', command);
   },
 };
 

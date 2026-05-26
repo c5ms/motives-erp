@@ -205,4 +205,7 @@ public class ShipmentOrderDto {
     @Schema(description = "操作权限", accessMode = Schema.AccessMode.READ_ONLY)
     private ShipmentOrderAction action;
 
+    @Schema(description = "是否存在出口单", accessMode = Schema.AccessMode.READ_ONLY)
+    private Boolean hasExportOrder;
+
 }

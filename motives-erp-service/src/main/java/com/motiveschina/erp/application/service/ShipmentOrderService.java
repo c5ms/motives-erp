@@ -1,8 +1,12 @@
 package com.motiveschina.erp.application.service;
 
 import cn.hutool.core.collection.CollectionUtil;
+import com.motiveschina.erp.application.converter.MaterialShipmentConverter;
 import com.motiveschina.erp.application.converter.ShipmentOrderConverter;
 import com.motiveschina.erp.application.infra.ServiceUtils;
+import com.motiveschina.erp.application.model.command.AddMaterialFromContractCommand;
+import com.motiveschina.erp.application.model.command.UpdateMaterialShipmentCommand;
+import com.motiveschina.erp.application.model.dto.MaterialShipmentDto;
 import com.motiveschina.erp.application.model.dto.ShipmentOrderDto;
 import com.motiveschina.erp.application.model.dto.ShipmentOrderGoodDto;
 import com.motiveschina.erp.application.model.query.ShipmentOrderQuery;
@@ -10,6 +14,11 @@ import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.BuyerType;
 import com.motiveschina.erp.domain.core.model.ConsigneeType;
 import com.motiveschina.erp.domain.core.model.ShipmentProgress;
+import com.motiveschina.erp.domain.material.receive.MaterialBatch;
+import com.motiveschina.erp.domain.purchase.order.PurchaseOrderEntry;
+import com.motiveschina.erp.domain.purchase.order.PurchaseOrderEntryRepository;
+import com.motiveschina.erp.domain.purchase.order.PurchaseOrderStatus;
+import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
 import com.motiveschina.erp.domain.shipment.exp.MaterialShipmentRepository;
@@ -50,7 +59,9 @@ public class ShipmentOrderService {
     private final ExportOrderRepository exportOrderRepository;
     private final MaterialShipmentRepository materialShipmentRepository;
     private final MaterialBatchRepository materialBatchRepository;
+    private final PurchaseOrderEntryRepository purchaseOrderEntryRepository;
     private final ShipmentOrderConverter shipmentOrderConverter;
+    private final MaterialShipmentConverter materialShipmentConverter;
 
     @Transactional(readOnly = true)
     public Page<ShipmentOrderDto> query(ShipmentOrderQuery query, Pageable pageable) {
@@ -271,5 +282,132 @@ public class ShipmentOrderService {
         var good = shipmentOrderGoodRepository.require(goodId);
         good.setIsStocked(isStocked);
         shipmentOrderGoodRepository.save(good);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public List<MaterialShipmentDto> addMaterialsFromContract(AddMaterialFromContractCommand command) {
+        var shipmentOrder = shipmentOrderRepository.require(command.getShipmentOrderId());
+
+        // 规则：ExportOrder 存在时禁止添加物料出货
+        var existingExportOrder = exportOrderRepository.findByShipmentOrderId(shipmentOrder.getId());
+        AssertionUtils.must(existingExportOrder.isEmpty(), "已存在出口单，禁止添加物料出货，请联系关务退单");
+
+        return CollectionUtil.emptyIfNull(command.getItems()).stream()
+            .map(item -> {
+                var entry = purchaseOrderEntryRepository.require(item.getPurchaseOrderEntryId());
+                var purchaseOrder = entry.getPurchaseOrder();
+
+                // 规则：合同条目必须已生效
+                AssertionUtils.must(purchaseOrder.getStatus() == PurchaseOrderStatus.EFFECTIVE, "合同未生效");
+
+                // 公式：可用数量 = 采购数量 - 已结算数量
+                var availableQty = entry.getPurchaseQty().subtract(entry.getSettledQty() != null ? entry.getSettledQty() : java.math.BigDecimal.ZERO);
+                // 规则：出货数量 ≤ 可用数量
+                AssertionUtils.must(item.getExportQuantity().compareTo(availableQty) <= 0, "出货数量超过可用数量");
+
+                var batch = new MaterialBatch();
+                batch.setPurchaseOrderEntry(entry);
+                batch.setMaterial(entry.getMaterial());
+                batch.setSupplier(entry.getSupplier());
+                batch.setCustomer(entry.getCustomer());
+                batch.setStyle(entry.getStyle());
+                batch.setCompany(purchaseOrder.getCompany());
+                batch.setExpectedQty(item.getExportQuantity());
+                batch.setContractUnitPrice(entry.getContractUnitPrice());
+                batch.setPurchaseCurrency(entry.getCurrency());
+                batch.setShipmentProgress(ShipmentProgress.NONE);
+                var savedBatch = materialBatchRepository.save(batch);
+
+                var shipment = new MaterialShipment();
+                shipment.setShipmentOrderId(shipmentOrder.getId());
+                shipment.setMaterialBatch(savedBatch);
+                shipment.setPurchaseOrder(purchaseOrder);
+                shipment.setCustomer(entry.getCustomer());
+                shipment.setStyle(entry.getStyle());
+                shipment.setMaterial(entry.getMaterial());
+                shipment.setSupplier(entry.getSupplier());
+                shipment.setCompany(purchaseOrder.getCompany());
+                shipment.setExportQuantity(item.getExportQuantity());
+                shipment.setTotalGrossWeight(item.getTotalGrossWeight());
+                shipment.setTotalNetWeight(item.getTotalNetWeight());
+                shipment.setTotalVolume(item.getTotalVolume());
+                shipment.setTotalPackages(item.getTotalPackages());
+                shipment.setPackagingMethod(item.getPackagingMethod());
+                shipment.setContractUnitPrice(entry.getContractUnitPrice());
+                shipment.setPurchaseCurrency(entry.getCurrency());
+                var savedShipment = materialShipmentRepository.save(shipment);
+
+                savedBatch.setMaterialShipment(savedShipment);
+                materialBatchRepository.save(savedBatch);
+
+                return materialShipmentConverter.toDto(savedShipment);
+            })
+            .toList();
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void removeMaterial(Long materialShipmentId) {
+        var shipment = materialShipmentRepository.require(materialShipmentId);
+        // 规则：已报关的物料出货不能移除
+        AssertionUtils.must(shipment.getExportOrderId() == null, "已报关的物料出货不能移除，请联系关务退单");
+
+        var batch = shipment.getMaterialBatch();
+        if (batch != null) {
+            batch.setMaterialShipment(null);
+            materialBatchRepository.save(batch);
+        }
+
+        materialShipmentRepository.delete(shipment);
+    }
+
+    @Transactional(readOnly = true)
+    public List<MaterialShipmentDto> listMaterials(Long shipmentOrderId) {
+        var shipments = materialShipmentRepository.findByShipmentOrderId(shipmentOrderId);
+        return shipments.stream()
+            .map(materialShipmentConverter::toDto)
+            .toList();
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public MaterialShipmentDto updateMaterialExports(UpdateMaterialShipmentCommand command) {
+        var shipment = materialShipmentRepository.require(command.getId());
+
+        if (command.getExportQuantity() != null) {
+            var entry = shipment.getMaterialBatch() != null ? shipment.getMaterialBatch().getPurchaseOrderEntry() : null;
+            if (entry != null) {
+                // 公式：可用数量 = 采购数量 - 已结算数量
+                var availableQty = entry.getPurchaseQty().subtract(entry.getSettledQty() != null ? entry.getSettledQty() : java.math.BigDecimal.ZERO);
+                // 规则：出货数量 ≤ 可用数量
+                AssertionUtils.must(command.getExportQuantity().compareTo(availableQty) <= 0, "出货数量超过可用数量");
+            }
+            shipment.setExportQuantity(command.getExportQuantity());
+        }
+        if (command.getTotalGrossWeight() != null) {
+            shipment.setTotalGrossWeight(command.getTotalGrossWeight());
+        }
+        if (command.getTotalNetWeight() != null) {
+            shipment.setTotalNetWeight(command.getTotalNetWeight());
+        }
+        if (command.getTotalVolume() != null) {
+            shipment.setTotalVolume(command.getTotalVolume());
+        }
+        if (command.getTotalPackages() != null) {
+            shipment.setTotalPackages(command.getTotalPackages());
+        }
+        if (command.getPackagingMethod() != null) {
+            shipment.setPackagingMethod(command.getPackagingMethod());
+        }
+        if (command.getBrand() != null) {
+            shipment.setBrand(command.getBrand());
+        }
+        if (command.getInlandOrigin() != null) {
+            shipment.setInlandOrigin(command.getInlandOrigin());
+        }
+        if (command.getHsCode() != null) {
+            shipment.setHsCode(command.getHsCode());
+        }
+
+        var saved = materialShipmentRepository.save(shipment);
+        return materialShipmentConverter.toDto(saved);
     }
 }

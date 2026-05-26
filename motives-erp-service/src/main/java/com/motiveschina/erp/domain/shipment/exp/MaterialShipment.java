@@ -31,6 +31,10 @@ public class MaterialShipment extends AbstractDomainRoot {
     @Column(name = "export_order_id")
     private Long exportOrderId;
 
+    // 规则：出运单ID必填，物料出运必须关联出运单
+    @Column(name = "shipment_order_id", nullable = false)
+    private Long shipmentOrderId;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_batch_id")
     private MaterialBatch materialBatch;

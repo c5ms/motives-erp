@@ -1,5 +1,8 @@
 package com.motiveschina.erp.application.controller;
 
+import com.motiveschina.erp.application.model.command.AddMaterialFromContractCommand;
+import com.motiveschina.erp.application.model.command.UpdateMaterialShipmentCommand;
+import com.motiveschina.erp.application.model.dto.MaterialShipmentDto;
 import com.motiveschina.erp.application.model.dto.ShipmentOrderDto;
 import com.motiveschina.erp.application.model.dto.ShipmentOrderGoodDto;
 import com.motiveschina.erp.application.model.query.ShipmentOrderQuery;
@@ -94,5 +97,29 @@ public class ShipmentOrderController {
     public void markGoodStocked(@Parameter(description = "商品明细ID") @RequestParam Long goodId,
                                  @Parameter(description = "是否已到仓") @RequestParam Boolean isStocked) {
         shipmentOrderService.markGoodStocked(goodId, isStocked);
+    }
+
+    @Operation(summary = "从采购合同添加物料出货")
+    @PostMapping("shipmentOrder.addMaterialsFromContract")
+    public List<MaterialShipmentDto> addMaterialsFromContract(@RequestBody AddMaterialFromContractCommand command) {
+        return shipmentOrderService.addMaterialsFromContract(command);
+    }
+
+    @Operation(summary = "移除物料出货")
+    @PostMapping("shipmentOrder.removeMaterial")
+    public void removeMaterial(@Parameter(description = "物料出货ID") @RequestParam Long materialShipmentId) {
+        shipmentOrderService.removeMaterial(materialShipmentId);
+    }
+
+    @Operation(summary = "查询物料出货列表")
+    @GetMapping("shipmentOrder.listMaterials")
+    public List<MaterialShipmentDto> listMaterials(@Parameter(description = "出货单ID") @RequestParam Long shipmentOrderId) {
+        return shipmentOrderService.listMaterials(shipmentOrderId);
+    }
+
+    @Operation(summary = "更新物料出货信息")
+    @PostMapping("shipmentOrder.updateMaterialExports")
+    public MaterialShipmentDto updateMaterialExports(@RequestBody UpdateMaterialShipmentCommand command) {
+        return shipmentOrderService.updateMaterialExports(command);
     }
 }

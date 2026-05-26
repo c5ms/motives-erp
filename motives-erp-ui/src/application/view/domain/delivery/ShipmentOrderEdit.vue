@@ -115,6 +115,8 @@
       </app-panel>
 
       <shipment-order-goods v-if="detail.data?.id" :can-edit-estimated="canEditEstimatedGoods" :can-edit-actual="canEditActualGoods" :can-edit-stock-info="canEditStockInfo" :order="detail.data" :order-id="detail.data.id" @updated="(dto: ShipmentOrderDto) => detail.merge(dto)" />
+
+      <shipment-order-materials v-if="detail.data?.id && detail.data?.goodType === 'MATERIAL'" :order="detail.data" :order-id="detail.data.id" @updated="(dto: ShipmentOrderDto) => detail.merge(dto)" />
     </div>
   </app-page>
 </template>
@@ -133,6 +135,7 @@ import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2
 import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.vue';
 import CompanySelect from '@/application/view/support/select/CompanySelect.vue';
 import ShipmentOrderGoods from '@/application/view/domain/delivery/ShipmentOrderGoods.vue';
+import ShipmentOrderMaterials from '@/application/view/domain/delivery/ShipmentOrderMaterials.vue';
 import useDataDetail from '@/framework/util/useDataDetail.ts';
 import notifier from '@/framework/util/Notifier.ts';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';

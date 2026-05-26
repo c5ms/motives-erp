@@ -8,6 +8,7 @@ import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.ShipmentBookingVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
+import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderGood;
@@ -24,6 +25,7 @@ import java.util.Optional;
 public class ShipmentOrderConverter {
 
     private final ActionManager actionManager;
+    private final ExportOrderRepository exportOrderRepository;
 
     public ShipmentOrderDto toQueryResult(ShipmentOrder entity) {
         if (entity == null) return null;
@@ -76,6 +78,7 @@ public class ShipmentOrderConverter {
             .map(b -> BeanUtil.copyProperties(b, ShipmentBookingVo.class)).orElse(null));
 
         dto.setAction(actionManager.getPermission(entity, ShipmentOrderAction.class));
+        dto.setHasExportOrder(!exportOrderRepository.findByShipmentOrderId(entity.getId()).isEmpty());
 
         return dto;
     }
@@ -136,6 +139,7 @@ public class ShipmentOrderConverter {
             .map(b -> BeanUtil.copyProperties(b, ShipmentBookingVo.class)).orElse(null));
 
         dto.setAction(actionManager.getPermission(order, ShipmentOrderAction.class));
+        dto.setHasExportOrder(!exportOrderRepository.findByShipmentOrderId(order.getId()).isEmpty());
         return dto;
     }
 

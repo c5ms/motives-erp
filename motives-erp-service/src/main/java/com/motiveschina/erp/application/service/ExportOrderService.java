@@ -130,6 +130,10 @@ public class ExportOrderService {
                 shipmentOrder.getStatus() == ShipmentOrderStatus.EFFECTIVE,
                 "只有生效状态的出货单才能创建出口单"
             );
+            // 规则：一个 ShipmentOrder 只能创建一个 ExportOrder
+            var existingExportOrders = shipmentOrderRepository.findByShipmentOrderId(shipmentOrder.getId());
+            AssertionUtils.must(existingExportOrders.isEmpty(), "该出货单已存在出口单，不能重复创建");
+            
             order.setCustomer(shipmentOrder.getBuyerCustomer());
             order.setSeller(companyRepository.require(dto.getSellerId()));
             order.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_SHIPMENT_ORDER));
@@ -156,6 +160,16 @@ public class ExportOrderService {
         order.determineBusinessMode();
 
         var saved = shipmentOrderRepository.save(order);
+        
+        // 规则：创建 ExportOrder 时，批量设置所有 MaterialShipment 的 exportOrderId
+        if (dto.getId() == null && saved.getShipmentOrder() != null) {
+            var materialShipments = materialShipmentRepository.findByShipmentOrderId(saved.getShipmentOrder().getId());
+            for (var shipment : materialShipments) {
+                shipment.setExportOrderId(saved.getId());
+            }
+            materialShipmentRepository.saveAll(materialShipments);
+        }
+        
         return shipmentOrderConverter.toDto(saved);
     }
 
