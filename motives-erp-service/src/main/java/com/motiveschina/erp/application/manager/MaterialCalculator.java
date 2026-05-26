@@ -17,7 +17,6 @@ import com.motiveschina.erp.domain.material.request.MaterialRequestCategory;
 import com.motiveschina.erp.domain.material.request.MaterialRequestItem;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
-import com.motiveschina.erp.domain.production.schedule.ProductionScheduleItem;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.core.model.PurchasePurpose;
 import com.motiveschina.erp.domain.purchase.request.PurchaseRequest;
@@ -133,7 +132,7 @@ public class MaterialCalculator {
             return;
         }
 
-        var scheduleItems = schedule.getItems();
+        var scheduleItems = schedule.getBulkOrder().getItems();
         if (scheduleItems == null || scheduleItems.isEmpty()) {
             return;
         }
@@ -161,13 +160,12 @@ public class MaterialCalculator {
             var productionDemandQty = BigDecimal.ZERO;
             var purchaseDemandQty = BigDecimal.ZERO;
 
-            for (var scheduleItem : scheduleItems) {
-                var bulkOrderItem = scheduleItem.getBulkOrderItem();
+            for (var bulkOrderItem : scheduleItems) {
                 if (bulkOrderItem == null) {
                     continue;
                 }
 
-                var scheduleQty = scheduleItem.getScheduleQty();
+                var scheduleQty = bulkOrderItem.getTotalQuantity();
                 if (scheduleQty == null || scheduleQty <= 0) {
                     continue;
                 }
@@ -418,12 +416,12 @@ public class MaterialCalculator {
         BigDecimal totalConsumeQty = BigDecimal.ZERO;
 
         for (MaterialRequestItem item : request.getItems()) {
-            var scheduleItem = item.getProductionScheduleItem();
-            if (scheduleItem == null) {
+            var bulkOrderItem = item.getBulkOrderItem();
+            if (bulkOrderItem == null) {
                 continue;
             }
 
-            Integer deliveredQty = scheduleItem.getDeliveredQty();
+            Integer deliveredQty = bulkOrderItem.getDeliveredQty();
             BigDecimal consumption = item.getProductionConsumption();
 
             if (deliveredQty == null || deliveredQty <= 0 || consumption == null) {
@@ -712,13 +710,14 @@ public class MaterialCalculator {
      * 计算 SKU 在排产计划中的数量
      */
     private int calculateScheduleSkuQuantity(ProductionSchedule schedule, List<Long> bulkOrderItemIds) {
-        if (schedule.getItems() == null || schedule.getItems().isEmpty()) {
+        var bulkOrder = schedule.getBulkOrder();
+        if (bulkOrder == null || bulkOrder.getItems() == null || bulkOrder.getItems().isEmpty()) {
             return 0;
         }
 
-        return schedule.getItems().stream()
-            .filter(item -> item.getBulkOrderItem() != null && bulkOrderItemIds.contains(item.getBulkOrderItem().getId()))
-            .mapToInt(item -> item.getScheduleQty() != null ? item.getScheduleQty() : 0)
+        return bulkOrder.getItems().stream()
+            .filter(item -> bulkOrderItemIds.contains(item.getId()))
+            .mapToInt(item -> item.getTotalQuantity() != null ? item.getTotalQuantity() : 0)
             .sum();
     }
 

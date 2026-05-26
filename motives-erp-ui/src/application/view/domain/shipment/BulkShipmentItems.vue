@@ -58,7 +58,8 @@ import AppPanel from '@/framework/component/AppPanel.vue';
 import bulkShipmentApi from '@/application/api/bulkShipmentApi.ts';
 import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto.ts';
 import type { BulkShipmentItemDto } from '@/application/model/dto/BulkShipmentItemDto';
-import type { ProductionScheduleItemDto } from '@/application/model/dto/ProductionScheduleItemDto';
+import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto';
+import type { BulkOrderItemDto } from '@/application/model/dto/BulkOrderItemDto';
 import Notifier from '@/framework/util/Notifier.ts';
 import { useLoading } from '@/framework/util/UseLoading.ts';
 import { useArrayEditor } from '@/framework/util/useArrayEditor.ts';
@@ -66,7 +67,7 @@ import BulkShipmentStatus from '@/application/model/enums/BulkShipmentStatus.ts'
 
 const props = defineProps<{
   bulkShipment: BulkShipmentDto;
-  scheduleItems: ProductionScheduleItemDto[];
+  bulkOrder: BulkOrderDto | null;
 }>();
 
 const loading = useLoading();
@@ -76,9 +77,9 @@ const canEdit = computed(() => props.bulkShipment.status === BulkShipmentStatus.
 
 const { markChanged, startEditAll, getChangedItems, merge, restore, editableItems, isAnyEditing, isAnyChange } = useArrayEditor<BulkShipmentItemDto>(props.bulkShipment.items ?? []);
 
-const scheduleItemMap = computed(() => {
-  const map = new Map<string, ProductionScheduleItemDto>();
-  props.scheduleItems.forEach(item => {
+const orderItemMap = computed(() => {
+  const map = new Map<string, BulkOrderItemDto>();
+  props.bulkOrder?.items?.forEach(item => {
     const key = `${item.size ?? ''}|${item.color ?? ''}`;
     map.set(key, item);
   });
@@ -87,29 +88,29 @@ const scheduleItemMap = computed(() => {
 
 const getOrderQty = (size?: string, color?: string): number => {
   const key = `${size ?? ''}|${color ?? ''}`;
-  return scheduleItemMap.value.get(key)?.orderQuantity ?? 0;
+  return orderItemMap.value.get(key)?.totalQuantity ?? 0;
 };
 
 const getScheduleQty = (size?: string, color?: string): number => {
   const key = `${size ?? ''}|${color ?? ''}`;
-  return scheduleItemMap.value.get(key)?.scheduleQty ?? 0;
+  return orderItemMap.value.get(key)?.totalQuantity ?? 0;
 };
 
 const getDeliveredQty = (size?: string, color?: string): number => {
   const key = `${size ?? ''}|${color ?? ''}`;
-  return scheduleItemMap.value.get(key)?.deliveredQty ?? 0;
+  return orderItemMap.value.get(key)?.deliveredQty ?? 0;
 };
 
 const totalOrderQty = computed(() => {
-  return props.scheduleItems.reduce((sum, item) => sum + (item.orderQuantity ?? 0), 0);
+  return props.bulkOrder?.items?.reduce((sum, item) => sum + (item.totalQuantity ?? 0), 0) ?? 0;
 });
 
 const totalScheduleQty = computed(() => {
-  return props.scheduleItems.reduce((sum, item) => sum + (item.scheduleQty ?? 0), 0);
+  return totalOrderQty.value;
 });
 
 const totalDeliveredQty = computed(() => {
-  return props.scheduleItems.reduce((sum, item) => sum + (item.deliveredQty ?? 0), 0);
+  return props.bulkOrder?.items?.reduce((sum, item) => sum + (item.deliveredQty ?? 0), 0) ?? 0;
 });
 
 const totalQuantity = computed(() => {

@@ -52,8 +52,8 @@ public class BulkShipmentConverter {
                 .mapToInt(report -> report.getPackagingQuantity() != null ? report.getPackagingQuantity() : 0)
                 .sum();
             scheduleVo.setProducedQty(producedQty);
-            if (CollectionUtils.isNotEmpty(schedule.getItems())) {
-                var deliveredSum = schedule.getItems().stream()
+            if (schedule.getBulkOrder() != null && CollectionUtils.isNotEmpty(schedule.getBulkOrder().getItems())) {
+                var deliveredSum = schedule.getBulkOrder().getItems().stream()
                     .mapToInt(i -> i.getDeliveredQty() != null ? i.getDeliveredQty() : 0)
                     .sum();
                 scheduleVo.setDeliveredQty(deliveredSum);

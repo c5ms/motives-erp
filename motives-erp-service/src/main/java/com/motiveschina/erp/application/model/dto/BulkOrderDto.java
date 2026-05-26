@@ -191,12 +191,6 @@ public class BulkOrderDto {
     @Schema(description = "预算进度")
     private BudgetProgress budgetProgress = BudgetProgress.PENDING;
 
-    @Schema(description = "已排产数量")
-    private Integer scheduledQty = 0;
-
-    @Schema(description = "未排产数量")
-    private Integer unscheduledQty = 0;
-
     @Schema(description = "排产 ID")
     private Long productionScheduleId;
 

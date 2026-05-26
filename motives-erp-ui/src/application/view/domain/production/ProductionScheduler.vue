@@ -51,33 +51,10 @@
       <el-form-item label="加工费单价" prop="unitPrice">
         <el-input v-model="formData.unitPrice" :controls="false" :min="0" :precision="2" placeholder="请输入单价" type="number" />
       </el-form-item>
-      <el-form-item label="排产明细" required>
-        <el-table :data="itemRows" border class="w-full" max-height="280" size="small">
-          <el-table-column label="ID" width="90">
-            <template #default="{ row }">
-              <span v-if="row.scheduleItemId != null">{{ row.scheduleItemId }}</span>
-              <app-tag v-else type="warning">待排产</app-tag>
-            </template>
-          </el-table-column>
-          <el-table-column label="尺码" prop="size" width="100" />
-          <el-table-column label="订单数量" width="120">
-            <template #default="{ row }">{{ utils.formatter.number(row.totalQuantity ?? 0) }}</template>
-          </el-table-column>
-          <el-table-column label="排产数量" min-width="200" v-slot="{ row }">
-            <el-input v-model.number="row.scheduleQty" type="number">
-              <template #append>
-                <el-button @click="row.scheduleQty = row.totalQuantity ?? 0">最大</el-button>
-              </template>
-            </el-input>
-          </el-table-column>
-        </el-table>
-        <div class="mt-2 text-sm text-gray-500">
-          排产合计：
-          <span class="font-semibold text-gray-800">{{ utils.formatter.number(totalScheduleQty) }}</span>
-          <span class="ml-2">
-            当前订单总件数：
-            <span class="font-semibold">{{ utils.formatter.number(currentOrderTotal) }}</span>
-          </span>
+      <el-form-item label="排产数量">
+        <div class="flex items-center gap-2">
+          <span class="text-lg font-semibold text-orange-600">{{ bulkOrder?.totalOrderQuantity ?? 0 }}</span>
+          <span class="text-gray-500">件（全额排产）</span>
         </div>
       </el-form-item>
       <el-form-item label="手册编号">
@@ -115,13 +92,12 @@ import useDataEditor from '@/framework/util/useDataEditor.ts';
 import productionScheduleApi from '@/application/api/productionScheduleApi.ts';
 import bulkOrderApi from '@/application/api/bulkOrderApi.ts';
 import type { ProductionScheduleDto } from '@/application/model/dto/ProductionScheduleDto.ts';
-import type { ProductionScheduleItemDto } from '@/application/model/dto/ProductionScheduleItemDto.ts';
 import type { BulkOrderItemDto } from '@/application/model/dto/BulkOrderItemDto.ts';
 import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.vue';
 import AppDictSelect from '@/framework/component/AppDictSelect.vue';
 import BizDictionary from '@/application/dictionary/BizDictionary.ts';
 import SasNptsEmlSelector from '@/application/view/support/select/SasNptsEmlSelector.vue';
-import AppTag from '@/framework/component/AppTag.vue';
+
 import { SystemConsts } from '@/application/common/SystemConsts';
 import utils from '@/framework/util/Utils.ts';
 import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
@@ -136,34 +112,19 @@ const emit = defineEmits<{
   submitted: [];
 }>();
 
-interface ScheduleItemRow {
-  bulkOrderItemId: number;
-  size?: string;
-  totalQuantity?: number;
-  scheduleQty: number | undefined;
-  /** 排产明细 id，无则待排产 */
-  scheduleItemId?: number;
-  /** 订单有、排产明细上没有，待用户填写排产数量 */
-  isPendingSchedule?: boolean;
-}
-
 const editor = useDataEditor<ProductionScheduleDto>();
 const formRef = ref<FormInstance>();
 const formData = computed(() => editor.data);
 const isWriting = computed(() => editor.isWriting);
 const isSubmitting = ref(false);
-const itemRows = ref<ScheduleItemRow[]>([]);
 const bulkOrder = ref<Partial<BulkOrderDto> | null>(null);
 
-const totalScheduleQty = computed(() => itemRows.value.reduce((sum, r) => sum + (r.scheduleQty ?? 0), 0));
-
-const currentOrderTotal = computed(() => itemRows.value.reduce((sum, r) => sum + (r.totalQuantity ?? 0), 0));
-
 const calculatedAmount = computed(() => {
-  if (formData.value?.unitPrice == null || totalScheduleQty.value <= 0) {
+  const totalQty = bulkOrder.value?.totalOrderQuantity ?? 0;
+  if (formData.value?.unitPrice == null || totalQty <= 0) {
     return '金额待定';
   }
-  const amount = Number(formData.value.unitPrice) * totalScheduleQty.value;
+  const amount = Number(formData.value.unitPrice) * totalQty;
   return utils.formatter.money(amount, { currency: formData.value.currency || 'CNY', digits: 2 });
 });
 
@@ -175,27 +136,6 @@ function handleFactorySelect(factory: { settlementCurrency?: string } | null) {
   }
 }
 
-function buildItemRows(schedule: ProductionScheduleDto, orderItems: BulkOrderItemDto[]) {
-  const scheduleItemByOrderItemId = new Map<number, { id: number; scheduleQty: number }>();
-  for (const it of schedule.items ?? []) {
-    if (it.bulkOrderItemId != null && it.id != null && it.scheduleQty != null) {
-      scheduleItemByOrderItemId.set(it.bulkOrderItemId, { id: it.id, scheduleQty: it.scheduleQty });
-    }
-  }
-  return orderItems.map(item => {
-    const scheduleItem = scheduleItemByOrderItemId.get(item.id!);
-    const hasScheduleItem = scheduleItem != null;
-    return {
-      bulkOrderItemId: item.id!,
-      size: item.size,
-      totalQuantity: item.totalQuantity ?? 0,
-      scheduleQty: hasScheduleItem ? scheduleItem.scheduleQty : undefined,
-      scheduleItemId: scheduleItem?.id,
-      isPendingSchedule: !hasScheduleItem,
-    };
-  });
-}
-
 onMounted(async () => {
   const schedule = props.schedule;
   if (!schedule?.id) return;
@@ -204,8 +144,6 @@ onMounted(async () => {
     const [fullSchedule, bulkOrderData] = await Promise.all([productionScheduleApi.getById(schedule.id), schedule.bulkOrderId ? bulkOrderApi.getById(schedule.bulkOrderId) : Promise.resolve(null)]);
     editor.edit(fullSchedule);
     bulkOrder.value = bulkOrderData;
-    const orderItems = bulkOrderData?.items ?? fullSchedule.bulkOrder?.items ?? [];
-    itemRows.value = buildItemRows(fullSchedule, orderItems);
   } finally {
     editor.isReading = false;
   }
@@ -223,17 +161,8 @@ async function handleSave() {
       Notifier.messageError('请选择工厂交期');
       return;
     }
-    const total = totalScheduleQty.value;
-    if (total <= 0) {
-      Notifier.messageError('请至少为一个尺码填写排产数量');
-      return;
-    }
-    const items: ProductionScheduleItemDto[] = itemRows.value.filter(r => (r.scheduleQty ?? 0) > 0 && r.bulkOrderItemId).map(r => ({ bulkOrderItemId: r.bulkOrderItemId, scheduleQty: r.scheduleQty }));
     editor.startWriting();
-    await productionScheduleApi.saveSchedule({
-      ...editor.data,
-      items: items.length > 0 ? items : undefined,
-    });
+    await productionScheduleApi.saveSchedule(editor.data);
     const fullSchedule = await productionScheduleApi.getById(props.schedule.id);
     editor.edit(fullSchedule);
     Notifier.messageSuccess('排产已确认');

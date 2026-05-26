@@ -7,10 +7,7 @@ import com.motiveschina.erp.application.manager.ProductionManager;
 import com.motiveschina.erp.application.model.command.UpdateScheduleProductionInfoCommand;
 import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
-import com.motiveschina.erp.application.model.dto.ProductionScheduleItemDto;
 import com.motiveschina.erp.application.model.query.ProductionScheduleQuery;
-import com.motiveschina.erp.domain.bulk.order.BulkOrderItemRepository;
-import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
 import com.motiveschina.erp.domain.core.model.MaterialCheckProgress;
 import com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlHeadRepository;
@@ -18,7 +15,6 @@ import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
-import com.motiveschina.erp.domain.production.schedule.ProductionScheduleItem;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleStatus;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
@@ -33,8 +29,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -45,8 +39,6 @@ public class ProductionScheduleService {
     private final ProductionScheduleConverter productionScheduleConverter;
     private final MaterialRequestConverter materialRequestConverter;
     private final MaterialRequestRepository materialRequestRepository;
-    private final BulkOrderRepository bulkOrderRepository;
-    private final BulkOrderItemRepository bulkOrderItemRepository;
     private final SasNptsEmlHeadRepository sasNptsEmlHeadRepository;
     private final ProductionManager productionManager;
     private final ProductionReportRepository productionReportRepository;
@@ -88,54 +80,8 @@ public class ProductionScheduleService {
         schedule.setCurrency(dto.getCurrency());
         schedule.setEmlHead(Optional.ofNullable(dto.getEmlHeadId()).map(sasNptsEmlHeadRepository::require).orElse(null));
 
-        var itemDtos = dto.getItems();
-        if (itemDtos != null) {
-            if (itemDtos.isEmpty()) {
-                materialRequestRepository.deleteByProductionSchedule_Id(schedule.getId());
-                schedule.getItems().clear();
-            } else {
-                var orderId = Optional.ofNullable(schedule.getBulkOrder())
-                    .orElseThrow(() -> new IllegalArgumentException("排产未关联订单"))
-                    .getId();
-
-                Set<Long> dtoBulkOrderItemIds = itemDtos.stream()
-                    .map(ProductionScheduleItemDto::getBulkOrderItemId)
-                    .filter(Objects::nonNull)
-                    .collect(Collectors.toSet());
-
-                schedule.getItems().stream()
-                    .filter(item -> item.getBulkOrderItem() != null && !dtoBulkOrderItemIds.contains(item.getBulkOrderItem().getId()))
-                    .toList()
-                    .forEach(item -> {
-                        materialRequestRepository.deleteItemsByProductionScheduleItemId(item.getId());
-                        schedule.getItems().remove(item);
-                    });
-
-                for (var itemDto : itemDtos) {
-                    var orderItem = bulkOrderItemRepository.require(itemDto.getBulkOrderItemId());
-                    AssertionUtils.must(Objects.equals(orderItem.getBulkOrder().getId(), orderId), "订单明细不属于该排产订单");
-
-                    var existingItem = schedule.findItemByBulkOrderItemId(itemDto.getBulkOrderItemId());
-                    if (existingItem.isPresent()) {
-                        existingItem.get().setScheduleQty(itemDto.getScheduleQty() != null ? itemDto.getScheduleQty() : 0);
-                    } else {
-                        var newItem = new ProductionScheduleItem();
-                        newItem.setProductionSchedule(schedule);
-                        newItem.setBulkOrderItem(orderItem);
-                        newItem.setScheduleQty(itemDto.getScheduleQty() != null ? itemDto.getScheduleQty() : 0);
-                        schedule.addItem(newItem);
-                    }
-                }
-            }
-        }
-
         schedule.tidy();
         productionScheduleRepository.save(schedule);
-
-        var bulkOrder = schedule.getBulkOrder();
-        if (bulkOrder != null) {
-            productionManager.syncOrderScheduleProgress(bulkOrder);
-        }
 
         return productionScheduleConverter.toDto(schedule);
     }
@@ -176,7 +122,6 @@ public class ProductionScheduleService {
         schedule.setDeliveryDate(null);
         schedule.setUnitPrice(null);
         schedule.setCurrency(null);
-        schedule.getItems().clear();
         schedule.tidy();
         productionScheduleRepository.save(schedule);
 

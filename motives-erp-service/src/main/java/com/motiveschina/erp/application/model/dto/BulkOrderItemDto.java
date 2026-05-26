@@ -14,8 +14,6 @@ public class BulkOrderItemDto {
     private Integer additionalQuantity;
     private BigDecimal additionalRate;
     private Integer totalQuantity;
-    private Integer scheduledQty;
-    private Integer unscheduledQty;
     private String remark;
     private String sampleType;
     private LocalDate deliveryDate;

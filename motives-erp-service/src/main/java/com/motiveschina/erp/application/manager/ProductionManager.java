@@ -47,7 +47,6 @@ public class ProductionManager {
     private final BulkShipmentRepository bulkShipmentRepository;
     private final ProductionReportRepository productionReportRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
-    private final ProductionScheduleItemRepository productionScheduleItemRepository;
     private final MaterialRequestRepository materialRequestRepository;
     private final MaterialBatchRepository materialBatchRepository;
     private final MaterialTransferScheduleRepository materialTransferScheduleRepository;
@@ -56,27 +55,6 @@ public class ProductionManager {
     private final MaterialCalculator materialCalculator;
 
     // ==================== 排产申请 ====================
-
-    /**
-     * 同步订单排产进度（先计算 SKU 维度，再汇总订单维度）
-     */
-    public void syncOrderScheduleProgress(BulkOrder order) {
-        var schedule = productionScheduleRepository.findByBulkOrderId(order.getId()).orElse(null);
-        if (schedule == null) {
-            return;
-        }
-
-        // 1. 先计算 SKU 维度排产进度
-        var allScheduleItems = schedule.getItems();
-        for (var orderItem : order.getItems()) {
-            orderItem.updateScheduleProgress(allScheduleItems);
-        }
-
-        // 2. 再汇总订单维度排产进度
-        order.updateScheduleProgress();
-
-        bulkOrderRepository.save(order);
-    }
 
     /**
      * 为生效订单创建排产记录
@@ -118,8 +96,6 @@ public class ProductionManager {
         schedule.setStatus(ProductionScheduleStatus.EFFECTIVE);
         schedule.tidy();
         productionScheduleRepository.save(schedule);
-
-        syncOrderScheduleProgress(schedule.getBulkOrder());
     }
 
     // ==================== 生产报告 ====================
@@ -174,16 +150,16 @@ public class ProductionManager {
     public void recalculateDeliveredQuantity(ProductionSchedule schedule) {
         var shipments = bulkShipmentRepository.findByProductionScheduleIdAndStatus(schedule.getId(), BulkShipmentStatus.EFFECTIVE);
 
-        for (var scheduleItem : schedule.getItems()) {
-            scheduleItem.updateDeliveredQuantity(shipments);
+        var bulkOrder = schedule.getBulkOrder();
+        if (bulkOrder != null) {
+            for (var orderItem : bulkOrder.getItems()) {
+                orderItem.updateDeliveredQuantity(shipments);
+            }
+            bulkOrderRepository.save(bulkOrder);
         }
-        productionScheduleItemRepository.saveAll(schedule.getItems());
 
         schedule.updateDeliveredQuantity();
-
-        // 规则：存在"最后一次走货"且已走货完成 → 标记为已完成
         schedule.setIsShipped(bulkShipmentRepository.existsFinalShipmentCompleted(schedule.getId()));
-
         productionScheduleRepository.save(schedule);
     }
 

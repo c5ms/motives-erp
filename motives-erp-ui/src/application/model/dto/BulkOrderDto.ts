@@ -59,8 +59,7 @@ export interface BulkOrderDto {
   items?: Array<BulkOrderItemDto>;
   quotationProgress?: string;
   budgetProgress?: string;
-  scheduledQty?: number;
-  unscheduledQty?: number;
+
   productionScheduleId?: number;
   scheduleSummary?: Partial<BulkOrderScheduleSummaryDto>;
 }

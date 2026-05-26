@@ -47,9 +47,7 @@
           <el-table-column label="主面料" prop="mainFabric" width="100" />
           <el-table-column label="颜色" prop="color" />
           <el-table-column label="下单件数" prop="totalOrderQuantity" align="right" width="80" :formatter="appGridFormatter.number()" />
-          <el-table-column label="排产件数" align="right" width="80" v-slot="{ row }">
-            <span :class="getScheduledQtyClass(row)">{{ row.scheduledQty ?? 0 }}</span>
-          </el-table-column>
+          <el-table-column label="排产件数" align="right" width="80" prop="totalOrderQuantity" :formatter="appGridFormatter.number()" />
           <el-table-column label="成交单价" prop="unitPrice" v-slot="{ row }" align="right" width="100">
             <span>{{ Utils.formatter.money(row.unitPrice, { currency: row.currency }) }}</span>
           </el-table-column>
@@ -321,14 +319,6 @@ const handleCreateVasBom = (bulkOrder: BulkOrderDto) => {
     styleId: bulkOrder.styleId,
   });
   router.push({ name: SystemPages.vas_bom_mgr });
-};
-
-const getScheduledQtyClass = (row: BulkOrderDto): string => {
-  const scheduled = row.scheduledQty ?? 0;
-  const ordered = row.totalOrderQuantity ?? 0;
-  if (scheduled === ordered) return '';
-  if (scheduled > ordered) return 'text-red-500 font-bold';
-  return 'text-yellow-600 font-bold';
 };
 
 onBackToList(() => queryBulkOrder());

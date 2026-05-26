@@ -151,7 +151,7 @@
         </el-form>
       </app-panel>
 
-      <bulk-shipment-items :bulk-shipment="detail.data!" :schedule-items="scheduleItems" @saved="load" />
+      <bulk-shipment-items :bulk-shipment="detail.data!" :bulk-order="bulkOrder" @saved="load" />
     </div>
   </app-page>
 </template>
@@ -174,10 +174,10 @@ import utils from '@/framework/util/Utils';
 import SysDictionary from '@/application/dictionary/SysDictionary';
 import BizDictionary from '@/application/dictionary/BizDictionary';
 import bulkShipmentApi from '@/application/api/bulkShipmentApi';
-import productionScheduleApi from '@/application/api/productionScheduleApi';
+import bulkOrderApi from '@/application/api/bulkOrderApi';
 import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto.ts';
 import type { BulkShipmentItemDto } from '@/application/model/dto/BulkShipmentItemDto';
-import type { ProductionScheduleItemDto } from '@/application/model/dto/ProductionScheduleItemDto';
+import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
 import BulkShipmentItems from '@/application/view/domain/shipment/BulkShipmentItems.vue';
 import BulkShipmentStatus from '@/application/model/enums/BulkShipmentStatus';
 
@@ -185,7 +185,7 @@ const props = defineProps<{ id: number }>();
 const emits = defineEmits(['deleted', 'saved']);
 const detail = useDataDetail<BulkShipmentDto>();
 const formRef = useTemplateRef<FormInstance>('formRef');
-const scheduleItems = ref<ProductionScheduleItemDto[]>([]);
+const bulkOrder = ref<BulkOrderDto | null>(null);
 
 const totalShipQuantity = computed(() => {
   const items = detail.data?.items;
@@ -215,11 +215,10 @@ const load = async () => {
     const data = await bulkShipmentApi.getById(props.id);
     detail.load(data);
 
-    if (data.productionScheduleId) {
-      const schedule = await productionScheduleApi.getById(data.productionScheduleId);
-      scheduleItems.value = schedule.items ?? [];
+    if (data.bulkOrderId) {
+      bulkOrder.value = await bulkOrderApi.getById(data.bulkOrderId);
     } else {
-      scheduleItems.value = [];
+      bulkOrder.value = null;
     }
   } finally {
     detail.finishLoading();

@@ -3,7 +3,6 @@ import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
 import type { ProductionContractDto } from '@/application/model/dto/ProductionContractDto.ts';
 import type { ProductionContractFeeDto } from '@/application/model/dto/ProductionContractFeeDto.ts';
-import type { ProductionScheduleItemDto } from '@/application/model/dto/ProductionScheduleItemDto.ts';
 import type { SasNptsEmlHeadDto } from '@/application/model/dto/SasNptsEmlHeadDto.ts';
 import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 
@@ -29,7 +28,6 @@ export interface ProductionScheduleDto {
   styleId?: number;
   style?: Partial<StyleDto>;
   scheduleQty?: number;
-  items?: Array<ProductionScheduleItemDto>;
   producedQty?: number;
   deliveredQty?: number;
   deliveryDate?: string;

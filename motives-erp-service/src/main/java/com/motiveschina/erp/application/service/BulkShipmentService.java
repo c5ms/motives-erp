@@ -18,7 +18,6 @@ import com.motiveschina.erp.domain.shipment.exp.BulkShipmentItem;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipmentStatus;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
-import com.motiveschina.erp.domain.production.schedule.ProductionScheduleItemRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleStatus;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
@@ -46,7 +45,6 @@ public class BulkShipmentService {
     private final BulkOrderRepository bulkOrderRepository;
     private final BulkOrderItemRepository bulkOrderItemRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
-    private final ProductionScheduleItemRepository productionScheduleItemRepository;
     private final BulkShipmentConverter bulkShipmentConverter;
     private final ProductionScheduleConverter productionScheduleConverter;
     private final ShipmentValidator shipmentValidator;

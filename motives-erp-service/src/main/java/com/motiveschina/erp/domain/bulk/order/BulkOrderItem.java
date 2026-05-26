@@ -2,7 +2,7 @@ package com.motiveschina.erp.domain.bulk.order;
 
 
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
-import com.motiveschina.erp.domain.production.schedule.ProductionScheduleItem;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -70,13 +70,9 @@ public class BulkOrderItem extends AbstractDomainRoot {
     @Column(name = "remark", length = 100)
     private String remark;
 
-    // 已排产数量（SKU维度）
-    @Column(name = "scheduled_qty")
-    private Integer scheduledQty = 0;
-
-    // 未排产数量（SKU维度）
-    @Column(name = "unscheduled_qty")
-    private Integer unscheduledQty = 0;
+    // 已走货数量
+    @Column(name = "delivered_qty")
+    private Integer deliveredQty = 0;
 
     public void tidy() {
         this.additionalQuantity = this.additionalQuantity == null ? 0 : this.additionalQuantity;
@@ -87,15 +83,20 @@ public class BulkOrderItem extends AbstractDomainRoot {
     }
 
     /**
-     * 汇总该 SKU 在所有排产明细中的数量
+     * 更新走货数量
      */
-    public void updateScheduleProgress(List<ProductionScheduleItem> items) {
-        this.scheduledQty = items.stream()
+    public void updateDeliveredQuantity(List<BulkShipment> shipments) {
+        if (this.getId() == null) {
+            this.deliveredQty = 0;
+            return;
+        }
+        var totalQty = shipments.stream()
+            .flatMap(shipment -> shipment.getItems().stream())
             .filter(item -> item.getBulkOrderItem() != null
                 && item.getBulkOrderItem().getId().equals(this.getId()))
-            .mapToInt(item -> item.getScheduleQty() != null ? item.getScheduleQty() : 0)
+            .mapToInt(item -> item.getShipQuantity() != null ? item.getShipQuantity() : 0)
             .sum();
-        this.unscheduledQty = this.totalQuantity - this.scheduledQty;
+        this.deliveredQty = totalQty;
     }
 
 }

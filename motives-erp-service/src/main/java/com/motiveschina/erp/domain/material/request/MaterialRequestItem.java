@@ -5,7 +5,6 @@ import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
 import com.motiveschina.erp.domain.bulk.vas.VasBomItem;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
-import com.motiveschina.erp.domain.production.schedule.ProductionScheduleItem;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
@@ -72,10 +71,6 @@ public class MaterialRequestItem {
 
     @Column(name = "production_consumption", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal productionConsumption;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "production_schedule_item_id")
-    private ProductionScheduleItem productionScheduleItem;
 
     public static MaterialRequestItem create(Material material, BigDecimal demandQty) {
         var item = new MaterialRequestItem();
