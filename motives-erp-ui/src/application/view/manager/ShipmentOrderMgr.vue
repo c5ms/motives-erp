@@ -8,8 +8,14 @@
         <app-grid-param label="编号">
           <el-input v-model="params.query.no" clearable />
         </app-grid-param>
-        <app-grid-param label="客户">
-          <customer-select-v2 v-model="params.query.customerId" clearable />
+        <app-grid-param label="卖方">
+          <company-select v-model="params.query.companyId" clearable />
+        </app-grid-param>
+        <app-grid-param label="买方类型">
+          <app-dict-select v-model="params.query.buyerType" :dictionary="SysDictionary.BuyerType" clearable />
+        </app-grid-param>
+        <app-grid-param label="收货方类型">
+          <app-dict-select v-model="params.query.consigneeType" :dictionary="SysDictionary.ConsigneeType" clearable />
         </app-grid-param>
         <app-grid-param label="货物类型">
           <app-dict-select v-model="params.query.goodType" :dictionary="SysDictionary.DeliveryType" clearable />
@@ -48,14 +54,23 @@
               </span>
             </template>
           </el-table-column>
-          <el-table-column label="客户" prop="customerVo.shortName" width="150" />
+          <el-table-column label="卖方" prop="companyVo.name" width="150" />
+          <el-table-column label="买方类型" prop="buyerType" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.BuyerType)" />
+          <el-table-column label="买方" width="150">
+            <template #default="{ row }">
+              <span>{{ getBuyerName(row) }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="收货方类型" prop="consigneeType" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.ConsigneeType)" />
+          <el-table-column label="收货方" width="150">
+            <template #default="{ row }">
+              <span>{{ getConsigneeName(row) }}</span>
+            </template>
+          </el-table-column>
           <el-table-column label="货物类型" prop="goodType" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.DeliveryType)" />
           <el-table-column label="走货发票号" prop="invoiceNo" width="150" />
           <el-table-column label="付款方式" prop="paymentMethod" width="100" :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)" />
           <el-table-column label="贸易条款" prop="incoterms" width="100" :formatter="appGridFormatter.dict(SysDictionary.Incoterms)" />
-          <el-table-column label="品名中文" prop="productName" width="150" />
-          <el-table-column label="品名外文" prop="productNameEn" width="150" />
-          <el-table-column label="收料工厂" prop="receiveFactoryVo.name" width="120" />
           <el-table-column label="关联订舱单" prop="bookingVo.no" width="130">
             <template #default="{ row }">
               <router-link v-if="row.bookingVo?.id" :to="{ name: 'ShipmentBookingEdit', params: { id: row.bookingVo.id } }">
@@ -73,8 +88,29 @@
       <app-editor-view :editor="creator" show-logs @save="save">
         <el-form ref="formRef" :model="creator.data" label-width="8em" @submit.prevent>
           <div class="pt-4 pr-8">
-            <el-form-item :rules="[{ required: true, message: '请选择客户' }]" label="客户" prop="customerId">
-              <customer-select-v2 v-model="creator.data.customerId" />
+            <el-form-item :rules="[{ required: true, message: '请选择卖方' }]" label="卖方" prop="companyId">
+              <company-select v-model="creator.data.companyId" />
+            </el-form-item>
+            <el-form-item :rules="[{ required: true, message: '请选择买方类型' }]" label="买方类型" prop="buyerType">
+              <app-dict-select v-model="creator.data.buyerType" :dictionary="SysDictionary.BuyerType" />
+            </el-form-item>
+            <el-form-item v-if="creator.data?.buyerType === 'CUSTOMER'" :rules="[{ required: true, message: '请选择买方客户' }]" label="买方客户" prop="buyerCustomerId">
+              <customer-select-v2 v-model="creator.data.buyerCustomerId" />
+            </el-form-item>
+            <el-form-item v-if="creator.data?.buyerType === 'COMPANY'" :rules="[{ required: true, message: '请选择买方主体' }]" label="买方主体" prop="buyerCompanyId">
+              <company-select v-model="creator.data.buyerCompanyId" />
+            </el-form-item>
+            <el-form-item v-if="creator.data?.buyerType === 'FACTORY'" :rules="[{ required: true, message: '请选择买方工厂' }]" label="买方工厂" prop="buyerFactoryId">
+              <factory-select-v2 v-model="creator.data.buyerFactoryId" />
+            </el-form-item>
+            <el-form-item :rules="[{ required: true, message: '请选择收货方类型' }]" label="收货方类型" prop="consigneeType">
+              <app-dict-select v-model="creator.data.consigneeType" :dictionary="SysDictionary.ConsigneeType" />
+            </el-form-item>
+            <el-form-item v-if="creator.data?.consigneeType === 'CUSTOMER'" :rules="[{ required: true, message: '请选择收货客户' }]" label="收货客户" prop="consigneeCustomerId">
+              <customer-select-v2 v-model="creator.data.consigneeCustomerId" />
+            </el-form-item>
+            <el-form-item v-if="creator.data?.consigneeType === 'FACTORY'" :rules="[{ required: true, message: '请选择收货工厂' }]" label="收货工厂" prop="consigneeFactoryId">
+              <factory-select-v2 v-model="creator.data.consigneeFactoryId" />
             </el-form-item>
             <el-form-item :rules="[{ required: true, message: '请选择货物类型' }]" label="货物类型" prop="goodType">
               <app-dict-select v-model="creator.data.goodType" :dictionary="SysDictionary.DeliveryType" />
@@ -84,9 +120,6 @@
             </el-form-item>
             <el-form-item :rules="[{ required: true, message: '请选择走货船期' }]" label="走货船期" prop="deliveryDate">
               <el-date-picker v-model="creator.data.deliveryDate" type="date" value-format="YYYY-MM-DD" />
-            </el-form-item>
-            <el-form-item :rules="[{ required: true, message: '请选择收料工厂' }]" label="收料工厂" prop="receiveFactoryId">
-              <factory-select-v2 v-model="creator.data.receiveFactoryId" />
             </el-form-item>
           </div>
         </el-form>
@@ -120,6 +153,7 @@ import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import BizDictionary from '@/application/dictionary/BizDictionary.ts';
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
 import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.vue';
+import CompanySelect from '@/application/view/support/select/CompanySelect.vue';
 import shipmentOrderApi from '@/application/api/shipmentOrderApi.ts';
 import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
 import type { ShipmentOrderQuery } from '@/application/model/query/ShipmentOrderQuery';
@@ -155,6 +189,21 @@ const getDeliveryDateClass = (deliveryDate: string): string => {
   return '';
 };
 
+const getBuyerName = (row: ShipmentOrderDto): string => {
+  if (!row.buyerType) return '-';
+  if (row.buyerType === 'CUSTOMER') return row.buyerCustomerVo?.shortName || '-';
+  if (row.buyerType === 'COMPANY') return row.buyerCompanyVo?.name || '-';
+  if (row.buyerType === 'FACTORY') return row.buyerFactoryVo?.name || '-';
+  return '-';
+};
+
+const getConsigneeName = (row: ShipmentOrderDto): string => {
+  if (!row.consigneeType) return '-';
+  if (row.consigneeType === 'CUSTOMER') return row.consigneeCustomerVo?.shortName || '-';
+  if (row.consigneeType === 'FACTORY') return row.consigneeFactoryVo?.name || '-';
+  return '-';
+};
+
 const query = async (reset: boolean = false) => {
   try {
     if (reset) {
@@ -175,11 +224,17 @@ function handleOpen(row: ShipmentOrderDto) {
 
 function handleCreate() {
   creator.edit({
-    customerId: undefined,
+    companyId: undefined,
+    buyerType: undefined,
+    buyerCustomerId: undefined,
+    buyerCompanyId: undefined,
+    buyerFactoryId: undefined,
+    consigneeType: undefined,
+    consigneeCustomerId: undefined,
+    consigneeFactoryId: undefined,
     goodType: undefined,
     invoiceNo: undefined,
     deliveryDate: undefined,
-    receiveFactoryId: undefined,
   });
 }
 

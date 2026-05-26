@@ -3,11 +3,13 @@ package com.motiveschina.erp.application.converter;
 import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.model.dto.ShipmentOrderDto;
 import com.motiveschina.erp.application.model.dto.ShipmentOrderGoodDto;
+import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.ShipmentBookingVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
+import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderGood;
 import com.motiveschina.erp.application.actions.ShipmentOrderAction;
 import com.motiveschina.erp.framework.core.DomainRoot;
@@ -26,18 +28,46 @@ public class ShipmentOrderConverter {
     public ShipmentOrderDto toQueryResult(ShipmentOrder entity) {
         if (entity == null) return null;
         var dto = BeanUtil.copyProperties(entity, ShipmentOrderDto.class,
-            ShipmentOrder.Fields.customer,
-            ShipmentOrder.Fields.receiveFactory,
+            ShipmentOrder.Fields.company,
+            ShipmentOrder.Fields.buyerCustomer,
+            ShipmentOrder.Fields.buyerCompany,
+            ShipmentOrder.Fields.buyerFactory,
+            ShipmentOrder.Fields.consigneeCustomer,
+            ShipmentOrder.Fields.consigneeFactory,
             ShipmentOrder.Fields.booking);
 
-        dto.setCustomerId(Optional.ofNullable(entity.getCustomer())
+        dto.setCompanyId(Optional.ofNullable(entity.getCompany())
             .map(DomainRoot::getId).orElse(null));
-        dto.setCustomerVo(Optional.ofNullable(entity.getCustomer())
+        dto.setCompanyVo(Optional.ofNullable(entity.getCompany())
+            .map(c -> BeanUtil.copyProperties(c, CompanyVo.class)).orElse(null));
+
+        dto.setBuyerType(entity.getBuyerType());
+
+        dto.setBuyerCustomerId(Optional.ofNullable(entity.getBuyerCustomer())
+            .map(DomainRoot::getId).orElse(null));
+        dto.setBuyerCustomerVo(Optional.ofNullable(entity.getBuyerCustomer())
             .map(c -> BeanUtil.copyProperties(c, CustomerVo.class)).orElse(null));
 
-        dto.setReceiveFactoryId(Optional.ofNullable(entity.getReceiveFactory())
+        dto.setBuyerCompanyId(Optional.ofNullable(entity.getBuyerCompany())
             .map(DomainRoot::getId).orElse(null));
-        dto.setReceiveFactoryVo(Optional.ofNullable(entity.getReceiveFactory())
+        dto.setBuyerCompanyVo(Optional.ofNullable(entity.getBuyerCompany())
+            .map(c -> BeanUtil.copyProperties(c, CompanyVo.class)).orElse(null));
+
+        dto.setBuyerFactoryId(Optional.ofNullable(entity.getBuyerFactory())
+            .map(DomainRoot::getId).orElse(null));
+        dto.setBuyerFactoryVo(Optional.ofNullable(entity.getBuyerFactory())
+            .map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null));
+
+        dto.setConsigneeType(entity.getConsigneeType());
+
+        dto.setConsigneeCustomerId(Optional.ofNullable(entity.getConsigneeCustomer())
+            .map(DomainRoot::getId).orElse(null));
+        dto.setConsigneeCustomerVo(Optional.ofNullable(entity.getConsigneeCustomer())
+            .map(c -> BeanUtil.copyProperties(c, CustomerVo.class)).orElse(null));
+
+        dto.setConsigneeFactoryId(Optional.ofNullable(entity.getConsigneeFactory())
+            .map(DomainRoot::getId).orElse(null));
+        dto.setConsigneeFactoryVo(Optional.ofNullable(entity.getConsigneeFactory())
             .map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null));
 
         dto.setBookingId(Optional.ofNullable(entity.getBooking())
@@ -66,14 +96,38 @@ public class ShipmentOrderConverter {
         dto.setRemark(order.getRemark());
         dto.setStatus(order.getStatus());
 
-        dto.setCustomerId(Optional.ofNullable(order.getCustomer())
+        dto.setCompanyId(Optional.ofNullable(order.getCompany())
             .map(DomainRoot::getId).orElse(null));
-        dto.setCustomerVo(Optional.ofNullable(order.getCustomer())
+        dto.setCompanyVo(Optional.ofNullable(order.getCompany())
+            .map(c -> BeanUtil.copyProperties(c, CompanyVo.class)).orElse(null));
+
+        dto.setBuyerType(order.getBuyerType());
+
+        dto.setBuyerCustomerId(Optional.ofNullable(order.getBuyerCustomer())
+            .map(DomainRoot::getId).orElse(null));
+        dto.setBuyerCustomerVo(Optional.ofNullable(order.getBuyerCustomer())
             .map(c -> BeanUtil.copyProperties(c, CustomerVo.class)).orElse(null));
 
-        dto.setReceiveFactoryId(Optional.ofNullable(order.getReceiveFactory())
+        dto.setBuyerCompanyId(Optional.ofNullable(order.getBuyerCompany())
             .map(DomainRoot::getId).orElse(null));
-        dto.setReceiveFactoryVo(Optional.ofNullable(order.getReceiveFactory())
+        dto.setBuyerCompanyVo(Optional.ofNullable(order.getBuyerCompany())
+            .map(c -> BeanUtil.copyProperties(c, CompanyVo.class)).orElse(null));
+
+        dto.setBuyerFactoryId(Optional.ofNullable(order.getBuyerFactory())
+            .map(DomainRoot::getId).orElse(null));
+        dto.setBuyerFactoryVo(Optional.ofNullable(order.getBuyerFactory())
+            .map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null));
+
+        dto.setConsigneeType(order.getConsigneeType());
+
+        dto.setConsigneeCustomerId(Optional.ofNullable(order.getConsigneeCustomer())
+            .map(DomainRoot::getId).orElse(null));
+        dto.setConsigneeCustomerVo(Optional.ofNullable(order.getConsigneeCustomer())
+            .map(c -> BeanUtil.copyProperties(c, CustomerVo.class)).orElse(null));
+
+        dto.setConsigneeFactoryId(Optional.ofNullable(order.getConsigneeFactory())
+            .map(DomainRoot::getId).orElse(null));
+        dto.setConsigneeFactoryVo(Optional.ofNullable(order.getConsigneeFactory())
             .map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null));
 
         dto.setBookingId(Optional.ofNullable(order.getBooking())

@@ -19,10 +19,7 @@ public enum BusinessMode implements DomainEnum {
      */
     DOMESTIC_PURCHASE_EXPORT,
 
-    /**
-     * 其他：国内采购本地使用、国外采购本地使用、国外采购出口等，无利润
-     */
-    OTHER,
+
 
     // ===== 成衣 =====
 
@@ -34,5 +31,10 @@ public enum BusinessMode implements DomainEnum {
     /**
      * 国外走货：国内→国外→客户
      */
-    OVERSEAS_SHIPMENT
+    OVERSEAS_SHIPMENT,
+
+    /**
+     * 其他：国内采购本地使用、国外采购本地使用、国外采购出口等，无利润
+     */
+    OTHER,
 }

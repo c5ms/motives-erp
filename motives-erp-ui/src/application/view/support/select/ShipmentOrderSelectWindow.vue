@@ -9,8 +9,8 @@
           <app-grid-param label="进舱编号">
             <el-input v-model="params.query.loadingNo" clearable />
           </app-grid-param>
-          <app-grid-param label="客户">
-            <customer-select-v2 v-model="params.query.customerId" clearable />
+          <app-grid-param label="卖方">
+            <company-select v-model="params.query.companyId" clearable />
           </app-grid-param>
         </template>
         <template #buttons>
@@ -22,7 +22,7 @@
             <el-table-column label="出货单号" prop="no" width="130" />
             <el-table-column label="发票号" prop="invoiceNo" width="130" />
             <el-table-column label="进舱编号" prop="loadingNo" width="130" />
-            <el-table-column label="客户" prop="customer.shortName" width="150" />
+            <el-table-column label="卖方" prop="companyVo.name" width="150" />
             <el-table-column label="货物类型" prop="goodType" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.DeliveryType)" />
             <el-table-column label="状态" prop="status" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.ShipmentOrderStatus)" />
             <el-table-column label="走货船期" prop="deliveryDate" width="110" align="center" :formatter="appGridFormatter.date('YYYY-MM-DD')" />
@@ -47,6 +47,7 @@ import useDataGrid from '@/framework/util/useDataGrid.ts';
 import useDataGridParams from '@/framework/util/useDataGridParams.ts';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
+import CompanySelect from '@/application/view/support/select/CompanySelect.vue';
 import shipmentOrderApi from '@/application/api/shipmentOrderApi.ts';
 import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
 import type { ShipmentOrderQuery } from '@/application/model/query/ShipmentOrderQuery';

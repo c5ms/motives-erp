@@ -2,9 +2,12 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.motiveschina.erp.application.actions.ShipmentOrderAction;
+import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.ShipmentBookingVo;
+import com.motiveschina.erp.domain.core.model.BuyerType;
+import com.motiveschina.erp.domain.core.model.ConsigneeType;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderStatus;
 import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.core.model.FeeAllocationMethod;
@@ -44,29 +47,53 @@ public class ShipmentOrderDto {
     @Schema(description = "交货日期")
     private LocalDate deliveryDate;
 
-    @Schema(description = "收货工厂ID")
-    private Long receiveFactoryId;
+    @Schema(description = "卖方ID")
+    private Long companyId;
 
-    @Schema(description = "收货工厂信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private FactoryVo receiveFactoryVo;
+    @Schema(description = "卖方信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private CompanyVo companyVo;
+
+    @Schema(description = "买方类型")
+    private BuyerType buyerType;
+
+    @Schema(description = "买方客户ID")
+    private Long buyerCustomerId;
+
+    @Schema(description = "买方客户信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private CustomerVo buyerCustomerVo;
+
+    @Schema(description = "买方主体ID")
+    private Long buyerCompanyId;
+
+    @Schema(description = "买方主体信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private CompanyVo buyerCompanyVo;
+
+    @Schema(description = "买方工厂ID")
+    private Long buyerFactoryId;
+
+    @Schema(description = "买方工厂信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private FactoryVo buyerFactoryVo;
+
+    @Schema(description = "收货方类型")
+    private ConsigneeType consigneeType;
+
+    @Schema(description = "收货方客户ID")
+    private Long consigneeCustomerId;
+
+    @Schema(description = "收货方客户信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private CustomerVo consigneeCustomerVo;
+
+    @Schema(description = "收货方工厂ID")
+    private Long consigneeFactoryId;
+
+    @Schema(description = "收货方工厂信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private FactoryVo consigneeFactoryVo;
 
     @Schema(description = "装柜号")
     private String loadingNo;
 
-    @Schema(description = "客户ID")
-    private Long customerId;
-
-    @Schema(description = "客户信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private CustomerVo customerVo;
-
     @Schema(description = "货物类型")
     private GoodType goodType;
-
-    @Schema(description = "品名中文")
-    private String productName;
-
-    @Schema(description = "品名外文")
-    private String productNameEn;
 
     @Schema(description = "运输成本分摊方式")
     private FeeAllocationMethod feeAllocationMethod;

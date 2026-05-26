@@ -7,7 +7,11 @@ import com.motiveschina.erp.application.model.dto.ShipmentOrderDto;
 import com.motiveschina.erp.application.model.dto.ShipmentOrderGoodDto;
 import com.motiveschina.erp.application.model.query.ShipmentOrderQuery;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.model.BuyerType;
+import com.motiveschina.erp.domain.core.model.ConsigneeType;
 import com.motiveschina.erp.domain.core.model.ShipmentProgress;
+import com.motiveschina.erp.domain.sys.company.Company;
+import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
 import com.motiveschina.erp.domain.shipment.exp.MaterialExportRepository;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
@@ -40,6 +44,7 @@ public class ShipmentOrderService {
 
     private final ShipmentOrderRepository shipmentOrderRepository;
     private final ShipmentOrderGoodRepository shipmentOrderGoodRepository;
+    private final CompanyRepository companyRepository;
     private final CustomerRepository customerRepository;
     private final FactoryRepository factoryRepository;
     private final SupplierRepository supplierRepository;
@@ -53,7 +58,9 @@ public class ShipmentOrderService {
         var spec = Specifications.query(ShipmentOrder.class)
             .and(StringUtils.isNotBlank(query.getNo()), (root, q, b) -> b.like(root.get(ShipmentOrder.Fields.no).as(String.class), "%" + query.getNo() + "%"))
             .and(StringUtils.isNotBlank(query.getLoadingNo()), (root, q, b) -> b.like(root.get(ShipmentOrder.Fields.loadingNo), "%" + query.getLoadingNo() + "%"))
-            .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(ShipmentOrder.Fields.customer).get("id"), query.getCustomerId()))
+            .and(Objects.nonNull(query.getCompanyId()), (root, q, b) -> b.equal(root.get(ShipmentOrder.Fields.company).get("id"), query.getCompanyId()))
+            .and(Objects.nonNull(query.getBuyerType()), (root, q, b) -> b.equal(root.get(ShipmentOrder.Fields.buyerType), query.getBuyerType()))
+            .and(Objects.nonNull(query.getConsigneeType()), (root, q, b) -> b.equal(root.get(ShipmentOrder.Fields.consigneeType), query.getConsigneeType()))
             .and(Objects.nonNull(query.getGoodType()), (root, q, b) -> b.equal(root.get(ShipmentOrder.Fields.goodType), query.getGoodType()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(ShipmentOrder.Fields.status), query.getStatus()))
             .and(CollectionUtil.isNotEmpty(query.getStatuses()), (root, q, b) -> root.get(ShipmentOrder.Fields.status).in(query.getStatuses()))
@@ -91,14 +98,16 @@ public class ShipmentOrderService {
             .orElseGet(ShipmentOrder::new);
 
         if (order.isNew()) {
-            AssertionUtils.must(dto.getCustomerId() != null, "客户必填");
+            AssertionUtils.must(dto.getCompanyId() != null, "卖方必填");
+            AssertionUtils.must(dto.getBuyerType() != null, "买方类型必填");
+            AssertionUtils.must(dto.getConsigneeType() != null, "收货方类型必填");
             AssertionUtils.must(dto.getGoodType() != null, "货物类型必填");
             AssertionUtils.must(StringUtils.isNotBlank(dto.getInvoiceNo()), "走货发票号必填");
-            AssertionUtils.must(dto.getReceiveFactoryId() != null, "收料工厂必填");
             order.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_SHIPMENT_ORDER));
-            order.setCustomer(customerRepository.require(dto.getCustomerId()));
+            order.setCompany(companyRepository.require(dto.getCompanyId()));
+            order.setBuyerType(dto.getBuyerType());
+            order.setConsigneeType(dto.getConsigneeType());
             order.setGoodType(dto.getGoodType());
-            order.setReceiveFactory(factoryRepository.require(dto.getReceiveFactoryId()));
             order.setInvoiceNo(dto.getInvoiceNo());
             order.setStatus(ShipmentOrderStatus.DRAFT);
         } else {
@@ -106,12 +115,36 @@ public class ShipmentOrderService {
         }
 
         if (order.getStatus() == ShipmentOrderStatus.DRAFT) {
+            order.setBuyerType(dto.getBuyerType());
+            if (dto.getBuyerType() == BuyerType.CUSTOMER) {
+                order.setBuyerCustomer(dto.getBuyerCustomerId() != null ? customerRepository.require(dto.getBuyerCustomerId()) : null);
+                order.setBuyerCompany(null);
+                order.setBuyerFactory(null);
+            } else if (dto.getBuyerType() == BuyerType.COMPANY) {
+                order.setBuyerCompany(dto.getBuyerCompanyId() != null ? companyRepository.require(dto.getBuyerCompanyId()) : null);
+                order.setBuyerCustomer(null);
+                order.setBuyerFactory(null);
+            } else if (dto.getBuyerType() == BuyerType.FACTORY) {
+                order.setBuyerFactory(dto.getBuyerFactoryId() != null ? factoryRepository.require(dto.getBuyerFactoryId()) : null);
+                order.setBuyerCustomer(null);
+                order.setBuyerCompany(null);
+            }
+            order.setConsigneeType(dto.getConsigneeType());
+            if (dto.getConsigneeType() == ConsigneeType.CUSTOMER) {
+                order.setConsigneeCustomer(dto.getConsigneeCustomerId() != null ? customerRepository.require(dto.getConsigneeCustomerId()) : null);
+                order.setConsigneeFactory(null);
+            } else if (dto.getConsigneeType() == ConsigneeType.FACTORY) {
+                order.setConsigneeFactory(dto.getConsigneeFactoryId() != null ? factoryRepository.require(dto.getConsigneeFactoryId()) : null);
+                order.setConsigneeCustomer(null);
+            }
             order.setLoadingNo(dto.getLoadingNo());
             order.setPaymentMethod(dto.getPaymentMethod());
             order.setIncoterms(dto.getIncoterms());
             order.setRemark(dto.getRemark());
         }
 
+        order.validateBuyer();
+        order.validateConsignee();
         var saved = shipmentOrderRepository.save(order);
         return shipmentOrderConverter.toDto(saved);
     }

@@ -1,5 +1,7 @@
 package com.motiveschina.erp.application.model.query;
 
+import com.motiveschina.erp.domain.core.model.BuyerType;
+import com.motiveschina.erp.domain.core.model.ConsigneeType;
 import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -35,4 +37,13 @@ public class ShipmentOrderQuery {
 
     @Schema(description = "走货船期止")
     private LocalDate deliveryDateTo;
+
+    @Schema(description = "买方类型")
+    private BuyerType buyerType;
+
+    @Schema(description = "收货方类型")
+    private ConsigneeType consigneeType;
+
+    @Schema(description = "卖方ID")
+    private Long companyId;
 }

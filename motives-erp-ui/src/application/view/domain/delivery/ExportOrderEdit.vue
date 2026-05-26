@@ -35,8 +35,8 @@
           <el-descriptions-item label="出货单号">{{ detail.data.shipmentOrderVo.no }}</el-descriptions-item>
           <el-descriptions-item label="发票号">{{ detail.data.shipmentOrderVo.invoiceNo || '-' }}</el-descriptions-item>
           <el-descriptions-item label="走货船期">{{ detail.data.shipmentOrderVo.deliveryDate || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="客户">{{ detail.data.shipmentOrderVo.customerVo?.shortName || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="收料工厂">{{ detail.data.shipmentOrderVo.receiveFactoryVo?.name || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="卖方">{{ detail.data.shipmentOrderVo.companyVo?.shortName || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="买方">{{ getBuyerName(detail.data.shipmentOrderVo) || '-' }}</el-descriptions-item>
         </el-descriptions>
         <div v-else class="text-gray-400 py-4 text-center">未关联出货单</div>
       </app-panel>
@@ -166,6 +166,14 @@ const canDelete = computed(() => ExportOrderService.canDelete(detail.data));
 const canSubmit = computed(() => ExportOrderService.canSubmit(detail.data));
 const canRevoke = computed(() => ExportOrderService.canRevoke(detail.data));
 const canCompleteCustoms = computed(() => detail.data?.status === ExportOrderStatus.SUBMITTED.name);
+
+function getBuyerName(vo: any): string {
+  if (!vo) return '';
+  if (vo.buyerType === 'CUSTOMER') return vo.buyerCustomerVo?.shortName || '';
+  if (vo.buyerType === 'COMPANY') return vo.buyerCompanyVo?.shortName || '';
+  if (vo.buyerType === 'FACTORY') return vo.buyerFactoryVo?.name || '';
+  return '';
+}
 
 async function load() {
   if (!props.id) return;

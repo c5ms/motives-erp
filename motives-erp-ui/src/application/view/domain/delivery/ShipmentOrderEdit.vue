@@ -3,7 +3,7 @@
     <hero-header :title="detail.data?.no">
       <template #meta>
         <div class="space-x-1">
-          <span>{{ detail.data?.customerVo?.shortName ?? detail.data?.customerVo?.name ?? '-' }}</span>
+          <span>{{ detail.data?.companyVo?.shortName ?? detail.data?.companyVo?.name ?? '-' }}</span>
           <span>·</span>
           <span>{{ SysDictionary.DeliveryType.findLabel(detail.data?.goodType) }}</span>
         </div>
@@ -40,8 +40,29 @@
 
         <el-form ref="formRef" :model="detail.data" class="pr-24" label-width="8em">
          <div class="grid grid-cols-4">
-           <el-form-item label="客户" prop="customerId">
-             <customer-select-v2 v-model="detail.data!.customerId" :disabled="!detail.isEditing || !canEdit" />
+           <el-form-item label="卖方" prop="companyId">
+             <company-select v-model="detail.data!.companyId" :disabled="!detail.isEditing || !canEdit" />
+           </el-form-item>
+           <el-form-item label="买方类型" prop="buyerType">
+             <app-dict-select v-model="detail.data!.buyerType" :dictionary="SysDictionary.BuyerType" :disabled="!detail.isEditing || !canEdit" />
+           </el-form-item>
+           <el-form-item v-if="detail.data?.buyerType === 'CUSTOMER'" label="买方客户" prop="buyerCustomerId">
+             <customer-select-v2 v-model="detail.data!.buyerCustomerId" :disabled="!detail.isEditing || !canEdit" />
+           </el-form-item>
+           <el-form-item v-if="detail.data?.buyerType === 'COMPANY'" label="买方主体" prop="buyerCompanyId">
+             <company-select v-model="detail.data!.buyerCompanyId" :disabled="!detail.isEditing || !canEdit" />
+           </el-form-item>
+           <el-form-item v-if="detail.data?.buyerType === 'FACTORY'" label="买方工厂" prop="buyerFactoryId">
+             <factory-select-v2 v-model="detail.data!.buyerFactoryId" :disabled="!detail.isEditing || !canEdit" />
+           </el-form-item>
+           <el-form-item label="收货方类型" prop="consigneeType">
+             <app-dict-select v-model="detail.data!.consigneeType" :dictionary="SysDictionary.ConsigneeType" :disabled="!detail.isEditing || !canEdit" />
+           </el-form-item>
+           <el-form-item v-if="detail.data?.consigneeType === 'CUSTOMER'" label="收货客户" prop="consigneeCustomerId">
+             <customer-select-v2 v-model="detail.data!.consigneeCustomerId" :disabled="!detail.isEditing || !canEdit" />
+           </el-form-item>
+           <el-form-item v-if="detail.data?.consigneeType === 'FACTORY'" label="收货工厂" prop="consigneeFactoryId">
+             <factory-select-v2 v-model="detail.data!.consigneeFactoryId" :disabled="!detail.isEditing || !canEdit" />
            </el-form-item>
            <el-form-item label="货物类型" prop="goodType">
              <app-dict-select v-model="detail.data!.goodType" :dictionary="SysDictionary.DeliveryType" :disabled="!detail.isEditing || !canEdit" />
@@ -57,15 +78,6 @@
            </el-form-item>
            <el-form-item label="贸易条款" prop="incoterms">
              <app-dict-select v-model="detail.data!.incoterms" :dictionary="SysDictionary.Incoterms" clearable :disabled="!detail.isEditing || !canEdit" />
-           </el-form-item>
-           <el-form-item label="品名中文" prop="productName">
-             <el-input v-model="detail.data!.productName" :disabled="!detail.isEditing || !canEdit" />
-           </el-form-item>
-           <el-form-item label="品名外文" prop="productNameEn">
-             <el-input v-model="detail.data!.productNameEn" :disabled="!detail.isEditing || !canEdit" />
-           </el-form-item>
-           <el-form-item label="收料工厂" prop="receiveFactoryId">
-             <factory-select-v2 v-model="detail.data!.receiveFactoryId" :disabled="!detail.isEditing || !canEdit" />
            </el-form-item>
            <el-form-item label="备注" prop="remark" class="col-span-2">
              <el-input v-model="detail.data!.remark" type="textarea" :rows="2" :disabled="!detail.isEditing || !canEdit" />
@@ -119,6 +131,7 @@ import HeroHeader from '@/application/view/common/HeroHeader.vue';
 import HeroStat from '@/application/view/common/HeroStat.vue';
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
 import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.vue';
+import CompanySelect from '@/application/view/support/select/CompanySelect.vue';
 import ShipmentOrderGoods from '@/application/view/domain/delivery/ShipmentOrderGoods.vue';
 import useDataDetail from '@/framework/util/useDataDetail.ts';
 import notifier from '@/framework/util/Notifier.ts';

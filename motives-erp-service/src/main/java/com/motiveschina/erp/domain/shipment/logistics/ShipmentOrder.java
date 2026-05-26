@@ -1,9 +1,12 @@
 package com.motiveschina.erp.domain.shipment.logistics;
 
+import com.motiveschina.erp.domain.core.model.BuyerType;
+import com.motiveschina.erp.domain.core.model.ConsigneeType;
 import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.core.model.Incoterms;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
+import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -33,15 +36,45 @@ public class ShipmentOrder extends AbstractDomainRoot {
     @Column(name = "loading_no", length = 100)
     private String loadingNo;
 
-    // 用户输入 客户
+    // 用户输入 卖方/出货账户
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "customer_id")
-    private Customer customer;
+    @JoinColumn(name = "company_id")
+    private Company company;
 
-    // 用户输入 收货工厂
+    // 用户输入 买方类型
+    @Enumerated(EnumType.STRING)
+    @Column(name = "buyer_type", length = 20)
+    private BuyerType buyerType;
+
+    // 用户输入 买方客户
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "receive_factory_id")
-    private Factory receiveFactory;
+    @JoinColumn(name = "buyer_customer_id")
+    private Customer buyerCustomer;
+
+    // 用户输入 买方主体
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "buyer_company_id")
+    private Company buyerCompany;
+
+    // 用户输入 买方工厂
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "buyer_factory_id")
+    private Factory buyerFactory;
+
+    // 用户输入 收货方类型
+    @Enumerated(EnumType.STRING)
+    @Column(name = "consignee_type", length = 20)
+    private ConsigneeType consigneeType;
+
+    // 用户输入 收货方客户
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "consignee_customer_id")
+    private Customer consigneeCustomer;
+
+    // 用户输入 收货方工厂
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "consignee_factory_id")
+    private Factory consigneeFactory;
 
     // 用户输入 货物类型
     @Enumerated(EnumType.STRING)
@@ -84,6 +117,34 @@ public class ShipmentOrder extends AbstractDomainRoot {
     public void effect() {
         AssertionUtils.must(this.status == ShipmentOrderStatus.DRAFT, "只有草稿可生效");
         this.status = ShipmentOrderStatus.EFFECTIVE;
+    }
+
+    // 规则：买方类型校验
+    public void validateBuyer() {
+        AssertionUtils.must(this.buyerType != null, "买方类型必填");
+        if (this.buyerType == BuyerType.CUSTOMER) {
+            AssertionUtils.must(this.buyerCustomer != null, "买方客户必填");
+            AssertionUtils.must(this.buyerCompany == null && this.buyerFactory == null, "买方只能选择客户");
+        } else if (this.buyerType == BuyerType.COMPANY) {
+            AssertionUtils.must(this.buyerCompany != null, "买方主体必填");
+            AssertionUtils.must(this.company != this.buyerCompany, "卖方不能等于买方");
+            AssertionUtils.must(this.buyerCustomer == null && this.buyerFactory == null, "买方只能选择主体");
+        } else if (this.buyerType == BuyerType.FACTORY) {
+            AssertionUtils.must(this.buyerFactory != null, "买方工厂必填");
+            AssertionUtils.must(this.buyerCustomer == null && this.buyerCompany == null, "买方只能选择工厂");
+        }
+    }
+
+    // 规则：收货方类型校验
+    public void validateConsignee() {
+        AssertionUtils.must(this.consigneeType != null, "收货方类型必填");
+        if (this.consigneeType == ConsigneeType.CUSTOMER) {
+            AssertionUtils.must(this.consigneeCustomer != null, "收货方客户必填");
+            AssertionUtils.must(this.consigneeFactory == null, "收货方只能选择客户");
+        } else if (this.consigneeType == ConsigneeType.FACTORY) {
+            AssertionUtils.must(this.consigneeFactory != null, "收货方工厂必填");
+            AssertionUtils.must(this.consigneeCustomer == null, "收货方只能选择工厂");
+        }
     }
 
     // 规则：只有生效可出运

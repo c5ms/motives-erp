@@ -14,7 +14,7 @@
   >
     <template #default="{ item }">
       <div class="flex items-center justify-center">
-        <span class="grow">{{ item.no }} - {{ item.loadingNo }} ({{ item.customerVo?.shortName || '-' }})</span>
+        <span class="grow">{{ item.no }} - {{ item.loadingNo }} ({{ item.companyVo?.shortName || '-' }})</span>
       </div>
     </template>
     <template #suffix>
@@ -102,8 +102,16 @@ const select = (shipmentOrder: ShipmentOrderDto | null) => {
   }
   modelValue.value = shipmentOrder.id;
   selected.value = shipmentOrder;
-  display.value = `${shipmentOrder.no} - ${shipmentOrder.loadingNo} (${shipmentOrder.customerVo?.shortName || '-'})`;
+  display.value = `${shipmentOrder.no} - ${shipmentOrder.loadingNo} (${shipmentOrder.companyVo?.shortName || '-'})`;
   emits('select', shipmentOrder);
+};
+
+const getBuyerName = (row: ShipmentOrderDto): string => {
+  if (!row.buyerType) return '-';
+  if (row.buyerType === 'CUSTOMER') return row.buyerCustomerVo?.shortName || '-';
+  if (row.buyerType === 'COMPANY') return row.buyerCompanyVo?.name || '-';
+  if (row.buyerType === 'FACTORY') return row.buyerFactoryVo?.name || '-';
+  return '-';
 };
 
 const debouncedLoad = useDebounceFn(load, 300);

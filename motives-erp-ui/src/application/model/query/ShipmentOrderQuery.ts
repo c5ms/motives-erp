@@ -1,7 +1,9 @@
 export interface ShipmentOrderQuery {
   no?: string;
   loadingNo?: string;
-  customerId?: number;
+  companyId?: number;
+  buyerType?: string;
+  consigneeType?: string;
   goodType?: string;
   status?: string;
   statuses?: string[];
