@@ -79,6 +79,18 @@ public class BulkBudget extends AbstractDomainRoot {
     @OrderBy("id")
     private List<BulkBudgetMaterial> materials = new ArrayList<>();
 
+    public void review() {
+        this.setStatus(BulkBudgetStatus.REVIEW);
+    }
+
+    public void effective() {
+        this.setStatus(BulkBudgetStatus.EFFECTIVE);
+    }
+
+    public void refuse() {
+        this.setStatus(BulkBudgetStatus.REFUSE);
+    }
+
     public void submit() {
         this.setStatus(BulkBudgetStatus.EFFECTIVE);
     }

@@ -121,20 +121,27 @@ public class PaymentRequest extends AbstractDomainRoot {
     @Column(name = "paid_other_fee_offset_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal paidOtherFeeOffsetAmount;
 
-    public void submit() {
-        AssertionUtils.must(this.status == PaymentRequestStatus.DRAFT, "只有草稿可提交");
-        this.status = PaymentRequestStatus.SUBMITTED;
+    public void review() {
+        this.status = PaymentRequestStatus.REVIEW;
         this.submittedAt = LocalDateTime.now();
     }
 
+    public void effective() {
+        this.status = PaymentRequestStatus.EFFECTIVE;
+    }
+
+    public void refuse() {
+        AssertionUtils.must(this.status == PaymentRequestStatus.REVIEW, "只有审批中可拒绝");
+        this.status = PaymentRequestStatus.REFUSE;
+    }
+
     public void revoke() {
-        this.status = PaymentRequestStatus.DRAFT;
-        this.submittedAt = null;
-        this.paidAt = null;
+        AssertionUtils.must(this.status == PaymentRequestStatus.EFFECTIVE, "只有已生效可撤销");
+        this.status = PaymentRequestStatus.REVOKED;
     }
 
     public void confirmPayment() {
-        AssertionUtils.must(this.status == PaymentRequestStatus.SUBMITTED, "只有已提交可确认付款");
+        AssertionUtils.must(this.status == PaymentRequestStatus.EFFECTIVE, "只有已生效可确认付款");
         this.status = PaymentRequestStatus.PAID;
         this.paidAt = LocalDateTime.now();
     }

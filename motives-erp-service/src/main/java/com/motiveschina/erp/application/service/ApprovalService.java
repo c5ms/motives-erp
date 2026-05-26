@@ -5,6 +5,10 @@ import com.motiveschina.erp.application.common.DingProperties;
 import com.motiveschina.erp.application.converter.PurchaseApprovalConverter;
 import com.motiveschina.erp.application.converter.ProductionApprovalConverter;
 import com.motiveschina.erp.application.converter.QuotationApprovalConverter;
+import com.motiveschina.erp.application.converter.BulkBudgetApprovalConverter;
+import com.motiveschina.erp.application.converter.MaterialReceiptApprovalConverter;
+import com.motiveschina.erp.application.converter.PaymentRequestApprovalConverter;
+import com.motiveschina.erp.application.converter.BulkCostApprovalConverter;
 import com.motiveschina.erp.application.model.command.DingApprovalCommentCommand;
 import com.motiveschina.erp.application.model.command.DingApprovalExecuteCommand;
 import com.motiveschina.erp.application.model.command.DingApprovalForwardCommand;
@@ -51,6 +55,10 @@ public class ApprovalService {
     private final PurchaseApprovalConverter purchaseApprovalConverter;
     private final ProductionApprovalConverter productionApprovalConverter;
     private final QuotationApprovalConverter quotationApprovalConverter;
+    private final BulkBudgetApprovalConverter bulkBudgetApprovalConverter;
+    private final MaterialReceiptApprovalConverter materialReceiptApprovalConverter;
+    private final PaymentRequestApprovalConverter paymentRequestApprovalConverter;
+    private final BulkCostApprovalConverter bulkCostApprovalConverter;
 
     @Transactional(readOnly = true)
     public Page<DingApprovalDto> queryPurchase(DingApprovalQuery query, Pageable pageable) {
@@ -110,6 +118,86 @@ public class ApprovalService {
             originatorUserId, allExecutedUserIds, waitExecutorUserIds, executedUserIds, ccUserId);
         var page = dingApprovalRepository.findAll(spec, pageable);
         return page.map(quotationApprovalConverter::toDto);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<DingApprovalDto> queryBudget(DingApprovalQuery query, Pageable pageable) {
+        String allExecutedUserIds = null, waitExecutorUserIds = null, executedUserIds = null, originatorUserId = null, ccUserId = null;
+        if (!ServiceUtils.getCurrentUser().isAnonymous()) {
+            CurrentUser currentUser = ServiceUtils.getCurrentUser();
+            DingUser dingUser = dingUserRepository.require(currentUser.getId());
+            DingApprovalQuery.DingApprovalScope scope = query.getScope();
+            if (DingApprovalQuery.DingApprovalScope.ALL == scope) allExecutedUserIds = dingUser.getUserId();
+            else if (DingApprovalQuery.DingApprovalScope.PENDING == scope) waitExecutorUserIds = dingUser.getUserId();
+            else if (DingApprovalQuery.DingApprovalScope.PROCESSED == scope) executedUserIds = dingUser.getUserId();
+            else if (DingApprovalQuery.DingApprovalScope.MY_INITIATED == scope) originatorUserId = dingUser.getUserId();
+            else if (DingApprovalQuery.DingApprovalScope.CC_TO_ME == scope) ccUserId = dingUser.getUserId();
+        }
+        var spec = buildDingApprovalSpec(query.getProcessInstanceId(), query.getTitle(), query.getStatus(),
+            dingProperties.getCode().getBudget(), query.getBusinessId(), query.getNo(),
+            originatorUserId, allExecutedUserIds, waitExecutorUserIds, executedUserIds, ccUserId);
+        var page = dingApprovalRepository.findAll(spec, pageable);
+        return page.map(bulkBudgetApprovalConverter::toDto);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<DingApprovalDto> queryReceipt(DingApprovalQuery query, Pageable pageable) {
+        String allExecutedUserIds = null, waitExecutorUserIds = null, executedUserIds = null, originatorUserId = null, ccUserId = null;
+        if (!ServiceUtils.getCurrentUser().isAnonymous()) {
+            CurrentUser currentUser = ServiceUtils.getCurrentUser();
+            DingUser dingUser = dingUserRepository.require(currentUser.getId());
+            DingApprovalQuery.DingApprovalScope scope = query.getScope();
+            if (DingApprovalQuery.DingApprovalScope.ALL == scope) allExecutedUserIds = dingUser.getUserId();
+            else if (DingApprovalQuery.DingApprovalScope.PENDING == scope) waitExecutorUserIds = dingUser.getUserId();
+            else if (DingApprovalQuery.DingApprovalScope.PROCESSED == scope) executedUserIds = dingUser.getUserId();
+            else if (DingApprovalQuery.DingApprovalScope.MY_INITIATED == scope) originatorUserId = dingUser.getUserId();
+            else if (DingApprovalQuery.DingApprovalScope.CC_TO_ME == scope) ccUserId = dingUser.getUserId();
+        }
+        var spec = buildDingApprovalSpec(query.getProcessInstanceId(), query.getTitle(), query.getStatus(),
+            dingProperties.getCode().getReceipt(), query.getBusinessId(), query.getNo(),
+            originatorUserId, allExecutedUserIds, waitExecutorUserIds, executedUserIds, ccUserId);
+        var page = dingApprovalRepository.findAll(spec, pageable);
+        return page.map(materialReceiptApprovalConverter::toDto);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<DingApprovalDto> queryPayment(DingApprovalQuery query, Pageable pageable) {
+        String allExecutedUserIds = null, waitExecutorUserIds = null, executedUserIds = null, originatorUserId = null, ccUserId = null;
+        if (!ServiceUtils.getCurrentUser().isAnonymous()) {
+            CurrentUser currentUser = ServiceUtils.getCurrentUser();
+            DingUser dingUser = dingUserRepository.require(currentUser.getId());
+            DingApprovalQuery.DingApprovalScope scope = query.getScope();
+            if (DingApprovalQuery.DingApprovalScope.ALL == scope) allExecutedUserIds = dingUser.getUserId();
+            else if (DingApprovalQuery.DingApprovalScope.PENDING == scope) waitExecutorUserIds = dingUser.getUserId();
+            else if (DingApprovalQuery.DingApprovalScope.PROCESSED == scope) executedUserIds = dingUser.getUserId();
+            else if (DingApprovalQuery.DingApprovalScope.MY_INITIATED == scope) originatorUserId = dingUser.getUserId();
+            else if (DingApprovalQuery.DingApprovalScope.CC_TO_ME == scope) ccUserId = dingUser.getUserId();
+        }
+        var spec = buildDingApprovalSpec(query.getProcessInstanceId(), query.getTitle(), query.getStatus(),
+            dingProperties.getCode().getPayment(), query.getBusinessId(), query.getNo(),
+            originatorUserId, allExecutedUserIds, waitExecutorUserIds, executedUserIds, ccUserId);
+        var page = dingApprovalRepository.findAll(spec, pageable);
+        return page.map(paymentRequestApprovalConverter::toDto);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<DingApprovalDto> queryCost(DingApprovalQuery query, Pageable pageable) {
+        String allExecutedUserIds = null, waitExecutorUserIds = null, executedUserIds = null, originatorUserId = null, ccUserId = null;
+        if (!ServiceUtils.getCurrentUser().isAnonymous()) {
+            CurrentUser currentUser = ServiceUtils.getCurrentUser();
+            DingUser dingUser = dingUserRepository.require(currentUser.getId());
+            DingApprovalQuery.DingApprovalScope scope = query.getScope();
+            if (DingApprovalQuery.DingApprovalScope.ALL == scope) allExecutedUserIds = dingUser.getUserId();
+            else if (DingApprovalQuery.DingApprovalScope.PENDING == scope) waitExecutorUserIds = dingUser.getUserId();
+            else if (DingApprovalQuery.DingApprovalScope.PROCESSED == scope) executedUserIds = dingUser.getUserId();
+            else if (DingApprovalQuery.DingApprovalScope.MY_INITIATED == scope) originatorUserId = dingUser.getUserId();
+            else if (DingApprovalQuery.DingApprovalScope.CC_TO_ME == scope) ccUserId = dingUser.getUserId();
+        }
+        var spec = buildDingApprovalSpec(query.getProcessInstanceId(), query.getTitle(), query.getStatus(),
+            dingProperties.getCode().getCost(), query.getBusinessId(), query.getNo(),
+            originatorUserId, allExecutedUserIds, waitExecutorUserIds, executedUserIds, ccUserId);
+        var page = dingApprovalRepository.findAll(spec, pageable);
+        return page.map(bulkCostApprovalConverter::toDto);
     }
 
     @Transactional(readOnly = true)
@@ -375,9 +463,15 @@ public class ApprovalService {
 
     private String convertNoTypeToBusinessType(String noType) {
         if (noType == null) return null;
-        if (noType.equals(DomainConstants.BIZ_MATERIAL_PURCHASE_CONTRACT)) return "PURCHASE_ORDER";
-        if (noType.equals(DomainConstants.BIZ_PRODUCTION_CONTRACT)) return "PRODUCTION_CONTRACT";
-        if (noType.equals(DomainConstants.BIZ_BULK_QUOTATION)) return "QUOTATION";
-        return noType;
+        return switch (noType) {
+            case DomainConstants.BIZ_MATERIAL_PURCHASE_CONTRACT -> "PURCHASE_ORDER";
+            case DomainConstants.BIZ_PRODUCTION_CONTRACT -> "PRODUCTION_CONTRACT";
+            case DomainConstants.BIZ_BULK_QUOTATION -> "QUOTATION";
+            case DomainConstants.BIZ_BULK_BUDGET -> "BULK_BUDGET";
+            case DomainConstants.BIZ_MATERIAL_PURCHASE_RECEIPT -> "MATERIAL_RECEIPT";
+            case DomainConstants.BIZ_PAYMENT_REQUEST -> "PAYMENT_REQUEST";
+            case DomainConstants.BIZ_SHIPMENT_COST -> "BULK_COST";
+            default -> noType;
+        };
     }
 }

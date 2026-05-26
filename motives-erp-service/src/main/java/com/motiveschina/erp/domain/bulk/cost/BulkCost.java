@@ -1,6 +1,5 @@
 package com.motiveschina.erp.domain.bulk.cost;
 
-import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.no.OrderNo;
@@ -155,6 +154,18 @@ public class BulkCost extends AbstractDomainRoot {
     @Type(JsonType.class)
     @Column(name = "exchange_rates", columnDefinition = "JSON")
     private List<BulkCostExchangeRate> exchangeRates = new ArrayList<>();
+
+    public void review() {
+        this.status = BulkCostStatus.REVIEW;
+    }
+
+    public void effective() {
+        this.status = BulkCostStatus.EFFECTIVE;
+    }
+
+    public void refuse() {
+        this.status = BulkCostStatus.REFUSE;
+    }
 
     public void addMaterialCost(BulkMaterialCost cost) {
         if (!this.materialCosts.contains(cost)) {

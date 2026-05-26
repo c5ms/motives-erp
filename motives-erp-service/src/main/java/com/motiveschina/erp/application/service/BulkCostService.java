@@ -1,39 +1,33 @@
 package com.motiveschina.erp.application.service;
 
-import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.application.converter.BulkCostConverter;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.manager.CostManager;
 import com.motiveschina.erp.application.manager.GarmentInvoiceCounterpartManager;
 import com.motiveschina.erp.application.manager.ProfitManager;
+import com.motiveschina.erp.application.manager.ReviewManager;
 import com.motiveschina.erp.application.model.command.BulkCostSaveCommand;
-
 import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.BulkCostQuery;
 import com.motiveschina.erp.domain.bulk.cost.*;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
 import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
-import com.motiveschina.erp.domain.shipment.logistics.*;
-import com.motiveschina.erp.domain.financial.otherfee.OtherFee;
-import com.motiveschina.erp.domain.financial.otherfee.OtherFeeCostStatus;
-import com.motiveschina.erp.domain.financial.otherfee.OtherFeeRepository;
-import com.motiveschina.erp.domain.financial.otherfee.OtherFeeSettlementFeeStatus;
-import com.motiveschina.erp.domain.financial.otherfee.OtherFeeStatus;
-import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
-import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
-import com.motiveschina.erp.domain.material.shipment.MaterialShipmentRepository;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.Money;
 import com.motiveschina.erp.domain.core.model.PayeeType;
+import com.motiveschina.erp.domain.financial.otherfee.*;
+import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
+import com.motiveschina.erp.domain.material.shipment.MaterialShipmentRepository;
+import com.motiveschina.erp.domain.shipment.logistics.*;
 import com.motiveschina.erp.domain.sys.exchange.ExchangeRateList;
 import com.motiveschina.erp.domain.sys.exchange.ExchangeRateProvider;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.style.StyleRepository;
 import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.core.Specifications;
-import com.motiveschina.erp.framework.utils.AssertionUtils;
 import com.motiveschina.erp.framework.utils.AmountUtil;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
@@ -44,7 +38,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
-import java.time.YearMonth;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -64,11 +57,11 @@ public class BulkCostService {
     private final LogisticsFeeRepository logisticsFeeRepository;
     private final LogisticsFeeAllocationRepository feeAllocationRepository;
     private final MaterialShipmentRepository materialShipmentRepository;
-    private final MaterialBatchRepository materialBatchRepository;
     private final OtherFeeRepository otherFeeRepository;
     private final BulkOtherCostRepository costOtherFeeRepository;
     private final GarmentInvoiceCounterpartManager garmentInvoiceCounterpartManager;
     private final ProfitManager profitManager;
+    private final ReviewManager reviewManager;
 
     @Transactional(readOnly = true)
     public Page<BulkCostDto> query(BulkCostQuery query, Pageable pageable) {
@@ -187,22 +180,21 @@ public class BulkCostService {
         AssertionUtils.must(id != null, "ID不能为空");
 
         var cost = costRepository.findByIdForSummary(id).orElseThrow(() -> BusinessException.of("成本单不存在"));
-        AssertionUtils.must(cost.getStatus() == BulkCostStatus.DRAFT, "只有草稿可提交");
-        AssertionUtils.must(!cost.getMaterialCosts().isEmpty(), "请先添加出货单");
+        AssertionUtils.must(cost.getStatus() == BulkCostStatus.DRAFT, "只有草稿可提交审批");
+        AssertionUtils.must(!cost.getMaterialCosts().isEmpty(), "请先添加物料出货单");
         AssertionUtils.must(cost.getExchangeRates().isEmpty() || cost.hasAllExchangeRates(), "请输入所有币种的汇率");
 
         var shipments = shipmentRepository.findByBulkCost_IdWithDetails(id);
         calculateFobAmounts(cost, shipments);
         saveShipments(shipments);
 
-        cost.setStatus(BulkCostStatus.EFFECTIVE);
-        costManager.submitBulkCost(cost);
+        reviewManager.startReview(cost);
+//        costRepository.save(cost);
 
         for (var shipment : shipments) {
             garmentInvoiceCounterpartManager.autoCreateIfNeeded(shipment);
         }
 
-        costRepository.save(cost);
         return converter.toDto(cost);
     }
 
@@ -225,8 +217,7 @@ public class BulkCostService {
             }
         }
 
-        cost.setStatus(BulkCostStatus.DRAFT);
-        costRepository.save(cost);
+        reviewManager.revokeReview(cost);
         return converter.toDto(cost);
     }
 
@@ -292,7 +283,7 @@ public class BulkCostService {
         saveShipments(shipments);
     }
 
-    
+
 
     @Transactional(rollbackFor = Exception.class)
     public BulkCostDto recalculate(Long costId) {

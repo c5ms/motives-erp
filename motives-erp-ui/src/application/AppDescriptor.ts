@@ -51,6 +51,10 @@ import OtherFeeMgr from "@/application/view/manager/OtherFeeMgr.vue";
 import PurchaseApprovalMgr from "@/application/view/manager/PurchaseApprovalMgr.vue";
 import ProductionApprovalMgr from "@/application/view/manager/ProductionApprovalMgr.vue";
 import QuotationApprovalMgr from "@/application/view/manager/QuotationApprovalMgr.vue";
+import BudgetApprovalMgr from "@/application/view/manager/BudgetApprovalMgr.vue";
+import ReceiptApprovalMgr from "@/application/view/manager/ReceiptApprovalMgr.vue";
+import PaymentApprovalMgr from "@/application/view/manager/PaymentApprovalMgr.vue";
+import CostApprovalMgr from "@/application/view/manager/CostApprovalMgr.vue";
 import BulkShipmentMgr from "@/application/view/manager/BulkShipmentMgr.vue";
 import LogisticsAcceptanceMgr from "@/application/view/manager/LogisticsAcceptanceMgr.vue";
 import CustomsAcceptanceMgr from "@/application/view/manager/CustomsAcceptanceMgr.vue";
@@ -235,6 +239,10 @@ export default createApplication({
         {label: "采购审批", name: SystemPages.purchase_approval_mgr, path: "/PurchaseApprovalMgr", component: PurchaseApprovalMgr},
         {label: "加工合同审批", name: SystemPages.production_approval_mgr, path: "/ProductionApprovalMgr", component: ProductionApprovalMgr},
         {label: "报价单审批", name: SystemPages.quotation_approval_mgr, path: "/QuotationApprovalMgr", component: QuotationApprovalMgr},
+        {label: "大货预算审批", name: SystemPages.budget_approval_mgr, path: "/BudgetApprovalMgr", component: BudgetApprovalMgr},
+        {label: "采购收料审批", name: SystemPages.receipt_approval_mgr, path: "/ReceiptApprovalMgr", component: ReceiptApprovalMgr},
+        {label: "付款申请审批", name: SystemPages.payment_approval_mgr, path: "/PaymentApprovalMgr", component: PaymentApprovalMgr},
+        {label: "走货成本单审批", name: SystemPages.cost_approval_mgr, path: "/CostApprovalMgr", component: CostApprovalMgr},
       ]
     },
 

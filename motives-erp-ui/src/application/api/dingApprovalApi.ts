@@ -20,6 +20,22 @@ const dingApprovalApi = {
     return client.get<PageResult<DingApprovalDto>>('approval.queryQuotation', { ...params, ...page });
   },
 
+  queryBudget(params: DingApprovalQuery, page: PageQuery) {
+    return client.get<PageResult<DingApprovalDto>>('approval.queryBudget', { ...params, ...page });
+  },
+
+  queryReceipt(params: DingApprovalQuery, page: PageQuery) {
+    return client.get<PageResult<DingApprovalDto>>('approval.queryReceipt', { ...params, ...page });
+  },
+
+  queryPayment(params: DingApprovalQuery, page: PageQuery) {
+    return client.get<PageResult<DingApprovalDto>>('approval.queryPayment', { ...params, ...page });
+  },
+
+  queryCost(params: DingApprovalQuery, page: PageQuery) {
+    return client.get<PageResult<DingApprovalDto>>('approval.queryCost', { ...params, ...page });
+  },
+
   getDetail(processInstanceId: string) {
     return client.get<DingApprovalDetailDto>('approval.getDetail', { processInstanceId });
   },

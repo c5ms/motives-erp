@@ -26,6 +26,10 @@
             <purchase-order-read-only-view v-if="detail.businessOrderType === 'PURCHASE_ORDER'" :order="businessOrderData as PurchaseOrderDto" />
             <production-contract-read-only-view v-else-if="detail.businessOrderType === 'PRODUCTION_CONTRACT'" :contract="businessOrderData as ProductionContractDto" />
             <quotation-read-only-view v-else-if="detail.businessOrderType === 'QUOTATION'" :quotation="businessOrderData as BulkQuotationDto" />
+            <bulk-budget-read-only-view v-else-if="detail.businessOrderType === 'BULK_BUDGET'" :budget="businessOrderData as BulkBudgetDto" />
+            <material-receipt-read-only-view v-else-if="detail.businessOrderType === 'MATERIAL_RECEIPT'" :receipt="businessOrderData as MaterialReceiptDto" />
+            <payment-request-read-only-view v-else-if="detail.businessOrderType === 'PAYMENT_REQUEST'" :payment="businessOrderData as PaymentRequestDto" />
+            <bulk-cost-read-only-view v-else-if="detail.businessOrderType === 'BULK_COST'" :cost="businessOrderData as BulkCostDto" />
             <div v-else class="text-gray-500 p-4">未知单据类型</div>
           </div>
         </div>
@@ -109,6 +113,10 @@ import type { DingApprovalDetailDto } from '@/application/model/dto/DingApproval
 import type { PurchaseOrderDto } from '@/application/model/dto/PurchaseOrderDto';
 import type { ProductionContractDto } from '@/application/model/dto/ProductionContractDto';
 import type { BulkQuotationDto } from '@/application/model/dto/BulkQuotationDto';
+import type { BulkBudgetDto } from '@/application/model/dto/BulkBudgetDto';
+import type { MaterialReceiptDto } from '@/application/model/dto/MaterialReceiptDto';
+import type { PaymentRequestDto } from '@/application/model/dto/PaymentRequestDto';
+import type { BulkCostDto } from '@/application/model/dto/BulkCostDto';
 import DingApprovalTaskStatus from '@/application/model/enums/DingApprovalTaskStatus.ts';
 import DingApprovalTaskResult from '@/application/model/enums/DingApprovalTaskResult.ts';
 import DingApprovalOperationType from '@/application/model/enums/DingApprovalOperationType.ts';
@@ -116,9 +124,17 @@ import DingApprovalStatus from '@/application/model/enums/DingApprovalStatus.ts'
 import purchaseOrderApi from '@/application/api/purchaseOrderApi.ts';
 import productionContractApi from '@/application/api/productionContractApi.ts';
 import bulkQuotationApi from '@/application/api/bulkQuotationApi.ts';
+import bulkBudgetApi from '@/application/api/bulkBudgetApi.ts';
+import materialReceiptApi from '@/application/api/materialReceiptApi.ts';
+import paymentRequestApi from '@/application/api/paymentRequestApi.ts';
+import bulkCostApi from '@/application/api/bulkCostApi.ts';
 import PurchaseOrderReadOnlyView from '@/application/view/domain/approval/PurchaseOrderReadOnlyView.vue';
 import ProductionContractReadOnlyView from '@/application/view/domain/approval/ProductionContractReadOnlyView.vue';
 import QuotationReadOnlyView from '@/application/view/domain/approval/QuotationReadOnlyView.vue';
+import BulkBudgetReadOnlyView from '@/application/view/domain/approval/BulkBudgetReadOnlyView.vue';
+import MaterialReceiptReadOnlyView from '@/application/view/domain/approval/MaterialReceiptReadOnlyView.vue';
+import PaymentRequestReadOnlyView from '@/application/view/domain/approval/PaymentRequestReadOnlyView.vue';
+import BulkCostReadOnlyView from '@/application/view/domain/approval/BulkCostReadOnlyView.vue';
 
 const props = defineProps<{
   detail: DingApprovalDetailDto;
@@ -131,7 +147,7 @@ const emit = defineEmits<{
   execute: [result: 'agree' | 'refuse'];
 }>();
 
-const businessOrderData = ref<PurchaseOrderDto | ProductionContractDto | BulkQuotationDto | null>(null);
+const businessOrderData = ref<PurchaseOrderDto | ProductionContractDto | BulkQuotationDto | BulkBudgetDto | MaterialReceiptDto | PaymentRequestDto | BulkCostDto | null>(null);
 const loading = ref(false);
 
 interface TimelineItem {
@@ -215,6 +231,14 @@ const loadBusinessOrder = async () => {
       businessOrderData.value = await productionContractApi.getById(props.detail.businessOrderId);
     } else if (props.detail.businessOrderType === 'QUOTATION') {
       businessOrderData.value = await bulkQuotationApi.getById(props.detail.businessOrderId);
+    } else if (props.detail.businessOrderType === 'BULK_BUDGET') {
+      businessOrderData.value = await bulkBudgetApi.getById(props.detail.businessOrderId);
+    } else if (props.detail.businessOrderType === 'MATERIAL_RECEIPT') {
+      businessOrderData.value = await materialReceiptApi.getById(props.detail.businessOrderId);
+    } else if (props.detail.businessOrderType === 'PAYMENT_REQUEST') {
+      businessOrderData.value = await paymentRequestApi.getById(props.detail.businessOrderId);
+    } else if (props.detail.businessOrderType === 'BULK_COST') {
+      businessOrderData.value = await bulkCostApi.getById(props.detail.businessOrderId);
     }
   } catch (e) {
     console.error('加载业务单据失败:', e);

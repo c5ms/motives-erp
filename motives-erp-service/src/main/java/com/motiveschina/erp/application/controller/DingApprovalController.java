@@ -51,6 +51,38 @@ public class DingApprovalController {
         return PageResult.of(result.getContent(), result.getTotalElements());
     }
 
+    @Operation(summary = "大货预算审批分页查询")
+    @GetMapping("approval.queryBudget")
+    public PageResult<DingApprovalDto> queryBudget(@ParameterObject DingApprovalQuery query,
+                                                    @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+        var result = approvalService.queryBudget(query, pageable);
+        return PageResult.of(result.getContent(), result.getTotalElements());
+    }
+
+    @Operation(summary = "采购收料审批分页查询")
+    @GetMapping("approval.queryReceipt")
+    public PageResult<DingApprovalDto> queryReceipt(@ParameterObject DingApprovalQuery query,
+                                                     @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+        var result = approvalService.queryReceipt(query, pageable);
+        return PageResult.of(result.getContent(), result.getTotalElements());
+    }
+
+    @Operation(summary = "付款申请审批分页查询")
+    @GetMapping("approval.queryPayment")
+    public PageResult<DingApprovalDto> queryPayment(@ParameterObject DingApprovalQuery query,
+                                                     @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+        var result = approvalService.queryPayment(query, pageable);
+        return PageResult.of(result.getContent(), result.getTotalElements());
+    }
+
+    @Operation(summary = "走货成本单审批分页查询")
+    @GetMapping("approval.queryCost")
+    public PageResult<DingApprovalDto> queryCost(@ParameterObject DingApprovalQuery query,
+                                                  @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+        var result = approvalService.queryCost(query, pageable);
+        return PageResult.of(result.getContent(), result.getTotalElements());
+    }
+
     @Operation(summary = "获取审批详情")
     @GetMapping("approval.getDetail")
     public DingApprovalDetailDto getDetail(@RequestParam("processInstanceId") String processInstanceId) {

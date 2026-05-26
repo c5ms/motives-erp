@@ -19,6 +19,7 @@ import com.motiveschina.erp.application.model.query.PaymentRequestQuery;
 import com.motiveschina.erp.application.model.vo.PurchaseOrderVo;
 import com.motiveschina.erp.application.model.vo.ProductionContractVo;
 import com.motiveschina.erp.application.manager.PaymentManager;
+import com.motiveschina.erp.application.manager.ReviewManager;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequestDept;
 import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequestDeptRepository;
@@ -112,6 +113,7 @@ public class PaymentRequestService {
     private final LogisticsBillRequestDeptRepository logisticsBillRequestDeptRepository;
     private final OtherFeeRepository otherFeeRepository;
     private final PaymentManager paymentManager;
+    private final ReviewManager reviewManager;
 
     @Transactional(rollbackFor = Exception.class)
     public PaymentRequestDto create(PaymentRequestBiz biz, Long companyId, Long payeeId, String currency, String paymentMethod, PayeeType payeeType) {
@@ -307,7 +309,7 @@ public class PaymentRequestService {
     @Transactional(rollbackFor = Exception.class)
     public PaymentRequestDto submit(Long id) {
         var paymentRequest = paymentRequestRepository.require(id);
-        AssertionUtils.must(paymentRequest.canEdit(), "只有草稿可提交");
+        AssertionUtils.must(paymentRequest.canEdit(), "只有草稿可提交审批");
 
         if (paymentRequest.isAdvancePayment()) {
             AssertionUtils.must(paymentRequest.hasContract(), "预付款必须关联合同");
@@ -331,16 +333,14 @@ public class PaymentRequestService {
             validateSettlementAdvanceOffsets(paymentRequest);
         }
 
-        paymentRequest.submit();
-        paymentRequestRepository.save(paymentRequest);
-
+        reviewManager.startReview(paymentRequest);
         return getById(id).orElse(null);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public PaymentRequestDto confirmPayment(Long id) {
         var paymentRequest = paymentRequestRepository.require(id);
-        AssertionUtils.must(paymentRequest.getStatus() == PaymentRequestStatus.SUBMITTED, "只有已提交可确认付款");
+        AssertionUtils.must(paymentRequest.getStatus() == PaymentRequestStatus.EFFECTIVE, "只有已生效可确认付款");
 
         if (!paymentRequest.isAdvancePayment()) {
             paymentManager.recalculateTotalAmount(paymentRequest);
@@ -405,7 +405,8 @@ public class PaymentRequestService {
         if (!paymentRequest.isAdvancePayment()) {
             paymentManager.recalculateTotalAmount(paymentRequest);
         }
-        paymentRequestRepository.save(paymentRequest);
+        reviewManager.revokeReview(paymentRequest);
+//        paymentRequestRepository.save(paymentRequest);
 
         return getById(id).orElse(null);
     }

@@ -7,6 +7,7 @@ import com.motiveschina.erp.application.converter.ProductionMaterialRequestConve
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.manager.ProductionManager;
 import com.motiveschina.erp.application.manager.PurchaseManager;
+import com.motiveschina.erp.application.manager.ReviewManager;
 import com.motiveschina.erp.application.manager.StockManager;
 import com.motiveschina.erp.application.model.command.*;
 import com.motiveschina.erp.application.model.dto.MaterialBatchDto;
@@ -50,6 +51,7 @@ public class MaterialReceiptService {
     private final PurchaseManager purchaseManager;
     private final ProductionManager productionManager;
     private final StockManager stockManager;
+    private final ReviewManager reviewManager;
 
     private final PurchaseOrderEntryRepository materialPurchaseContractEntryRepository;
     private final PurchaseOrderRepository materialPurchaseContractRepository;
@@ -168,13 +170,11 @@ public class MaterialReceiptService {
                 AssertionUtils.must(item.getProductionMaterialRequest() != null, "大货物料必须关联产线需求");
             }
         }
-        // 规则：提交时初始化批次出运和报关状态为 NONE
         for (var item : receipt.getItems()) {
             item.setCustomsProgress(CustomsProgress.NONE);
             item.setShipmentProgress(ShipmentProgress.NONE);
         }
-        receipt.setStatus(MaterialReceiptStatus.EFFECTIVE);
-        materialReceiptRepository.saveAndFlush(receipt);
+        reviewManager.startReview(receipt);
         // 注意：不调用 stockManager.confirmMaterialReceipt，提交时不生成库存
         purchaseManager.refreshContractReceiptTotals(receipt.getPurchaseOrder());
 
@@ -239,7 +239,8 @@ public class MaterialReceiptService {
             AssertionUtils.must(false, "收料单状态无效，不可撤销");
         }
 
-        materialReceiptRepository.saveAndFlush(receipt);
+//        materialReceiptRepository.saveAndFlush(receipt);
+        reviewManager.revokeReview(receipt);
         purchaseManager.refreshContractReceiptTotals(receipt.getPurchaseOrder());
         productionManager.syncMaterialRequestReceivedQty(receipt);
 
