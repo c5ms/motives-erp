@@ -52,6 +52,10 @@
             <factory-cell v-if="row.factory" :factory="row.factory"  show-region />
             <span v-else class="text-gray-500">尚未排产</span>
           </el-table-column>
+          <el-table-column label="生产区域" v-slot="{ row }" width="80" align="center">
+            <app-dict-render v-if="row.factory?.region" :dictionary="SysDictionary.Region" :value="row.factory.region" />
+            <span v-else class="text-gray-400">-</span>
+          </el-table-column>
           <el-table-column label="合同" v-slot="{ row }" width="180">
             <production-contract-cell v-if="row.contract" :contract="row.contract" />
           </el-table-column>
@@ -93,7 +97,6 @@
           <el-table-column label="操作" v-slot="{ row }" width="120">
             <div class="grid grid-cols-2">
               <el-button :disabled="!row.$action?.edit" :icon="Edit" type="primary" @click="handleOpenSchedule(row)" link>排产</el-button>
-              <el-button :disabled="!row.$action?.delete" :icon="Delete" type="danger" @click="handleDelete(row)" link>删除</el-button>
               <el-button :icon="List" type="primary" @click="handleTrack(row)" link>报工</el-button>
             </div>
           </el-table-column>
@@ -109,7 +112,7 @@
 
 <script lang="ts" setup>
 import { ref } from 'vue';
-import { Calendar, Cpu, Delete, Document, Edit, List, RefreshLeft, Search } from '@element-plus/icons-vue';
+import { Calendar, Cpu, Document, Edit, List, RefreshLeft, Search } from '@element-plus/icons-vue';
 import Notifier from '@/framework/util/Notifier.ts';
 import AppPage from '@/framework/layout/AppPage.vue';
 import AppGridView from '@/framework/component/AppGridView.vue';
@@ -197,19 +200,6 @@ const handleCancelSchedule = async () => {
     await querySchedules();
     scheduleDialogVisible.value = false;
     currentSchedule.value = null;
-  } finally {
-    scheduleGrid.finishLoading();
-  }
-};
-
-const handleDelete = async (row: ProductionScheduleDto) => {
-  if (!row.id) return;
-  try {
-    await Notifier.messageConfirm('确认删除排产？删除后无法恢复。');
-    scheduleGrid.startLoading();
-    await productionScheduleApi.deleteSchedule(row.id);
-    Notifier.messageSuccess('排产已删除');
-    await querySchedules();
   } finally {
     scheduleGrid.finishLoading();
   }

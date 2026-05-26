@@ -96,6 +96,12 @@ public class MaterialRequestDto {
     @Schema(description = "用途")
     private String purpose;
 
+    @Schema(description = "工厂", accessMode = Schema.AccessMode.READ_ONLY)
+    private FactoryVo factory;
+
+    @Schema(description = "是否齐料")
+    private Boolean isReady;
+
     @Valid
     @Schema(description = "需求明细")
     private List<MaterialRequestItemDto> items;

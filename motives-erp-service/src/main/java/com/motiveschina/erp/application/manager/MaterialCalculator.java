@@ -158,7 +158,6 @@ public class MaterialCalculator {
 
             // 3. 计算排产明细的生产需求
             var productionDemandQty = BigDecimal.ZERO;
-            var purchaseDemandQty = BigDecimal.ZERO;
 
             for (var bulkOrderItem : scheduleItems) {
                 if (bulkOrderItem == null) {
@@ -176,22 +175,17 @@ public class MaterialCalculator {
                 }
 
                 var productionConsumption = bulkMaterial.getProductionConsumption();
-                var purchaseConsumption = bulkMaterial.getPurchaseConsumption();
 
                 // 公式：生产需求 = 排产数量 × 生产单耗
                 var itemProductionDemand = NumberUtil.mul(scheduleQty, productionConsumption);
-                // 公式：采购分发需求 = 排产数量 × 采购单耗
-                var itemPurchaseDemand = NumberUtil.mul(scheduleQty, purchaseConsumption);
 
                 productionDemandQty = productionDemandQty.add(itemProductionDemand);
-                purchaseDemandQty = purchaseDemandQty.add(itemPurchaseDemand);
             }
 
             // 4. 更新 MaterialRequest
             existing.setProductionSchedule(schedule);
             existing.setFactory(schedule.getFactory());
             existing.setProductionDemandQty(productionDemandQty);
-            existing.setPurchaseDemandQty(purchaseDemandQty);
             materialRequestRepository.save(existing);
         }
     }

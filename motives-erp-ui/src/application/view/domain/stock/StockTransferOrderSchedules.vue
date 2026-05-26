@@ -28,10 +28,10 @@
         <span v-else>-</span>
       </el-table-column>
       <el-table-column label="采购需求" width="140" align="right" v-slot="{ row }">
-        <span v-if="row.productionMaterialRequest">{{ formatDualUnitQty(row.productionMaterialRequest.purchaseDemandQty, row.material, true) }}</span>
+        <span v-if="row.productionMaterialRequest">{{ formatDualUnitQty(row.productionMaterialRequest.demandQty, row.material, true) }}</span>
         <span v-else>-</span>
       </el-table-column>
-      <el-table-column label="已收数量" width="140" align="right" v-slot="{ row }">
+      <el-table-column label="到料数量" width="140" align="right" v-slot="{ row }">
         <span v-if="row.productionMaterialRequest">{{ formatDualUnitQty(row.productionMaterialRequest.receivedQty, row.material, true) }}</span>
         <span v-else>-</span>
       </el-table-column>
@@ -111,11 +111,11 @@
       <el-table-column label="采购需求" width="140" align="right" v-slot="{ row }">
         <span>{{ formatDualUnitQty(row.purchaseDemandQty, currentSchedule?.material, true) }}</span>
       </el-table-column>
-      <el-table-column label="已收数量" width="140" align="right" v-slot="{ row }">
+      <el-table-column label="到料数量" width="140" align="right" v-slot="{ row }">
         <span>{{ formatDualUnitQty(row.receivedQty, currentSchedule?.material, true) }}</span>
       </el-table-column>
       <el-table-column label="待收数量" width="140" align="right" v-slot="{ row }">
-        <span>{{ formatDualUnitQty((row.purchaseDemandQty ?? 0) - (row.receivedQty ?? 0), currentSchedule?.material, true) }}</span>
+        <span>{{ formatDualUnitQty((row.demandQty ?? 0) - (row.receivedQty ?? 0), currentSchedule?.material, true) }}</span>
       </el-table-column>
       </el-table>
       <template #footer>
@@ -134,7 +134,7 @@ import {List, Plus, Refresh} from '@element-plus/icons-vue';
 import stockTransferOrderApi from '@/application/api/stockTransferOrderApi.ts';
 import materialTransferScheduleApi from '@/application/api/materialTransferScheduleApi.ts';
 import type {MaterialTransferScheduleDto} from '@/application/model/dto/MaterialTransferScheduleDto.ts';
-import type {ProductionMaterialRequestDto} from '@/application/model/dto/ProductionMaterialRequestDto.ts';
+import type {MaterialRequestDto} from '@/application/model/dto/MaterialRequestDto.ts';
 import useDataGrid from '@/framework/util/useDataGrid.ts';
 import {useLoading} from '@/framework/util/UseLoading.ts';
 import Notifier from '@/framework/util/Notifier.ts';
@@ -162,10 +162,10 @@ const showSelector = ref(false);
 const availableGrid = useDataGrid<MaterialTransferScheduleDto>();
 
 const showPmrSelector = ref(false);
-const pmrList = ref<ProductionMaterialRequestDto[]>([]);
+const pmrList = ref<MaterialRequestDto[]>([]);
 const pmrLoading = ref(false);
 const currentSchedule = ref<MaterialTransferScheduleDto | null>(null);
-const selectedPmr = ref<ProductionMaterialRequestDto | null>(null);
+const selectedPmr = ref<MaterialRequestDto | null>(null);
 
 const loadItems = async () => {
   if (!props.orderId) {
@@ -242,7 +242,7 @@ const handleAllocate = async (row: MaterialTransferScheduleDto) => {
   }
 };
 
-const handlePmrSelect = (pmr: ProductionMaterialRequestDto | null) => {
+const handlePmrSelect = (pmr: MaterialRequestDto | null) => {
   selectedPmr.value = pmr;
 };
 

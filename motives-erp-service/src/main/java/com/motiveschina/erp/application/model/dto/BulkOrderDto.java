@@ -171,6 +171,14 @@ public class BulkOrderDto {
     private FactoryVo takingFactory;
 
 
+    @Schema(description = "生产工厂 ID")
+    private Long productionFactoryId;
+
+
+    @Schema(description = "生产工厂信息")
+    private FactoryVo productionFactory;
+
+
     @Schema(description = "订单状态")
     private BulkOrderStatus status = BulkOrderStatus.DRAFT;
 

@@ -161,6 +161,11 @@ public class BulkOrder extends AbstractDomainRoot {
     @JoinColumn(name = "factory_id")
     private Factory takingFactory;
 
+    // 生产工厂（排产确认后从 ProductionSchedule.factory 同步）
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "production_factory_id")
+    private Factory productionFactory;
+
     // 订单状态
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)

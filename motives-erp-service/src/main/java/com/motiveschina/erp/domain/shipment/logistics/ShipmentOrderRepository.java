@@ -17,4 +17,8 @@ public interface ShipmentOrderRepository extends DomainRepository<ShipmentOrder,
 
     @EntityGraph(attributePaths = {"customer"})
     Optional<ShipmentOrder> findById(Long id);
+
+    List<ShipmentOrder> findByBookingId(Long bookingId);
+
+    List<ShipmentOrder> findByBookingIdIn(List<Long> bookingIds);
 }

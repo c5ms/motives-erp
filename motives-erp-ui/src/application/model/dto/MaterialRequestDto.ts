@@ -9,6 +9,7 @@ import type { ProductionScheduleDto } from '@/application/model/dto/ProductionSc
 import type { PurchaseRequestDto } from '@/application/model/dto/PurchaseRequestDto.ts';
 import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
+import type { VasBomDto } from '@/application/model/dto/VasBomDto.ts';
 
 export interface MaterialRequestDto {
   id?: number;
@@ -21,6 +22,7 @@ export interface MaterialRequestDto {
   pendingQty?: number;
   bulkMaterial?: Partial<BulkMaterialDto>;
   bulkBom?: Partial<BulkBomDto>;
+  vasBom?: Partial<VasBomDto>;
   customer?: Partial<CustomerDto>;
   styleId?: number;
   style?: Partial<StyleDto>;
@@ -33,7 +35,12 @@ export interface MaterialRequestDto {
   productionSchedule?: Partial<ProductionScheduleDto>;
   factory?: Partial<FactoryDto>;
   productionDemandQty?: number;
-  purchaseDemandQty?: number;
   receivedQty?: number;
   isReady?: boolean;
+  expectedConsumeQty?: number;
+  expectedRemainQty?: number;
+  actualRemainQty?: number;
+  actualConsumeQty?: number;
+  businessRemark?: string;
+  factoryRemark?: string;
 }

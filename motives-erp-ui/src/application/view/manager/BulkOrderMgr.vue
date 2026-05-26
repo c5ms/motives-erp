@@ -47,7 +47,6 @@
           <el-table-column label="主面料" prop="mainFabric" width="100" />
           <el-table-column label="颜色" prop="color" />
           <el-table-column label="下单件数" prop="totalOrderQuantity" align="right" width="80" :formatter="appGridFormatter.number()" />
-          <el-table-column label="排产件数" align="right" width="80" prop="totalOrderQuantity" :formatter="appGridFormatter.number()" />
           <el-table-column label="成交单价" prop="unitPrice" v-slot="{ row }" align="right" width="100">
             <span>{{ Utils.formatter.money(row.unitPrice, { currency: row.currency }) }}</span>
           </el-table-column>
@@ -80,6 +79,10 @@
           <!--          </el-table-column>-->
           <el-table-column label="来单日期" prop="orderDate" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
           <el-table-column label="下单交期" prop="deliveryDate" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
+          <el-table-column label="排产工厂" width="120" v-slot="{ row }">
+            <span v-if="row.scheduleSummary?.factories?.length">{{ row.scheduleSummary.factories[0].factoryName }}</span>
+            <span v-else class="text-gray-400">未排产</span>
+          </el-table-column>
           <el-table-column label="操作" align="center" fixed="right" width="140" v-slot="{ row }">
             <el-button-group>
               <comment-link as="button" :order-no="row.no" :title="`订单评论 - ${row.no}`" />

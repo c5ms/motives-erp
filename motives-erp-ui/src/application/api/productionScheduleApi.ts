@@ -1,7 +1,7 @@
 import client from '@/framework/util/apiClient.ts';
 import type { ProductionScheduleQuery } from '@/application/model/query/ProductionScheduleQuery';
 import type { ProductionScheduleDto } from '@/application/model/dto/ProductionScheduleDto';
-import type { ProductionMaterialRequestDto } from '@/application/model/dto/ProductionMaterialRequestDto';
+import type { MaterialRequestDto } from '@/application/model/dto/MaterialRequestDto';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 import type { UpdateScheduleProductionInfoCommand } from '@/application/model/command/UpdateScheduleProductionInfoCommand.ts';
 
@@ -29,15 +29,11 @@ const productionScheduleApi = {
   },
 
   listMaterialRequests(scheduleId: number) {
-    return client.get<ProductionMaterialRequestDto[]>(`productionSchedule.listMaterialRequests?scheduleId=${scheduleId}`);
+    return client.get<MaterialRequestDto[]>(`productionSchedule.listMaterialRequests?scheduleId=${scheduleId}`);
   },
 
   submit(scheduleId: number) {
     return client.post<ProductionScheduleDto>(`productionSchedule.submit?id=${scheduleId}`);
-  },
-
-  deleteSchedule(scheduleId: number) {
-    return client.post<void>(`productionSchedule.deleteSchedule?id=${scheduleId}`);
   },
 };
 

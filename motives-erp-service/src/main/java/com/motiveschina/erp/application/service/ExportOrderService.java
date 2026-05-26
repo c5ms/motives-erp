@@ -101,10 +101,6 @@ public class ExportOrderService {
                 return b.exists(sq);
             })
             .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(ExportOrder.Fields.customer).get("id"), query.getCustomerId()))
-            .and(StringUtils.isNotBlank(query.getPortOfLoading()), (root, q, b) -> b.equal(root.get(ExportOrder.Fields.shipmentOrder).get(ShipmentOrder.Fields.portOfLoading), query.getPortOfLoading()))
-            .and(StringUtils.isNotBlank(query.getPortOfDestination()), (root, q, b) -> b.equal(root.get(ExportOrder.Fields.shipmentOrder).get(ShipmentOrder.Fields.portOfDestination), query.getPortOfDestination()))
-            .and(Objects.nonNull(query.getDeliveryDateFrom()), (root, q, b) -> b.greaterThanOrEqualTo(root.get(ExportOrder.Fields.shipmentOrder).get(ShipmentOrder.Fields.deliveryDate), query.getDeliveryDateFrom()))
-            .and(Objects.nonNull(query.getDeliveryDateTo()), (root, q, b) -> b.lessThanOrEqualTo(root.get(ExportOrder.Fields.shipmentOrder).get(ShipmentOrder.Fields.deliveryDate), query.getDeliveryDateTo()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(ExportOrder.Fields.status), query.getStatus()))
             .and(StringUtils.isNotBlank(query.getBulkOrderNo()), (root, q, b) -> {
                 var subBulk = q.subquery(Long.class);
@@ -131,9 +127,8 @@ public class ExportOrderService {
             AssertionUtils.must(dto.getShipmentOrderId() != null, "出货单必填");
             ShipmentOrder shipmentOrder = exportShipmentOrderRepository.require(dto.getShipmentOrderId());
             AssertionUtils.must(
-                shipmentOrder.getStatus() == ShipmentOrderStatus.BOOKING
-                    || shipmentOrder.getStatus() == ShipmentOrderStatus.BOOKED,
-                "只有待订舱或已订舱的出货单才能创建出口单"
+                shipmentOrder.getStatus() == ShipmentOrderStatus.EFFECTIVE,
+                "只有生效状态的出货单才能创建出口单"
             );
             order.setCustomer(shipmentOrder.getCustomer());
             order.setSeller(companyRepository.require(dto.getSellerId()));
@@ -868,9 +863,9 @@ public class ExportOrderService {
     @Transactional(rollbackFor = Exception.class)
     public void allocateFees(Long exportOrderId) {
         var exportOrder = shipmentOrderRepository.require(exportOrderId);
-        var shipmentOrder = exportOrder.getShipmentOrder();
-        AssertionUtils.must(shipmentOrder != null, "未关联出货单，无法分摊费用");
+        AssertionUtils.must(exportOrder.getShipmentOrder() != null, "未关联出货单，无法分摊费用");
+        AssertionUtils.must(exportOrder.getShipmentOrder().getBooking() != null, "出货单未关联订舱单，无法分摊费用");
         AssertionUtils.must(exportOrder.getStatus() == ExportOrderStatus.DRAFT, "只有草稿状态可执行费用分摊");
-        shipmentFeeAllocator.allocate(shipmentOrder);
+        shipmentFeeAllocator.allocate(exportOrder);
     }
 }

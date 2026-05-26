@@ -28,6 +28,9 @@ public class ShipmentFeeDto {
     @Schema(description = "订舱ID", accessMode = Schema.AccessMode.READ_ONLY)
     private Long shipmentOrderId;
 
+    @Schema(description = "订舱单ID", accessMode = Schema.AccessMode.READ_ONLY)
+    private Long bookingId;
+
     @Schema(description = "货代ID")
     private Long forwarderId;
 

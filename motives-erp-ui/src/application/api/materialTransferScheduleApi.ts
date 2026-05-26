@@ -1,6 +1,6 @@
 import client from '@/framework/util/apiClient.ts';
 import type { MaterialTransferScheduleDto } from '@/application/model/dto/MaterialTransferScheduleDto';
-import type { ProductionMaterialRequestDto } from '@/application/model/dto/ProductionMaterialRequestDto';
+import type { MaterialRequestDto } from '@/application/model/dto/MaterialRequestDto';
 import type { MaterialTransferScheduleQuery } from '@/application/model/query/MaterialTransferScheduleQuery';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
@@ -26,11 +26,11 @@ const materialTransferScheduleApi = {
   },
 
   queryAvailableProductionMaterialRequests(scheduleId: number) {
-    return client.get<ProductionMaterialRequestDto[]>(`materialTransferSchedule.queryAvailableProductionMaterialRequests?scheduleId=${scheduleId}`);
+    return client.get<MaterialRequestDto[]>(`materialTransferSchedule.queryAvailableProductionMaterialRequests?scheduleId=${scheduleId}`);
   },
 
   queryAvailableForAllocation(scheduleId: number) {
-    return client.get<ProductionMaterialRequestDto[]>(`materialTransferSchedule.queryAvailableForAllocation?scheduleId=${scheduleId}`);
+    return client.get<MaterialRequestDto[]>(`materialTransferSchedule.queryAvailableForAllocation?scheduleId=${scheduleId}`);
   },
 
   updateProductionMaterialRequest(scheduleId: number, productionMaterialRequestId: number) {

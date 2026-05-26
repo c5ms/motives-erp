@@ -106,7 +106,7 @@ public class ProductionMaterialReturnService {
             request.tidyReturn();
         }
         materialRequestRepository.saveAll(
-            materialRequestRepository.findByReturnId(id)
+            materialRequestRepository.findByReturnDoc_Id(id)
         );
 
         return productionMaterialReturnConverter.toDto(returnDoc);
@@ -117,7 +117,7 @@ public class ProductionMaterialReturnService {
         var returnDoc = productionMaterialReturnRepository.require(id);
         AssertionUtils.must(returnDoc.getStatus() == ProductionMaterialReturnStatus.PENDING || returnDoc.getStatus() == ProductionMaterialReturnStatus.CANCELED, "只有待完成或已撤销状态的核料单可提交");
 
-        var requests = materialRequestRepository.findByReturnId(id);
+        var requests = materialRequestRepository.findByReturnDoc_Id(id);
         boolean allItemsHaveRemainQty = requests.stream()
             .allMatch(item -> item.getActualRemainQty() != null);
         AssertionUtils.must(allItemsHaveRemainQty, "请填写所有物料的实际余量后再提交");
@@ -144,7 +144,7 @@ public class ProductionMaterialReturnService {
         returnDoc.setStatus(ProductionMaterialReturnStatus.CANCELED);
         productionMaterialReturnRepository.save(returnDoc);
 
-        var requests = materialRequestRepository.findByReturnId(id);
+        var requests = materialRequestRepository.findByReturnDoc_Id(id);
         for (var request : requests) {
             request.setReturnTime(null);
             request.setReturnBy(null);
@@ -165,7 +165,7 @@ public class ProductionMaterialReturnService {
 
     @Transactional(readOnly = true)
     public List<MaterialRequestDto> getRequests(Long returnId) {
-        return materialRequestRepository.findByReturnId(returnId).stream()
+        return materialRequestRepository.findByReturnDoc_Id(returnId).stream()
             .map(productionMaterialReturnConverter::toRequestDto)
             .toList();
     }

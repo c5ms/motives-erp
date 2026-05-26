@@ -23,6 +23,7 @@ import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderEntryRepository;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderRepository;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderStatus;
+import com.motiveschina.erp.domain.purchase.schedule.PurchaseSchedule;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleRepository;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.framework.core.BusinessException;
@@ -378,23 +379,17 @@ public class MaterialReceiptService {
     @Transactional(readOnly = true)
     public List<MaterialRequestDto> listAvailableProductionMaterialRequests(Long purchaseOrderEntryId) {
         var schedules = materialPurchaseScheduleRepository.findByPurchaseOrderEntryId(purchaseOrderEntryId);
-
-        var bulkMaterialIds = schedules.stream()
-            .map(s -> s.getBulkMaterial().getId())
-            .distinct()
-            .toList();
-
-        var bulkOrderIds = schedules.stream()
-            .map(s -> s.getBulkOrder().getId())
-            .distinct()
-            .toList();
-
-        if (bulkMaterialIds.isEmpty() || bulkOrderIds.isEmpty()) {
+        if (schedules.isEmpty()) {
             return List.of();
         }
 
-        var requests = materialRequestRepository.findByBulkMaterialIdInAndBulkOrderIds(
-            bulkMaterialIds, bulkOrderIds);
+        var requests = schedules.stream()
+            .map(s -> s.getRequest())
+            .filter(Objects::nonNull)
+            .filter(r -> r.getIsReady() == null || !r.getIsReady())
+            .distinct()
+            .toList();
+
         return materialRequestConverter.toDtoList(requests);
     }
 

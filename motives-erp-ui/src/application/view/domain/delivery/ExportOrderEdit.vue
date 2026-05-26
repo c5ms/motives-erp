@@ -36,24 +36,39 @@
           <el-descriptions-item label="发票号">{{ detail.data.shipmentOrderVo.invoiceNo || '-' }}</el-descriptions-item>
           <el-descriptions-item label="走货船期">{{ detail.data.shipmentOrderVo.deliveryDate || '-' }}</el-descriptions-item>
           <el-descriptions-item label="客户">{{ detail.data.shipmentOrderVo.customerVo?.shortName || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="收料工厂">{{ detail.data.shipmentOrderVo.receiveFactoryVo?.name || '-' }}</el-descriptions-item>
+        </el-descriptions>
+        <div v-else class="text-gray-400 py-4 text-center">未关联出货单</div>
+      </app-panel>
+
+      <app-panel :icon="Document" title="订舱单物流信息">
+        <el-descriptions v-if="detail.data?.shipmentOrderVo?.bookingVo" :column="4" border label-width="8em">
+          <el-descriptions-item label="订舱单号">
+            <router-link :to="{ name: 'ShipmentBookingEdit', params: { id: detail.data.shipmentOrderVo.bookingVo.id } }">
+              {{ detail.data.shipmentOrderVo.bookingVo.no }}
+            </router-link>
+          </el-descriptions-item>
+          <el-descriptions-item label="订舱状态">
+            <app-dict-render v-if="detail.data.shipmentOrderVo.bookingVo.status" :dictionary="SysDictionary.ShipmentBookingStatus" :value="detail.data.shipmentOrderVo.bookingVo.status" />
+            <span v-else>-</span>
+          </el-descriptions-item>
           <el-descriptions-item label="启运港">
-            <app-dict-render v-if="detail.data.shipmentOrderVo.portOfLoading" :dictionary="BizDictionary.Port" :value="detail.data.shipmentOrderVo.portOfLoading" />
+            <app-dict-render v-if="detail.data.shipmentOrderVo.bookingVo.portOfLoading" :dictionary="BizDictionary.Port" :value="detail.data.shipmentOrderVo.bookingVo.portOfLoading" />
             <span v-else>-</span>
           </el-descriptions-item>
           <el-descriptions-item label="目的港">
-            <app-dict-render v-if="detail.data.shipmentOrderVo.portOfDestination" :dictionary="BizDictionary.Port" :value="detail.data.shipmentOrderVo.portOfDestination" />
+            <app-dict-render v-if="detail.data.shipmentOrderVo.bookingVo.portOfDestination" :dictionary="BizDictionary.Port" :value="detail.data.shipmentOrderVo.bookingVo.portOfDestination" />
             <span v-else>-</span>
           </el-descriptions-item>
           <el-descriptions-item label="运输方式">
-            <app-dict-render v-if="detail.data.shipmentOrderVo.transportType" :dictionary="SysDictionary.TransportType" :value="detail.data.shipmentOrderVo.transportType" />
+            <app-dict-render v-if="detail.data.shipmentOrderVo.bookingVo.transportType" :dictionary="SysDictionary.TransportType" :value="detail.data.shipmentOrderVo.bookingVo.transportType" />
             <span v-else>-</span>
           </el-descriptions-item>
-          <el-descriptions-item label="收料工厂">{{ detail.data.shipmentOrderVo.receiveFactoryVo?.name || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="收货人">{{ detail.data.shipmentOrderVo.consignee || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="箱型">{{ detail.data.shipmentOrderVo.containerType || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="箱量">{{ detail.data.shipmentOrderVo.containerQuantity ?? '-' }}</el-descriptions-item>
+          <el-descriptions-item label="箱型">{{ detail.data.shipmentOrderVo.bookingVo.containerType || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="箱量">{{ detail.data.shipmentOrderVo.bookingVo.containerQuantity ?? '-' }}</el-descriptions-item>
+          <el-descriptions-item label="到仓日期">{{ detail.data.shipmentOrderVo.bookingVo.warehouseDate || '-' }}</el-descriptions-item>
         </el-descriptions>
-        <div v-else class="text-gray-400 py-4 text-center">未关联出货单</div>
+        <div v-else class="text-gray-400 py-4 text-center">未关联订舱单</div>
       </app-panel>
 
       <app-panel :icon="Document" title="出口信息">

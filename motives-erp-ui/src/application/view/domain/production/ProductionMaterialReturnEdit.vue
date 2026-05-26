@@ -118,7 +118,7 @@ import {onMounted, ref} from 'vue';
 import {Check, Close, DataLine, Delete, List} from '@element-plus/icons-vue';
 import AppPage from '@/framework/layout/AppPage.vue';
 import type {ProductionMaterialReturnDto} from '@/application/model/dto/ProductionMaterialReturnDto';
-import type {ProductionMaterialRequestDto} from '@/application/model/dto/ProductionMaterialRequestDto';
+import type {MaterialRequestDto} from '@/application/model/dto/MaterialRequestDto';
 import productionMaterialReturnApi from '@/application/api/productionMaterialReturnApi.ts';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
@@ -137,7 +137,7 @@ const props = defineProps<{ id: number }>();
 const emits = defineEmits(['deleted', 'saved']);
 
 const orderDetail = useDataDetail<ProductionMaterialReturnDto>();
-const requests = ref<ProductionMaterialRequestDto[]>([]);
+const requests = ref<MaterialRequestDto[]>([]);
 
 const permissions = {
   canEdit() {

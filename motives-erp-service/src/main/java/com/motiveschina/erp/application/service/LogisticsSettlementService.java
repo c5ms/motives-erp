@@ -64,13 +64,15 @@ public class LogisticsSettlementService {
         var settlement = settlementRepository.require(settlementId);
         AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可编辑");
 
-        var shipmentOrderId = settlement.getShipmentOrder().getId();
+        var shipmentOrder = settlement.getShipmentOrder();
+        var booking = shipmentOrder != null ? shipmentOrder.getBooking() : null;
+        var bookingId = booking != null ? booking.getId() : null;
         var payeeId = settlement.getPayee().getId();
         var currency = settlement.getCurrency();
         var linkedFeeIds = new HashSet<>(settlementFeeRepository.findAllLinkedShipmentFeeIds());
 
         return shipmentFeeRepository.findAll().stream()
-            .filter(fee -> fee.getShipmentOrder().getId().equals(shipmentOrderId))
+            .filter(fee -> fee.getBooking() != null && fee.getBooking().getId().equals(bookingId))
             .filter(fee -> fee.getForwarder() != null && fee.getForwarder().getId().equals(payeeId))
             .filter(fee -> Objects.equals(fee.getCurrency(), currency))
             .filter(fee -> !Boolean.TRUE.equals(fee.getIsSettled()))
@@ -84,9 +86,13 @@ public class LogisticsSettlementService {
         var settlement = settlementRepository.require(settlementId);
         AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可编辑");
 
+        var shipmentOrder = settlement.getShipmentOrder();
+        var booking = shipmentOrder != null ? shipmentOrder.getBooking() : null;
+        var bookingId = booking != null ? booking.getId() : null;
+
         var fees = shipmentFeeRepository.findAllById(feeIds);
         for (var fee : fees) {
-            AssertionUtils.must(fee.getShipmentOrder().getId().equals(settlement.getShipmentOrder().getId()),
+            AssertionUtils.must(fee.getBooking() != null && fee.getBooking().getId().equals(bookingId),
                 "费用不属于该订舱");
             AssertionUtils.must(fee.getForwarder().getId().equals(settlement.getPayee().getId()),
                 "费用货代不一致");

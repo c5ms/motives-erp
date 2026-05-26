@@ -1,6 +1,7 @@
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
 import type { ShipmentOrderGoodDto } from '@/application/model/dto/ShipmentOrderGoodDto.ts';
+import type { ShipmentBookingVo } from '@/application/model/vo/ShipmentBookingVo.ts';
 
 export interface ShipmentOrderDto {
   id?: number;
@@ -16,29 +17,12 @@ export interface ShipmentOrderDto {
   deliveryDate?: string;
   productName?: string;
   productNameEn?: string;
-  portOfLoading?: string;
-  portOfDestination?: string;
-  consignee?: string;
-  consigneeEn?: string;
-  consigneeAddress?: string;
-  notifier?: string;
-  loadingContact?: string;
-  warehouseDate?: string;
   paymentMethod?: string;
   incoterms?: string;
-  packingDate?: string;
-  transportType?: string;
-  containerType?: string;
-  containerQuantity?: number;
-  status?: string;
-  feeAllocationMethod?: string;
   remark?: string;
-  totalEstimatedQty?: number;
-  totalEstimatedWeight?: number;
-  totalEstimatedVolume?: number;
-  totalActualQty?: number;
-  totalActualWeight?: number;
-  totalActualVolume?: number;
+  bookingId?: number;
+  bookingVo?: Partial<ShipmentBookingVo>;
+  status?: string;
   $action?: {
     edit?: boolean;
     submit?: boolean;
@@ -46,10 +30,9 @@ export interface ShipmentOrderDto {
     revoke?: boolean;
     editEstimatedGoods?: boolean;
     editActualGoods?: boolean;
-    markBooked?: boolean;
     markShipped?: boolean;
-    editFees?: boolean;
     editStockInfo?: boolean;
+    editFees?: boolean;
   };
   goods?: Array<ShipmentOrderGoodDto>;
 }

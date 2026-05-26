@@ -2,43 +2,33 @@ package com.motiveschina.erp.application.converter;
 
 import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.model.dto.ShipmentOrderDto;
-import com.motiveschina.erp.application.model.dto.ShipmentFeeDto;
 import com.motiveschina.erp.application.model.dto.ShipmentOrderGoodDto;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
-import com.motiveschina.erp.application.model.vo.ForwarderVo;
+import com.motiveschina.erp.application.model.vo.ShipmentBookingVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentFee;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderGood;
-import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
-import com.motiveschina.erp.domain.shipment.exp.MaterialExportRepository;
 import com.motiveschina.erp.application.actions.ShipmentOrderAction;
 import com.motiveschina.erp.framework.core.DomainRoot;
 import com.motiveschina.erp.framework.core.action.ActionManager;
 import lombok.RequiredArgsConstructor;
-import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
 import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
 public class ShipmentOrderConverter {
 
-    private final ModelMapper modelMapper;
     private final ActionManager actionManager;
-    private final ExportOrderRepository shipmentOrderRepository;
-    private final MaterialExportRepository materialExportRepository;
-
 
     public ShipmentOrderDto toQueryResult(ShipmentOrder entity) {
         if (entity == null) return null;
         var dto = BeanUtil.copyProperties(entity, ShipmentOrderDto.class,
             ShipmentOrder.Fields.customer,
             ShipmentOrder.Fields.receiveFactory,
-            ShipmentOrder.Fields.fees);
+            ShipmentOrder.Fields.booking);
 
         dto.setCustomerId(Optional.ofNullable(entity.getCustomer())
             .map(DomainRoot::getId).orElse(null));
@@ -50,35 +40,48 @@ public class ShipmentOrderConverter {
         dto.setReceiveFactoryVo(Optional.ofNullable(entity.getReceiveFactory())
             .map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null));
 
+        dto.setBookingId(Optional.ofNullable(entity.getBooking())
+            .map(DomainRoot::getId).orElse(null));
+        dto.setBookingVo(Optional.ofNullable(entity.getBooking())
+            .map(b -> BeanUtil.copyProperties(b, ShipmentBookingVo.class)).orElse(null));
+
         dto.setAction(actionManager.getPermission(entity, ShipmentOrderAction.class));
 
         return dto;
     }
 
-    public ShipmentOrderDto toDto(ShipmentOrder booking) {
-        if (booking == null) return null;
-        var dto = modelMapper.map(booking, ShipmentOrderDto.class);
-        dto.setFees(toFeeDtos(booking.getFees()));
-        dto.setAction(actionManager.getPermission(booking, ShipmentOrderAction.class));
-        return dto;
-    }
+    public ShipmentOrderDto toDto(ShipmentOrder order) {
+        if (order == null) return null;
+        var dto = new ShipmentOrderDto();
+        dto.setId(order.getId());
+        dto.setVersion(order.getVersion());
+        dto.setCreateAt(order.getCreateAt());
+        dto.setUpdateAt(order.getUpdateAt());
+        dto.setNo(order.getNo());
+        dto.setInvoiceNo(order.getInvoiceNo());
+        dto.setLoadingNo(order.getLoadingNo());
+        dto.setGoodType(order.getGoodType());
+        dto.setPaymentMethod(order.getPaymentMethod());
+        dto.setIncoterms(order.getIncoterms());
+        dto.setRemark(order.getRemark());
+        dto.setStatus(order.getStatus());
 
-    private List<ShipmentFeeDto> toFeeDtos(List<ShipmentFee> fees) {
-        if (fees == null || fees.isEmpty()) return List.of();
-        return fees.stream().map(this::toFeeDto).toList();
-    }
+        dto.setCustomerId(Optional.ofNullable(order.getCustomer())
+            .map(DomainRoot::getId).orElse(null));
+        dto.setCustomerVo(Optional.ofNullable(order.getCustomer())
+            .map(c -> BeanUtil.copyProperties(c, CustomerVo.class)).orElse(null));
 
-    public ShipmentFeeDto toFeeDto(ShipmentFee fee) {
-        if (fee == null) return null;
-        var dto = modelMapper.map(fee, ShipmentFeeDto.class);
-        if (fee.getForwarder() != null) {
-            dto.setForwarderId(fee.getForwarder().getId());
-            dto.setForwarderVo(modelMapper.map(fee.getForwarder(), ForwarderVo.class));
-        }
-        if (fee.getCompany() != null) {
-            dto.setCompanyId(fee.getCompany().getId());
-            dto.setCompanyVo(modelMapper.map(fee.getCompany(), com.motiveschina.erp.application.model.vo.CompanyVo.class));
-        }
+        dto.setReceiveFactoryId(Optional.ofNullable(order.getReceiveFactory())
+            .map(DomainRoot::getId).orElse(null));
+        dto.setReceiveFactoryVo(Optional.ofNullable(order.getReceiveFactory())
+            .map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null));
+
+        dto.setBookingId(Optional.ofNullable(order.getBooking())
+            .map(DomainRoot::getId).orElse(null));
+        dto.setBookingVo(Optional.ofNullable(order.getBooking())
+            .map(b -> BeanUtil.copyProperties(b, ShipmentBookingVo.class)).orElse(null));
+
+        dto.setAction(actionManager.getPermission(order, ShipmentOrderAction.class));
         return dto;
     }
 
@@ -106,5 +109,4 @@ public class ShipmentOrderConverter {
         dto.setLatestDeliveryDate(good.getLatestDeliveryDate());
         return dto;
     }
-
 }

@@ -90,7 +90,7 @@
       <app-panel :icon="List">
         <template #title>
           <div class="flex items-center w-full justify-between space-x-2">
-            <span>采购需求</span>
+            <span>物料需求</span>
             <el-button :loading="materialPlansLoading.isLoading" type="primary" @click="handleCalculateMaterialRequest()">计算物料需求</el-button>
           </div>
         </template>
@@ -130,51 +130,28 @@
             <app-tag v-if="row.isCustomerSpecified" type="warning" size="small">客户指定</app-tag>
             <span v-else class="text-gray-400">-</span>
           </el-table-column>
-          <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="需求数量" prop="demandQty" width="100" />
+          <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="采购需求" prop="demandQty" width="100" />
           <el-table-column v-slot="{ row }" :formatter="appGridFormatter.number(2)" align="right" label="已采购" width="100">
             <span>{{ (row.transferQty || 0) + (row.purchaseQty || 0) }}</span>
           </el-table-column>
-          <el-table-column v-slot="{ row }" align="center" label="进度" width="160">
+          <el-table-column v-slot="{ row }" align="center" label="采购进度" width="160">
             <progress-line :total="row.demandQty" :value="(row.transferQty || 0) + (row.purchaseQty || 0)" warning-if-overflow />
           </el-table-column>
-          <el-table-column :formatter="appGridFormatter.dict(bizDictionary.MaterialUnit)" align="center" label="采购单位" prop="material.purchaseUnit" width="80" />
-          <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="转换比率" prop="material.conversionRate" width="80" />
           <el-table-column v-slot="{ row }" align="center" label="采购完成" width="80">
             <app-tag v-if="row.isPurchased" type="success" size="small">已采购</app-tag>
             <app-tag v-else type="info" size="small">待采购</app-tag>
           </el-table-column>
-        </el-table>
-      </app-panel>
-
-      <app-panel :icon="OfficeBuilding" class="mt-2">
-        <template #title>
-          <span>发料需求</span>
-        </template>
-        <el-table v-loading="materialPlansLoading.isLoading" :data="state.productionRequests" border empty-text="暂无发料需求（需先计算物料需求，且有排产计划）" row-key="id" show-overflow-tooltip>
-          <el-table-column label="#" prop="id" width="60" />
           <el-table-column v-slot="{ row }" label="工厂" width="120">
-            <span>{{ row.factory?.shortName }}</span>
+            <span>{{ row.factory?.shortName || '-' }}</span>
           </el-table-column>
-          <el-table-column v-slot="{ row }" label="订单" width="120">
-            <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no" />
-          </el-table-column>
-          <el-table-column v-slot="{ row }" label="用途" width="80">
-            <span>{{ row.bulkMaterial?.purpose || '-' }}</span>
-          </el-table-column>
-          <el-table-column v-slot="{ row }" label="物料" min-width="300">
-            <material-cell :material="row.material" :columns="2" show-main border />
-          </el-table-column>
-          <el-table-column v-slot="{ row }" label="供应商" width="120">
-            <span>{{ row.supplier?.shortName }}</span>
-          </el-table-column>
-          <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="需求数量" prop="productionDemandQty" width="100" />
-          <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="已收数量" prop="receivedQty" width="100" />
-          <el-table-column v-slot="{ row }" align="center" label="收料进度" width="160">
+          <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="生产需求" prop="productionDemandQty" width="100" />
+          <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="到料数量" prop="receivedQty" width="100" />
+          <el-table-column v-slot="{ row }" align="center" label="到料进度" width="160">
             <progress-line :total="row.productionDemandQty" :value="row.receivedQty" warning-if-overflow />
           </el-table-column>
           <el-table-column v-slot="{ row }" align="center" label="齐料状态" width="80">
             <app-tag v-if="row.isReady" type="success" size="small">已齐料</app-tag>
-            <app-tag v-else type="info" size="small">待收料</app-tag>
+            <span v-else class="text-gray-400">-</span>
           </el-table-column>
         </el-table>
       </app-panel>
@@ -184,7 +161,7 @@
 
 <script lang="ts" setup>
 import { reactive, useTemplateRef } from 'vue';
-import { Check, CircleClose, Delete, Document, Edit, InfoFilled, List, Odometer, OfficeBuilding, Picture } from '@element-plus/icons-vue';
+import { Check, CircleClose, Delete, Document, Edit, InfoFilled, List, Odometer, Picture } from '@element-plus/icons-vue';
 import AppPage from '@/framework/layout/AppPage.vue';
 import HeroHeader from '@/application/view/common/HeroHeader.vue';
 import HeroStat from '@/application/view/common/HeroStat.vue';
@@ -205,9 +182,7 @@ import { get } from '@vueuse/core';
 import useDataDetail from '@/framework/util/useDataDetail.ts';
 import BulkPlanService from '@/application/service/BulkBomService.ts';
 import type { MaterialRequestDto } from '@/application/model/dto/MaterialRequestDto';
-import type { ProductionMaterialRequestDto } from '@/application/model/dto/ProductionMaterialRequestDto';
 import { useLoading } from '@/framework/util/UseLoading.ts';
-import bizDictionary from '@/application/dictionary/BizDictionary.ts';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import ProgressLine from '@/application/view/common/ProgressLine.vue';
 import BulkOrderLink from '@/application/view/support/link/BulkOrderLink.vue';
@@ -226,7 +201,6 @@ const planForm = useTemplateRef<FormInstance>('planForm');
 const state = reactive({
   orders: [] as BulkOrderDto[],
   mrpPlans: [] as MaterialRequestDto[],
-  productionRequests: [] as ProductionMaterialRequestDto[],
 });
 
 const materialPlansLoading = useLoading();
@@ -277,7 +251,6 @@ const loadMaterialPlans = async () => {
   try {
     materialPlansLoading.startLoading();
     state.mrpPlans = await bulkBomApi.listMaterialPlan(planDetail.data.id);
-    state.productionRequests = await bulkBomApi.listProductionMaterialRequests(planDetail.data.id);
   } catch (e) {
     console.error('加载物料需求失败:', e);
   } finally {

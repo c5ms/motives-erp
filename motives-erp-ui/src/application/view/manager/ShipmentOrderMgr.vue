@@ -8,9 +8,6 @@
         <app-grid-param label="编号">
           <el-input v-model="params.query.no" clearable />
         </app-grid-param>
-        <app-grid-param label="进舱编号">
-          <el-input v-model="params.query.loadingNo" clearable />
-        </app-grid-param>
         <app-grid-param label="客户">
           <customer-select-v2 v-model="params.query.customerId" clearable />
         </app-grid-param>
@@ -56,15 +53,17 @@
           <el-table-column label="走货发票号" prop="invoiceNo" width="150" />
           <el-table-column label="付款方式" prop="paymentMethod" width="100" :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)" />
           <el-table-column label="贸易条款" prop="incoterms" width="100" :formatter="appGridFormatter.dict(SysDictionary.Incoterms)" />
-          <el-table-column label="运输方式" prop="transportType" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.TransportType)" />
-          <el-table-column label="启运港" prop="portOfLoading" width="100" :formatter="appGridFormatter.dict(BizDictionary.Port)" />
-          <el-table-column label="目的港" prop="portOfDestination" width="100" :formatter="appGridFormatter.dict(BizDictionary.Port)" />
           <el-table-column label="品名中文" prop="productName" width="150" />
           <el-table-column label="品名外文" prop="productNameEn" width="150" />
           <el-table-column label="收料工厂" prop="receiveFactoryVo.name" width="120" />
-          <el-table-column label="进舱编号" prop="loadingNo" width="150" />
-          <el-table-column label="箱型" prop="containerType" width="80" />
-          <el-table-column label="箱量" prop="containerQuantity" width="70" align="right" />
+          <el-table-column label="关联订舱单" prop="bookingVo.no" width="130">
+            <template #default="{ row }">
+              <router-link v-if="row.bookingVo?.id" :to="{ name: 'ShipmentBookingEdit', params: { id: row.bookingVo.id } }">
+                {{ row.bookingVo?.no }}
+              </router-link>
+              <span v-else>-</span>
+            </template>
+          </el-table-column>
           <el-table-column label="备注" prop="remark" width="200" />
         </el-table>
       </template>
@@ -119,7 +118,6 @@ import { useOpenById } from '@/framework/util/useOpenById.ts';
 import notifier from '@/framework/util/Notifier.ts';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import BizDictionary from '@/application/dictionary/BizDictionary.ts';
-import ShipmentOrderStatus from '@/application/model/enums/ShipmentOrderStatus.ts';
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
 import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.vue';
 import shipmentOrderApi from '@/application/api/shipmentOrderApi.ts';

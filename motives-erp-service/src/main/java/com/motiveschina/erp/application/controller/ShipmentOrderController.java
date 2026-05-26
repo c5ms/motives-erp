@@ -1,6 +1,5 @@
 package com.motiveschina.erp.application.controller;
 
-import com.motiveschina.erp.application.model.dto.ShipmentFeeDto;
 import com.motiveschina.erp.application.model.dto.ShipmentOrderDto;
 import com.motiveschina.erp.application.model.dto.ShipmentOrderGoodDto;
 import com.motiveschina.erp.application.model.query.ShipmentOrderQuery;
@@ -58,10 +57,10 @@ public class ShipmentOrderController {
         shipmentOrderService.delete(orderId);
     }
 
-    @Operation(summary = "提交出货单（草稿→待订舱）")
-    @PostMapping("shipmentOrder.submit")
-    public ShipmentOrderDto submit(@Parameter(description = "出货单ID") @RequestParam Long id) {
-        return shipmentOrderService.submit(id);
+    @Operation(summary = "生效出货单（草稿→生效）")
+    @PostMapping("shipmentOrder.effect")
+    public ShipmentOrderDto effect(@Parameter(description = "出货单ID") @RequestParam Long id) {
+        return shipmentOrderService.effect(id);
     }
 
     @Operation(summary = "批量保存商品明细")
@@ -78,18 +77,10 @@ public class ShipmentOrderController {
         shipmentOrderService.deleteGoods(orderId, goodIds);
     }
 
-    @Operation(summary = "安排进舱（待订舱→已订舱）")
-    @PostMapping("shipmentOrder.markBooked")
-    public ShipmentOrderDto markBooked(
-        @Parameter(description = "出货单ID") @RequestParam Long id,
-        @Parameter(description = "进舱编号") @RequestParam String loadingNo) {
-        return shipmentOrderService.markBooked(id, loadingNo);
-    }
-
-    @Operation(summary = "标记已发货")
-    @PostMapping("shipmentOrder.markShipped")
-    public ShipmentOrderDto markShipped(@Parameter(description = "出货单ID") @RequestParam Long id) {
-        return shipmentOrderService.markShipped(id);
+    @Operation(summary = "标记已发货（生效→已发货）")
+    @PostMapping("shipmentOrder.ship")
+    public ShipmentOrderDto ship(@Parameter(description = "出货单ID") @RequestParam Long id) {
+        return shipmentOrderService.ship(id);
     }
 
     @Operation(summary = "撤销（按状态逆向处理）")
@@ -103,18 +94,5 @@ public class ShipmentOrderController {
     public void markGoodStocked(@Parameter(description = "商品明细ID") @RequestParam Long goodId,
                                  @Parameter(description = "是否已到仓") @RequestParam Boolean isStocked) {
         shipmentOrderService.markGoodStocked(goodId, isStocked);
-    }
-
-    @Operation(summary = "查询出货单费用列表")
-    @GetMapping("shipmentOrder.findFees")
-    public List<ShipmentFeeDto> findFees(@Parameter(description = "出货单ID") @RequestParam Long orderId) {
-        return shipmentOrderService.findFees(orderId);
-    }
-
-    @Operation(summary = "保存出货单费用列表")
-    @PostMapping("shipmentOrder.saveFees")
-    public List<ShipmentFeeDto> saveFees(@Parameter(description = "出货单ID") @RequestParam Long orderId,
-                                          @RequestBody List<ShipmentFeeDto> fees) {
-        return shipmentOrderService.saveFees(orderId, fees);
     }
 }

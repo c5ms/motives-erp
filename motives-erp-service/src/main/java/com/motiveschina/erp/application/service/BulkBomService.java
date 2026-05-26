@@ -213,7 +213,18 @@ public class BulkBomService {
         // 2. 计算物料需求（采购需求 + 生产需求合并到 MaterialRequest）
         materialCalculator.calculatePurchaseDemand(bom, orders);
 
-        // 3. 标记已计算
+        // 3. 同步排产信息（直接从订单读取 productionSchedule）
+        var materials = bom.getGroups().stream()
+            .flatMap(g -> g.getMaterials().stream())
+            .toList();
+        for (var order : orders) {
+            var schedule = order.getProductionSchedule();
+            if (schedule != null && schedule.getFactory() != null) {
+                materialCalculator.updateProductionDemand(schedule, materials);
+            }
+        }
+
+        // 4. 标记已计算
         bom.markMrpCalculated();
         bulkBomRepository.save(bom);
 

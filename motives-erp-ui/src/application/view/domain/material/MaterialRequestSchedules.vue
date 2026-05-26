@@ -70,7 +70,7 @@
               <span class="mx-1">/</span>
               <span>{{ row.productionLine.bulkOrder?.no || '-' }}</span>
               <div class="text-gray-500">
-                已收 {{ row.productionLine.receivedQty ?? 0 }} / 需求 {{ row.productionLine.purchaseDemandQty ?? 0 }}
+                到料 {{ row.productionLine.receivedQty ?? 0 }} / 需求 {{ row.productionLine.demandQty ?? 0 }}
               </div>
             </div>
           </template>

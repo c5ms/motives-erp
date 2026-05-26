@@ -65,13 +65,6 @@ public class ProductionScheduleController {
         return productionScheduleService.cancelSchedule(id);
     }
 
-    @Operation(summary = "删除排产", description = "物理删除排产记录。仅 DRAFT 或 EFFECTIVE 状态可删除，禁止删除订单的最后一个排产")
-    @PostMapping("productionSchedule.deleteSchedule")
-    @Transactional(rollbackFor = Exception.class)
-    public void deleteSchedule(@Parameter(description = "排产记录 ID") @RequestParam Long id) {
-        productionScheduleService.deleteSchedule(id);
-    }
-
     @Operation(summary = "根据大货订单 ID 查询排产")
     @GetMapping("productionSchedule.listByBulkOrderId")
     public Optional<ProductionScheduleDto> listByBulkOrderId(@Parameter(description = "大货订单 ID") @RequestParam Long bulkOrderId) {

@@ -38,6 +38,20 @@
         {{ bulkOrder?.deliveryDate ? utils.formatter.date(bulkOrder.deliveryDate, SystemConsts.format_date) : '-' }}
       </el-descriptions-item>
     </el-descriptions>
+    <el-table v-if="bulkOrder?.items?.length" :data="bulkOrder.items" border class="mb-4" empty-text="暂无SKU明细" show-overflow-tooltip size="small">
+      <el-table-column label="颜色" prop="color" width="100" />
+      <el-table-column label="尺码" prop="size" width="100" />
+      <el-table-column align="right" label="下单数量" prop="originalQuantity" width="100" :formatter="appGridFormatter.number(0)" />
+      <el-table-column align="right" label="加裁数量" prop="additionalQuantity" width="100" :formatter="appGridFormatter.number(0)" />
+      <el-table-column align="right" label="总数量" prop="totalQuantity" width="100" :formatter="appGridFormatter.number(0)" />
+      <el-table-column align="center" label="样品" width="80">
+        <template #default="{ row }">
+          <el-tag v-if="row.isSample" type="warning" size="small">样品</el-tag>
+          <span v-else class="text-gray-400">-</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="备注" prop="remark" min-width="120" />
+    </el-table>
     <el-form ref="formRef" :model="formData" class="flex-1 overflow-y-auto space-y-4" label-width="7em" @submit.prevent>
       <el-form-item :rules="[{ required: true, message: '请选择工厂', trigger: 'change' }]" label="生产工厂" prop="factoryId">
         <factory-select-v2 v-model="formData.factoryId" placeholder="请选择工厂" @select="handleFactorySelect" />
@@ -97,6 +111,7 @@ import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.v
 import AppDictSelect from '@/framework/component/AppDictSelect.vue';
 import BizDictionary from '@/application/dictionary/BizDictionary.ts';
 import SasNptsEmlSelector from '@/application/view/support/select/SasNptsEmlSelector.vue';
+import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 
 import { SystemConsts } from '@/application/common/SystemConsts';
 import utils from '@/framework/util/Utils.ts';
@@ -141,9 +156,12 @@ onMounted(async () => {
   if (!schedule?.id) return;
   try {
     editor.isReading = true;
-    const [fullSchedule, bulkOrderData] = await Promise.all([productionScheduleApi.getById(schedule.id), schedule.bulkOrderId ? bulkOrderApi.getById(schedule.bulkOrderId) : Promise.resolve(null)]);
+    const fullSchedule = await productionScheduleApi.getById(schedule.id);
     editor.edit(fullSchedule);
-    bulkOrder.value = bulkOrderData;
+    if (fullSchedule?.bulkOrderId) {
+      const bulkOrderData = await bulkOrderApi.getById(fullSchedule.bulkOrderId);
+      bulkOrder.value = bulkOrderData;
+    }
   } finally {
     editor.isReading = false;
   }

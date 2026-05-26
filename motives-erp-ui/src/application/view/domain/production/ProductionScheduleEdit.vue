@@ -69,7 +69,7 @@
 
             <div>
               <div class="text-sm text-gray-500 mb-1">订单明细</div>
-              <el-table :data="scheduleDetail.data?.bulkOrder?.items || []" border size="small" max-height="200">
+              <el-table :data="bulkOrder?.items || []" border size="small" max-height="200">
                 <el-table-column label="颜色" prop="color" width="100">
                   <template #default="{ row }">{{ row.color || '-' }}</template>
                 </el-table-column>
@@ -311,9 +311,11 @@ import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import productionScheduleApi from '@/application/api/productionScheduleApi.ts';
 import productionReportApi from '@/application/api/productionReportApi.ts';
 import materialRequestApi from '@/application/api/materialRequestApi.ts';
+import bulkOrderApi from '@/application/api/bulkOrderApi.ts';
 import type { ProductionScheduleDto } from '@/application/model/dto/ProductionScheduleDto';
 import type { ProductionReportDto } from '@/application/model/dto/ProductionReportDto';
 import type { MaterialRequestDto } from '@/application/model/dto/MaterialRequestDto';
+import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto';
 import ProductionReportChart from './ProductionReportChart.vue';
 import BulkOrderLink from '@/application/view/support/link/BulkOrderLink.vue';
 import ProductionContractLink from '@/application/view/support/link/ProductionContractLink.vue';
@@ -331,6 +333,7 @@ const reportLoading = useLoading();
 const materialLoading = useLoading();
 const reports = ref<ProductionReportDto[]>([]);
 const materialRequests = ref<MaterialRequestDto[]>([]);
+const bulkOrder = ref<BulkOrderDto | null>(null);
 const productionInfoFormRef = ref<FormInstance | null>(null);
 const reportFormRef = ref<FormInstance | null>(null);
 const reportEditor = useDataEditor<ProductionReportDto>();
@@ -350,6 +353,10 @@ const loadSchedule = async () => {
     scheduleDetail.startLoading();
     const data = await productionScheduleApi.getById(props.id);
     scheduleDetail.load(data);
+    if (data?.bulkOrderId) {
+      const bulkOrderData = await bulkOrderApi.getById(data.bulkOrderId);
+      bulkOrder.value = bulkOrderData;
+    }
   } finally {
     scheduleDetail.finishLoading();
   }

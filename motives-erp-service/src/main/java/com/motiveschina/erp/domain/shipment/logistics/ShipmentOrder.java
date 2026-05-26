@@ -1,6 +1,5 @@
 package com.motiveschina.erp.domain.shipment.logistics;
 
-import com.motiveschina.erp.domain.core.model.FeeAllocationMethod;
 import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.core.model.Incoterms;
 import com.motiveschina.erp.domain.core.no.OrderNo;
@@ -8,18 +7,16 @@ import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
-import io.hypersistence.utils.hibernate.type.json.JsonType;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
-import org.hibernate.annotations.Type;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-
+/**
+ * 出运单
+ * 定位：领域层核心实体
+ */
 @Table(name = "shipment_order")
 @Entity
 @Getter
@@ -27,118 +24,72 @@ import java.util.List;
 @FieldNameConstants
 public class ShipmentOrder extends AbstractDomainRoot {
 
+    // 用户输入 唯一编号
     @Convert(converter = OrderNoJpaConverter.class)
     @Column(name = "no", unique = true, length = 50)
     private OrderNo no;
 
+    // 用户输入 装柜号
     @Column(name = "loading_no", length = 100)
     private String loadingNo;
 
+    // 用户输入 客户
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
+    // 用户输入 收货工厂
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "receive_factory_id")
     private Factory receiveFactory;
 
+    // 用户输入 货物类型
     @Enumerated(EnumType.STRING)
     @Column(name = "good_type", length = 20)
     private GoodType goodType = GoodType.BULK;
 
-    @Type(JsonType.class)
-    @Column(name = "invoice_nos", columnDefinition = "JSON")
-    private List<String> invoiceNos = new ArrayList<>();
-
-    @OneToMany(mappedBy = "shipmentOrder", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<ShipmentFee> fees = new ArrayList<>();
-
+    // 用户输入 发票号（单个）
     @Column(name = "invoice_no", length = 100)
     private String invoiceNo;
 
-    @Column(name = "delivery_date")
-    private LocalDate deliveryDate;
-
-    @Column(name = "product_name", length = 200)
-    private String productName;
-
-    @Column(name = "product_name_en", length = 200)
-    private String productNameEn;
-
-    @Column(name = "port_of_loading", length = 100)
-    private String portOfLoading;
-
-    @Column(name = "port_of_destination", length = 100)
-    private String portOfDestination;
-
-    @Column(name = "consignee", length = 100)
-    private String consignee;
-
-    @Column(name = "consignee_en", length = 100)
-    private String consigneeEn;
-
-    @Column(name = "consignee_address", length = 200)
-    private String consigneeAddress;
-
-    @Column(name = "notifier", length = 100)
-    private String notifier;
-
-    @Column(name = "loading_contact", length = 100)
-    private String loadingContact;
-
-    @Column(name = "warehouse_date")
-    private LocalDate warehouseDate;
-
+    // 用户输入 付款方式
     @Column(name = "payment_method", length = 50)
     private String paymentMethod;
 
+    // 用户输入 贸易术语
     @Enumerated(EnumType.STRING)
     @Column(name = "incoterms", length = 20)
     private Incoterms incoterms;
 
-    @Column(name = "packing_date")
-    private LocalDate packingDate;
-
+    // 用户输入 备注
     @Column(name = "remark", length = 1000)
     private String remark;
 
+    // 用户关联 关联的出运订舱单
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "booking_id")
+    private ShipmentBooking booking;
+
+    // 状态机控制 只能通过方法修改
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
     private ShipmentOrderStatus status = ShipmentOrderStatus.DRAFT;
 
-    @Column(name = "container_type", length = 50)
-    private String containerType;
-
-    @Column(name = "container_quantity")
-    private Integer containerQuantity;
-
-    @Column(name = "transport_type", length = 50)
-    private String transportType;
-
-    @Enumerated(EnumType.STRING)
-    @Column(name = "fee_allocation_method", length = 30)
-    private FeeAllocationMethod feeAllocationMethod = FeeAllocationMethod.VOLUME;
-
-    @Column(name = "total_estimated_qty")
-    private Integer totalEstimatedQty;
-
-    @Column(name = "total_estimated_weight", precision = 18, scale = 4)
-    private BigDecimal totalEstimatedWeight;
-
-    @Column(name = "total_estimated_volume", precision = 18, scale = 4)
-    private BigDecimal totalEstimatedVolume;
-
-    @Column(name = "total_actual_qty")
-    private Integer totalActualQty;
-
-    @Column(name = "total_actual_weight", precision = 18, scale = 4)
-    private BigDecimal totalActualWeight;
-
-    @Column(name = "total_actual_volume", precision = 18, scale = 4)
-    private BigDecimal totalActualVolume;
-
+    // 规则：只有草稿可删除
     public boolean canDelete() {
         return this.status == ShipmentOrderStatus.DRAFT;
+    }
+
+    // 规则：只有草稿可生效
+    public void effect() {
+        AssertionUtils.must(this.status == ShipmentOrderStatus.DRAFT, "只有草稿可生效");
+        this.status = ShipmentOrderStatus.EFFECTIVE;
+    }
+
+    // 规则：只有生效可出运
+    public void ship() {
+        AssertionUtils.must(this.status == ShipmentOrderStatus.EFFECTIVE, "只有生效可出运");
+        this.status = ShipmentOrderStatus.SHIPPED;
     }
 
     @PrePersist

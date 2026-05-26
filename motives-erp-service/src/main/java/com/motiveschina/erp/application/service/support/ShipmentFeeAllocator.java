@@ -6,14 +6,13 @@ import com.motiveschina.erp.domain.core.model.Money;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrder;
-import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
 import com.motiveschina.erp.domain.shipment.exp.MaterialExport;
 import com.motiveschina.erp.domain.shipment.exp.MaterialExportRepository;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentFeeAllocation;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentFeeAllocationRepository;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentFee;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentFeeRepository;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
+import com.motiveschina.erp.domain.shipment.logistics.ShipmentBooking;
 import com.motiveschina.erp.domain.sys.exchange.ExchangeRate;
 import com.motiveschina.erp.domain.sys.exchange.ExchangeRateRepository;
 import lombok.RequiredArgsConstructor;
@@ -29,7 +28,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 出货单费用分摊器
+ * 出口单费用分摊器
  *
  * 触发场景：出口单点击"费用分摊"按钮
  *
@@ -44,39 +43,41 @@ public class ShipmentFeeAllocator {
 
     private final ShipmentFeeRepository shipmentFeeRepository;
     private final ShipmentFeeAllocationRepository feeAllocationRepository;
-    private final ExportOrderRepository exportOrderRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
     private final MaterialExportRepository materialExportRepository;
     private final ExchangeRateRepository exchangeRateRepository;
 
     @Transactional(rollbackFor = Exception.class)
-    public void allocate(ShipmentOrder shipmentOrder) {
-        var fees = shipmentFeeRepository.findByShipmentOrderId(shipmentOrder.getId());
+    public void allocate(ExportOrder exportOrder) {
+        var shipmentOrder = exportOrder.getShipmentOrder();
+        if (shipmentOrder == null) return;
+
+        var booking = shipmentOrder.getBooking();
+        if (booking == null) return;
+
+        var fees = shipmentFeeRepository.findByBookingId(booking.getId());
 
         if (fees == null || fees.isEmpty()) {
-            clearShippingCosts(shipmentOrder.getId());
+            clearShippingCosts(exportOrder);
             return;
         }
 
         feeAllocationRepository.deleteByShipmentOrderId(shipmentOrder.getId());
 
-        var exportOrders = exportOrderRepository.findByShipmentOrderId(shipmentOrder.getId());
-        if (exportOrders.isEmpty()) return;
+        List<BulkShipment> bulkShipments = bulkShipmentRepository.findByExportOrderId(exportOrder.getId());
+        List<MaterialExport> materialExports = materialExportRepository.findByExportOrderId(exportOrder.getId());
 
-        List<BulkShipment> bulkShipments = collectBulkShipments(exportOrders);
-        List<MaterialExport> materialExports = collectMaterialExports(exportOrders);
-
-        var method = shipmentOrder.getFeeAllocationMethod();
+        var method = booking.getFeeAllocationMethod();
         if (!bulkShipments.isEmpty()) {
-            allocateForBulkShipments(shipmentOrder, fees, bulkShipments, method);
+            allocateForBulkShipments(shipmentOrder.getId(), fees, bulkShipments, method);
         }
         if (!materialExports.isEmpty()) {
-            allocateForMaterialExports(shipmentOrder, fees, materialExports, method);
+            allocateForMaterialExports(shipmentOrder.getId(), fees, materialExports, method);
         }
     }
 
     private void allocateForBulkShipments(
-            ShipmentOrder shipmentOrder,
+            Long shipmentOrderId,
             List<ShipmentFee> fees,
             List<BulkShipment> shipments,
             FeeAllocationMethod method) {
@@ -110,7 +111,7 @@ public class ShipmentFeeAllocator {
                 }
 
                 var allocation = new ShipmentFeeAllocation();
-                allocation.setShipmentOrder(shipmentOrder);
+                allocation.setShipmentOrderId(shipmentOrderId);
                 allocation.setShipmentFee(fee);
                 allocation.setBulkShipment(shipment);
                 allocation.setCurrency(fee.getCurrency());
@@ -140,7 +141,7 @@ public class ShipmentFeeAllocator {
     }
 
     private void allocateForMaterialExports(
-            ShipmentOrder shipmentOrder,
+            Long shipmentOrderId,
             List<ShipmentFee> fees,
             List<MaterialExport> exports,
             FeeAllocationMethod method) {
@@ -174,7 +175,7 @@ public class ShipmentFeeAllocator {
                 }
 
                 var allocation = new ShipmentFeeAllocation();
-                allocation.setShipmentOrder(shipmentOrder);
+                allocation.setShipmentOrderId(shipmentOrderId);
                 allocation.setShipmentFee(fee);
                 allocation.setMaterialExport(export);
                 allocation.setCurrency(fee.getCurrency());
@@ -203,39 +204,20 @@ public class ShipmentFeeAllocator {
         materialExportRepository.saveAll(exports);
     }
 
-    private void clearShippingCosts(Long shipmentOrderId) {
-        var exportOrders = exportOrderRepository.findByShipmentOrderId(shipmentOrderId);
-        if (exportOrders.isEmpty()) return;
-
-        var bulkShipments = collectBulkShipments(exportOrders);
+    private void clearShippingCosts(ExportOrder exportOrder) {
+        var bulkShipments = bulkShipmentRepository.findByExportOrderId(exportOrder.getId());
         for (var shipment : bulkShipments) {
             shipment.setShippingCost(BigDecimal.ZERO);
             shipment.setShippingCostUsd(BigDecimal.ZERO);
         }
         bulkShipmentRepository.saveAll(bulkShipments);
 
-        var materialExports = collectMaterialExports(exportOrders);
+        var materialExports = materialExportRepository.findByExportOrderId(exportOrder.getId());
         for (var export : materialExports) {
             export.setAllocatedShippingCost(BigDecimal.ZERO);
             export.setAllocatedShippingCostUsd(BigDecimal.ZERO);
         }
         materialExportRepository.saveAll(materialExports);
-    }
-
-    private List<BulkShipment> collectBulkShipments(List<ExportOrder> exportOrders) {
-        List<BulkShipment> result = new ArrayList<>();
-        for (var order : exportOrders) {
-            result.addAll(bulkShipmentRepository.findByExportOrderId(order.getId()));
-        }
-        return result;
-    }
-
-    private List<MaterialExport> collectMaterialExports(List<ExportOrder> exportOrders) {
-        List<MaterialExport> result = new ArrayList<>();
-        for (var order : exportOrders) {
-            result.addAll(materialExportRepository.findByExportOrderId(order.getId()));
-        }
-        return result;
     }
 
     private BigDecimal getUsdRate() {

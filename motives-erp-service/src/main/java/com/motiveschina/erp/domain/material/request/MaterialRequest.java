@@ -51,30 +51,6 @@ public class MaterialRequest extends AbstractDomainRoot {
     @JoinColumn(name = "supplier_id")
     private Supplier supplier;
 
-    // ==================== 采购维度数量字段 ====================
-
-    // 需求量，采购维度的物料需求总量
-    // 公式：demandQty = sum(订单数量 × 采购单耗)
-    // 来源：BOM 生效时由备料计算生成
-    @Column(name = "demand_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal demandQty = BigDecimal.ZERO;
-
-    // 采购量，已安排采购计划的数量
-    // 来源：采购计划安排时更新
-    @Column(name = "purchase_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal purchaseQty = BigDecimal.ZERO;
-
-    // 调拨量，已安排调拨计划的数量
-    // 来源：调拨计划安排时更新
-    @Column(name = "transfer_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal transferQty = BigDecimal.ZERO;
-
-    // 待获取量，尚未安排采购或调拨的数量
-    // 公式：pendingQty = demandQty - purchaseQty - transferQty
-    // 来源：由需求量、采购量、调拨量计算得出
-    @Column(name = "pending_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal pendingQty = BigDecimal.ZERO;
-
     // ==================== 关联实体 ====================
 
     // 大货订单，来源于 BOM 所属订单
@@ -132,6 +108,32 @@ public class MaterialRequest extends AbstractDomainRoot {
     @Column(name = "is_customer_specified", columnDefinition = "boolean default false")
     private Boolean isCustomerSpecified = false;
 
+
+    // ==================== 采购维度数量字段 ====================
+
+    // 需求量，采购维度的物料需求总量
+    // 公式：demandQty = sum(订单数量 × 采购单耗)
+    // 来源：BOM 生效时由备料计算生成
+    @Column(name = "demand_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal demandQty = BigDecimal.ZERO;
+
+    // 采购量，已安排采购计划的数量
+    // 来源：采购计划安排时更新
+    @Column(name = "purchase_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal purchaseQty = BigDecimal.ZERO;
+
+    // 调拨量，已安排调拨计划的数量
+    // 来源：调拨计划安排时更新
+    @Column(name = "transfer_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal transferQty = BigDecimal.ZERO;
+
+    // 待获取量，尚未安排采购或调拨的数量
+    // 公式：pendingQty = demandQty - purchaseQty - transferQty
+    // 来源：由需求量、采购量、调拨量计算得出
+    @Column(name = "pending_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal pendingQty = BigDecimal.ZERO;
+
+
     // ==================== 生产维度字段 ====================
 
     // 排产计划，排产确认时关联
@@ -150,13 +152,7 @@ public class MaterialRequest extends AbstractDomainRoot {
     @Column(name = "production_demand_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal productionDemandQty = BigDecimal.ZERO;
 
-    // 采购分发需求量，生产维度的采购需求
-    // 公式：purchaseDemandQty = 排产数量 × 采购单耗
-    // 来源：排产确认时计算
-    @Column(name = "purchase_demand_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal purchaseDemandQty = BigDecimal.ZERO;
-
-    // 已发料数量，工厂已领取的物料数量
+    // 到料数量，已到达工厂的物料数量
     // 来源：收料批次关联时更新
     @Column(name = "received_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal receivedQty = BigDecimal.ZERO;
@@ -192,7 +188,7 @@ public class MaterialRequest extends AbstractDomainRoot {
 
     // 预期剩余数量，理论上应该剩余的物料
     // 公式：expectedRemainQty = receivedQty - expectedConsumeQty
-    // 来源：由已发料数量和预期消耗计算
+    // 来源：由到料数量和预期消耗计算
     @Column(name = "expected_remain_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal expectedRemainQty;
 

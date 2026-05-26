@@ -5,7 +5,6 @@ import type { BulkBomDto } from '@/application/model/dto/BulkBomDto';
 import type { BulkBomGroupDto } from '@/application/model/dto/BulkBomGroupDto';
 import type { SysFileDto } from '@/application/model/dto/SysFileDto';
 import type { MaterialRequestDto } from '@/application/model/dto/MaterialRequestDto';
-import type { ProductionMaterialRequestDto } from '@/application/model/dto/ProductionMaterialRequestDto';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 const bulkBomApi = {
@@ -47,10 +46,6 @@ const bulkBomApi = {
 
   listMaterialPlan(planId: number) {
     return client.get<MaterialRequestDto[]>(`bulkBom.listMaterialRequest?planId=${planId}`);
-  },
-
-  listProductionMaterialRequests(planId: number) {
-    return client.get<ProductionMaterialRequestDto[]>(`bulkBom.listProductionMaterialRequest?planId=${planId}`);
   },
 
   calculateMaterialRequest(planId: number) {

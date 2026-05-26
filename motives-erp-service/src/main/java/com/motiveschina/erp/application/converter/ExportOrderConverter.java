@@ -5,6 +5,7 @@ import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.ShipmentOrderVo;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrder;
+import com.motiveschina.erp.domain.shipment.logistics.ShipmentBooking;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
@@ -17,19 +18,19 @@ public class ExportOrderConverter {
 
     private final ModelMapper modelMapper;
 
-
     public ExportOrderDto toDto(ExportOrder exportOrder) {
         if (exportOrder == null) return null;
         var shipmentOrder = exportOrder.getShipmentOrder();
+        var booking = shipmentOrder != null ? shipmentOrder.getBooking() : null;
         var invoiceNo = shipmentOrder != null ? shipmentOrder.getInvoiceNo() : null;
-        var deliveryDate = shipmentOrder != null ? shipmentOrder.getDeliveryDate() : null;
-        var portOfLoading = shipmentOrder != null ? shipmentOrder.getPortOfLoading() : null;
-        var portOfDestination = shipmentOrder != null ? shipmentOrder.getPortOfDestination() : null;
+        var deliveryDate = booking != null ? booking.getDeliveryDate() : null;
+        var portOfLoading = booking != null ? booking.getPortOfLoading() : null;
+        var portOfDestination = booking != null ? booking.getPortOfDestination() : null;
         return modelMapper.map(exportOrder, ExportOrderDto.class)
             .setDeliveryType(exportOrder.getGoodType())
             .setCustomerVo(Optional.ofNullable(exportOrder.getCustomer()).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null))
             .setShipmentOrderId(shipmentOrder != null ? shipmentOrder.getId() : null)
-            .setShipmentOrderVo(buildShipmentOrderVo(shipmentOrder))
+            .setShipmentOrderVo(buildShipmentOrderVo(shipmentOrder, booking))
             .setNo(exportOrder.getNo() != null ? exportOrder.getNo().toString() : null)
             .setInvoiceNo(invoiceNo)
             .setDeliveryDate(deliveryDate)
@@ -44,7 +45,7 @@ public class ExportOrderConverter {
             .setIeCustom(exportOrder.getIeCustom());
     }
 
-    private ShipmentOrderVo buildShipmentOrderVo(com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder shipmentOrder) {
+    private ShipmentOrderVo buildShipmentOrderVo(com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder shipmentOrder, ShipmentBooking booking) {
         if (shipmentOrder == null) return null;
         ShipmentOrderVo vo = new ShipmentOrderVo();
         vo.setId(shipmentOrder.getId());
@@ -54,15 +55,17 @@ public class ExportOrderConverter {
         vo.setCustomerShortName(shipmentOrder.getCustomer() != null ? shipmentOrder.getCustomer().getShortName() : null);
         vo.setCustomerName(shipmentOrder.getCustomer() != null ? shipmentOrder.getCustomer().getName() : null);
         vo.setInvoiceNo(shipmentOrder.getInvoiceNo());
-        vo.setDeliveryDate(shipmentOrder.getDeliveryDate());
-        vo.setPortOfLoading(shipmentOrder.getPortOfLoading());
-        vo.setPortOfDestination(shipmentOrder.getPortOfDestination());
-        vo.setTransportType(shipmentOrder.getTransportType());
-        vo.setConsignee(shipmentOrder.getConsignee());
         vo.setReceiveFactoryId(shipmentOrder.getReceiveFactory() != null ? shipmentOrder.getReceiveFactory().getId() : null);
         vo.setReceiveFactoryName(shipmentOrder.getReceiveFactory() != null ? shipmentOrder.getReceiveFactory().getName() : null);
-        vo.setContainerType(shipmentOrder.getContainerType());
-        vo.setContainerQuantity(shipmentOrder.getContainerQuantity());
+        if (booking != null) {
+            vo.setDeliveryDate(booking.getDeliveryDate());
+            vo.setPortOfLoading(booking.getPortOfLoading());
+            vo.setPortOfDestination(booking.getPortOfDestination());
+            vo.setTransportType(booking.getTransportType());
+            vo.setConsignee(booking.getConsignee());
+            vo.setContainerType(booking.getContainerType());
+            vo.setContainerQuantity(booking.getContainerQuantity());
+        }
         return vo;
     }
 }

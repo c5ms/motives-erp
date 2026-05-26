@@ -40,7 +40,6 @@ public class ProductionScheduleActionChecker extends AbstractActionChecker<Produ
             .setSchedule(Allow.allowWhen(isDraft, "只有草稿状态可以排产"))
             .setCancelSchedule(Allow.allowWhen(isDraft || isEffective, "只有草稿或生效状态可以取消排产"))
             .setSplit(Allow.allowWhen(isDraft, "只有草稿状态可以拆分排产"))
-            .setDelete(Allow.allowWhen(isDraft || isEffective, "只有草稿或生效状态可以删除排产"))
             .setCreateContract(Allow.allowWhen(isEffective, "只有生效状态可以签合同"))
             .setCreateMaterialReturn(Allow.allowWhen((isEffective || isContracted) && materialCheckPending,
                 "只有生效或已签合同且核料未完成时可以创建核料单"))

@@ -1,0 +1,132 @@
+package com.motiveschina.erp.application.controller;
+
+import com.motiveschina.erp.application.model.dto.ShipmentBookingDto;
+import com.motiveschina.erp.application.model.dto.ShipmentFeeDto;
+import com.motiveschina.erp.application.model.query.ShipmentBookingQuery;
+import com.motiveschina.erp.application.service.ShipmentBookingService;
+import com.motiveschina.erp.framework.core.PageResult;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Optional;
+
+@RestController
+@Tag(name = "出运订舱单", description = "出运订舱单查询、创建、保存接口")
+@RequiredArgsConstructor
+public class ShipmentBookingController {
+
+    private final ShipmentBookingService shipmentBookingService;
+
+    @Operation(summary = "搜索订舱单")
+    @GetMapping("shipmentBooking.search")
+    public List<ShipmentBookingDto> search(@Parameter(description = "关键词") @RequestParam String keyword) {
+        return shipmentBookingService.search(keyword);
+    }
+
+    @Operation(summary = "根据ID获取订舱单")
+    @GetMapping("shipmentBooking.getById")
+    public Optional<ShipmentBookingDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
+        return Optional.ofNullable(shipmentBookingService.getById(id));
+    }
+
+    @Operation(summary = "分页查询订舱单")
+    @GetMapping("shipmentBooking.query")
+    public PageResult<ShipmentBookingDto> query(@ParameterObject ShipmentBookingQuery query,
+                                                 @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+        var page = shipmentBookingService.query(query, pageable);
+        return PageResult.of(page.getContent(), page.getTotalElements());
+    }
+
+    @Operation(summary = "保存订舱单（新建或更新）")
+    @PostMapping("shipmentBooking.save")
+    public ShipmentBookingDto save(@RequestBody ShipmentBookingDto dto) {
+        return shipmentBookingService.save(dto);
+    }
+
+    @Operation(summary = "删除订舱单（仅草稿可删）")
+    @PostMapping("shipmentBooking.delete")
+    public void delete(@Parameter(description = "订舱单ID") @RequestParam Long bookingId) {
+        shipmentBookingService.delete(bookingId);
+    }
+
+    @Operation(summary = "提交订舱单（草稿→已提交）")
+    @PostMapping("shipmentBooking.submit")
+    public ShipmentBookingDto submit(@Parameter(description = "订舱单ID") @RequestParam Long id) {
+        return shipmentBookingService.submit(id);
+    }
+
+    @Operation(summary = "受理订舱单（已提交→订舱中）")
+    @PostMapping("shipmentBooking.accept")
+    public ShipmentBookingDto accept(@Parameter(description = "订舱单ID") @RequestParam Long id) {
+        return shipmentBookingService.accept(id);
+    }
+
+    @Operation(summary = "确认订舱（订舱中→已订舱）")
+    @PostMapping("shipmentBooking.complete")
+    public ShipmentBookingDto complete(@Parameter(description = "订舱单ID") @RequestParam Long id) {
+        return shipmentBookingService.complete(id);
+    }
+
+    @Operation(summary = "撤销（已提交→草稿）")
+    @PostMapping("shipmentBooking.revoke")
+    public ShipmentBookingDto revoke(@Parameter(description = "订舱单ID") @RequestParam Long id) {
+        return shipmentBookingService.revoke(id);
+    }
+
+    @Operation(summary = "关联出运单")
+    @PostMapping("shipmentBooking.linkShipmentOrders")
+    public void linkShipmentOrders(@Parameter(description = "订舱单ID") @RequestParam Long bookingId,
+                                     @RequestBody List<Long> shipmentOrderIds) {
+        shipmentBookingService.linkShipmentOrders(bookingId, shipmentOrderIds);
+    }
+
+    @Operation(summary = "取消关联出运单")
+    @PostMapping("shipmentBooking.unlinkShipmentOrders")
+    public void unlinkShipmentOrders(@Parameter(description = "订舱单ID") @RequestParam Long bookingId,
+                                       @RequestBody List<Long> shipmentOrderIds) {
+        shipmentBookingService.unlinkShipmentOrders(bookingId, shipmentOrderIds);
+    }
+
+    @Operation(summary = "查询订舱单费用列表")
+    @GetMapping("shipmentBooking.findFees")
+    public List<ShipmentFeeDto> findFees(@Parameter(description = "订舱单ID") @RequestParam Long bookingId) {
+        return shipmentBookingService.findFees(bookingId);
+    }
+
+    @Operation(summary = "保存订舱单费用列表")
+    @PostMapping("shipmentBooking.saveFees")
+    public List<ShipmentFeeDto> saveFees(@Parameter(description = "订舱单ID") @RequestParam Long bookingId,
+                                          @RequestBody List<ShipmentFeeDto> fees) {
+        return shipmentBookingService.saveFees(bookingId, fees);
+    }
+
+    @Operation(summary = "添加费用")
+    @PostMapping("shipmentBooking.addFee")
+    public ShipmentFeeDto addFee(@Parameter(description = "订舱单ID") @RequestParam Long bookingId,
+                                  @RequestBody ShipmentFeeDto fee) {
+        return shipmentBookingService.addFee(bookingId, fee);
+    }
+
+    @Operation(summary = "删除费用")
+    @PostMapping("shipmentBooking.removeFee")
+    public void removeFee(@Parameter(description = "订舱单ID") @RequestParam Long bookingId,
+                           @Parameter(description = "费用ID") @RequestParam Long feeId) {
+        shipmentBookingService.removeFee(bookingId, feeId);
+    }
+
+    @Operation(summary = "更新费用")
+    @PostMapping("shipmentBooking.updateFee")
+    public ShipmentFeeDto updateFee(@Parameter(description = "订舱单ID") @RequestParam Long bookingId,
+                                     @Parameter(description = "费用ID") @RequestParam Long feeId,
+                                     @RequestBody ShipmentFeeDto fee) {
+        return shipmentBookingService.updateFee(bookingId, feeId, fee);
+    }
+}

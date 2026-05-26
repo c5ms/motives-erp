@@ -9,7 +9,6 @@ import com.motiveschina.erp.domain.shipment.exp.BulkShipmentStatus;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferSchedule;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleRepository;
-import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleStatus;
 import com.motiveschina.erp.domain.inventory.transfer.StockTransferOrder;
 import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
@@ -61,7 +60,8 @@ public class ProductionManager {
      * 1. 检查订单是否生效
      * 2. 检查是否已存在排产
      * 3. 创建排产并初始化明细
-     * 4. 更新订单生产状态为待排产
+     * 4. 设置双向关联
+     * 5. 更新订单生产状态为待排产
      */
     public void createScheduleForOrder(BulkOrder order) {
         if (!order.isEffective()) {
@@ -73,6 +73,10 @@ public class ProductionManager {
         var schedule = ProductionSchedule.create(order);
         schedule.tidy();
         productionScheduleRepository.save(schedule);
+
+        // 设置双向关联
+        order.setProductionSchedule(schedule);
+        bulkOrderRepository.save(order);
     }
 
     /**
@@ -80,7 +84,7 @@ public class ProductionManager {
      * <p>
      * 场景：排产提交生效时，校验必填字段并更新状态
      * <br>
-     * 流程：校验状态 → 校验必填字段 → 更新状态 → 整理数据
+     * 流程：校验状态 → 校验必填字段 → 更新状态 → 整理数据 → 同步订单生产工厂
      * </p>
      */
     public void submitSchedule(Long scheduleId) {
@@ -96,6 +100,39 @@ public class ProductionManager {
         schedule.setStatus(ProductionScheduleStatus.EFFECTIVE);
         schedule.tidy();
         productionScheduleRepository.save(schedule);
+
+        // 同步订单的生产工厂
+        var order = schedule.getBulkOrder();
+        if (order != null) {
+            order.setProductionFactory(schedule.getFactory());
+            bulkOrderRepository.save(order);
+        }
+    }
+
+    /**
+     * 撤销排产
+     * <p>
+     * 场景：排产生效后撤销，回退状态并清除订单生产工厂
+     * <br>
+     * 流程：校验状态 → 回退状态 → 整理数据 → 清除订单生产工厂
+     * </p>
+     */
+    public void revokeSchedule(Long scheduleId) {
+        var schedule = productionScheduleRepository.require(scheduleId);
+
+        // 规则：只有 EFFECTIVE 状态可以撤销
+        AssertionUtils.must(schedule.getStatus() == ProductionScheduleStatus.EFFECTIVE, "只有生效状态的排产可以撤销");
+
+        schedule.setStatus(ProductionScheduleStatus.DRAFT);
+        schedule.tidy();
+        productionScheduleRepository.save(schedule);
+
+        // 清除订单的生产工厂
+        var order = schedule.getBulkOrder();
+        if (order != null) {
+            order.setProductionFactory(null);
+            bulkOrderRepository.save(order);
+        }
     }
 
     // ==================== 生产报告 ====================
@@ -399,7 +436,7 @@ public class ProductionManager {
      * 2. 恢复排产核料状态为待核料
      */
     public void cancelMaterialReturn(ProductionMaterialReturn returnDoc) {
-        var requests = materialRequestRepository.findByReturnId(returnDoc.getId());
+        var requests = materialRequestRepository.findByReturnDoc_Id(returnDoc.getId());
         for (var request : requests) {
             request.setReturnDoc(null);
             request.setActualRemainQty(null);

@@ -13,22 +13,16 @@ public class ShipmentOrderActionChecker extends AbstractActionChecker<ShipmentOr
     protected ShipmentOrderAction doAuthorize(ShipmentOrder shipmentOrder) {
         ShipmentOrderStatus status = shipmentOrder.getStatus();
         boolean isDraft = status == ShipmentOrderStatus.DRAFT;
-        boolean isBooking = status == ShipmentOrderStatus.BOOKING;
-        boolean isBooked = status == ShipmentOrderStatus.BOOKED;
-        boolean canRevoke = isBooking
-            || isBooked
-            || status == ShipmentOrderStatus.SHIPPED;
+        boolean isEffective = status == ShipmentOrderStatus.EFFECTIVE;
+        boolean isShipped = status == ShipmentOrderStatus.SHIPPED;
+        boolean canRevoke = isEffective || isShipped;
 
         return new ShipmentOrderAction()
             .setEdit(Allow.allowWhen(isDraft, "只有草稿状态可编辑"))
-            .setSubmit(Allow.allowWhen(isDraft, "只有草稿状态可提交"))
             .setDelete(Allow.allowWhen(isDraft, "只有草稿状态可删除"))
-            .setRevoke(Allow.allowWhen(canRevoke, "只有待订舱、已订舱、已发货状态可撤销"))
-            .setEditEstimatedGoods(Allow.allowWhen(isDraft, "只有草稿状态可编辑预计数量"))
-            .setEditActualGoods(Allow.allowWhen(isBooking || isBooked, "只有待订舱和已订舱状态可编辑实际数量"))
-            .setEditFees(Allow.allowWhen(isBooking || isBooked, "只有待订舱和已订舱状态可编辑费用"))
-            .setEditStockInfo(Allow.allowWhen(isBooking || isBooked, "只有待订舱和已订舱状态可入仓"))
-            .setMarkBooked(Allow.allowWhen(isBooking, "只有待订舱状态可安排进舱"))
-            .setMarkShipped(Allow.allowWhen(isBooked, "只有已订舱状态可标记发货"));
+            .setEffect(Allow.allowWhen(isDraft, "只有草稿状态可生效"))
+            .setShip(Allow.allowWhen(isEffective, "只有生效状态可出运"))
+            .setRevoke(Allow.allowWhen(canRevoke, "只有生效或已出运状态可撤销"))
+            .setEditGoods(Allow.allowWhen(isDraft, "只有草稿状态可编辑货物明细"));
     }
 }

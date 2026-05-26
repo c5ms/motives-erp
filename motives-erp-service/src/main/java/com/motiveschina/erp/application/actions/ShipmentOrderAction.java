@@ -12,13 +12,9 @@ import lombok.experimental.Accessors;
 public class ShipmentOrderAction implements Action {
 
     private Allow edit = Allow.deny();
-    private Allow submit = Allow.deny();
     private Allow delete = Allow.deny();
+    private Allow effect = Allow.deny();
+    private Allow ship = Allow.deny();
     private Allow revoke = Allow.deny();
-    private Allow editEstimatedGoods = Allow.deny();
-    private Allow editActualGoods = Allow.deny();
-    private Allow markBooked = Allow.deny();
-    private Allow markShipped = Allow.deny();
-    private Allow editFees = Allow.deny();
-    private Allow editStockInfo = Allow.deny();
+    private Allow editGoods = Allow.deny();
 }
