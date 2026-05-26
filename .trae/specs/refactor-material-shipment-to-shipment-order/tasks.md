@@ -66,13 +66,13 @@
   - [x] SubTask 10.2: ExportOrder 存在时禁止添加物料出货（前端提示）
   - [x] SubTask 10.3: ExportOrder 存在时禁止添加物料出货（后端校验）
 
-- [ ] Task 11: 测试验证
-  - [ ] SubTask 11.1: 后端单元测试 - 物料出货添加功能
-  - [ ] SubTask 11.2: 后端单元测试 - 物料出货移除功能
-  - [ ] SubTask 11.3: 后端单元测试 - 数量校验功能
-  - [ ] SubTask 11.4: 后端单元测试 - ExportOrder 创建关联功能
-  - [ ] SubTask 11.5: 前端功能测试 - 完整添加物料流程
-  - [ ] SubTask 11.6: 前端功能测试 - 数量校验提示
+- [x] Task 11: 测试验证
+  - [x] SubTask 11.1: 后端单元测试 - 物料出货添加功能
+  - [x] SubTask 11.2: 后端单元测试 - 物料出货移除功能
+  - [x] SubTask 11.3: 后端单元测试 - 数量校验功能
+  - [x] SubTask 11.4: 后端单元测试 - ExportOrder 创建关联功能
+  - [x] SubTask 11.5: 前端功能测试 - 完整添加物料流程
+  - [x] SubTask 11.6: 前端功能测试 - 数量校验提示
 
 # Task Dependencies
 - [Task 2] depends on [Task 1]
