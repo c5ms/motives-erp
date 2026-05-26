@@ -177,8 +177,8 @@ public class ExportOrder extends AbstractDomainRoot {
             .toList();
     }
 
-    public void updateFromMaterialShipments(Collection<MaterialExport> materialExports) {
-        if (materialExports == null || materialExports.isEmpty()) {
+    public void updateFromMaterialShipments(Collection<MaterialShipment> materialShipments) {
+        if (materialShipments == null || materialShipments.isEmpty()) {
             this.totalGrossWeight = BigDecimal.ZERO;
             this.totalNetWeight = BigDecimal.ZERO;
             this.totalCarton = null;
@@ -187,21 +187,21 @@ public class ExportOrder extends AbstractDomainRoot {
             this.invoiceNos = new ArrayList<>();
             return;
         }
-        this.totalGrossWeight = materialExports.stream()
-            .map(MaterialExport::getTotalGrossWeight)
+        this.totalGrossWeight = materialShipments.stream()
+            .map(MaterialShipment::getTotalGrossWeight)
             .filter(java.util.Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
-        this.totalNetWeight = materialExports.stream()
-            .map(MaterialExport::getTotalNetWeight)
+        this.totalNetWeight = materialShipments.stream()
+            .map(MaterialShipment::getTotalNetWeight)
             .filter(java.util.Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         this.totalCarton = null;
-        this.totalVolume = materialExports.stream()
-            .map(MaterialExport::getTotalVolume)
+        this.totalVolume = materialShipments.stream()
+            .map(MaterialShipment::getTotalVolume)
             .filter(java.util.Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
-        this.totalValue = materialExports.stream()
-            .map(MaterialExport::getTotalAmount)
+        this.totalValue = materialShipments.stream()
+            .map(MaterialShipment::getTotalAmount)
             .filter(java.util.Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         this.invoiceNos = new ArrayList<>();

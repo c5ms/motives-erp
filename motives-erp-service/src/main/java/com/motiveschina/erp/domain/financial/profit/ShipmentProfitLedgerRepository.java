@@ -13,7 +13,7 @@ public interface ShipmentProfitLedgerRepository extends DomainRepository<Shipmen
 
     List<ShipmentProfitLedger> findBySourceAcceptanceId(Long sourceAcceptanceId);
 
-    List<ShipmentProfitLedger> findByMaterialExportId(Long materialExportId);
+    List<ShipmentProfitLedger> findByMaterialShipmentId(Long materialShipmentId);
 
     @Query("SELECT p FROM ShipmentProfitLedger p " +
         "LEFT JOIN FETCH p.ownerCompany " +
@@ -26,8 +26,8 @@ public interface ShipmentProfitLedgerRepository extends DomainRepository<Shipmen
     void deleteByShipmentId(@Param("shipmentId") Long shipmentId);
 
     @Modifying
-    @Query("DELETE FROM ShipmentProfitLedger p WHERE p.materialExportId = :materialExportId")
-    void deleteByMaterialExportId(@Param("materialExportId") Long materialExportId);
+    @Query("DELETE FROM ShipmentProfitLedger p WHERE p.materialShipmentId = :materialShipmentId")
+    void deleteByMaterialShipmentId(@Param("materialShipmentId") Long materialShipmentId);
 
     @Modifying
     @Query("DELETE FROM ShipmentProfitLedger p WHERE p.sourceAcceptanceId = :sourceAcceptanceId")
@@ -38,8 +38,8 @@ public interface ShipmentProfitLedgerRepository extends DomainRepository<Shipmen
     void deleteByShipmentIdIn(@Param("shipmentIds") List<Long> shipmentIds);
 
     @Modifying
-    @Query("DELETE FROM ShipmentProfitLedger p WHERE p.materialExportId IN :materialExportIds")
-    void deleteByMaterialExportIdIn(@Param("materialExportIds") List<Long> materialExportIds);
+    @Query("DELETE FROM ShipmentProfitLedger p WHERE p.materialShipmentId IN :materialShipmentIds")
+    void deleteByMaterialShipmentIdIn(@Param("materialShipmentIds") List<Long> materialShipmentIds);
 
     @Modifying
     @Query("DELETE FROM ShipmentProfitLedger p WHERE p.exportOrderId = :exportOrderId")

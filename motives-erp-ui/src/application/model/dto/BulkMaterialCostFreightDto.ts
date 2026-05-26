@@ -1,8 +1,8 @@
 export interface BulkMaterialCostFreightDto {
   id?: number;
   materialCostId?: number;
-  materialExportId?: number;
-  materialExportNo?: string;
+  materialShipmentId?: number;
+  materialShipmentNo?: string;
   logisticsFeeId?: number;
   feeType?: string;
   currency?: string;

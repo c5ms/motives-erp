@@ -6,7 +6,7 @@ import lombok.Data;
 import java.math.BigDecimal;
 
 @Data
-public class UpdateMaterialExportCommand {
+public class UpdateMaterialShipmentCommand {
     @NotNull
     private Long id;
     private BigDecimal exportQuantity;

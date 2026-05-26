@@ -26,7 +26,7 @@ public class LogisticsFeeAllocationDto {
     private Long bulkShipmentId;
 
     @Schema(description = "物料出运ID")
-    private Long materialExportId;
+    private Long materialShipmentId;
 
     @Schema(description = "发票号")
     private String invoiceNo;

@@ -120,9 +120,9 @@ public class BulkCost extends AbstractDomainRoot {
     @Column(name = "other_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal otherCost = BigDecimal.ZERO;
 
-    // 物料出口费用（美元），自动汇总，分摊到出货单
+    // 物料出运费用（美元），自动汇总，分摊到出货单
     @Column(name = "material_export_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal materialExportCostUsd = BigDecimal.ZERO;
+    private BigDecimal materialShipmentCostUsd = BigDecimal.ZERO;
 
     // 收汇金额（美元）
     @Column(name = "foreign_exchange_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
@@ -263,14 +263,14 @@ public class BulkCost extends AbstractDomainRoot {
             .sum();
     }
 
-    // 规则：按收汇金额比例分摊佣金/其他杂费/物料出口费用到出货单，末条出货取剩余金额（尾差处理）
+    // 规则：按收汇金额比例分摊佣金/其他杂费/物料出运费用到出货单，末条出货取剩余金额（尾差处理）
     public void allocateCostsToShipments(List<BulkShipment> shipments) {
         if (shipments == null || shipments.isEmpty()) return;
 
         var totalCommission1 = this.commissionCost1 != null ? this.commissionCost1 : BigDecimal.ZERO;
         var totalCommission2 = this.commissionCost2 != null ? this.commissionCost2 : BigDecimal.ZERO;
         var totalOther = this.otherCost != null ? this.otherCost : BigDecimal.ZERO;
-        var totalFreight = this.materialExportCostUsd != null ? this.materialExportCostUsd : BigDecimal.ZERO;
+        var totalFreight = this.materialShipmentCostUsd != null ? this.materialShipmentCostUsd : BigDecimal.ZERO;
 
         BigDecimal totalForexUsd = shipments.stream()
             .map(this::getShipmentForexUsd)
@@ -307,7 +307,7 @@ public class BulkCost extends AbstractDomainRoot {
                 shipment.setCommissionCost1Usd(totalCommission1.subtract(allocatedCost1Sum));
                 shipment.setCommissionCost2Usd(totalCommission2.subtract(allocatedCost2Sum));
                 shipment.setAllocatedOtherCostUsd(totalOther.subtract(allocatedOtherSum));
-                shipment.setAllocatedMaterialExportCostUsd(totalFreight.subtract(allocatedFreightSum));
+                shipment.setAllocatedMaterialShipmentCostUsd(totalFreight.subtract(allocatedFreightSum));
             } else {
                 BigDecimal ratio = forexUsd.divide(totalForexUsd, 6, RoundingMode.HALF_UP);
 
@@ -319,7 +319,7 @@ public class BulkCost extends AbstractDomainRoot {
                 shipment.setCommissionCost1Usd(allocatedCost1);
                 shipment.setCommissionCost2Usd(allocatedCost2);
                 shipment.setAllocatedOtherCostUsd(allocatedOther);
-                shipment.setAllocatedMaterialExportCostUsd(allocatedFreight);
+                shipment.setAllocatedMaterialShipmentCostUsd(allocatedFreight);
 
                 allocatedCost1Sum = allocatedCost1Sum.add(allocatedCost1);
                 allocatedCost2Sum = allocatedCost2Sum.add(allocatedCost2);
@@ -347,6 +347,6 @@ public class BulkCost extends AbstractDomainRoot {
         shipment.setCommissionCost1Usd(BigDecimal.ZERO);
         shipment.setCommissionCost2Usd(BigDecimal.ZERO);
         shipment.setAllocatedOtherCostUsd(BigDecimal.ZERO);
-        shipment.setAllocatedMaterialExportCostUsd(BigDecimal.ZERO);
+        shipment.setAllocatedMaterialShipmentCostUsd(BigDecimal.ZERO);
     }
 }

@@ -232,8 +232,8 @@ public class BulkShipmentDto {
     @Schema(description = "关税金额(USD) = 报关单价 × 税率 × 数量（成本核算统一用美元）")
     private BigDecimal tariffAmount;
 
-    @Schema(description = "物料出口运输成本分摊(USD)")
-    private BigDecimal allocatedMaterialExportCostUsd;
+    @Schema(description = "物料出运运输成本分摊(USD)")
+    private BigDecimal allocatedMaterialShipmentCostUsd;
 
     @Schema(description = "成本单价（美元）")
     private BigDecimal costUnitPrice;

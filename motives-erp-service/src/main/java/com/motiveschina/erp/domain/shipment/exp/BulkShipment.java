@@ -282,9 +282,9 @@ public class BulkShipment extends AbstractDomainRoot {
     // 报关税金（美元）= 报关单价 × 总税率 × 出货数量（成本核算统一用美元）
     @Column(name = "tariff_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal tariffAmount = BigDecimal.ZERO;
-    // 物料出口运输成本分摊（美元）
+    // 物料出运运输成本分摊（美元）
     @Column(name = "allocated_material_export_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal allocatedMaterialExportCostUsd = BigDecimal.ZERO;
+    private BigDecimal allocatedMaterialShipmentCostUsd = BigDecimal.ZERO;
     // 单件平均成本（美元）= Σ(materialCosts.consumeAmountUsd) / shipQuantity
     @Column(name = "cost_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal costUnitPrice;

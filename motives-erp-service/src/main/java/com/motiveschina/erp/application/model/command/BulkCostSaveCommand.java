@@ -31,8 +31,8 @@ public class BulkCostSaveCommand {
     @Schema(description = "其他杂费（美元）")
     private BigDecimal otherCost;
 
-    @Schema(description = "物料出口费用(USD)")
-    private BigDecimal materialExportCostUsd;
+    @Schema(description = "物料出运费用(USD)")
+    private BigDecimal materialShipmentCostUsd;
 
     @Schema(description = "关联其他费用ID列表")
     private List<Long> otherFeeIds;

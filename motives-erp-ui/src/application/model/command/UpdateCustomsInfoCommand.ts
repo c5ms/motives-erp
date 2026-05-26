@@ -1,6 +1,6 @@
 export interface UpdateCustomsInfoCommand {
   bulkShipments?: Array<BulkShipmentCustomsInfo>;
-  materialExports?: Array<MaterialExportCustomsInfo>;
+  materialShipments?: Array<MaterialShipmentCustomsInfo>;
 }
 
 export interface BulkShipmentCustomsInfo {
@@ -10,7 +10,7 @@ export interface BulkShipmentCustomsInfo {
   emlItemNo?: number;
 }
 
-export interface MaterialExportCustomsInfo {
+export interface MaterialShipmentCustomsInfo {
   id?: number;
   itemNo?: number;
   emlHeadId?: number;

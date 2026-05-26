@@ -4,10 +4,10 @@ import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.ExportOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialBatchDto;
 import com.motiveschina.erp.application.model.dto.MaterialDto;
-import com.motiveschina.erp.application.model.dto.MaterialExportDto;
+import com.motiveschina.erp.application.model.dto.MaterialShipmentDto;
 import com.motiveschina.erp.application.model.command.UpdateCustomsInfoCommand;
 import com.motiveschina.erp.application.model.command.UpdateMaterialCustomsCommand;
-import com.motiveschina.erp.application.model.command.UpdateMaterialExportCommand;
+import com.motiveschina.erp.application.model.command.UpdateMaterialShipmentCommand;
 import com.motiveschina.erp.application.model.query.ExportOrderQuery;
 import com.motiveschina.erp.application.service.ExportOrderService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -108,13 +108,13 @@ public class ExportOrderController {
     @Operation(summary = "从出口单移除物料出运")
     @PostMapping("exportOrder.removeMaterial")
     public ExportOrderDto removeMaterial(@Parameter(description = "出口单ID") @RequestParam Long orderId,
-                                            @Parameter(description = "物料出运ID") @RequestParam Long materialExportId) {
-        return exportOrderService.removeMaterial(orderId, materialExportId);
+                                            @Parameter(description = "物料出运ID") @RequestParam Long materialShipmentId) {
+        return exportOrderService.removeMaterial(orderId, materialShipmentId);
     }
 
     @Operation(summary = "出口单下的物料出运列表")
     @GetMapping("exportOrder.listMaterials")
-    public List<MaterialExportDto> listMaterials(@Parameter(description = "出口单ID") @RequestParam Long orderId) {
+    public List<MaterialShipmentDto> listMaterials(@Parameter(description = "出口单ID") @RequestParam Long orderId) {
         return exportOrderService.listMaterials(orderId);
     }
 
@@ -162,9 +162,9 @@ public class ExportOrderController {
     }
 
     @Operation(summary = "更新物料出运信息")
-    @PostMapping("exportOrder.updateMaterialExports")
-    public void updateMaterialExports(@Parameter(description = "出口单ID") @RequestParam Long orderId, @RequestBody List<UpdateMaterialExportCommand> commands) {
-        exportOrderService.updateMaterialExports(orderId, commands);
+    @PostMapping("exportOrder.updateMaterialShipments")
+    public void updateMaterialShipments(@Parameter(description = "出口单ID") @RequestParam Long orderId, @RequestBody List<UpdateMaterialShipmentCommand> commands) {
+        exportOrderService.updateMaterialShipments(orderId, commands);
     }
 
     @Operation(summary = "预览报关单据")

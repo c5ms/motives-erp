@@ -2,7 +2,7 @@ package com.motiveschina.erp.domain.bulk.cost;
 
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.FeeType;
-import com.motiveschina.erp.domain.shipment.exp.MaterialExport;
+import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Forwarder;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -48,10 +48,10 @@ public class BulkFreightCost extends AbstractDomainRoot {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_export_id")
-    private MaterialExport materialExport;
+    private MaterialShipment materialShipment;
 
     @Column(name = "material_export_id", insertable = false, updatable = false)
-    private Long materialExportId;
+    private Long materialShipmentId;
 
     @Column(name = "logistics_fee_id")
     private Long logisticsFeeId;

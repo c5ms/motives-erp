@@ -189,7 +189,7 @@ import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import { useArrayEditor } from '@/framework/util/useArrayEditor.ts';
 import exportOrderApi from '@/application/api/exportOrderApi.ts';
 import type { ExportOrderDto } from '@/application/model/dto/ExportOrderDto';
-import type { MaterialExportDto } from '@/application/model/dto/MaterialExportDto.ts';
+import type { MaterialShipmentDto } from '@/application/model/dto/MaterialShipmentDto.ts';
 import type { MaterialBatchDto } from '@/application/model/dto/MaterialBatchDto';
 import BizDictionary from '@/application/dictionary/BizDictionary.ts';
 import ExportOrderStatus from '@/application/model/enums/ExportOrderStatus.ts';
@@ -208,8 +208,8 @@ const props = defineProps<{
 const emit = defineEmits<{ (e: 'updated', dto: ExportOrderDto): void }>();
 
 const loading = useLoading();
-const materialsList = ref<MaterialExportDto[]>([]);
-const { editableItems, isAnyEditing, initial, startEditAll, markChanged, restore, merge } = useArrayEditor<MaterialExportDto>(materialsList);
+const materialsList = ref<MaterialShipmentDto[]>([]);
+const { editableItems, isAnyEditing, initial, startEditAll, markChanged, restore, merge } = useArrayEditor<MaterialShipmentDto>(materialsList);
 const showReceiptItemSelector = ref(false);
 const availableReceiptItems = ref<MaterialBatchDto[]>([]);
 const availableLoading = ref(false);
@@ -246,7 +246,7 @@ async function loadAvailableReceiptItems() {
   }
 }
 
-async function handleRemove(row: { item: MaterialExportDto }) {
+async function handleRemove(row: { item: MaterialShipmentDto }) {
   const id = row.item.id;
   if (id == null || !props.orderId) return;
   try {
@@ -315,7 +315,7 @@ async function handleSave() {
       totalPackages: row.item.totalPackages,
       packagingMethod: row.item.packagingMethod,
     }));
-    await exportOrderApi.updateMaterialExports(props.orderId, commands);
+    await exportOrderApi.updateMaterialShipments(props.orderId, commands);
     merge();
     notifier.messageSuccess('保存成功');
     await loadMaterials();

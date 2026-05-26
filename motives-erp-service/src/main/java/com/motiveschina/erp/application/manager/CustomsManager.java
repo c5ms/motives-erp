@@ -48,7 +48,7 @@ public class CustomsManager {
         } else if (mark == SasInvtHeadImpexpType.EXPORT && headListType == SasInvtHeadListType.BULK) {
             syncBulkExportUsage(head, rollback);
         } else if (mark == SasInvtHeadImpexpType.EXPORT && headListType == SasInvtHeadListType.MATERIAL) {
-            syncMaterialExportUsage(head, rollback);
+            syncMaterialShipmentUsage(head, rollback);
         }
     }
 
@@ -152,14 +152,14 @@ public class CustomsManager {
     }
 
     /**
-     * 同步料件出口用量
+     * 同步料件出运用量
      * <p>
      * 场景：核注清单为料件出口（EXPORT + MATERIAL）
      * <br>
      * 流程：遍历清单明细 → 计算消耗数量 → 更新手册料件用量
      * </p>
      */
-    public void syncMaterialExportUsage(SasInvtHead head, boolean rollback) {
+    public void syncMaterialShipmentUsage(SasInvtHead head, boolean rollback) {
         if (head == null) return;
         List<SasInvtList> invtLists = CollUtil.emptyIfNull(head.getSasInvtLists());
         if (invtLists.isEmpty()) return;

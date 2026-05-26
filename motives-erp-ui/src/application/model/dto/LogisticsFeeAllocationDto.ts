@@ -4,7 +4,7 @@ export interface LogisticsFeeAllocationDto {
   logisticsFeeId?: number;
   feeType?: string;
   bulkShipmentId?: number;
-  materialExportId?: number;
+  materialShipmentId?: number;
   invoiceNo?: string;
   currency?: string;
   allocatedAmount?: number;

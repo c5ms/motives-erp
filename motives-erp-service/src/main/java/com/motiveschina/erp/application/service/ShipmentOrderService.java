@@ -10,10 +10,9 @@ import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.BuyerType;
 import com.motiveschina.erp.domain.core.model.ConsigneeType;
 import com.motiveschina.erp.domain.core.model.ShipmentProgress;
-import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
-import com.motiveschina.erp.domain.shipment.exp.MaterialExportRepository;
+import com.motiveschina.erp.domain.shipment.exp.MaterialShipmentRepository;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderGood;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderGoodRepository;
@@ -49,7 +48,7 @@ public class ShipmentOrderService {
     private final FactoryRepository factoryRepository;
     private final SupplierRepository supplierRepository;
     private final ExportOrderRepository exportOrderRepository;
-    private final MaterialExportRepository materialExportRepository;
+    private final MaterialShipmentRepository materialShipmentRepository;
     private final MaterialBatchRepository materialBatchRepository;
     private final ShipmentOrderConverter shipmentOrderConverter;
 
@@ -220,7 +219,7 @@ public class ShipmentOrderService {
 
         var exportOrders = exportOrderRepository.findByShipmentOrderId(id);
         for (var exportOrder : exportOrders) {
-            var materialShipments = materialExportRepository.findByExportOrderId(exportOrder.getId());
+            var materialShipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId());
             for (var shipment : materialShipments) {
                 var batch = shipment.getMaterialBatch();
                 if (batch != null) {
@@ -247,7 +246,7 @@ public class ShipmentOrderService {
             order.setStatus(ShipmentOrderStatus.EFFECTIVE);
             var exportOrders = exportOrderRepository.findByShipmentOrderId(id);
             for (var exportOrder : exportOrders) {
-                var materialShipments = materialExportRepository.findByExportOrderId(exportOrder.getId());
+                var materialShipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId());
                 for (var shipment : materialShipments) {
                     var batch = shipment.getMaterialBatch();
                     if (batch != null) {

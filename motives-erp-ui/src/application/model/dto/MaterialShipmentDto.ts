@@ -9,7 +9,7 @@ import type { SasNptsEmlHeadDto } from '@/application/model/dto/SasNptsEmlHeadDt
 import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
 
-export interface MaterialExportDto {
+export interface MaterialShipmentDto {
   id?: number;
   version?: number;
   createAt?: string;

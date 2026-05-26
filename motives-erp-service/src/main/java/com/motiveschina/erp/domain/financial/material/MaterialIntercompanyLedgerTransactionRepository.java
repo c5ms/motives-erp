@@ -10,7 +10,7 @@ public interface MaterialIntercompanyLedgerTransactionRepository extends DomainR
 
     List<MaterialIntercompanyLedgerTransaction> findByLedgerIdOrderByBusinessDateAsc(Long ledgerId);
 
-    List<MaterialIntercompanyLedgerTransaction> findByMaterialExportId(Long materialExportId);
+    List<MaterialIntercompanyLedgerTransaction> findByMaterialShipmentId(Long materialShipmentId);
 
     List<MaterialIntercompanyLedgerTransaction> findByTargetCompanyId(Long targetCompanyId);
 

@@ -57,7 +57,7 @@ public class MaterialInboundLedgerTransaction extends AbstractDomainRoot {
     private Long exportOrderId;
 
     @Column(name = "material_export_id")
-    private Long materialExportId;
+    private Long materialShipmentId;
 
     public static MaterialInboundLedgerTransaction in(MaterialInboundBizType bizType,
                                                       BigDecimal qty, BigDecimal amount, LocalDate businessDate) {

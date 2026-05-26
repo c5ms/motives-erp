@@ -6,15 +6,15 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface MaterialExportRepository extends DomainRepository<MaterialExport, Long> {
+public interface MaterialShipmentRepository extends DomainRepository<MaterialShipment, Long> {
 
-    List<MaterialExport> findByExportOrderId(Long exportOrderId);
+    List<MaterialShipment> findByExportOrderId(Long exportOrderId);
 
-    List<MaterialExport> findByExportOrderIdIn(List<Long> exportOrderIds);
+    List<MaterialShipment> findByExportOrderIdIn(List<Long> exportOrderIds);
 
-    List<MaterialExport> findByMaterialBatch_Id(Long materialBatchId);
+    List<MaterialShipment> findByMaterialBatch_Id(Long materialBatchId);
 
-    List<MaterialExport> findByMaterialBatch_IdIn(List<Long> materialBatchIds);
+    List<MaterialShipment> findByMaterialBatch_IdIn(List<Long> materialBatchIds);
 
     boolean existsByExportOrderIdAndMaterialBatch_Id(Long exportOrderId, Long materialBatchId);
 

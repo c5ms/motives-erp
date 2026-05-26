@@ -4,7 +4,7 @@ import type { LogisticsAcceptanceQuery } from '@/application/model/query/Logisti
 import type { LogisticsAcceptanceCreateCommand } from '@/application/model/command/LogisticsAcceptanceCreateCommand';
 import type { ExportOrderDto } from '@/application/model/dto/ExportOrderDto';
 import type { BulkCostDto } from '@/application/model/dto/BulkCostDto.ts';
-import type { MaterialExportDto } from '@/application/model/dto/MaterialExportDto.ts';
+import type { MaterialShipmentDto } from '@/application/model/dto/MaterialShipmentDto.ts';
 import type { LogisticsFeeDto } from '@/application/model/dto/LogisticsFeeDto';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
@@ -14,7 +14,7 @@ export interface LogisticsFeeAllocationDto {
   logisticsFeeId?: number;
   feeType?: string;
   bulkShipmentId?: number;
-  materialExportId?: number;
+  materialShipmentId?: number;
   invoiceNo?: string;
   currency?: string;
   allocatedAmount?: number;
@@ -79,15 +79,15 @@ const logisticsAcceptanceApi = {
   },
 
   listMaterialShipments(acceptanceId: number) {
-    return client.get<MaterialExportDto[]>(`logisticsAcceptance.listMaterialShipments?acceptanceId=${acceptanceId}`);
+    return client.get<MaterialShipmentDto[]>(`logisticsAcceptance.listMaterialShipments?acceptanceId=${acceptanceId}`);
   },
 
   updateFees(acceptanceId: number, fees: LogisticsFeeDto[]) {
     return client.post<LogisticsAcceptanceDto>(`logisticsAcceptance.updateFees?acceptanceId=${acceptanceId}`, fees);
   },
 
-  markMaterialShipmentStocked(materialExportId: number, isStocked: boolean) {
-    return client.post(`logisticsAcceptance.markMaterialShipmentStocked?materialExportId=${materialExportId}&isStocked=${isStocked}`);
+  markMaterialShipmentStocked(materialShipmentId: number, isStocked: boolean) {
+    return client.post(`logisticsAcceptance.markMaterialShipmentStocked?materialShipmentId=${materialShipmentId}&isStocked=${isStocked}`);
   },
 
   allocateShippingCost(acceptanceId: number) {
@@ -110,8 +110,8 @@ const logisticsAcceptanceApi = {
     return client.get<Record<number, LogisticsFeeAllocationDto[]>>(`logisticsAcceptance.listShipmentFeeAllocationsByAcceptance?acceptanceId=${acceptanceId}`);
   },
 
-  listMaterialShipmentFeeAllocations(materialExportId: number) {
-    return client.get<LogisticsFeeAllocationDto[]>(`logisticsAcceptance.listMaterialShipmentFeeAllocations?materialExportId=${materialExportId}`);
+  listMaterialShipmentFeeAllocations(materialShipmentId: number) {
+    return client.get<LogisticsFeeAllocationDto[]>(`logisticsAcceptance.listMaterialShipmentFeeAllocations?materialShipmentId=${materialShipmentId}`);
   },
 
   listMaterialShipmentFeeAllocationsByAcceptance(acceptanceId: number) {

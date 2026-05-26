@@ -1,20 +1,20 @@
 package com.motiveschina.erp.application.service.support;
 
-import com.motiveschina.erp.domain.shipment.exp.MaterialExport;
+import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
 
 import java.math.BigDecimal;
 
-public record MaterialExportAgg(
+public record MaterialShipmentAgg(
     Integer itemNo,
-    MaterialExport first,
+    MaterialShipment first,
     BigDecimal shipQty,
     BigDecimal totalAmount,
     BigDecimal totalNet,
     BigDecimal totalGross,
     BigDecimal totalVol
 ) {
-    public static MaterialExportAgg from(MaterialExport s) {
-        return new MaterialExportAgg(
+    public static MaterialShipmentAgg from(MaterialShipment s) {
+        return new MaterialShipmentAgg(
             s.getItemNo(),
             s,
             nzDec(s.getExportQuantity()),
@@ -25,8 +25,8 @@ public record MaterialExportAgg(
         );
     }
 
-    public MaterialExportAgg merge(MaterialExport s) {
-        return new MaterialExportAgg(
+    public MaterialShipmentAgg merge(MaterialShipment s) {
+        return new MaterialShipmentAgg(
             itemNo,
             first,
             shipQty.add(nzDec(s.getExportQuantity())),

@@ -91,9 +91,9 @@
               <template #append>USD(不含税)</template>
             </el-input>
           </el-form-item>
-          <el-form-item label="物料出口费用">
-            <span v-if="!detail.isEditing">{{ utils.formatter.money(detail.data?.materialExportCostUsd, {currency: 'USD'}) }} (不含税)</span>
-            <el-input v-else :model-value="detail.data?.materialExportCostUsd" disabled>
+          <el-form-item label="物料出运费用">
+            <span v-if="!detail.isEditing">{{ utils.formatter.money(detail.data?.materialShipmentCostUsd, {currency: 'USD'}) }} (不含税)</span>
+            <el-input v-else :model-value="detail.data?.materialShipmentCostUsd" disabled>
               <template #append>USD(不含税)</template>
             </el-input>
           </el-form-item>

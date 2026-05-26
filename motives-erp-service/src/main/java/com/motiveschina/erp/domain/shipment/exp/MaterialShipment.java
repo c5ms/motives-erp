@@ -24,7 +24,7 @@ import java.math.RoundingMode;
 @Getter
 @Setter
 @FieldNameConstants
-public class MaterialExport extends AbstractDomainRoot {
+public class MaterialShipment extends AbstractDomainRoot {
 
     // ==================== 关联实体 ====================
 
