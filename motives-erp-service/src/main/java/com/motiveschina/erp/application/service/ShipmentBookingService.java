@@ -249,7 +249,7 @@ public class ShipmentBookingService {
             // 汇总客户（取第一个出运单的客户）
             var firstOrder = linkedOrders.get(0);
             if (booking.getCustomer() == null) {
-                booking.setCustomer(firstOrder.getCustomer());
+                booking.setCustomer(firstOrder.getBuyerCustomer());
             }
         } else {
             booking.setInvoiceNos(List.of());

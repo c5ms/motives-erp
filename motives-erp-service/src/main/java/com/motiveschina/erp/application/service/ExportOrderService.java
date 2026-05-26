@@ -130,7 +130,7 @@ public class ExportOrderService {
                 shipmentOrder.getStatus() == ShipmentOrderStatus.EFFECTIVE,
                 "只有生效状态的出货单才能创建出口单"
             );
-            order.setCustomer(shipmentOrder.getCustomer());
+            order.setCustomer(shipmentOrder.getBuyerCustomer());
             order.setSeller(companyRepository.require(dto.getSellerId()));
             order.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_SHIPMENT_ORDER));
             order.setGoodType(dto.getDeliveryType());

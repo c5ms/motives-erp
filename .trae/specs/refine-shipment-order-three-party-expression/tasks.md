@@ -58,32 +58,30 @@
 
 ## 阶段四：前端修改
 
-- [ ] Task 12: 修改 ShipmentOrderDto.ts
-  - [ ] SubTask 12.1: 新增买方/收货方相关字段
-  - [ ] SubTask 12.2: 移除 customer/receiveFactory 相关字段
+- [x] Task 12: 修改 ShipmentOrderDto.ts
+  - [x] SubTask 12.1: 新增买方/收货方相关字段
+  - [x] SubTask 12.2: 移除 customer/receiveFactory 相关字段
 
-- [ ] Task 13: 修改 ShipmentOrderEdit.vue
-  - [ ] SubTask 13.1: 新增卖方（Company）选择器
-  - [ ] SubTask 13.2: 新增买方类型选择器及条件字段
-  - [ ] SubTask 13.3: 新增收货方类型选择器及条件字段
-  - [ ] SubTask 13.4: 移除旧字段输入框
+- [x] Task 13: 修改 ShipmentOrderEdit.vue
+  - [x] SubTask 13.1: 新增卖方（Company）选择器
+  - [x] SubTask 13.2: 新增买方类型选择器及条件字段
+  - [x] SubTask 13.3: 新增收货方类型选择器及条件字段
+  - [x] SubTask 13.4: 移除旧字段输入框
 
-- [ ] Task 14: 修改 ShipmentOrderMgr.vue
-  - [ ] SubTask 14.1: 列表显示买方/收货方信息
-  - [ ] SubTask 14.2: 筛选条件新增类型选择
+- [x] Task 14: 修改 ShipmentOrderMgr.vue
+  - [x] SubTask 14.1: 列表显示买方/收货方信息
+  - [x] SubTask 14.2: 筛选条件新增类型选择
 
 ## 阶段五：数据库迁移
 
-- [ ] Task 15: 创建数据库迁移脚本
-  - [ ] SubTask 15.1: shipment_order 表新增字段（company_id、buyer_type、buyer_customer_id、buyer_company_id、buyer_factory_id、consignee_type、consignee_customer_id、consignee_factory_id）
-  - [ ] SubTask 15.2: shipment_order 表移除字段（customer_id、receive_factory_id）
-  - [ ] SubTask 15.3: 历史数据迁移脚本
+- [x] Task 15: 创建数据库迁移脚本
+  - [x] SubTask 15.1: shipment_order 表新增字段（company_id、buyer_type、buyer_customer_id、buyer_company_id、buyer_factory_id、consignee_type、consignee_customer_id、consignee_factory_id）
+  - [x] SubTask 15.2: shipment_order 表移除字段（customer_id、receive_factory_id）
+  - [x] SubTask 15.3: 历史数据迁移脚本
 
-## 阶段六：验证
-
-- [ ] Task 16: 编译验证
-  - [ ] SubTask 16.1: 后端 ./mvnw compile 通过
-  - [ ] SubTask 16.2: 前端 npm run typecheck 通过
+- [x] Task 16: 编译验证
+  - [x] SubTask 16.1: 后端 ./mvnw compile 通过
+  - [x] SubTask 16.2: 前端 npm run typecheck 通过
 
 # Task Dependencies
 

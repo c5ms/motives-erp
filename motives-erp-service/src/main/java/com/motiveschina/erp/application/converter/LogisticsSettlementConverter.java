@@ -86,17 +86,20 @@ public class LogisticsSettlementConverter {
 
     private ShipmentOrderVo toShipmentOrderVo(ShipmentOrder b) {
         var vo = BeanUtil.copyProperties(b, ShipmentOrderVo.class,
-            ShipmentOrder.Fields.customer,
-            ShipmentOrder.Fields.receiveFactory);
+            ShipmentOrder.Fields.buyerCustomer,
+            ShipmentOrder.Fields.buyerCompany,
+            ShipmentOrder.Fields.buyerFactory,
+            ShipmentOrder.Fields.consigneeCustomer,
+            ShipmentOrder.Fields.consigneeFactory);
 
-        vo.setCustomerId(Optional.ofNullable(b.getCustomer())
+        vo.setCustomerId(Optional.ofNullable(b.getBuyerCustomer())
             .map(DomainRoot::getId).orElse(null));
-        vo.setCustomerName(Optional.ofNullable(b.getCustomer())
+        vo.setCustomerName(Optional.ofNullable(b.getBuyerCustomer())
             .map(Customer::getName).orElse(null));
 
-        vo.setReceiveFactoryId(Optional.ofNullable(b.getReceiveFactory())
+        vo.setReceiveFactoryId(Optional.ofNullable(b.getConsigneeFactory())
             .map(DomainRoot::getId).orElse(null));
-        vo.setReceiveFactoryName(Optional.ofNullable(b.getReceiveFactory())
+        vo.setReceiveFactoryName(Optional.ofNullable(b.getConsigneeFactory())
             .map(Factory::getName).orElse(null));
 
         return vo;
