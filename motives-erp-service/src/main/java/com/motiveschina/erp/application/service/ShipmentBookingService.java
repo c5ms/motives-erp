@@ -3,21 +3,27 @@ package com.motiveschina.erp.application.service;
 import cn.hutool.core.collection.CollectionUtil;
 import com.motiveschina.erp.application.converter.ShipmentBookingConverter;
 import com.motiveschina.erp.application.converter.ShipmentFeeConverter;
+import com.motiveschina.erp.application.converter.ShipmentOrderConverter;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.model.dto.ShipmentBookingDto;
 import com.motiveschina.erp.application.model.dto.ShipmentFeeDto;
+import com.motiveschina.erp.application.model.dto.ShipmentOrderDto;
 import com.motiveschina.erp.application.model.query.ShipmentBookingQuery;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.model.ConsigneeType;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentBooking;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentBookingRepository;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentBookingStatus;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentFee;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentFeeRepository;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
+import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderGood;
+import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderGoodRepository;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderRepository;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderStatus;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
+import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.domain.sys.partner.ForwarderRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -41,12 +47,15 @@ public class ShipmentBookingService {
 
     private final ShipmentBookingRepository shipmentBookingRepository;
     private final ShipmentOrderRepository shipmentOrderRepository;
+    private final ShipmentOrderGoodRepository shipmentOrderGoodRepository;
     private final ShipmentFeeRepository shipmentFeeRepository;
     private final CustomerRepository customerRepository;
+    private final FactoryRepository factoryRepository;
     private final CompanyRepository companyRepository;
     private final ForwarderRepository forwarderRepository;
     private final ShipmentBookingConverter shipmentBookingConverter;
     private final ShipmentFeeConverter shipmentFeeConverter;
+    private final ShipmentOrderConverter shipmentOrderConverter;
 
     @Transactional(readOnly = true)
     public Page<ShipmentBookingDto> query(ShipmentBookingQuery query, Pageable pageable) {
@@ -82,6 +91,21 @@ public class ShipmentBookingService {
         var dto = shipmentBookingConverter.toDto(booking);
         var fees = shipmentFeeRepository.findByBookingId(id);
         dto.setFees(shipmentFeeConverter.toDtoList(fees));
+
+        // 1. 查询关联的出运单列表
+        var shipmentOrders = shipmentOrderRepository.findByBookingId(id);
+        // 2. 为每个出运单加载货物明细并转换为DTO
+        var shipmentOrderDtos = shipmentOrders.stream()
+            .map(order -> {
+                var orderDto = shipmentOrderConverter.toDto(order);
+                // 3. 加载货物明细
+                var goods = shipmentOrderGoodRepository.findByShipmentOrderId(order.getId());
+                orderDto.setGoods(goods.stream().map(shipmentOrderConverter::toGoodDto).toList());
+                return orderDto;
+            })
+            .toList();
+        dto.setShipmentOrders(shipmentOrderDtos);
+
         return dto;
     }
 
@@ -95,6 +119,7 @@ public class ShipmentBookingService {
             // 1. 必填字段校验
             AssertionUtils.must(dto.getCustomerId() != null, "客户必填");
             AssertionUtils.must(dto.getGoodType() != null, "货物类型必填");
+            AssertionUtils.must(dto.getConsigneeType() != null, "收货方类型必填");
             // 2. 生成单号
             booking.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_SHIPMENT_BOOKING));
             // 3. 设置客户、货物类型（创建后不可修改）
@@ -116,9 +141,27 @@ public class ShipmentBookingService {
             booking.setInvoiceNos(dto.getInvoiceNos());
             booking.setPortOfLoading(dto.getPortOfLoading());
             booking.setPortOfDestination(dto.getPortOfDestination());
-            booking.setConsignee(dto.getConsignee());
-            booking.setConsigneeEn(dto.getConsigneeEn());
-            booking.setConsigneeAddress(dto.getConsigneeAddress());
+
+            // 规则：根据收货方类型自动填充收货人信息
+            booking.setConsigneeType(dto.getConsigneeType());
+            if (dto.getConsigneeType() == ConsigneeType.CUSTOMER) {
+                AssertionUtils.must(dto.getConsigneeCustomerId() != null, "收货方客户必填");
+                var consigneeCustomer = customerRepository.require(dto.getConsigneeCustomerId());
+                booking.setConsigneeCustomer(consigneeCustomer);
+                booking.setConsigneeFactory(null);
+                booking.setConsignee(consigneeCustomer.getName());
+                booking.setConsigneeEn(consigneeCustomer.getNameEn());
+                booking.setConsigneeAddress(consigneeCustomer.getAddressEn());
+            } else if (dto.getConsigneeType() == ConsigneeType.FACTORY) {
+                AssertionUtils.must(dto.getConsigneeFactoryId() != null, "收货方工厂必填");
+                var consigneeFactory = factoryRepository.require(dto.getConsigneeFactoryId());
+                booking.setConsigneeFactory(consigneeFactory);
+                booking.setConsigneeCustomer(null);
+                booking.setConsignee(consigneeFactory.getName());
+                booking.setConsigneeEn(consigneeFactory.getNameEn());
+                booking.setConsigneeAddress(consigneeFactory.getAddressEn());
+            }
+
             booking.setNotifier(dto.getNotifier());
             booking.setLoadingContact(dto.getLoadingContact());
             booking.setWarehouseDate(dto.getWarehouseDate());
@@ -207,6 +250,16 @@ public class ShipmentBookingService {
             AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.EFFECTIVE, "只有生效状态的出运单可关联");
             // 规则：出运单未关联其他订舱单
             AssertionUtils.must(order.getBooking() == null, "出运单已关联其他订舱单");
+            // 规则：校验客户一致性
+            AssertionUtils.must(
+                Objects.equals(booking.getCustomer().getId(), order.getBuyerCustomer() != null ? order.getBuyerCustomer().getId() : null),
+                "出运单买方客户与订舱单客户不一致"
+            );
+            // 规则：校验货物类型一致性
+            AssertionUtils.must(
+                booking.getGoodType() == order.getGoodType(),
+                "出运单货物类型与订舱单货物类型不一致"
+            );
             order.setBooking(booking);
             shipmentOrderRepository.save(order);
         });
@@ -231,6 +284,25 @@ public class ShipmentBookingService {
 
         // 汇总关联出运单的信息
         summarizeFromShipmentOrders(bookingId);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ShipmentOrderDto> listAvailableShipmentOrders(Long bookingId) {
+        var booking = shipmentBookingRepository.require(bookingId);
+        // 1. 查询所有生效状态的出运单
+        var allOrders = shipmentOrderRepository.findAll().stream()
+            .filter(order -> order.getStatus() == ShipmentOrderStatus.EFFECTIVE)
+            .filter(order -> order.getBooking() == null)
+            .toList();
+        // 2. 根据订舱单客户和货物类型过滤
+        var matchedOrders = allOrders.stream()
+            .filter(order -> Objects.equals(booking.getCustomer().getId(), order.getBuyerCustomer() != null ? order.getBuyerCustomer().getId() : null))
+            .filter(order -> booking.getGoodType() == order.getGoodType())
+            .toList();
+        // 3. 转换为DTO
+        return matchedOrders.stream()
+            .map(shipmentOrderConverter::toDto)
+            .toList();
     }
 
     private void summarizeFromShipmentOrders(Long bookingId) {

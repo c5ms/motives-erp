@@ -1,12 +1,14 @@
 package com.motiveschina.erp.domain.shipment.logistics;
 
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.model.ConsigneeType;
 import com.motiveschina.erp.domain.core.model.FeeAllocationMethod;
 import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.core.model.Incoterms;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.partner.Customer;
+import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import io.hypersistence.utils.hibernate.type.json.JsonType;
@@ -71,6 +73,21 @@ public class ShipmentBooking extends AbstractDomainRoot {
     // 用户输入 目的港
     @Column(name = "port_of_destination", length = 100)
     private String portOfDestination;
+
+    // 用户输入 收货方类型
+    @Enumerated(EnumType.STRING)
+    @Column(name = "consignee_type", length = 20)
+    private ConsigneeType consigneeType;
+
+    // 用户输入 收货方客户
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "consignee_customer_id")
+    private Customer consigneeCustomer;
+
+    // 用户输入 收货方工厂
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "consignee_factory_id")
+    private Factory consigneeFactory;
 
     // 用户输入 收货人
     @Column(name = "consignee", length = 100)

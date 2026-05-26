@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.dto.ShipmentBookingDto;
 import com.motiveschina.erp.application.model.dto.ShipmentFeeDto;
+import com.motiveschina.erp.application.model.dto.ShipmentOrderDto;
 import com.motiveschina.erp.application.model.query.ShipmentBookingQuery;
 import com.motiveschina.erp.application.service.ShipmentBookingService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -93,6 +94,12 @@ public class ShipmentBookingController {
     public void unlinkShipmentOrders(@Parameter(description = "订舱单ID") @RequestParam Long bookingId,
                                        @RequestBody List<Long> shipmentOrderIds) {
         shipmentBookingService.unlinkShipmentOrders(bookingId, shipmentOrderIds);
+    }
+
+    @Operation(summary = "查询可用出运单")
+    @GetMapping("shipmentBooking.listAvailableShipmentOrders")
+    public List<ShipmentOrderDto> listAvailableShipmentOrders(@Parameter(description = "订舱单ID") @RequestParam Long bookingId) {
+        return shipmentBookingService.listAvailableShipmentOrders(bookingId);
     }
 
     @Operation(summary = "查询订舱单费用列表")

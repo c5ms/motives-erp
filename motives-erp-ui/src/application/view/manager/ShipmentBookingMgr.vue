@@ -78,6 +78,12 @@
               <span>{{ row.totalEstimatedVolume ?? '-' }} CBM</span>
             </template>
           </el-table-column>
+          <el-table-column label="关联出运单数" width="110" align="center">
+            <template #default="{ row }">
+              <span v-if="row.shipmentOrders?.length" class="text-blue-600 cursor-pointer hover:underline" @click="handleOpen(row)">{{ row.shipmentOrders.length }}</span>
+              <span v-else>0</span>
+            </template>
+          </el-table-column>
           <el-table-column label="备注" prop="remark" width="200" />
         </el-table>
       </template>

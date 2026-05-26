@@ -12,6 +12,7 @@
         <hero-stat label="状态">
           <app-dict-render :dictionary="SysDictionary.ShipmentBookingStatus" :value="detail.data?.status" text />
         </hero-stat>
+        <hero-stat label="关联出运单数">{{ detail.data?.shipmentOrders?.length ?? 0 }}</hero-stat>
         <hero-stat label="预计件数">{{ detail.data?.totalEstimatedQty ?? '-' }}</hero-stat>
         <hero-stat label="预计重量">{{ detail.data?.totalEstimatedWeight ?? '-' }} KG</hero-stat>
         <hero-stat label="预计体积">{{ detail.data?.totalEstimatedVolume ?? '-' }} CBM</hero-stat>
@@ -66,6 +67,15 @@
              <app-dict-select v-model="detail.data!.portOfDestination" :dictionary="BizDictionary.Port" clearable :disabled="!detail.isEditing || !canEdit" />
            </el-form-item>
 
+           <el-form-item label="收货方类型" prop="consigneeType">
+             <app-dict-select v-model="detail.data!.consigneeType" :dictionary="SysDictionary.ConsigneeType" clearable :disabled="!detail.isEditing || !canEdit" @change="handleConsigneeTypeChange" />
+           </el-form-item>
+           <el-form-item v-if="detail.data?.consigneeType === 'CUSTOMER'" label="收货客户" prop="consigneeCustomerId">
+             <customer-select-v2 v-model="detail.data!.consigneeCustomerId" :disabled="!detail.isEditing || !canEdit" @change="handleConsigneeCustomerChange" />
+           </el-form-item>
+           <el-form-item v-if="detail.data?.consigneeType === 'FACTORY'" label="收货工厂" prop="consigneeFactoryId">
+             <factory-select-v2 v-model="detail.data!.consigneeFactoryId" :disabled="!detail.isEditing || !canEdit" @change="handleConsigneeFactoryChange" />
+           </el-form-item>
            <el-form-item label="收货人" prop="consignee">
              <el-input v-model="detail.data!.consignee" :disabled="!detail.isEditing || !canEdit" />
            </el-form-item>
@@ -108,6 +118,8 @@
         </el-form>
       </app-panel>
 
+      <shipment-booking-orders v-if="detail.data?.id" :booking="detail.data" :can-edit="canLinkShipmentOrders" @changed="load" />
+
       <shipment-booking-fees v-if="detail.data?.id" :booking="detail.data" @updated="load" />
     </div>
   </app-page>
@@ -124,7 +136,9 @@ import AppDictRender from '@/framework/component/AppDictRender.vue';
 import HeroHeader from '@/application/view/common/HeroHeader.vue';
 import HeroStat from '@/application/view/common/HeroStat.vue';
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
+import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.vue';
 import ShipmentBookingFees from '@/application/view/domain/delivery/ShipmentBookingFees.vue';
+import ShipmentBookingOrders from '@/application/view/domain/delivery/ShipmentBookingOrders.vue';
 import useDataDetail from '@/framework/util/useDataDetail.ts';
 import notifier from '@/framework/util/Notifier.ts';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
@@ -149,6 +163,9 @@ const canSubmit = computed(() => !!detail.data?.$action?.submit);
 const canAccept = computed(() => !!detail.data?.$action?.accept);
 const canComplete = computed(() => !!detail.data?.$action?.complete);
 const canRevoke = computed(() => !!detail.data?.$action?.revoke);
+const canLinkShipmentOrders = computed(() => !!detail.data?.$action?.linkShipmentOrders);
+
+const isNewBooking = computed(() => !detail.data?.id);
 
 const invoiceNosDisplay = computed({
   get: () => detail.data?.invoiceNos?.join(', ') ?? '',
@@ -243,6 +260,34 @@ const handleRevoke = async () => {
     notifier.messageSuccess('撤销成功');
   } finally {
     isRevoking.value = false;
+  }
+};
+
+const handleConsigneeTypeChange = () => {
+  if (!detail.data) return;
+  detail.data.consigneeCustomerId = undefined;
+  detail.data.consigneeCustomerVo = undefined;
+  detail.data.consigneeFactoryId = undefined;
+  detail.data.consigneeFactoryVo = undefined;
+};
+
+const handleConsigneeCustomerChange = (customerId: number | undefined) => {
+  if (!detail.data || !isNewBooking.value) return;
+  const customer = detail.data.consigneeCustomerVo;
+  if (customer) {
+    detail.data.consignee = customer.name ?? '';
+    detail.data.consigneeEn = customer.nameEn ?? '';
+    detail.data.consigneeAddress = customer.address ?? '';
+  }
+};
+
+const handleConsigneeFactoryChange = (factoryId: number | undefined) => {
+  if (!detail.data || !isNewBooking.value) return;
+  const factory = detail.data.consigneeFactoryVo;
+  if (factory) {
+    detail.data.consignee = factory.name ?? '';
+    detail.data.consigneeEn = factory.nameEn ?? '';
+    detail.data.consigneeAddress = factory.address ?? '';
   }
 };
 

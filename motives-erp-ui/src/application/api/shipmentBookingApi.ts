@@ -2,6 +2,7 @@ import client from '@/framework/util/apiClient.ts';
 import type { ShipmentBookingDto } from '@/application/model/dto/ShipmentBookingDto';
 import type { ShipmentBookingQuery } from '@/application/model/query/ShipmentBookingQuery';
 import type { ShipmentFeeDto } from '@/application/model/dto/ShipmentFeeDto';
+import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 const shipmentBookingApi = {
@@ -39,6 +40,14 @@ const shipmentBookingApi = {
 
   revoke(id: number) {
     return client.post<ShipmentBookingDto>(`shipmentBooking.revoke?id=${id}`);
+  },
+
+  getShipmentOrders(bookingId: number) {
+    return client.get<ShipmentOrderDto[]>(`shipmentBooking.getShipmentOrders?bookingId=${bookingId}`);
+  },
+
+  listAvailableShipmentOrders(bookingId: number) {
+    return client.get<ShipmentOrderDto[]>(`shipmentBooking.listAvailableShipmentOrders?bookingId=${bookingId}`);
   },
 
   linkShipmentOrders(bookingId: number, shipmentOrderIds: number[]) {

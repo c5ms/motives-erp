@@ -1,5 +1,7 @@
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
+import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
 import type { ShipmentFeeDto } from '@/application/model/dto/ShipmentFeeDto.ts';
+import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto.ts';
 
 export interface ShipmentBookingDto {
   id?: number;
@@ -13,6 +15,11 @@ export interface ShipmentBookingDto {
   invoiceNos?: string[];
   portOfLoading?: string;
   portOfDestination?: string;
+  consigneeType?: string;
+  consigneeCustomerId?: number;
+  consigneeCustomerVo?: Partial<CustomerDto>;
+  consigneeFactoryId?: number;
+  consigneeFactoryVo?: Partial<FactoryDto>;
   consignee?: string;
   consigneeEn?: string;
   consigneeAddress?: string;
@@ -34,6 +41,7 @@ export interface ShipmentBookingDto {
   remark?: string;
   status?: string;
   fees?: Array<ShipmentFeeDto>;
+  shipmentOrders?: Array<ShipmentOrderDto>;
   $action?: {
     edit?: boolean;
     delete?: boolean;

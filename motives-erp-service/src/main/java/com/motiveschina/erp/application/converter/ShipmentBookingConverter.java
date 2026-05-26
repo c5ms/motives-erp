@@ -5,6 +5,7 @@ import com.motiveschina.erp.application.actions.ShipmentBookingAction;
 import com.motiveschina.erp.application.model.dto.ShipmentBookingDto;
 import com.motiveschina.erp.application.model.dto.ShipmentFeeDto;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
+import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentBooking;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentFee;
 import com.motiveschina.erp.framework.core.DomainRoot;
@@ -28,12 +29,26 @@ public class ShipmentBookingConverter {
         if (entity == null) return null;
         var dto = BeanUtil.copyProperties(entity, ShipmentBookingDto.class,
             ShipmentBooking.Fields.customer,
+            ShipmentBooking.Fields.consigneeCustomer,
+            ShipmentBooking.Fields.consigneeFactory,
             ShipmentBooking.Fields.fees);
 
         dto.setCustomerId(Optional.ofNullable(entity.getCustomer())
             .map(DomainRoot::getId).orElse(null));
         dto.setCustomerVo(Optional.ofNullable(entity.getCustomer())
             .map(c -> BeanUtil.copyProperties(c, CustomerVo.class)).orElse(null));
+
+        dto.setConsigneeType(entity.getConsigneeType());
+
+        dto.setConsigneeCustomerId(Optional.ofNullable(entity.getConsigneeCustomer())
+            .map(DomainRoot::getId).orElse(null));
+        dto.setConsigneeCustomerVo(Optional.ofNullable(entity.getConsigneeCustomer())
+            .map(c -> BeanUtil.copyProperties(c, CustomerVo.class)).orElse(null));
+
+        dto.setConsigneeFactoryId(Optional.ofNullable(entity.getConsigneeFactory())
+            .map(DomainRoot::getId).orElse(null));
+        dto.setConsigneeFactoryVo(Optional.ofNullable(entity.getConsigneeFactory())
+            .map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null));
 
         dto.setAction(actionManager.getPermission(entity, ShipmentBookingAction.class));
 
@@ -44,6 +59,19 @@ public class ShipmentBookingConverter {
         if (booking == null) return null;
         var dto = modelMapper.map(booking, ShipmentBookingDto.class);
         dto.setFees(toFeeDtos(booking.getFees()));
+
+        dto.setConsigneeType(booking.getConsigneeType());
+
+        dto.setConsigneeCustomerId(Optional.ofNullable(booking.getConsigneeCustomer())
+            .map(DomainRoot::getId).orElse(null));
+        dto.setConsigneeCustomerVo(Optional.ofNullable(booking.getConsigneeCustomer())
+            .map(c -> BeanUtil.copyProperties(c, CustomerVo.class)).orElse(null));
+
+        dto.setConsigneeFactoryId(Optional.ofNullable(booking.getConsigneeFactory())
+            .map(DomainRoot::getId).orElse(null));
+        dto.setConsigneeFactoryVo(Optional.ofNullable(booking.getConsigneeFactory())
+            .map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null));
+
         dto.setAction(actionManager.getPermission(booking, ShipmentBookingAction.class));
         return dto;
     }

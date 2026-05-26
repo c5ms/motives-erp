@@ -2,6 +2,8 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
+import com.motiveschina.erp.application.model.vo.FactoryVo;
+import com.motiveschina.erp.domain.core.model.ConsigneeType;
 import com.motiveschina.erp.domain.core.model.FeeAllocationMethod;
 import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.core.no.OrderNo;
@@ -57,6 +59,21 @@ public class ShipmentBookingDto {
 
     @Schema(description = "目的港")
     private String portOfDestination;
+
+    @Schema(description = "收货方类型")
+    private ConsigneeType consigneeType;
+
+    @Schema(description = "收货方客户ID")
+    private Long consigneeCustomerId;
+
+    @Schema(description = "收货方客户信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private CustomerVo consigneeCustomerVo;
+
+    @Schema(description = "收货方工厂ID")
+    private Long consigneeFactoryId;
+
+    @Schema(description = "收货方工厂信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private FactoryVo consigneeFactoryVo;
 
     @Schema(description = "收货人")
     private String consignee;
@@ -121,6 +138,10 @@ public class ShipmentBookingDto {
     @Valid
     @Schema(description = "运输成本预计")
     private List<ShipmentFeeDto> fees;
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    @Schema(description = "关联出运单列表", accessMode = Schema.AccessMode.READ_ONLY)
+    private List<ShipmentOrderDto> shipmentOrders;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY, value = "$action")
     @Schema(description = "操作权限", accessMode = Schema.AccessMode.READ_ONLY)
