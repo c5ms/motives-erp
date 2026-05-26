@@ -1,5 +1,10 @@
 # Tasks
 
+> **重要提醒**：开发前端任务（Task 6-9）时，必须参考原始需求文档 `/Users/wangzc/codes_motives/motives-erp/dev/开发中/重构物料出运.md` 中的详细交互设计，包括：
+> - 弹窗设计（选择采购合同、选择合同条目）
+> - 交互细节（双击选择、批量填写、数量校验提示）
+> - 界面布局（ShipmentOrderEdit.vue 新增面板）
+
 - [ ] Task 1: 数据模型变更 - MaterialShipment 添加 shipmentOrderId 字段
   - [ ] SubTask 1.1: MaterialShipment 实体添加 shipmentOrderId 字段（必填）
   - [ ] SubTask 1.2: MaterialShipment.exportOrderId 改为可选
