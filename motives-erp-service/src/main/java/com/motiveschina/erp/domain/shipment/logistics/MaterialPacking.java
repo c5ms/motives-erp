@@ -23,6 +23,13 @@ public class MaterialPacking extends AbstractDomainRoot {
     @JoinColumn(name = "shipment_order_id", nullable = false)
     private ShipmentOrder shipmentOrder;
 
+    @Column(name = "shipment_booking_id", insertable = false, updatable = false)
+    private Long shipmentBookingId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "shipment_booking_id")
+    private ShipmentBooking shipmentBooking;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "good_type", length = 20)
     private GoodType goodType;

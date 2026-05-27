@@ -3,6 +3,7 @@ import type { ShipmentBookingDto } from '@/application/model/dto/ShipmentBooking
 import type { ShipmentBookingQuery } from '@/application/model/query/ShipmentBookingQuery';
 import type { ShipmentFeeDto } from '@/application/model/dto/ShipmentFeeDto';
 import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
+import type { MaterialPackingDto } from '@/application/model/dto/MaterialPackingDto';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 const shipmentBookingApi = {
@@ -76,6 +77,18 @@ const shipmentBookingApi = {
 
   updateFee(bookingId: number, feeId: number, fee: ShipmentFeeDto) {
     return client.post<ShipmentFeeDto>(`shipmentBooking.updateFee?bookingId=${bookingId}&feeId=${feeId}`, fee);
+  },
+
+  listMaterialPackings(bookingId: number) {
+    return client.get<MaterialPackingDto[]>(`shipmentBooking.listMaterialPackings?bookingId=${bookingId}`);
+  },
+
+  updateMaterialPacking(dto: MaterialPackingDto) {
+    return client.post<MaterialPackingDto>('shipmentBooking.updateMaterialPacking', dto);
+  },
+
+  batchUpdateMaterialPackings(dtos: MaterialPackingDto[]) {
+    return client.post<MaterialPackingDto[]>('shipmentBooking.batchUpdateMaterialPackings', dtos);
   },
 };
 

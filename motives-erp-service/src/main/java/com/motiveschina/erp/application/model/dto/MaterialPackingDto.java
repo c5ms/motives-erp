@@ -23,6 +23,12 @@ public class MaterialPackingDto {
     @Schema(description = "出货单ID")
     private Long shipmentOrderId;
 
+    @Schema(description = "出货单编号")
+    private String shipmentOrderNo;
+
+    @Schema(description = "订舱单ID")
+    private Long shipmentBookingId;
+
     @Schema(description = "货物类型")
     private GoodType goodType;
 

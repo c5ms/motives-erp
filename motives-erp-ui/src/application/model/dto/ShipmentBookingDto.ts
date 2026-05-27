@@ -1,3 +1,4 @@
+import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
 import type { ShipmentFeeDto } from '@/application/model/dto/ShipmentFeeDto.ts';
@@ -6,12 +7,13 @@ import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto.
 export interface ShipmentBookingDto {
   id?: number;
   version?: number;
+  createAt?: string;
+  updateAt?: string;
   no?: string;
-  customerId?: number;
-  customerVo?: Partial<CustomerDto>;
+  businessMode?: string;
+  companyId?: number;
+  companyVo?: Partial<CompanyDto>;
   goodType?: string;
-  productName?: string;
-  productNameEn?: string;
   invoiceNos?: string[];
   portOfLoading?: string;
   portOfDestination?: string;
@@ -30,16 +32,16 @@ export interface ShipmentBookingDto {
   containerType?: string;
   containerQuantity?: number;
   transportType?: string;
+  packingDate?: string;
+  feeAllocationMethod?: string;
+  remark?: string;
+  status?: string;
   totalEstimatedQty?: number;
   totalEstimatedWeight?: number;
   totalEstimatedVolume?: number;
   totalActualQty?: number;
   totalActualWeight?: number;
   totalActualVolume?: number;
-  packingDate?: string;
-  feeAllocationMethod?: string;
-  remark?: string;
-  status?: string;
   fees?: Array<ShipmentFeeDto>;
   shipmentOrders?: Array<ShipmentOrderDto>;
   $action?: {

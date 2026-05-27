@@ -5,25 +5,23 @@ import com.motiveschina.erp.application.converter.ShipmentBookingConverter;
 import com.motiveschina.erp.application.converter.ShipmentFeeConverter;
 import com.motiveschina.erp.application.converter.ShipmentOrderConverter;
 import com.motiveschina.erp.application.infra.ServiceUtils;
+import com.motiveschina.erp.application.model.dto.MaterialPackingDto;
 import com.motiveschina.erp.application.model.dto.ShipmentBookingDto;
 import com.motiveschina.erp.application.model.dto.ShipmentFeeDto;
 import com.motiveschina.erp.application.model.dto.ShipmentOrderDto;
 import com.motiveschina.erp.application.model.query.ShipmentBookingQuery;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
-import com.motiveschina.erp.domain.core.model.ConsigneeType;
+import com.motiveschina.erp.domain.shipment.logistics.MaterialPacking;
+import com.motiveschina.erp.domain.shipment.logistics.MaterialPackingRepository;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentBooking;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentBookingRepository;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentBookingStatus;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentFee;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentFeeRepository;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
-import com.motiveschina.erp.domain.shipment.logistics.MaterialPacking;
-import com.motiveschina.erp.domain.shipment.logistics.MaterialPackingRepository;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderRepository;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderStatus;
-import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
-import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.domain.sys.partner.ForwarderRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -49,8 +47,6 @@ public class ShipmentBookingService {
     private final ShipmentOrderRepository shipmentOrderRepository;
     private final MaterialPackingRepository materialPackingRepository;
     private final ShipmentFeeRepository shipmentFeeRepository;
-    private final CustomerRepository customerRepository;
-    private final FactoryRepository factoryRepository;
     private final CompanyRepository companyRepository;
     private final ForwarderRepository forwarderRepository;
     private final ShipmentBookingConverter shipmentBookingConverter;
@@ -61,7 +57,8 @@ public class ShipmentBookingService {
     public Page<ShipmentBookingDto> query(ShipmentBookingQuery query, Pageable pageable) {
         var spec = Specifications.query(ShipmentBooking.class)
             .and(StringUtils.isNotBlank(query.getNo()), (root, q, b) -> b.like(root.get(ShipmentBooking.Fields.no).as(String.class), "%" + query.getNo() + "%"))
-            .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(ShipmentBooking.Fields.customer).get("id"), query.getCustomerId()))
+            .and(Objects.nonNull(query.getCompanyId()), (root, q, b) -> b.equal(root.get(ShipmentBooking.Fields.company).get("id"), query.getCompanyId()))
+            .and(Objects.nonNull(query.getBusinessMode()), (root, q, b) -> b.equal(root.get(ShipmentBooking.Fields.businessMode), query.getBusinessMode()))
             .and(Objects.nonNull(query.getGoodType()), (root, q, b) -> b.equal(root.get(ShipmentBooking.Fields.goodType), query.getGoodType()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(ShipmentBooking.Fields.status), query.getStatus()))
             .and(CollectionUtil.isNotEmpty(query.getStatuses()), (root, q, b) -> root.get(ShipmentBooking.Fields.status).in(query.getStatuses()))
@@ -110,13 +107,13 @@ public class ShipmentBookingService {
 
         if (booking.isNew()) {
             // 1. 必填字段校验
-            AssertionUtils.must(dto.getCustomerId() != null, "客户必填");
-            AssertionUtils.must(dto.getGoodType() != null, "货物类型必填");
+            AssertionUtils.must(dto.getCompanyId() != null, "出货账户必填");
+            AssertionUtils.must(dto.getBusinessMode() != null, "出货线路必填");
             // 2. 生成单号
             booking.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_SHIPMENT_BOOKING));
-            // 3. 设置客户、货物类型（创建后不可修改）
-            booking.setCustomer(customerRepository.require(dto.getCustomerId()));
-            booking.setGoodType(dto.getGoodType());
+            // 3. 设置出货账户、出货线路（创建后不可修改）
+            booking.setCompany(companyRepository.require(dto.getCompanyId()));
+            booking.setBusinessMode(dto.getBusinessMode());
             booking.setStatus(ShipmentBookingStatus.DRAFT);
         } else {
             // 规则：仅草稿可编辑基本信息
@@ -128,32 +125,12 @@ public class ShipmentBookingService {
 
         // DRAFT状态可编辑全部字段
         if (booking.getStatus() == ShipmentBookingStatus.DRAFT) {
-            booking.setProductName(dto.getProductName());
-            booking.setProductNameEn(dto.getProductNameEn());
             booking.setInvoiceNos(dto.getInvoiceNos());
             booking.setPortOfLoading(dto.getPortOfLoading());
             booking.setPortOfDestination(dto.getPortOfDestination());
-
-            // 规则：根据收货方类型自动填充收货人信息
-            booking.setConsigneeType(dto.getConsigneeType());
-            if (dto.getConsigneeType() == ConsigneeType.CUSTOMER) {
-                AssertionUtils.must(dto.getConsigneeCustomerId() != null, "收货方客户必填");
-                var consigneeCustomer = customerRepository.require(dto.getConsigneeCustomerId());
-                booking.setConsigneeCustomer(consigneeCustomer);
-                booking.setConsigneeFactory(null);
-                booking.setConsignee(consigneeCustomer.getName());
-                booking.setConsigneeEn(consigneeCustomer.getNameEn());
-                booking.setConsigneeAddress(consigneeCustomer.getAddressEn());
-            } else if (dto.getConsigneeType() == ConsigneeType.FACTORY) {
-                AssertionUtils.must(dto.getConsigneeFactoryId() != null, "收货方工厂必填");
-                var consigneeFactory = factoryRepository.require(dto.getConsigneeFactoryId());
-                booking.setConsigneeFactory(consigneeFactory);
-                booking.setConsigneeCustomer(null);
-                booking.setConsignee(consigneeFactory.getName());
-                booking.setConsigneeEn(consigneeFactory.getNameEn());
-                booking.setConsigneeAddress(consigneeFactory.getAddressEn());
-            }
-
+            booking.setConsignee(dto.getConsignee());
+            booking.setConsigneeEn(dto.getConsigneeEn());
+            booking.setConsigneeAddress(dto.getConsigneeAddress());
             booking.setNotifier(dto.getNotifier());
             booking.setLoadingContact(dto.getLoadingContact());
             booking.setWarehouseDate(dto.getWarehouseDate());
@@ -161,9 +138,6 @@ public class ShipmentBookingService {
             booking.setContainerType(dto.getContainerType());
             booking.setContainerQuantity(dto.getContainerQuantity());
             booking.setTransportType(dto.getTransportType());
-            booking.setTotalEstimatedQty(dto.getTotalEstimatedQty());
-            booking.setTotalEstimatedWeight(dto.getTotalEstimatedWeight());
-            booking.setTotalEstimatedVolume(dto.getTotalEstimatedVolume());
             booking.setFeeAllocationMethod(dto.getFeeAllocationMethod());
             booking.setRemark(dto.getRemark());
         }
@@ -186,47 +160,69 @@ public class ShipmentBookingService {
     @Transactional(rollbackFor = Exception.class)
     public ShipmentBookingDto submit(Long id) {
         var booking = shipmentBookingRepository.require(id);
-        // 规则：仅草稿可提交
         AssertionUtils.must(booking.getStatus() == ShipmentBookingStatus.DRAFT, "仅草稿可提交");
-        // 规则：提交时必须关联出运单
         var linkedOrders = shipmentOrderRepository.findByBookingId(id);
         AssertionUtils.must(!linkedOrders.isEmpty(), "请关联出运单");
-        // 规则：DRAFT → SUBMITTED
         booking.submit();
         var saved = shipmentBookingRepository.save(booking);
+
+        // 同步更新出货单的订舱进展
+        linkedOrders.forEach(order -> {
+            order.updateBookingProgress();
+            shipmentOrderRepository.save(order);
+        });
+
         return shipmentBookingConverter.toDto(saved);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public ShipmentBookingDto accept(Long id) {
         var booking = shipmentBookingRepository.require(id);
-        // 规则：仅已提交可受理
         AssertionUtils.must(booking.getStatus() == ShipmentBookingStatus.SUBMITTED, "仅已提交可受理");
-        // 规则：SUBMITTED → BOOKING
         booking.accept();
         var saved = shipmentBookingRepository.save(booking);
+
+        // 同步更新出货单的订舱进展
+        var linkedOrders = shipmentOrderRepository.findByBookingId(id);
+        linkedOrders.forEach(order -> {
+            order.updateBookingProgress();
+            shipmentOrderRepository.save(order);
+        });
+
         return shipmentBookingConverter.toDto(saved);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public ShipmentBookingDto complete(Long id) {
         var booking = shipmentBookingRepository.require(id);
-        // 规则：仅订舱中可确认订舱
         AssertionUtils.must(booking.getStatus() == ShipmentBookingStatus.BOOKING, "仅订舱中可确认订舱");
-        // 规则：BOOKING → BOOKED
         booking.confirm();
         var saved = shipmentBookingRepository.save(booking);
+
+        // 同步更新出货单的订舱进展
+        var linkedOrders = shipmentOrderRepository.findByBookingId(id);
+        linkedOrders.forEach(order -> {
+            order.updateBookingProgress();
+            shipmentOrderRepository.save(order);
+        });
+
         return shipmentBookingConverter.toDto(saved);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public ShipmentBookingDto revoke(Long id) {
         var booking = shipmentBookingRepository.require(id);
-        // 规则：仅已提交可撤销
         AssertionUtils.must(booking.getStatus() == ShipmentBookingStatus.SUBMITTED, "仅已提交可撤销");
-        // 规则：SUBMITTED → DRAFT
         booking.revoke();
         var saved = shipmentBookingRepository.save(booking);
+
+        // 同步更新出货单的订舱进展
+        var linkedOrders = shipmentOrderRepository.findByBookingId(id);
+        linkedOrders.forEach(order -> {
+            order.updateBookingProgress();
+            shipmentOrderRepository.save(order);
+        });
+
         return shipmentBookingConverter.toDto(saved);
     }
 
@@ -245,7 +241,15 @@ public class ShipmentBookingService {
             // 规则：校验货物类型一致性
             AssertionUtils.must(booking.getGoodType() == order.getGoodType(), "出运单货物类型与订舱单货物类型不一致");
             order.setBooking(booking);
+            order.updateBookingProgress();
             shipmentOrderRepository.save(order);
+
+            // 同步更新物料装箱明细的订舱单关联
+            var packings = materialPackingRepository.findByShipmentOrderId(orderId);
+            packings.forEach(packing -> {
+                packing.setShipmentBooking(booking);
+                materialPackingRepository.save(packing);
+            });
         });
 
         // 汇总关联出运单的信息
@@ -263,7 +267,15 @@ public class ShipmentBookingService {
             // 规则：出运单必须关联当前订舱单
             AssertionUtils.must(order.getBooking() != null && order.getBooking().getId().equals(bookingId), "出运单未关联当前订舱单");
             order.setBooking(null);
+            order.updateBookingProgress();
             shipmentOrderRepository.save(order);
+
+            // 同步清除物料装箱明细的订舱单关联
+            var packings = materialPackingRepository.findByShipmentOrderId(orderId);
+            packings.forEach(packing -> {
+                packing.setShipmentBooking(null);
+                materialPackingRepository.save(packing);
+            });
         });
 
         // 汇总关联出运单的信息
@@ -278,13 +290,9 @@ public class ShipmentBookingService {
             .filter(order -> order.getStatus() == ShipmentOrderStatus.EFFECTIVE)
             .filter(order -> order.getBooking() == null)
             .toList();
-        // 2. 根据订舱单客户和货物类型过滤
-//        var matchedOrders = allOrders.stream()
-//            .filter(order -> Objects.equals(booking.getCustomer().getId(), order.getBuyerCustomer() != null ? order.getBuyerCustomer().getId() : null))
-//            .filter(order -> booking.getGoodType() == order.getGoodType())
-//            .toList();
-        // 3. 转换为DTO
+        // 2. 根据订舱单货物类型过滤
         return allOrders.stream()
+            .filter(order -> booking.getGoodType() == order.getGoodType())
             .map(shipmentOrderConverter::toDto)
             .toList();
     }
@@ -302,13 +310,54 @@ public class ShipmentBookingService {
                 .toList();
             booking.setInvoiceNos(invoiceNos);
 
-            // 汇总客户（取第一个出运单的客户）
-            var firstOrder = linkedOrders.get(0);
-            if (booking.getCustomer() == null) {
-                booking.setCustomer(firstOrder.getBuyerCustomer());
-            }
+            // 汇总物料装箱明细
+            var allPackings = linkedOrders.stream()
+                .flatMap(order -> materialPackingRepository.findByShipmentOrderId(order.getId()).stream())
+                .toList();
+
+            // 公式：预估总数量 = SUM(物料装箱明细.预估数量)
+            booking.setTotalEstimatedQty(allPackings.stream()
+                .map(MaterialPacking::getEstimatedQty)
+                .filter(Objects::nonNull)
+                .reduce(0, Integer::sum));
+
+            // 公式：预估总重量 = SUM(物料装箱明细.预估重量)
+            booking.setTotalEstimatedWeight(allPackings.stream()
+                .map(MaterialPacking::getEstimatedWeight)
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add));
+
+            // 公式：预估总体积 = SUM(物料装箱明细.预估体积)
+            booking.setTotalEstimatedVolume(allPackings.stream()
+                .map(MaterialPacking::getEstimatedVolume)
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add));
+
+            // 公式：实际总数量 = SUM(物料装箱明细.实际数量)
+            booking.setTotalActualQty(allPackings.stream()
+                .map(MaterialPacking::getActualQty)
+                .filter(Objects::nonNull)
+                .reduce(0, Integer::sum));
+
+            // 公式：实际总重量 = SUM(物料装箱明细.实际重量)
+            booking.setTotalActualWeight(allPackings.stream()
+                .map(MaterialPacking::getActualWeight)
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add));
+
+            // 公式：实际总体积 = SUM(物料装箱明细.实际体积)
+            booking.setTotalActualVolume(allPackings.stream()
+                .map(MaterialPacking::getActualVolume)
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add));
         } else {
             booking.setInvoiceNos(List.of());
+            booking.setTotalEstimatedQty(null);
+            booking.setTotalEstimatedWeight(null);
+            booking.setTotalEstimatedVolume(null);
+            booking.setTotalActualQty(null);
+            booking.setTotalActualWeight(null);
+            booking.setTotalActualVolume(null);
         }
 
         shipmentBookingRepository.save(booking);
@@ -423,5 +472,68 @@ public class ShipmentBookingService {
         fee.setRemark(feeDto.getRemark());
         var saved = shipmentFeeRepository.save(fee);
         return shipmentFeeConverter.toDto(saved);
+    }
+
+    @Transactional(readOnly = true)
+    public List<MaterialPackingDto> listMaterialPackings(Long bookingId) {
+        var packings = materialPackingRepository.findByShipmentBookingId(bookingId);
+        return packings.stream()
+            .map(shipmentOrderConverter::toPackingDto)
+            .toList();
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public MaterialPackingDto updateMaterialPacking(Long bookingId, MaterialPackingDto dto) {
+        var booking = shipmentBookingRepository.require(bookingId);
+        // 规则：仅订舱中和已订舱可编辑物料装箱明细
+        AssertionUtils.must(
+            booking.getStatus() == ShipmentBookingStatus.BOOKING
+                || booking.getStatus() == ShipmentBookingStatus.BOOKED,
+            "仅订舱中和已订舱可编辑物料装箱明细"
+        );
+
+        var packing = materialPackingRepository.require(dto.getId());
+        // 规则：物料装箱明细必须属于当前订舱单
+        AssertionUtils.must(
+            packing.getShipmentBookingId() != null && packing.getShipmentBookingId().equals(bookingId),
+            "物料装箱明细不属于当前订舱单"
+        );
+
+        packing.setIsStocked(dto.getIsStocked());
+        packing.setActualQty(dto.getActualQty());
+        packing.setActualWeight(dto.getActualWeight());
+        packing.setActualVolume(dto.getActualVolume());
+        var saved = materialPackingRepository.save(packing);
+        return shipmentOrderConverter.toPackingDto(saved);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public List<MaterialPackingDto> batchUpdateMaterialPackings(Long bookingId, List<MaterialPackingDto> dtos) {
+        var booking = shipmentBookingRepository.require(bookingId);
+        // 规则：仅订舱中和已订舱可编辑物料装箱明细
+        AssertionUtils.must(
+            booking.getStatus() == ShipmentBookingStatus.BOOKING
+                || booking.getStatus() == ShipmentBookingStatus.BOOKED,
+            "仅订舱中和已订舱可编辑物料装箱明细"
+        );
+
+        var savedPackings = CollectionUtil.emptyIfNull(dtos).stream()
+            .map(dto -> {
+                var packing = materialPackingRepository.require(dto.getId());
+                // 规则：物料装箱明细必须属于当前订舱单
+                AssertionUtils.must(
+                    packing.getShipmentBookingId() != null && packing.getShipmentBookingId().equals(bookingId),
+                    "物料装箱明细不属于当前订舱单"
+                );
+
+                packing.setIsStocked(dto.getIsStocked());
+                packing.setActualQty(dto.getActualQty());
+                packing.setActualWeight(dto.getActualWeight());
+                packing.setActualVolume(dto.getActualVolume());
+                return materialPackingRepository.save(packing);
+            })
+            .map(shipmentOrderConverter::toPackingDto)
+            .toList();
+        return savedPackings;
     }
 }

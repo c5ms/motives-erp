@@ -33,6 +33,8 @@ export interface ShipmentOrderDto {
   incoterms?: string;
   remark?: string;
   bookingId?: number;
+  bookingProgress?: string;
+  exportProgress?: string;
   bookingVo?: Partial<ShipmentBookingVo>;
   status?: string;
   $action?: {

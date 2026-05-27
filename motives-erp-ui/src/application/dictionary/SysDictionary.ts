@@ -117,11 +117,13 @@ import SampleGarmentBorrowTarget from '@/application/model/enums/SampleGarmentBo
 import SampleGarmentBorrowRecordType from '@/application/model/enums/SampleGarmentBorrowRecordType.ts';
 import BuyerType from '@/application/model/enums/BuyerType.ts';
 import ConsigneeType from '@/application/model/enums/ConsigneeType.ts';
+import BookingProgress from '@/application/model/enums/BookingProgress.ts';
 
 export default {
   MaterialStockType: Dictionary.fromObject(MaterialStockType),
   BizDictStatus: Dictionary.fromObject(BizDictStatus),
   ShipmentProgress: Dictionary.fromObject(ShipmentProgress),
+  BookingProgress: Dictionary.fromObject(BookingProgress),
   QuotationProgress: Dictionary.fromObject(QuotationProgress),
   BudgetProgress: Dictionary.fromObject(BudgetProgress),
   ProductionProgress: Dictionary.fromObject(ProductionProgress),

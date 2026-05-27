@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.controller;
 
+import com.motiveschina.erp.application.model.dto.MaterialPackingDto;
 import com.motiveschina.erp.application.model.dto.ShipmentBookingDto;
 import com.motiveschina.erp.application.model.dto.ShipmentFeeDto;
 import com.motiveschina.erp.application.model.dto.ShipmentOrderDto;
@@ -141,5 +142,25 @@ public class ShipmentBookingController {
                                      @Parameter(description = "费用ID") @RequestParam Long feeId,
                                      @RequestBody ShipmentFeeDto fee) {
         return shipmentBookingService.updateFee(bookingId, feeId, fee);
+    }
+
+    @Operation(summary = "查询物料装箱明细列表")
+    @GetMapping("shipmentBooking.listMaterialPackings")
+    public List<MaterialPackingDto> listMaterialPackings(@Parameter(description = "订舱单ID") @RequestParam Long bookingId) {
+        return shipmentBookingService.listMaterialPackings(bookingId);
+    }
+
+    @Operation(summary = "更新物料装箱明细")
+    @PostMapping("shipmentBooking.updateMaterialPacking")
+    public MaterialPackingDto updateMaterialPacking(@Parameter(description = "订舱单ID") @RequestParam Long bookingId,
+                                                     @RequestBody MaterialPackingDto dto) {
+        return shipmentBookingService.updateMaterialPacking(bookingId, dto);
+    }
+
+    @Operation(summary = "批量更新物料装箱明细")
+    @PostMapping("shipmentBooking.batchUpdateMaterialPackings")
+    public List<MaterialPackingDto> batchUpdateMaterialPackings(@Parameter(description = "订舱单ID") @RequestParam Long bookingId,
+                                                                 @RequestBody List<MaterialPackingDto> dtos) {
+        return shipmentBookingService.batchUpdateMaterialPackings(bookingId, dtos);
     }
 }

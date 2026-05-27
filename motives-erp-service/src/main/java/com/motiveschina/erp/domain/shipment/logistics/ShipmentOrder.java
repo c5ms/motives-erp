@@ -1,8 +1,10 @@
 package com.motiveschina.erp.domain.shipment.logistics;
 
+import com.motiveschina.erp.domain.core.model.BookingProgress;
 import com.motiveschina.erp.domain.core.model.BuyerType;
 import com.motiveschina.erp.domain.core.model.BusinessMode;
 import com.motiveschina.erp.domain.core.model.ConsigneeType;
+import com.motiveschina.erp.domain.core.model.ExportProgress;
 import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.core.model.Incoterms;
 import com.motiveschina.erp.domain.core.no.OrderNo;
@@ -114,6 +116,16 @@ public class ShipmentOrder extends AbstractDomainRoot {
     @Column(name = "status", length = 20)
     private ShipmentOrderStatus status = ShipmentOrderStatus.DRAFT;
 
+    // 订舱进展 由订舱单状态同步
+    @Enumerated(EnumType.STRING)
+    @Column(name = "booking_progress", length = 20)
+    private BookingProgress bookingProgress = BookingProgress.NONE;
+
+    // 出口进展 由出口单状态同步
+    @Enumerated(EnumType.STRING)
+    @Column(name = "export_progress", length = 20)
+    private ExportProgress exportProgress = ExportProgress.NONE;
+
     // 规则：只有草稿可删除
     public boolean canDelete() {
         return this.status == ShipmentOrderStatus.DRAFT;
@@ -158,6 +170,34 @@ public class ShipmentOrder extends AbstractDomainRoot {
     public void ship() {
         AssertionUtils.must(this.status == ShipmentOrderStatus.EFFECTIVE, "只有生效可出运");
         this.status = ShipmentOrderStatus.SHIPPED;
+    }
+
+    // 规则：更新订舱进展
+    public void updateBookingProgress() {
+        this.bookingProgress = calculateBookingProgress();
+    }
+
+    // 规则：计算订舱进展
+    private BookingProgress calculateBookingProgress() {
+        if (this.booking == null) {
+            return BookingProgress.NONE;
+        }
+        switch (this.booking.getStatus()) {
+            case DRAFT:
+            case SUBMITTED:
+                return BookingProgress.PENDING;
+            case BOOKING:
+                return BookingProgress.BOOKING;
+            case BOOKED:
+                return BookingProgress.BOOKED;
+            default:
+                return BookingProgress.NONE;
+        }
+    }
+
+    // 规则：更新出口进展
+    public void updateExportProgress(ExportProgress exportProgress) {
+        this.exportProgress = exportProgress;
     }
 
     @PrePersist

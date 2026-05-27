@@ -6,7 +6,9 @@ import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.ShipmentBookingVo;
+import com.motiveschina.erp.domain.core.model.BookingProgress;
 import com.motiveschina.erp.domain.core.model.BuyerType;
+import com.motiveschina.erp.domain.core.model.ExportProgress;
 import com.motiveschina.erp.domain.core.model.BusinessMode;
 import com.motiveschina.erp.domain.core.model.ConsigneeType;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderStatus;
@@ -191,6 +193,12 @@ public class ShipmentOrderDto {
 
     @Schema(description = "状态", accessMode = Schema.AccessMode.READ_ONLY)
     private ShipmentOrderStatus status;
+
+    @Schema(description = "订舱进展", accessMode = Schema.AccessMode.READ_ONLY)
+    private BookingProgress bookingProgress;
+
+    @Schema(description = "出口进展", accessMode = Schema.AccessMode.READ_ONLY)
+    private ExportProgress exportProgress;
 
     @Schema(description = "订舱单ID")
     private Long bookingId;

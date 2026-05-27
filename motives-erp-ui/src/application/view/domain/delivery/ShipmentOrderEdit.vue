@@ -10,14 +10,15 @@
       </template>
       <template #stats>
         <hero-stat label="状态">
-          <app-dict-render :dictionary="SysDictionary.ShipmentOrderStatus" :value="detail.data?.status" text />
+          <app-dict-render :dictionary="SysDictionary.ShipmentOrderStatus" :value="detail.data?.status" />
         </hero-stat>
-        <hero-stat label="关联订舱单">
-          <router-link v-if="detail.data?.bookingVo?.id" :to="{ name: 'ShipmentBookingEdit', params: { id: detail.data.bookingVo.id } }">
-            {{ detail.data?.bookingVo?.no ?? '-' }}
-          </router-link>
-          <span v-else>-</span>
+        <hero-stat label="订舱进展">
+          <app-dict-render :dictionary="SysDictionary.BookingProgress" :value="detail.data?.bookingProgress" />
         </hero-stat>
+        <hero-stat label="出口进展">
+          <app-dict-render :dictionary="SysDictionary.ExportProgress" :value="detail.data?.exportProgress" />
+        </hero-stat>
+        <hero-stat label="关联订舱单">{{ detail.data?.bookingVo?.no ?? '-' }}</hero-stat>
       </template>
     </hero-header>
 
@@ -39,50 +40,70 @@
         </template>
 
         <el-form ref="formRef" :model="detail.data" class="pr-24" label-width="8em">
-         <div class="grid grid-cols-4">
-           <el-form-item label="卖方" prop="companyId">
-             <company-select v-model="detail.data!.companyId" :disabled="!detail.isEditing || !canEdit" />
-           </el-form-item>
-           <el-form-item label="买方类型" prop="buyerType">
-             <app-dict-select v-model="detail.data!.buyerType" :dictionary="SysDictionary.BuyerType" :disabled="!detail.isEditing || !canEdit" />
-           </el-form-item>
-           <el-form-item v-if="detail.data?.buyerType === 'CUSTOMER'" label="买方客户" prop="buyerCustomerId">
-             <customer-select-v2 v-model="detail.data!.buyerCustomerId" :disabled="!detail.isEditing || !canEdit" />
-           </el-form-item>
-           <el-form-item v-if="detail.data?.buyerType === 'COMPANY'" label="买方主体" prop="buyerCompanyId">
-             <company-select v-model="detail.data!.buyerCompanyId" :disabled="!detail.isEditing || !canEdit" />
-           </el-form-item>
-           <el-form-item v-if="detail.data?.buyerType === 'FACTORY'" label="买方工厂" prop="buyerFactoryId">
-             <factory-select-v2 v-model="detail.data!.buyerFactoryId" :disabled="!detail.isEditing || !canEdit" />
-           </el-form-item>
-           <el-form-item label="收货方类型" prop="consigneeType">
-             <app-dict-select v-model="detail.data!.consigneeType" :dictionary="SysDictionary.ConsigneeType" :disabled="!detail.isEditing || !canEdit" />
-           </el-form-item>
-           <el-form-item v-if="detail.data?.consigneeType === 'CUSTOMER'" label="收货客户" prop="consigneeCustomerId">
-             <customer-select-v2 v-model="detail.data!.consigneeCustomerId" :disabled="!detail.isEditing || !canEdit" />
-           </el-form-item>
-           <el-form-item v-if="detail.data?.consigneeType === 'FACTORY'" label="收货工厂" prop="consigneeFactoryId">
-             <factory-select-v2 v-model="detail.data!.consigneeFactoryId" :disabled="!detail.isEditing || !canEdit" />
-           </el-form-item>
-           <el-form-item label="货物类型" prop="goodType">
-             <app-dict-select v-model="detail.data!.goodType" :dictionary="SysDictionary.DeliveryType" :disabled="!detail.isEditing || !canEdit" />
-           </el-form-item>
-           <el-form-item label="走货发票号" prop="invoiceNo">
-             <el-input v-model="detail.data!.invoiceNo" :disabled="!detail.isEditing || !canEdit" />
-           </el-form-item>
-           <el-form-item label="走货船期" prop="deliveryDate">
-             <el-date-picker v-model="detail.data!.deliveryDate" type="date" value-format="YYYY-MM-DD" :disabled="!detail.isEditing || !canEdit" />
-           </el-form-item>
-           <el-form-item label="付款方式" prop="paymentMethod">
-             <app-dict-select v-model="detail.data!.paymentMethod" :dictionary="BizDictionary.PaymentMethod" clearable :disabled="!detail.isEditing || !canEdit" />
-           </el-form-item>
-           <el-form-item label="贸易条款" prop="incoterms">
-             <app-dict-select v-model="detail.data!.incoterms" :dictionary="SysDictionary.Incoterms" clearable :disabled="!detail.isEditing || !canEdit" />
-           </el-form-item>
-           <el-form-item label="备注" prop="remark" class="col-span-2">
-             <el-input v-model="detail.data!.remark" type="textarea" :rows="2" :disabled="!detail.isEditing || !canEdit" />
-           </el-form-item>
-         </div>
+          <div class="space-y-4">
+            <div class="grid grid-cols-4 gap-x-2">
+              <el-form-item label="卖方" prop="companyId">
+                <company-select v-model="detail.data!.companyId" :disabled="!detail.isEditing || !canEdit" />
+              </el-form-item>
+            </div>
+
+            <div class="border-t pt-4">
+              <div class="text-sm text-gray-500 mb-2">买方信息</div>
+              <div class="grid grid-cols-4 gap-x-2">
+                <el-form-item label="买方类型" prop="buyerType">
+                  <app-dict-select v-model="detail.data!.buyerType" :dictionary="SysDictionary.BuyerType" :disabled="!detail.isEditing || !canEdit" />
+                </el-form-item>
+                <el-form-item label="买方客户" prop="buyerCustomerId">
+                  <customer-select-v2 v-model="detail.data!.buyerCustomerId" :disabled="!detail.isEditing || !canEdit || detail.data?.buyerType !== 'CUSTOMER'" />
+                </el-form-item>
+                <el-form-item label="买方主体" prop="buyerCompanyId">
+                  <company-select v-model="detail.data!.buyerCompanyId" :disabled="!detail.isEditing || !canEdit || detail.data?.buyerType !== 'COMPANY'" />
+                </el-form-item>
+                <el-form-item label="买方工厂" prop="buyerFactoryId">
+                  <factory-select-v2 v-model="detail.data!.buyerFactoryId" :disabled="!detail.isEditing || !canEdit || detail.data?.buyerType !== 'FACTORY'" />
+                </el-form-item>
+              </div>
+            </div>
+
+            <div class="border-t pt-4">
+              <div class="text-sm text-gray-500 mb-2">收货方信息</div>
+              <div class="grid grid-cols-3 gap-x-2">
+                <el-form-item label="收货方类型" prop="consigneeType">
+                  <app-dict-select v-model="detail.data!.consigneeType" :dictionary="SysDictionary.ConsigneeType" :disabled="!detail.isEditing || !canEdit" />
+                </el-form-item>
+                <el-form-item label="收货客户" prop="consigneeCustomerId">
+                  <customer-select-v2 v-model="detail.data!.consigneeCustomerId" :disabled="!detail.isEditing || !canEdit || detail.data?.consigneeType !== 'CUSTOMER'" />
+                </el-form-item>
+                <el-form-item label="收货工厂" prop="consigneeFactoryId">
+                  <factory-select-v2 v-model="detail.data!.consigneeFactoryId" :disabled="!detail.isEditing || !canEdit || detail.data?.consigneeType !== 'FACTORY'" />
+                </el-form-item>
+              </div>
+            </div>
+
+            <div class="border-t pt-4">
+              <div class="text-sm text-gray-500 mb-2">货物信息</div>
+              <div class="grid grid-cols-4 gap-x-2">
+                <el-form-item label="货物类型" prop="goodType">
+                  <app-dict-select v-model="detail.data!.goodType" :dictionary="SysDictionary.DeliveryType" :disabled="!detail.isEditing || !canEdit" />
+                </el-form-item>
+                <el-form-item label="走货发票号" prop="invoiceNo">
+                  <el-input v-model="detail.data!.invoiceNo" :disabled="!detail.isEditing || !canEdit" />
+                </el-form-item>
+                <el-form-item label="走货船期" prop="deliveryDate">
+                  <el-date-picker v-model="detail.data!.deliveryDate" type="date" value-format="YYYY-MM-DD" :disabled="!detail.isEditing || !canEdit" />
+                </el-form-item>
+                <el-form-item label="付款方式" prop="paymentMethod">
+                  <app-dict-select v-model="detail.data!.paymentMethod" :dictionary="BizDictionary.PaymentMethod" clearable :disabled="!detail.isEditing || !canEdit" />
+                </el-form-item>
+                <el-form-item label="贸易条款" prop="incoterms">
+                  <app-dict-select v-model="detail.data!.incoterms" :dictionary="SysDictionary.Incoterms" clearable :disabled="!detail.isEditing || !canEdit" />
+                </el-form-item>
+                <el-form-item label="备注" prop="remark" class="col-span-3">
+                  <el-input v-model="detail.data!.remark" type="textarea" :rows="2" :disabled="!detail.isEditing || !canEdit" />
+                </el-form-item>
+              </div>
+            </div>
+          </div>
         </el-form>
       </app-panel>
 

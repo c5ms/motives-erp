@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.query;
 
+import com.motiveschina.erp.domain.core.model.BusinessMode;
 import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentBookingStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -15,8 +16,11 @@ public class ShipmentBookingQuery {
     @Schema(description = "订舱单编号（模糊）")
     private String no;
 
-    @Schema(description = "客户ID")
-    private Long customerId;
+    @Schema(description = "出货账户ID")
+    private Long companyId;
+
+    @Schema(description = "出货线路")
+    private BusinessMode businessMode;
 
     @Schema(description = "货物类型")
     private GoodType goodType;

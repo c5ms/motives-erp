@@ -9,4 +9,8 @@ import java.util.List;
 public interface MaterialPackingRepository extends DomainRepository<MaterialPacking, Long> {
 
     List<MaterialPacking> findByShipmentOrderId(Long shipmentOrderId);
+
+    List<MaterialPacking> findByShipmentBookingId(Long bookingId);
+
+    List<MaterialPacking> findByShipmentOrderIdIn(List<Long> orderIds);
 }

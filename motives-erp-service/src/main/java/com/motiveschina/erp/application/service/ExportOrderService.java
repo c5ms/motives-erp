@@ -140,6 +140,10 @@ public class ExportOrderService {
             order.setGoodType(dto.getDeliveryType());
             order.setStatus(ExportOrderStatus.DRAFT);
             order.setShipmentOrder(shipmentOrder);
+            
+            // 同步更新出货单的出口进展
+            shipmentOrder.updateExportProgress(ExportProgress.PENDING);
+            exportShipmentOrderRepository.save(shipmentOrder);
         } else {
             AssertionUtils.must(order.getStatus() == ExportOrderStatus.DRAFT, "仅草稿可修改");
         }
@@ -188,6 +192,13 @@ public class ExportOrderService {
         priceCalculator.recalculateAllPricesForExportOrder(order, bulkShipments, materialShipments);
         bulkShipmentRepository.saveAll(bulkShipments);
         materialShipmentRepository.saveAll(materialShipments);
+        
+        // 同步更新出货单的出口进展
+        var shipmentOrder = order.getShipmentOrder();
+        if (shipmentOrder != null) {
+            shipmentOrder.updateExportProgress(ExportProgress.ONGOING);
+            exportShipmentOrderRepository.save(shipmentOrder);
+        }
 
         return shipmentOrderConverter.toDto(shipmentOrderRepository.save(order));
     }
@@ -196,6 +207,14 @@ public class ExportOrderService {
     public void delete(Long orderId) {
         var order = shipmentOrderRepository.require(orderId);
         AssertionUtils.must(order.canDelete(), "仅草稿可删除");
+        
+        // 同步更新出货单的出口进展
+        var shipmentOrder = order.getShipmentOrder();
+        if (shipmentOrder != null) {
+            shipmentOrder.updateExportProgress(ExportProgress.NONE);
+            exportShipmentOrderRepository.save(shipmentOrder);
+        }
+        
         var shipments = bulkShipmentRepository.findByExportOrderId(orderId);
         for (var bulkShipment : shipments) {
             bulkShipment.setExportOrderId(null);
@@ -241,6 +260,14 @@ public class ExportOrderService {
         }
 
         order.revoke();
+        
+        // 同步更新出货单的出口进展
+        var shipmentOrder = order.getShipmentOrder();
+        if (shipmentOrder != null) {
+            shipmentOrder.updateExportProgress(ExportProgress.PENDING);
+            exportShipmentOrderRepository.save(shipmentOrder);
+        }
+        
         return shipmentOrderConverter.toDto(shipmentOrderRepository.save(order));
     }
 
@@ -687,6 +714,14 @@ public class ExportOrderService {
         }
 
         order.complete();
+        
+        // 同步更新出货单的出口进展
+        var shipmentOrder = order.getShipmentOrder();
+        if (shipmentOrder != null) {
+            shipmentOrder.updateExportProgress(ExportProgress.COMPLETED);
+            exportShipmentOrderRepository.save(shipmentOrder);
+        }
+        
         return shipmentOrderConverter.toDto(shipmentOrderRepository.save(order));
     }
 

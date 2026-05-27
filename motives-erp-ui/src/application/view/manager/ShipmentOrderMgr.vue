@@ -71,6 +71,8 @@
           <el-table-column label="走货发票号" prop="invoiceNo" width="150" />
           <el-table-column label="付款方式" prop="paymentMethod" width="100" :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)" />
           <el-table-column label="贸易条款" prop="incoterms" width="100" :formatter="appGridFormatter.dict(SysDictionary.Incoterms)" />
+          <el-table-column label="订舱进展" prop="bookingProgress" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.BookingProgress)" />
+          <el-table-column label="出口进展" prop="exportProgress" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.ExportProgress)" />
           <el-table-column label="关联订舱单" prop="bookingVo.no" width="130">
             <template #default="{ row }">
               <router-link v-if="row.bookingVo?.id" :to="{ name: 'ShipmentBookingEdit', params: { id: row.bookingVo.id } }">
@@ -84,32 +86,90 @@
       </template>
     </app-grid-view>
 
-    <app-editor-window :editor="creator" title="新建出货单" width="600px" height="400px" @close="creator.close()">
+    <app-editor-window :editor="creator" title="新建出货单" width="800px" height="600px" @close="creator.close()">
       <app-editor-view :editor="creator" show-logs @save="save">
-        <el-form ref="formRef" :model="creator.data" label-width="8em" @submit.prevent>
-          <div class="pt-4 pr-8">
-            <el-form-item :rules="[{ required: true, message: '请选择出货类型' }]" label="出货类型" prop="businessMode">
-              <app-dict-select v-model="creator.data.businessMode" :dictionary="SysDictionary.BusinessMode" @change="onBusinessModeChange" />
-            </el-form-item>
-            <el-form-item v-if="creator.data.businessMode" :rules="[{ required: true, message: '请选择卖方' }]" label="卖方" prop="companyId">
-              <company-select v-model="creator.data.companyId" />
-            </el-form-item>
-            <el-form-item v-if="creator.data.businessMode && derivedBuyerType === 'CUSTOMER'" :rules="[{ required: true, message: '请选择买方客户' }]" label="买方客户" prop="buyerCustomerId">
-              <customer-select-v2 v-model="creator.data.buyerCustomerId" />
-            </el-form-item>
-            <el-form-item v-if="creator.data.businessMode && derivedBuyerType === 'COMPANY'" :rules="[{ required: true, message: '请选择买方主体' }]" label="买方主体" prop="buyerCompanyId">
-              <company-select v-model="creator.data.buyerCompanyId" />
-            </el-form-item>
-            <el-form-item v-if="creator.data.businessMode && derivedConsigneeType === 'CUSTOMER'" :rules="[{ required: true, message: '请选择收货客户' }]" label="收货客户" prop="consigneeCustomerId">
-              <customer-select-v2 v-model="creator.data.consigneeCustomerId" />
-            </el-form-item>
-            <el-form-item v-if="creator.data.businessMode && derivedConsigneeType === 'FACTORY'" :rules="[{ required: true, message: '请选择收货工厂' }]" label="收货工厂" prop="consigneeFactoryId">
-              <factory-select-v2 v-model="creator.data.consigneeFactoryId" />
-            </el-form-item>
+        <div class="p-6">
+          <div class="mb-6 p-4 bg-blue-50 rounded-lg">
+            <div class="flex items-center gap-2 text-blue-700">
+              <el-icon><InfoFilled /></el-icon>
+              <span class="font-medium">提示：请依次填写以下信息，带 * 为必填项</span>
+            </div>
           </div>
-        </el-form>
-        <div class="text-center">
-          <el-button :icon="Check" :loading="creator.isLoading" type="primary" @click="save">保存并进入编辑</el-button>
+
+          <el-form ref="formRef" :model="creator.data" label-width="8em" @submit.prevent>
+            <div class="space-y-6">
+              <div class="border-l-4 border-blue-500 pl-4">
+                <div class="flex items-center gap-2 mb-3">
+                  <span class="w-6 h-6 bg-blue-500 text-white rounded-full flex items-center justify-center text-sm font-medium">1</span>
+                  <span class="font-medium text-gray-700">选择出货类型</span>
+                </div>
+                <el-form-item :rules="[{ required: true, message: '请选择出货类型' }]" label="出货类型" prop="businessMode">
+                  <app-dict-select v-model="creator.data.businessMode" :dictionary="SysDictionary.BusinessMode" @change="onBusinessModeChange" />
+                </el-form-item>
+              </div>
+
+              <div class="border-l-4 border-green-500 pl-4">
+                <div class="flex items-center gap-2 mb-3">
+                  <span class="w-6 h-6 bg-green-500 text-white rounded-full flex items-center justify-center text-sm font-medium">2</span>
+                  <span class="font-medium text-gray-700">填写交易主体</span>
+                </div>
+                <div class="space-y-4">
+                  <el-form-item v-if="creator.data.businessMode" :rules="[{ required: true, message: '请选择卖方' }]" label="卖方" prop="companyId">
+                    <company-select v-model="creator.data.companyId" />
+                  </el-form-item>
+
+                  <div class="border-t pt-4">
+                    <div class="text-sm text-gray-500 mb-2">买方信息</div>
+                    <div class="grid grid-cols-4 gap-x-2">
+                      <el-form-item label="买方类型" prop="buyerType">
+                        <app-dict-select v-model="creator.data.buyerType" :dictionary="SysDictionary.BuyerType" disabled />
+                      </el-form-item>
+                      <el-form-item :rules="[{ required: derivedBuyerType === 'CUSTOMER', message: '请选择买方客户' }]" label="买方客户" prop="buyerCustomerId">
+                        <customer-select-v2 v-model="creator.data.buyerCustomerId" :disabled="!creator.data.businessMode || derivedBuyerType !== 'CUSTOMER'" />
+                      </el-form-item>
+                      <el-form-item :rules="[{ required: derivedBuyerType === 'COMPANY', message: '请选择买方主体' }]" label="买方主体" prop="buyerCompanyId">
+                        <company-select v-model="creator.data.buyerCompanyId" :disabled="!creator.data.businessMode || derivedBuyerType !== 'COMPANY'" />
+                      </el-form-item>
+                      <el-form-item :rules="[{ required: derivedBuyerType === 'FACTORY', message: '请选择买方工厂' }]" label="买方工厂" prop="buyerFactoryId">
+                        <factory-select-v2 v-model="creator.data.buyerFactoryId" :disabled="!creator.data.businessMode || derivedBuyerType !== 'FACTORY'" />
+                      </el-form-item>
+                    </div>
+                  </div>
+
+                  <div class="border-t pt-4">
+                    <div class="text-sm text-gray-500 mb-2">收货方信息</div>
+                    <div class="grid grid-cols-3 gap-x-2">
+                      <el-form-item label="收货方类型" prop="consigneeType">
+                        <app-dict-select v-model="creator.data.consigneeType" :dictionary="SysDictionary.ConsigneeType" disabled />
+                      </el-form-item>
+                      <el-form-item :rules="[{ required: derivedConsigneeType === 'CUSTOMER', message: '请选择收货客户' }]" label="收货客户" prop="consigneeCustomerId">
+                        <customer-select-v2 v-model="creator.data.consigneeCustomerId" :disabled="!creator.data.businessMode || derivedConsigneeType !== 'CUSTOMER'" />
+                      </el-form-item>
+                      <el-form-item :rules="[{ required: derivedConsigneeType === 'FACTORY', message: '请选择收货工厂' }]" label="收货工厂" prop="consigneeFactoryId">
+                        <factory-select-v2 v-model="creator.data.consigneeFactoryId" :disabled="!creator.data.businessMode || derivedConsigneeType !== 'FACTORY'" />
+                      </el-form-item>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="border-l-4 border-orange-500 pl-4">
+                <div class="flex items-center gap-2 mb-3">
+                  <span class="w-6 h-6 bg-orange-500 text-white rounded-full flex items-center justify-center text-sm font-medium">3</span>
+                  <span class="font-medium text-gray-700">填写货物信息</span>
+                </div>
+                <div class="grid grid-cols-2 gap-x-2">
+                  <el-form-item label="货物类型" prop="goodType">
+                    <app-dict-select v-model="creator.data.goodType" :dictionary="SysDictionary.DeliveryType" disabled />
+                  </el-form-item>
+                </div>
+              </div>
+            </div>
+          </el-form>
+
+          <div class="mt-6 text-center">
+            <el-button :icon="Check" :loading="creator.isLoading" type="primary" @click="save" :disabled="!creator.data.businessMode">保存并进入编辑</el-button>
+          </div>
         </div>
       </app-editor-view>
     </app-editor-window>
@@ -120,7 +180,7 @@
 
 <script lang="ts" setup>
 import { computed, onMounted, ref, useTemplateRef } from 'vue';
-import { Check, Plus, Search, RefreshLeft } from '@element-plus/icons-vue';
+import { Check, InfoFilled, Plus, Search, RefreshLeft } from '@element-plus/icons-vue';
 import type { FormInstance } from 'element-plus';
 import AppPage from '@/framework/layout/AppPage.vue';
 import AppGridView from '@/framework/component/AppGridView.vue';

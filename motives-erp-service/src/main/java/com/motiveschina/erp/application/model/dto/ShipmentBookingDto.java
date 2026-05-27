@@ -1,8 +1,10 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
+import com.motiveschina.erp.domain.core.model.BusinessMode;
 import com.motiveschina.erp.domain.core.model.ConsigneeType;
 import com.motiveschina.erp.domain.core.model.FeeAllocationMethod;
 import com.motiveschina.erp.domain.core.model.GoodType;
@@ -36,20 +38,17 @@ public class ShipmentBookingDto {
     @Schema(description = "订舱单编号", accessMode = Schema.AccessMode.READ_ONLY)
     private OrderNo no;
 
-    @Schema(description = "客户ID")
-    private Long customerId;
+    @Schema(description = "出货账户ID")
+    private Long companyId;
 
-    @Schema(description = "客户信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private CustomerVo customerVo;
+    @Schema(description = "出货账户信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private CompanyVo companyVo;
 
-    @Schema(description = "货物类型")
+    @Schema(description = "出货线路")
+    private BusinessMode businessMode;
+
+    @Schema(description = "货物类型", accessMode = Schema.AccessMode.READ_ONLY)
     private GoodType goodType;
-
-    @Schema(description = "品名中文")
-    private String productName;
-
-    @Schema(description = "品名外文")
-    private String productNameEn;
 
     @Schema(description = "发票号列表")
     private List<String> invoiceNos;
@@ -60,21 +59,6 @@ public class ShipmentBookingDto {
     @Schema(description = "目的港")
     private String portOfDestination;
 
-    @Schema(description = "收货方类型")
-    private ConsigneeType consigneeType;
-
-    @Schema(description = "收货方客户ID")
-    private Long consigneeCustomerId;
-
-    @Schema(description = "收货方客户信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private CustomerVo consigneeCustomerVo;
-
-    @Schema(description = "收货方工厂ID")
-    private Long consigneeFactoryId;
-
-    @Schema(description = "收货方工厂信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private FactoryVo consigneeFactoryVo;
-
     @Schema(description = "收货人")
     private String consignee;
 
@@ -83,6 +67,21 @@ public class ShipmentBookingDto {
 
     @Schema(description = "收货人地址")
     private String consigneeAddress;
+
+    @Schema(description = "收货方类型")
+    private ConsigneeType consigneeType;
+
+    @Schema(description = "收货方客户ID")
+    private Long consigneeCustomerId;
+
+    @Schema(description = "收货方客户")
+    private CustomerVo consigneeCustomerVo;
+
+    @Schema(description = "收货方工厂ID")
+    private Long consigneeFactoryId;
+
+    @Schema(description = "收货方工厂")
+    private FactoryVo consigneeFactoryVo;
 
     @Schema(description = "通知人")
     private String notifier;
@@ -105,24 +104,6 @@ public class ShipmentBookingDto {
     @Schema(description = "运输方式")
     private String transportType;
 
-    @Schema(description = "预计总件数")
-    private Integer totalEstimatedQty;
-
-    @Schema(description = "预计总重量")
-    private BigDecimal totalEstimatedWeight;
-
-    @Schema(description = "预计总体积")
-    private BigDecimal totalEstimatedVolume;
-
-    @Schema(description = "实际总件数")
-    private Integer totalActualQty;
-
-    @Schema(description = "实际总重量")
-    private BigDecimal totalActualWeight;
-
-    @Schema(description = "实际总体积")
-    private BigDecimal totalActualVolume;
-
     @Schema(description = "装箱时间")
     private LocalDate packingDate;
 
@@ -131,6 +112,24 @@ public class ShipmentBookingDto {
 
     @Schema(description = "备注")
     private String remark;
+
+    @Schema(description = "预估总数量", accessMode = Schema.AccessMode.READ_ONLY)
+    private Integer totalEstimatedQty;
+
+    @Schema(description = "预估总重量", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal totalEstimatedWeight;
+
+    @Schema(description = "预估总体积", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal totalEstimatedVolume;
+
+    @Schema(description = "实际总数量", accessMode = Schema.AccessMode.READ_ONLY)
+    private Integer totalActualQty;
+
+    @Schema(description = "实际总重量", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal totalActualWeight;
+
+    @Schema(description = "实际总体积", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal totalActualVolume;
 
     @Schema(description = "状态", accessMode = Schema.AccessMode.READ_ONLY)
     private ShipmentBookingStatus status;

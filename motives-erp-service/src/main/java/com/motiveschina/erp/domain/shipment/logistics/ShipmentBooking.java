@@ -1,12 +1,13 @@
 package com.motiveschina.erp.domain.shipment.logistics;
 
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.model.BusinessMode;
 import com.motiveschina.erp.domain.core.model.ConsigneeType;
 import com.motiveschina.erp.domain.core.model.FeeAllocationMethod;
 import com.motiveschina.erp.domain.core.model.GoodType;
-import com.motiveschina.erp.domain.core.model.Incoterms;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
+import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
@@ -39,23 +40,20 @@ public class ShipmentBooking extends AbstractDomainRoot {
     @Column(name = "no", unique = true, length = 50)
     private OrderNo no;
 
-    // 用户输入 客户
+    // 用户输入 出货账户
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "customer_id")
-    private Customer customer;
+    @JoinColumn(name = "company_id")
+    private Company company;
 
-    // 用户输入 货物类型
+    // 用户输入 出货线路
+    @Enumerated(EnumType.STRING)
+    @Column(name = "business_mode", length = 30)
+    private BusinessMode businessMode;
+
+    // 规则：根据出货线路自动设置 货物类型
     @Enumerated(EnumType.STRING)
     @Column(name = "good_type", length = 20)
     private GoodType goodType = GoodType.BULK;
-
-    // 用户输入 产品名称
-    @Column(name = "product_name", length = 200)
-    private String productName;
-
-    // 用户输入 产品名称英文
-    @Column(name = "product_name_en", length = 200)
-    private String productNameEn;
 
     // 用户输入 发票号列表
     @Type(JsonType.class)
@@ -74,21 +72,6 @@ public class ShipmentBooking extends AbstractDomainRoot {
     @Column(name = "port_of_destination", length = 100)
     private String portOfDestination;
 
-    // 用户输入 收货方类型
-    @Enumerated(EnumType.STRING)
-    @Column(name = "consignee_type", length = 20)
-    private ConsigneeType consigneeType;
-
-    // 用户输入 收货方客户
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "consignee_customer_id")
-    private Customer consigneeCustomer;
-
-    // 用户输入 收货方工厂
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "consignee_factory_id")
-    private Factory consigneeFactory;
-
     // 用户输入 收货人
     @Column(name = "consignee", length = 100)
     private String consignee;
@@ -101,8 +84,23 @@ public class ShipmentBooking extends AbstractDomainRoot {
     @Column(name = "consignee_address", length = 200)
     private String consigneeAddress;
 
+    // 收货方类型
+    @Enumerated(EnumType.STRING)
+    @Column(name = "consignee_type", length = 20)
+    private ConsigneeType consigneeType;
+
+    // 收货方客户
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "consignee_customer_id")
+    private Customer consigneeCustomer;
+
+    // 收货方工厂
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "consignee_factory_id")
+    private Factory consigneeFactory;
+
     // 用户输入 通知人
-    @Column(name = "notifier", length = 100)
+    @Column(name = "notifier", length = 1000)
     private String notifier;
 
     // 用户输入 装运联系人
@@ -129,30 +127,6 @@ public class ShipmentBooking extends AbstractDomainRoot {
     @Column(name = "transport_type", length = 50)
     private String transportType;
 
-    // 用户输入 预估总数量
-    @Column(name = "total_estimated_qty")
-    private Integer totalEstimatedQty;
-
-    // 用户输入 预估总重量
-    @Column(name = "total_estimated_weight", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal totalEstimatedWeight;
-
-    // 用户输入 预估总体积
-    @Column(name = "total_estimated_volume", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal totalEstimatedVolume;
-
-    // 用户输入或船务确认 实际总数量
-    @Column(name = "total_actual_qty")
-    private Integer totalActualQty;
-
-    // 用户输入或船务确认 实际总重量
-    @Column(name = "total_actual_weight", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal totalActualWeight;
-
-    // 用户输入或船务确认 实际总体积
-    @Column(name = "total_actual_volume", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal totalActualVolume;
-
     // 船务确认 实际装箱日期
     @Column(name = "packing_date")
     private LocalDate packingDate;
@@ -165,6 +139,26 @@ public class ShipmentBooking extends AbstractDomainRoot {
     // 用户输入 备注
     @Column(name = "remark", length = 1000)
     private String remark;
+
+    // 预估汇总（从关联出运单汇总）
+    @Column(name = "total_estimated_qty")
+    private Integer totalEstimatedQty;
+
+    @Column(name = "total_estimated_weight")
+    private BigDecimal totalEstimatedWeight;
+
+    @Column(name = "total_estimated_volume")
+    private BigDecimal totalEstimatedVolume;
+
+    // 实际汇总（从关联出运单汇总）
+    @Column(name = "total_actual_qty")
+    private Integer totalActualQty;
+
+    @Column(name = "total_actual_weight")
+    private BigDecimal totalActualWeight;
+
+    @Column(name = "total_actual_volume")
+    private BigDecimal totalActualVolume;
 
     // 状态机控制 只能通过方法修改
     @Enumerated(EnumType.STRING)
@@ -203,6 +197,13 @@ public class ShipmentBooking extends AbstractDomainRoot {
     @PrePersist
     @PreUpdate
     public void tidy() {
+        // 规则：根据出货线路自动设置货物类型
+        if (this.goodType == null && this.businessMode != null) {
+            this.goodType = switch (this.businessMode) {
+                case MATERIAL_EXPORT_FOR_PRODUCTION, MATERIAL_EXPORT_FOR_SALE -> GoodType.MATERIAL;
+                case OVERSEAS_BULK_DELIVERY, DOMESTIC_BULK_EXPORT -> GoodType.BULK;
+            };
+        }
         if (this.goodType == null) {
             this.goodType = GoodType.BULK;
         }

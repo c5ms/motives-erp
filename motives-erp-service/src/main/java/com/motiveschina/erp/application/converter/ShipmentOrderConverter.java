@@ -98,6 +98,8 @@ public class ShipmentOrderConverter {
         dto.setIncoterms(order.getIncoterms());
         dto.setRemark(order.getRemark());
         dto.setStatus(order.getStatus());
+        dto.setBookingProgress(order.getBookingProgress());
+        dto.setExportProgress(order.getExportProgress());
 
         dto.setCompanyId(Optional.ofNullable(order.getCompany())
             .map(DomainRoot::getId).orElse(null));
@@ -149,6 +151,9 @@ public class ShipmentOrderConverter {
         dto.setId(good.getId());
         dto.setVersion(good.getVersion());
         dto.setShipmentOrderId(good.getShipmentOrder() != null ? good.getShipmentOrder().getId() : null);
+        dto.setShipmentOrderNo(good.getShipmentOrder() != null && good.getShipmentOrder().getNo() != null 
+            ? good.getShipmentOrder().getNo().toString() : null);
+        dto.setShipmentBookingId(good.getShipmentBookingId());
         dto.setGoodType(good.getGoodType());
         dto.setPackingUnit(good.getPackingUnit());
         dto.setEstimatedQty(good.getEstimatedQty());

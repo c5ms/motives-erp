@@ -163,6 +163,7 @@ public class ShipmentOrderService {
 
         order.validateBuyer();
         order.validateConsignee();
+        order.updateBookingProgress();
         var saved = shipmentOrderRepository.save(order);
         return shipmentOrderConverter.toDto(saved);
     }
