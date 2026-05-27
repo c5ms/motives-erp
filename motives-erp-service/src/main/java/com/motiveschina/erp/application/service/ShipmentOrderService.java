@@ -8,7 +8,7 @@ import com.motiveschina.erp.application.model.command.AddMaterialFromContractCom
 import com.motiveschina.erp.application.model.command.UpdateMaterialShipmentCommand;
 import com.motiveschina.erp.application.model.dto.MaterialShipmentDto;
 import com.motiveschina.erp.application.model.dto.ShipmentOrderDto;
-import com.motiveschina.erp.application.model.dto.ShipmentOrderGoodDto;
+import com.motiveschina.erp.application.model.dto.MaterialPackingDto;
 import com.motiveschina.erp.application.model.query.ShipmentOrderQuery;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
@@ -29,8 +29,8 @@ import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
 import com.motiveschina.erp.domain.shipment.exp.MaterialShipmentRepository;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderGood;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderGoodRepository;
+import com.motiveschina.erp.domain.shipment.logistics.MaterialPacking;
+import com.motiveschina.erp.domain.shipment.logistics.MaterialPackingRepository;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderRepository;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderStatus;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
@@ -48,6 +48,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -57,7 +58,7 @@ import java.util.Optional;
 public class ShipmentOrderService {
 
     private final ShipmentOrderRepository shipmentOrderRepository;
-    private final ShipmentOrderGoodRepository shipmentOrderGoodRepository;
+    private final MaterialPackingRepository materialPackingRepository;
     private final CompanyRepository companyRepository;
     private final CustomerRepository customerRepository;
     private final FactoryRepository factoryRepository;
@@ -103,8 +104,8 @@ public class ShipmentOrderService {
     public ShipmentOrderDto getById(Long id) {
         var order = shipmentOrderRepository.require(id);
         var dto = shipmentOrderConverter.toDto(order);
-        var goods = shipmentOrderGoodRepository.findByShipmentOrderId(id);
-        dto.setGoods(goods.stream().map(shipmentOrderConverter::toGoodDto).toList());
+        var goods = materialPackingRepository.findByShipmentOrderId(id);
+        dto.setGoods(goods.stream().map(shipmentOrderConverter::toPackingDto).toList());
         return dto;
     }
 
@@ -191,15 +192,15 @@ public class ShipmentOrderService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public List<ShipmentOrderGoodDto> saveGoods(Long orderId, List<ShipmentOrderGoodDto> goods) {
+    public List<MaterialPackingDto> saveGoods(Long orderId, List<MaterialPackingDto> goods) {
         var order = shipmentOrderRepository.require(orderId);
         AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.DRAFT, "仅草稿可编辑商品明细");
 
         var savedGoods = CollectionUtil.emptyIfNull(goods).stream()
             .map(dto -> {
                 var good = Optional.ofNullable(dto.getId())
-                    .map(shipmentOrderGoodRepository::require)
-                    .orElseGet(ShipmentOrderGood::new);
+                    .map(materialPackingRepository::require)
+                    .orElseGet(MaterialPacking::new);
                 if (good.isNew()) {
                     AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.DRAFT, "非草稿状态不能新增货物明细");
                 }
@@ -218,10 +219,10 @@ public class ShipmentOrderService {
                 good.setEstimatedArrivalDate(dto.getEstimatedArrivalDate());
                 good.setIsWarehouseFeeOnSite(dto.getIsWarehouseFeeOnSite() != null ? dto.getIsWarehouseFeeOnSite() : false);
                 good.setLatestDeliveryDate(dto.getLatestDeliveryDate());
-                return shipmentOrderGoodRepository.save(good);
+                return materialPackingRepository.save(good);
             })
             .toList();
-        return savedGoods.stream().map(shipmentOrderConverter::toGoodDto).toList();
+        return savedGoods.stream().map(shipmentOrderConverter::toPackingDto).toList();
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -229,9 +230,9 @@ public class ShipmentOrderService {
         var order = shipmentOrderRepository.require(orderId);
         AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.DRAFT, "仅草稿可删除商品明细");
         CollectionUtil.emptyIfNull(goodIds).forEach(goodId -> {
-            var good = shipmentOrderGoodRepository.require(goodId);
+            var good = materialPackingRepository.require(goodId);
             AssertionUtils.must(good.getShipmentOrder().getId().equals(orderId), "商品明细不属于当前出货单");
-            shipmentOrderGoodRepository.delete(good);
+            materialPackingRepository.delete(good);
         });
     }
 
@@ -239,7 +240,7 @@ public class ShipmentOrderService {
     public ShipmentOrderDto effect(Long id) {
         var order = shipmentOrderRepository.require(id);
         AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.DRAFT, "仅草稿可生效");
-        var goods = shipmentOrderGoodRepository.findByShipmentOrderId(id);
+        var goods = materialPackingRepository.findByShipmentOrderId(id);
         AssertionUtils.must(!goods.isEmpty(), "请添加货物明细");
         order.effect();
         var saved = shipmentOrderRepository.save(order);
@@ -303,9 +304,9 @@ public class ShipmentOrderService {
 
     @Transactional(rollbackFor = Exception.class)
     public void markGoodStocked(Long goodId, Boolean isStocked) {
-        var good = shipmentOrderGoodRepository.require(goodId);
+        var good = materialPackingRepository.require(goodId);
         good.setIsStocked(isStocked);
-        shipmentOrderGoodRepository.save(good);
+        materialPackingRepository.save(good);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -376,7 +377,6 @@ public class ShipmentOrderService {
     @Transactional(rollbackFor = Exception.class)
     public void removeMaterial(Long materialShipmentId) {
         var shipment = materialShipmentRepository.require(materialShipmentId);
-        // 规则：已报关的物料出货不能移除
         AssertionUtils.must(shipment.getExportOrderId() == null, "已报关的物料出货不能移除，请联系关务退单");
 
         var batch = shipment.getMaterialBatch();
@@ -402,9 +402,7 @@ public class ShipmentOrderService {
         if (command.getExportQuantity() != null) {
             var entry = shipment.getMaterialBatch() != null ? shipment.getMaterialBatch().getPurchaseOrderEntry() : null;
             if (entry != null) {
-                // 公式：可用数量 = 采购数量 - 已结算数量
-                var availableQty = entry.getPurchaseQty().subtract(entry.getSettledQty() != null ? entry.getSettledQty() : java.math.BigDecimal.ZERO);
-                // 规则：出货数量 ≤ 可用数量
+                var availableQty = entry.getPurchaseQty().subtract(entry.getSettledQty() != null ? entry.getSettledQty() : BigDecimal.ZERO);
                 AssertionUtils.must(command.getExportQuantity().compareTo(availableQty) <= 0, "出货数量超过可用数量");
             }
             shipment.setExportQuantity(command.getExportQuantity());

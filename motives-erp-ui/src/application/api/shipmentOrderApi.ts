@@ -1,7 +1,7 @@
 import client from '@/framework/util/apiClient.ts';
 import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
 import type { ShipmentOrderQuery } from '@/application/model/query/ShipmentOrderQuery';
-import type { ShipmentOrderGoodDto } from '@/application/model/dto/ShipmentOrderGoodDto';
+import type { MaterialPackingDto } from '@/application/model/dto/MaterialPackingDto';
 import type { ShipmentFeeDto } from '@/application/model/dto/ShipmentFeeDto';
 import type { MaterialShipmentDto } from '@/application/model/dto/MaterialShipmentDto';
 import type { AddMaterialFromContractCommand } from '@/application/model/command/AddMaterialFromContractCommand';
@@ -37,7 +37,7 @@ const shipmentOrderApi = {
     return client.post<ShipmentOrderDto>(`shipmentOrder.revoke?orderId=${id}`);
   },
 
-  saveGoods(orderId: number, goods: ShipmentOrderGoodDto[]) {
+  saveGoods(orderId: number, goods: MaterialPackingDto[]) {
     return client.post<ShipmentOrderDto>(`shipmentOrder.saveGoods?orderId=${orderId}`, goods);
   },
 

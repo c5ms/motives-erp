@@ -2,16 +2,16 @@ package com.motiveschina.erp.application.converter;
 
 import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.model.dto.ShipmentOrderDto;
-import com.motiveschina.erp.application.model.dto.ShipmentOrderGoodDto;
+import com.motiveschina.erp.application.model.dto.MaterialPackingDto;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.ShipmentBookingVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
-import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
+import com.motiveschina.erp.domain.shipment.logistics.MaterialPacking;
+import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
 import com.motiveschina.erp.domain.sys.company.Company;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderGood;
 import com.motiveschina.erp.application.actions.ShipmentOrderAction;
 import com.motiveschina.erp.framework.core.DomainRoot;
 import com.motiveschina.erp.framework.core.action.ActionManager;
@@ -143,9 +143,9 @@ public class ShipmentOrderConverter {
         return dto;
     }
 
-    public ShipmentOrderGoodDto toGoodDto(ShipmentOrderGood good) {
+    public MaterialPackingDto toPackingDto(MaterialPacking good) {
         if (good == null) return null;
-        var dto = new ShipmentOrderGoodDto();
+        var dto = new MaterialPackingDto();
         dto.setId(good.getId());
         dto.setVersion(good.getVersion());
         dto.setShipmentOrderId(good.getShipmentOrder() != null ? good.getShipmentOrder().getId() : null);
@@ -167,4 +167,5 @@ public class ShipmentOrderConverter {
         dto.setLatestDeliveryDate(good.getLatestDeliveryDate());
         return dto;
     }
+
 }

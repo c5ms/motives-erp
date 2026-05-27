@@ -202,8 +202,8 @@ public class ShipmentOrderDto {
     @Schema(description = "运输成本预计")
     private List<ShipmentFeeDto> fees;
 
-    @Schema(description = "货物明细", accessMode = Schema.AccessMode.READ_ONLY)
-    private List<ShipmentOrderGoodDto> goods;
+    @Schema(description = "物料装箱明细", accessMode = Schema.AccessMode.READ_ONLY)
+    private List<MaterialPackingDto> goods;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY, value = "$action")
     @Schema(description = "操作权限", accessMode = Schema.AccessMode.READ_ONLY)

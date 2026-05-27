@@ -4,7 +4,7 @@ import com.motiveschina.erp.application.model.command.AddMaterialFromContractCom
 import com.motiveschina.erp.application.model.command.UpdateMaterialShipmentCommand;
 import com.motiveschina.erp.application.model.dto.MaterialShipmentDto;
 import com.motiveschina.erp.application.model.dto.ShipmentOrderDto;
-import com.motiveschina.erp.application.model.dto.ShipmentOrderGoodDto;
+import com.motiveschina.erp.application.model.dto.MaterialPackingDto;
 import com.motiveschina.erp.application.model.query.ShipmentOrderQuery;
 import com.motiveschina.erp.application.service.ShipmentOrderService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -66,10 +66,10 @@ public class ShipmentOrderController {
         return shipmentOrderService.effect(id);
     }
 
-    @Operation(summary = "批量保存商品明细")
+    @Operation(summary = "批量保存物料装箱明细")
     @PostMapping("shipmentOrder.saveGoods")
-    public List<ShipmentOrderGoodDto> saveGoods(@Parameter(description = "出货单ID") @RequestParam Long orderId,
-                                                  @RequestBody List<ShipmentOrderGoodDto> goods) {
+    public List<MaterialPackingDto> saveGoods(@Parameter(description = "出货单ID") @RequestParam Long orderId,
+                                                  @RequestBody List<MaterialPackingDto> goods) {
         return shipmentOrderService.saveGoods(orderId, goods);
     }
 

@@ -17,8 +17,8 @@ import com.motiveschina.erp.domain.shipment.logistics.ShipmentBookingStatus;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentFee;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentFeeRepository;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderGood;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderGoodRepository;
+import com.motiveschina.erp.domain.shipment.logistics.MaterialPacking;
+import com.motiveschina.erp.domain.shipment.logistics.MaterialPackingRepository;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderRepository;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderStatus;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
@@ -47,7 +47,7 @@ public class ShipmentBookingService {
 
     private final ShipmentBookingRepository shipmentBookingRepository;
     private final ShipmentOrderRepository shipmentOrderRepository;
-    private final ShipmentOrderGoodRepository shipmentOrderGoodRepository;
+    private final MaterialPackingRepository materialPackingRepository;
     private final ShipmentFeeRepository shipmentFeeRepository;
     private final CustomerRepository customerRepository;
     private final FactoryRepository factoryRepository;

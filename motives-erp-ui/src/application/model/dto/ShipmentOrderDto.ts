@@ -1,7 +1,7 @@
 import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
-import type { ShipmentOrderGoodDto } from '@/application/model/dto/ShipmentOrderGoodDto.ts';
+import type { MaterialPackingDto } from '@/application/model/dto/MaterialPackingDto.ts';
 import type { ShipmentBookingVo } from '@/application/model/vo/ShipmentBookingVo.ts';
 
 export interface ShipmentOrderDto {
@@ -46,6 +46,6 @@ export interface ShipmentOrderDto {
     editStockInfo?: boolean;
     editFees?: boolean;
   };
-  goods?: Array<ShipmentOrderGoodDto>;
+  goods?: Array<MaterialPackingDto>;
   hasExportOrder?: boolean;
 }

@@ -52,13 +52,13 @@ import AppTag from '@/framework/component/AppTag.vue';
 import SysDictionary from '@/application/dictionary/SysDictionary';
 import BizDictionary from '@/application/dictionary/BizDictionary';
 import shipmentOrderApi from '@/application/api/shipmentOrderApi';
-import type { ShipmentOrderGoodDto } from '@/application/model/dto/ShipmentOrderGoodDto';
+import type { MaterialPackingDto } from '@/application/model/dto/MaterialPackingDto';
 
 const props = defineProps<{
   orderId: number;
 }>();
 
-const goods = ref<ShipmentOrderGoodDto[]>([]);
+const goods = ref<MaterialPackingDto[]>([]);
 
 const loadGoods = async () => {
   if (!props.orderId) return;
