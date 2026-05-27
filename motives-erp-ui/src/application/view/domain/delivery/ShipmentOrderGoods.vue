@@ -122,7 +122,7 @@ import { EditableItem, useArrayEditor } from '@/framework/util/useArrayEditor';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import shipmentOrderApi from '@/application/api/shipmentOrderApi';
 import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
-import type { ShipmentOrderGoodDto } from '@/application/model/dto/ShipmentOrderGoodDto';
+import type { MaterialPackingDto } from '@/application/model/dto/MaterialPackingDto';
 
 const props = defineProps<{
   orderId: number;
@@ -139,7 +139,7 @@ const emits = defineEmits<{
 const loading = useLoading();
 const isSaving = ref(false);
 
-const { markChanged, markDeleted, startEdit, addItem, getChangedItems, merge, restore, initial, editableItems, isAnyEditing, isAnyChange } = useArrayEditor<ShipmentOrderGoodDto>([]);
+const { markChanged, markDeleted, startEdit, addItem, getChangedItems, merge, restore, initial, editableItems, isAnyEditing, isAnyChange } = useArrayEditor<MaterialPackingDto>([]);
 
 const goodTypeOptions = computed(() => {
   return [
@@ -150,7 +150,7 @@ const goodTypeOptions = computed(() => {
 
 const formatNumber = (val?: number | null) => (val != null ? utils.formatter.number(val, { digits: 2 }) : '-');
 
-const getRowClass = ({ row }: { row: EditableItem<ShipmentOrderGoodDto> }) => {
+const getRowClass = ({ row }: { row: EditableItem<MaterialPackingDto> }) => {
   if (row.isDeleted) return 'row-deleted';
   if (row.isNew) return 'row-new';
   if (row.isChanged) return 'row-changed';
@@ -192,11 +192,11 @@ const handleAdd = () => {
   if (newRow) startEdit(newRow);
 };
 
-const handleRowDblClick = (row: EditableItem<ShipmentOrderGoodDto>) => {
+const handleRowDblClick = (row: EditableItem<MaterialPackingDto>) => {
   if (!row.isEditing && (props.canEditEstimated || props.canEditStockInfo)) startEdit(row);
 };
 
-const handleDelete = (row: EditableItem<ShipmentOrderGoodDto>) => {
+const handleDelete = (row: EditableItem<MaterialPackingDto>) => {
   if (row.isNew) {
     markDeleted(row);
   } else {

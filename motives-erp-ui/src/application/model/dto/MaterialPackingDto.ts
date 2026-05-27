@@ -1,6 +1,6 @@
 import type { SupplierVo } from '../vo/SupplierVo';
 
-export interface ShipmentOrderGoodDto {
+export interface MaterialPackingDto {
   id?: number;
   version?: number;
   shipmentOrderId?: number;

@@ -6,7 +6,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface ShipmentOrderGoodRepository extends DomainRepository<ShipmentOrderGood, Long> {
+public interface MaterialPackingRepository extends DomainRepository<MaterialPacking, Long> {
 
-    List<ShipmentOrderGood> findByShipmentOrderId(Long shipmentOrderId);
+    List<MaterialPacking> findByShipmentOrderId(Long shipmentOrderId);
 }

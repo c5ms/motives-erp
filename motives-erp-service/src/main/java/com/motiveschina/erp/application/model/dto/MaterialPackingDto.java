@@ -11,8 +11,8 @@ import java.time.LocalDate;
 
 @Data
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@Schema(description = "出货单商品明细")
-public class ShipmentOrderGoodDto {
+@Schema(description = "物料装箱明细")
+public class MaterialPackingDto {
 
     @Schema(description = "ID")
     private Long id;

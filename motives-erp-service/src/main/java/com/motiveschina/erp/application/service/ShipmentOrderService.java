@@ -6,7 +6,7 @@ import com.motiveschina.erp.application.converter.ShipmentOrderConverter;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.model.dto.ShipmentFeeDto;
 import com.motiveschina.erp.application.model.dto.ShipmentOrderDto;
-import com.motiveschina.erp.application.model.dto.ShipmentOrderGoodDto;
+import com.motiveschina.erp.application.model.dto.MaterialPackingDto;
 import com.motiveschina.erp.application.model.query.ShipmentOrderQuery;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.ShipmentProgress;
@@ -16,8 +16,8 @@ import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentFee;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentFeeRepository;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderGood;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderGoodRepository;
+import com.motiveschina.erp.domain.shipment.logistics.MaterialPacking;
+import com.motiveschina.erp.domain.shipment.logistics.MaterialPackingRepository;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderRepository;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderStatus;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
@@ -46,7 +46,7 @@ import java.util.Optional;
 public class ShipmentOrderService {
 
     private final ShipmentOrderRepository shipmentOrderRepository;
-    private final ShipmentOrderGoodRepository shipmentOrderGoodRepository;
+    private final MaterialPackingRepository materialPackingRepository;
     private final ShipmentFeeRepository shipmentFeeRepository;
     private final CustomerRepository customerRepository;
     private final FactoryRepository factoryRepository;
@@ -93,8 +93,8 @@ public class ShipmentOrderService {
         var order = shipmentOrderRepository.require(id);
         var dto = shipmentOrderConverter.toDto(order);
         // 加载货物明细
-        var goods = shipmentOrderGoodRepository.findByShipmentOrderId(id);
-        dto.setGoods(goods.stream().map(shipmentOrderConverter::toGoodDto).toList());
+        var goods = materialPackingRepository.findByShipmentOrderId(id);
+        dto.setGoods(goods.stream().map(shipmentOrderConverter::toPackingDto).toList());
         return dto;
     }
 
@@ -174,7 +174,7 @@ public class ShipmentOrderService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public List<ShipmentOrderGoodDto> saveGoods(Long orderId, List<ShipmentOrderGoodDto> goods) {
+    public List<MaterialPackingDto> saveGoods(Long orderId, List<MaterialPackingDto> goods) {
         var order = shipmentOrderRepository.require(orderId);
         // 规则：仅草稿、待订舱、已订舱可编辑商品明细
         AssertionUtils.must(
@@ -187,8 +187,8 @@ public class ShipmentOrderService {
         var savedGoods = CollectionUtil.emptyIfNull(goods).stream()
             .map(dto -> {
                 var good = Optional.ofNullable(dto.getId())
-                    .map(shipmentOrderGoodRepository::require)
-                    .orElseGet(ShipmentOrderGood::new);
+                    .map(materialPackingRepository::require)
+                    .orElseGet(MaterialPacking::new);
                 // 规则：新增货物明细只能在草稿状态
                 if (good.isNew() && order.getStatus() != ShipmentOrderStatus.DRAFT) {
                     AssertionUtils.must(false, "非草稿状态不能新增货物明细");
@@ -217,39 +217,39 @@ public class ShipmentOrderService {
                     // DRAFT状态也可以设置已到仓标记
                     good.setIsStocked(dto.getIsStocked() != null ? dto.getIsStocked() : false);
                 }
-                return shipmentOrderGoodRepository.save(good);
+                return materialPackingRepository.save(good);
             })
             .toList();
         // 更新主表汇总
         updateGoodsSummary(orderId);
-        return savedGoods.stream().map(shipmentOrderConverter::toGoodDto).toList();
+        return savedGoods.stream().map(shipmentOrderConverter::toPackingDto).toList();
     }
 
     private void updateGoodsSummary(Long orderId) {
         var order = shipmentOrderRepository.require(orderId);
-        var goods = shipmentOrderGoodRepository.findByShipmentOrderId(orderId);
+        var goods = materialPackingRepository.findByShipmentOrderId(orderId);
         order.setTotalEstimatedQty(goods.stream()
-            .map(ShipmentOrderGood::getEstimatedQty)
+            .map(MaterialPacking::getEstimatedQty)
             .filter(Objects::nonNull)
             .reduce(0, Integer::sum));
         order.setTotalEstimatedWeight(goods.stream()
-            .map(ShipmentOrderGood::getEstimatedWeight)
+            .map(MaterialPacking::getEstimatedWeight)
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add));
         order.setTotalEstimatedVolume(goods.stream()
-            .map(ShipmentOrderGood::getEstimatedVolume)
+            .map(MaterialPacking::getEstimatedVolume)
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add));
         order.setTotalActualQty(goods.stream()
-            .map(ShipmentOrderGood::getActualQty)
+            .map(MaterialPacking::getActualQty)
             .filter(Objects::nonNull)
             .reduce(0, Integer::sum));
         order.setTotalActualWeight(goods.stream()
-            .map(ShipmentOrderGood::getActualWeight)
+            .map(MaterialPacking::getActualWeight)
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add));
         order.setTotalActualVolume(goods.stream()
-            .map(ShipmentOrderGood::getActualVolume)
+            .map(MaterialPacking::getActualVolume)
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add));
         shipmentOrderRepository.save(order);
@@ -261,10 +261,10 @@ public class ShipmentOrderService {
         // 规则：仅草稿可删除商品明细
         AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.DRAFT, "仅草稿可删除商品明细");
         CollectionUtil.emptyIfNull(goodIds).forEach(goodId -> {
-            var good = shipmentOrderGoodRepository.require(goodId);
+            var good = materialPackingRepository.require(goodId);
             // 规则：只能删除属于当前出货单的商品明细
             AssertionUtils.must(good.getShipmentOrder().getId().equals(orderId), "商品明细不属于当前出货单");
-            shipmentOrderGoodRepository.delete(good);
+            materialPackingRepository.delete(good);
         });
         // 更新主表汇总
         updateGoodsSummary(orderId);
@@ -276,7 +276,7 @@ public class ShipmentOrderService {
         // 规则：仅草稿可提交
         AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.DRAFT, "仅草稿可提交");
         // 规则：提交时必须有货物明细
-        var goods = shipmentOrderGoodRepository.findByShipmentOrderId(id);
+        var goods = materialPackingRepository.findByShipmentOrderId(id);
         AssertionUtils.must(!goods.isEmpty(), "请添加货物明细");
         // 规则：DRAFT → PENDING_BOOKING
         order.setStatus(ShipmentOrderStatus.BOOKING);
@@ -292,7 +292,7 @@ public class ShipmentOrderService {
         // 规则：进舱编号必填
         AssertionUtils.must(StringUtils.isNotBlank(loadingNo), "请填写进舱编号");
         // 规则：预计数量必填
-        var goods = shipmentOrderGoodRepository.findByShipmentOrderId(id);
+        var goods = materialPackingRepository.findByShipmentOrderId(id);
         AssertionUtils.must(!goods.isEmpty(), "请添加商品明细");
         for (var good : goods) {
             AssertionUtils.must(good.getEstimatedQty() != null && good.getEstimatedQty() > 0, "商品明细预计数量必填");
@@ -372,9 +372,9 @@ public class ShipmentOrderService {
 
     @Transactional(rollbackFor = Exception.class)
     public void markGoodStocked(Long goodId, Boolean isStocked) {
-        var good = shipmentOrderGoodRepository.require(goodId);
+        var good = materialPackingRepository.require(goodId);
         good.setIsStocked(isStocked);
-        shipmentOrderGoodRepository.save(good);
+        materialPackingRepository.save(good);
     }
 
     @Transactional(readOnly = true)

@@ -12,12 +12,12 @@ import lombok.experimental.FieldNameConstants;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-@Table(name = "shipment_order_good")
+@Table(name = "material_packing")
 @Entity
 @Getter
 @Setter
 @FieldNameConstants
-public class ShipmentOrderGood extends AbstractDomainRoot {
+public class MaterialPacking extends AbstractDomainRoot {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "shipment_order_id", nullable = false)
