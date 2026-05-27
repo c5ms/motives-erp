@@ -1,5 +1,5 @@
 <template>
-  <app-panel title="货物明细">
+  <app-panel title="物料装箱明细">
     <template #buttons>
       <el-button :disabled="!canEditEstimated" :icon="Plus" type="primary" size="small" @click="handleAdd">新增</el-button>
       <el-button v-if="isAnyEditing" :icon="Check" :loading="isSaving" type="success" size="small" @click="handleSaveAll">保存</el-button>

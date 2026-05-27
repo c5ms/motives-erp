@@ -28,9 +28,9 @@ public class AddMaterialFromContractCommand {
     @Schema(description = "物料项")
     public static class MaterialItem {
 
-        @NotNull(message = "合同条目ID不能为空")
-        @Schema(description = "合同条目ID")
-        private Long purchaseOrderEntryId;
+        @NotNull(message = "采购计划ID不能为空")
+        @Schema(description = "采购计划ID")
+        private Long purchaseScheduleId;
 
         @NotNull(message = "出货数量不能为空")
         @DecimalMin(value = "0.01", message = "出货数量必须大于0")

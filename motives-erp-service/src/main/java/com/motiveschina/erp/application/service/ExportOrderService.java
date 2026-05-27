@@ -133,7 +133,7 @@ public class ExportOrderService {
             // 规则：一个 ShipmentOrder 只能创建一个 ExportOrder
             var existingExportOrders = shipmentOrderRepository.findByShipmentOrderId(shipmentOrder.getId());
             AssertionUtils.must(existingExportOrders.isEmpty(), "该出货单已存在出口单，不能重复创建");
-            
+
             order.setCustomer(shipmentOrder.getBuyerCustomer());
             order.setSeller(companyRepository.require(dto.getSellerId()));
             order.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_SHIPMENT_ORDER));
@@ -160,7 +160,7 @@ public class ExportOrderService {
         order.determineBusinessMode();
 
         var saved = shipmentOrderRepository.save(order);
-        
+
         // 规则：创建 ExportOrder 时，批量设置所有 MaterialShipment 的 exportOrderId
         if (dto.getId() == null && saved.getShipmentOrder() != null) {
             var materialShipments = materialShipmentRepository.findByShipmentOrderId(saved.getShipmentOrder().getId());
@@ -169,7 +169,7 @@ public class ExportOrderService {
             }
             materialShipmentRepository.saveAll(materialShipments);
         }
-        
+
         return shipmentOrderConverter.toDto(saved);
     }
 
@@ -432,7 +432,7 @@ public class ExportOrderService {
             shipment.setMaterial(item.getMaterial());
             shipment.setSupplier(item.getSupplier());
             shipment.setReceiveFactory(item.getReceiveFactory());
-            shipment.setBulkOrderId(item.getBulkOrder() != null ? item.getBulkOrder().getId() : null);
+            shipment.setBulkOrder(item.getBulkOrder());
             shipment.setCustomer(item.getCustomer());
             shipment.setStyle(item.getStyle());
             shipment.setCompany(item.getCompany());
@@ -668,8 +668,8 @@ public class ExportOrderService {
         var order = shipmentOrderRepository.require(orderId);
         AssertionUtils.must(order.getStatus() == ExportOrderStatus.SUBMITTED, "仅已提交状态可完成");
 
-        // 1. 创建内部交易台账（物料出口场景）
-        if (order.getGoodType() == GoodType.MATERIAL && order.getBusinessMode() == BusinessMode.DOMESTIC_PURCHASE_EXPORT) {
+        // 1. 创建内部交易台账（国外生产物料出口场景）
+        if (order.getGoodType() == GoodType.MATERIAL && order.getBusinessMode() == BusinessMode.MATERIAL_EXPORT_FOR_PRODUCTION) {
             ledgerManager.createIntercompanyLedgerForExportOrder(order);
         }
 

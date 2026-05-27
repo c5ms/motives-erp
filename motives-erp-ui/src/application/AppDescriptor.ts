@@ -53,6 +53,8 @@ import BulkShipmentMgr from "@/application/view/manager/BulkShipmentMgr.vue";
 import LogisticsAcceptanceMgr from "@/application/view/manager/LogisticsAcceptanceMgr.vue";
 import ExportOrderMgr from "@/application/view/manager/ExportOrderMgr.vue";
 import ShipmentOrderMgr from "@/application/view/manager/ShipmentOrderMgr.vue";
+import ShipmentBookingMgr from "@/application/view/manager/ShipmentBookingMgr.vue";
+import ShipmentBookingEdit from "@/application/view/domain/delivery/ShipmentBookingEdit.vue";
 import MaterialReceiptMgr from "@/application/view/manager/MaterialReceiptMgr.vue";
 import MaterialBatchMgr from "@/application/view/manager/MaterialBatchMgr.vue";
 import MaterialTypeMgr from "@/application/view/manager/MaterialTypeMgr.vue";
@@ -168,6 +170,7 @@ export default createApplication({
       label: "船务",
       icon: markRaw(Ship),
       children: [
+        {label: "订舱单", name: SystemPages.shipment_booking_mgr, path: "/ShipmentBookingMgr", component: ShipmentBookingMgr},
         {label: "出货单", name: SystemPages.shipment_order_mgr, path: "/ShipmentOrderMgr", component: ShipmentOrderMgr},
         {label: "出口单", name: SystemPages.export_order_mgr, path: "/ExportOrderMgr", component: ExportOrderMgr},
         {label: "物流受理", name: SystemPages.logistics_acceptance_mgr, path: "/LogisticsAcceptanceMgr", component: LogisticsAcceptanceMgr},

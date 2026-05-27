@@ -187,8 +187,8 @@ public class ProfitManager {
         var buyer = exportOrder.getBuyer();
         var businessMode = exportOrder.getBusinessMode();
 
-        // 规则：OTHER 模式不生成利润账
-        if (businessMode == BusinessMode.OTHER) return;
+        // 规则：无业务模式不生成利润账
+        if (businessMode == null) return;
 
         // 规则：必须有 seller 和 buyer 才生成利润账
         if (seller == null && buyer == null) return;
@@ -329,9 +329,9 @@ public class ProfitManager {
         // 公式：全部成本 = Σ(costLedgers)
         var allCostUsd = sumAllCosts(costLedgers);
 
-        // 规则：生成 A段利润账（EXPORT）
+        // 规则：生成 A段利润账（EXPORT）- 仅国外成衣走货
         // seller=出口单卖方，buyer=出口单买方
-        if (businessMode == BusinessMode.OVERSEAS_SHIPMENT && seller != null && buyer != null) {
+        if (businessMode == BusinessMode.OVERSEAS_BULK_DELIVERY && seller != null && buyer != null) {
             var exportLedger = buildBulkExportLedgerForExportOrder(shipment, exportOrderId, seller, buyer, businessMode, profitDate, quantity, domesticCostUsd);
             if (exportLedger != null) {
                 ledgers.add(exportLedger);
@@ -339,10 +339,10 @@ public class ProfitManager {
         }
 
         // 规则：生成 B段利润账（SALES）
-        // owner=出口单买方（海外走货）或出口单卖方（国内走货）
+        // owner=出口单买方（国外成衣走货）或出口单卖方（国内成衣出口）
         // customer=出货单客户
         if (shipmentCustomer != null) {
-            var owner = businessMode == BusinessMode.OVERSEAS_SHIPMENT ? buyer : seller;
+            var owner = businessMode == BusinessMode.OVERSEAS_BULK_DELIVERY ? buyer : seller;
             if (owner != null) {
                 var salesLedger = buildBulkSalesLedgerForExportOrder(shipment, exportOrderId, owner, shipmentCustomer, businessMode, profitDate, quantity, overseasCostUsd);
                 if (salesLedger != null) {
@@ -563,8 +563,8 @@ public class ProfitManager {
         // 规则：businessMode 从出口单获取
         var businessMode = shipmentOrder.getBusinessMode();
 
-        // 规则：OTHER 模式不生成利润账
-        if (businessMode == BusinessMode.OTHER) return ledgers;
+        // 规则：无业务模式不生成利润账
+        if (businessMode == null) return ledgers;
 
         // 规则：必须有 seller 才生成利润账
         if (seller == null) return ledgers;
@@ -584,8 +584,8 @@ public class ProfitManager {
         // 公式：全部成本 = Σ(costLedgers)
         var allCostUsd = sumAllCosts(costLedgers);
 
-        // 规则：生成 A段利润账（EXPORT）
-        if (businessMode == BusinessMode.OVERSEAS_SHIPMENT && buyer != null) {
+        // 规则：生成 A段利润账（EXPORT）- 仅国外成衣走货
+        if (businessMode == BusinessMode.OVERSEAS_BULK_DELIVERY && buyer != null) {
             var exportLedger = buildBulkExportLedger(shipment, seller, buyer, businessMode, profitDate, quantity, domesticCostUsd);
             if (exportLedger != null) {
                 ledgers.add(exportLedger);
@@ -594,7 +594,7 @@ public class ProfitManager {
 
         // 规则：生成 B段利润账（SALES）
         if (customer != null) {
-            var owner = businessMode == BusinessMode.OVERSEAS_SHIPMENT ? buyer : seller;
+            var owner = businessMode == BusinessMode.OVERSEAS_BULK_DELIVERY ? buyer : seller;
             if (owner != null) {
                 var salesLedger = buildBulkSalesLedger(shipment, owner, customer, businessMode, profitDate, quantity, overseasCostUsd);
                 if (salesLedger != null) {
@@ -644,9 +644,9 @@ public class ProfitManager {
             // 规则：检查是否已入账
             if (!materialShipment.canProfit()) continue;
 
-            // 规则：检查业务模式（只有 DOMESTIC_PURCHASE_EXPORT 才生成）
+            // 规则：检查业务模式（只有国外生产物料出口才生成）
             var shipmentOrder = findExportOrderByMaterialShipment(materialShipment);
-            if (shipmentOrder == null || shipmentOrder.getBusinessMode() != BusinessMode.DOMESTIC_PURCHASE_EXPORT) continue;
+            if (shipmentOrder == null || shipmentOrder.getBusinessMode() != BusinessMode.MATERIAL_EXPORT_FOR_PRODUCTION) continue;
 
             // 规则：生成物料利润账
             var ledger = buildMaterialProfitLedger(materialShipment, receiptItem, shipmentOrder, shipment.getShipDate());

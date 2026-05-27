@@ -143,10 +143,10 @@ public class LedgerManager {
     private boolean canCreateIntercompanyLedger(MaterialShipment shipment) {
         if (shipment == null || shipment.getExportOrderId() == null) return false;
 
-        // 规则：业务模式=国内采购出口（唯一产生内部交易的场景）
+        // 规则：业务模式=国外生产物料出口（唯一产生内部交易的场景）
         var shipmentOrder = shipmentOrderRepository.require(shipment.getExportOrderId());
         var businessMode = shipmentOrder.getBusinessMode();
-        if (businessMode != BusinessMode.DOMESTIC_PURCHASE_EXPORT) return false;
+        if (businessMode != BusinessMode.MATERIAL_EXPORT_FOR_PRODUCTION) return false;
 
         // 规则：结算状态=生效（有结算单且状态为生效）
         var receiptItem = shipment.getMaterialBatch();
@@ -172,7 +172,7 @@ public class LedgerManager {
         AssertionUtils.mustNotNull(exportOrder, "出口单不能为空");
         AssertionUtils.must(exportOrder.getStatus() == ExportOrderStatus.SUBMITTED, "出口单状态必须为已提交");
         AssertionUtils.must(exportOrder.getGoodType() == GoodType.MATERIAL, "货物类型必须为物料");
-        AssertionUtils.must(exportOrder.getBusinessMode() == BusinessMode.DOMESTIC_PURCHASE_EXPORT, "业务模式必须为国内采购出口");
+        AssertionUtils.must(exportOrder.getBusinessMode() == BusinessMode.MATERIAL_EXPORT_FOR_PRODUCTION, "业务模式必须为国外生产物料出口");
 
         var shipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId());
         if (CollUtil.isEmpty(shipments)) {

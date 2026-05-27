@@ -42,12 +42,12 @@ const shipmentBookingApi = {
     return client.post<ShipmentBookingDto>(`shipmentBooking.revoke?id=${id}`);
   },
 
-  getShipmentOrders(bookingId: number) {
-    return client.get<ShipmentOrderDto[]>(`shipmentBooking.getShipmentOrders?bookingId=${bookingId}`);
-  },
-
   listAvailableShipmentOrders(bookingId: number) {
     return client.get<ShipmentOrderDto[]>(`shipmentBooking.listAvailableShipmentOrders?bookingId=${bookingId}`);
+  },
+
+  listShipmentOrders(bookingId: number) {
+    return client.get<ShipmentOrderDto[]>(`shipmentBooking.listShipmentOrders?bookingId=${bookingId}`);
   },
 
   linkShipmentOrders(bookingId: number, shipmentOrderIds: number[]) {

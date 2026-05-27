@@ -1,6 +1,7 @@
 package com.motiveschina.erp.domain.shipment.logistics;
 
 import com.motiveschina.erp.domain.core.model.BuyerType;
+import com.motiveschina.erp.domain.core.model.BusinessMode;
 import com.motiveschina.erp.domain.core.model.ConsigneeType;
 import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.core.model.Incoterms;
@@ -81,6 +82,11 @@ public class ShipmentOrder extends AbstractDomainRoot {
     @Column(name = "good_type", length = 20)
     private GoodType goodType = GoodType.BULK;
 
+    // 用户输入 出货线路
+    @Enumerated(EnumType.STRING)
+    @Column(name = "business_mode", length = 30)
+    private BusinessMode businessMode;
+
     // 用户输入 发票号（单个）
     @Column(name = "invoice_no", length = 100)
     private String invoiceNo;
@@ -116,6 +122,7 @@ public class ShipmentOrder extends AbstractDomainRoot {
     // 规则：只有草稿可生效
     public void effect() {
         AssertionUtils.must(this.status == ShipmentOrderStatus.DRAFT, "只有草稿可生效");
+        AssertionUtils.must(this.businessMode != null, "出货线路必填");
         this.status = ShipmentOrderStatus.EFFECTIVE;
     }
 

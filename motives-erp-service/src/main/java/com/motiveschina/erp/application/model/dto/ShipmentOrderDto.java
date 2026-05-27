@@ -7,6 +7,7 @@ import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.ShipmentBookingVo;
 import com.motiveschina.erp.domain.core.model.BuyerType;
+import com.motiveschina.erp.domain.core.model.BusinessMode;
 import com.motiveschina.erp.domain.core.model.ConsigneeType;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderStatus;
 import com.motiveschina.erp.domain.core.model.GoodType;
@@ -94,6 +95,9 @@ public class ShipmentOrderDto {
 
     @Schema(description = "货物类型")
     private GoodType goodType;
+
+    @Schema(description = "出货线路")
+    private BusinessMode businessMode;
 
     @Schema(description = "运输成本分摊方式")
     private FeeAllocationMethod feeAllocationMethod;

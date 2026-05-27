@@ -1,13 +1,14 @@
-import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
-import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
-import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
-import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
-import type { MaterialBatchDto } from '@/application/model/dto/MaterialBatchDto.ts';
-import type { MaterialDto } from '@/application/model/dto/MaterialDto.ts';
-import type { PurchaseOrderDto } from '@/application/model/dto/PurchaseOrderDto.ts';
-import type { SasNptsEmlHeadDto } from '@/application/model/dto/SasNptsEmlHeadDto.ts';
-import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
-import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
+import type { MaterialBatchDto } from '@/application/model/dto/MaterialBatchDto';
+import type { PurchaseOrderDto } from '@/application/model/dto/PurchaseOrderDto';
+import type { MaterialDto } from '@/application/model/dto/MaterialDto';
+import type { SupplierDto } from '@/application/model/dto/SupplierDto';
+import type { CustomerDto } from '@/application/model/dto/CustomerDto';
+import type { StyleDto } from '@/application/model/dto/StyleDto';
+import type { FactoryDto } from '@/application/model/dto/FactoryDto';
+import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto';
+import type { CompanyDto } from '@/application/model/dto/CompanyDto';
+import type { SasNptsEmlHeadDto } from '@/application/model/dto/SasNptsEmlHeadDto';
+import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
 
 export interface MaterialShipmentDto {
   id?: number;
@@ -15,6 +16,8 @@ export interface MaterialShipmentDto {
   createAt?: string;
   updateAt?: string;
   exportOrderId?: number;
+  shipmentOrderId?: number;
+  shipmentOrder?: Partial<ShipmentOrderDto>;
   materialBatchId?: number;
   materialBatch?: Partial<MaterialBatchDto>;
   contractId?: number;
@@ -22,6 +25,8 @@ export interface MaterialShipmentDto {
   material?: Partial<MaterialDto>;
   supplier?: Partial<SupplierDto>;
   receiveFactory?: Partial<FactoryDto>;
+  bulkOrderId?: number;
+  bulkOrderNo?: string;
   bulkOrder?: Partial<BulkOrderDto>;
   customer?: Partial<CustomerDto>;
   style?: Partial<StyleDto>;
@@ -34,7 +39,6 @@ export interface MaterialShipmentDto {
   totalAmount?: number;
   contractUnitPrice?: number;
   settledUnitPrice?: number;
-  costRate?: number;
   exchangeRate?: number;
   purchaseCurrency?: string;
   profitRateId?: number;
@@ -55,4 +59,5 @@ export interface MaterialShipmentDto {
   itemNo?: number;
   allocatedShippingCost?: number;
   allocatedShippingCostUsd?: number;
+  needCustoms?: boolean;
 }

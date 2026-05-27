@@ -91,22 +91,15 @@ public class ShipmentBookingService {
         var dto = shipmentBookingConverter.toDto(booking);
         var fees = shipmentFeeRepository.findByBookingId(id);
         dto.setFees(shipmentFeeConverter.toDtoList(fees));
-
-        // 1. 查询关联的出运单列表
-        var shipmentOrders = shipmentOrderRepository.findByBookingId(id);
-        // 2. 为每个出运单加载货物明细并转换为DTO
-        var shipmentOrderDtos = shipmentOrders.stream()
-            .map(order -> {
-                var orderDto = shipmentOrderConverter.toDto(order);
-                // 3. 加载货物明细
-                var goods = shipmentOrderGoodRepository.findByShipmentOrderId(order.getId());
-                orderDto.setGoods(goods.stream().map(shipmentOrderConverter::toGoodDto).toList());
-                return orderDto;
-            })
-            .toList();
-        dto.setShipmentOrders(shipmentOrderDtos);
-
         return dto;
+    }
+
+    @Transactional(readOnly = true)
+    public List<ShipmentOrderDto> listShipmentOrders(Long bookingId) {
+        var shipmentOrders = shipmentOrderRepository.findByBookingId(bookingId);
+        return shipmentOrders.stream()
+            .map(shipmentOrderConverter::toDto)
+            .toList();
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -119,7 +112,6 @@ public class ShipmentBookingService {
             // 1. 必填字段校验
             AssertionUtils.must(dto.getCustomerId() != null, "客户必填");
             AssertionUtils.must(dto.getGoodType() != null, "货物类型必填");
-            AssertionUtils.must(dto.getConsigneeType() != null, "收货方类型必填");
             // 2. 生成单号
             booking.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_SHIPMENT_BOOKING));
             // 3. 设置客户、货物类型（创建后不可修改）
@@ -250,16 +242,8 @@ public class ShipmentBookingService {
             AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.EFFECTIVE, "只有生效状态的出运单可关联");
             // 规则：出运单未关联其他订舱单
             AssertionUtils.must(order.getBooking() == null, "出运单已关联其他订舱单");
-            // 规则：校验客户一致性
-            AssertionUtils.must(
-                Objects.equals(booking.getCustomer().getId(), order.getBuyerCustomer() != null ? order.getBuyerCustomer().getId() : null),
-                "出运单买方客户与订舱单客户不一致"
-            );
             // 规则：校验货物类型一致性
-            AssertionUtils.must(
-                booking.getGoodType() == order.getGoodType(),
-                "出运单货物类型与订舱单货物类型不一致"
-            );
+            AssertionUtils.must(booking.getGoodType() == order.getGoodType(), "出运单货物类型与订舱单货物类型不一致");
             order.setBooking(booking);
             shipmentOrderRepository.save(order);
         });
@@ -295,12 +279,12 @@ public class ShipmentBookingService {
             .filter(order -> order.getBooking() == null)
             .toList();
         // 2. 根据订舱单客户和货物类型过滤
-        var matchedOrders = allOrders.stream()
-            .filter(order -> Objects.equals(booking.getCustomer().getId(), order.getBuyerCustomer() != null ? order.getBuyerCustomer().getId() : null))
-            .filter(order -> booking.getGoodType() == order.getGoodType())
-            .toList();
+//        var matchedOrders = allOrders.stream()
+//            .filter(order -> Objects.equals(booking.getCustomer().getId(), order.getBuyerCustomer() != null ? order.getBuyerCustomer().getId() : null))
+//            .filter(order -> booking.getGoodType() == order.getGoodType())
+//            .toList();
         // 3. 转换为DTO
-        return matchedOrders.stream()
+        return allOrders.stream()
             .map(shipmentOrderConverter::toDto)
             .toList();
     }

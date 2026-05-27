@@ -88,38 +88,23 @@
       <app-editor-view :editor="creator" show-logs @save="save">
         <el-form ref="formRef" :model="creator.data" label-width="8em" @submit.prevent>
           <div class="pt-4 pr-8">
-            <el-form-item :rules="[{ required: true, message: '请选择卖方' }]" label="卖方" prop="companyId">
+            <el-form-item :rules="[{ required: true, message: '请选择出货类型' }]" label="出货类型" prop="businessMode">
+              <app-dict-select v-model="creator.data.businessMode" :dictionary="SysDictionary.BusinessMode" @change="onBusinessModeChange" />
+            </el-form-item>
+            <el-form-item v-if="creator.data.businessMode" :rules="[{ required: true, message: '请选择卖方' }]" label="卖方" prop="companyId">
               <company-select v-model="creator.data.companyId" />
             </el-form-item>
-            <el-form-item :rules="[{ required: true, message: '请选择买方类型' }]" label="买方类型" prop="buyerType">
-              <app-dict-select v-model="creator.data.buyerType" :dictionary="SysDictionary.BuyerType" />
-            </el-form-item>
-            <el-form-item v-if="creator.data?.buyerType === 'CUSTOMER'" :rules="[{ required: true, message: '请选择买方客户' }]" label="买方客户" prop="buyerCustomerId">
+            <el-form-item v-if="creator.data.businessMode && derivedBuyerType === 'CUSTOMER'" :rules="[{ required: true, message: '请选择买方客户' }]" label="买方客户" prop="buyerCustomerId">
               <customer-select-v2 v-model="creator.data.buyerCustomerId" />
             </el-form-item>
-            <el-form-item v-if="creator.data?.buyerType === 'COMPANY'" :rules="[{ required: true, message: '请选择买方主体' }]" label="买方主体" prop="buyerCompanyId">
+            <el-form-item v-if="creator.data.businessMode && derivedBuyerType === 'COMPANY'" :rules="[{ required: true, message: '请选择买方主体' }]" label="买方主体" prop="buyerCompanyId">
               <company-select v-model="creator.data.buyerCompanyId" />
             </el-form-item>
-            <el-form-item v-if="creator.data?.buyerType === 'FACTORY'" :rules="[{ required: true, message: '请选择买方工厂' }]" label="买方工厂" prop="buyerFactoryId">
-              <factory-select-v2 v-model="creator.data.buyerFactoryId" />
-            </el-form-item>
-            <el-form-item :rules="[{ required: true, message: '请选择收货方类型' }]" label="收货方类型" prop="consigneeType">
-              <app-dict-select v-model="creator.data.consigneeType" :dictionary="SysDictionary.ConsigneeType" />
-            </el-form-item>
-            <el-form-item v-if="creator.data?.consigneeType === 'CUSTOMER'" :rules="[{ required: true, message: '请选择收货客户' }]" label="收货客户" prop="consigneeCustomerId">
+            <el-form-item v-if="creator.data.businessMode && derivedConsigneeType === 'CUSTOMER'" :rules="[{ required: true, message: '请选择收货客户' }]" label="收货客户" prop="consigneeCustomerId">
               <customer-select-v2 v-model="creator.data.consigneeCustomerId" />
             </el-form-item>
-            <el-form-item v-if="creator.data?.consigneeType === 'FACTORY'" :rules="[{ required: true, message: '请选择收货工厂' }]" label="收货工厂" prop="consigneeFactoryId">
+            <el-form-item v-if="creator.data.businessMode && derivedConsigneeType === 'FACTORY'" :rules="[{ required: true, message: '请选择收货工厂' }]" label="收货工厂" prop="consigneeFactoryId">
               <factory-select-v2 v-model="creator.data.consigneeFactoryId" />
-            </el-form-item>
-            <el-form-item :rules="[{ required: true, message: '请选择货物类型' }]" label="货物类型" prop="goodType">
-              <app-dict-select v-model="creator.data.goodType" :dictionary="SysDictionary.DeliveryType" />
-            </el-form-item>
-            <el-form-item class="col-span-2" :rules="[{ required: true, message: '请输入走货发票号' }]" label="走货发票号" prop="invoiceNo">
-              <el-input v-model="creator.data.invoiceNo" />
-            </el-form-item>
-            <el-form-item :rules="[{ required: true, message: '请选择走货船期' }]" label="走货船期" prop="deliveryDate">
-              <el-date-picker v-model="creator.data.deliveryDate" type="date" value-format="YYYY-MM-DD" />
             </el-form-item>
           </div>
         </el-form>
@@ -134,7 +119,7 @@
 </template>
 
 <script lang="ts" setup>
-import { onMounted, ref, useTemplateRef } from 'vue';
+import { computed, onMounted, ref, useTemplateRef } from 'vue';
 import { Check, Plus, Search, RefreshLeft } from '@element-plus/icons-vue';
 import type { FormInstance } from 'element-plus';
 import AppPage from '@/framework/layout/AppPage.vue';
@@ -158,6 +143,14 @@ import shipmentOrderApi from '@/application/api/shipmentOrderApi.ts';
 import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
 import type { ShipmentOrderQuery } from '@/application/model/query/ShipmentOrderQuery';
 import ShipmentOrderEdit from '@/application/view/domain/delivery/ShipmentOrderEdit.vue';
+import BusinessMode from '@/application/model/enums/BusinessMode.ts';
+
+const BUSINESS_MODE_CONFIG: Record<string, { goodType: string; buyerType: string; consigneeType: string }> = {
+  MATERIAL_EXPORT_FOR_PRODUCTION: { goodType: 'MATERIAL', buyerType: 'COMPANY', consigneeType: 'FACTORY' },
+  MATERIAL_EXPORT_FOR_SALE: { goodType: 'MATERIAL', buyerType: 'CUSTOMER', consigneeType: 'CUSTOMER' },
+  OVERSEAS_BULK_DELIVERY: { goodType: 'BULK', buyerType: 'CUSTOMER', consigneeType: 'CUSTOMER' },
+  DOMESTIC_BULK_EXPORT: { goodType: 'BULK', buyerType: 'COMPANY', consigneeType: 'CUSTOMER' },
+};
 
 const formRef = useTemplateRef<FormInstance>('formRef');
 const grid = useDataGrid<ShipmentOrderDto>();
@@ -165,6 +158,30 @@ const params = useDataGridParams<ShipmentOrderQuery>({});
 const { id, backToList, openById, onBackToList } = useOpenById();
 const creator = useDataEditor<ShipmentOrderDto>();
 
+const derivedBuyerType = computed(() => {
+  const mode = creator.data?.businessMode;
+  return mode ? BUSINESS_MODE_CONFIG[mode]?.buyerType : undefined;
+});
+
+const derivedConsigneeType = computed(() => {
+  const mode = creator.data?.businessMode;
+  return mode ? BUSINESS_MODE_CONFIG[mode]?.consigneeType : undefined;
+});
+
+const onBusinessModeChange = (mode: string) => {
+  if (!mode) return;
+  const config = BUSINESS_MODE_CONFIG[mode];
+  if (config) {
+    creator.data.goodType = config.goodType;
+    creator.data.buyerType = config.buyerType;
+    creator.data.consigneeType = config.consigneeType;
+    creator.data.buyerCustomerId = undefined;
+    creator.data.buyerCompanyId = undefined;
+    creator.data.buyerFactoryId = undefined;
+    creator.data.consigneeCustomerId = undefined;
+    creator.data.consigneeFactoryId = undefined;
+  }
+};
 const deliveryDateRange = ref<[string, string] | null>(null);
 
 const handleDeliveryDateRangeChange = (val: [string, string] | null) => {
@@ -211,7 +228,7 @@ const query = async (reset: boolean = false) => {
       deliveryDateRange.value = null;
     }
     grid.startLoading();
-    const result = await shipmentOrderApi.query(params.query, grid.page);
+    const result = await shipmentOrderApi.query(params.query, grid.pagination);
     grid.updatePage(result);
   } finally {
     grid.finishLoading();
@@ -224,17 +241,15 @@ function handleOpen(row: ShipmentOrderDto) {
 
 function handleCreate() {
   creator.edit({
+    businessMode: undefined,
     companyId: undefined,
     buyerType: undefined,
     buyerCustomerId: undefined,
     buyerCompanyId: undefined,
-    buyerFactoryId: undefined,
     consigneeType: undefined,
     consigneeCustomerId: undefined,
     consigneeFactoryId: undefined,
     goodType: undefined,
-    invoiceNo: undefined,
-    deliveryDate: undefined,
   });
 }
 

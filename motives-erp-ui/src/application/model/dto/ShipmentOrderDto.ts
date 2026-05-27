@@ -24,6 +24,7 @@ export interface ShipmentOrderDto {
   consigneeFactoryId?: number;
   consigneeFactoryVo?: Partial<FactoryDto>;
   goodType?: string;
+  businessMode?: string;
   invoiceNo?: string;
   deliveryDate?: string;
   productName?: string;

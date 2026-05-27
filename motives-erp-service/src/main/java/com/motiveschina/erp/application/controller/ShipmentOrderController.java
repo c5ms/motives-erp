@@ -60,9 +60,9 @@ public class ShipmentOrderController {
         shipmentOrderService.delete(orderId);
     }
 
-    @Operation(summary = "生效出货单（草稿→生效）")
-    @PostMapping("shipmentOrder.effect")
-    public ShipmentOrderDto effect(@Parameter(description = "出货单ID") @RequestParam Long id) {
+    @Operation(summary = "提交生效出货单（草稿→生效）")
+    @PostMapping("shipmentOrder.submit")
+    public ShipmentOrderDto submit(@Parameter(description = "出货单ID") @RequestParam Long id) {
         return shipmentOrderService.effect(id);
     }
 
@@ -81,8 +81,8 @@ public class ShipmentOrderController {
     }
 
     @Operation(summary = "标记已发货（生效→已发货）")
-    @PostMapping("shipmentOrder.ship")
-    public ShipmentOrderDto ship(@Parameter(description = "出货单ID") @RequestParam Long id) {
+    @PostMapping("shipmentOrder.markShipped")
+    public ShipmentOrderDto markShipped(@Parameter(description = "出货单ID") @RequestParam Long id) {
         return shipmentOrderService.ship(id);
     }
 

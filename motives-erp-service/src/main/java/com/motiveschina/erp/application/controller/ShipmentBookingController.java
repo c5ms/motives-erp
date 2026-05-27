@@ -102,6 +102,12 @@ public class ShipmentBookingController {
         return shipmentBookingService.listAvailableShipmentOrders(bookingId);
     }
 
+    @Operation(summary = "查询订舱单关联的出运单列表")
+    @GetMapping("shipmentBooking.listShipmentOrders")
+    public List<ShipmentOrderDto> listShipmentOrders(@Parameter(description = "订舱单ID") @RequestParam Long bookingId) {
+        return shipmentBookingService.listShipmentOrders(bookingId);
+    }
+
     @Operation(summary = "查询订舱单费用列表")
     @GetMapping("shipmentBooking.findFees")
     public List<ShipmentFeeDto> findFees(@Parameter(description = "订舱单ID") @RequestParam Long bookingId) {

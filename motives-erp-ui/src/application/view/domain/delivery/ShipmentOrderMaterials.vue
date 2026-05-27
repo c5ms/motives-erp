@@ -1,5 +1,5 @@
 <template>
-  <app-panel title="物料出货">
+  <app-panel title="物料出货明细">
     <template #buttons>
       <el-button :disabled="!canAdd" :icon="Plus" type="primary" size="small" @click="handleOpenContractDialog">添加物料</el-button>
     </template>
@@ -8,125 +8,124 @@
       已存在出口单，禁止添加物料出货，请联系关务退单
     </el-alert>
 
-    <el-table :data="materials" border height="300" row-key="id" show-overflow-tooltip>
+    <div class="mb-2 p-3 bg-blue-50 rounded text-sm">
+      <span class="text-gray-600">已添加</span>
+      <span class="text-blue-600 font-medium mx-1">{{ materials.length }}</span>
+      <span class="text-gray-600">条物料出货</span>
+      <span class="mx-2 text-gray-300">|</span>
+      <span class="text-gray-600">合计出货数量</span>
+      <span class="text-blue-600 font-medium mx-1">{{ formatNumber(totalExportQuantity) }}</span>
+      <span class="mx-2 text-gray-300">|</span>
+      <span class="text-gray-600">合计毛重</span>
+      <span class="text-blue-600 font-medium mx-1">{{ formatNumber(totalGrossWeight) }} KG</span>
+    </div>
+
+    <el-table :data="materials" :row-class-name="getRowClassName" border height="300" row-key="id" show-overflow-tooltip>
       <el-table-column label="批次号" prop="materialBatch.id" width="100" align="center">
         <template #default="{ row }">
           <span>{{ row.materialBatch?.id || '-' }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="物料" prop="material.name" width="150">
+      <el-table-column label="合同编号" width="100">
+        <template #default="{ row }">
+          <span>{{ row.purchaseOrder?.no || '-' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="物料" prop="material.name" width="120">
         <template #default="{ row }">
           <span>{{ row.material?.name || '-' }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="供应商" prop="supplier.shortName" width="150">
+      <el-table-column label="物料编码" width="100">
+        <template #default="{ row }">
+          <span>{{ row.material?.code || '-' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="供应商" prop="supplier.shortName" width="100">
         <template #default="{ row }">
           <span>{{ row.supplier?.shortName || row.supplier?.name || '-' }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="出口数量" prop="exportQuantity" width="100" align="right">
+      <el-table-column label="款式" width="80">
         <template #default="{ row }">
-          <span>{{ formatNumber(row.exportQuantity) }}</span>
+          <span>{{ row.style?.name || '-' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="订单编号" width="100">
+        <template #default="{ row }">
+          <span>{{ row.bulkOrderNo || row.bulkOrder?.no || '-' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="工厂" width="100">
+        <template #default="{ row }">
+          <span>{{ row.factoryName || row.receiveFactory?.name || '-' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="出货数量" prop="exportQuantity" width="100" align="right">
+        <template #default="{ row }">
+          <el-input v-if="editingIds.includes(row.id)" v-model="row.exportQuantity" type="number" size="small" style="width: 100%" />
+          <span v-else>{{ formatNumber(row.exportQuantity) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="毛重(KG)" prop="totalGrossWeight" width="100" align="right">
         <template #default="{ row }">
-          <span>{{ formatNumber(row.totalGrossWeight) }}</span>
+          <el-input v-if="editingIds.includes(row.id)" v-model="row.totalGrossWeight" type="number" size="small" style="width: 100%" />
+          <span v-else>{{ formatNumber(row.totalGrossWeight) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="净重(KG)" prop="totalNetWeight" width="100" align="right">
         <template #default="{ row }">
-          <span>{{ formatNumber(row.totalNetWeight) }}</span>
+          <el-input v-if="editingIds.includes(row.id)" v-model="row.totalNetWeight" type="number" size="small" style="width: 100%" />
+          <span v-else>{{ formatNumber(row.totalNetWeight) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="体积(M³)" prop="totalVolume" width="100" align="right">
         <template #default="{ row }">
-          <span>{{ formatNumber(row.totalVolume) }}</span>
+          <el-input v-if="editingIds.includes(row.id)" v-model="row.totalVolume" type="number" size="small" style="width: 100%" />
+          <span v-else>{{ formatNumber(row.totalVolume) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="件数" prop="totalPackages" width="80" align="right">
         <template #default="{ row }">
-          <span>{{ formatNumber(row.totalPackages) }}</span>
+          <el-input v-if="editingIds.includes(row.id)" v-model="row.totalPackages" type="number" size="small" style="width: 100%" />
+          <span v-else>{{ formatNumber(row.totalPackages) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="包装方式" prop="packagingMethod" width="100">
         <template #default="{ row }">
-          <span>{{ row.packagingMethod || '-' }}</span>
+          <el-input v-if="editingIds.includes(row.id)" v-model="row.packagingMethod" size="small" style="width: 100%" />
+          <span v-else>{{ row.packagingMethod || '-' }}</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" width="120" align="center" fixed="right">
         <template #default="{ row }">
-          <el-button-group>
-            <el-button :disabled="row.exportOrderId != null" :icon="Edit" circle size="small" @click="handleEdit(row)" />
-            <el-button :disabled="row.exportOrderId != null" :icon="Delete" circle size="small" type="danger" @click="handleRemove(row)" />
-          </el-button-group>
+          <template v-if="editingIds.includes(row.id)">
+            <el-button :loading="row._saving" size="small" text type="primary" @click="handleSave(row)">保存</el-button>
+            <el-button size="small" text @click="handleCancelEdit(row)">取消</el-button>
+          </template>
+          <template v-else>
+            <el-button :disabled="row.exportOrderId != null" size="small" text type="primary" @click="handleStartEdit(row)">编辑</el-button>
+            <el-button :disabled="row.exportOrderId != null" size="small" text type="danger" @click="handleRemove(row)">移除</el-button>
+          </template>
         </template>
       </el-table-column>
     </el-table>
-
-    <div class="mt-2 text-sm text-gray-500">
-      已添加 {{ materials.length }} 条物料出货
-    </div>
   </app-panel>
 
-  <purchase-order-select-dialog v-model="contractDialogVisible" :effective-only="true" @change="handleSelectContract" />
-
-  <purchase-order-entry-select-dialog
-    v-model="entryDialogVisible"
-    :contract="selectedContract"
-    :entries="contractEntries"
-    :loading="isAdding"
-    @confirm="handleConfirmAdd"
-    @cancel="handleCloseEntryDialog"
-  />
-
-  <el-dialog v-model="editDialogVisible" append-to-body title="编辑物料出货信息" width="600px">
-    <el-form ref="editFormRef" :model="editForm" label-width="8em" class="pr-8">
-      <div class="grid grid-cols-2 gap-4">
-        <el-form-item label="出口数量" prop="exportQuantity">
-          <el-input-number v-model="editForm.exportQuantity" :min="0" :precision="2" style="width: 100%" />
-        </el-form-item>
-        <el-form-item label="总毛重" prop="totalGrossWeight">
-          <el-input-number v-model="editForm.totalGrossWeight" :min="0" :precision="2" style="width: 100%" />
-        </el-form-item>
-        <el-form-item label="总净重" prop="totalNetWeight">
-          <el-input-number v-model="editForm.totalNetWeight" :min="0" :precision="2" style="width: 100%" />
-        </el-form-item>
-        <el-form-item label="总体积" prop="totalVolume">
-          <el-input-number v-model="editForm.totalVolume" :min="0" :precision="2" style="width: 100%" />
-        </el-form-item>
-        <el-form-item label="总件数" prop="totalPackages">
-          <el-input-number v-model="editForm.totalPackages" :min="0" :precision="0" style="width: 100%" />
-        </el-form-item>
-        <el-form-item label="包装方式" prop="packagingMethod">
-          <el-input v-model="editForm.packagingMethod" />
-        </el-form-item>
-      </div>
-    </el-form>
-
-    <template #footer>
-      <el-button @click="editDialogVisible = false">取消</el-button>
-      <el-button :loading="isUpdating" type="primary" @click="handleConfirmEdit">确认</el-button>
-    </template>
-  </el-dialog>
+  <add-material-shipment-dialog v-model="addDialogVisible" :loading="isAdding" @confirm="handleConfirmAdd" @cancel="handleCloseAddDialog" />
 </template>
 
 <script lang="ts" setup>
-import { computed, onMounted, ref, useTemplateRef, watch } from 'vue';
-import { Delete, Edit, Plus } from '@element-plus/icons-vue';
-import type { FormInstance } from 'element-plus';
+import { computed, onMounted, ref, watch } from 'vue';
+import { Plus } from '@element-plus/icons-vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
-import PurchaseOrderSelectDialog from '@/application/view/support/select/PurchaseOrderSelectDialog.vue';
-import PurchaseOrderEntrySelectDialog from '@/application/view/support/select/PurchaseOrderEntrySelectDialog.vue';
+import AddMaterialShipmentDialog from '@/application/view/support/select/AddMaterialShipmentDialog.vue';
 import utils from '@/framework/util/Utils';
 import notifier from '@/framework/util/Notifier';
 import { useLoading } from '@/framework/util/UseLoading';
 import shipmentOrderApi from '@/application/api/shipmentOrderApi';
-import purchaseOrderApi from '@/application/api/purchaseOrderApi';
 import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
 import type { MaterialShipmentDto } from '@/application/model/dto/MaterialShipmentDto';
-import type { PurchaseOrderDto } from '@/application/model/dto/PurchaseOrderDto';
-import type { PurchaseOrderEntryDto } from '@/application/model/dto/PurchaseOrderEntryDto';
 import type { AddMaterialFromContractCommand, MaterialItem } from '@/application/model/command/AddMaterialFromContractCommand';
 import type { UpdateMaterialShipmentCommand } from '@/application/model/command/UpdateMaterialShipmentCommand';
 
@@ -141,28 +140,11 @@ const emits = defineEmits<{
 
 const loading = useLoading();
 const isAdding = ref(false);
-const isUpdating = ref(false);
 
 const materials = ref<MaterialShipmentDto[]>([]);
-const contractDialogVisible = ref(false);
-const entryDialogVisible = ref(false);
-const editDialogVisible = ref(false);
-
-const selectedContract = ref<PurchaseOrderDto | null>(null);
-const contractEntries = ref<PurchaseOrderEntryDto[]>([]);
-const editingMaterial = ref<MaterialShipmentDto | null>(null);
-
-const editFormRef = useTemplateRef<FormInstance>('editFormRef');
-
-const editForm = ref<UpdateMaterialShipmentCommand>({
-  id: undefined,
-  exportQuantity: undefined,
-  totalGrossWeight: undefined,
-  totalNetWeight: undefined,
-  totalVolume: undefined,
-  totalPackages: undefined,
-  packagingMethod: undefined,
-});
+const addDialogVisible = ref(false);
+const editingIds = ref<number[]>([]);
+const originalData = ref<Map<number, MaterialShipmentDto>>(new Map());
 
 const canAdd = computed(() => {
   if (props.order?.hasExportOrder) {
@@ -175,8 +157,22 @@ const hasExportOrder = computed(() => {
   return props.order?.hasExportOrder === true;
 });
 
+const totalExportQuantity = computed(() => {
+  return materials.value.reduce((sum, m) => sum + (m.exportQuantity || 0), 0);
+});
+
+const totalGrossWeight = computed(() => {
+  return materials.value.reduce((sum, m) => sum + (m.totalGrossWeight || 0), 0);
+});
+
 const formatNumber = (val?: number | null) => (val != null ? utils.formatter.number(val, { digits: 2 }) : '-');
-const formatMoney = (val?: number | null) => (val != null ? utils.formatter.money(val) : '-');
+
+const getRowClassName = ({ row }: { row: MaterialShipmentDto }) => {
+  if (row.exportOrderId != null) {
+    return 'row-exported';
+  }
+  return '';
+};
 
 const load = async () => {
   if (!props.orderId) {
@@ -192,28 +188,11 @@ const load = async () => {
 };
 
 const handleOpenContractDialog = () => {
-  contractDialogVisible.value = true;
+  addDialogVisible.value = true;
 };
 
-const handleSelectContract = async (contract: PurchaseOrderDto | null) => {
-  if (!contract) {
-    return;
-  }
-  selectedContract.value = contract;
-  contractDialogVisible.value = false;
-
-  try {
-    loading.startLoading();
-    contractEntries.value = await purchaseOrderApi.listEntries(contract.id!);
-    entryDialogVisible.value = true;
-  } finally {
-    loading.finishLoading();
-  }
-};
-
-const handleCloseEntryDialog = () => {
-  selectedContract.value = null;
-  contractEntries.value = [];
+const handleCloseAddDialog = () => {
+  addDialogVisible.value = false;
 };
 
 const handleConfirmAdd = async (items: MaterialItem[]) => {
@@ -226,8 +205,7 @@ const handleConfirmAdd = async (items: MaterialItem[]) => {
     isAdding.value = true;
     await shipmentOrderApi.addMaterialsFromContract(command);
     await load();
-    entryDialogVisible.value = false;
-    handleCloseEntryDialog();
+    addDialogVisible.value = false;
     notifier.messageSuccess('添加成功');
   } catch (error) {
     notifier.messageError('添加失败: ' + (error as Error).message);
@@ -236,9 +214,22 @@ const handleConfirmAdd = async (items: MaterialItem[]) => {
   }
 };
 
-const handleEdit = (material: MaterialShipmentDto) => {
-  editingMaterial.value = material;
-  editForm.value = {
+const handleStartEdit = (material: MaterialShipmentDto) => {
+  originalData.value.set(material.id!, { ...material });
+  editingIds.value = [...editingIds.value, material.id!];
+};
+
+const handleCancelEdit = (material: MaterialShipmentDto) => {
+  const original = originalData.value.get(material.id!);
+  if (original) {
+    Object.assign(material, original);
+    originalData.value.delete(material.id!);
+  }
+  editingIds.value = editingIds.value.filter(id => id !== material.id);
+};
+
+const handleSave = async (material: MaterialShipmentDto) => {
+  const command: UpdateMaterialShipmentCommand = {
     id: material.id,
     exportQuantity: material.exportQuantity,
     totalGrossWeight: material.totalGrossWeight,
@@ -247,24 +238,17 @@ const handleEdit = (material: MaterialShipmentDto) => {
     totalPackages: material.totalPackages,
     packagingMethod: material.packagingMethod,
   };
-  editDialogVisible.value = true;
-};
-
-const handleConfirmEdit = async () => {
-  if (!editingMaterial.value) {
-    return;
-  }
 
   try {
-    isUpdating.value = true;
-    await shipmentOrderApi.updateMaterialExports(editForm.value);
-    await load();
-    editDialogVisible.value = false;
-    notifier.messageSuccess('更新成功');
+    (material as any)._saving = true;
+    await shipmentOrderApi.updateMaterialExports(command);
+    originalData.value.delete(material.id!);
+    editingIds.value = editingIds.value.filter(id => id !== material.id);
+    notifier.messageSuccess('保存成功');
   } catch (error) {
-    notifier.messageError('更新失败: ' + (error as Error).message);
+    notifier.messageError('保存失败: ' + (error as Error).message);
   } finally {
-    isUpdating.value = false;
+    (material as any)._saving = false;
   }
 };
 

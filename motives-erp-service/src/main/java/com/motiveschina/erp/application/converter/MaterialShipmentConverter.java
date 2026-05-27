@@ -42,7 +42,14 @@ public class MaterialShipmentConverter {
             }).orElse(null))
             .setContractId(contract != null ? contract.getId() : null)
             .setPurchaseOrder(Optional.ofNullable(contract).map(c -> modelMapper.map(c, PurchaseOrderVo.class)).orElse(null))
-            .setBulkOrder(Optional.ofNullable(shipment.getBulkOrderId()).flatMap(bulkOrderRepository::findById).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null))
+            .setBulkOrderId(shipment.getBulkOrder() != null ? shipment.getBulkOrder().getId() : null)
+            .setBulkOrder(Optional.ofNullable(shipment.getBulkOrder()).map(o -> {
+                var vo = modelMapper.map(o, BulkOrderVo.class);
+                vo.setNo(o.getNo());
+                return vo;
+            }).orElse(null))
+            .setBulkOrderNo(shipment.getBulkOrder() != null && shipment.getBulkOrder().getNo() != null
+                ? shipment.getBulkOrder().getNo().toString() : null)
             .setShipmentOrderId(shipment.getShipmentOrderId())
             .setShipmentOrder(Optional.ofNullable(shipment.getShipmentOrderId())
                 .flatMap(shipmentOrderRepository::findById)

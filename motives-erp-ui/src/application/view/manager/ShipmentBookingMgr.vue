@@ -178,7 +178,7 @@ const query = async (reset: boolean = false) => {
       deliveryDateRange.value = null;
     }
     grid.startLoading();
-    const result = await shipmentBookingApi.query(params.query, grid.page);
+    const result = await shipmentBookingApi.query(params.query, grid.pagination);
     grid.updatePage(result);
   } finally {
     grid.finishLoading();

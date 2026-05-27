@@ -1,9 +1,11 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.command.PurchaseOrderUpdateClauseCommand;
+import com.motiveschina.erp.application.model.dto.AvailableScheduleDto;
 import com.motiveschina.erp.application.model.dto.PurchaseOrderDto;
 import com.motiveschina.erp.application.model.dto.PurchaseOrderEntryDto;
 import com.motiveschina.erp.application.model.dto.PurchaseScheduleDto;
+import com.motiveschina.erp.application.model.query.AvailableScheduleQuery;
 import com.motiveschina.erp.application.model.query.PurchaseOrderQuery;
 import com.motiveschina.erp.application.service.PurchaseOrderService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -97,6 +99,14 @@ public class PurchaseOrderController {
     @GetMapping("PurchaseOrder.listEntries")
     public List<PurchaseOrderEntryDto> listEntries(@Parameter(description = "合同 ID") @RequestParam Long contractId) {
         return materialPurchaseContractService.listEntries(contractId);
+    }
+
+    @Operation(summary = "查询可出货的采购计划列表")
+    @GetMapping("PurchaseOrder.queryAvailableSchedulesForShipment")
+    public PageResult<AvailableScheduleDto> queryAvailableSchedulesForShipment(@ParameterObject AvailableScheduleQuery query,
+                                                                                @ParameterObject @PageableDefault(sort = "id", size = 50, direction = Sort.Direction.DESC) Pageable pageable) {
+        var result = materialPurchaseContractService.queryAvailableSchedulesForShipment(query, pageable);
+        return PageResult.of(result.getContent(), result.getTotalElements());
     }
 
     @Operation(summary = "查询可做合同的物料采购计划")

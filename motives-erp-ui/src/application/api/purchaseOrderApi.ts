@@ -1,6 +1,8 @@
 import client from '@/framework/util/apiClient.ts';
 import type { PurchaseOrderQuery } from '@/application/model/query/PurchaseOrderQuery.ts';
+import type { AvailableScheduleQuery } from '@/application/model/query/AvailableScheduleQuery.ts';
 import type { PurchaseOrderDto } from '@/application/model/dto/PurchaseOrderDto.ts';
+import type { AvailableScheduleDto } from '@/application/model/dto/AvailableScheduleDto.ts';
 import type { PurchaseScheduleDto } from '@/application/model/dto/PurchaseScheduleDto';
 import type { PurchaseOrderEntryDto } from '@/application/model/dto/PurchaseOrderEntryDto.ts';
 import type { PurchaseOrderFeeDto } from '@/application/model/dto/PurchaseOrderFeeDto';
@@ -86,6 +88,10 @@ const purchaseOrderApi = {
 
   deleteFee(contractId: number, feeId: number) {
     return client.post(`PurchaseOrder.deleteContractFee?contractId=${contractId}&feeId=${feeId}`);
+  },
+
+  queryAvailableSchedulesForShipment(params: AvailableScheduleQuery, page: PageQuery) {
+    return client.get<PageResult<AvailableScheduleDto>>('PurchaseOrder.queryAvailableSchedulesForShipment', { ...params, ...page });
   },
 };
 

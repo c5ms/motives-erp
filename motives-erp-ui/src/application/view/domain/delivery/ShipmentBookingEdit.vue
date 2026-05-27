@@ -146,7 +146,7 @@ import BizDictionary from '@/application/dictionary/BizDictionary.ts';
 import shipmentBookingApi from '@/application/api/shipmentBookingApi.ts';
 import type { ShipmentBookingDto } from '@/application/model/dto/ShipmentBookingDto';
 
-const props = defineProps<{ id: number }>();
+const props = defineProps<{ id: string }>();
 const emit = defineEmits<{ deleted: [] }>();
 
 const formRef = useTemplateRef<FormInstance>('formRef');

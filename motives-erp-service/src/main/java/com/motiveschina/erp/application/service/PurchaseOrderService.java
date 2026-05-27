@@ -10,10 +10,13 @@ import com.motiveschina.erp.application.manager.ReviewManager;
 import com.motiveschina.erp.application.manager.PurchaseManager;
 import com.motiveschina.erp.application.model.command.PurchaseOrderUpdateClauseCommand;
 import com.motiveschina.erp.application.model.dto.*;
+import com.motiveschina.erp.application.model.query.AvailableScheduleQuery;
 import com.motiveschina.erp.application.model.query.PurchaseOrderQuery;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.purchase.order.*;
+import com.motiveschina.erp.domain.purchase.schedule.PurchaseSchedule;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleRepository;
+import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleStatus;
 import com.motiveschina.erp.domain.sys.clause.ClauseRepository;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
@@ -90,6 +93,18 @@ public class PurchaseOrderService {
         var contract = materialPurchaseContractRepository.require(contractId);
         var entries = materialPurchaseContractEntryRepository.findByPurchaseOrder_Id(contract.getId());
         return entries.stream().map(purchaseOrderConverter::toEntryDto).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public Page<AvailableScheduleDto> queryAvailableSchedulesForShipment(AvailableScheduleQuery query, Pageable pageable) {
+        var spec = Specifications.query(PurchaseSchedule.class)
+            .and((root, q, builder) -> builder.equal(root.get(PurchaseSchedule.Fields.status), PurchaseScheduleStatus.CONTRACT_EFFECTIVE))
+            .and(StringUtils.isNotBlank(query.getContractNo()), (root, q, builder) -> builder.like(root.get(PurchaseSchedule.Fields.purchaseOrder).get(PurchaseOrder.Fields.no).as(String.class), "%" + query.getContractNo() + "%"))
+            .and(StringUtils.isNotBlank(query.getMaterialName()), (root, q, builder) -> builder.like(root.get(PurchaseSchedule.Fields.material).get("invoiceName"), "%" + query.getMaterialName() + "%"))
+            .and(Objects.nonNull(query.getSupplierId()), (root, q, builder) -> builder.equal(root.get(PurchaseSchedule.Fields.supplier).get(AbstractDomainRoot.Fields.id), query.getSupplierId()))
+            .and(StringUtils.isNotBlank(query.getBulkOrderNo()), (root, q, builder) -> builder.like(root.get(PurchaseSchedule.Fields.bulkOrder).get("no").as(String.class), "%" + query.getBulkOrderNo() + "%"))
+            .getSpec();
+        return materialPurchaseScheduleRepository.findAll(spec, pageable).map(materialPurchaseScheduleConverter::toAvailableScheduleDto);
     }
 
     @Transactional(readOnly = true)

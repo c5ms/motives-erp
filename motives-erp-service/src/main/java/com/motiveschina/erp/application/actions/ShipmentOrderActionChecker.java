@@ -20,9 +20,12 @@ public class ShipmentOrderActionChecker extends AbstractActionChecker<ShipmentOr
         return new ShipmentOrderAction()
             .setEdit(Allow.allowWhen(isDraft, "只有草稿状态可编辑"))
             .setDelete(Allow.allowWhen(isDraft, "只有草稿状态可删除"))
-            .setEffect(Allow.allowWhen(isDraft, "只有草稿状态可生效"))
+            .setSubmit(Allow.allowWhen(isDraft, "只有草稿状态可提交生效"))
             .setShip(Allow.allowWhen(isEffective, "只有生效状态可出运"))
             .setRevoke(Allow.allowWhen(canRevoke, "只有生效或已出运状态可撤销"))
-            .setEditGoods(Allow.allowWhen(isDraft, "只有草稿状态可编辑货物明细"));
+            .setEditEstimatedGoods(Allow.allowWhen(isDraft, "只有草稿状态可编辑预计数据"))
+            .setEditActualGoods(Allow.allowWhen(isEffective, "只有生效状态可编辑实际数据"))
+            .setEditStockInfo(Allow.allowWhen(isEffective, "只有生效状态可编辑库存信息"))
+            .setMarkShipped(Allow.allowWhen(isEffective, "只有生效状态可标记已发货"));
     }
 }

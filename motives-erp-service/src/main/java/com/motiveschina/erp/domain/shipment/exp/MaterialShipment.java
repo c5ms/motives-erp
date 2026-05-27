@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.shipment.exp;
 
+import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlHead;
 import com.motiveschina.erp.domain.material.receive.MaterialBatch;
@@ -43,8 +44,9 @@ public class MaterialShipment extends AbstractDomainRoot {
     @JoinColumn(name = "purchase_order_id")
     private PurchaseOrder purchaseOrder;
 
-    @Column(name = "bulk_order_id")
-    private Long bulkOrderId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "bulk_order_id")
+    private BulkOrder bulkOrder;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")

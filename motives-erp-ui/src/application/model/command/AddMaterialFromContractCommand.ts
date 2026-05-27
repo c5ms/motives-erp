@@ -4,7 +4,7 @@ export interface AddMaterialFromContractCommand {
 }
 
 export interface MaterialItem {
-  purchaseOrderEntryId?: number;
+  purchaseScheduleId?: number;
   exportQuantity?: number;
   totalGrossWeight?: number;
   totalNetWeight?: number;

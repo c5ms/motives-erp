@@ -229,18 +229,28 @@ public class ExportOrder extends AbstractDomainRoot {
     public void determineBusinessMode() {
         var seller = this.seller;
         var buyer = this.buyer;
+        var shipmentOrder = this.shipmentOrder;
 
         if (this.goodType == GoodType.MATERIAL) {
+            // 物料类型：国内卖方 + 国外买方
             if (seller != null && seller.isDomestic() && buyer != null && buyer.isOverseas()) {
-                this.businessMode = BusinessMode.DOMESTIC_PURCHASE_EXPORT;
+                // 根据收货方类型区分：工厂收货=生产用途，客户收货=销售用途
+                var consigneeType = shipmentOrder != null ? shipmentOrder.getConsigneeType() : null;
+                if (consigneeType == ConsigneeType.FACTORY) {
+                    this.businessMode = BusinessMode.MATERIAL_EXPORT_FOR_PRODUCTION;
+                } else {
+                    this.businessMode = BusinessMode.MATERIAL_EXPORT_FOR_SALE;
+                }
                 return;
             }
         } else {
+            // 成衣类型：根据卖方地域区分
             boolean sellerOverseas = seller != null && Boolean.TRUE.equals(seller.getIsOverseas());
-            this.businessMode = sellerOverseas ? BusinessMode.OVERSEAS_SHIPMENT : BusinessMode.DOMESTIC_SHIPMENT;
+            this.businessMode = sellerOverseas ? BusinessMode.OVERSEAS_BULK_DELIVERY : BusinessMode.DOMESTIC_BULK_EXPORT;
             return;
         }
 
-        this.businessMode = BusinessMode.OTHER;
+        // 其他场景不设置业务模式（无法归类）
+        this.businessMode = null;
     }
 }

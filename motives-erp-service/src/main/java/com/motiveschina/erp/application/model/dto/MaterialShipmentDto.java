@@ -56,6 +56,12 @@ public class MaterialShipmentDto {
     @Schema(description = "大货订单", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkOrderVo bulkOrder;
 
+    @Schema(description = "大货订单ID")
+    private Long bulkOrderId;
+
+    @Schema(description = "大货订单编号")
+    private String bulkOrderNo;
+
     @Schema(description = "所属客户", accessMode = Schema.AccessMode.READ_ONLY)
     private CustomerVo customer;
 
