@@ -1,12 +1,12 @@
-import type { SystemGroupVo } from '../vo/SystemGroupVo';
+import type { DingDeptVo } from '../vo/DingDeptVo';
 
 export interface SystemGroupDto {
   id?: number;
   version?: number;
   code?: string;
   name?: string;
-  deptIds?: number[];
-  depts?: Array<{ deptId?: number; name?: string }>;
+  deptId?: number;
+  dept?: DingDeptVo;
   createdBy?: number;
   autoCreated?: boolean;
   active?: boolean;

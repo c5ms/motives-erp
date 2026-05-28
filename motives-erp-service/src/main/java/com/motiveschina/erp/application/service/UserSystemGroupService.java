@@ -9,7 +9,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -20,25 +19,28 @@ public class UserSystemGroupService {
 
     @Transactional(rollbackFor = Exception.class)
     public UserSystemGroupDto set(UserSystemGroupDto dto) {
-        var existing = userSystemGroupRepository.findByUserId(dto.getUserId());
+        var userId = dto.getUserId();
+        var systemGroupIds = dto.getSystemGroupIds();
+        var validFrom = dto.getValidFrom() != null ? dto.getValidFrom() : LocalDate.now();
+        var validTo = dto.getValidTo();
 
-        if (existing.isPresent()) {
-            var entity = existing.get();
-            entity.setSystemGroupId(dto.getSystemGroupId());
-            entity.setValidFrom(dto.getValidFrom() != null ? dto.getValidFrom() : LocalDate.now());
-            entity.setValidTo(dto.getValidTo());
-            userSystemGroupRepository.save(entity);
-            return userSystemGroupConverter.toDto(entity);
+        userSystemGroupRepository.deleteByUserId(userId);
+
+        if (systemGroupIds == null || systemGroupIds.isEmpty()) {
+            return null;
         }
 
-        var entity = new UserSystemGroup();
-        entity.setUserId(dto.getUserId());
-        entity.setSystemGroupId(dto.getSystemGroupId());
-        entity.setValidFrom(dto.getValidFrom() != null ? dto.getValidFrom() : LocalDate.now());
-        entity.setValidTo(dto.getValidTo());
+        for (var systemGroupId : systemGroupIds) {
+            var entity = new UserSystemGroup();
+            entity.setUserId(userId);
+            entity.setSystemGroupId(systemGroupId);
+            entity.setValidFrom(validFrom);
+            entity.setValidTo(validTo);
+            userSystemGroupRepository.save(entity);
+        }
 
-        userSystemGroupRepository.save(entity);
-        return userSystemGroupConverter.toDto(entity);
+        var entities = userSystemGroupRepository.findByUserId(userId);
+        return userSystemGroupConverter.toDto(entities);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -47,7 +49,9 @@ public class UserSystemGroupService {
     }
 
     @Transactional(readOnly = true)
-    public Optional<UserSystemGroupDto> getByUserId(Long userId) {
-        return userSystemGroupRepository.findByUserId(userId).map(userSystemGroupConverter::toDto);
+    public UserSystemGroupDto getByUserId(Long userId) {
+        var entities = userSystemGroupRepository.findByUserId(userId);
+        if (entities.isEmpty()) return null;
+        return userSystemGroupConverter.toDto(entities);
     }
 }

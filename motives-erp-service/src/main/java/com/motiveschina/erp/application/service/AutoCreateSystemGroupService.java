@@ -15,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -36,54 +36,50 @@ public class AutoCreateSystemGroupService {
             dingDeptIds = Collections.singletonList(dingUser.getDeptId());
         }
 
-        var userSystemGroupOpt = userSystemGroupRepository.findByUserId(userId);
-
-        if (userSystemGroupOpt.isPresent()) {
+        var existingAuths = userSystemGroupRepository.findByUserId(userId);
+        if (!existingAuths.isEmpty()) {
             return;
         }
 
-        var existingGroup = findMatchingSystemGroup(dingDeptIds);
-        if (existingGroup != null) {
-            var userSystemGroup = new UserSystemGroup();
-            userSystemGroup.setUserId(userId);
-            userSystemGroup.setSystemGroupId(existingGroup.getId());
-            userSystemGroup.setValidFrom(LocalDate.now());
-            userSystemGroup.setValidTo(null);
-            userSystemGroupRepository.save(userSystemGroup);
-            return;
+        var validFrom = LocalDate.now();
+        for (var deptId : dingDeptIds) {
+            var existingGroup = findMatchingSystemGroup(deptId);
+            if (existingGroup != null) {
+                var userSystemGroup = new UserSystemGroup();
+                userSystemGroup.setUserId(userId);
+                userSystemGroup.setSystemGroupId(existingGroup.getId());
+                userSystemGroup.setValidFrom(validFrom);
+                userSystemGroup.setValidTo(null);
+                userSystemGroupRepository.save(userSystemGroup);
+            } else {
+                var dingDept = dingDeptRepository.findByDeptId(deptId).orElse(null);
+                var groupName = dingDept != null ? dingDept.getName() : "未知部门";
+
+                var systemGroup = new SystemGroup();
+                systemGroup.setCode("AUTO_" + deptId);
+                systemGroup.setName(groupName);
+                systemGroup.setDeptId(deptId);
+                systemGroup.setCreatedBy(-1L);
+                systemGroup.setAutoCreated(true);
+                systemGroup.setActive(true);
+
+                systemGroupRepository.save(systemGroup);
+
+                var userSystemGroup = new UserSystemGroup();
+                userSystemGroup.setUserId(userId);
+                userSystemGroup.setSystemGroupId(systemGroup.getId());
+                userSystemGroup.setValidFrom(validFrom);
+                userSystemGroup.setValidTo(null);
+
+                userSystemGroupRepository.save(userSystemGroup);
+            }
         }
-
-        var deptNames = dingDeptIds.stream()
-            .map(deptId -> dingDeptRepository.findByDeptId(deptId)
-                .map(DingDept::getName)
-                .orElse("未知部门"))
-            .collect(Collectors.toList());
-
-        var groupName = String.join("+", deptNames);
-
-        var systemGroup = new SystemGroup();
-        systemGroup.setCode("AUTO_" + System.currentTimeMillis());
-        systemGroup.setName(groupName);
-        systemGroup.setDeptIds(dingDeptIds);
-        systemGroup.setCreatedBy(-1L);
-        systemGroup.setAutoCreated(true);
-        systemGroup.setActive(true);
-
-        systemGroupRepository.save(systemGroup);
-
-        var userSystemGroup = new UserSystemGroup();
-        userSystemGroup.setUserId(userId);
-        userSystemGroup.setSystemGroupId(systemGroup.getId());
-        userSystemGroup.setValidFrom(LocalDate.now());
-        userSystemGroup.setValidTo(null);
-
-        userSystemGroupRepository.save(userSystemGroup);
     }
 
-    private SystemGroup findMatchingSystemGroup(List<Long> deptIds) {
+    private SystemGroup findMatchingSystemGroup(Long deptId) {
         var allGroups = systemGroupRepository.findByActiveTrue();
         for (var group : allGroups) {
-            if (group.getDeptIds().equals(deptIds)) {
+            if (Objects.equals(group.getDeptId(), deptId)) {
                 return group;
             }
         }
@@ -92,9 +88,9 @@ public class AutoCreateSystemGroupService {
 
     @Transactional(readOnly = true)
     public List<DeptInfoVo> getAccessibleDeptList(Long userId) {
-        var userSystemGroupOpt = userSystemGroupRepository.findByUserId(userId);
+        var userSystemGroups = userSystemGroupRepository.findByUserId(userId);
 
-        if (userSystemGroupOpt.isEmpty()) {
+        if (userSystemGroups.isEmpty()) {
             var dingUser = dingUserRepository.findById(userId).orElse(null);
             if (dingUser == null) return Collections.emptyList();
 
@@ -104,23 +100,24 @@ public class AutoCreateSystemGroupService {
             );
         }
 
-        var systemGroup = systemGroupRepository.findById(userSystemGroupOpt.get().getSystemGroupId()).orElse(null);
-        if (systemGroup == null) return Collections.emptyList();
-
-        return systemGroup.getDeptIds()
-            .stream()
+        return userSystemGroups.stream()
+            .map(UserSystemGroup::getSystemGroupId)
+            .map(systemGroupRepository::findById)
+            .filter(java.util.Optional::isPresent)
+            .map(java.util.Optional::get)
+            .map(SystemGroup::getDeptId)
             .map(deptId -> {
                 var dingDept = dingDeptRepository.findByDeptId(deptId).orElse(null);
                 return new DeptInfoVo(deptId, dingDept != null ? dingDept.getName() : "未知部门");
             })
-            .collect(Collectors.toList());
+            .toList();
     }
 
-@Transactional(readOnly = true)
+    @Transactional(readOnly = true)
     public List<Long> getAccessibleDeptIds(Long userId) {
-        var userSystemGroupOpt = userSystemGroupRepository.findByUserId(userId);
+        var userSystemGroups = userSystemGroupRepository.findByUserId(userId);
 
-        if (userSystemGroupOpt.isEmpty()) {
+        if (userSystemGroups.isEmpty()) {
             var dingUser = dingUserRepository.findById(userId).orElse(null);
             if (dingUser == null) return Collections.emptyList();
 
@@ -128,10 +125,13 @@ public class AutoCreateSystemGroupService {
             return dingDeptIds != null && !dingDeptIds.isEmpty() ? dingDeptIds : Collections.singletonList(dingUser.getDeptId());
         }
 
-        var systemGroup = systemGroupRepository.findById(userSystemGroupOpt.get().getSystemGroupId()).orElse(null);
-        if (systemGroup == null) return Collections.emptyList();
-
-        return systemGroup.getDeptIds();
+        return userSystemGroups.stream()
+            .map(UserSystemGroup::getSystemGroupId)
+            .map(systemGroupRepository::findById)
+            .filter(java.util.Optional::isPresent)
+            .map(java.util.Optional::get)
+            .map(SystemGroup::getDeptId)
+            .toList();
     }
 
     @Transactional(readOnly = true)

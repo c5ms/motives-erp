@@ -28,8 +28,8 @@
           <el-table-column label="职位" prop="position" width="150" />
           <el-table-column label="系统组织架构" min-width="200">
             <template #default="{ row }">
-              <span v-if="row.systemGroupName">
-                [{{ row.systemGroupCode || '-' }}] {{ row.systemGroupName }}
+              <span v-if="row.systemGroupNames">
+                {{ row.systemGroupNames }}
               </span>
               <el-tag v-else type="info" size="small">未授权</el-tag>
             </template>
@@ -50,12 +50,12 @@
       </template>
     </app-grid-view>
 
-    <app-editor-window :editor="editor" title="设置系统组织架构授权" width="500px">
+    <app-editor-window :editor="editor" title="设置系统组织架构授权" width="600px">
       <app-editor-view :editor="editor" @save="save">
         <template #buttons>
           <el-button :loading="editor.isLoading" type="primary" @click="save">保存</el-button>
           <el-button :loading="editor.isLoading" @click="editor.close()">取消</el-button>
-          <el-button v-if="editor.data?.systemGroupId" :loading="editor.isLoading" type="danger" @click="handleDeleteAuth">取消授权</el-button>
+          <el-button v-if="(editor.data?.systemGroupIds?.length ?? 0) > 0" :loading="editor.isLoading" type="danger" @click="handleDeleteAuth">取消授权</el-button>
         </template>
         <template #default>
           <el-form ref="formRef" :model="editor.data" label-width="10em" @submit.prevent>
@@ -68,12 +68,21 @@
                 <el-input :value="editor.data?.departmentName" disabled />
               </el-form-item>
               <el-divider content-position="left">授权设置</el-divider>
-              <el-form-item :rules="[{ required: true, message: '请选择系统组织架构' }]" label="系统组织架构" prop="systemGroupId">
-                <el-select v-model="editor.data.systemGroupId" clearable filterable placeholder="请选择系统组织架构" style="width: 100%">
+              <el-form-item :rules="[{ required: true, message: '请选择系统组织架构' }]" label="系统组织架构" prop="systemGroupIds">
+                <el-select
+                  v-model="editor.data.systemGroupIds"
+                  multiple
+                  clearable
+                  filterable
+                  collapse-tags
+                  collapse-tags-tooltip
+                  placeholder="请选择系统组织架构（可多选）"
+                  style="width: 100%"
+                >
                   <el-option v-for="group in systemGroupList" :key="group.id" :label="group.name" :value="group.id">
                     <span>[{{ group.code }}] {{ group.name }}</span>
                     <span style="color: #8492a6; font-size: 12px; margin-left: 8px">
-                      ({{ group.depts?.map(d => d.name).join(', ') || '无部门' }})
+                      ({{ group.dept?.name || '无部门' }})
                     </span>
                   </el-option>
                 </el-select>
@@ -144,9 +153,8 @@ const handleSetSystemGroup = async (row: DingUserDto) => {
     id: row.id,
     name: row.name,
     departmentName: row.departmentName,
-    systemGroupId: row.systemGroupId,
-    systemGroupCode: row.systemGroupCode,
-    systemGroupName: row.systemGroupName,
+    systemGroupIds: row.systemGroupIds || [],
+    systemGroupNames: row.systemGroupNames,
     systemGroupValidFrom: row.systemGroupValidFrom,
     systemGroupValidTo: row.systemGroupValidTo,
   })
@@ -158,7 +166,7 @@ const save = async () => {
     editor.startWriting()
     const dto: UserSystemGroupDto = {
       userId: editor.data!.id,
-      systemGroupId: editor.data!.systemGroupId,
+      systemGroupIds: editor.data!.systemGroupIds,
       validFrom: editor.data!.systemGroupValidFrom,
       validTo: editor.data!.systemGroupValidTo,
     }

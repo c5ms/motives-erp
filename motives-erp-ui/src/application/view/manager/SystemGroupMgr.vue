@@ -30,11 +30,9 @@
           <el-table-column label="#" prop="id" width="80" />
           <el-table-column label="架构编号" prop="code" width="150" />
           <el-table-column label="架构名称" prop="name" width="200" />
-          <el-table-column label="包含部门" prop="deptIds" min-width="200">
+          <el-table-column label="对应部门" prop="deptId" min-width="200">
             <template #default="{ row }">
-              <span v-if="row.depts && row.depts.length > 0">
-                {{ row.depts.map((d: any) => d.name).join(', ') }}
-              </span>
+              <span v-if="row.dept">{{ row.dept.name }}</span>
             </template>
           </el-table-column>
           <el-table-column label="是否自动创建" prop="autoCreated" align="center" width="100" :formatter="appGridFormatter.onTrue('自动创建', 'info')" />
@@ -65,15 +63,11 @@
               <el-form-item :rules="[{ required: true, message: '架构名称必填' }]" label="架构名称" prop="name">
                 <el-input v-model.trim="editor.data.name" clearable maxlength="100" />
               </el-form-item>
-              <el-form-item :rules="[{ required: true, message: '部门列表必填' }]" label="包含部门" prop="deptIds">
+              <el-form-item :rules="[{ required: true, message: '部门必填' }]" label="对应部门" prop="deptId">
                 <el-tree-select
-                  v-model="editor.data.deptIds"
+                  v-model="editor.data.deptId"
                   :data="dingDeptTree"
-                  multiple
                   clearable
-                  collapse-tags
-                  collapse-tags-tooltip
-                  max-collapse-tags="3"
                   placeholder="请选择部门"
                   check-strictly
                   :props="{ label: 'name', value: 'deptId', children: 'children' }"
@@ -117,18 +111,6 @@ const editor = useDataEditor<SystemGroupDto>()
 const params = useDataGridParams<SystemGroupQuery>({})
 const dingDeptTree = ref<DingDeptDto[]>([])
 
-const flattenDepts = (depts: DingDeptDto[]): DingDeptDto[] => {
-  const result: DingDeptDto[] = []
-  for (const dept of depts) {
-    if (!dept.children || dept.children.length === 0) {
-      result.push(dept)
-    } else {
-      result.push(...flattenDepts(dept.children))
-    }
-  }
-  return result
-}
-
 const query = async (reset = false) => {
   try {
     reset && params.reset()
@@ -149,14 +131,13 @@ const loadDingDeptList = async () => {
 }
 
 const handleCreate = () => {
-  editor.edit({ active: true, autoCreated: false, deptIds: [], code: '' })
+  editor.edit({ active: true, autoCreated: false, deptId: undefined, code: '' })
 }
 
 const handleEdit = async (row: SystemGroupDto) => {
   try {
     const detail = await systemGroupApi.getById(row.id!)
     if (detail) {
-      detail.deptIds = detail.deptIds || []
       editor.edit(detail)
     } else {
       Notifier.messageError('获取详情失败')

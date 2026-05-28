@@ -4,8 +4,8 @@ export interface UserSystemGroupDto {
   id?: number;
   version?: number;
   userId?: number;
-  systemGroupId?: number;
-  systemGroup?: SystemGroupVo;
+  systemGroupIds?: number[];
+  systemGroups?: SystemGroupVo[];
   validFrom?: string;
   validTo?: string;
 }

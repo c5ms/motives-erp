@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Optional;
 
 @Component
@@ -18,11 +19,25 @@ public class UserSystemGroupConverter {
     private final ModelMapper modelMapper;
     private final SystemGroupRepository systemGroupRepository;
 
-    public UserSystemGroupDto toDto(UserSystemGroup entity) {
-        if (entity == null) return null;
+    public UserSystemGroupDto toDto(List<UserSystemGroup> entities) {
+        if (entities == null || entities.isEmpty()) return null;
 
-        var dto = modelMapper.map(entity, UserSystemGroupDto.class);
-        dto.setSystemGroup(toSystemGroupVo(entity.getSystemGroupId()));
+        var dto = new UserSystemGroupDto();
+        dto.setUserId(entities.get(0).getUserId());
+        dto.setValidFrom(entities.get(0).getValidFrom());
+        dto.setValidTo(entities.stream()
+            .map(UserSystemGroup::getValidTo)
+            .filter(java.util.Objects::nonNull)
+            .findFirst()
+            .orElse(null));
+        dto.setSystemGroupIds(entities.stream()
+            .map(UserSystemGroup::getSystemGroupId)
+            .toList());
+        dto.setSystemGroups(entities.stream()
+            .map(UserSystemGroup::getSystemGroupId)
+            .map(this::toSystemGroupVo)
+            .filter(java.util.Objects::nonNull)
+            .toList());
         return dto;
     }
 

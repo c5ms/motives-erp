@@ -10,9 +10,6 @@ import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
-import java.util.Optional;
-
 @Component
 @RequiredArgsConstructor
 public class SystemGroupConverter {
@@ -24,7 +21,7 @@ public class SystemGroupConverter {
         if (entity == null) return null;
 
         var dto = modelMapper.map(entity, SystemGroupDto.class);
-        dto.setDepts(toDingDeptVoList(entity.getDeptIds()));
+        dto.setDept(toDingDeptVo(entity.getDeptId()));
         return dto;
     }
 
@@ -33,15 +30,11 @@ public class SystemGroupConverter {
         return modelMapper.map(entity, SystemGroupVo.class);
     }
 
-    private List<DingDeptVo> toDingDeptVoList(List<Long> deptIds) {
-        if (deptIds == null || deptIds.isEmpty()) return List.of();
-
-        return deptIds.stream()
-            .map(dingDeptRepository::findByDeptId)
-            .filter(Optional::isPresent)
-            .map(Optional::get)
+    private DingDeptVo toDingDeptVo(Long deptId) {
+        if (deptId == null) return null;
+        return dingDeptRepository.findByDeptId(deptId)
             .map(this::toDingDeptVo)
-            .toList();
+            .orElse(null);
     }
 
     private DingDeptVo toDingDeptVo(DingDept dept) {

@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.motiveschina.erp.application.model.vo.SystemGroupVo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -45,14 +46,14 @@ public class DingUserDto implements Serializable {
     @Schema(description = "采购岗位 ID 列表")
     private List<Long> purchasePositionIds;
 
-    @Schema(description = "系统组织架构ID")
-    private Long systemGroupId;
+    @Schema(description = "系统组织架构ID列表")
+    private List<Long> systemGroupIds;
 
-    @Schema(description = "系统组织架构编号")
-    private String systemGroupCode;
+    @Schema(description = "系统组织架构信息列表")
+    private List<SystemGroupVo> systemGroups;
 
-    @Schema(description = "系统组织架构名称")
-    private String systemGroupName;
+    @Schema(description = "系统组织架构名称（多个用逗号分隔）")
+    private String systemGroupNames;
 
     @Schema(description = "授权有效起始日期")
     private LocalDate systemGroupValidFrom;

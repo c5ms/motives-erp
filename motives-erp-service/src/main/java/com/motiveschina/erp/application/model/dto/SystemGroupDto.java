@@ -6,8 +6,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
-import java.util.List;
-
 @Data
 @Schema(description = "系统内组织架构")
 public class SystemGroupDto {
@@ -26,12 +24,12 @@ public class SystemGroupDto {
     @Schema(description = "组织架构名称")
     private String name;
 
-    @NotNull(message = "部门列表不能为空")
-    @Schema(description = "包含的钉钉部门ID列表")
-    private List<Long> deptIds;
+    @NotNull(message = "部门不能为空")
+    @Schema(description = "对应的钉钉部门ID（一对一）")
+    private Long deptId;
 
-    @Schema(description = "部门信息列表", accessMode = Schema.AccessMode.READ_ONLY)
-    private List<DingDeptVo> depts;
+    @Schema(description = "部门信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private DingDeptVo dept;
 
     @Schema(description = "创建人ID", accessMode = Schema.AccessMode.READ_ONLY)
     private Long createdBy;

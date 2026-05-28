@@ -6,6 +6,7 @@ import com.motiveschina.erp.application.model.query.SystemGroupQuery;
 import com.motiveschina.erp.domain.sys.group.SystemGroup;
 import com.motiveschina.erp.domain.sys.group.SystemGroupRepository;
 import com.motiveschina.erp.domain.sys.group.UserSystemGroupRepository;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import com.motiveschina.erp.framework.core.Specifications;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -31,14 +32,25 @@ public class SystemGroupService {
             .map(systemGroupRepository::require)
             .orElseGet(SystemGroup::new);
 
+        validateCodeUnique(dto.getCode(), entity.getId());
+
         entity.setCode(dto.getCode());
         entity.setName(dto.getName());
-        entity.setDeptIds(dto.getDeptIds());
+        entity.setDeptId(dto.getDeptId());
         entity.setAutoCreated(dto.getAutoCreated() != null ? dto.getAutoCreated() : false);
         entity.setActive(dto.getActive() != null ? dto.getActive() : true);
 
         systemGroupRepository.save(entity);
         return systemGroupConverter.toDto(entity);
+    }
+
+    private void validateCodeUnique(String code, Long excludeId) {
+        if (StringUtils.isBlank(code)) return;
+        var existing = systemGroupRepository.findByCode(code);
+        AssertionUtils.must(
+            existing.isEmpty() || Objects.equals(existing.get().getId(), excludeId),
+            "架构编号已存在：" + code
+        );
     }
 
     @Transactional(rollbackFor = Exception.class)
