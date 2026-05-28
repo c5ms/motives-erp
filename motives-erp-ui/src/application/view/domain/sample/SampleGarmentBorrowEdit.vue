@@ -36,7 +36,6 @@
         <el-button :disabled="!canApprove" :icon="Check" :loading="detail.isWriting" type="primary" @click="handleApprove">审核通过</el-button>
         <el-button :disabled="!canReturn" :icon="RefreshLeft" :loading="detail.isWriting" type="primary" @click="handleOpenReturnDialog">归还</el-button>
         <el-button :disabled="!canLost" :icon="Warning" :loading="detail.isWriting" type="warning" @click="handleOpenLostDialog">丢失</el-button>
-        <el-button :disabled="!canRecover" :icon="CircleCheck" :loading="detail.isWriting" type="success" @click="handleOpenRecoverDialog">找回</el-button>
         <el-button :disabled="!canComplete" :icon="CircleCheck" :loading="detail.isWriting" type="success" @click="handleComplete">办结</el-button>
         <el-button :disabled="!canDelete" :icon="Delete" :loading="detail.isWriting" type="danger" @click="handleDelete">删除</el-button>
       </el-button-group>
@@ -159,6 +158,26 @@
 
       <app-panel :icon="Document" title="操作记录">
         <el-table :data="records" border height="200" row-key="id">
+          <el-table-column label="ID" width="80" align="center">
+            <template #default="{ row }">
+              {{ row.id }}
+            </template>
+          </el-table-column>
+          <el-table-column label="款号" width="120">
+            <template #default="{ row }">
+              {{ row.styleNo || '-' }}
+            </template>
+          </el-table-column>
+          <el-table-column label="颜色" width="100">
+            <template #default="{ row }">
+              {{ row.color || '-' }}
+            </template>
+          </el-table-column>
+          <el-table-column label="尺码" width="80">
+            <template #default="{ row }">
+              {{ row.size || '-' }}
+            </template>
+          </el-table-column>
           <el-table-column label="操作类型" width="120" align="center">
             <template #default="{ row }">
               <app-dict-render :dictionary="SysDictionary.SampleGarmentBorrowRecordType" :value="row.operationType" />
@@ -200,11 +219,6 @@
       :lines="detail.data?.lines"
       @success="handleOperationSuccess" />
 
-    <sample-garment-borrow-recover-dialog
-      ref="recoverDialogRef"
-      :records="records"
-      @success="handleOperationSuccess" />
-
     <sample-garment-stock-select-window
       v-model="stockSelectVisible"
       :exclude-stock-ids="existingStockIds"
@@ -241,7 +255,6 @@ import SupplierSelectV2 from '@/application/view/support/select/SupplierSelectV2
 import SampleGarmentStockSelectWindow from '@/application/view/support/select/SampleGarmentStockSelectWindow.vue';
 import SampleGarmentBorrowReturnDialog from './SampleGarmentBorrowReturnDialog.vue';
 import SampleGarmentBorrowLostDialog from './SampleGarmentBorrowLostDialog.vue';
-import SampleGarmentBorrowRecoverDialog from './SampleGarmentBorrowRecoverDialog.vue';
 
 const props = defineProps<{ id: number }>();
 const emit = defineEmits<{ deleted: []; saved: [] }>();
@@ -252,7 +265,6 @@ const records = ref<SampleGarmentBorrowRecordDto[]>([]);
 const stockSelectVisible = ref(false);
 const returnDialogRef = ref<InstanceType<typeof SampleGarmentBorrowReturnDialog>>();
 const lostDialogRef = ref<InstanceType<typeof SampleGarmentBorrowLostDialog>>();
-const recoverDialogRef = ref<InstanceType<typeof SampleGarmentBorrowRecoverDialog>>();
 
 const { markChanged, markDeleted, startEdit, startEditAll, addItem, getChangedItems, merge, restore, editableItems, initial, isAnyEditing, isAnyChange } = useArrayEditor<SampleGarmentBorrowLineDto>([]);
 
@@ -263,10 +275,6 @@ const canApprove = computed(() => SampleGarmentBorrowService.canApprove(detail.d
 const canComplete = computed(() => SampleGarmentBorrowService.canComplete(detail.data));
 const canReturn = computed(() => SampleGarmentBorrowService.canReturn(detail.data));
 const canLost = computed(() => SampleGarmentBorrowService.canLost(detail.data));
-const canRecover = computed(() => {
-  if (!detail.data?.id) return false;
-  return detail.data.status === 'EFFECTIVE' && (detail.data.lostQty || 0) > 0;
-});
 
 const existingStockIds = computed(() => {
   return editableItems
@@ -332,12 +340,8 @@ const load = async () => {
 };
 
 const loadRecords = async () => {
-  try {
-    const result = await sampleGarmentBorrowRecordApi.query({ borrowId: props.id }, { page: 1, size: 1000 });
-    records.value = result.items || [];
-  } catch (e) {
-    Notifier.messageError((e as Error).message);
-  }
+    const result = await sampleGarmentBorrowRecordApi.queryByBorrowId(props.id);
+    records.value = result || [];
 };
 
 const handleSave = async () => {
@@ -437,10 +441,6 @@ const handleOpenReturnDialog = () => {
 
 const handleOpenLostDialog = () => {
   lostDialogRef.value?.open();
-};
-
-const handleOpenRecoverDialog = () => {
-  recoverDialogRef.value?.open();
 };
 
 const handleOperationSuccess = async () => {

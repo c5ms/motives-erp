@@ -26,6 +26,9 @@ const sampleGarmentBorrowRecordApi = {
   query(params: SampleGarmentBorrowRecordQuery, page: PageQuery) {
     return client.get<PageResult<SampleGarmentBorrowRecordDto>>('sampleGarmentBorrowRecord.query', { ...params, ...page });
   },
+  queryByBorrowId(borrowId: number) {
+    return client.get<SampleGarmentBorrowRecordDto[]>('sampleGarmentBorrowRecord.queryByBorrowId', { borrowId });
+  },
   return(data: SampleGarmentBorrowRecordReturnCommand) {
     return client.post('sampleGarmentBorrowRecord.return', data);
   },

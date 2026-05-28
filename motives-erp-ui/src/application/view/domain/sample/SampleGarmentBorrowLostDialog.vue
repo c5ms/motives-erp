@@ -3,14 +3,14 @@
     <el-form ref="formRef" :model="form" label-width="8em" @submit.prevent>
       <el-table :data="form.items" border height="300" row-key="id" @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="50" />
-        <el-table-column label="库存编号" width="150">
+        <el-table-column label="库存ID" width="100" align="center">
           <template #default="{ row }">
-            {{ row.stock?.no || '-' }}
+            {{ row.stock?.id || '-' }}
           </template>
         </el-table-column>
-        <el-table-column label="款号" width="150">
+        <el-table-column label="款号" width="120">
           <template #default="{ row }">
-            {{ row.stock?.styleNo || '-' }}
+            {{ row.stock?.style?.styleNo || '-' }}
           </template>
         </el-table-column>
         <el-table-column label="颜色" width="100">
@@ -122,6 +122,13 @@ const handleSubmit = async () => {
   if (validItems.length === 0) {
     Notifier.messageWarning('请选择要标记丢失的明细并填写丢失数量');
     return;
+  }
+
+  for (const item of validItems) {
+    if ((item.lostQtyInput || 0) > (item.unreturnedQty || 0)) {
+      Notifier.messageWarning(`丢失数量不能超过未归还数量（${item.unreturnedQty}）`);
+      return;
+    }
   }
 
   try {
