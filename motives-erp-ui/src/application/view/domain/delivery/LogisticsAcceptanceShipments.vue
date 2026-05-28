@@ -127,16 +127,6 @@
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="出运状态" width="90" align="center">
-        <template #default="{ row }">
-          <app-dict-render :dictionary="SysDictionary.ShipmentProgress" :value="row.shipment.materialBatch?.shipmentProgress" />
-        </template>
-      </el-table-column>
-      <el-table-column label="报关状态" width="90" align="center">
-        <template #default="{ row }">
-          <app-dict-render :dictionary="SysDictionary.ExportProgress" :value="row.shipment.materialBatch?.exportProgress" />
-        </template>
-      </el-table-column>
       <el-table-column label="收料单号" width="120">
         <template #default="{ row }">{{ row.shipment.materialBatch?.materialReceiptNo ?? '-' }}</template>
       </el-table-column>

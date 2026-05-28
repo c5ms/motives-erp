@@ -23,7 +23,6 @@ import com.motiveschina.erp.application.model.query.PurchaseSettlementPickReceip
 import com.motiveschina.erp.application.model.query.PurchaseSettlementQuery;
 import com.motiveschina.erp.application.manager.LedgerManager;
 import com.motiveschina.erp.application.manager.PurchaseManager;
-import com.motiveschina.erp.domain.core.model.MaterialReceiveStatus;
 import com.motiveschina.erp.domain.core.model.PayeeType;
 import com.motiveschina.erp.domain.financial.invoice.InvoiceMatchRequestItemRepository;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFee;
@@ -175,10 +174,9 @@ public class PurchaseSettlementService {
 
         var receipts = receiptRepository.findAllById(receiptIds);
         for (var receipt : receipts) {
-            // 规则：只有已生效且已收货的收料单才能结算
-            AssertionUtils.must(receipt.getStatus() == MaterialReceiptStatus.EFFECTIVE
-                    && receipt.getReceiveStatus() == MaterialReceiveStatus.RECEIVED,
-                "收料单[" + receipt.getNo() + "]状态不是已生效或未完成收货，无法结算");
+            // 规则：只有已生效的收料单才能结算
+            AssertionUtils.must(receipt.getStatus() == MaterialReceiptStatus.EFFECTIVE,
+                "收料单[" + receipt.getNo() + "]状态不是已生效，无法结算");
             AssertionUtils.must(receipt.getPurchaseSettlement() == null,
                 "收料单[" + receipt.getNo() + "]已关联其他结算单");
             AssertionUtils.must(receipt.getPurchaseOrder().hasTheSameId(settlement.getPurchaseOrder().getId()),

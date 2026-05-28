@@ -17,10 +17,8 @@ public interface ShipmentBookingRepository extends DomainRepository<ShipmentBook
 
     Optional<ShipmentBooking> findByNo(OrderNo no);
 
-    List<ShipmentBooking> findByCustomerId(Long customerId);
-
     List<ShipmentBooking> findByStatus(ShipmentBookingStatus status);
 
-    @EntityGraph(attributePaths = {"customer"})
+    @EntityGraph(attributePaths = {"company", "consigneeCustomer", "consigneeFactory"})
     Optional<ShipmentBooking> findById(Long id);
 }

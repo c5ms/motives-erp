@@ -31,14 +31,49 @@
           <span>{{ row.purchaseOrder?.no || '-' }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="物料" prop="material.name" width="120">
+      <el-table-column label="物料" width="140">
         <template #default="{ row }">
-          <span>{{ row.material?.name || '-' }}</span>
+          <span>{{ row.material?.invoiceName || '-' }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="物料编码" width="100">
+      <el-table-column label="供应商品号" width="120">
         <template #default="{ row }">
-          <span>{{ row.material?.code || '-' }}</span>
+          <span>{{ row.material?.supplierArticle || '-' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="内部品号" width="100">
+        <template #default="{ row }">
+          <span>{{ row.material?.internalArticle || '-' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="成分" width="100">
+        <template #default="{ row }">
+          <span>{{ row.material?.composition || '-' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="纱织" width="80">
+        <template #default="{ row }">
+          <span>{{ row.material?.construction || '-' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="密度" width="80">
+        <template #default="{ row }">
+          <span>{{ row.material?.density || '-' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="克重" width="80">
+        <template #default="{ row }">
+          <span>{{ row.material?.weight || '-' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="规格" width="100">
+        <template #default="{ row }">
+          <span>{{ row.material?.specification || '-' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="HS编码" width="100">
+        <template #default="{ row }">
+          <span>{{ row.material?.hsCode || '-' }}</span>
         </template>
       </el-table-column>
       <el-table-column label="供应商" prop="supplier.shortName" width="100">

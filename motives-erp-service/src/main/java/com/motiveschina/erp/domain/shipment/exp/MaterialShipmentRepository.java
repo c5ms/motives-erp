@@ -10,7 +10,6 @@ public interface MaterialShipmentRepository extends DomainRepository<MaterialShi
 
     List<MaterialShipment> findByExportOrderId(Long exportOrderId);
 
-    List<MaterialShipment> findByExportOrderIdIn(List<Long> exportOrderIds);
 
     List<MaterialShipment> findByMaterialBatch_Id(Long materialBatchId);
 
@@ -20,7 +19,6 @@ public interface MaterialShipmentRepository extends DomainRepository<MaterialShi
 
     boolean existsByMaterialBatch_Id(Long materialBatchId);
 
-    boolean existsByMaterialBatch_IdIn(List<Long> materialBatchIds);
 
     boolean existsByPurchaseOrder_Id(Long contractId);
 

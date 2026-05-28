@@ -10,7 +10,5 @@ export interface MaterialBatchQuery {
   styleId?: number;
   settlementProgress?: string;
   invoiceProgress?: string;
-  shipmentProgress?: string;
-  exportProgress?: string;
   receiveStatus?: string;
 }

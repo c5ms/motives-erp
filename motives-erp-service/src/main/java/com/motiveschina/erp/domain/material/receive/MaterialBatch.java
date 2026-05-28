@@ -144,16 +144,6 @@ public class MaterialBatch extends AbstractDomainRoot {
     @Column(name = "invoice_progress", length = 20)
     private InvoiceProgress invoiceProgress = InvoiceProgress.NONE;
 
-    // 出运进度
-    @Enumerated(EnumType.STRING)
-    @Column(name = "shipment_progress", length = 20)
-    private ShipmentProgress shipmentProgress = ShipmentProgress.NONE;
-
-    // 报关进度
-    @Enumerated(EnumType.STRING)
-    @Column(name = "customs_progress", length = 20)
-    private ExportProgress exportProgress = ExportProgress.NONE;
-
     @Enumerated(EnumType.STRING)
     @Column(name = "settlement_progress", length = 20)
     private SettlementProgress settlementProgress = SettlementProgress.PENDING;
@@ -161,7 +151,7 @@ public class MaterialBatch extends AbstractDomainRoot {
     // 入库状态
     @Enumerated(EnumType.STRING)
     @Column(name = "receive_status", length = 20)
-    private MaterialReceiveStatus receiveStatus = MaterialReceiveStatus.PENDING;
+    private MaterialBatchStatus status = MaterialBatchStatus.PENDING;
 
     @Column(name = "remark", length = 500)
     private String remark;

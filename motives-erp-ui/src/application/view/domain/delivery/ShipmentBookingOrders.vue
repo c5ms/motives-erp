@@ -5,7 +5,7 @@
     </template>
 
  
-    <el-table :data="shipmentOrders" border empty-text="暂无关联出运单" row-key="id" show-overflow-tooltip size="small" height="300px">
+    <el-table :data="shipmentOrders" border empty-text="暂无关联出运单" row-key="id" show-overflow-tooltip size="small" >
       <el-table-column label="出运单号" width="140" prop="no"/>
       <el-table-column label="状态" prop="status" width="100" align="center">
         <template #default="{ row }">
@@ -97,7 +97,6 @@ import shipmentBookingApi from '@/application/api/shipmentBookingApi';
 import notifier from '@/framework/util/Notifier';
 import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
 import type { ShipmentBookingDto } from '@/application/model/dto/ShipmentBookingDto';
-import ShipmentBookingOrderGoods from './ShipmentBookingOrderGoods.vue';
 
 const props = defineProps<{
   booking: ShipmentBookingDto | null;

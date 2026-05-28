@@ -1,9 +1,8 @@
 package com.motiveschina.erp.application.model.query;
 
-import com.motiveschina.erp.domain.core.model.ExportProgress;
 import com.motiveschina.erp.domain.core.model.InvoiceProgress;
+import com.motiveschina.erp.domain.core.model.MaterialBatchStatus;
 import com.motiveschina.erp.domain.core.model.SettlementProgress;
-import com.motiveschina.erp.domain.core.model.ShipmentProgress;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -44,9 +43,6 @@ public class MaterialBatchQuery {
     @Schema(description = "开票进度")
     private InvoiceProgress invoiceProgress;
 
-    @Schema(description = "出运进度")
-    private ShipmentProgress shipmentProgress;
-
-    @Schema(description = "报关进度")
-    private ExportProgress exportProgress;
+    @Schema(description = "入库状态")
+    private MaterialBatchStatus receiveStatus;
 }

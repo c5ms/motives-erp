@@ -48,10 +48,8 @@ public class MaterialBatchService {
                 (root, q, b) -> b.equal(root.get(MaterialBatch.Fields.settlementProgress), query.getSettlementProgress()))
             .and(Objects.nonNull(query.getInvoiceProgress()),
                 (root, q, b) -> b.equal(root.get(MaterialBatch.Fields.invoiceProgress), query.getInvoiceProgress()))
-            .and(Objects.nonNull(query.getShipmentProgress()),
-                (root, q, b) -> b.equal(root.get(MaterialBatch.Fields.shipmentProgress), query.getShipmentProgress()))
-            .and(Objects.nonNull(query.getExportProgress()),
-                (root, q, b) -> b.equal(root.get(MaterialBatch.Fields.exportProgress), query.getExportProgress()))
+            .and(Objects.nonNull(query.getReceiveStatus()),
+                (root, q, b) -> b.equal(root.get(MaterialBatch.Fields.status), query.getReceiveStatus()))
             .getSpec();
 
         return materialBatchRepository.findAll(spec, pageable).map(materialBatchConverter::toDto);

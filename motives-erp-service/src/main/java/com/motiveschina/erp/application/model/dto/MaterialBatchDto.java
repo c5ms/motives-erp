@@ -2,8 +2,9 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.motiveschina.erp.application.model.vo.*;
-import com.motiveschina.erp.domain.core.model.*;
-import com.motiveschina.erp.domain.core.model.ExportProgress;
+import com.motiveschina.erp.domain.core.model.InvoiceProgress;
+import com.motiveschina.erp.domain.core.model.MaterialBatchStatus;
+import com.motiveschina.erp.domain.core.model.SettlementProgress;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -194,20 +195,12 @@ public class MaterialBatchDto {
     private InvoiceProgress invoiceProgress;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    @Schema(description = "出运进度", accessMode = Schema.AccessMode.READ_ONLY)
-    private ShipmentProgress shipmentProgress;
-
-    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    @Schema(description = "报关进度", accessMode = Schema.AccessMode.READ_ONLY)
-    private ExportProgress exportProgress;
-
-    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @Schema(description = "结算进度", accessMode = Schema.AccessMode.READ_ONLY)
     private SettlementProgress settlementProgress;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @Schema(description = "入库状态", accessMode = Schema.AccessMode.READ_ONLY)
-    private MaterialReceiveStatus receiveStatus;
+    private MaterialBatchStatus receiveStatus;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @Schema(description = "附加费用列表", accessMode = Schema.AccessMode.READ_ONLY)

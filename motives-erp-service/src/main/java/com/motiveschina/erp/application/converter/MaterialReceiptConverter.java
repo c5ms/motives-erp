@@ -52,7 +52,6 @@ public class MaterialReceiptConverter {
         }
         dto.setItems(CollectionUtil.emptyIfNull(receipt.getItems()).stream().map(this::toBatchDto).toList());
         dto.setDeliveryInfos(buildDeliveryInfos(receipt));
-        dto.setReceiveStatus(receipt.getReceiveStatus());
         dto.setSettlementProgress(receipt.getSettlementProgress());
         dto.setAction(actionManager.getPermission(receipt, MaterialReceiptAction.class));
         return dto;

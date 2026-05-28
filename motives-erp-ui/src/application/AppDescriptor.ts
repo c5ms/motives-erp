@@ -170,9 +170,9 @@ export default createApplication({
       label: "船务",
       icon: markRaw(Ship),
       children: [
-        {label: "订舱单", name: SystemPages.shipment_booking_mgr, path: "/ShipmentBookingMgr", component: ShipmentBookingMgr},
         {label: "出货单", name: SystemPages.shipment_order_mgr, path: "/ShipmentOrderMgr", component: ShipmentOrderMgr},
-        {label: "出口单", name: SystemPages.export_order_mgr, path: "/ExportOrderMgr", component: ExportOrderMgr},
+        {label: "订舱委托", name: SystemPages.shipment_booking_mgr, path: "/ShipmentBookingMgr", component: ShipmentBookingMgr},
+        {label: "出口委托", name: SystemPages.export_order_mgr, path: "/ExportOrderMgr", component: ExportOrderMgr},
         {label: "物流受理", name: SystemPages.logistics_acceptance_mgr, path: "/LogisticsAcceptanceMgr", component: LogisticsAcceptanceMgr},
         {label: "加贸手册", name: SystemPages.sas_npts_eml_mgr, path: "/SasNptsEmlMgr", component: SasNptsEmlMgr},
         {label: "核注清单", name: SystemPages.sas_invt_head_mgr, path: "/SasInvtHeadMgr", component: SasInvtHeadMgr},

@@ -11,7 +11,13 @@ import com.motiveschina.erp.domain.bulk.vas.VasBom;
 import com.motiveschina.erp.domain.bulk.vas.VasBomItem;
 import com.motiveschina.erp.domain.bulk.vas.VasBomItemRepository;
 import com.motiveschina.erp.domain.bulk.vas.VasBomSku;
+import com.motiveschina.erp.domain.core.model.MaterialBatchStatus;
+import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferSchedule;
+import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleRepository;
+import com.motiveschina.erp.domain.inventory.transfer.StockTransferOrder;
+import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
+import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
 import com.motiveschina.erp.domain.material.request.MaterialRequestCategory;
 import com.motiveschina.erp.domain.material.request.MaterialRequestItem;
@@ -73,6 +79,7 @@ public class MaterialCalculator {
     private final VasBomItemRepository vasBomItemRepository;
     private final BulkOrderRepository bulkOrderRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
+    private final MaterialTransferScheduleRepository materialTransferScheduleRepository;
 
     // ==================== 公开方法（对外接口） ====================
 
@@ -736,6 +743,52 @@ public class MaterialCalculator {
 
         public static PurchaseDemandResult empty() {
             return new PurchaseDemandResult(List.of(), 0);
+        }
+    }
+
+    // ==================== 物料需求收到数量同步 ====================
+
+    /**
+     * 同步物料需求收到数量（采购收货）
+     */
+    public void syncMaterialRequestReceivedQty(MaterialReceipt receipt) {
+        if (receipt == null || receipt.getItems() == null || receipt.getItems().isEmpty()) {
+            return;
+        }
+        var mrIds = receipt.getItems().stream()
+            .map(MaterialBatch::getMaterialRequest)
+            .filter(mr -> mr != null && mr.getId() != null)
+            .map(MaterialRequest::getId)
+            .distinct().toList();
+        syncMaterialRequestReceivedQtyByIds(mrIds);
+    }
+
+    /**
+     * 同步物料需求收到数量（调拨单）
+     */
+    public void syncMaterialRequestReceivedQty(StockTransferOrder order) {
+        if (order == null || order.getId() == null) {
+            return;
+        }
+        var mrIds = materialTransferScheduleRepository.findByStockTransferOrder_Id(order.getId())
+            .stream()
+            .map(MaterialTransferSchedule::getRequest)
+            .filter(mr -> mr != null && mr.getId() != null)
+            .map(MaterialRequest::getId)
+            .distinct().toList();
+        syncMaterialRequestReceivedQtyByIds(mrIds);
+    }
+
+    /**
+     * 核心逻辑：汇总满足指定状态的批次数量
+     */
+    private void syncMaterialRequestReceivedQtyByIds(List<Long> mrIds) {
+        for (var mrId : mrIds) {
+            var request = materialRequestRepository.require(mrId);
+            var purchaseReceived = materialBatchRepository.sumReceiveQtyByMrIdAndStatuses(
+                mrId, List.of(MaterialBatchStatus.RECEIVED));
+            request.setReceivedQty(purchaseReceived);
+            materialRequestRepository.save(request);
         }
     }
 }

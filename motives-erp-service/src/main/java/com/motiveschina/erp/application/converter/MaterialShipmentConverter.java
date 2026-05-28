@@ -20,7 +20,6 @@ import java.util.Optional;
 public class MaterialShipmentConverter {
 
     private final ModelMapper modelMapper;
-    private final BulkOrderRepository bulkOrderRepository;
     private final ShipmentOrderRepository shipmentOrderRepository;
 
     public MaterialShipmentDto toDto(MaterialShipment shipment) {

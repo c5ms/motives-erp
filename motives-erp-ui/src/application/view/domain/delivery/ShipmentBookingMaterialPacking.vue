@@ -5,7 +5,7 @@
       <el-button v-if="isAnyEditing && editable" :icon="Close" type="warning" size="small" @click="handleCancel">取消</el-button>
     </template>
 
-    <el-table :data="editableItems" border height="300" row-key="id" :row-class-name="getRowClass" @row-dblclick="handleRowDblClick">
+    <el-table :data="editableItems" border  row-key="id" :row-class-name="getRowClass" @row-dblclick="handleRowDblClick">
       <el-table-column label="出运单编号" prop="shipmentOrderNo" width="140">
         <template #default="{ row }">
           <el-link v-if="row.item.shipmentOrderId" type="primary" @click="handleOpenShipmentOrder(row.item.shipmentOrderId)">

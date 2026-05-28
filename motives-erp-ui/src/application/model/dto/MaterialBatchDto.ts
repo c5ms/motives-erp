@@ -61,8 +61,6 @@ export interface MaterialBatchDto {
   settlementRemark?: string;
   invoicedAmount?: number;
   invoiceProgress?: string;
-  shipmentProgress?: string;
-  exportProgress?: string;
   settlementProgress?: string;
   receiveStatus?: string;
   fees?: Array<PurchaseSettlementFeeDto>;

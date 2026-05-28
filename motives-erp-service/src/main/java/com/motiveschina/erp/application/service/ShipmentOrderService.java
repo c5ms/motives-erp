@@ -16,7 +16,6 @@ import com.motiveschina.erp.domain.core.model.BuyerType;
 import com.motiveschina.erp.domain.core.model.BusinessMode;
 import com.motiveschina.erp.domain.core.model.ConsigneeType;
 import com.motiveschina.erp.domain.core.model.GoodType;
-import com.motiveschina.erp.domain.core.model.ShipmentProgress;
 import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderEntry;
@@ -257,12 +256,6 @@ public class ShipmentOrderService {
         var exportOrders = exportOrderRepository.findByShipmentOrderId(id);
         for (var exportOrder : exportOrders) {
             var materialShipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId());
-            for (var shipment : materialShipments) {
-                var batch = shipment.getMaterialBatch();
-                if (batch != null) {
-                    batch.setShipmentProgress(ShipmentProgress.COMPLETED);
-                }
-            }
             materialBatchRepository.saveAll(materialShipments.stream()
                 .map(ms -> ms.getMaterialBatch())
                 .filter(Objects::nonNull)
@@ -283,17 +276,11 @@ public class ShipmentOrderService {
             order.setStatus(ShipmentOrderStatus.EFFECTIVE);
             var exportOrders = exportOrderRepository.findByShipmentOrderId(id);
             for (var exportOrder : exportOrders) {
-                var materialShipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId());
-                for (var shipment : materialShipments) {
-                    var batch = shipment.getMaterialBatch();
-                    if (batch != null) {
-                        batch.setShipmentProgress(ShipmentProgress.ONGOING);
-                    }
-                }
-                materialBatchRepository.saveAll(materialShipments.stream()
-                    .map(ms -> ms.getMaterialBatch())
-                    .filter(Objects::nonNull)
-                    .toList());
+var materialShipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId());
+            materialBatchRepository.saveAll(materialShipments.stream()
+                .map(ms -> ms.getMaterialBatch())
+                .filter(Objects::nonNull)
+                .toList());
             }
         } else if (currentStatus == ShipmentOrderStatus.EFFECTIVE) {
             order.setStatus(ShipmentOrderStatus.DRAFT);
@@ -339,7 +326,6 @@ public class ShipmentOrderService {
                 batch.setExpectedQty(item.getExportQuantity());
                 batch.setContractUnitPrice(schedule.getUnitPrice());
                 batch.setPurchaseCurrency(schedule.getCurrency());
-                batch.setShipmentProgress(ShipmentProgress.NONE);
                 if (materialRequest != null) {
                     batch.setReceiveFactory(materialRequest.getFactory());
                     batch.setProductionSchedule(materialRequest.getProductionSchedule());

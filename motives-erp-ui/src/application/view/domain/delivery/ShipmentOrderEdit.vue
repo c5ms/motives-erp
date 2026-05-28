@@ -5,6 +5,8 @@
         <div class="space-x-1">
           <span>{{ detail.data?.companyVo?.shortName ?? detail.data?.companyVo?.name ?? '-' }}</span>
           <span>·</span>
+          <span>{{ SysDictionary.BusinessMode.findLabel(detail.data?.businessMode) }}</span>
+          <span>·</span>
           <span>{{ SysDictionary.DeliveryType.findLabel(detail.data?.goodType) }}</span>
         </div>
       </template>
@@ -40,18 +42,24 @@
         </template>
 
         <el-form ref="formRef" :model="detail.data" class="pr-24" label-width="8em">
-          <div class="space-y-4">
-            <div class="grid grid-cols-4 gap-x-2">
+            <div class="grid grid-cols-4 ">
               <el-form-item label="卖方" prop="companyId">
                 <company-select v-model="detail.data!.companyId" :disabled="!detail.isEditing || !canEdit" />
               </el-form-item>
+              <el-form-item label="贸易条款" prop="incoterms">
+                <app-dict-select v-model="detail.data!.incoterms" :dictionary="SysDictionary.Incoterms" clearable :disabled="!detail.isEditing || !canEdit" />
+              </el-form-item>
+              <el-form-item label="付款方式" prop="paymentMethod">
+                <app-dict-select v-model="detail.data!.paymentMethod" :dictionary="BizDictionary.PaymentMethod" clearable :disabled="!detail.isEditing || !canEdit" />
+              </el-form-item>
+              <el-form-item label="走货船期" prop="deliveryDate">
+                <el-date-picker v-model="detail.data!.deliveryDate" type="date" value-format="YYYY-MM-DD" :disabled="!detail.isEditing || !canEdit" />
+              </el-form-item>
             </div>
 
-            <div class="border-t pt-4">
-              <div class="text-sm text-gray-500 mb-2">买方信息</div>
-              <div class="grid grid-cols-4 gap-x-2">
+              <div class="grid grid-cols-4 ">
                 <el-form-item label="买方类型" prop="buyerType">
-                  <app-dict-select v-model="detail.data!.buyerType" :dictionary="SysDictionary.BuyerType" :disabled="!detail.isEditing || !canEdit" />
+                  <app-dict-select v-model="detail.data!.buyerType" :dictionary="SysDictionary.BuyerType" disabled />
                 </el-form-item>
                 <el-form-item label="买方客户" prop="buyerCustomerId">
                   <customer-select-v2 v-model="detail.data!.buyerCustomerId" :disabled="!detail.isEditing || !canEdit || detail.data?.buyerType !== 'CUSTOMER'" />
@@ -63,13 +71,10 @@
                   <factory-select-v2 v-model="detail.data!.buyerFactoryId" :disabled="!detail.isEditing || !canEdit || detail.data?.buyerType !== 'FACTORY'" />
                 </el-form-item>
               </div>
-            </div>
 
-            <div class="border-t pt-4">
-              <div class="text-sm text-gray-500 mb-2">收货方信息</div>
-              <div class="grid grid-cols-3 gap-x-2">
+              <div class="grid grid-cols-4 ">
                 <el-form-item label="收货方类型" prop="consigneeType">
-                  <app-dict-select v-model="detail.data!.consigneeType" :dictionary="SysDictionary.ConsigneeType" :disabled="!detail.isEditing || !canEdit" />
+                  <app-dict-select v-model="detail.data!.consigneeType" :dictionary="SysDictionary.ConsigneeType" disabled />
                 </el-form-item>
                 <el-form-item label="收货客户" prop="consigneeCustomerId">
                   <customer-select-v2 v-model="detail.data!.consigneeCustomerId" :disabled="!detail.isEditing || !canEdit || detail.data?.consigneeType !== 'CUSTOMER'" />
@@ -78,32 +83,19 @@
                   <factory-select-v2 v-model="detail.data!.consigneeFactoryId" :disabled="!detail.isEditing || !canEdit || detail.data?.consigneeType !== 'FACTORY'" />
                 </el-form-item>
               </div>
-            </div>
 
-            <div class="border-t pt-4">
-              <div class="text-sm text-gray-500 mb-2">货物信息</div>
-              <div class="grid grid-cols-4 gap-x-2">
+              <div class="grid grid-cols-4 ">
                 <el-form-item label="货物类型" prop="goodType">
-                  <app-dict-select v-model="detail.data!.goodType" :dictionary="SysDictionary.DeliveryType" :disabled="!detail.isEditing || !canEdit" />
+                  <app-dict-select v-model="detail.data!.goodType" :dictionary="SysDictionary.DeliveryType" disabled />
                 </el-form-item>
                 <el-form-item label="走货发票号" prop="invoiceNo">
                   <el-input v-model="detail.data!.invoiceNo" :disabled="!detail.isEditing || !canEdit" />
                 </el-form-item>
-                <el-form-item label="走货船期" prop="deliveryDate">
-                  <el-date-picker v-model="detail.data!.deliveryDate" type="date" value-format="YYYY-MM-DD" :disabled="!detail.isEditing || !canEdit" />
-                </el-form-item>
-                <el-form-item label="付款方式" prop="paymentMethod">
-                  <app-dict-select v-model="detail.data!.paymentMethod" :dictionary="BizDictionary.PaymentMethod" clearable :disabled="!detail.isEditing || !canEdit" />
-                </el-form-item>
-                <el-form-item label="贸易条款" prop="incoterms">
-                  <app-dict-select v-model="detail.data!.incoterms" :dictionary="SysDictionary.Incoterms" clearable :disabled="!detail.isEditing || !canEdit" />
-                </el-form-item>
+
                 <el-form-item label="备注" prop="remark" class="col-span-3">
                   <el-input v-model="detail.data!.remark" type="textarea" :rows="2" :disabled="!detail.isEditing || !canEdit" />
                 </el-form-item>
               </div>
-            </div>
-          </div>
         </el-form>
       </app-panel>
 
@@ -155,7 +147,7 @@ import HeroStat from '@/application/view/common/HeroStat.vue';
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
 import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.vue';
 import CompanySelect from '@/application/view/support/select/CompanySelect.vue';
-import ShipmentOrderGoods from '@/application/view/domain/delivery/ShipmentOrderGoods.vue';
+import ShipmentOrderGoods from '@/application/view/domain/delivery/ShipmentOrderMaterialPacking.vue';
 import ShipmentOrderMaterials from '@/application/view/domain/delivery/ShipmentOrderMaterials.vue';
 import useDataDetail from '@/framework/util/useDataDetail.ts';
 import notifier from '@/framework/util/Notifier.ts';

@@ -6,6 +6,7 @@ import com.motiveschina.erp.application.converter.MaterialReceiptConverter;
 import com.motiveschina.erp.application.converter.MaterialRequestConverter;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.manager.ProductionManager;
+import com.motiveschina.erp.application.manager.MaterialCalculator;
 import com.motiveschina.erp.application.manager.PurchaseManager;
 import com.motiveschina.erp.application.manager.StockManager;
 import com.motiveschina.erp.application.model.command.*;
@@ -48,7 +49,7 @@ import java.util.Optional;
 public class MaterialReceiptService {
 
     private final PurchaseManager purchaseManager;
-    private final ProductionManager productionManager;
+    private final MaterialCalculator materialCalculator;
     private final StockManager stockManager;
 
     private final PurchaseOrderEntryRepository materialPurchaseContractEntryRepository;
@@ -168,44 +169,21 @@ public class MaterialReceiptService {
                 AssertionUtils.must(item.getMaterialRequest() != null, "大货物料必须关联产线需求");
             }
         }
-        // 规则：提交时初始化批次出运和报关状态为 NONE
-        for (var item : receipt.getItems()) {
-            item.setExportProgress(ExportProgress.NONE);
-            item.setShipmentProgress(ShipmentProgress.NONE);
-        }
+        // 1. 设置批次收料数量和状态
+        receipt.getItems().forEach(item -> {
+            item.setReceiveQty(item.getExpectedQty());
+            item.setStatus(MaterialBatchStatus.RECEIVED);
+        });
+        // 2. 更新收料单状态
         receipt.setStatus(MaterialReceiptStatus.EFFECTIVE);
         materialReceiptRepository.saveAndFlush(receipt);
-        // 注意：不调用 stockManager.confirmMaterialReceipt，提交时不生成库存
-        purchaseManager.refreshContractReceiptTotals(receipt.getPurchaseOrder());
-
-        return materialReceiptConverter.toDto(receipt);
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public MaterialReceiptDto receive(Long id) {
-        var receipt = materialReceiptRepository.require(id);
-        // 规则：只有草稿或已生效状态可以收料
-        AssertionUtils.must(receipt.getStatus() == MaterialReceiptStatus.DRAFT || receipt.getStatus() == MaterialReceiptStatus.EFFECTIVE, "收料单状态无效");
-        // 规则：每个收料批次的入库数量必须大于 0
-        AssertionUtils.must(receipt.getItems().stream().allMatch(item -> item.getReceiveQty() != null && item.getReceiveQty().compareTo(BigDecimal.ZERO) > 0), "每个收料批次的入库数量必须大于 0");
-        receipt.setReceiveStatus(MaterialReceiveStatus.RECEIVED);
-        receipt.getItems().forEach(item -> {
-            item.setReceiveStatus(MaterialReceiveStatus.RECEIVED);
-            // 规则：从NONE状态直接入库，标记为NA（不需要出运和报关）
-            if (item.getShipmentProgress() == ShipmentProgress.NONE) {
-                item.setShipmentProgress(ShipmentProgress.NA);
-            }
-            if (item.getExportProgress() == ExportProgress.NONE) {
-                item.setExportProgress(ExportProgress.NA);
-            }
-        });
-        materialReceiptRepository.saveAndFlush(receipt);
-        // 规则：收料时生成库存
+        // 3. 生成库存
         stockManager.confirmMaterialReceipt(receipt);
-        // 同步产线需求已收料数量
-        productionManager.syncMaterialRequestReceivedQty(receipt);
-        // 刷新采购单收料汇总
+        // 4. 同步产线需求已收料数量
+        materialCalculator.syncMaterialRequestReceivedQty(receipt);
+        // 5. 刷新采购单收料汇总
         purchaseManager.refreshContractReceiptTotals(receipt.getPurchaseOrder());
+
         return materialReceiptConverter.toDto(receipt);
     }
 
@@ -213,35 +191,32 @@ public class MaterialReceiptService {
     public MaterialReceiptDto revoke(Long id) {
         var receipt = materialReceiptRepository.require(id);
 
-        // 规则：已入库先撤销入库
-        if (receipt.getReceiveStatus() == MaterialReceiveStatus.RECEIVED) {
-            // 规则：检查是否已结算
-            AssertionUtils.mustNull(receipt.getPurchaseSettlement(), "收料单已结算，不可撤销");
+        // 规则：只有已生效状态可以撤销
+        AssertionUtils.must(receipt.getStatus() == MaterialReceiptStatus.EFFECTIVE, "只有已生效状态的收料单可以撤销");
 
-            // 规则：检查是否已开票
-            if (receipt.getItems() != null && !receipt.getItems().isEmpty()) {
-                var invoicedItem = receipt.getItems().stream()
-                    .filter(item -> item.getInvoiceProgress() != InvoiceProgress.NONE)
-                    .findFirst();
-                AssertionUtils.must(invoicedItem.isEmpty(), "物料批次已开票，不可撤销");
-            }
+        // 规则：检查是否已结算
+        AssertionUtils.mustNull(receipt.getPurchaseSettlement(), "收料单已结算，不可撤销");
 
-            stockManager.cancelMaterialReceipt(receipt);
-            receipt.setReceiveStatus(MaterialReceiveStatus.PENDING);
-            receipt.getItems().forEach(item -> {
-                item.setReceiveStatus(MaterialReceiveStatus.PENDING);
-            });
-        } else if (receipt.getStatus() == MaterialReceiptStatus.EFFECTIVE) {
-            // 规则：出运中的批次禁止撤销
-            AssertionUtils.must(receipt.getItems().stream().noneMatch(item -> Objects.nonNull(item.getMaterialShipment())), "物料批次已出运，不可撤销");
-            receipt.setStatus(MaterialReceiptStatus.CANCELED);
-        } else {
-            AssertionUtils.must(false, "收料单状态无效，不可撤销");
+        // 规则：检查是否已开票
+        if (receipt.getItems() != null && !receipt.getItems().isEmpty()) {
+            var invoicedItem = receipt.getItems().stream()
+                .filter(item -> item.getInvoiceProgress() != InvoiceProgress.NONE)
+                .findFirst();
+            AssertionUtils.must(invoicedItem.isEmpty(), "物料批次已开票，不可撤销");
         }
+
+        // 规则：出运中的批次禁止撤销
+        AssertionUtils.must(receipt.getItems().stream().noneMatch(item -> Objects.nonNull(item.getMaterialShipment())), "物料批次已出运，不可撤销");
+
+        stockManager.cancelMaterialReceipt(receipt);
+        receipt.getItems().forEach(item -> {
+            item.setStatus(MaterialBatchStatus.PENDING);
+        });
+        receipt.setStatus(MaterialReceiptStatus.CANCELED);
 
         materialReceiptRepository.saveAndFlush(receipt);
         purchaseManager.refreshContractReceiptTotals(receipt.getPurchaseOrder());
-        productionManager.syncMaterialRequestReceivedQty(receipt);
+        materialCalculator.syncMaterialRequestReceivedQty(receipt);
 
         return materialReceiptConverter.toDto(receipt);
     }

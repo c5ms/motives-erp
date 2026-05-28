@@ -67,6 +67,7 @@
               <span>{{ getConsigneeName(row) }}</span>
             </template>
           </el-table-column>
+          <el-table-column label="出货类型" prop="businessMode" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.BusinessMode)" />
           <el-table-column label="货物类型" prop="goodType" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.DeliveryType)" />
           <el-table-column label="走货发票号" prop="invoiceNo" width="150" />
           <el-table-column label="付款方式" prop="paymentMethod" width="100" :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)" />
@@ -86,7 +87,7 @@
       </template>
     </app-grid-view>
 
-    <app-editor-window :editor="creator" title="新建出货单" width="800px" height="600px" @close="creator.close()">
+    <app-editor-window :editor="creator" title="新建出货单" width="1000px" height="700px" @close="creator.close()">
       <app-editor-view :editor="creator" show-logs @save="save">
         <div class="p-6">
           <div class="mb-6 p-4 bg-blue-50 rounded-lg">
@@ -96,7 +97,7 @@
             </div>
           </div>
 
-          <el-form ref="formRef" :model="creator.data" label-width="8em" @submit.prevent>
+          <el-form ref="formRef" :model="creator.data" label-width="6em" @submit.prevent>
             <div class="space-y-6">
               <div class="border-l-4 border-blue-500 pl-4">
                 <div class="flex items-center gap-2 mb-3">
@@ -120,7 +121,7 @@
 
                   <div class="border-t pt-4">
                     <div class="text-sm text-gray-500 mb-2">买方信息</div>
-                    <div class="grid grid-cols-4 gap-x-2">
+                    <div class="grid grid-cols-4 ">
                       <el-form-item label="买方类型" prop="buyerType">
                         <app-dict-select v-model="creator.data.buyerType" :dictionary="SysDictionary.BuyerType" disabled />
                       </el-form-item>
@@ -138,7 +139,7 @@
 
                   <div class="border-t pt-4">
                     <div class="text-sm text-gray-500 mb-2">收货方信息</div>
-                    <div class="grid grid-cols-3 gap-x-2">
+                    <div class="grid grid-cols-4 ">
                       <el-form-item label="收货方类型" prop="consigneeType">
                         <app-dict-select v-model="creator.data.consigneeType" :dictionary="SysDictionary.ConsigneeType" disabled />
                       </el-form-item>

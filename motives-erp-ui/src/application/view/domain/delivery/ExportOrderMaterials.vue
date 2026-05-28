@@ -21,16 +21,6 @@
     </template>
     <el-table :data="editableItems" border empty-text="暂无出口物料" row-key="item.id" show-overflow-tooltip native-scrollbar>
       <el-table-column label="批次号" prop="item.materialBatch.id" width="60" />
-      <el-table-column label="出运状态" width="90" align="center">
-        <template #default="{ row }">
-          <app-dict-render :dictionary="SysDictionary.ShipmentProgress" :value="row.item.materialBatch?.shipmentProgress" />
-        </template>
-      </el-table-column>
-      <el-table-column label="报关状态" width="90" align="center">
-        <template #default="{ row }">
-          <app-dict-render :dictionary="SysDictionary.ExportProgress" :value="row.item.materialBatch?.exportProgress" />
-        </template>
-      </el-table-column>
       <el-table-column label="收料单号" width="120">
         <template #default="{ row }">{{ row.item.materialBatch?.materialReceiptNo ?? '-' }}</template>
       </el-table-column>
@@ -136,8 +126,6 @@
       <el-button :icon="Refresh" :loading="availableLoading" class="mb-2" @click="loadAvailableReceiptItems">刷新</el-button>
       <el-table ref="receiptItemTable" :data="availableReceiptItems" border empty-text="暂无可添加的收料条目" row-key="id" native-scrollbar show-overflow-tooltip @row-click="handleReceiptItemRowClick" @selection-change="(rows: MaterialBatchDto[]) => selectedReceiptItems = rows">
         <el-table-column type="selection" width="55" align="center" />
-        <el-table-column label="出运状态" prop="shipmentProgress" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.ShipmentProgress)" />
-        <el-table-column label="报关状态" prop="exportProgress" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.ExportProgress)" />
         <el-table-column label="收料单号" width="120">
           <template #default="{ row }">{{ row.materialReceiptNo ?? '-' }}</template>
         </el-table-column>

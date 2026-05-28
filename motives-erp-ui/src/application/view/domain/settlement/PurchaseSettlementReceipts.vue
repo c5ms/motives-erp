@@ -29,7 +29,7 @@
       <el-table-column label="报关责任" prop="customsResponsibility" align="center" width="110" :formatter="appGridFormatter.dict(BizDictionary.CustomsResponsibility)" />
       <el-table-column label="批次" prop="batchDate" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
       <el-table-column label="单据状态" prop="status" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialReceiptStatus)" />
-      <el-table-column label="入库状态" prop="receiveStatus" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialReceiveStatus)" />
+      <el-table-column label="入库状态" prop="receiveStatus" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialBatchStatus)" />
       <el-table-column label="结算状态" prop="settlementProgress" align="center" :formatter="appGridFormatter.dict(SysDictionary.SettlementProgress)" />
       <el-table-column label="条目数" width="80" align="center">
         <template #default="{ row }">
@@ -60,7 +60,7 @@
         <el-table-column label="报关责任" prop="customsResponsibility" align="center" width="110" :formatter="appGridFormatter.dict(BizDictionary.CustomsResponsibility)" />
         <el-table-column label="批次" prop="batchDate" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
         <el-table-column label="单据状态" prop="status" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialReceiptStatus)" />
-        <el-table-column label="入库状态" prop="receiveStatus" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialReceiveStatus)" />
+        <el-table-column label="入库状态" prop="receiveStatus" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialBatchStatus)" />
         <el-table-column label="结算状态" prop="settlementProgress" align="center" :formatter="appGridFormatter.dict(SysDictionary.SettlementProgress)" />
         <el-table-column label="条目数" width="80" align="center">
           <template #default="{ row }">

@@ -90,10 +90,6 @@ public class MaterialReceipt extends AbstractDomainRoot {
     @Column(name = "status", length = 20)
     private MaterialReceiptStatus status = MaterialReceiptStatus.DRAFT;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "receive_status", length = 20)
-    private MaterialReceiveStatus receiveStatus = MaterialReceiveStatus.PENDING;
-
     // ==================== 进度字段 ====================
 
     @Enumerated(EnumType.STRING)

@@ -249,16 +249,6 @@ public class ExportOrderService {
             ledgerManager.deleteIntercompanyLedgerForExportOrder(order);
         }
 
-        // 3. 还原物料批次出口进度
-        var materialShipments = materialShipmentRepository.findByExportOrderId(orderId);
-        for (var shipment : materialShipments) {
-            var batch = shipment.getMaterialBatch();
-            if (batch != null) {
-                batch.setExportProgress(ExportProgress.NONE);
-                materialBatchRepository.save(batch);
-            }
-        }
-
         order.revoke();
         
         // 同步更新出货单的出口进展
@@ -444,7 +434,7 @@ public class ExportOrderService {
 
         for (var item : materialBatches) {
             // 规则：仅允许未入库的批次添加
-            AssertionUtils.must(item.getMaterialReceipt().getReceiveStatus() == MaterialReceiveStatus.PENDING, "已入库的批次不可添加到委托");
+            AssertionUtils.must(item.getStatus() == MaterialBatchStatus.PENDING, "已入库的批次不可添加到委托");
             var purchaseOrder = item.getPurchaseOrderEntry() != null ? item.getPurchaseOrderEntry().getPurchaseOrder() : null;
             var companyId = resolveCompanyId(item);
             if (requiredCompanyId.isPresent() && !Objects.equals(requiredCompanyId.get(), companyId)) {
@@ -473,8 +463,6 @@ public class ExportOrderService {
 
             // 规则：立即设置反向关联，防止查询时重复显示
             item.setMaterialShipment(shipment);
-            // 规则：添加到出口单后，批次状态改为待出运
-            item.setShipmentProgress(ShipmentProgress.PENDING);
             materialBatchRepository.save(item);
         }
 
@@ -509,8 +497,6 @@ public class ExportOrderService {
         MaterialReceipt receiptToUpdate = null;
         if (receiptItem != null && Objects.equals(receiptItem.getMaterialShipment() != null ? receiptItem.getMaterialShipment().getId() : null, materialShipmentId)) {
             receiptItem.setMaterialShipment(null);
-            // 规则：移除出口单后，批次状态回退到未出运
-            receiptItem.setShipmentProgress(ShipmentProgress.NONE);
             materialBatchRepository.save(receiptItem);
             receiptToUpdate = receiptItem.getMaterialReceipt();
         }
@@ -702,16 +688,6 @@ public class ExportOrderService {
 
         // 2. 生成利润账
         profitManager.generateProfitLedgers(order);
-
-        // 3. 更新物料批次出口进度
-        var materialShipments = materialShipmentRepository.findByExportOrderId(orderId);
-        for (var shipment : materialShipments) {
-            var batch = shipment.getMaterialBatch();
-            if (batch != null) {
-                batch.setExportProgress(ExportProgress.COMPLETED);
-                materialBatchRepository.save(batch);
-            }
-        }
 
         order.complete();
         

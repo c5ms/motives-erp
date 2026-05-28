@@ -3,7 +3,6 @@ package com.motiveschina.erp.application.model.vo;
 import com.motiveschina.erp.domain.core.model.MaterialCategory;
 import com.motiveschina.erp.domain.core.model.SettlementProgress;
 import com.motiveschina.erp.domain.core.model.ShipmentResponsibility;
-import com.motiveschina.erp.domain.core.model.MaterialReceiveStatus;
 import com.motiveschina.erp.domain.material.receive.MaterialReceiptStatus;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -35,9 +34,6 @@ public class MaterialReceiptVo {
 
     @Schema(description = "状态")
     private MaterialReceiptStatus status;
-
-    @Schema(description = "收货状态")
-    private MaterialReceiveStatus receiveStatus;
 
     @Schema(description = "出运责任方")
     private ShipmentResponsibility shipmentResponsibility;

@@ -3,19 +3,11 @@ package com.motiveschina.erp.application.manager;
 import com.motiveschina.erp.application.manager.contract.ProductionContractGenerator;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
+import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipmentStatus;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
-import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferSchedule;
-import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleRepository;
-import com.motiveschina.erp.domain.inventory.transfer.StockTransferOrder;
-import com.motiveschina.erp.domain.material.receive.MaterialBatch;
-import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
-import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
-import com.motiveschina.erp.domain.core.model.MaterialReceiveStatus;
-import com.motiveschina.erp.domain.material.request.MaterialRequest;
-import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
 import com.motiveschina.erp.domain.production.report.ProductionReport;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
@@ -47,8 +39,6 @@ public class ProductionManager {
     private final ProductionReportRepository productionReportRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
     private final MaterialRequestRepository materialRequestRepository;
-    private final MaterialBatchRepository materialBatchRepository;
-    private final MaterialTransferScheduleRepository materialTransferScheduleRepository;
     private final ProductionContractGenerator productionContractGenerator;
     private final ProductionContractRepository productionContractRepository;
     private final MaterialCalculator materialCalculator;
@@ -227,56 +217,7 @@ public class ProductionManager {
 
     // ==================== 物料收货 ====================
 
-    /**
-     * 同步物料需求收到数量（采购收货）
-     */
-    public void syncMaterialRequestReceivedQty(MaterialReceipt receipt) {
-        if (receipt == null || receipt.getItems() == null || receipt.getItems().isEmpty()) {
-            return;
-        }
-        var mrIds = receipt.getItems().stream()
-            .map(MaterialBatch::getMaterialRequest)
-            .filter(mr -> mr != null && mr.getId() != null)
-            .map(MaterialRequest::getId)
-            .distinct().toList();
-        syncMaterialRequestReceivedQtyByIds(mrIds);
-    }
-
-    /**
-     * 同步物料需求收到数量（调拨单）
-     */
-    public void syncMaterialRequestReceivedQty(StockTransferOrder order) {
-        if (order == null || order.getId() == null) {
-            return;
-        }
-        var mrIds = materialTransferScheduleRepository.findByStockTransferOrder_Id(order.getId())
-            .stream()
-            .map(MaterialTransferSchedule::getRequest)
-            .filter(mr -> mr != null && mr.getId() != null)
-            .map(MaterialRequest::getId)
-            .distinct().toList();
-        syncMaterialRequestReceivedQtyByIds(mrIds);
-    }
-
-    /**
-     * 核心逻辑：汇总采购收货 + 调拨计划
-     */
-    private void syncMaterialRequestReceivedQtyByIds(List<Long> mrIds) {
-        for (var mrId : mrIds) {
-            var request = materialRequestRepository.require(mrId);
-
-            var purchaseReceived = materialBatchRepository.findByMaterialRequestId(mrId)
-                .stream()
-                .filter(item -> item.getMaterialReceipt().getReceiveStatus() == MaterialReceiveStatus.RECEIVED)
-                .map(item -> item.getReceiveQty() != null ? item.getReceiveQty() : BigDecimal.ZERO)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-            request.setReceivedQty(purchaseReceived);
-            materialRequestRepository.save(request);
-        }
-    }
-
-// ==================== 合同-排产关联 ====================
+    // ==================== 合同-排产关联 ====================
 
     /**
      * 加工合同生效（审批通过后）
