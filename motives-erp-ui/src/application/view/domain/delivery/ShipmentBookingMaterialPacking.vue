@@ -8,12 +8,11 @@
     <el-table :data="editableItems" border  row-key="id" :row-class-name="getRowClass" @row-dblclick="handleRowDblClick">
       <el-table-column label="出运单编号" prop="shipmentOrderNo" width="140">
         <template #default="{ row }">
-          <el-link v-if="row.item.shipmentOrderId" type="primary" @click="handleOpenShipmentOrder(row.item.shipmentOrderId)">
-            {{ row.item.shipmentOrderNo || row.item.shipmentOrderId }}
-          </el-link>
-          <span v-else>-</span>
+          {{ row.item.shipmentOrderNo  }}
         </template>
       </el-table-column>
+
+
       <el-table-column label="供应商" prop="supplierVo" width="150">
         <template #default="{ row }">
           <span>{{ row.item.supplierVo?.shortName || row.item.supplierVo?.name || '-' }}</span>
@@ -24,14 +23,16 @@
           <span>{{ SysDictionary.DeliveryType.findLabel(row.item.goodType) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="包装单位" prop="packingUnit" width="100">
-        <template #default="{ row }">
-          <span>{{ row.item.packingUnit || '-' }}</span>
-        </template>
-      </el-table-column>
       <el-table-column label="预计件数" prop="estimatedQty" width="90" align="right">
         <template #default="{ row }">
           <span>{{ formatNumber(row.item.estimatedQty, 0) }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="实际件数" prop="actualQty" width="110" align="right">
+        <template #default="{ row }">
+          <rich-cell-editor v-if="editable" v-model="row.item.actualQty" :is-editing="row.isEditing" type="number" @change="markChanged(row)" />
+          <span v-else-if="row.item.actualQty != null">{{ formatNumber(row.item.actualQty, 0) }}</span>
+          <span v-else class="text-gray-400">待填</span>
         </template>
       </el-table-column>
       <el-table-column label="预计重量" prop="estimatedWeight" width="100" align="right">
@@ -39,39 +40,40 @@
           <span>{{ formatNumber(row.item.estimatedWeight) }}</span>
         </template>
       </el-table-column>
+      <el-table-column label="实际重量" prop="actualWeight" width="110" align="right">
+        <template #default="{ row }">
+          <rich-cell-editor v-if="editable" v-model="row.item.actualWeight" :is-editing="row.isEditing" type="number" @change="markChanged(row)" />
+          <span v-else-if="row.item.actualWeight != null">{{ formatNumber(row.item.actualWeight) }}</span>
+          <span v-else class="text-gray-400">待填</span>
+        </template>
+      </el-table-column>
       <el-table-column label="预计体积" prop="estimatedVolume" width="100" align="right">
         <template #default="{ row }">
           <span>{{ formatNumber(row.item.estimatedVolume) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="实际件数" prop="actualQty" width="100" align="right">
-        <template #default="{ row }">
-          <rich-cell-editor v-if="editable" v-model="row.item.actualQty" :is-editing="row.isEditing" type="number" @change="markChanged(row)" />
-          <span v-else>{{ formatNumber(row.item.actualQty, 0) }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="实际重量" prop="actualWeight" width="100" align="right">
-        <template #default="{ row }">
-          <rich-cell-editor v-if="editable" v-model="row.item.actualWeight" :is-editing="row.isEditing" type="number" @change="markChanged(row)" />
-          <span v-else>{{ formatNumber(row.item.actualWeight) }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="实际体积" prop="actualVolume" width="100" align="right">
+      <el-table-column label="实际体积" prop="actualVolume" width="110" align="right">
         <template #default="{ row }">
           <rich-cell-editor v-if="editable" v-model="row.item.actualVolume" :is-editing="row.isEditing" type="number" @change="markChanged(row)" />
-          <span v-else>{{ formatNumber(row.item.actualVolume) }}</span>
+          <span v-else-if="row.item.actualVolume != null">{{ formatNumber(row.item.actualVolume) }}</span>
+          <span v-else class="text-gray-400">待填</span>
         </template>
       </el-table-column>
-      <el-table-column label="到仓状态" prop="isStocked" width="80" align="center">
+      <el-table-column label="包装单位" prop="packingUnit" width="100" align="center">
         <template #default="{ row }">
-          <el-checkbox v-if="editable && row.isEditing" v-model="row.item.isStocked" size="small" @change="markChanged(row)" />
-          <app-tag v-else-if="row.item.isStocked" text type="success">已到仓</app-tag>
-          <app-tag v-else text type="warning">未到仓</app-tag>
+          <span>{{ row.item.packingUnit || '-' }}</span>
         </template>
       </el-table-column>
       <el-table-column label="负责人" prop="responsiblePerson" width="100">
         <template #default="{ row }">
           <span>{{ row.item.responsiblePerson || '-' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="到仓状态" prop="isStocked" width="80" align="center" >
+        <template #default="{ row }">
+          <el-checkbox v-if="editable && row.isEditing" v-model="row.item.isStocked" size="small" @change="markChanged(row)" />
+          <app-tag v-else-if="row.item.isStocked" text type="success">已到仓</app-tag>
+          <app-tag v-else text type="danger">未到仓</app-tag>
         </template>
       </el-table-column>
     </el-table>

@@ -157,6 +157,8 @@ public class ShipmentOrderService {
             order.setLoadingNo(dto.getLoadingNo());
             order.setPaymentMethod(dto.getPaymentMethod());
             order.setIncoterms(dto.getIncoterms());
+            order.setTransportType(dto.getTransportType());
+            order.setDeliveryDate(dto.getDeliveryDate());
             order.setRemark(dto.getRemark());
         }
 

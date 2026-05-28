@@ -6,6 +6,7 @@ import com.motiveschina.erp.domain.core.model.ContainerMode;
 import com.motiveschina.erp.domain.core.model.ConsigneeType;
 import com.motiveschina.erp.domain.core.model.FeeAllocationMethod;
 import com.motiveschina.erp.domain.core.model.GoodType;
+import com.motiveschina.erp.domain.core.model.Incoterms;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.company.Company;
@@ -104,19 +105,24 @@ public class ShipmentBooking extends AbstractDomainRoot {
     @Column(name = "notifier", length = 1000)
     private String notifier;
 
-    // 用户输入 计划入仓日期
+    // 用户输入 到仓日期
     @Column(name = "warehouse_date")
     private LocalDate warehouseDate;
 
-    // 用户输入 计划交货日期
-    @Column(name = "delivery_date")
-    private LocalDate deliveryDate;
+    // 从出货单同步 付款方式
+    @Column(name = "payment_method", length = 50)
+    private String paymentMethod;
 
-    // 用户输入 柜型
+    // 从出货单同步 贸易术语
+    @Enumerated(EnumType.STRING)
+    @Column(name = "incoterms", length = 20)
+    private Incoterms incoterms;
+
+    // 用户输入 箱型
     @Column(name = "container_type", length = 50)
     private String containerType;
 
-    // 用户输入 柜量
+    // 用户输入 箱量
     @Column(name = "container_quantity")
     private Integer containerQuantity;
 

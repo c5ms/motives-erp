@@ -59,6 +59,7 @@
               </el-form-item>
             </div>
 
+
               <div class="grid grid-cols-4 ">
                 <el-form-item label="买方类型" prop="buyerType">
                   <app-dict-select v-model="detail.data!.buyerType" :dictionary="SysDictionary.BuyerType" disabled />
@@ -92,6 +93,9 @@
                 </el-form-item>
                 <el-form-item label="走货发票号" prop="invoiceNo">
                   <el-input v-model="detail.data!.invoiceNo" :disabled="!detail.isEditing || !canEdit" />
+                </el-form-item>
+                <el-form-item label="运输方式" prop="transportType">
+                  <app-dict-select v-model="detail.data!.transportType" :dictionary="SysDictionary.TransportType" clearable :disabled="!detail.isEditing || !canEdit" />
                 </el-form-item>
 
                 <el-form-item label="备注" prop="remark" class="col-span-3">
@@ -132,7 +136,7 @@
       <shipment-order-materials v-if="detail.data?.id && detail.data?.goodType === 'MATERIAL'" :order="detail.data" :order-id="detail.data.id" @updated="(dto: ShipmentOrderDto) => detail.merge(dto)" />
     </div>
 
-    <create-booking-dialog ref="createBookingDialogRef" :shipment-order-id="detail.data?.id" @success="handleCreateBookingSuccess" />
+    <create-booking-dialog ref="createBookingDialogRef" :shipment-order-id="detail.data?.id" :shipment-order="detail.data" @success="handleCreateBookingSuccess" />
   </app-page>
 </template>
 

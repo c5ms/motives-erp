@@ -9,25 +9,27 @@
       <el-table-column label="出运单号" width="140" prop="no"/>
       <el-table-column label="状态" prop="status" width="100" align="center">
         <template #default="{ row }">
-          <app-dict-render :dictionary="SysDictionary.ShipmentOrderStatus" :value="row.status" />
+          <el-tag :type="getStatusTagType(row.status)" size="small">
+            {{ getStatusLabel(row.status) }}
+          </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="买方" width="150">
+      <el-table-column label="买方" width="180">
         <template #default="{ row }">
-          <span v-if="row.buyerType === 'CUSTOMER'">{{ row.buyerCustomerVo?.shortName ?? row.buyerCustomerVo?.name ?? '-' }}</span>
-          <span v-else-if="row.buyerType === 'COMPANY'">{{ row.buyerCompanyVo?.shortName ?? row.buyerCompanyVo?.name ?? '-' }}</span>
-          <span v-else-if="row.buyerType === 'FACTORY'">{{ row.buyerFactoryVo?.shortName ?? row.buyerFactoryVo?.name ?? '-' }}</span>
+          <span v-if="row.buyerType === 'CUSTOMER'">{{ row.buyerCustomerVo?.shortName ?? row.buyerCustomerVo?.name ?? '-' }} (客户)</span>
+          <span v-else-if="row.buyerType === 'COMPANY'">{{ row.buyerCompanyVo?.shortName ?? row.buyerCompanyVo?.name ?? '-' }} (公司)</span>
+          <span v-else-if="row.buyerType === 'FACTORY'">{{ row.buyerFactoryVo?.shortName ?? row.buyerFactoryVo?.name ?? '-' }} (工厂)</span>
           <span v-else>-</span>
         </template>
       </el-table-column>
-      <el-table-column label="收货方" width="150">
+      <el-table-column label="收货方" width="180">
         <template #default="{ row }">
-          <span v-if="row.consigneeType === 'CUSTOMER'">{{ row.consigneeCustomerVo?.shortName ?? row.consigneeCustomerVo?.name ?? '-' }}</span>
-          <span v-else-if="row.consigneeType === 'FACTORY'">{{ row.consigneeFactoryVo?.shortName ?? row.consigneeFactoryVo?.name ?? '-' }}</span>
+          <span v-if="row.consigneeType === 'CUSTOMER'">{{ row.consigneeCustomerVo?.shortName ?? row.consigneeCustomerVo?.name ?? '-' }} (客户)</span>
+          <span v-else-if="row.consigneeType === 'FACTORY'">{{ row.consigneeFactoryVo?.shortName ?? row.consigneeFactoryVo?.name ?? '-' }} (工厂)</span>
           <span v-else>-</span>
         </template>
       </el-table-column>
-      <el-table-column label="发票号" prop="id" width="140" />
+      <el-table-column label="发票号" prop="invoiceNo" width="160" />
       <el-table-column label="货物类型" prop="goodType" width="90" align="center">
         <template #default="{ row }">
           <app-dict-render :dictionary="SysDictionary.DeliveryType" :value="row.goodType" />
@@ -49,25 +51,27 @@
         <el-table-column label="出运单号" prop="no" width="140" />
         <el-table-column label="状态" prop="status" width="100" align="center">
           <template #default="{ row }">
-            <app-dict-render :dictionary="SysDictionary.ShipmentOrderStatus" :value="row.status" />
+            <el-tag :type="getStatusTagType(row.status)" size="small">
+              {{ getStatusLabel(row.status) }}
+            </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="买方" width="150">
+        <el-table-column label="买方" width="180">
           <template #default="{ row }">
-            <span v-if="row.buyerType === 'CUSTOMER'">{{ row.buyerCustomerVo?.shortName ?? row.buyerCustomerVo?.name ?? '-' }}</span>
-            <span v-else-if="row.buyerType === 'COMPANY'">{{ row.buyerCompanyVo?.shortName ?? row.buyerCompanyVo?.name ?? '-' }}</span>
-            <span v-else-if="row.buyerType === 'FACTORY'">{{ row.buyerFactoryVo?.shortName ?? row.buyerFactoryVo?.name ?? '-' }}</span>
+            <span v-if="row.buyerType === 'CUSTOMER'">{{ row.buyerCustomerVo?.shortName ?? row.buyerCustomerVo?.name ?? '-' }} (客户)</span>
+            <span v-else-if="row.buyerType === 'COMPANY'">{{ row.buyerCompanyVo?.shortName ?? row.buyerCompanyVo?.name ?? '-' }} (公司)</span>
+            <span v-else-if="row.buyerType === 'FACTORY'">{{ row.buyerFactoryVo?.shortName ?? row.buyerFactoryVo?.name ?? '-' }} (工厂)</span>
             <span v-else>-</span>
           </template>
         </el-table-column>
-        <el-table-column label="收货方" width="150">
+        <el-table-column label="收货方" width="180">
           <template #default="{ row }">
-            <span v-if="row.consigneeType === 'CUSTOMER'">{{ row.consigneeCustomerVo?.shortName ?? row.consigneeCustomerVo?.name ?? '-' }}</span>
-            <span v-else-if="row.consigneeType === 'FACTORY'">{{ row.consigneeFactoryVo?.shortName ?? row.consigneeFactoryVo?.name ?? '-' }}</span>
+            <span v-if="row.consigneeType === 'CUSTOMER'">{{ row.consigneeCustomerVo?.shortName ?? row.consigneeCustomerVo?.name ?? '-' }} (客户)</span>
+            <span v-else-if="row.consigneeType === 'FACTORY'">{{ row.consigneeFactoryVo?.shortName ?? row.consigneeFactoryVo?.name ?? '-' }} (工厂)</span>
             <span v-else>-</span>
           </template>
         </el-table-column>
-        <el-table-column label="发票号" prop="invoiceNo" width="140" />
+        <el-table-column label="发票号" prop="invoiceNo" width="160" />
         <el-table-column label="货物类型" prop="goodType" width="90" align="center">
           <template #default="{ row }">
             <app-dict-render :dictionary="SysDictionary.DeliveryType" :value="row.goodType" />
@@ -167,6 +171,24 @@ watch(
 watch(showSelector, val => {
   if (val) loadAvailable();
 });
+
+const getStatusTagType = (status: string) => {
+  const statusMap: Record<string, string> = {
+    DRAFT: 'warning',
+    EFFECTIVE: 'primary',
+    COMPLETED: 'success',
+  };
+  return statusMap[status] || 'info';
+};
+
+const getStatusLabel = (status: string) => {
+  const statusMap: Record<string, string> = {
+    DRAFT: '草稿',
+    EFFECTIVE: '生效',
+    COMPLETED: '已完成',
+  };
+  return statusMap[status] || status;
+};
 
 defineExpose({ loadShipmentOrders });
 </script>

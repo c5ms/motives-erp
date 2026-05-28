@@ -63,10 +63,6 @@ public class ShipmentBookingService {
             .and(Objects.nonNull(query.getGoodType()), (root, q, b) -> b.equal(root.get(ShipmentBooking.Fields.goodType), query.getGoodType()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(ShipmentBooking.Fields.status), query.getStatus()))
             .and(CollectionUtil.isNotEmpty(query.getStatuses()), (root, q, b) -> root.get(ShipmentBooking.Fields.status).in(query.getStatuses()))
-            .and(Objects.nonNull(query.getWarehouseDateFrom()), (root, q, b) -> b.greaterThanOrEqualTo(root.get(ShipmentBooking.Fields.warehouseDate), query.getWarehouseDateFrom()))
-            .and(Objects.nonNull(query.getWarehouseDateTo()), (root, q, b) -> b.lessThanOrEqualTo(root.get(ShipmentBooking.Fields.warehouseDate), query.getWarehouseDateTo()))
-            .and(Objects.nonNull(query.getDeliveryDateFrom()), (root, q, b) -> b.greaterThanOrEqualTo(root.get(ShipmentBooking.Fields.deliveryDate), query.getDeliveryDateFrom()))
-            .and(Objects.nonNull(query.getDeliveryDateTo()), (root, q, b) -> b.lessThanOrEqualTo(root.get(ShipmentBooking.Fields.deliveryDate), query.getDeliveryDateTo()))
             .getSpec();
         var page = shipmentBookingRepository.findAll(spec, pageable);
         return page.map(shipmentBookingConverter::toQueryResult);
@@ -134,7 +130,6 @@ public class ShipmentBookingService {
             booking.setConsigneeAddress(dto.getConsigneeAddress());
             booking.setNotifier(dto.getNotifier());
             booking.setWarehouseDate(dto.getWarehouseDate());
-            booking.setDeliveryDate(dto.getDeliveryDate());
             booking.setContainerType(dto.getContainerType());
             booking.setContainerQuantity(dto.getContainerQuantity());
             booking.setContainerMode(dto.getContainerMode());
@@ -554,60 +549,48 @@ public class ShipmentBookingService {
         booking.setCompany(order.getCompany());
         booking.setBusinessMode(order.getBusinessMode());
         booking.setGoodType(order.getGoodType());
-        booking.setStatus(ShipmentBookingStatus.DRAFT);
+        booking.setStatus(ShipmentBookingStatus.SUBMITTED);
         booking.setBookingInstruction(command.getBookingInstruction());
         booking.setContainerType(command.getContainerType());
         booking.setContainerQuantity(command.getContainerQuantity());
         booking.setContainerMode(command.getContainerMode());
+        booking.setTransportType(order.getTransportType());
+        booking.setPaymentMethod(order.getPaymentMethod());
+        booking.setIncoterms(order.getIncoterms());
 
-        // 2. 根据收货方类型自动填充收货人信息
-        fillConsigneeInfo(booking, order);
+        // 2. 设置港口信息（用户输入）
+        booking.setPortOfLoading(command.getPortOfLoading());
+        booking.setPortOfDestination(command.getPortOfDestination());
+
+        // 3. 设置收货方信息（用户输入，前端已自动填充默认值）
+        booking.setConsigneeType(order.getConsigneeType());
+        if (order.getConsigneeType() == com.motiveschina.erp.domain.core.model.ConsigneeType.CUSTOMER) {
+            booking.setConsigneeCustomer(order.getConsigneeCustomer());
+        } else if (order.getConsigneeType() == com.motiveschina.erp.domain.core.model.ConsigneeType.FACTORY) {
+            booking.setConsigneeFactory(order.getConsigneeFactory());
+        }
+        booking.setConsignee(command.getConsignee());
+        booking.setConsigneeEn(command.getConsigneeEn());
+        booking.setConsigneeAddress(command.getConsigneeAddress());
+        booking.setNotifier(command.getNotifier());
 
         var savedBooking = shipmentBookingRepository.save(booking);
 
-        // 3. 关联出货单
+        // 4. 关联出货单
         order.setBooking(savedBooking);
         order.updateBookingProgress();
         shipmentOrderRepository.save(order);
 
-        // 4. 同步更新物料装箱明细的订舱单关联
+        // 5. 同步更新物料装箱明细的订舱单关联
         var packings = materialPackingRepository.findByShipmentOrderId(command.getShipmentOrderId());
         packings.forEach(packing -> {
             packing.setShipmentBooking(savedBooking);
             materialPackingRepository.save(packing);
         });
 
-        // 5. 汇总关联出运单的信息
+        // 6. 汇总关联出运单的信息
         summarizeFromShipmentOrders(savedBooking.getId());
 
         return shipmentBookingConverter.toDto(savedBooking);
-    }
-
-    private void fillConsigneeInfo(ShipmentBooking booking, ShipmentOrder order) {
-        booking.setConsigneeType(order.getConsigneeType());
-
-        if (order.getConsigneeType() == com.motiveschina.erp.domain.core.model.ConsigneeType.CUSTOMER) {
-            var customer = order.getConsigneeCustomer();
-            if (customer != null) {
-                booking.setConsigneeCustomer(customer);
-                // 规则：收货人信息使用英文版本，英文为空则使用中文
-                String consigneeName = StringUtils.isNotBlank(customer.getNameEn()) ? customer.getNameEn() : customer.getName();
-                String consigneeAddress = StringUtils.isNotBlank(customer.getAddressEn()) ? customer.getAddressEn() : customer.getAddress();
-                booking.setConsignee(consigneeName);
-                booking.setConsigneeEn(customer.getNameEn());
-                booking.setConsigneeAddress(consigneeAddress);
-            }
-        } else if (order.getConsigneeType() == com.motiveschina.erp.domain.core.model.ConsigneeType.FACTORY) {
-            var factory = order.getConsigneeFactory();
-            if (factory != null) {
-                booking.setConsigneeFactory(factory);
-                // 规则：收货人信息使用英文版本，英文为空则使用中文
-                String consigneeName = StringUtils.isNotBlank(factory.getNameEn()) ? factory.getNameEn() : factory.getName();
-                String consigneeAddress = StringUtils.isNotBlank(factory.getAddressEn()) ? factory.getAddressEn() : factory.getAddress();
-                booking.setConsignee(consigneeName);
-                booking.setConsigneeEn(factory.getNameEn());
-                booking.setConsigneeAddress(consigneeAddress);
-            }
-        }
     }
 }

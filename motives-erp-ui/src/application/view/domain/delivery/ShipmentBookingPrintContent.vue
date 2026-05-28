@@ -13,7 +13,13 @@
           </colgroup>
           <tbody>
             <tr>
-              <td class="border border-black text-center text-lg font-bold py-3" colspan="6">订舱委托书</td>
+              <td class="border border-black text-center text-lg font-bold py-3" colspan="6">
+                订舱委托书 — {{ booking.no || '-' }}
+                <span class="status-tag">{{ statusLabel }}</span>
+              </td>
+            </tr>
+            <tr>
+              <td class="border border-black px-2 py-1 bg-gray-200 font-bold" colspan="6">【基本信息】</td>
             </tr>
             <tr>
               <td class="border border-black px-2 py-1.5 bg-gray-50">编号</td>
@@ -25,33 +31,47 @@
             </tr>
             <tr>
               <td class="border border-black px-2 py-1.5 bg-gray-50">出货账户</td>
-              <td class="border border-black px-2 py-1.5">{{ booking.companyVo?.shortName || booking.companyVo?.name || '-' }}</td>
+              <td class="border border-black px-2 py-1.5" colspan="5">{{ booking.companyVo?.shortName || booking.companyVo?.name || '-' }}</td>
+            </tr>
+            <tr>
               <td class="border border-black px-2 py-1.5 bg-gray-50">出货类型</td>
-              <td class="border border-black px-2 py-1.5">{{ businessModeLabel }}</td>
+              <td class="border border-black px-2 py-1.5" colspan="2">{{ businessModeLabel }}</td>
               <td class="border border-black px-2 py-1.5 bg-gray-50">货物类型</td>
-              <td class="border border-black px-2 py-1.5">{{ goodTypeLabel }}</td>
+              <td class="border border-black px-2 py-1.5" colspan="2">{{ goodTypeLabel }}</td>
+            </tr>
+            <tr>
+              <td class="border border-black px-2 py-1 bg-gray-200 font-bold" colspan="6">【物流信息】</td>
             </tr>
             <tr>
               <td class="border border-black px-2 py-1.5 bg-gray-50">起运港</td>
-              <td class="border border-black px-2 py-1.5">{{ portOfLoadingLabel }}</td>
+              <td class="border border-black px-2 py-1.5 font-bold">{{ portOfLoadingLabel }}</td>
               <td class="border border-black px-2 py-1.5 bg-gray-50">目的港</td>
-              <td class="border border-black px-2 py-1.5">{{ portOfDestinationLabel }}</td>
-              <td class="border border-black px-2 py-1.5 bg-gray-50">计划入仓日期</td>
-              <td class="border border-black px-2 py-1.5">{{ formatDate(booking.warehouseDate) }}</td>
-            </tr>
-            <tr>
-              <td class="border border-black px-2 py-1.5 bg-gray-50">计划交货日期</td>
-              <td class="border border-black px-2 py-1.5">{{ formatDate(booking.deliveryDate) }}</td>
-              <td class="border border-black px-2 py-1.5 bg-gray-50">柜型</td>
-              <td class="border border-black px-2 py-1.5">{{ booking.containerType || '-' }}</td>
-              <td class="border border-black px-2 py-1.5 bg-gray-50">柜量</td>
-              <td class="border border-black px-2 py-1.5 text-right">{{ booking.containerQuantity || '-' }}</td>
+              <td class="border border-black px-2 py-1.5 font-bold">{{ portOfDestinationLabel }}</td>
+              <td class="border border-black px-2 py-1.5 bg-gray-50">到仓日期</td>
+              <td class="border border-black px-2 py-1.5 bg-yellow-100">{{ formatDate(booking.warehouseDate) }}</td>
             </tr>
             <tr>
               <td class="border border-black px-2 py-1.5 bg-gray-50">运输方式</td>
               <td class="border border-black px-2 py-1.5">{{ transportTypeLabel }}</td>
+              <td class="border border-black px-2 py-1.5 bg-gray-50">付款方式</td>
+              <td class="border border-black px-2 py-1.5">{{ booking.paymentMethod || '-' }}</td>
+              <td class="border border-black px-2 py-1.5 bg-gray-50">价格条款</td>
+              <td class="border border-black px-2 py-1.5">{{ incotermsLabel }}</td>
+            </tr>
+            <tr>
+              <td class="border border-black px-2 py-1.5 bg-gray-50">箱型</td>
+              <td class="border border-black px-2 py-1.5">{{ booking.containerType || '-' }}</td>
+              <td class="border border-black px-2 py-1.5 bg-gray-50">箱量</td>
+              <td class="border border-black px-2 py-1.5 text-right">{{ booking.containerQuantity || '-' }}</td>
+              <td class="border border-black px-2 py-1.5 bg-gray-50">装箱日期</td>
+              <td class="border border-black px-2 py-1.5 bg-yellow-100">{{ formatDate(booking.packingDate) }}</td>
+            </tr>
+            <tr>
               <td class="border border-black px-2 py-1.5 bg-gray-50">发票号列表</td>
-              <td class="border border-black px-2 py-1.5" colspan="3">{{ invoiceNosText }}</td>
+              <td class="border border-black px-2 py-1.5" colspan="5">{{ invoiceNosText }}</td>
+            </tr>
+            <tr>
+              <td class="border border-black px-2 py-1 bg-gray-200 font-bold" colspan="6">【收货方信息】</td>
             </tr>
             <tr>
               <td class="border border-black px-2 py-1.5 bg-gray-50">收货方类型</td>
@@ -63,29 +83,27 @@
             </tr>
             <tr>
               <td class="border border-black px-2 py-1.5 bg-gray-50">收货人英文</td>
-              <td class="border border-black px-2 py-1.5" colspan="3">{{ booking.consigneeEn || '-' }}</td>
+              <td class="border border-black px-2 py-1.5">{{ booking.consigneeEn || '-' }}</td>
               <td class="border border-black px-2 py-1.5 bg-gray-50">收货人地址</td>
-              <td class="border border-black px-2 py-1.5">{{ booking.consigneeAddress || '-' }}</td>
+              <td class="border border-black px-2 py-1.5" colspan="3">{{ booking.consigneeAddress || '-' }}</td>
             </tr>
             <tr>
               <td class="border border-black px-2 py-1.5 bg-gray-50 align-top">通知方</td>
-              <td class="border border-black px-2 py-1.5" colspan="5">
-                <div class="whitespace-pre-wrap min-h-[40px]">{{ booking.notifier || '-' }}</div>
+              <td class="border border-black px-2 py-1.5 align-top" colspan="5">
+                <div v-if="booking.notifier" class="whitespace-pre-wrap">{{ booking.notifier }}</div>
+                <span v-else>-</span>
               </td>
             </tr>
             <tr>
-              <td class="border border-black px-2 py-1.5 bg-gray-50">实际装箱日期</td>
-              <td class="border border-black px-2 py-1.5">{{ formatDate(booking.packingDate) }}</td>
-              <td class="border border-black px-2 py-1.5 bg-gray-50">费用分摊方式</td>
-              <td class="border border-black px-2 py-1.5">{{ feeAllocationMethodLabel }}</td>
+              <td class="border border-black px-2 py-1 bg-gray-200 font-bold" colspan="6">【货物数据】</td>
             </tr>
             <tr>
-              <td class="border border-black px-2 py-1.5 bg-gray-50">预估数量</td>
-              <td class="border border-black px-2 py-1.5 text-right">{{ formatNumber(booking.totalEstimatedQty) }}</td>
-              <td class="border border-black px-2 py-1.5 bg-gray-50">预估重量(KG)</td>
-              <td class="border border-black px-2 py-1.5 text-right">{{ formatNumber(booking.totalEstimatedWeight) }}</td>
-              <td class="border border-black px-2 py-1.5 bg-gray-50">预估体积(CBM)</td>
-              <td class="border border-black px-2 py-1.5 text-right">{{ formatNumber(booking.totalEstimatedVolume) }}</td>
+              <td class="border border-black px-2 py-1.5 bg-gray-100">预估数量</td>
+              <td class="border border-black px-2 py-1.5 bg-gray-100 text-right">{{ formatNumber(booking.totalEstimatedQty) }}</td>
+              <td class="border border-black px-2 py-1.5 bg-gray-100">预估重量(KG)</td>
+              <td class="border border-black px-2 py-1.5 bg-gray-100 text-right">{{ formatNumber(booking.totalEstimatedWeight) }}</td>
+              <td class="border border-black px-2 py-1.5 bg-gray-100">预估体积(CBM)</td>
+              <td class="border border-black px-2 py-1.5 bg-gray-100 text-right">{{ formatNumber(booking.totalEstimatedVolume) }}</td>
             </tr>
             <tr>
               <td class="border border-black px-2 py-1.5 bg-gray-50">实际数量</td>
@@ -96,23 +114,24 @@
               <td class="border border-black px-2 py-1.5 text-right">{{ formatNumber(booking.totalActualVolume) }}</td>
             </tr>
             <tr>
-              <td class="border border-black px-2 py-1.5 bg-gray-50">状态</td>
-              <td class="border border-black px-2 py-1.5">{{ statusLabel }}</td>
-              <td class="border border-black px-2 py-1.5 bg-gray-50"></td>
-              <td class="border border-black px-2 py-1.5"></td>
+              <td class="border border-black px-2 py-1.5 bg-gray-50">费用分摊方式</td>
+              <td class="border border-black px-2 py-1.5">{{ feeAllocationMethodLabel }}</td>
+              <td class="border border-black px-2 py-1.5 bg-gray-50" colspan="2"></td>
               <td class="border border-black px-2 py-1.5 bg-gray-50"></td>
               <td class="border border-black px-2 py-1.5"></td>
             </tr>
             <tr>
               <td class="border border-black px-2 py-1.5 bg-gray-50 align-top">订舱说明</td>
-              <td class="border border-black px-2 py-1.5" colspan="5">
-                <div class="whitespace-pre-wrap min-h-[60px]">{{ booking.bookingInstruction || '-' }}</div>
+              <td class="border border-black px-2 py-1.5 align-top" colspan="5">
+                <div v-if="booking.bookingInstruction" class="whitespace-pre-wrap">{{ booking.bookingInstruction }}</div>
+                <span v-else>-</span>
               </td>
             </tr>
             <tr>
               <td class="border border-black px-2 py-1.5 bg-gray-50 align-top">备注</td>
-              <td class="border border-black px-2 py-1.5" colspan="5">
-                <div class="whitespace-pre-wrap min-h-[60px]">{{ booking.remark || '-' }}</div>
+              <td class="border border-black px-2 py-1.5 align-top" colspan="5">
+                <div v-if="booking.remark" class="whitespace-pre-wrap">{{ booking.remark }}</div>
+                <span v-else>-</span>
               </td>
             </tr>
           </tbody>
@@ -138,17 +157,20 @@ table{width:100%;border-collapse:collapse;font-size:14px;color:#000;table-layout
 col.w-\\[7em\\]{width:7em}
 td{border:1px solid #000;padding:10px 8px;vertical-align:middle}
 .bg-gray-50{background-color:#f9fafb}
+.bg-gray-100{background-color:#f3f4f6}
+.bg-gray-200{background-color:#e5e7eb}
+.bg-yellow-100{background-color:#fef3c7}
+.font-bold{font-weight:700}
+.status-tag{font-size:12px;padding:2px 6px;border-radius:4px;background-color:#dbeafe;margin-left:8px;display:inline-block}
 .text-center{text-align:center}
 .text-right{text-align:right}
-.font-bold{font-weight:700}
 .text-lg{font-size:18px}
+.py-1{padding-top:6px;padding-bottom:6px}
 .py-3{padding-top:16px;padding-bottom:16px}
 .py-1\\.5{padding-top:10px;padding-bottom:10px}
 .px-2{padding-left:8px;padding-right:8px}
 .align-top{vertical-align:top}
 .whitespace-pre-wrap{white-space:pre-wrap}
-.min-h-\\[40px\\]{min-height:40px}
-.min-h-\\[60px\\]{min-height:60px}
 @media print{.print-body{padding:0;width:100%;height:100%}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4 portrait;margin:10mm}}
 `;
 
@@ -227,6 +249,11 @@ const consigneeTargetName = computed(() => {
 const feeAllocationMethodLabel = computed(() => {
   if (!booking.value?.feeAllocationMethod) return '-';
   return SysDictionary.FeeAllocationMethod.findLabel(booking.value.feeAllocationMethod) || booking.value.feeAllocationMethod;
+});
+
+const incotermsLabel = computed(() => {
+  if (!booking.value?.incoterms) return '-';
+  return SysDictionary.Incoterms.findLabel(booking.value.incoterms) || booking.value.incoterms;
 });
 
 const statusLabel = computed(() => {
@@ -317,6 +344,11 @@ defineExpose({
   padding-right: 8px;
 }
 
+.py-1 {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
 .py-1\.5 {
   padding-top: 10px;
   padding-bottom: 10px;
@@ -339,6 +371,18 @@ defineExpose({
   background-color: #f9fafb;
 }
 
+.bg-gray-100 {
+  background-color: #f3f4f6;
+}
+
+.bg-gray-200 {
+  background-color: #e5e7eb;
+}
+
+.bg-yellow-100 {
+  background-color: #fef3c7;
+}
+
 .w-\[7em\] {
   width: 7em;
 }
@@ -351,12 +395,13 @@ defineExpose({
   white-space: pre-wrap;
 }
 
-.min-h-\[40px\] {
-  min-height: 40px;
-}
-
-.min-h-\[60px\] {
-  min-height: 60px;
+.status-tag {
+  font-size: 12px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background-color: #dbeafe;
+  margin-left: 8px;
+  display: inline-block;
 }
 
 @media print {
@@ -384,6 +429,30 @@ defineExpose({
 
   .bg-gray-50 {
     background-color: #f9fafb !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .bg-gray-100 {
+    background-color: #f3f4f6 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .bg-gray-200 {
+    background-color: #e5e7eb !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .bg-yellow-100 {
+    background-color: #fef3c7 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .status-tag {
+    background-color: #dbeafe !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }

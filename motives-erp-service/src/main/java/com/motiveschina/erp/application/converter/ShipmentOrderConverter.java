@@ -97,6 +97,8 @@ public class ShipmentOrderConverter {
         dto.setBusinessMode(order.getBusinessMode());
         dto.setPaymentMethod(order.getPaymentMethod());
         dto.setIncoterms(order.getIncoterms());
+        dto.setTransportType(order.getTransportType());
+        dto.setDeliveryDate(order.getDeliveryDate());
         dto.setRemark(order.getRemark());
         dto.setStatus(order.getStatus());
         dto.setBookingProgress(order.getBookingProgress());

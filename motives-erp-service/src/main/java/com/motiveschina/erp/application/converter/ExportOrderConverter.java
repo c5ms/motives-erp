@@ -23,7 +23,7 @@ public class ExportOrderConverter {
         var shipmentOrder = exportOrder.getShipmentOrder();
         var booking = shipmentOrder != null ? shipmentOrder.getBooking() : null;
         var invoiceNo = shipmentOrder != null ? shipmentOrder.getInvoiceNo() : null;
-        var deliveryDate = booking != null ? booking.getDeliveryDate() : null;
+        var deliveryDate = shipmentOrder != null ? shipmentOrder.getDeliveryDate() : null;
         var portOfLoading = booking != null ? booking.getPortOfLoading() : null;
         var portOfDestination = booking != null ? booking.getPortOfDestination() : null;
         return modelMapper.map(exportOrder, ExportOrderDto.class)
@@ -58,7 +58,7 @@ public class ExportOrderConverter {
         vo.setReceiveFactoryId(shipmentOrder.getConsigneeFactory() != null ? shipmentOrder.getConsigneeFactory().getId() : null);
         vo.setReceiveFactoryName(shipmentOrder.getConsigneeFactory() != null ? shipmentOrder.getConsigneeFactory().getName() : null);
         if (booking != null) {
-            vo.setDeliveryDate(booking.getDeliveryDate());
+            vo.setDeliveryDate(shipmentOrder != null ? shipmentOrder.getDeliveryDate() : null);
             vo.setPortOfLoading(booking.getPortOfLoading());
             vo.setPortOfDestination(booking.getPortOfDestination());
             vo.setTransportType(booking.getTransportType());

@@ -2,7 +2,6 @@ import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
 import type { ShipmentFeeDto } from '@/application/model/dto/ShipmentFeeDto.ts';
-import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto.ts';
 
 export interface ShipmentBookingDto {
   id?: number;
@@ -27,7 +26,8 @@ export interface ShipmentBookingDto {
   consigneeAddress?: string;
   notifier?: string;
   warehouseDate?: string;
-  deliveryDate?: string;
+  paymentMethod?: string;
+  incoterms?: string;
   containerType?: string;
   containerQuantity?: number;
   containerMode?: string;
@@ -44,7 +44,6 @@ export interface ShipmentBookingDto {
   totalActualWeight?: number;
   totalActualVolume?: number;
   fees?: Array<ShipmentFeeDto>;
-  shipmentOrders?: Array<ShipmentOrderDto>;
   $action?: {
     edit?: boolean;
     delete?: boolean;

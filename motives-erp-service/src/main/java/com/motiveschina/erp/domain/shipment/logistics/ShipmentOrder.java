@@ -15,6 +15,7 @@ import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
+import java.time.LocalDate;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
@@ -101,6 +102,14 @@ public class ShipmentOrder extends AbstractDomainRoot {
     @Enumerated(EnumType.STRING)
     @Column(name = "incoterms", length = 20)
     private Incoterms incoterms;
+
+    // 用户输入 运输方式
+    @Column(name = "transport_type", length = 50)
+    private String transportType;
+
+    // 用户输入 走货船期
+    @Column(name = "delivery_date")
+    private LocalDate deliveryDate;
 
     // 用户输入 备注
     @Column(name = "remark", length = 1000)

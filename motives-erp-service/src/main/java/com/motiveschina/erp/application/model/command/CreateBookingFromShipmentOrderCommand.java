@@ -26,4 +26,22 @@ public class CreateBookingFromShipmentOrderCommand {
 
     @Schema(description = "箱装")
     private ContainerMode containerMode;
+
+    @Schema(description = "启运港")
+    private String portOfLoading;
+
+    @Schema(description = "目的港")
+    private String portOfDestination;
+
+    @Schema(description = "通知方")
+    private String notifier;
+
+    @Schema(description = "收货方（覆盖默认值）")
+    private String consignee;
+
+    @Schema(description = "收货方英文（覆盖默认值）")
+    private String consigneeEn;
+
+    @Schema(description = "收货方地址（覆盖默认值）")
+    private String consigneeAddress;
 }

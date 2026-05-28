@@ -27,6 +27,7 @@ export interface ShipmentOrderDto {
   businessMode?: string;
   invoiceNo?: string;
   deliveryDate?: string;
+  transportType?: string;
   productName?: string;
   productNameEn?: string;
   paymentMethod?: string;

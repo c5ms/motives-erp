@@ -6,7 +6,6 @@ import com.motiveschina.erp.domain.shipment.logistics.ShipmentBookingStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-import java.time.LocalDate;
 import java.util.List;
 
 @Data
@@ -30,16 +29,4 @@ public class ShipmentBookingQuery {
 
     @Schema(description = "状态列表")
     private List<ShipmentBookingStatus> statuses;
-
-    @Schema(description = "到仓日期起")
-    private LocalDate warehouseDateFrom;
-
-    @Schema(description = "到仓日期止")
-    private LocalDate warehouseDateTo;
-
-    @Schema(description = "交货日期起")
-    private LocalDate deliveryDateFrom;
-
-    @Schema(description = "交货日期止")
-    private LocalDate deliveryDateTo;
 }

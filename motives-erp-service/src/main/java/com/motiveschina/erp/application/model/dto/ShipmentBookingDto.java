@@ -9,6 +9,7 @@ import com.motiveschina.erp.domain.core.model.ContainerMode;
 import com.motiveschina.erp.domain.core.model.ConsigneeType;
 import com.motiveschina.erp.domain.core.model.FeeAllocationMethod;
 import com.motiveschina.erp.domain.core.model.GoodType;
+import com.motiveschina.erp.domain.core.model.Incoterms;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentBookingStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -90,8 +91,11 @@ public class ShipmentBookingDto {
     @Schema(description = "到仓日期")
     private LocalDate warehouseDate;
 
-    @Schema(description = "交货日期")
-    private LocalDate deliveryDate;
+    @Schema(description = "付款方式", accessMode = Schema.AccessMode.READ_ONLY)
+    private String paymentMethod;
+
+    @Schema(description = "贸易术语", accessMode = Schema.AccessMode.READ_ONLY)
+    private Incoterms incoterms;
 
     @Schema(description = "箱型")
     private String containerType;
@@ -141,10 +145,6 @@ public class ShipmentBookingDto {
     @Valid
     @Schema(description = "运输成本预计")
     private List<ShipmentFeeDto> fees;
-
-    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    @Schema(description = "关联出运单列表", accessMode = Schema.AccessMode.READ_ONLY)
-    private List<ShipmentOrderDto> shipmentOrders;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY, value = "$action")
     @Schema(description = "操作权限", accessMode = Schema.AccessMode.READ_ONLY)
