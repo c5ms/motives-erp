@@ -1,5 +1,7 @@
 export const SystemPages = {
   dept_mgr: 'base.dept',
+  system_group_mgr: 'base.system-group',
+  user_system_group_mgr: 'base.user-system-group',
   role_mgr: 'base.role',
   purchase_position_mgr: 'base.purchase-position',
   purchase_position_auth_mgr: 'base.purchase-position-auth',

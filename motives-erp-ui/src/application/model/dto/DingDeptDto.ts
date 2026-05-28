@@ -3,5 +3,5 @@ export interface DingDeptDto {
   deptId?: number;
   parentId?: number;
   name?: string;
-  children?: Array<DingDeptDto>;
+  children?: DingDeptDto[];
 }

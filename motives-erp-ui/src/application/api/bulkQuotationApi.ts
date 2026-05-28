@@ -16,8 +16,9 @@ const bulkQuotationApi = {
     return client.get<BulkQuotationDto>(`bulkQuotation.getById?id=${id}`);
   },
 
-  save(dto: BulkQuotationDto) {
-    return client.post<BulkQuotationDto>('bulkQuotation.save', dto);
+  save(dto: BulkQuotationDto, currentDeptId?: number) {
+    const url = currentDeptId ? `bulkQuotation.save?currentDeptId=${currentDeptId}` : 'bulkQuotation.save';
+    return client.post<BulkQuotationDto>(url, dto);
   },
 
   delete(id: number) {

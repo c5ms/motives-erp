@@ -24,4 +24,9 @@ export interface DingUserDto {
   lastLoginTime?: string;
   roleIds?: Array<number>;
   purchasePositionIds?: Array<number>;
+  systemGroupId?: number;
+  systemGroupCode?: string;
+  systemGroupName?: string;
+  systemGroupValidFrom?: string;
+  systemGroupValidTo?: string;
 }

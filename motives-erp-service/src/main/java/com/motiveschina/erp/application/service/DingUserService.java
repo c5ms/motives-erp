@@ -277,6 +277,7 @@ public class DingUserService {
         dingUser.setTelephone(resp.getTelephone());
         dingUser.setPosition(resp.getTitle());
         dingUser.setDeptId(resp.getDeptIdList().get(0));
+        dingUser.setDingDeptIds(resp.getDeptIdList() != null ? new ArrayList<>(resp.getDeptIdList()) : new ArrayList<>());
         var ext = JSONUtil.parseObj(resp.getExtension());
         dingUser.setMobile(StringUtils.firstNonBlank(resp.getMobile(), ext.get("小号", String.class)));
         dingUserRepository.save(dingUser);

@@ -1,6 +1,10 @@
 package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.DingUserDto;
+import com.motiveschina.erp.domain.sys.group.SystemGroup;
+import com.motiveschina.erp.domain.sys.group.SystemGroupRepository;
+import com.motiveschina.erp.domain.sys.group.UserSystemGroup;
+import com.motiveschina.erp.domain.sys.group.UserSystemGroupRepository;
 import com.motiveschina.erp.domain.sys.user.identity.DingDept;
 import com.motiveschina.erp.domain.sys.user.identity.DingDeptRepository;
 import com.motiveschina.erp.domain.sys.user.identity.DingUser;
@@ -27,6 +31,8 @@ public class DingUserConvertor {
     private final DingUserRepository dingUserRepository;
     private final UserRoleRepository userRoleRepository;
     private final UserPurchaseResponsibilityRepository userPurchaseResponsibilityRepository;
+    private final UserSystemGroupRepository userSystemGroupRepository;
+    private final SystemGroupRepository systemGroupRepository;
 
     public Optional<DingUserDto> toDto(String userid) {
         if (StringUtils.isBlank(userid)) return Optional.empty();
@@ -36,6 +42,8 @@ public class DingUserConvertor {
     public DingUserDto toDto(DingUser dingUser) {
         if (dingUser == null) return null;
         var dept = dingDeptRepository.findByDeptId(dingUser.getDeptId());
+        var userSystemGroup = userSystemGroupRepository.findByUserId(dingUser.getId());
+        var systemGroup = userSystemGroup.flatMap(usg -> systemGroupRepository.findById(usg.getSystemGroupId()));
 
         return new DingUserDto()
             .setUserId(dingUser.getUserId())
@@ -52,6 +60,11 @@ public class DingUserConvertor {
             .setActive(dingUser.getActive())
             .setLastLoginTime(dingUser.getLastLoginTime())
             .setRoleIds(userRoleRepository.findByUserId(dingUser.getId()).stream().map(UserRole::getRoleId).toList())
-            .setPurchasePositionIds(userPurchaseResponsibilityRepository.findByUserId(dingUser.getId()).stream().map(UserPurchaseResponsibility::getPositionId).toList());
+            .setPurchasePositionIds(userPurchaseResponsibilityRepository.findByUserId(dingUser.getId()).stream().map(UserPurchaseResponsibility::getPositionId).toList())
+            .setSystemGroupId(userSystemGroup.map(UserSystemGroup::getSystemGroupId).orElse(null))
+            .setSystemGroupCode(systemGroup.map(SystemGroup::getCode).orElse(null))
+            .setSystemGroupName(systemGroup.map(SystemGroup::getName).orElse(null))
+            .setSystemGroupValidFrom(userSystemGroup.map(UserSystemGroup::getValidFrom).orElse(null))
+            .setSystemGroupValidTo(userSystemGroup.flatMap(usg -> Optional.ofNullable(usg.getValidTo())).orElse(null));
     }
 }

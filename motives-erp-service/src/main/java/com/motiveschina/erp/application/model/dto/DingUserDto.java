@@ -44,4 +44,19 @@ public class DingUserDto implements Serializable {
 
     @Schema(description = "采购岗位 ID 列表")
     private List<Long> purchasePositionIds;
+
+    @Schema(description = "系统组织架构ID")
+    private Long systemGroupId;
+
+    @Schema(description = "系统组织架构编号")
+    private String systemGroupCode;
+
+    @Schema(description = "系统组织架构名称")
+    private String systemGroupName;
+
+    @Schema(description = "授权有效起始日期")
+    private LocalDate systemGroupValidFrom;
+
+    @Schema(description = "授权有效结束日期")
+    private LocalDate systemGroupValidTo;
 }

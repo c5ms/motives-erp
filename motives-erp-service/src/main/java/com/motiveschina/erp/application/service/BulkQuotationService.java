@@ -1,10 +1,10 @@
 package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.converter.BulkQuotationConverter;
+import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.manager.ReviewManager;
 import com.motiveschina.erp.application.model.dto.BulkQuotationDto;
 import com.motiveschina.erp.application.model.query.BulkQuotationQuery;
-import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.quotation.BulkQuotation;
 import com.motiveschina.erp.domain.bulk.quotation.BulkQuotationRepository;
 import com.motiveschina.erp.domain.bulk.quotation.BulkQuotationStatus;
@@ -12,6 +12,7 @@ import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.style.StyleRepository;
 import com.motiveschina.erp.framework.core.Specifications;
+import com.motiveschina.erp.framework.security.UserDetailsReader;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -32,10 +33,23 @@ public class BulkQuotationService {
     private final BulkQuotationRepository quotationRepository;
     private final BulkQuotationConverter quotationConverter;
     private final ReviewManager reviewManager;
+    private final AutoCreateSystemGroupService autoCreateSystemGroupService;
 
     @Transactional(rollbackFor = Exception.class)
-    public BulkQuotationDto save(BulkQuotationDto dto) {
+    public BulkQuotationDto save(BulkQuotationDto dto, Long currentDeptId) {
         var entity = Optional.ofNullable(dto.getId()).map(quotationRepository::require).orElseGet(BulkQuotation::new);
+
+        if (entity.isNew()) {
+            var userDetails = UserDetailsReader.current();
+            var accessibleDeptIds = autoCreateSystemGroupService.getAccessibleDeptIds(userDetails.getUserId());
+            if (currentDeptId != null) {
+                AssertionUtils.must(accessibleDeptIds.contains(currentDeptId), "无效的部门身份");
+                entity.setDeptId(currentDeptId);
+            } else if (!accessibleDeptIds.isEmpty()) {
+                entity.setDeptId(accessibleDeptIds.get(0));
+            }
+        }
+
         entity.setCustomer(customerRepository.require(dto.getCustomerId()));
         entity.setStyle(styleRepository.require(dto.getStyleId()));
         entity.setSeason(dto.getSeason());
@@ -97,15 +111,20 @@ public class BulkQuotationService {
         return quotationRepository.findAll(spec, pageable).map(quotationConverter::toDto);
     }
 
-    @Transactional(readOnly = true)
+@Transactional(readOnly = true)
     public Page<BulkQuotationDto> query(BulkQuotationQuery query, Pageable pageable) {
+        var currentUser = UserDetailsReader.current();
+        var accessibleDeptIds = autoCreateSystemGroupService.getAccessibleDeptIds(currentUser.getUserId());
+
         var spec = Specifications.query(BulkQuotation.class)
             .and(StringUtils.isNotBlank(query.getNo()), (r, q, b) -> b.like(r.get(BulkQuotation.Fields.no).as(String.class), "%" + query.getNo() + "%"))
             .and(Objects.nonNull(query.getCustomerId()), (r, q, b) -> b.equal(r.get(BulkQuotation.Fields.customer).get("id"), query.getCustomerId()))
             .and(StringUtils.isNotBlank(query.getSeason()), (r, q, b) -> b.like(r.get(BulkQuotation.Fields.season), "%" + query.getSeason() + "%"))
             .and(StringUtils.isNotBlank(query.getProductName()), (r, q, b) -> b.like(r.get(BulkQuotation.Fields.productName), "%" + query.getProductName() + "%"))
             .and(Objects.nonNull(query.getStatus()), (r, q, b) -> b.equal(r.get(BulkQuotation.Fields.status), query.getStatus()))
+            .and(!accessibleDeptIds.isEmpty(), (r, q, b) -> r.get(BulkQuotation.Fields.deptId).in(accessibleDeptIds))
             .getSpec();
+
         return quotationRepository.findAll(spec, pageable).map(quotationConverter::toDto);
     }
 }

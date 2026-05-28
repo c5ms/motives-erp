@@ -26,6 +26,7 @@
         <el-table :data="grid.rows" border height="100%" row-key="id">
           <el-table-column label="编号" prop="no" width="130" :formatter="appGridFormatter.link(handleEdit)" />
           <el-table-column label="状态" prop="status" width="90" :formatter="appGridFormatter.dict(SysDictionary.BulkQuotationStatus)" />
+          <el-table-column label="部门" prop="deptName" width="100" />
           <el-table-column label="客户" prop="customer.shortName" />
           <el-table-column label="款号" prop="style.styleNo" width="110" />
           <el-table-column label="款名" prop="style.styleName" width="150" />
@@ -134,7 +135,9 @@ import StyleSelectV2 from '@/application/view/support/select/StyleSelectV2.vue';
 import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 import XEUtils from 'xe-utils/ctor';
 import type {FactoryDto} from "@/application/model/dto/FactoryDto.ts";
+import {useAuthentication} from '@/application/store/AuthStore.ts';
 
+const auth = useAuthentication();
 const formRef = useTemplateRef<FormInstance>('formRef');
 const editor = useDataEditor<BulkQuotationDto>();
 const grid = useDataGrid<BulkQuotationDto>();
@@ -197,7 +200,7 @@ const save = async () => {
   await formRef.value?.validate();
   try {
     editor.startWriting();
-    const res = await bulkQuotationApi.save(editor.data!);
+    const res = await bulkQuotationApi.save(editor.data!, auth.currentDeptId || undefined);
     editor.merge(res);
     editor.addSuccess('已保存');
     await query();

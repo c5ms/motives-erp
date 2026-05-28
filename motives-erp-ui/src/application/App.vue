@@ -31,7 +31,25 @@
               <el-avatar :src="auth.displayAvatar" shape="square" :size="24"/>
               <div class="text-center">
                 <p class="text-xs">{{ auth.displayName }}</p>
-                <p class="text-xs text-gray-400">{{ auth.displayDeptName }}</p>
+                <el-dropdown v-if="auth.accessibleDeptList.length > 1" trigger="click" @command="handleSwitchIdentity">
+                  <span class="text-xs text-gray-400 cursor-pointer hover:text-white">
+                    {{ auth.displayDeptName }} <el-icon class="el-icon--right"><ArrowDown /></el-icon>
+                  </span>
+                  <template #dropdown>
+                    <el-dropdown-menu>
+                      <el-dropdown-item
+                        v-for="dept in auth.accessibleDeptList"
+                        :key="dept.deptId"
+                        :command="dept.deptId"
+                        :disabled="dept.deptId === auth.currentDeptId"
+                      >
+                        {{ dept.deptName }}
+                        <el-tag v-if="dept.deptId === auth.currentDeptId" size="small" type="success" class="ml-1">当前</el-tag>
+                      </el-dropdown-item>
+                    </el-dropdown-menu>
+                  </template>
+                </el-dropdown>
+                <p class="text-xs text-gray-400" v-else>{{ auth.displayDeptName }}</p>
               </div>
             </div>
             <div v-if="!auth.isAnonymous">
@@ -69,6 +87,7 @@ import assets from '@/application/assets';
 import AppLayout from '@/framework/layout/AppLayout.vue';
 import useHtmlTitle from '@/framework/util/UseHtmlTitle.ts';
 import notifier from '@/framework/util/Notifier.ts';
+import {ArrowDown} from '@element-plus/icons-vue';;
 
 const auth = useAuthentication();
 const title = useHtmlTitle();
@@ -84,6 +103,11 @@ const handleLogout = async () => {
   await notifier.messageConfirm('您确定要退出系统吗？');
   await auth.logout();
   window.location.reload();
+};
+
+const handleSwitchIdentity = async (deptId: number) => {
+  await auth.switchIdentity(deptId);
+  notifier.success('身份已切换');
 };
 
 const handleOpenLogin = () => {

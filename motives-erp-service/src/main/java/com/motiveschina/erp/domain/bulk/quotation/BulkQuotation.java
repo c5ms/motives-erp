@@ -77,6 +77,9 @@ public class BulkQuotation extends AbstractDomainRoot {
     @Column(name = "incoterms", length = 50)
     private String incoterms;
 
+    @Column(name = "dept_id")
+    private Long deptId;
+
     public void review() {
         this.status = BulkQuotationStatus.REVIEW;
     }

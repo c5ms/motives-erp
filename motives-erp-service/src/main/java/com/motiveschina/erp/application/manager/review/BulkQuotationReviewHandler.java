@@ -68,7 +68,8 @@ public class BulkQuotationReviewHandler implements ReviewHandler<BulkQuotation> 
     public List<FormComponentValueVo> toDingForm(BulkQuotation quotation) {
         List<FormComponentValueVo> formValues = new ArrayList<>();
         formValues.add(DingClient.buildTextComponent(quotation.getNo() != null ? quotation.getNo().toString() : "", "系统报价编号"));
-        formValues.add(DingClient.buildMultiSelectComponent(List.of(String.valueOf(ServiceUtils.getCurrentUser().getDeptId())), "部门"));
+        Long deptId = quotation.getDeptId() != null ? quotation.getDeptId() : ServiceUtils.getCurrentUser().getDeptId();
+        formValues.add(DingClient.buildMultiSelectComponent(List.of(String.valueOf(deptId)), "部门"));
         formValues.add(DingClient.buildTextComponent(quotation.getCustomer() != null ? quotation.getCustomer().getShortName() : "", "客户"));
         formValues.add(DingClient.buildTextComponent(quotation.getStyle().getStyleNo(), "款号"));
         formValues.add(DingClient.buildTextComponent(quotation.getGp() != null ? quotation.getGp().toString() : "0", "GP"));
