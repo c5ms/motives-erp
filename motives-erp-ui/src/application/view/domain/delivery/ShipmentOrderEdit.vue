@@ -20,7 +20,6 @@
         <hero-stat label="出口进展">
           <app-dict-render :dictionary="SysDictionary.ExportProgress" :value="detail.data?.exportProgress" />
         </hero-stat>
-        <hero-stat label="关联订舱单">{{ detail.data?.bookingVo?.no ?? '-' }}</hero-stat>
       </template>
     </hero-header>
 
@@ -28,6 +27,7 @@
       <el-button-group>
         <el-button :disabled="!canDelete" :icon="Delete" :loading="isDeleting" type="danger" @click="handleDelete">删除</el-button>
         <el-button :disabled="!canSubmit" :icon="Check" :loading="isSubmitting" type="primary" @click="handleSubmit">提交生效</el-button>
+        <el-button :disabled="!canCreateBooking" :icon="DocumentAdd" type="success" @click="handleCreateBooking">提交订舱委托</el-button>
         <el-button :disabled="!canMarkShipped" :icon="Check" :loading="isMarkingShipped" type="success" @click="handleMarkShipped">标记已发货</el-button>
         <el-button :disabled="!canRevoke" :icon="RefreshLeft" :loading="isRevoking" type="warning" @click="handleRevoke">撤销</el-button>
       </el-button-group>
@@ -101,10 +101,8 @@
 
       <app-panel v-if="detail.data?.bookingVo" title="关联订舱单信息">
         <el-descriptions :column="4" border label-width="8em">
-          <el-descriptions-item label="订舱单号">
-            <router-link :to="{ name: 'ShipmentBookingEdit', params: { id: detail.data.bookingVo.id } }">
-              {{ detail.data.bookingVo.no }}
-            </router-link>
+          <el-descriptions-item label="订舱委托号">
+            {{ detail.data.bookingVo.no }}
           </el-descriptions-item>
           <el-descriptions-item label="订舱状态">
             <app-dict-render :dictionary="SysDictionary.ShipmentBookingStatus" :value="detail.data.bookingVo.status" />
@@ -131,12 +129,14 @@
 
       <shipment-order-materials v-if="detail.data?.id && detail.data?.goodType === 'MATERIAL'" :order="detail.data" :order-id="detail.data.id" @updated="(dto: ShipmentOrderDto) => detail.merge(dto)" />
     </div>
+
+    <create-booking-dialog ref="createBookingDialogRef" :shipment-order-id="detail.data?.id" @success="handleCreateBookingSuccess" />
   </app-page>
 </template>
 
 <script lang="ts" setup>
 import { computed, onMounted, ref, useTemplateRef } from 'vue';
-import { Check, Close, Delete, Edit, RefreshLeft } from '@element-plus/icons-vue';
+import { Check, Close, Delete, DocumentAdd, Edit, RefreshLeft } from '@element-plus/icons-vue';
 import type { FormInstance } from 'element-plus';
 import AppPage from '@/framework/layout/AppPage.vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
@@ -149,6 +149,7 @@ import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.v
 import CompanySelect from '@/application/view/support/select/CompanySelect.vue';
 import ShipmentOrderGoods from '@/application/view/domain/delivery/ShipmentOrderMaterialPacking.vue';
 import ShipmentOrderMaterials from '@/application/view/domain/delivery/ShipmentOrderMaterials.vue';
+import CreateBookingDialog from '@/application/view/domain/delivery/CreateBookingDialog.vue';
 import useDataDetail from '@/framework/util/useDataDetail.ts';
 import notifier from '@/framework/util/Notifier.ts';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
@@ -160,6 +161,7 @@ const props = defineProps<{ id: number }>();
 const emit = defineEmits<{ deleted: [] }>();
 
 const formRef = useTemplateRef<FormInstance>('formRef');
+const createBookingDialogRef = useTemplateRef<InstanceType<typeof CreateBookingDialog>>('createBookingDialogRef');
 const detail = useDataDetail<ShipmentOrderDto>();
 const isDeleting = ref(false);
 const isSubmitting = ref(false);
@@ -174,6 +176,7 @@ const canEditEstimatedGoods = computed(() => !!detail.data?.$action?.editEstimat
 const canEditActualGoods = computed(() => !!detail.data?.$action?.editActualGoods);
 const canEditStockInfo = computed(() => !!detail.data?.$action?.editStockInfo);
 const canMarkShipped = computed(() => !!detail.data?.$action?.markShipped);
+const canCreateBooking = computed(() => !!detail.data?.$action?.createBooking);
 
 const load = async () => {
   try {
@@ -248,6 +251,14 @@ const handleRevoke = async () => {
   } finally {
     isRevoking.value = false;
   }
+};
+
+const handleCreateBooking = () => {
+  createBookingDialogRef.value?.open();
+};
+
+const handleCreateBookingSuccess = async () => {
+  await load();
 };
 
 onMounted(load);

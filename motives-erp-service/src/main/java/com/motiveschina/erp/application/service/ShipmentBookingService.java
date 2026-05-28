@@ -536,4 +536,72 @@ public class ShipmentBookingService {
             .toList();
         return savedPackings;
     }
+
+    @Transactional(rollbackFor = Exception.class)
+    public ShipmentBookingDto createFromShipmentOrder(Long shipmentOrderId, String remark) {
+        var order = shipmentOrderRepository.require(shipmentOrderId);
+
+        // 规则：只有生效状态可创建订舱委托
+        AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.EFFECTIVE, "只有生效状态可创建订舱委托");
+        // 规则：出货单未关联订舱单
+        AssertionUtils.must(order.getBooking() == null, "出货单已关联订舱单");
+
+        // 1. 创建订舱单
+        var booking = new ShipmentBooking();
+        booking.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_SHIPMENT_BOOKING));
+        booking.setCompany(order.getCompany());
+        booking.setBusinessMode(order.getBusinessMode());
+        booking.setStatus(ShipmentBookingStatus.DRAFT);
+        booking.setRemark(remark);
+
+        // 2. 根据收货方类型自动填充收货人信息
+        fillConsigneeInfo(booking, order);
+
+        var savedBooking = shipmentBookingRepository.save(booking);
+
+        // 3. 关联出货单
+        order.setBooking(savedBooking);
+        order.updateBookingProgress();
+        shipmentOrderRepository.save(order);
+
+        // 4. 同步更新物料装箱明细的订舱单关联
+        var packings = materialPackingRepository.findByShipmentOrderId(shipmentOrderId);
+        packings.forEach(packing -> {
+            packing.setShipmentBooking(savedBooking);
+            materialPackingRepository.save(packing);
+        });
+
+        // 5. 汇总关联出运单的信息
+        summarizeFromShipmentOrders(savedBooking.getId());
+
+        return shipmentBookingConverter.toDto(savedBooking);
+    }
+
+    private void fillConsigneeInfo(ShipmentBooking booking, ShipmentOrder order) {
+        booking.setConsigneeType(order.getConsigneeType());
+
+        if (order.getConsigneeType() == com.motiveschina.erp.domain.core.model.ConsigneeType.CUSTOMER) {
+            var customer = order.getConsigneeCustomer();
+            if (customer != null) {
+                booking.setConsigneeCustomer(customer);
+                // 规则：收货人信息使用英文版本，英文为空则使用中文
+                String consigneeName = StringUtils.isNotBlank(customer.getNameEn()) ? customer.getNameEn() : customer.getName();
+                String consigneeAddress = StringUtils.isNotBlank(customer.getAddressEn()) ? customer.getAddressEn() : customer.getAddress();
+                booking.setConsignee(consigneeName);
+                booking.setConsigneeEn(customer.getNameEn());
+                booking.setConsigneeAddress(consigneeAddress);
+            }
+        } else if (order.getConsigneeType() == com.motiveschina.erp.domain.core.model.ConsigneeType.FACTORY) {
+            var factory = order.getConsigneeFactory();
+            if (factory != null) {
+                booking.setConsigneeFactory(factory);
+                // 规则：收货人信息使用英文版本，英文为空则使用中文
+                String consigneeName = StringUtils.isNotBlank(factory.getNameEn()) ? factory.getNameEn() : factory.getName();
+                String consigneeAddress = StringUtils.isNotBlank(factory.getAddressEn()) ? factory.getAddressEn() : factory.getAddress();
+                booking.setConsignee(consigneeName);
+                booking.setConsigneeEn(factory.getNameEn());
+                booking.setConsigneeAddress(consigneeAddress);
+            }
+        }
+    }
 }

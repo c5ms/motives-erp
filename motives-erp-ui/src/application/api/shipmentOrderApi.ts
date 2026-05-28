@@ -4,6 +4,7 @@ import type { ShipmentOrderQuery } from '@/application/model/query/ShipmentOrder
 import type { MaterialPackingDto } from '@/application/model/dto/MaterialPackingDto';
 import type { ShipmentFeeDto } from '@/application/model/dto/ShipmentFeeDto';
 import type { MaterialShipmentDto } from '@/application/model/dto/MaterialShipmentDto';
+import type { ShipmentBookingDto } from '@/application/model/dto/ShipmentBookingDto';
 import type { AddMaterialFromContractCommand } from '@/application/model/command/AddMaterialFromContractCommand';
 import type { UpdateMaterialShipmentCommand } from '@/application/model/command/UpdateMaterialShipmentCommand';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';

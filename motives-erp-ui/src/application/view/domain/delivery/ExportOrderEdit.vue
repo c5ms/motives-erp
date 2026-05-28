@@ -43,10 +43,8 @@
 
       <app-panel :icon="Document" title="订舱单物流信息">
         <el-descriptions v-if="detail.data?.shipmentOrderVo?.bookingVo" :column="4" border label-width="8em">
-          <el-descriptions-item label="订舱单号">
-            <router-link :to="{ name: 'ShipmentBookingEdit', params: { id: detail.data.shipmentOrderVo.bookingVo.id } }">
-              {{ detail.data.shipmentOrderVo.bookingVo.no }}
-            </router-link>
+          <el-descriptions-item label="订舱委托号">
+            {{ detail.data.shipmentOrderVo.bookingVo.no }}
           </el-descriptions-item>
           <el-descriptions-item label="订舱状态">
             <app-dict-render v-if="detail.data.shipmentOrderVo.bookingVo.status" :dictionary="SysDictionary.ShipmentBookingStatus" :value="detail.data.shipmentOrderVo.bookingVo.status" />

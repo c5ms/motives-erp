@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.controller;
 
+import com.motiveschina.erp.application.model.command.CreateBookingFromShipmentOrderCommand;
 import com.motiveschina.erp.application.model.dto.MaterialPackingDto;
 import com.motiveschina.erp.application.model.dto.ShipmentBookingDto;
 import com.motiveschina.erp.application.model.dto.ShipmentFeeDto;
@@ -10,6 +11,7 @@ import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
@@ -162,5 +164,11 @@ public class ShipmentBookingController {
     public List<MaterialPackingDto> batchUpdateMaterialPackings(@Parameter(description = "订舱单ID") @RequestParam Long bookingId,
                                                                  @RequestBody List<MaterialPackingDto> dtos) {
         return shipmentBookingService.batchUpdateMaterialPackings(bookingId, dtos);
+    }
+
+    @Operation(summary = "从出货单创建订舱委托")
+    @PostMapping("shipmentBooking.createFromShipmentOrder")
+    public ShipmentBookingDto createFromShipmentOrder(@Valid @RequestBody CreateBookingFromShipmentOrderCommand command) {
+        return shipmentBookingService.createFromShipmentOrder(command.getShipmentOrderId(), command.getRemark());
     }
 }

@@ -76,10 +76,7 @@
           <el-table-column label="出口进展" prop="exportProgress" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.ExportProgress)" />
           <el-table-column label="关联订舱单" prop="bookingVo.no" width="130">
             <template #default="{ row }">
-              <router-link v-if="row.bookingVo?.id" :to="{ name: 'ShipmentBookingEdit', params: { id: row.bookingVo.id } }">
-                {{ row.bookingVo?.no }}
-              </router-link>
-              <span v-else>-</span>
+              {{ row.bookingVo?.no ?? '-' }}
             </template>
           </el-table-column>
           <el-table-column label="备注" prop="remark" width="200" />

@@ -124,7 +124,7 @@
         <el-table :data="detail.data?.logisticsSettlements || []" border size="small" row-key="id">
           <el-table-column label="结算单编号" prop="no" min-width="130" />
           <el-table-column label="状态" prop="status" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.LogisticsSettlementStatus)" />
-          <el-table-column label="订舱单号" prop="logisticsAcceptance.no" min-width="120" />
+          <el-table-column label="订舱委托号" prop="logisticsAcceptance.no" min-width="120" />
           <el-table-column label="付款方" prop="payer.shortName" min-width="120" />
           <el-table-column label="收款方" prop="payee.shortName" min-width="100" />
           <el-table-column label="币种" prop="currency" align="center" width="72" :formatter="appGridFormatter.dict(BizDictionary.Currency)" />

@@ -90,6 +90,10 @@ const shipmentBookingApi = {
   batchUpdateMaterialPackings(dtos: MaterialPackingDto[]) {
     return client.post<MaterialPackingDto[]>('shipmentBooking.batchUpdateMaterialPackings', dtos);
   },
+
+  createFromShipmentOrder(shipmentOrderId: number, remark: string) {
+    return client.post<ShipmentBookingDto>('shipmentBooking.createFromShipmentOrder', { shipmentOrderId, remark });
+  },
 };
 
 export default shipmentBookingApi;

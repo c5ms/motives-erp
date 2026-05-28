@@ -268,7 +268,7 @@
                      </template>
                    </el-table-column>
 
-                   <el-table-column label="订舱单号" width="140">
+                   <el-table-column label="订舱委托号" width="140">
                      <template #default="{row}">{{ row.logisticsAcceptanceNo ?? '-' }}</template>
                    </el-table-column>
                    <el-table-column label="收料单号" width="120">
