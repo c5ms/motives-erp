@@ -368,6 +368,10 @@ public class BulkCostService {
      */
     private void processCalculateAllCosts(BulkCost cost, List<BulkShipment> shipments) {
         collectCurrencies(cost, shipments);
+        // 1. 计算加工成本（含税和去税）
+        for (var shipment : shipments) {
+            shipment.calculateProcessingCost();
+        }
         allocateMaterialFreightCosts(cost, shipments);
         calculateMaterialExportCost(cost);
         generateShippingCostDetails(cost, shipments);

@@ -136,9 +136,9 @@ const schedules = ref<ProductionScheduleDto[]>([]);
 const statusTagType = computed(() => {
   const status = props.contract.status;
   if (status === ProductionContractStatus.DRAFT.name) return 'info';
-  if (status === ProductionContractStatus.REVIEW.name) return 'warning';
+  if (status === ProductionContractStatus.REVIEWING.name) return 'warning';
   if (status === ProductionContractStatus.EFFECTIVE.name) return 'success';
-  if (status === ProductionContractStatus.REVOKED.name || status === ProductionContractStatus.REFUSE.name) return 'danger';
+  if (status === ProductionContractStatus.REVOKED.name || status === ProductionContractStatus.REFUSED.name) return 'danger';
   return '';
 });
 

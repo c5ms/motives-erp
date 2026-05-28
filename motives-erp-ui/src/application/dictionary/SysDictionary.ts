@@ -94,6 +94,9 @@ import ProductionSettlementStatus from '@/application/model/enums/ProductionSett
 import LogisticsSettlementStatus from '@/application/model/enums/LogisticsSettlementStatus.ts';
 import PaymentRequestStatus from '@/application/model/enums/PaymentRequestStatus.ts';
 import PaymentRequestBiz from '@/application/model/enums/PaymentRequestBiz.ts';
+import PurchaseSampleApplicationStatus from '@/application/model/enums/PurchaseSampleApplicationStatus.ts';
+import SampleCategory from '@/application/model/enums/SampleCategory.ts';
+import ApplicationCategory from '@/application/model/enums/ApplicationCategory.ts';
 import MaterialRequestCategory from '@/application/model/enums/MaterialRequestCategory.ts';
 import SasInvtHeadListType from '@/application/model/enums/SasInvtHeadListType.ts';
 import SasNptsEmlHeadStatus from '@/application/model/enums/SasNptsEmlHeadStatus.ts';
@@ -210,6 +213,9 @@ export default {
   BusinessMode: Dictionary.fromObject(BusinessMode),
   PaymentRequestStatus: Dictionary.fromObject(PaymentRequestStatus),
   PaymentRequestBiz: Dictionary.fromObject(PaymentRequestBiz),
+  PurchaseSampleApplicationStatus: Dictionary.fromObject(PurchaseSampleApplicationStatus),
+  SampleCategory: Dictionary.fromObject(SampleCategory),
+  ApplicationCategory: Dictionary.fromObject(ApplicationCategory),
   ProductionSettlementStatus: Dictionary.fromObject(ProductionSettlementStatus),
   LogisticsSettlementStatus: Dictionary.fromObject(LogisticsSettlementStatus),
   MaterialRequestCategory: Dictionary.fromObject(MaterialRequestCategory),

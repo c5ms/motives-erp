@@ -396,24 +396,22 @@
             <template #default="{row}">{{ row.style?.styleDescription ?? '-' }}</template>
           </el-table-column>
           <el-table-column label="走货数量" prop="shipQuantity" width="90" align="right" :formatter="appGridFormatter.number(0)"/>
-          <el-table-column label="结算数量" prop="settledQty" width="90" align="right" :formatter="appGridFormatter.number(0)"/>
-<el-table-column label="合同单价" width="100" align="right">
-              <template #default="{row}">{{ row.productionSchedule?.unitPrice != null ? utils.formatter.money(row.productionSchedule.unitPrice, {currency: row.productionSchedule?.currency}) : '-' }}</template>
-            </el-table-column>
             <el-table-column label="结算单价" prop="settledUnitPrice" width="100" align="right">
               <template #default="{row}">{{ utils.formatter.money(row.settledUnitPrice, {currency: row.productionSchedule?.currency}) }}</template>
             </el-table-column>
-            <el-table-column label="开票单价" prop="invoiceUnitPrice" width="100" align="right">
-              <template #default="{row}">{{ utils.formatter.money(row.invoiceUnitPrice, {currency: row.productionSchedule?.currency}) }}</template>
-            </el-table-column>
-            <el-table-column label="扣补款" prop="totalFeeAmount" width="100" align="right">
-              <template #default="{row}">{{ utils.formatter.money(row.totalFeeAmount, {currency: row.productionSchedule?.currency}) }}</template>
+            <el-table-column label="扣补款" prop="feeAmountForCost" width="100" align="right">
+              <template #default="{row}">{{ utils.formatter.money(row.feeAmountForCost, {currency: row.productionSchedule?.currency}) }}</template>
             </el-table-column>
             <el-table-column label="费用分摊" prop="allocatedFeeAmount" width="100" align="right">
               <template #default="{row}">{{ utils.formatter.money(row.allocatedFeeAmount, {currency: row.productionSchedule?.currency}) }}</template>
             </el-table-column>
             <el-table-column label="总成本额" prop="processingCost" width="110" align="right">
               <template #default="{row}">{{ utils.formatter.money(row.processingCost, {currency: row.productionSchedule?.currency}) }}</template>
+            </el-table-column>
+            <el-table-column label="去税成本额" prop="processingCostWithoutTax" width="110" align="right">
+              <template #default="{row}">
+                <span>{{ utils.formatter.money(row.processingCostWithoutTax, {currency: row.productionSchedule?.currency}) }}</span>
+              </template>
             </el-table-column>
           <el-table-column label="币种" width="60" align="center">
             <template #default="{row}">
@@ -496,16 +494,16 @@
         <el-table-column label="出货日期" prop="shipDate" width="100" align="center" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
         <el-table-column label="出货数量" prop="shipQuantity" width="100" align="right" :formatter="appGridFormatter.number(0)"/>
         <el-table-column label="排产工厂" width="100">
-          <template #default="{row}">{{ row.productionSchedule?.factory?.shortName }}</template>
+          <template #default="{row}">{{ row.outboundFactory?.shortName ?? '-' }}</template>
         </el-table-column>
         <el-table-column label="订单号" width="130">
-          <template #default="{row}">{{ row.productionSchedule?.bulkOrder?.no ?? '-' }}</template>
+          <template #default="{row}">{{ row.bulkOrder?.no ?? '-' }}</template>
         </el-table-column>
         <el-table-column label="客户订单号" width="120">
-          <template #default="{row}">{{ [row.productionSchedule?.bulkOrder?.po, row.productionSchedule?.bulkOrder?.poItem].filter(Boolean).join('-') || '-' }}</template>
+          <template #default="{row}">{{ [row.bulkOrder?.po, row.bulkOrder?.poItem].filter(Boolean).join('-') || '-' }}</template>
         </el-table-column>
         <el-table-column label="颜色" width="80">
-          <template #default="{row}">{{ row.productionSchedule?.bulkOrder?.color ?? '-' }}</template>
+          <template #default="{row}">{{ row.bulkOrder?.color ?? '-' }}</template>
         </el-table-column>
         <el-table-column label="最后走货" prop="isFinal" width="85" align="center" :formatter="appGridFormatter.yesOrNo('走货完成', '分批走货')"/>
       </el-table>

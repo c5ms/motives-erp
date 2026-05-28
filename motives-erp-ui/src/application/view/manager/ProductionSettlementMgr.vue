@@ -39,11 +39,7 @@
               {{ row.contract?.customer?.shortName }}
             </template>
           </el-table-column>
-          <el-table-column label="出货单数" align="center" width="80">
-            <template #default="{ row }">
-              {{ row.shipments?.length ?? 0 }}
-            </template>
-          </el-table-column>
+          <el-table-column label="出货单数" align="center" width="80" prop="shipmentCount" />
           <el-table-column align="right" label="加工费金额" min-width="120" prop="totalSettledAmount" :formatter="appGridFormatter.money()" />
           <el-table-column align="right" label="合同费用" min-width="120" prop="totalContractFeeAmount" :formatter="appGridFormatter.money()" />
           <el-table-column align="right" label="扣补款" min-width="120" prop="totalSettlementFeeAmount" :formatter="appGridFormatter.money()" />

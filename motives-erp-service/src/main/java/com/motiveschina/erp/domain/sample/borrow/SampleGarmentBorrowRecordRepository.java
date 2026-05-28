@@ -28,7 +28,8 @@ public interface SampleGarmentBorrowRecordRepository extends DomainRepository<Sa
         "JOIN SampleGarmentBorrowOrder b ON r.borrowId = b.id " +
         "JOIN SampleGarmentBorrowLine l ON r.borrowLineId = l.id " +
         "JOIN Stock s ON l.stock.id = s.id " +
-        "WHERE (:borrowNoKeyword IS NULL OR b.no LIKE '%' || :borrowNoKeyword || '%') " +
+        "WHERE (:borrowId IS NULL OR r.borrowId = :borrowId) " +
+        "AND (:borrowNoKeyword IS NULL OR b.no LIKE '%' || :borrowNoKeyword || '%') " +
         "AND (:styleNoKeyword IS NULL OR s.style.styleNo LIKE '%' || :styleNoKeyword || '%') " +
         "AND (:borrowerKeyword IS NULL OR b.borrower LIKE '%' || :borrowerKeyword || '%') " +
         "AND (:operationTimeFrom IS NULL OR r.operationTime >= :operationTimeFrom) " +
@@ -36,6 +37,7 @@ public interface SampleGarmentBorrowRecordRepository extends DomainRepository<Sa
         "AND (:operationType IS NULL OR r.operationType = :operationType) " +
         "ORDER BY r.operationTime DESC")
     Page<SampleGarmentBorrowRecord> queryRecords(
+        @Param("borrowId") Long borrowId,
         @Param("borrowNoKeyword") String borrowNoKeyword,
         @Param("styleNoKeyword") String styleNoKeyword,
         @Param("borrowerKeyword") String borrowerKeyword,

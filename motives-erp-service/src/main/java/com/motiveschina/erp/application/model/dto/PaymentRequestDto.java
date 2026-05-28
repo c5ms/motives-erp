@@ -137,6 +137,9 @@ public class PaymentRequestDto {
     @Schema(description = "关联的费用登记列表(OTHER_FEE专用)", accessMode = Schema.AccessMode.READ_ONLY)
     private List<OtherFeeDto> otherFees;
 
+    @Schema(description = "关联的调放样申请列表(SAMPLE_FEE专用)", accessMode = Schema.AccessMode.READ_ONLY)
+    private List<PurchaseSampleApplicationSimpleDto> sampleApplications;
+
     @Schema(description = "预付款抵扣明细", accessMode = Schema.AccessMode.READ_ONLY)
     private List<PaymentRequestAdvanceOffsetDto> advanceOffsets;
 

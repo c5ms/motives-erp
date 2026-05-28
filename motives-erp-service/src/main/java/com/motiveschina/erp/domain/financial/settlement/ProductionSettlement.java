@@ -80,6 +80,9 @@ public class ProductionSettlement extends AbstractDomainRoot {
     @Column(name = "total_settled_qty")
     private Integer totalSettledQty;
 
+    @Column(name = "shipment_count")
+    private Integer shipmentCount = 0;
+
     @Column(name = "total_settled_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalSettledAmount;
 
@@ -128,6 +131,7 @@ public class ProductionSettlement extends AbstractDomainRoot {
         settlement.setCompany(contract.getCompany());
         settlement.setPaymentFactory(contract.getPaymentFactory());
         settlement.setStatus(ProductionSettlementStatus.DRAFT);
+        settlement.setShipmentCount(0);
         return settlement;
     }
 

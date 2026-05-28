@@ -79,11 +79,11 @@ import OverseasShipmentCostReport from "@/application/view/manager/OverseasShipm
 import AmoebaConsolidatedCostReport from "@/application/view/manager/AmoebaConsolidatedCostReport.vue";
 import PaymentRequestMgr from "@/application/view/manager/PaymentRequestMgr.vue";
 import GarmentInvoiceCounterpartMgr from "@/application/view/manager/GarmentInvoiceCounterpartMgr.vue";
-import GarmentInvoiceCounterpartEdit from "@/application/view/domain/financial/GarmentInvoiceCounterpartEdit.vue";
 import ExchangeRateMgr from "@/application/view/manager/ExchangeRateMgr.vue";
 import ProfitRateMgr from "@/application/view/manager/ProfitRateMgr.vue";
 import PurchaseTestingFeeReport from "@/application/view/manager/PurchaseTestingFeeReport.vue";
 import TariffRateMgr from "@/application/view/manager/TariffRateMgr.vue";
+import PurchaseSampleApplicationMgr from "@/application/view/manager/PurchaseSampleApplicationMgr.vue";
 
 export default createApplication({
   useAuth: import.meta.env.PROD,
@@ -166,6 +166,7 @@ export default createApplication({
       icon: markRaw(ShoppingCart),
       children: [
         {label: "采购申请", name: SystemPages.purchase_request_mgr, path: "/PurchaseRequestMgr", component: PurchaseRequestMgr},
+        {label: "调放样申请", name: SystemPages.purchase_sample_application_mgr, path: "/PurchaseSampleApplicationMgr", component: PurchaseSampleApplicationMgr},
         {label: "采购规划", name: SystemPages.material_request_mgr, path: "/MaterialRequestMgr", component: MaterialRequestMgr},
         {label: "采购跟踪", name: SystemPages.material_purchase_schedule_mgr, path: "/PurchaseScheduleMgr", component: PurchaseScheduleMgr},
         {label: "采购下单", name: SystemPages.purchase_contract_mgr, path: "/PurchaseOrderMgr", component: PurchaseOrderMgr},
@@ -218,7 +219,7 @@ export default createApplication({
         {label: "发票单据", name: SystemPages.invoice_mgr, path: "/InvoiceMgr", component: InvoiceMgr},
         {label: "发票登记", name: SystemPages.invoice_match_request_mgr, path: "/InvoiceMatchRequestMgr", component: InvoiceMatchRequestMgr},
         {label: "付款申请", name: SystemPages.payment_request_mgr, path: "/PaymentRequestMgr", component: PaymentRequestMgr},
-        {label: "成衣发票对开", name: SystemPages.garment_invoice_counterpart_mgr, path: "/GarmentInvoiceCounterpartMgr", component: GarmentInvoiceCounterpartMgr, detailPath: "/GarmentInvoiceCounterpartEdit", detailComponent: GarmentInvoiceCounterpartEdit},
+        {label: "成衣发票对开", name: SystemPages.garment_invoice_counterpart_mgr, path: "/GarmentInvoiceCounterpartMgr", component: GarmentInvoiceCounterpartMgr},
 
       ]
     },

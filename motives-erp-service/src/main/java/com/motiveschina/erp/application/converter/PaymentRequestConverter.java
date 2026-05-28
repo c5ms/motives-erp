@@ -15,9 +15,11 @@ import com.motiveschina.erp.application.model.dto.PurchaseSettlementDto;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementFeeDto;
 import com.motiveschina.erp.application.model.dto.PaymentRequestAdvanceOffsetDto;
 import com.motiveschina.erp.application.model.dto.OtherFeeDto;
+import com.motiveschina.erp.application.model.dto.PurchaseSampleApplicationSimpleDto;
 import com.motiveschina.erp.application.model.dto.PaymentRequestDto;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeRepository;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFee;
+import com.motiveschina.erp.domain.purchase.PurchaseSampleApplicationRepository;
 import com.motiveschina.erp.application.model.dto.PaymentRequestLogisticsDeptDto;
 import com.motiveschina.erp.application.model.dto.ProductionContractFeeDto;
 import com.motiveschina.erp.application.model.dto.ProductionSettlementDto;
@@ -116,6 +118,8 @@ public class PaymentRequestConverter {
     private final LogisticsAcceptanceRepository logisticsAcceptanceRepository;
     private final ProductionReportRepository productionReportRepository;
     private final OtherFeeRepository otherFeeRepository;
+    private final PurchaseSampleApplicationRepository sampleApplicationRepository;
+    private final PurchaseSampleApplicationConverter sampleApplicationConverter;
     private final ActionManager actionManager;
 
     public PaymentRequestDto toQueryResult(PaymentRequest entity) {
@@ -226,6 +230,15 @@ public class PaymentRequestConverter {
                 .toList());
         } else {
             dto.setOtherFees(Collections.emptyList());
+        }
+
+        if (entity.getBiz() == PaymentRequestBiz.SAMPLE_FEE) {
+            var sampleApplications = sampleApplicationRepository.findByPaymentRequestId(entity.getId());
+            dto.setSampleApplications(sampleApplications.stream()
+                .map(sampleApplicationConverter::toSimpleDto)
+                .toList());
+        } else {
+            dto.setSampleApplications(Collections.emptyList());
         }
 
         dto.setAction(actionManager.getPermission(entity, PaymentRequestAction.class));

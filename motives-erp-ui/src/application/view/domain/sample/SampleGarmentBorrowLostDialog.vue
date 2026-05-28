@@ -50,7 +50,7 @@
         </el-table-column>
       </el-table>
 
-      <el-form-item :rules="[{required:true}]" class="mt-4" label="丢失原因" prop="remark">
+      <el-form-item :rules="[{required: true, message: '请输入丢失原因', trigger: 'blur'}]" class="mt-4" label="丢失原因" prop="remark">
         <el-input v-model.trim="form.remark" clearable maxlength="500" placeholder="请输入丢失原因" type="textarea" />
       </el-form-item>
     </el-form>

@@ -42,7 +42,8 @@ public class GarmentInvoiceCounterpartConverter {
             dto.setShipQuantity(entity.getShipment().getShipQuantity());
             dto.setSettledQty(entity.getShipment().getSettledQty());
             dto.setSettledUnitPrice(entity.getShipment().getSettledUnitPrice());
-            dto.setTotalFeeAmount(entity.getShipment().getTotalFeeAmount());
+            // 规则：扣补款显示只用入成本的
+            dto.setTotalFeeAmount(entity.getShipment().getFeeAmountForCost());
             dto.setAllocatedFeeAmount(entity.getShipment().getAllocatedFeeAmount());
             dto.setSettledAmount(entity.getShipment().getSettledAmount());
             dto.setInvoiceUnitPrice(entity.getShipment().getInvoiceUnitPrice());
@@ -62,22 +63,23 @@ public class GarmentInvoiceCounterpartConverter {
         }
 
 dto.setStatus(entity.getStatus() != null ? entity.getStatus().name() : null);
-         dto.setMaterialTotalAmount(entity.getMaterialTotalAmount());
-         // 公式：加工费 = 结算金额 + 扣补款总额 + 费用分摊
-         BigDecimal processingAmount = BigDecimal.ZERO;
-         if (entity.getShipment() != null) {
-             var shipment = entity.getShipment();
-             if (shipment.getSettledAmount() != null) {
-                 processingAmount = processingAmount.add(shipment.getSettledAmount());
-             }
-             if (shipment.getTotalFeeAmount() != null) {
-                 processingAmount = processingAmount.add(shipment.getTotalFeeAmount());
-             }
-             if (shipment.getAllocatedFeeAmount() != null) {
-                 processingAmount = processingAmount.add(shipment.getAllocatedFeeAmount());
-             }
-         }
-         dto.setProcessingAmount(processingAmount);
+          dto.setMaterialTotalAmount(entity.getMaterialTotalAmount());
+          // 公式：加工费 = 结算金额 + 入成本扣补款 + 费用分摊
+          BigDecimal processingAmount = BigDecimal.ZERO;
+          if (entity.getShipment() != null) {
+              var shipment = entity.getShipment();
+              if (shipment.getSettledAmount() != null) {
+                  processingAmount = processingAmount.add(shipment.getSettledAmount());
+              }
+              // 规则：只使用入成本的扣补款
+              if (shipment.getFeeAmountForCost() != null) {
+                  processingAmount = processingAmount.add(shipment.getFeeAmountForCost());
+              }
+              if (shipment.getAllocatedFeeAmount() != null) {
+                  processingAmount = processingAmount.add(shipment.getAllocatedFeeAmount());
+              }
+          }
+          dto.setProcessingAmount(processingAmount);
         dto.setCounterpartAmount(entity.getCounterpartAmount());
         dto.setCounterpartDate(entity.getCounterpartDate());
         dto.setOperator(entity.getOperator());

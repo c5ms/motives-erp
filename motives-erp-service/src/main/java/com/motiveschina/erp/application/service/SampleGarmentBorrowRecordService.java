@@ -40,7 +40,7 @@ public class SampleGarmentBorrowRecordService {
         var line = findBorrowLine(command.getBorrowLineId());
         var order = line.getOrder();
 
-        AssertionUtils.must(order.getStatus() == SampleGarmentBorrowStatus.EFFECTIVE, "只有已生效的借样单可操作");
+        AssertionUtils.must(order.getStatus() == SampleGarmentBorrowStatus.APPROVED, "只有已审核的借样单可归还");
 
         int currentReturned = line.getReturnedQty() != null ? line.getReturnedQty() : 0;
         int currentLost = line.getLostQty() != null ? line.getLostQty() : 0;
@@ -65,7 +65,7 @@ public class SampleGarmentBorrowRecordService {
         var line = findBorrowLine(command.getBorrowLineId());
         var order = line.getOrder();
 
-        AssertionUtils.must(order.getStatus() == SampleGarmentBorrowStatus.EFFECTIVE, "只有已生效的借样单可操作");
+        AssertionUtils.must(order.getStatus() == SampleGarmentBorrowStatus.APPROVED, "只有已审核的借样单可标记丢失");
 
         int currentReturned = line.getReturnedQty() != null ? line.getReturnedQty() : 0;
         int currentLost = line.getLostQty() != null ? line.getLostQty() : 0;
@@ -88,7 +88,7 @@ public class SampleGarmentBorrowRecordService {
         var line = findBorrowLine(command.getBorrowLineId());
         var order = line.getOrder();
 
-        AssertionUtils.must(order.getStatus() == SampleGarmentBorrowStatus.EFFECTIVE, "只有已生效的借样单可操作");
+        AssertionUtils.must(order.getStatus() == SampleGarmentBorrowStatus.APPROVED, "只有已审核的借样单可找回");
 
         int currentLost = line.getLostQty() != null ? line.getLostQty() : 0;
         AssertionUtils.must(currentLost >= command.getQty(), "找回数量不能超过已丢失数量");
@@ -112,6 +112,7 @@ public class SampleGarmentBorrowRecordService {
     @Transactional(readOnly = true)
     public PageResult<SampleGarmentBorrowRecordDto> query(SampleGarmentBorrowRecordQuery query, Pageable pageable) {
         Page<SampleGarmentBorrowRecord> page = recordRepository.queryRecords(
+            query.getBorrowId(),
             StringUtils.trimToNull(query.getBorrowNoKeyword()),
             StringUtils.trimToNull(query.getStyleNoKeyword()),
             StringUtils.trimToNull(query.getBorrowerKeyword()),

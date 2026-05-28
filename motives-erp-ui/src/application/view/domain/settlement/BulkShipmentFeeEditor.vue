@@ -1,24 +1,39 @@
 <template>
   <el-dialog v-model="visible" :close-on-click-modal="false" :title="dialogTitle" width="800px" @close="handleClose">
-    <el-table :data="editableItems" :row-class-name="getRowClass" border empty-text="暂无扣补款" show-overflow-tooltip size="small">
-      <el-table-column v-slot="{ row }" label="费用类型" min-width="140" prop="item.feeType">
-        <rich-cell-editor v-model="row.item.feeType" :is-editing="row.isEditing" type="select" :options="feeTypeOptions" @change="() => markChanged(row)">
+    <el-table :data="readonly ? fees : editableItems" :row-class-name="getRowClass" border empty-text="暂无扣补款" show-overflow-tooltip size="small">
+      <el-table-column v-slot="{ row }" label="费用类型" min-width="140" prop="feeType">
+        <template v-if="readonly">
+          <app-dict-render :dictionary="SysDictionary.FeeType" :value="row.feeType" />
+        </template>
+        <rich-cell-editor v-else v-model="row.item.feeType" :is-editing="row.isEditing" type="select" :options="feeTypeOptions" @change="() => markChanged(row)">
           <template #display>
             <app-dict-render :dictionary="SysDictionary.FeeType" :value="row.item.feeType" />
           </template>
         </rich-cell-editor>
       </el-table-column>
-      <el-table-column v-slot="{ row }" align="right" label="金额" prop="item.amount" width="120">
-        <rich-cell-editor v-model="row.item.amount" :is-editing="row.isEditing" :precision="2" type="number" @change="() => markChanged(row)">
+      <el-table-column v-slot="{ row }" align="right" label="金额" prop="amount" width="120">
+        <template v-if="readonly">
+          {{ utils.formatter.money(row.amount) }}
+        </template>
+        <rich-cell-editor v-else v-model="row.item.amount" :is-editing="row.isEditing" :precision="2" type="number" @change="() => markChanged(row)">
           <template #display>
             {{ utils.formatter.money(row.item.amount) }}
           </template>
         </rich-cell-editor>
       </el-table-column>
-      <el-table-column v-slot="{ row }" label="备注" min-width="160" prop="item.remark">
-        <rich-cell-editor v-model="row.item.remark" :is-editing="row.isEditing" type="text" @change="() => markChanged(row)" />
+      <el-table-column v-slot="{ row }" align="center" label="入成本" prop="includeInCost" width="80">
+        <template v-if="readonly">
+          <el-checkbox :model-value="row.includeInCost" disabled />
+        </template>
+        <el-checkbox v-else v-model="row.item.includeInCost" :disabled="!row.isEditing" @change="() => markChanged(row)" />
       </el-table-column>
-      <el-table-column v-slot="{ row, $index }" align="center" fixed="right" label="操作" width="140">
+      <el-table-column v-slot="{ row }" label="备注" min-width="160" prop="remark">
+        <template v-if="readonly">
+          {{ row.remark || '-' }}
+        </template>
+        <rich-cell-editor v-else v-model="row.item.remark" :is-editing="row.isEditing" type="text" @change="() => markChanged(row)" />
+      </el-table-column>
+      <el-table-column v-if="!readonly" v-slot="{ row, $index }" align="center" fixed="right" label="操作" width="140">
         <app-array-editor-state :item="row" />
         <el-button-group>
           <el-button :disabled="row.isEditing" :icon="Edit" size="small" type="primary" @click="startEdit(row)" />
@@ -29,13 +44,14 @@
     </el-table>
 
     <div class="flex justify-between items-center p-2 bg-gray-50 border border-t-0 border-gray-200 mt-2">
-      <el-button :icon="Plus" size="small" type="primary" @click="addNew">添加</el-button>
-      <span class="text-red-600 font-bold">合计：{{ utils.formatter.money(feeSummary) }}</span>
+      <el-button v-if="!readonly" :icon="Plus" size="small" type="primary" @click="addNew">添加</el-button>
+      <span v-else class="text-gray-500">只读模式</span>
+      <span class="text-red-600 font-bold">合计：{{ utils.formatter.money(readonly ? feeSummaryReadonly : feeSummary) }}</span>
     </div>
 
     <template #footer>
-      <el-button @click="handleClose">取消</el-button>
-      <el-button :loading="saving" type="primary" @click="handleSave">保存</el-button>
+      <el-button @click="handleClose">{{ readonly ? '关闭' : '取消' }}</el-button>
+      <el-button v-if="!readonly" :loading="saving" type="primary" @click="handleSave">保存</el-button>
     </template>
   </el-dialog>
 </template>
@@ -61,6 +77,7 @@ const props = defineProps<{
   modelValue: boolean;
   shipment?: BulkShipmentDto | null;
   settlementId?: number;
+  readonly?: boolean;
 }>();
 
 const emits = defineEmits<{
@@ -69,6 +86,7 @@ const emits = defineEmits<{
 }>();
 
 const saving = ref(false);
+const fees = computed(() => props.shipment?.fees ?? []);
 
 const { markChanged, markDeleted, startEdit, addItem, insertItem, initial, editableItems } = useArrayEditor<ProductionSettlementFeeDto>([]);
 
@@ -79,7 +97,7 @@ const visible = computed({
 
 const dialogTitle = computed(() => {
   const styleNo = props.shipment?.style?.styleNo || '出货单';
-  return `扣补款 - ${styleNo}`;
+  return props.readonly ? `扣补款明细 - ${styleNo}` : `扣补款 - ${styleNo}`;
 });
 
 const roundMoney = (n: number): number => Math.round(Number(n) * 100) / 100;
@@ -88,6 +106,10 @@ const feeTypeOptions = computed(() => [{ label: '请选择', value: '' }, ...Sys
 
 const feeSummary = computed(() => {
   return editableItems.filter(r => !r.isDeleted).reduce((sum, r) => sum + roundMoney(r.item.amount ?? 0), 0);
+});
+
+const feeSummaryReadonly = computed(() => {
+  return fees.value.reduce((sum, f) => sum + roundMoney(f.amount ?? 0), 0);
 });
 
 watch(
@@ -109,12 +131,14 @@ watch(
   },
 );
 
-const getRowClass = ({ row }: { row: EditableItem<ProductionSettlementFeeDto> }) => {
-  return row.isDeleted ? 'text-gray-300 line-through' : '';
+const getRowClass = ({ row }: { row: EditableItem<ProductionSettlementFeeDto> | ProductionSettlementFeeDto }) => {
+  if (props.readonly) return '';
+  if ('isDeleted' in row && row.isDeleted) return 'text-gray-300 line-through';
+  return '';
 };
 
 const addNew = () => {
-  addItem({ feeType: '', amount: 0, remark: '' });
+  addItem({ feeType: '', amount: 0, remark: '', includeInCost: true });
 };
 
 const copyOne = (idx: number, from: ProductionSettlementFeeDto) => {

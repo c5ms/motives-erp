@@ -4,6 +4,7 @@ import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.bulk.cost.BulkCost;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.model.Money;
 import com.motiveschina.erp.domain.core.model.TransportType;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
@@ -245,6 +246,9 @@ public class BulkShipment extends AbstractDomainRoot {
     // 加工成本（美元）
     @Column(name = "processing_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal processingCostUsd = BigDecimal.ZERO;
+    // 去税加工成本（原币）= processingCost ÷ (1 + taxRate/100)，仅人民币+有税率时计算
+    @Column(name = "processing_cost_without_tax", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal processingCostWithoutTax;
     // 运输成本（原币）
     @Column(name = "shipping_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal shippingCost = BigDecimal.ZERO;
@@ -313,6 +317,9 @@ public class BulkShipment extends AbstractDomainRoot {
     // 扣补款总额
     @Column(name = "total_fee_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalFeeAmount = BigDecimal.ZERO;
+    // 入成本的扣补款总额
+    @Column(name = "fee_amount_for_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal feeAmountForCost = BigDecimal.ZERO;
     @Column(name = "allocated_fee_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal allocatedFeeAmount = BigDecimal.ZERO;
 
@@ -331,6 +338,9 @@ public class BulkShipment extends AbstractDomainRoot {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "payment_factory_id")
     private Factory paymentFactory;
+    // 加工合同税率（从加工合同继承）
+    @Column(name = "processing_tax_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal processingTaxRate;
     // 出货明细
     @OneToMany(mappedBy = "bulkShipment", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<BulkShipmentItem> items = new ArrayList<>();
@@ -473,7 +483,8 @@ public class BulkShipment extends AbstractDomainRoot {
         this.settledQty = null;
         this.settledUnitPrice = null;
         this.settledAmount = null;
-        this.totalFeeAmount = BigDecimal.ZERO;
+this.totalFeeAmount = BigDecimal.ZERO;
+        this.feeAmountForCost = BigDecimal.ZERO;
         this.allocatedFeeAmount = BigDecimal.ZERO;
         this.invoiceUnitPrice = null;
         this.settlementRemark = null;
@@ -495,12 +506,24 @@ public class BulkShipment extends AbstractDomainRoot {
         }
     }
 
+// 公式：加工成本 = 结算金额 + 入成本扣补款 + 费用分摊
+    // 公式：去税加工成本 = 加工成本 ÷ (1 + 税率/100)
+    // 规则：使用冗余税率字段，仅人民币+有税率时计算去税成本，否则去税成本等于原成本
     public void calculateProcessingCost() {
         this.processingCost = AmountUtil.roundMoney(
-            AmountUtil.roundMoney(this.settledAmount)
-                .add(AmountUtil.roundMoney(this.totalFeeAmount))
-                .add(AmountUtil.roundMoney(this.allocatedFeeAmount))
+            AmountUtil.roundMoney(this.settledAmount != null ? this.settledAmount : BigDecimal.ZERO)
+                .add(AmountUtil.roundMoney(this.feeAmountForCost != null ? this.feeAmountForCost : BigDecimal.ZERO))
+                .add(AmountUtil.roundMoney(this.allocatedFeeAmount != null ? this.allocatedFeeAmount : BigDecimal.ZERO))
         );
+
+        var currency = this.productionSchedule != null ? this.productionSchedule.getCurrency() : null;
+        var taxRate = this.processingTaxRate;
+        if (Money.isRmb(currency) && taxRate != null && taxRate.compareTo(BigDecimal.ZERO) > 0) {
+            var divisor = BigDecimal.ONE.add(taxRate.divide(BigDecimal.valueOf(100), DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP));
+            this.processingCostWithoutTax = AmountUtil.roundMoney(this.processingCost.divide(divisor, DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP));
+        } else {
+            this.processingCostWithoutTax = this.processingCost;
+        }
     }
 
     // 公式：收汇金额 = 出运单价 × 出运数量

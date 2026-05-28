@@ -34,10 +34,6 @@
           <span class="text-gray-500">采购原因：</span>
           <span>{{ SysDictionary.PurchasePurpose.findLabel(order.purpose ?? '') ?? '-' }}</span>
         </div>
-        <div>
-          <span class="text-gray-500">结算状态：</span>
-          <span>{{ SysDictionary.SettlementStatus.findLabel(order.settlementStatus) ?? '-' }}</span>
-        </div>
       </div>
     </div>
 
@@ -146,9 +142,9 @@ const fees = ref<PurchaseOrderFeeDto[]>([]);
 const statusTagType = computed(() => {
   const status = props.order.status;
   if (status === PurchaseOrderStatus.DRAFT.name) return 'info';
-  if (status === PurchaseOrderStatus.REVIEW.name) return 'warning';
+  if (status === PurchaseOrderStatus.REVIEWING.name) return 'warning';
   if (status === PurchaseOrderStatus.EFFECTIVE.name) return 'success';
-  if (status === PurchaseOrderStatus.REVOKED.name || status === PurchaseOrderStatus.REFUSE.name) return 'danger';
+  if (status === PurchaseOrderStatus.REVOKED.name || status === PurchaseOrderStatus.REFUSED.name) return 'danger';
   return '';
 });
 
