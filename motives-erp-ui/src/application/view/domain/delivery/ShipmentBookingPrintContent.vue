@@ -74,8 +74,6 @@
               </td>
             </tr>
             <tr>
-              <td class="border border-black px-2 py-1.5 bg-gray-50">装运联系人</td>
-              <td class="border border-black px-2 py-1.5">{{ booking.loadingContact || '-' }}</td>
               <td class="border border-black px-2 py-1.5 bg-gray-50">实际装箱日期</td>
               <td class="border border-black px-2 py-1.5">{{ formatDate(booking.packingDate) }}</td>
               <td class="border border-black px-2 py-1.5 bg-gray-50">费用分摊方式</td>
@@ -104,6 +102,12 @@
               <td class="border border-black px-2 py-1.5"></td>
               <td class="border border-black px-2 py-1.5 bg-gray-50"></td>
               <td class="border border-black px-2 py-1.5"></td>
+            </tr>
+            <tr>
+              <td class="border border-black px-2 py-1.5 bg-gray-50 align-top">订舱说明</td>
+              <td class="border border-black px-2 py-1.5" colspan="5">
+                <div class="whitespace-pre-wrap min-h-[60px]">{{ booking.bookingInstruction || '-' }}</div>
+              </td>
             </tr>
             <tr>
               <td class="border border-black px-2 py-1.5 bg-gray-50 align-top">备注</td>

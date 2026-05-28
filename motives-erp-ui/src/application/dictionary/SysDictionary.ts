@@ -118,6 +118,7 @@ import SampleGarmentBorrowRecordType from '@/application/model/enums/SampleGarme
 import BuyerType from '@/application/model/enums/BuyerType.ts';
 import ConsigneeType from '@/application/model/enums/ConsigneeType.ts';
 import BookingProgress from '@/application/model/enums/BookingProgress.ts';
+import ContainerMode from '@/application/model/enums/ContainerMode.ts';
 
 export default {
   MaterialStockType: Dictionary.fromObject(MaterialStockType),
@@ -217,6 +218,7 @@ export default {
   MaterialRequestCategory: Dictionary.fromObject(MaterialRequestCategory),
   SasInvtHeadListType: Dictionary.fromObject(SasInvtHeadListType),
   SasNptsEmlHeadStatus: Dictionary.fromObject(SasNptsEmlHeadStatus),
+  ContainerMode: Dictionary.fromObject(ContainerMode),
   SasInvtHeadImpexpType: Dictionary.fromObject(SasInvtHeadImpexpType),
   MaterialInvoiceCounterpartRegisterStatus: Dictionary.fromObject(MaterialInvoiceCounterpartRegisterStatus),
   GarmentInvoiceCounterpartStatus: Dictionary.fromObject(GarmentInvoiceCounterpartStatus),

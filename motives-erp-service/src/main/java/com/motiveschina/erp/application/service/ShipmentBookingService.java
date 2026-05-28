@@ -5,6 +5,7 @@ import com.motiveschina.erp.application.converter.ShipmentBookingConverter;
 import com.motiveschina.erp.application.converter.ShipmentFeeConverter;
 import com.motiveschina.erp.application.converter.ShipmentOrderConverter;
 import com.motiveschina.erp.application.infra.ServiceUtils;
+import com.motiveschina.erp.application.model.command.CreateBookingFromShipmentOrderCommand;
 import com.motiveschina.erp.application.model.dto.MaterialPackingDto;
 import com.motiveschina.erp.application.model.dto.ShipmentBookingDto;
 import com.motiveschina.erp.application.model.dto.ShipmentFeeDto;
@@ -132,13 +133,14 @@ public class ShipmentBookingService {
             booking.setConsigneeEn(dto.getConsigneeEn());
             booking.setConsigneeAddress(dto.getConsigneeAddress());
             booking.setNotifier(dto.getNotifier());
-            booking.setLoadingContact(dto.getLoadingContact());
             booking.setWarehouseDate(dto.getWarehouseDate());
             booking.setDeliveryDate(dto.getDeliveryDate());
             booking.setContainerType(dto.getContainerType());
             booking.setContainerQuantity(dto.getContainerQuantity());
+            booking.setContainerMode(dto.getContainerMode());
             booking.setTransportType(dto.getTransportType());
             booking.setFeeAllocationMethod(dto.getFeeAllocationMethod());
+            booking.setBookingInstruction(dto.getBookingInstruction());
             booking.setRemark(dto.getRemark());
         }
 
@@ -538,8 +540,8 @@ public class ShipmentBookingService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ShipmentBookingDto createFromShipmentOrder(Long shipmentOrderId, String remark) {
-        var order = shipmentOrderRepository.require(shipmentOrderId);
+    public ShipmentBookingDto createFromShipmentOrder(CreateBookingFromShipmentOrderCommand command) {
+        var order = shipmentOrderRepository.require(command.getShipmentOrderId());
 
         // 规则：只有生效状态可创建订舱委托
         AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.EFFECTIVE, "只有生效状态可创建订舱委托");
@@ -551,8 +553,12 @@ public class ShipmentBookingService {
         booking.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_SHIPMENT_BOOKING));
         booking.setCompany(order.getCompany());
         booking.setBusinessMode(order.getBusinessMode());
+        booking.setGoodType(order.getGoodType());
         booking.setStatus(ShipmentBookingStatus.DRAFT);
-        booking.setRemark(remark);
+        booking.setBookingInstruction(command.getBookingInstruction());
+        booking.setContainerType(command.getContainerType());
+        booking.setContainerQuantity(command.getContainerQuantity());
+        booking.setContainerMode(command.getContainerMode());
 
         // 2. 根据收货方类型自动填充收货人信息
         fillConsigneeInfo(booking, order);
@@ -565,7 +571,7 @@ public class ShipmentBookingService {
         shipmentOrderRepository.save(order);
 
         // 4. 同步更新物料装箱明细的订舱单关联
-        var packings = materialPackingRepository.findByShipmentOrderId(shipmentOrderId);
+        var packings = materialPackingRepository.findByShipmentOrderId(command.getShipmentOrderId());
         packings.forEach(packing -> {
             packing.setShipmentBooking(savedBooking);
             materialPackingRepository.save(packing);

@@ -26,10 +26,12 @@
     <template #buttons>
       <el-button-group>
         <el-button :disabled="!canDelete" :icon="Delete" :loading="isDeleting" type="danger" @click="handleDelete">删除</el-button>
-        <el-button :disabled="!canSubmit" :icon="Check" :loading="isSubmitting" type="primary" @click="handleSubmit">提交生效</el-button>
-        <el-button :disabled="!canCreateBooking" :icon="DocumentAdd" type="success" @click="handleCreateBooking">提交订舱委托</el-button>
-        <el-button :disabled="!canMarkShipped" :icon="Check" :loading="isMarkingShipped" type="success" @click="handleMarkShipped">标记已发货</el-button>
+        <el-button :disabled="!canSubmit" :icon="Check" :loading="isSubmitting" type="primary" @click="handleSubmit">提交</el-button>
+        <el-button :disabled="!canMarkCompleted" :icon="Check" :loading="isMarkingCompleted" type="success" @click="handleMarkCompleted">完成</el-button>
         <el-button :disabled="!canRevoke" :icon="RefreshLeft" :loading="isRevoking" type="warning" @click="handleRevoke">撤销</el-button>
+      </el-button-group>
+      <el-button-group>
+        <el-button :disabled="!canCreateBooking" :icon="DocumentAdd" type="primary" @click="handleCreateBooking">订舱</el-button>
       </el-button-group>
     </template>
 
@@ -165,7 +167,7 @@ const createBookingDialogRef = useTemplateRef<InstanceType<typeof CreateBookingD
 const detail = useDataDetail<ShipmentOrderDto>();
 const isDeleting = ref(false);
 const isSubmitting = ref(false);
-const isMarkingShipped = ref(false);
+const isMarkingCompleted = ref(false);
 const isRevoking = ref(false);
 
 const canEdit = computed(() => !!detail.data?.$action?.edit);
@@ -175,7 +177,7 @@ const canRevoke = computed(() => !!detail.data?.$action?.revoke);
 const canEditEstimatedGoods = computed(() => !!detail.data?.$action?.editEstimatedGoods);
 const canEditActualGoods = computed(() => !!detail.data?.$action?.editActualGoods);
 const canEditStockInfo = computed(() => !!detail.data?.$action?.editStockInfo);
-const canMarkShipped = computed(() => !!detail.data?.$action?.markShipped);
+const canMarkCompleted = computed(() => !!detail.data?.$action?.markCompleted);
 const canCreateBooking = computed(() => !!detail.data?.$action?.createBooking);
 
 const load = async () => {
@@ -229,15 +231,15 @@ const handleSubmit = async () => {
   }
 };
 
-const handleMarkShipped = async () => {
-  await notifier.messageConfirm('确定标记已发货？');
+const handleMarkCompleted = async () => {
+  await notifier.messageConfirm('确定标记已完成？');
   try {
-    isMarkingShipped.value = true;
-    const result = await shipmentOrderApi.markShipped(props.id);
+    isMarkingCompleted.value = true;
+    const result = await shipmentOrderApi.markCompleted(props.id);
     detail.merge(result);
-    notifier.messageSuccess('标记已发货成功');
+    notifier.messageSuccess('标记已完成成功');
   } finally {
-    isMarkingShipped.value = false;
+    isMarkingCompleted.value = false;
   }
 };
 

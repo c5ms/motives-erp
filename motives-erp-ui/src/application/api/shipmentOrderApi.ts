@@ -50,8 +50,8 @@ const shipmentOrderApi = {
     return client.post<ShipmentOrderDto>(`shipmentOrder.markBooked?id=${id}&loadingNo=${encodeURIComponent(loadingNo)}`);
   },
 
-  markShipped(id: number) {
-    return client.post<ShipmentOrderDto>(`shipmentOrder.markShipped?id=${id}`);
+  markCompleted(id: number) {
+    return client.post<ShipmentOrderDto>(`shipmentOrder.markCompleted?id=${id}`);
   },
 
   findFees(orderId: number) {

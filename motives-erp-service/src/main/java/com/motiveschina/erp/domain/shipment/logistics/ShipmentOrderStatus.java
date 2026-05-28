@@ -16,9 +16,9 @@ public enum ShipmentOrderStatus implements DomainEnum {
      */
     EFFECTIVE,
     /**
-     * 已出运
+     * 已完成
      */
-    SHIPPED;
+    COMPLETED;
 
     public boolean isDraft() {
         return this == DRAFT;
@@ -28,7 +28,7 @@ public enum ShipmentOrderStatus implements DomainEnum {
         return this == EFFECTIVE;
     }
 
-    public boolean isShipped() {
-        return this == SHIPPED;
+    public boolean isCompleted() {
+        return this == COMPLETED;
     }
 }

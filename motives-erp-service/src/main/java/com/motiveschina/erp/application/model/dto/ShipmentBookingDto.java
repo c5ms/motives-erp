@@ -5,6 +5,7 @@ import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.domain.core.model.BusinessMode;
+import com.motiveschina.erp.domain.core.model.ContainerMode;
 import com.motiveschina.erp.domain.core.model.ConsigneeType;
 import com.motiveschina.erp.domain.core.model.FeeAllocationMethod;
 import com.motiveschina.erp.domain.core.model.GoodType;
@@ -86,9 +87,6 @@ public class ShipmentBookingDto {
     @Schema(description = "通知人")
     private String notifier;
 
-    @Schema(description = "装运联系人")
-    private String loadingContact;
-
     @Schema(description = "到仓日期")
     private LocalDate warehouseDate;
 
@@ -101,6 +99,9 @@ public class ShipmentBookingDto {
     @Schema(description = "箱量")
     private Integer containerQuantity;
 
+    @Schema(description = "箱装")
+    private ContainerMode containerMode;
+
     @Schema(description = "运输方式")
     private String transportType;
 
@@ -109,6 +110,9 @@ public class ShipmentBookingDto {
 
     @Schema(description = "费用分摊方式")
     private FeeAllocationMethod feeAllocationMethod;
+
+    @Schema(description = "订舱说明")
+    private String bookingInstruction;
 
     @Schema(description = "备注")
     private String remark;

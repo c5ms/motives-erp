@@ -248,10 +248,10 @@ public class ShipmentOrderService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ShipmentOrderDto ship(Long id) {
+    public ShipmentOrderDto complete(Long id) {
         var order = shipmentOrderRepository.require(id);
-        AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.EFFECTIVE, "仅生效状态可出运");
-        order.ship();
+        AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.EFFECTIVE, "仅生效状态可标记完成");
+        order.complete();
 
         var exportOrders = exportOrderRepository.findByShipmentOrderId(id);
         for (var exportOrder : exportOrders) {
@@ -272,7 +272,7 @@ public class ShipmentOrderService {
         var currentStatus = order.getStatus();
         AssertionUtils.must(currentStatus != ShipmentOrderStatus.DRAFT, "草稿不可撤销");
 
-        if (currentStatus == ShipmentOrderStatus.SHIPPED) {
+        if (currentStatus == ShipmentOrderStatus.COMPLETED) {
             order.setStatus(ShipmentOrderStatus.EFFECTIVE);
             var exportOrders = exportOrderRepository.findByShipmentOrderId(id);
             for (var exportOrder : exportOrders) {

@@ -44,7 +44,7 @@ export interface ShipmentOrderDto {
     revoke?: boolean;
     editEstimatedGoods?: boolean;
     editActualGoods?: boolean;
-    markShipped?: boolean;
+    markCompleted?: boolean;
     editStockInfo?: boolean;
     editFees?: boolean;
     createBooking?: boolean;

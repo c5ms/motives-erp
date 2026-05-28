@@ -75,6 +75,9 @@
                 <el-form-item label="柜量" prop="containerQuantity">
                   <el-input-number v-model="detail.data!.containerQuantity" :min="0" :disabled="!detail.isEditing || !canEdit" />
                 </el-form-item>
+                <el-form-item label="箱装" prop="containerMode">
+                  <app-dict-select v-model="detail.data!.containerMode" :dictionary="SysDictionary.ContainerMode" clearable :disabled="!detail.isEditing || !canEdit" />
+                </el-form-item>
                 <el-form-item label="运输方式" prop="transportType">
                   <app-dict-select v-model="detail.data!.transportType" :dictionary="SysDictionary.TransportType" clearable :disabled="!detail.isEditing || !canEdit" />
                 </el-form-item>
@@ -118,14 +121,14 @@
       <app-panel title="其他信息">
         <el-form :model="detail.data" class="pr-24" label-width="8em">
           <div class="grid grid-cols-4 gap-x-2">
-            <el-form-item label="装运联系人" prop="loadingContact">
-              <el-input v-model="detail.data!.loadingContact" :disabled="!detail.isEditing || !canEdit" />
-            </el-form-item>
             <el-form-item label="实际装箱日期" prop="packingDate">
               <el-date-picker v-model="detail.data!.packingDate" type="date" value-format="YYYY-MM-DD" :disabled="!detail.isEditing || !canEdit" />
             </el-form-item>
             <el-form-item label="费用分摊方式" prop="feeAllocationMethod">
               <app-dict-select v-model="detail.data!.feeAllocationMethod" :dictionary="SysDictionary.FeeAllocationMethod" clearable :disabled="!detail.isEditing || !canEdit" />
+            </el-form-item>
+            <el-form-item label="订舱说明" prop="bookingInstruction" class="col-span-4">
+              <el-input v-model="detail.data!.bookingInstruction" type="textarea" :rows="2" :disabled="!detail.isEditing || !canEdit" />
             </el-form-item>
             <el-form-item label="备注" prop="remark" class="col-span-4">
               <el-input v-model="detail.data!.remark" type="textarea" :rows="2" :disabled="!detail.isEditing || !canEdit" />

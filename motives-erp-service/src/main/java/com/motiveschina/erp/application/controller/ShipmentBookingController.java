@@ -169,6 +169,6 @@ public class ShipmentBookingController {
     @Operation(summary = "从出货单创建订舱委托")
     @PostMapping("shipmentBooking.createFromShipmentOrder")
     public ShipmentBookingDto createFromShipmentOrder(@Valid @RequestBody CreateBookingFromShipmentOrderCommand command) {
-        return shipmentBookingService.createFromShipmentOrder(command.getShipmentOrderId(), command.getRemark());
+        return shipmentBookingService.createFromShipmentOrder(command);
     }
 }

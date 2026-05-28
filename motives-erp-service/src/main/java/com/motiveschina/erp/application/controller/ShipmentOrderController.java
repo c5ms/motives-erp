@@ -80,10 +80,10 @@ public class ShipmentOrderController {
         shipmentOrderService.deleteGoods(orderId, goodIds);
     }
 
-    @Operation(summary = "标记已发货（生效→已发货）")
-    @PostMapping("shipmentOrder.markShipped")
-    public ShipmentOrderDto markShipped(@Parameter(description = "出货单ID") @RequestParam Long id) {
-        return shipmentOrderService.ship(id);
+    @Operation(summary = "标记已完成（生效→已完成）")
+    @PostMapping("shipmentOrder.markCompleted")
+    public ShipmentOrderDto markCompleted(@Parameter(description = "出货单ID") @RequestParam Long id) {
+        return shipmentOrderService.complete(id);
     }
 
     @Operation(summary = "撤销（按状态逆向处理）")

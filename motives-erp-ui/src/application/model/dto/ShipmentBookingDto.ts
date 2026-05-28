@@ -26,14 +26,15 @@ export interface ShipmentBookingDto {
   consigneeEn?: string;
   consigneeAddress?: string;
   notifier?: string;
-  loadingContact?: string;
   warehouseDate?: string;
   deliveryDate?: string;
   containerType?: string;
   containerQuantity?: number;
+  containerMode?: string;
   transportType?: string;
   packingDate?: string;
   feeAllocationMethod?: string;
+  bookingInstruction?: string;
   remark?: string;
   status?: string;
   totalEstimatedQty?: number;

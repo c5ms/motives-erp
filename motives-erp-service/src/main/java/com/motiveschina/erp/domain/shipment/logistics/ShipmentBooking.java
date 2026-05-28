@@ -2,6 +2,7 @@ package com.motiveschina.erp.domain.shipment.logistics;
 
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.BusinessMode;
+import com.motiveschina.erp.domain.core.model.ContainerMode;
 import com.motiveschina.erp.domain.core.model.ConsigneeType;
 import com.motiveschina.erp.domain.core.model.FeeAllocationMethod;
 import com.motiveschina.erp.domain.core.model.GoodType;
@@ -103,10 +104,6 @@ public class ShipmentBooking extends AbstractDomainRoot {
     @Column(name = "notifier", length = 1000)
     private String notifier;
 
-    // 用户输入 装运联系人
-    @Column(name = "loading_contact", length = 100)
-    private String loadingContact;
-
     // 用户输入 计划入仓日期
     @Column(name = "warehouse_date")
     private LocalDate warehouseDate;
@@ -123,6 +120,11 @@ public class ShipmentBooking extends AbstractDomainRoot {
     @Column(name = "container_quantity")
     private Integer containerQuantity;
 
+    // 用户输入 箱装
+    @Enumerated(EnumType.STRING)
+    @Column(name = "container_mode", length = 20)
+    private ContainerMode containerMode;
+
     // 用户输入 运输方式
     @Column(name = "transport_type", length = 50)
     private String transportType;
@@ -135,6 +137,10 @@ public class ShipmentBooking extends AbstractDomainRoot {
     @Enumerated(EnumType.STRING)
     @Column(name = "fee_allocation_method", length = 30)
     private FeeAllocationMethod feeAllocationMethod = FeeAllocationMethod.VOLUME;
+
+    // 用户输入 订舱说明
+    @Column(name = "booking_instruction", length = 1000)
+    private String bookingInstruction;
 
     // 用户输入 备注
     @Column(name = "remark", length = 1000)

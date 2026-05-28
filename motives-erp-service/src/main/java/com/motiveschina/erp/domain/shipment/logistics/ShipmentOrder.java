@@ -167,9 +167,9 @@ public class ShipmentOrder extends AbstractDomainRoot {
     }
 
     // 规则：只有生效可出运
-    public void ship() {
-        AssertionUtils.must(this.status == ShipmentOrderStatus.EFFECTIVE, "只有生效可出运");
-        this.status = ShipmentOrderStatus.SHIPPED;
+    public void complete() {
+        AssertionUtils.must(this.status == ShipmentOrderStatus.EFFECTIVE, "只有生效可标记完成");
+        this.status = ShipmentOrderStatus.COMPLETED;
     }
 
     // 规则：更新订舱进展

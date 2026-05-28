@@ -6,7 +6,7 @@
       <el-button v-if="isAnyEditing" :icon="Close" type="warning" size="small" @click="handleCancel">取消</el-button>
     </template>
 
-    <el-table :data="editableItems" border height="300" row-key="id" :row-class-name="getRowClass" @row-dblclick="handleRowDblClick">
+    <el-table :data="editableItems" border  row-key="id" :row-class-name="getRowClass" @row-dblclick="handleRowDblClick">
       <el-table-column label="状态" width="60" align="center">
         <template #default="{ row }">
           <app-array-editor-state :item="row" />
