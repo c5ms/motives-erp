@@ -113,8 +113,6 @@
 
       <export-order-material-elements v-if="detail.data?.id && detail.data?.deliveryType === 'MATERIAL'" :order="detail.data" @saved="load" />
       <export-order-bulk-customs-info v-if="detail.data?.id && detail.data?.deliveryType === 'BULK'" :order="detail.data" @saved="load" />
-
-      <export-order-documents v-if="detail.data?.id" :order-id="detail.data.id" />
     </div>
   </app-page>
 </template>
@@ -139,7 +137,6 @@ import ExportOrderBulks from '@/application/view/domain/delivery/ExportOrderBulk
 import ExportOrderMaterials from '@/application/view/domain/delivery/ExportOrderMaterials.vue';
 import ExportOrderMaterialElements from '@/application/view/domain/delivery/ExportOrderMaterialElements.vue';
 import ExportOrderBulkCustomsInfo from '@/application/view/domain/delivery/ExportOrderBulkCustomsInfo.vue';
-import ExportOrderDocuments from '@/application/view/domain/delivery/ExportOrderDocuments.vue';
 
 import utils from '@/framework/util/Utils.ts';
 import AppPage from '@/framework/layout/AppPage.vue';

@@ -6,6 +6,8 @@ import lombok.experimental.FieldNameConstants;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 @Getter
 @Setter
@@ -95,5 +97,8 @@ public class ExportInvoice {
 
     // 备注 / Remark
     private String remark;
+
+    // 发票明细列表 / Invoice Items
+    private List<ExportInvoiceItem> items = new ArrayList<>();
 
 }

@@ -9,87 +9,6 @@ import type { MaterialDto } from '@/application/model/dto/MaterialDto.ts';
 import type { UpdateMaterialCustomsCommand } from '@/application/model/command/UpdateMaterialCustomsCommand';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
-export interface ExportOrderDocumentDto {
-  id: number;
-  version?: number;
-  createAt?: string;
-  updateAt?: string;
-  exportOrderId?: number;
-  goodType?: 'MATERIAL' | 'BULK';
-  groupInvoiceNo?: string;
-  groupSplitLabel?: string;
-  groupEmlHeadId?: number;
-  groupEmlNo?: string;
-  remark?: string;
-  invoiceNo?: string;
-}
-
-export interface ExportOrderPreviewDto {
-  head: {
-    invNo?: string;
-    decNo?: string;
-    ieDate?: string;
-    tradeName?: string;
-    tradeCode?: string;
-    overseasConsigneeName?: string;
-    overseasConsignorName?: string;
-    dclEtpsName?: string;
-    dclEtpsCode?: string;
-    inputEtpsName?: string;
-    declareErName?: string;
-    tradeCountry?: string;
-    trafMode?: string;
-    trafName?: string;
-    voyNo?: string;
-    billNo?: string;
-    despPortCode?: string;
-    distinatePort?: string;
-    customMaster?: string;
-    ieCustom?: string;
-    goodsPlace?: string;
-    entyPortCode?: string;
-    supeMode?: string;
-    cutMode?: string;
-    transMode?: string;
-    feeMark?: string;
-    feeRate?: number;
-    feeCurr?: string;
-    insurMark?: string;
-    insurRate?: number;
-    insurCurr?: string;
-    otherMark?: string;
-    otherRate?: number;
-    otherCurr?: string;
-    packNm?: number;
-    grossWet?: number;
-    netWt?: number;
-    wrapType?: string;
-    manualNo?: string;
-    rltManualNo?: string;
-    licenseNo?: string;
-    contrNo?: string;
-    markNo?: string;
-    remark?: string;
-    cusDeclareGoods?: Array<{
-      gdsNo?: number;
-      gdsHsCode?: string;
-      gdsName?: string;
-      gdsModelDesc?: string;
-      declQty?: number;
-      declUnit?: string;
-      declPrice?: number;
-      declPriceTotal?: number;
-      declCurr?: string;
-      originCountry?: string;
-      dutyMode?: string;
-      styleNo?: string;
-      styleName?: string;
-      materialCode?: string;
-      materialName?: string;
-    }>;
-  };
-}
-
 const exportOrderApi = {
   getById(id: number) {
     return client.get<ExportOrderDto>(`exportOrder.getById?id=${id}`);
@@ -181,22 +100,6 @@ const exportOrderApi = {
 
   updateMaterialShipments(orderId: number, commands: { id: number; exportQuantity?: number; brand?: string; inlandOrigin?: string; hsCode?: string; totalGrossWeight?: number; totalNetWeight?: number; totalVolume?: number; totalPackages?: number; packagingMethod?: string }[]) {
     return client.post(`exportOrder.updateMaterialShipments?orderId=${orderId}`, commands);
-  },
-
-  previewDocuments(orderId: number) {
-    return client.get<ExportOrderPreviewDto[]>(`exportOrder.previewDocuments?orderId=${orderId}`);
-  },
-
-  generateDocuments(orderId: number) {
-    return client.post<ExportOrderDocumentDto[]>(`exportOrder.generateDocuments?orderId=${orderId}`);
-  },
-
-  listDocuments(orderId: number) {
-    return client.get<ExportOrderDocumentDto[]>(`exportOrder.listDocuments?orderId=${orderId}`);
-  },
-
-  exportDocument(fileId: number) {
-    return client.download(`exportOrder.exportDocument?fileId=${fileId}`);
   },
 
   completeCustoms(orderId: number) {

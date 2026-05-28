@@ -167,31 +167,6 @@ public class ExportOrderController {
         exportOrderService.updateMaterialShipments(orderId, commands);
     }
 
-    @Operation(summary = "预览报关单据")
-    @GetMapping("exportOrder.previewDocuments")
-    public List<?> previewDocuments(@Parameter(description = "出口单ID") @RequestParam Long orderId) {
-        return exportOrderService.previewDocuments(orderId);
-    }
-
-    @Operation(summary = "生成报关单据")
-    @PostMapping("exportOrder.generateDocuments")
-    public List<?> generateDocuments(@Parameter(description = "出口单ID") @RequestParam Long orderId) {
-        return exportOrderService.generateDocuments(orderId);
-    }
-
-    @Operation(summary = "获取已生成的报关单据列表")
-    @GetMapping("exportOrder.listDocuments")
-    public List<?> listDocuments(@Parameter(description = "出口单ID") @RequestParam Long orderId) {
-        return exportOrderService.listDocuments(orderId);
-    }
-
-    @Operation(summary = "导出报关单据")
-    @GetMapping("exportOrder.exportDocument")
-    public Download exportDocument(@Parameter(description = "文件ID") @RequestParam Long fileId) {
-        var result = exportOrderService.exportDocument(fileId);
-        return Download.of(result.filename(), os -> os.write(result.bytes()));
-    }
-
     @Operation(summary = "费用分摊")
     @PostMapping("exportOrder.allocateFees")
     public void allocateFees(@Parameter(description = "出口单ID") @RequestParam Long id) {

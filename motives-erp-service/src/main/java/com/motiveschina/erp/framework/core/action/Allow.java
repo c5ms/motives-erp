@@ -1,7 +1,5 @@
 package com.motiveschina.erp.framework.core.action;
 
-import org.apache.xmlbeans.impl.xb.xsdschema.All;
-
 import com.fasterxml.jackson.annotation.JsonValue;
 import com.motiveschina.erp.framework.core.BusinessException;
 import lombok.Data;

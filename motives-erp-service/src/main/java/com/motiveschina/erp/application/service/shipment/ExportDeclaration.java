@@ -143,24 +143,10 @@ public class ExportDeclaration {
     // 申报单位 / Declare Unit
     private String declareUnit;
 
-    // 生成状态 / Document Status
-    private DocumentStatus status = DocumentStatus.DRAFT;
-
     // 备注 / Remark
     private String remark;
 
     // 报关单明细列表 / Declaration Items
     private List<ExportDeclarationItem> items = new ArrayList<>();
 
-    public void confirm() {
-        this.status = DocumentStatus.CONFIRMED;
-    }
-
-    public boolean canEdit() {
-        return this.status.canEdit();
-    }
-
-    public boolean canDelete() {
-        return this.status.canDelete();
-    }
 }

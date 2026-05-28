@@ -25,15 +25,14 @@ import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderRepository;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderStatus;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrderStatus;
-import com.motiveschina.erp.domain.shipment.exp.ExportDeclare;
-import com.motiveschina.erp.domain.shipment.exp.ExportDeclareRepository;
+
 import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
 import com.motiveschina.erp.domain.material.receive.MaterialReceiptRepository;
 import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
 import com.motiveschina.erp.domain.shipment.exp.MaterialShipmentRepository;
-import com.motiveschina.erp.domain.shipment.singwindow.CusDeclareHeadRepository;
+
 import com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlHeadRepository;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
@@ -50,11 +49,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.motiveschina.erp.framework.utils.ExcelUtils;
-import org.apache.poi.ss.usermodel.Workbook;
-
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -65,24 +60,21 @@ public class ExportOrderService {
 
     private final ExportOrderRepository shipmentOrderRepository;
     private final ShipmentOrderRepository exportShipmentOrderRepository;
-    private final ExportDeclareRepository exportDeclareRepository;
+
     private final BulkShipmentRepository bulkShipmentRepository;
     private final MaterialShipmentRepository materialShipmentRepository;
     private final MaterialBatchRepository materialBatchRepository;
     private final MaterialReceiptRepository materialReceiptRepository;
-    private final CustomerRepository customerRepository;
     private final CompanyRepository companyRepository;
-    private final StyleRepository styleRepository;
     private final MaterialRepository materialRepository;
-    private final CusDeclareHeadRepository cusDeclareHeadRepository;
+
     private final SasNptsEmlHeadRepository sasNptsEmlHeadRepository;
     private final ExportOrderConverter shipmentOrderConverter;
     private final BulkShipmentConverter bulkShipmentConverter;
     private final MaterialShipmentConverter materialShipmentConverter;
     private final MaterialBatchConverter materialBatchConverter;
-    private final StyleConverter styleConverter;
     private final MaterialConverter materialConverter;
-    private final CusDeclareHeadConverter cusDeclareHeadConverter;
+
     private final PriceCalculator priceCalculator;
     private final LedgerManager ledgerManager;
     private final ProfitManager profitManager;
@@ -140,7 +132,7 @@ public class ExportOrderService {
             order.setGoodType(dto.getDeliveryType());
             order.setStatus(ExportOrderStatus.DRAFT);
             order.setShipmentOrder(shipmentOrder);
-            
+
             // 同步更新出货单的出口进展
             shipmentOrder.updateExportProgress(ExportProgress.PENDING);
             exportShipmentOrderRepository.save(shipmentOrder);
@@ -192,7 +184,7 @@ public class ExportOrderService {
         priceCalculator.recalculateAllPricesForExportOrder(order, bulkShipments, materialShipments);
         bulkShipmentRepository.saveAll(bulkShipments);
         materialShipmentRepository.saveAll(materialShipments);
-        
+
         // 同步更新出货单的出口进展
         var shipmentOrder = order.getShipmentOrder();
         if (shipmentOrder != null) {
@@ -207,14 +199,14 @@ public class ExportOrderService {
     public void delete(Long orderId) {
         var order = shipmentOrderRepository.require(orderId);
         AssertionUtils.must(order.canDelete(), "仅草稿可删除");
-        
+
         // 同步更新出货单的出口进展
         var shipmentOrder = order.getShipmentOrder();
         if (shipmentOrder != null) {
             shipmentOrder.updateExportProgress(ExportProgress.NONE);
             exportShipmentOrderRepository.save(shipmentOrder);
         }
-        
+
         var shipments = bulkShipmentRepository.findByExportOrderId(orderId);
         for (var bulkShipment : shipments) {
             bulkShipment.setExportOrderId(null);
@@ -250,14 +242,14 @@ public class ExportOrderService {
         }
 
         order.revoke();
-        
+
         // 同步更新出货单的出口进展
         var shipmentOrder = order.getShipmentOrder();
         if (shipmentOrder != null) {
             shipmentOrder.updateExportProgress(ExportProgress.PENDING);
             exportShipmentOrderRepository.save(shipmentOrder);
         }
-        
+
         return shipmentOrderConverter.toDto(shipmentOrderRepository.save(order));
     }
 
@@ -690,199 +682,15 @@ public class ExportOrderService {
         profitManager.generateProfitLedgers(order);
 
         order.complete();
-        
+
         // 同步更新出货单的出口进展
         var shipmentOrder = order.getShipmentOrder();
         if (shipmentOrder != null) {
             shipmentOrder.updateExportProgress(ExportProgress.COMPLETED);
             exportShipmentOrderRepository.save(shipmentOrder);
         }
-        
+
         return shipmentOrderConverter.toDto(shipmentOrderRepository.save(order));
-    }
-
-    @Transactional(readOnly = true)
-    public List<ExportDeclareDto> listDocuments(Long orderId) {
-        var files = exportDeclareRepository.findByExportOrderId(orderId);
-        return files.stream().map(this::toExportDeclareDto).toList();
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public List<ExportDeclareDto> generateDocuments(Long orderId) {
-        var order = shipmentOrderRepository.require(orderId);
-
-        var existingDocs = exportDeclareRepository.findByExportOrderId(orderId);
-        if (!existingDocs.isEmpty()) {
-            cusDeclareHeadRepository.deleteAll(existingDocs.stream().map(ExportDeclare::getCusDeclareHead).filter(Objects::nonNull).toList());
-            exportDeclareRepository.deleteAll(existingDocs);
-        }
-
-        List<ExportDeclare> saveList = new ArrayList<>();
-        if (order.getGoodType() == GoodType.MATERIAL) {
-            var file = new ExportDeclare();
-            file.setExportOrder(order);
-            file.setGoodType(GoodType.MATERIAL);
-            file.setInvoiceNo(String.join(",", order.getInvoiceNos()));
-            saveList.add(file);
-        } else {
-            var bulkShipments = bulkShipmentRepository.findByExportOrderId(orderId);
-            var groups = groupBulkByInvoiceNo(bulkShipments);
-            for (var entry : groups.entrySet()) {
-                var file = new ExportDeclare();
-                file.setExportOrder(order);
-                file.setGoodType(GoodType.BULK);
-                file.setInvoiceNo(entry.getKey());
-                saveList.add(file);
-            }
-        }
-
-        return exportDeclareRepository.saveAll(saveList).stream().map(this::toExportDeclareDto).toList();
-    }
-
-    @Transactional(readOnly = true)
-    public List<ExportOrderPreviewDto> previewDocuments(Long orderId) {
-        var order = shipmentOrderRepository.require(orderId);
-        List<ExportOrderPreviewDto> result = new ArrayList<>();
-
-        if (order.getGoodType() == GoodType.MATERIAL) {
-            var dto = buildMaterialPreviewDto(order);
-            result.add(dto);
-        } else {
-            var bulkShipments = bulkShipmentRepository.findByExportOrderId(orderId);
-            var groups = groupBulkByInvoiceNo(bulkShipments);
-            for (var entry : groups.entrySet()) {
-                var dto = buildBulkPreviewDto(order, entry.getValue());
-                result.add(dto);
-            }
-        }
-
-        return result;
-    }
-
-    private ExportOrderPreviewDto buildMaterialPreviewDto(ExportOrder order) {
-        var dto = new ExportOrderPreviewDto();
-        var head = new ExportOrderPreviewDto.CusDeclareHeadDto();
-        dto.setHead(head);
-
-        var materialShipments = materialShipmentRepository.findByExportOrderId(order.getId());
-
-        head.setTradeName(order.getCustomer() != null ? order.getCustomer().getShortName() : null);
-        head.setTradeCode(order.getCustomer() != null ? order.getCustomer().getCode() : null);
-        head.setOverseasConsigneeName(order.getBuyer() != null ? order.getBuyer().getShortName() : null);
-        head.setOverseasConsignorName(order.getSeller() != null ? order.getSeller().getShortName() : null);
-
-        var goods = materialShipments.stream()
-            .map(s -> toCusDeclareGoodDto(s, order))
-            .toList();
-        head.setCusDeclareGoods(goods);
-
-        return dto;
-    }
-
-    private ExportOrderPreviewDto buildBulkPreviewDto(ExportOrder order, List<BulkShipment> shipments) {
-        var dto = new ExportOrderPreviewDto();
-        var head = new ExportOrderPreviewDto.CusDeclareHeadDto();
-        dto.setHead(head);
-
-        var firstShipment = shipments.stream().findFirst().orElse(null);
-
-        if (firstShipment != null) {
-            head.setInvNo(firstShipment.getInvoiceNo());
-        }
-
-        head.setTradeName(order.getCustomer() != null ? order.getCustomer().getShortName() : null);
-        head.setTradeCode(order.getCustomer() != null ? order.getCustomer().getCode() : null);
-        head.setOverseasConsigneeName(order.getBuyer() != null ? order.getBuyer().getShortName() : null);
-        head.setOverseasConsignorName(order.getSeller() != null ? order.getSeller().getShortName() : null);
-
-        var goods = shipments.stream()
-            .map(s -> toCusDeclareGoodDto(s, order))
-            .toList();
-        head.setCusDeclareGoods(goods);
-
-        return dto;
-    }
-
-    private ExportOrderPreviewDto.CusDeclareGoodDto toCusDeclareGoodDto(MaterialShipment shipment, ExportOrder order) {
-        var dto = new ExportOrderPreviewDto.CusDeclareGoodDto();
-        var batch = shipment.getMaterialBatch();
-        if (batch != null) {
-            try {
-                var material = batch.getMaterial();
-                if (material != null) {
-                    dto.setGdsName(material.getCode());
-                    dto.setMaterialCode(material.getCode());
-                }
-            } catch (Exception ignored) {
-            }
-        }
-        dto.setDeclQty(shipment.getExportQuantity());
-        return dto;
-    }
-
-    private ExportOrderPreviewDto.CusDeclareGoodDto toCusDeclareGoodDto(BulkShipment shipment, ExportOrder order) {
-        var dto = new ExportOrderPreviewDto.CusDeclareGoodDto();
-        try {
-            var style = shipment.getStyle();
-            if (style != null) {
-                dto.setGdsName(style.getStyleName());
-                dto.setStyleNo(style.getStyleNo());
-                dto.setStyleName(style.getStyleName());
-            }
-        } catch (Exception ignored) {
-        }
-        if (shipment.getShipQuantity() != null) {
-            dto.setDeclQty(BigDecimal.valueOf(shipment.getShipQuantity()));
-        }
-        return dto;
-    }
-
-    @Transactional(readOnly = true)
-    public DocumentExportResult exportDocument(Long fileId) {
-        var file = exportDeclareRepository.findById(fileId).orElse(null);
-        if (file == null || file.getExportOrder() == null) {
-            AssertionUtils.must(false, "文件不存在或未关联出口单");
-        }
-
-        var order = file.getExportOrder();
-        String templatePath = getTemplatePath(order.getGoodType());
-
-        try (var templateStream = getClass().getResourceAsStream(templatePath)) {
-            if (templateStream == null) {
-                AssertionUtils.must(false, "未找到模板：" + templatePath);
-            }
-            try (Workbook workbook = ExcelUtils.readWorkbook(templateStream)) {
-                var baos = new ByteArrayOutputStream();
-                workbook.write(baos);
-                return new DocumentExportResult("出口单_" + file.getInvoiceNo() + ".xlsx", baos.toByteArray());
-            }
-        } catch (IOException e) {
-            throw new RuntimeException("导出文档失败", e);
-        }
-    }
-
-    private String getTemplatePath(GoodType goodType) {
-        if (goodType == GoodType.BULK) {
-            return "/templates/customs/LogisticsAcceptanceBulkExport.xlsx";
-        }
-        return "/templates/customs/LogisticsAcceptanceMaterialExport.xlsx";
-    }
-
-    private Map<String, List<BulkShipment>> groupBulkByInvoiceNo(List<BulkShipment> shipments) {
-        return shipments.stream()
-            .filter(s -> s.getInvoiceNo() != null)
-            .collect(Collectors.groupingBy(BulkShipment::getInvoiceNo));
-    }
-
-    private ExportDeclareDto toExportDeclareDto(ExportDeclare file) {
-        var dto = new ExportDeclareDto();
-        dto.setId(file.getId());
-        dto.setGoodType(file.getGoodType());
-        dto.setInvoiceNo(file.getInvoiceNo());
-        dto.setGroupInvoiceNo(file.getGroupInvoiceNo());
-        dto.setGroupSplitLabel(file.getGroupSplitLabel());
-        dto.setGroupEmlHeadId(file.getGroupEmlHeadId());
-        return dto;
     }
 
     @Transactional(rollbackFor = Exception.class)
