@@ -26,6 +26,7 @@ public class ShipmentBookingActionChecker extends AbstractActionChecker<Shipment
             .setDelete(Allow.allowWhen(isDraft, "只有草稿状态可删除"))
             .setRevoke(Allow.allowWhen(canRevoke, "只有已提交状态可撤销"))
             .setEditFees(Allow.allowWhen(isBooking || isBooked, "只有订舱中和已订舱状态可编辑费用"))
-            .setLinkShipmentOrders(Allow.allowWhen(isDraft, "只有草稿状态可关联出运单"));
+            .setLinkShipmentOrders(Allow.allowWhen(isDraft, "只有草稿状态可关联出运单"))
+            .setArrangeWarehouse(Allow.allowWhen(isBooked, "只有已订舱状态可安排进仓"));
     }
 }

@@ -26,6 +26,8 @@ export interface ShipmentBookingDto {
   consigneeAddress?: string;
   notifier?: string;
   warehouseDate?: string;
+  warehouseNo?: string;
+  warehouseAddress?: string;
   paymentMethod?: string;
   incoterms?: string;
   containerType?: string;
@@ -53,5 +55,6 @@ export interface ShipmentBookingDto {
     revoke?: boolean;
     editFees?: boolean;
     linkShipmentOrders?: boolean;
+    arrangeWarehouse?: boolean;
   };
 }

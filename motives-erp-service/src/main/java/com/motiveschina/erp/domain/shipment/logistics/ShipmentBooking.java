@@ -109,6 +109,14 @@ public class ShipmentBooking extends AbstractDomainRoot {
     @Column(name = "warehouse_date")
     private LocalDate warehouseDate;
 
+    // 用户输入 进仓编号
+    @Column(name = "warehouse_no", length = 100)
+    private String warehouseNo;
+
+    // 用户输入 进仓地址
+    @Column(name = "warehouse_address", length = 500)
+    private String warehouseAddress;
+
     // 从出货单同步 付款方式
     @Column(name = "payment_method", length = 50)
     private String paymentMethod;

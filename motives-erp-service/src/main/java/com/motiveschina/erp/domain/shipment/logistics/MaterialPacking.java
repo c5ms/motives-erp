@@ -77,6 +77,9 @@ public class MaterialPacking extends AbstractDomainRoot {
     @Column(name = "latest_delivery_date")
     private LocalDate latestDeliveryDate;
 
+    @Column(name = "warehouse_no", length = 50)
+    private String warehouseNo;
+
     @PrePersist
     @PreUpdate
     public void tidy() {

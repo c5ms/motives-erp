@@ -1,7 +1,0 @@
-- [x] 数据库迁移脚本正确执行，expected_qty 数据已复制到 ship_quantity
-- [x] MaterialExport 实体只保留 shipQuantity 字段
-- [x] ExportOrderService.addMaterials 正确设置 shipQuantity
-- [x] MaterialExportDto 删除 expectedQty 字段
-- [x] 前端列表只显示"出口数量"一列
-- [x] 后端编译通过
-- [x] 前端类型检查通过

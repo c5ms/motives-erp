@@ -5,6 +5,7 @@ import com.motiveschina.erp.application.converter.ShipmentBookingConverter;
 import com.motiveschina.erp.application.converter.ShipmentFeeConverter;
 import com.motiveschina.erp.application.converter.ShipmentOrderConverter;
 import com.motiveschina.erp.application.infra.ServiceUtils;
+import com.motiveschina.erp.application.model.command.ArrangeWarehouseCommand;
 import com.motiveschina.erp.application.model.command.CreateBookingFromShipmentOrderCommand;
 import com.motiveschina.erp.application.model.dto.MaterialPackingDto;
 import com.motiveschina.erp.application.model.dto.ShipmentBookingDto;
@@ -592,5 +593,29 @@ public class ShipmentBookingService {
         summarizeFromShipmentOrders(savedBooking.getId());
 
         return shipmentBookingConverter.toDto(savedBooking);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public ShipmentBookingDto arrangeWarehouse(Long bookingId, ArrangeWarehouseCommand command) {
+        var booking = shipmentBookingRepository.require(bookingId);
+        // 规则：只有已订舱可安排进仓
+        AssertionUtils.must(booking.getStatus() == ShipmentBookingStatus.BOOKED, "只有已订舱可安排进仓");
+
+        // 1. 保存订舱单的进仓编号和进仓地址
+        booking.setWarehouseNo(command.getWarehouseNo());
+        booking.setWarehouseAddress(command.getWarehouseAddress());
+        shipmentBookingRepository.save(booking);
+
+        // 2. 查询关联的所有物料装箱明细
+        var packings = materialPackingRepository.findByShipmentBookingId(bookingId);
+
+        // 3. 为每个物料装箱明细生成进仓编号并保存
+        packings.forEach(packing -> {
+            // 公式：进仓编号 = 订舱单进仓编号 + "-" + 物料装箱明细ID
+            packing.setWarehouseNo(command.getWarehouseNo() + "-" + packing.getId());
+            materialPackingRepository.save(packing);
+        });
+
+        return shipmentBookingConverter.toDto(booking);
     }
 }

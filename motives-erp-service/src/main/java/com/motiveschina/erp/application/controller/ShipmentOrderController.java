@@ -1,7 +1,9 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.command.AddMaterialFromContractCommand;
+import com.motiveschina.erp.application.model.command.CreateExportOrderFromShipmentOrderCommand;
 import com.motiveschina.erp.application.model.command.UpdateMaterialShipmentCommand;
+import com.motiveschina.erp.application.model.dto.ExportOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialShipmentDto;
 import com.motiveschina.erp.application.model.dto.ShipmentOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialPackingDto;
@@ -121,5 +123,14 @@ public class ShipmentOrderController {
     @PostMapping("shipmentOrder.updateMaterialExports")
     public MaterialShipmentDto updateMaterialExports(@RequestBody UpdateMaterialShipmentCommand command) {
         return shipmentOrderService.updateMaterialExports(command);
+    }
+
+    @Operation(summary = "从出货单创建出口单")
+    @PostMapping("shipment-orders/{id}/export-order")
+    public ExportOrderDto createExportOrder(@Parameter(description = "出货单ID") @PathVariable Long id,
+                                             @Parameter(description = "备注") @RequestParam(required = false) String remark) {
+        var command = new CreateExportOrderFromShipmentOrderCommand();
+        command.setRemark(remark);
+        return shipmentOrderService.createExportOrder(id, command);
     }
 }

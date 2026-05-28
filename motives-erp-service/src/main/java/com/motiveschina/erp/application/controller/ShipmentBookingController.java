@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.controller;
 
+import com.motiveschina.erp.application.model.command.ArrangeWarehouseCommand;
 import com.motiveschina.erp.application.model.command.CreateBookingFromShipmentOrderCommand;
 import com.motiveschina.erp.application.model.dto.MaterialPackingDto;
 import com.motiveschina.erp.application.model.dto.ShipmentBookingDto;
@@ -170,5 +171,12 @@ public class ShipmentBookingController {
     @PostMapping("shipmentBooking.createFromShipmentOrder")
     public ShipmentBookingDto createFromShipmentOrder(@Valid @RequestBody CreateBookingFromShipmentOrderCommand command) {
         return shipmentBookingService.createFromShipmentOrder(command);
+    }
+
+    @Operation(summary = "安排进仓")
+    @PostMapping("shipmentBooking.arrangeWarehouse")
+    public ShipmentBookingDto arrangeWarehouse(@Parameter(description = "订舱单ID") @RequestParam Long id,
+                                                @Valid @RequestBody ArrangeWarehouseCommand command) {
+        return shipmentBookingService.arrangeWarehouse(id, command);
     }
 }

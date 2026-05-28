@@ -91,6 +91,12 @@ public class ShipmentBookingDto {
     @Schema(description = "到仓日期")
     private LocalDate warehouseDate;
 
+    @Schema(description = "进仓编号")
+    private String warehouseNo;
+
+    @Schema(description = "进仓地址")
+    private String warehouseAddress;
+
     @Schema(description = "付款方式", accessMode = Schema.AccessMode.READ_ONLY)
     private String paymentMethod;
 

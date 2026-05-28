@@ -73,4 +73,7 @@ public class MaterialPackingDto {
 
     @Schema(description = "最晚入货时间")
     private LocalDate latestDeliveryDate;
+
+    @Schema(description = "进仓编号")
+    private String warehouseNo;
 }

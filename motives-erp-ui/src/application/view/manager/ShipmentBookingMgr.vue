@@ -55,6 +55,11 @@
             </template>
           </el-table-column>
           <el-table-column label="入仓日期" prop="warehouseDate" width="105" align="center" />
+          <el-table-column label="进仓编号" prop="warehouseNo" width="120" align="center">
+            <template #default="{ row }">
+              <span>{{ row.warehouseNo || '-' }}</span>
+            </template>
+          </el-table-column>
           <el-table-column label="出货账户" prop="companyVo.shortName" width="150" />
           <el-table-column label="出货类型" prop="businessMode" width="120" align="center">
             <template #default="{ row }">

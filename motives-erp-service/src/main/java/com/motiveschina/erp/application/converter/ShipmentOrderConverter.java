@@ -173,6 +173,7 @@ public class ShipmentOrderConverter {
         dto.setEstimatedArrivalDate(good.getEstimatedArrivalDate());
         dto.setIsWarehouseFeeOnSite(good.getIsWarehouseFeeOnSite());
         dto.setLatestDeliveryDate(good.getLatestDeliveryDate());
+        dto.setWarehouseNo(good.getWarehouseNo());
         return dto;
     }
 

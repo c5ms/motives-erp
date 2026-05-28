@@ -21,4 +21,5 @@ export interface MaterialPackingDto {
   estimatedArrivalDate?: string;
   isWarehouseFeeOnSite?: boolean;
   latestDeliveryDate?: string;
+  warehouseNo?: string;
 }

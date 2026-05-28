@@ -49,6 +49,7 @@ export interface ShipmentOrderDto {
     editStockInfo?: boolean;
     editFees?: boolean;
     createBooking?: boolean;
+    createExportOrder?: boolean;
   };
   goods?: Array<MaterialPackingDto>;
   hasExportOrder?: boolean;

@@ -32,6 +32,7 @@
       </el-button-group>
       <el-button-group>
         <el-button :disabled="!canCreateBooking" :icon="DocumentAdd" type="primary" @click="handleCreateBooking">订舱</el-button>
+        <el-button :disabled="!canCreateExportOrder" :icon="DocumentAdd" type="primary" @click="handleCreateExportOrder">创建出口单</el-button>
       </el-button-group>
     </template>
 
@@ -137,6 +138,7 @@
     </div>
 
     <create-booking-dialog ref="createBookingDialogRef" :shipment-order-id="detail.data?.id" :shipment-order="detail.data" @success="handleCreateBookingSuccess" />
+    <create-export-order-dialog ref="createExportOrderDialogRef" :shipment-order-id="detail.data?.id" :shipment-order="detail.data" @success="handleCreateExportOrderSuccess" />
   </app-page>
 </template>
 
@@ -156,6 +158,7 @@ import CompanySelect from '@/application/view/support/select/CompanySelect.vue';
 import ShipmentOrderGoods from '@/application/view/domain/delivery/ShipmentOrderMaterialPacking.vue';
 import ShipmentOrderMaterials from '@/application/view/domain/delivery/ShipmentOrderMaterials.vue';
 import CreateBookingDialog from '@/application/view/domain/delivery/CreateBookingDialog.vue';
+import CreateExportOrderDialog from '@/application/view/domain/delivery/CreateExportOrderDialog.vue';
 import useDataDetail from '@/framework/util/useDataDetail.ts';
 import notifier from '@/framework/util/Notifier.ts';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
@@ -168,6 +171,7 @@ const emit = defineEmits<{ deleted: [] }>();
 
 const formRef = useTemplateRef<FormInstance>('formRef');
 const createBookingDialogRef = useTemplateRef<InstanceType<typeof CreateBookingDialog>>('createBookingDialogRef');
+const createExportOrderDialogRef = useTemplateRef<InstanceType<typeof CreateExportOrderDialog>>('createExportOrderDialogRef');
 const detail = useDataDetail<ShipmentOrderDto>();
 const isDeleting = ref(false);
 const isSubmitting = ref(false);
@@ -183,6 +187,7 @@ const canEditActualGoods = computed(() => !!detail.data?.$action?.editActualGood
 const canEditStockInfo = computed(() => !!detail.data?.$action?.editStockInfo);
 const canMarkCompleted = computed(() => !!detail.data?.$action?.markCompleted);
 const canCreateBooking = computed(() => !!detail.data?.$action?.createBooking);
+const canCreateExportOrder = computed(() => !!detail.data?.$action?.createExportOrder);
 
 const load = async () => {
   try {
@@ -264,6 +269,14 @@ const handleCreateBooking = () => {
 };
 
 const handleCreateBookingSuccess = async () => {
+  await load();
+};
+
+const handleCreateExportOrder = () => {
+  createExportOrderDialogRef.value?.open();
+};
+
+const handleCreateExportOrderSuccess = async () => {
   await load();
 };
 

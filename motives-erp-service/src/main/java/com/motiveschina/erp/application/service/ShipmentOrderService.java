@@ -5,7 +5,9 @@ import com.motiveschina.erp.application.converter.MaterialShipmentConverter;
 import com.motiveschina.erp.application.converter.ShipmentOrderConverter;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.model.command.AddMaterialFromContractCommand;
+import com.motiveschina.erp.application.model.command.CreateExportOrderFromShipmentOrderCommand;
 import com.motiveschina.erp.application.model.command.UpdateMaterialShipmentCommand;
+import com.motiveschina.erp.application.model.dto.ExportOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialShipmentDto;
 import com.motiveschina.erp.application.model.dto.ShipmentOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialPackingDto;
@@ -69,6 +71,7 @@ public class ShipmentOrderService {
     private final PurchaseScheduleRepository purchaseScheduleRepository;
     private final ShipmentOrderConverter shipmentOrderConverter;
     private final MaterialShipmentConverter materialShipmentConverter;
+    private final ExportOrderService exportOrderService;
 
     @Transactional(readOnly = true)
     public Page<ShipmentOrderDto> query(ShipmentOrderQuery query, Pageable pageable) {
@@ -423,5 +426,26 @@ var materialShipments = materialShipmentRepository.findByExportOrderId(exportOrd
 
         var saved = materialShipmentRepository.save(shipment);
         return materialShipmentConverter.toDto(saved);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public ExportOrderDto createExportOrder(Long shipmentOrderId, CreateExportOrderFromShipmentOrderCommand command) {
+        // 1. 校验出货单状态
+        var shipmentOrder = shipmentOrderRepository.require(shipmentOrderId);
+        AssertionUtils.must(shipmentOrder.getStatus() == ShipmentOrderStatus.EFFECTIVE, "只有生效状态的出货单才能创建出口单");
+
+        // 2. 校验出货单未关联出口单
+        var existingExportOrders = exportOrderRepository.findByShipmentOrderId(shipmentOrderId);
+        AssertionUtils.must(existingExportOrders.isEmpty(), "该出货单已存在出口单，不能重复创建");
+
+        // 3. 创建出口单 DTO
+        var exportOrderDto = new ExportOrderDto();
+        exportOrderDto.setShipmentOrderId(shipmentOrderId);
+        exportOrderDto.setSellerId(shipmentOrder.getCompany() != null ? shipmentOrder.getCompany().getId() : null);
+        exportOrderDto.setDeliveryType(shipmentOrder.getGoodType());
+        exportOrderDto.setRemark(command.getRemark());
+
+        // 4. 调用 ExportOrderService.save 创建出口单
+        return exportOrderService.save(exportOrderDto);
     }
 }

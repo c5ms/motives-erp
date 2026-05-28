@@ -5,6 +5,7 @@ import type { MaterialPackingDto } from '@/application/model/dto/MaterialPacking
 import type { ShipmentFeeDto } from '@/application/model/dto/ShipmentFeeDto';
 import type { MaterialShipmentDto } from '@/application/model/dto/MaterialShipmentDto';
 import type { ShipmentBookingDto } from '@/application/model/dto/ShipmentBookingDto';
+import type { ExportOrderDto } from '@/application/model/dto/ExportOrderDto';
 import type { AddMaterialFromContractCommand } from '@/application/model/command/AddMaterialFromContractCommand';
 import type { UpdateMaterialShipmentCommand } from '@/application/model/command/UpdateMaterialShipmentCommand';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
@@ -76,6 +77,11 @@ const shipmentOrderApi = {
 
   updateMaterialExports(command: UpdateMaterialShipmentCommand) {
     return client.post<MaterialShipmentDto>('shipmentOrder.updateMaterialExports', command);
+  },
+
+  createExportOrder(id: number, remark?: string) {
+    const params = remark ? `?remark=${encodeURIComponent(remark)}` : '';
+    return client.post<ExportOrderDto>(`shipment-orders/${id}/export-order${params}`);
   },
 };
 

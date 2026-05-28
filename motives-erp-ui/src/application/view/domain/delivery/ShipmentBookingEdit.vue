@@ -27,6 +27,7 @@
         <el-button :disabled="!canSubmit" :icon="Check" :loading="isSubmitting" type="primary" @click="handleSubmit">提交</el-button>
         <el-button :disabled="!canAccept" :icon="Check" :loading="isAccepting" type="primary" @click="handleAccept">受理</el-button>
         <el-button :disabled="!canComplete" :icon="Check" :loading="isCompleting" type="success" @click="handleComplete">完成订舱</el-button>
+        <el-button :disabled="!canArrangeWarehouse" :icon="Location" :loading="isArrangingWarehouse" type="primary" @click="handleArrangeWarehouse">安排进仓</el-button>
         <el-button :disabled="!canRevoke" :icon="RefreshLeft" :loading="isRevoking" type="warning" @click="handleRevoke">撤销</el-button>
         <el-button :icon="Printer" @click="handlePrint">打印</el-button>
       </el-button-group>
@@ -139,13 +140,28 @@
 
       <shipment-booking-print-content ref="printContentRef" :booking="detail.data" />
     </div>
+
+    <el-dialog v-model="arrangeWarehouseDialogVisible" title="安排进仓" width="500px" @close="handleArrangeWarehouseDialogClose">
+      <el-form ref="arrangeWarehouseFormRef" :model="arrangeWarehouseForm" :rules="arrangeWarehouseRules" label-width="6em" @submit.prevent>
+        <el-form-item label="进仓编号" prop="warehouseNo">
+          <el-input v-model="arrangeWarehouseForm.warehouseNo" clearable placeholder="请输入进仓编号" />
+        </el-form-item>
+        <el-form-item label="进仓地址" prop="warehouseAddress">
+          <el-input v-model="arrangeWarehouseForm.warehouseAddress" type="textarea" :rows="3" clearable placeholder="请输入进仓地址" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="handleArrangeWarehouseDialogClose">取消</el-button>
+        <el-button :loading="isArrangingWarehouse" type="primary" @click="handleArrangeWarehouseSubmit">确认安排进仓</el-button>
+      </template>
+    </el-dialog>
   </app-page>
 </template>
 
 <script lang="ts" setup>
 import { computed, onMounted, ref, useTemplateRef } from 'vue';
-import { Check, Close, Delete, Edit, Printer, RefreshLeft } from '@element-plus/icons-vue';
-import type { FormInstance } from 'element-plus';
+import { Check, Close, Delete, Edit, Location, Printer, RefreshLeft } from '@element-plus/icons-vue';
+import type { FormInstance, FormRules } from 'element-plus';
 import AppPage from '@/framework/layout/AppPage.vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import AppDictSelect from '@/framework/component/AppDictSelect.vue';
@@ -171,12 +187,22 @@ const emit = defineEmits<{ deleted: [] }>();
 
 const formRef = useTemplateRef<FormInstance>('formRef');
 const printContentRef = ref<InstanceType<typeof ShipmentBookingPrintContent> | null>(null);
+const arrangeWarehouseFormRef = useTemplateRef<FormInstance>('arrangeWarehouseFormRef');
 const detail = useDataDetail<ShipmentBookingDto>();
 const isDeleting = ref(false);
 const isSubmitting = ref(false);
 const isAccepting = ref(false);
 const isCompleting = ref(false);
 const isRevoking = ref(false);
+const isArrangingWarehouse = ref(false);
+const arrangeWarehouseDialogVisible = ref(false);
+const arrangeWarehouseForm = ref({
+  warehouseNo: '',
+  warehouseAddress: '',
+});
+const arrangeWarehouseRules: FormRules = {
+  warehouseNo: [{ required: true, message: '请输入进仓编号', trigger: 'blur' }],
+};
 
 const canEdit = computed(() => !!detail.data?.$action?.edit);
 const canDelete = computed(() => !!detail.data?.$action?.delete);
@@ -184,6 +210,7 @@ const canSubmit = computed(() => !!detail.data?.$action?.submit);
 const canAccept = computed(() => !!detail.data?.$action?.accept);
 const canComplete = computed(() => !!detail.data?.$action?.complete);
 const canRevoke = computed(() => !!detail.data?.$action?.revoke);
+const canArrangeWarehouse = computed(() => !!detail.data?.$action?.arrangeWarehouse);
 const canLinkShipmentOrders = computed(() => !!detail.data?.$action?.linkShipmentOrders);
 const canEditMaterialPacking = computed(() => {
   const status = detail.data?.status;
@@ -283,6 +310,34 @@ const handleRevoke = async () => {
     notifier.messageSuccess('撤销成功');
   } finally {
     isRevoking.value = false;
+  }
+};
+
+const handleArrangeWarehouse = () => {
+  arrangeWarehouseForm.value = {
+    warehouseNo: detail.data?.warehouseNo || '',
+    warehouseAddress: detail.data?.warehouseAddress || '',
+  };
+  arrangeWarehouseDialogVisible.value = true;
+};
+
+const handleArrangeWarehouseDialogClose = () => {
+  arrangeWarehouseDialogVisible.value = false;
+};
+
+const handleArrangeWarehouseSubmit = async () => {
+  await arrangeWarehouseFormRef.value?.validate();
+  try {
+    isArrangingWarehouse.value = true;
+    const result = await shipmentBookingApi.arrangeWarehouse(props.id, {
+      warehouseNo: arrangeWarehouseForm.value.warehouseNo,
+      warehouseAddress: arrangeWarehouseForm.value.warehouseAddress,
+    });
+    detail.merge(result);
+    notifier.messageSuccess('安排进仓成功');
+    handleArrangeWarehouseDialogClose();
+  } finally {
+    isArrangingWarehouse.value = false;
   }
 };
 

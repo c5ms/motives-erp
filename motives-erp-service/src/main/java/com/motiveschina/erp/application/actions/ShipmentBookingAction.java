@@ -26,4 +26,6 @@ public class ShipmentBookingAction implements Action {
     private Allow editFees = Allow.deny();
 
     private Allow linkShipmentOrders = Allow.deny();
+
+    private Allow arrangeWarehouse = Allow.deny();
 }

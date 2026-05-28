@@ -4,6 +4,7 @@ import type { ShipmentBookingQuery } from '@/application/model/query/ShipmentBoo
 import type { ShipmentFeeDto } from '@/application/model/dto/ShipmentFeeDto';
 import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
 import type { MaterialPackingDto } from '@/application/model/dto/MaterialPackingDto';
+import type { ArrangeWarehouseCommand } from '@/application/model/command/ArrangeWarehouseCommand';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 const shipmentBookingApi = {
@@ -105,6 +106,10 @@ const shipmentBookingApi = {
     notifier?: string;
   }) {
     return client.post<ShipmentBookingDto>('shipmentBooking.createFromShipmentOrder', command);
+  },
+
+  arrangeWarehouse(bookingId: number, command: ArrangeWarehouseCommand) {
+    return client.post<ShipmentBookingDto>(`shipmentBooking.arrangeWarehouse?bookingId=${bookingId}`, command);
   },
 };
 
