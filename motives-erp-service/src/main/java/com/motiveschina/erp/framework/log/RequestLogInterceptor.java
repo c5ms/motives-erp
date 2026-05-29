@@ -1,6 +1,6 @@
 package com.motiveschina.erp.framework.log;
 
-import com.motiveschina.erp.framework.security.UserDetailsReader;
+import com.motiveschina.erp.framework.core.TraceUserReader;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.annotation.Nonnull;
 import jakarta.servlet.http.HttpServletRequest;
@@ -44,15 +44,6 @@ public class RequestLogInterceptor implements HandlerInterceptor {
                 }
             }
 
-        }
-
-        if (null != RequestLogContext.getHandler()) {
-            var userDetails = UserDetailsReader.current();
-            var logger = LoggerFactory.getLogger(RequestLogContext.getHandler());
-            logger.debug("request {} begin by {}",
-                RequestLogContext.getLog().getOperation(),
-                userDetails.getNick()
-            );
         }
 
         return true;

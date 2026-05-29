@@ -2,30 +2,22 @@ package com.motiveschina.erp.application.service;
 
 import cn.afterturn.easypoi.excel.ExcelImportUtil;
 import cn.afterturn.easypoi.excel.entity.ImportParams;
-import cn.hutool.core.date.LocalDateTimeUtil;
-import cn.hutool.json.JSONUtil;
 import com.dingtalk.api.response.OapiV2UserGetResponse;
 import com.dingtalk.api.response.OapiV2UserListResponse;
-import com.motiveschina.erp.application.common.SystemConstants;
 import com.motiveschina.erp.application.converter.DingUserConvertor;
 import com.motiveschina.erp.application.infra.DingClient;
 import com.motiveschina.erp.application.model.dto.DingUserDto;
 import com.motiveschina.erp.application.model.dto.DingUserImportDto;
 import com.motiveschina.erp.application.model.query.DingUserQuery;
+import com.motiveschina.erp.application.service.support.DingUserSyncer;
 import com.motiveschina.erp.domain.sys.user.identity.DingDept;
 import com.motiveschina.erp.domain.sys.user.identity.DingDeptRepository;
 import com.motiveschina.erp.domain.sys.user.identity.DingUser;
 import com.motiveschina.erp.domain.sys.user.identity.DingUserRepository;
 import com.motiveschina.erp.domain.sys.user.permission.UserRole;
 import com.motiveschina.erp.domain.sys.user.permission.UserRoleRepository;
-import com.motiveschina.erp.domain.sys.user.position.PurchasePosition;
-import com.motiveschina.erp.domain.sys.user.position.PurchasePositionRepository;
-import com.motiveschina.erp.domain.sys.user.position.PurchasePositionStatus;
-import com.motiveschina.erp.domain.sys.user.position.UserPurchaseResponsibility;
-import com.motiveschina.erp.domain.sys.user.position.UserPurchaseResponsibilityRepository;
+import com.motiveschina.erp.domain.sys.user.position.*;
 import com.motiveschina.erp.framework.core.Specifications;
-import com.motiveschina.erp.framework.security.Identification;
-import com.motiveschina.erp.framework.security.IdentificationToken;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
@@ -33,14 +25,10 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.security.authentication.AuthenticationProvider;
-import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.InputStream;
-import java.time.Instant;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -55,33 +43,19 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class DingUserService {
     private final DingClient dingClient;
-    private final AuthenticationProvider authenticationProvider;
     private final DingUserRepository dingUserRepository;
     private final DingDeptRepository dingDeptRepository;
     private final UserRoleRepository userRoleRepository;
     private final UserPurchaseResponsibilityRepository userPurchaseResponsibilityRepository;
     private final PurchasePositionRepository purchasePositionRepository;
     private final DingUserConvertor dingUserConvertor;
-
-    @Transactional(rollbackFor = Exception.class)
-    public Authentication authorize(String authCode) throws Exception {
-        var token = dingClient.getUserTokenForSso(authCode);
-        var ssoUserInfo = dingClient.getUserForSso(token.getAccessToken());
-        var unionIdResponse = dingClient.getUserByUnionId(ssoUserInfo.getUnionId());
-        var getUserResponse = dingClient.getUserByUserId(unionIdResponse.getUserid());
-        var dingUser = syncUser(getUserResponse);
-        dingUser.setLastLoginTime(LocalDateTimeUtil.now());
-        dingUserRepository.save(dingUser);
-        var identification = new Identification(SystemConstants.PRINCIPAL_DING_USER, dingUser.getUserId());
-        var authenticationToken = new IdentificationToken(identification, authCode);
-        return authenticationProvider.authenticate(authenticationToken);
-    }
+    private final DingUserSyncer dingUserSyncer;
 
     @Transactional(rollbackFor = Exception.class)
     public Optional<DingUserDto> syncUserByUserId(String userid) {
         var getUserResponse = dingClient.getUserByUserId(userid);
         if (null != getUserResponse) {
-            var dingUser = syncUser(getUserResponse);
+            var dingUser = dingUserSyncer.syncUser(getUserResponse);
             dingUserRepository.save(dingUser);
             return Optional.ofNullable(dingUserConvertor.toDto(dingUser));
         }
@@ -138,7 +112,7 @@ public class DingUserService {
         for (OapiV2UserListResponse.ListUserResponse listUserResponse : resp.getList()) {
             var tplRsp = new OapiV2UserGetResponse.UserGetResponse();
             BeanUtils.copyProperties(listUserResponse, tplRsp);
-            users.add(syncUser(tplRsp));
+            users.add(dingUserSyncer.syncUser(tplRsp));
         }
         return users;
     }
@@ -172,8 +146,8 @@ public class DingUserService {
             : null;
         final List<Long> userIdsByPosition = Objects.nonNull(query.getPositionId())
             ? userPurchaseResponsibilityRepository.findByPositionId(query.getPositionId()).stream()
-                .map(UserPurchaseResponsibility::getUserId)
-                .toList()
+            .map(UserPurchaseResponsibility::getUserId)
+            .toList()
             : null;
         var spec = Specifications.query(DingUser.class)
             .and(Objects.nonNull(deptIds) && !deptIds.isEmpty(), (root, q, b) -> root.get("deptId").in(deptIds))
@@ -188,8 +162,8 @@ public class DingUserService {
     public List<DingUserDto> search(DingUserQuery query) {
         final List<Long> userIdsByPosition = Objects.nonNull(query.getPositionId())
             ? userPurchaseResponsibilityRepository.findByPositionId(query.getPositionId()).stream()
-                .map(UserPurchaseResponsibility::getUserId)
-                .toList()
+            .map(UserPurchaseResponsibility::getUserId)
+            .toList()
             : null;
         var spec = Specifications.query(DingUser.class)
             .and(StringUtils.isNotBlank(query.getName()), (root, q, b) -> b.like(root.get("name"), "%" + query.getName() + "%"))
@@ -228,20 +202,20 @@ public class DingUserService {
         var positions = purchasePositionRepository.findAllById(positionIds);
 
         var disabledPositions = positions.stream()
-                .filter(position -> position.getStatus() != PurchasePositionStatus.ENABLED)
-                .toList();
+            .filter(position -> position.getStatus() != PurchasePositionStatus.ENABLED)
+            .toList();
         AssertionUtils.must(disabledPositions.isEmpty(),
-                "采购岗位 [" + disabledPositions.stream()
-                        .map(PurchasePosition::getName)
-                        .collect(Collectors.joining(",")) + "] 未启用，无法分配");
+            "采购岗位 [" + disabledPositions.stream()
+                .map(PurchasePosition::getName)
+                .collect(Collectors.joining(",")) + "] 未启用，无法分配");
         var responsibilities = positions.stream()
-                .map(position -> {
-                    UserPurchaseResponsibility responsibility = new UserPurchaseResponsibility();
-                    responsibility.setUserId(userId);
-                    responsibility.setPositionId(position.getId());
-                    return responsibility;
-                })
-                .collect(Collectors.toList());
+            .map(position -> {
+                UserPurchaseResponsibility responsibility = new UserPurchaseResponsibility();
+                responsibility.setUserId(userId);
+                responsibility.setPositionId(position.getId());
+                return responsibility;
+            })
+            .collect(Collectors.toList());
         userPurchaseResponsibilityRepository.saveAll(responsibilities);
     }
 
@@ -259,29 +233,6 @@ public class DingUserService {
         return dingUser;
     }
 
-    private DingUser syncUser(OapiV2UserGetResponse.UserGetResponse resp) {
-        var dingUser = dingUserRepository.findByUserId(resp.getUserid()).orElseGet(DingUser::new);
-        dingUser.setJobNumber(resp.getJobNumber());
-        Optional.ofNullable(resp.getHiredDate())
-            .map(Instant::ofEpochMilli)
-            .map(LocalDateTimeUtil::of)
-            .map(LocalDateTime::toLocalDate)
-            .ifPresent(dingUser::setHiredDate);
-        dingUser.setUserId(resp.getUserid());
-        dingUser.setUnionId(resp.getUnionid());
-        dingUser.setAvatar(resp.getAvatar());
-        dingUser.setName(resp.getName());
-        dingUser.setActive(resp.getActive());
-        dingUser.setEmail(resp.getEmail());
-        dingUser.setMobile(resp.getMobile());
-        dingUser.setTelephone(resp.getTelephone());
-        dingUser.setPosition(resp.getTitle());
-        dingUser.setDeptId(resp.getDeptIdList().get(0));
-        var ext = JSONUtil.parseObj(resp.getExtension());
-        dingUser.setMobile(StringUtils.firstNonBlank(resp.getMobile(), ext.get("小号", String.class)));
-        dingUserRepository.save(dingUser);
-        return dingUser;
-    }
 
     private DingDept syncDeptById(Long deptId) {
         var dept = dingClient.getDeptByDeptId(deptId);

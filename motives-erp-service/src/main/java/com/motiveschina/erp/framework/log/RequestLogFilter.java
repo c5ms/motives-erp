@@ -3,8 +3,8 @@ package com.motiveschina.erp.framework.log;
 import cn.hutool.core.net.NetUtil;
 import cn.hutool.extra.servlet.JakartaServletUtil;
 import cn.hutool.extra.spring.SpringUtil;
-import com.motiveschina.erp.framework.security.UserDetailsReader;
-import com.motiveschina.erp.framework.security.UserDetails;
+import com.motiveschina.erp.framework.core.TraceUser;
+import com.motiveschina.erp.framework.core.TraceUserReader;
 import io.micrometer.tracing.Tracer;
 import jakarta.annotation.Nonnull;
 import jakarta.servlet.FilterChain;
@@ -36,15 +36,14 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class RequestLogFilter extends OncePerRequestFilter {
 
-    public static final String TRACE_TAG_PRINCIPAL = "principal";
-    public static final String TRACE_TAG_PRINCIPAL_TYPE = "principal.type";
-
+    public static final String TRACE_TAG_NAME = "name";
     public static final String HTTP_HEADER_SERVICE_PROVIDER = "X-Service-Provider";
     public static final String HTTP_HEADER_TRACE_ID = "X-Trace-Id";
 
     private final String serverIp = NetUtil.getLocalhostStr();
     private final List<RequestLogAppender> logAppender;
     private final Optional<Tracer> tracer;
+    private final TraceUserReader traceUserReader;
 
     @Override
     protected void doFilterInternal(@Nonnull HttpServletRequest request,
@@ -66,8 +65,8 @@ public class RequestLogFilter extends OncePerRequestFilter {
                 requestLog.setDuration(Duration.between(requestLog.getRequestTime(), requestLog.getResponseTime()).toMillis());
                 requestLog.getResponse().setStatus(response.getStatus());
 
-                UserDetails userDetails = UserDetailsReader.current();
-                requestLog.setUserId(userDetails.getUserId());
+                TraceUser user = traceUserReader.getTraceUser();
+                requestLog.setUserId(user.getId());
 
                 var se = (Throwable) request.getAttribute(DispatcherServlet.EXCEPTION_ATTRIBUTE);
                 if (null != se) {
@@ -104,8 +103,8 @@ public class RequestLogFilter extends OncePerRequestFilter {
         requestLog.getRequest().setUpload(Strings.CS.contains(request.getContentType(), MediaType.MULTIPART_FORM_DATA_VALUE));
 
         // 用户
-        UserDetails userDetails = UserDetailsReader.current();
-        requestLog.setUserId(userDetails.getUserId());
+        TraceUser user = traceUserReader.getTraceUser();
+        requestLog.setUserId(user.getId());
 
         tracer.map(Tracer::currentSpan).ifPresent(span -> {
             requestLog.setTraceId(span.context().traceId());
@@ -113,14 +112,8 @@ public class RequestLogFilter extends OncePerRequestFilter {
             var spanName = request.getMethod() + " " + request.getServletPath();
             span.name(spanName);
 
-            Optional.ofNullable(userDetails.getIdentification()).ifPresentOrElse(identification -> {
-                span.tag(TRACE_TAG_PRINCIPAL, identification.getName());
-                span.tag(TRACE_TAG_PRINCIPAL_TYPE, identification.getType());
-            }, () -> {
-                span.tag(TRACE_TAG_PRINCIPAL, "");
-                span.tag(TRACE_TAG_PRINCIPAL_TYPE, "");
-            });
-            log.trace("追踪用户身份[{}]：{},traceId:{}", spanName, userDetails.getNick(), span.context().traceId());
+            span.tag(TRACE_TAG_NAME, user.getName());
+            log.trace("追踪用户身份[{}]：{},traceId:{}", spanName, user.getName(), span.context().traceId());
         });
 
         return requestLog;

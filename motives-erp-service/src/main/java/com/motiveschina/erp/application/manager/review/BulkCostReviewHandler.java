@@ -68,7 +68,7 @@ public class BulkCostReviewHandler implements ReviewHandler<BulkCost> {
     public List<FormComponentValueVo> toDingForm(BulkCost cost) {
         List<FormComponentValueVo> formValues = new ArrayList<>();
         formValues.add(DingClient.buildTextComponent(cost.getNo() != null ? cost.getNo().toString() : "", "系统走货成本单编号"));
-        formValues.add(DingClient.buildMultiSelectComponent(List.of(String.valueOf(ServiceUtils.getCurrentUser().getDeptId())), "部门"));
+        formValues.add(DingClient.buildMultiSelectComponent(List.of(String.valueOf(ServiceUtils.getCurrentUser().getDingDeptId())), "部门"));
         formValues.add(DingClient.buildTextComponent(cost.getCustomer() != null ? cost.getCustomer().getShortName() : "", "客户"));
         return formValues;
     }

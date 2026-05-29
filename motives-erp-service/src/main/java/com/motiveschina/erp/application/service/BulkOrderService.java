@@ -14,7 +14,6 @@ import com.motiveschina.erp.domain.bulk.bom.BulkBomRepository;
 import com.motiveschina.erp.domain.bulk.order.*;
 import com.motiveschina.erp.domain.bulk.quotation.BulkQuotationRepository;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleRepository;
-import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleStatus;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
@@ -81,7 +80,7 @@ public class BulkOrderService {
         bulkOrder.setMainComposition(command.getMainComposition());
         bulkOrder.setTakingFactory(command.getTakingFactoryId() != null ? factoryRepository.findById(command.getTakingFactoryId()).orElse(null) : null);
         bulkOrder.setRemark(command.getRemark());
-        bulkOrder.setDeptId(currentUser.getDeptId());
+        bulkOrder.setDeptId(currentUser.getDingDeptId());
 
         if (bulkOrder.isNew()) {
             bulkOrder.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_BULK_ORDER));

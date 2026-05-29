@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.common;
 
-import com.motiveschina.erp.framework.security.Permission;
+import com.motiveschina.erp.framework.core.Permission;
 
 /**
  * 功能权限（用于角色授权，与前端 Permission 一致）

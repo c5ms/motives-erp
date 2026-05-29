@@ -1,4 +1,4 @@
-package com.motiveschina.erp.framework.security;
+package com.motiveschina.erp.application.infra;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -10,7 +10,7 @@ import java.util.stream.Collectors;
 
 /**
  * ERP 认证对象（已认证）
- * 
+ * <p>
  * 实现 Spring Security Authentication，存储认证后的用户信息。
  */
 @Getter
@@ -19,35 +19,31 @@ public class ErpAuthentication extends AbstractAuthenticationToken {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    private String credential;
-    private UserDetails userDetails;
-    private Identification identification;
+    private CurrentUser currentUser;
 
-    public ErpAuthentication(Identification identification, UserDetails userDetails, String credential) {
-        super(userDetails.getPermissions().stream().map(SimpleGrantedAuthority::new).collect(Collectors.toSet()));
-        this.identification = identification;
-        this.userDetails = userDetails;
-        this.credential = credential;
+    public ErpAuthentication(CurrentUser currentUser) {
+        super(currentUser.getPermissions().stream().map(SimpleGrantedAuthority::new).collect(Collectors.toSet()));
+        this.currentUser = currentUser;
     }
 
     @Override
     public Object getPrincipal() {
-        return userDetails;
+        return currentUser;
     }
 
     @Override
     public boolean isAuthenticated() {
-        return !userDetails.isAnonymous();
+        return !currentUser.isAnonymous();
     }
 
     @Override
     public Object getCredentials() {
-        return credential;
+        return "";
     }
 
     @Override
     public Object getDetails() {
-        return userDetails;
+        return currentUser;
     }
 
 }
