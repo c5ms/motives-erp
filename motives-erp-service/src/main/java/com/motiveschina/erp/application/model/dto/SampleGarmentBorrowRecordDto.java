@@ -19,6 +19,18 @@ public class SampleGarmentBorrowRecordDto {
     @Schema(description = "借样明细ID")
     private Long borrowLineId;
 
+    @Schema(description = "库存ID")
+    private Long stockId;
+
+    @Schema(description = "款号")
+    private String styleNo;
+
+    @Schema(description = "颜色")
+    private String color;
+
+    @Schema(description = "尺码")
+    private String size;
+
     @Schema(description = "操作类型")
     private SampleGarmentBorrowRecordType operationType;
 

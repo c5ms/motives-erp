@@ -4,6 +4,7 @@ import com.motiveschina.erp.domain.sys.user.context.CurrentUser;
 import com.motiveschina.erp.domain.sys.user.identity.DingUser;
 import lombok.Getter;
 import lombok.With;
+import org.springframework.lang.NonNull;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -60,6 +61,22 @@ public class DefaultCurrentUser implements CurrentUser {
     }
 
     @Override
+    public Boolean isBizer() {
+        throw new UnsupportedOperationException("isBizer is unimplemented.");
+    }
+
+    @Override
+    public Set<String> getDeptScope() {
+        throw new UnsupportedOperationException("getDeptScope is unimplemented.");
+    }
+
+    @Override
+    public String getDeptCode() {
+        throw new UnsupportedOperationException("getDeptCode is unimplemented.");
+    }
+
+    @Override
+    @NonNull
     public DingUser getDingUser() {
         return this.dingUser;
     }

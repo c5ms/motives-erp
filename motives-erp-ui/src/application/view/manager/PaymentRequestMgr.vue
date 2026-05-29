@@ -86,6 +86,9 @@
           <el-form-item v-if="createEditor.data.biz === 'PRODUCTION'" :rules="[{ required: true, message: '请选择收款方' }]" label="收款方" prop="payeeId">
             <factory-select-v2 v-model="createEditor.data.payeeId" placeholder="请选择工厂" />
           </el-form-item>
+          <el-form-item v-if="createEditor.data.biz === PaymentRequestBiz.SAMPLE_FEE.name" :rules="[{ required: true, message: '请选择收款方' }]" label="收款方" prop="payeeId">
+            <supplier-select-v2 v-model="createEditor.data.payeeId" placeholder="请选择供应商" />
+          </el-form-item>
           <el-form-item v-if="createEditor.data.biz === PaymentRequestBiz.LOGISTICS.name || createEditor.data.biz === PaymentRequestBiz.LOGISTICS_ACCEPTANCE_SETTLEMENT.name" :rules="[{ required: true, message: '请选择收款方' }]" label="收款方" prop="payeeId">
             <forwarder-select-v2 v-model="createEditor.data.payeeId" placeholder="请选择货代" />
           </el-form-item>

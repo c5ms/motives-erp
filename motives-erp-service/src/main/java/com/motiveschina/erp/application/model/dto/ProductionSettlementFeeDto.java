@@ -33,4 +33,7 @@ public class ProductionSettlementFeeDto {
 
     @Schema(description = "备注")
     private String remark;
+
+    @Schema(description = "是否入成本，默认true")
+    private Boolean includeInCost = true;
 }

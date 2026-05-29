@@ -63,6 +63,8 @@ public interface BulkShipmentRepository extends DomainRepository<BulkShipment, L
 
     List<BulkShipment> findBySettlementId(Long settlementId);
 
+    int countBySettlementId(Long settlementId);
+
     @Query("SELECT s FROM BulkShipment s " +
         "WHERE s.customer.id = :customerId " +
         "AND s.style.id = :styleId " +

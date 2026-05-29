@@ -8,6 +8,7 @@
         <span v-else>{{ contract.no ?? '-' }}</span>
       </el-descriptions-item>
       <el-descriptions-item label="生产工厂">{{ contract.productionFactory?.shortName }}</el-descriptions-item>
+      <el-descriptions-item label="往来账户">{{ contract.company?.shortName ?? '-' }}</el-descriptions-item>
       <el-descriptions-item label="客户">{{ contract.customer?.shortName }}</el-descriptions-item>
       <el-descriptions-item label="付款工厂">{{ contract.paymentFactory?.shortName }}</el-descriptions-item>
       <el-descriptions-item label="币种">{{ contract.paymentCurrency ?? '-' }}</el-descriptions-item>

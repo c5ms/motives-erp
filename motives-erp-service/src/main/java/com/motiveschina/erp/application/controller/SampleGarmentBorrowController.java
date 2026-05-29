@@ -70,9 +70,9 @@ public class SampleGarmentBorrowController {
         service.complete(command);
     }
 
-    @Operation(summary = "关闭")
-    @PostMapping("sampleGarmentBorrow.close")
-    public void close(@RequestParam Long id) {
-        service.close(id);
+    @Operation(summary = "办结（简化版，仅改变状态）")
+    @PostMapping("sampleGarmentBorrow.finish")
+    public void finish(@RequestParam Long id) {
+        service.finish(id);
     }
 }

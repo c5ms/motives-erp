@@ -118,14 +118,15 @@ public class GarmentInvoiceCounterpartManager {
         repository.save(counterpart);
     }
 
-    // 公式：加工费 = 结算金额 + 扣补款总额 + 费用分摊
+    // 公式：加工费 = 结算金额 + 入成本扣补款 + 费用分摊
     private BigDecimal calculateProcessingAmount(BulkShipment shipment) {
         BigDecimal amount = BigDecimal.ZERO;
         if (shipment.getSettledAmount() != null) {
             amount = amount.add(shipment.getSettledAmount());
         }
-        if (shipment.getTotalFeeAmount() != null) {
-            amount = amount.add(shipment.getTotalFeeAmount());
+        // 规则：只使用入成本的扣补款
+        if (shipment.getFeeAmountForCost() != null) {
+            amount = amount.add(shipment.getFeeAmountForCost());
         }
         if (shipment.getAllocatedFeeAmount() != null) {
             amount = amount.add(shipment.getAllocatedFeeAmount());

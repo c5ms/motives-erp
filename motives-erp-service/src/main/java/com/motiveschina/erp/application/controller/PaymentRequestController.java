@@ -4,6 +4,7 @@ import com.motiveschina.erp.application.model.dto.LogisticsSettlementDto;
 import com.motiveschina.erp.application.model.dto.LogisticsBillRequestDeptDto;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementDto;
 import com.motiveschina.erp.application.model.dto.OtherFeeSimpleDto;
+import com.motiveschina.erp.application.model.dto.PurchaseSampleApplicationSimpleDto;
 import com.motiveschina.erp.application.model.dto.PaymentRequestAdvanceOffsetSaveItem;
 import com.motiveschina.erp.application.model.dto.PaymentRequestContractAdvanceGroupDto;
 import com.motiveschina.erp.application.model.dto.PaymentRequestDto;
@@ -252,5 +253,28 @@ public class PaymentRequestController {
         @Parameter(description = "付款申请ID") @RequestParam Long paymentRequestId,
         @Parameter(description = "结算单ID") @RequestParam Long settlementId) {
         return service.removeLogisticsSettlement(paymentRequestId, settlementId);
+    }
+
+    @Operation(summary = "查询可添加的调放样申请")
+    @GetMapping("paymentRequest.listAvailableSampleApplications")
+    public List<PurchaseSampleApplicationSimpleDto> listAvailableSampleApplications(
+        @Parameter(description = "付款申请ID") @RequestParam Long paymentRequestId) {
+        return service.listAvailableSampleApplications(paymentRequestId);
+    }
+
+    @Operation(summary = "添加调放样申请")
+    @PostMapping("paymentRequest.addSampleApplication")
+    public PaymentRequestDto addSampleApplication(
+        @Parameter(description = "付款申请ID") @RequestParam Long paymentRequestId,
+        @Parameter(description = "调放样申请ID") @RequestParam Long applicationId) {
+        return service.addSampleApplication(paymentRequestId, applicationId);
+    }
+
+    @Operation(summary = "移除调放样申请")
+    @PostMapping("paymentRequest.removeSampleApplication")
+    public PaymentRequestDto removeSampleApplication(
+        @Parameter(description = "付款申请ID") @RequestParam Long paymentRequestId,
+        @Parameter(description = "调放样申请ID") @RequestParam Long applicationId) {
+        return service.removeSampleApplication(paymentRequestId, applicationId);
     }
 }

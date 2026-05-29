@@ -13,8 +13,7 @@ public class SampleGarmentBorrowRecordCommand {
     @Schema(description = "借样明细ID", requiredMode = Schema.RequiredMode.REQUIRED)
     private Long borrowLineId;
 
-    @NotNull(message = "操作类型不能为空")
-    @Schema(description = "操作类型", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "操作类型（批量办结时必填，单条操作时由接口确定）")
     private SampleGarmentBorrowRecordType operationType;
 
     @NotNull(message = "操作数量不能为空")

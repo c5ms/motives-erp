@@ -8,4 +8,5 @@ export interface DingApprovalQuery {
   no?: string;
   ccUserId?: string;
   scope?: string;
+  tabType?: string;
 }

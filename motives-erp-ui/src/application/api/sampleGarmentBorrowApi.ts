@@ -11,11 +11,8 @@ const sampleGarmentBorrowApi = {
   getById(id: number) {
     return client.get<SampleGarmentBorrowDto>(`sampleGarmentBorrow.getById?id=${id}`);
   },
-  create(data: SampleGarmentBorrowCommand) {
-    return client.post<SampleGarmentBorrowDto>('sampleGarmentBorrow.create', data);
-  },
-  update(data: SampleGarmentBorrowCommand) {
-    return client.post<SampleGarmentBorrowDto>('sampleGarmentBorrow.update', data);
+  save(data: SampleGarmentBorrowCommand) {
+    return client.post<SampleGarmentBorrowDto>('sampleGarmentBorrow.save', data);
   },
   delete(id: number) {
     return client.post(`sampleGarmentBorrow.delete?id=${id}`);
@@ -26,8 +23,8 @@ const sampleGarmentBorrowApi = {
   approve(id: number) {
     return client.post(`sampleGarmentBorrow.approve?id=${id}`);
   },
-  complete(id: number) {
-    return client.post(`sampleGarmentBorrow.complete?id=${id}`);
+  finish(id: number) {
+    return client.post(`sampleGarmentBorrow.finish?id=${id}`);
   },
   close(id: number) {
     return client.post(`sampleGarmentBorrow.close?id=${id}`);

@@ -41,6 +41,7 @@ export const SystemPages = {
   production_material_return_mgr: 'production.material-return',
   production_transfer_mgr: 'production.transfer',
   purchase_request_mgr: 'purchase.sample-order',
+  purchase_sample_application_mgr: 'purchase.sample-application',
   material_request_mgr: 'purchase.request',
   material_purchase_schedule_mgr: 'purchase.schedule',
   purchase_contract_mgr: 'purchase.contract',

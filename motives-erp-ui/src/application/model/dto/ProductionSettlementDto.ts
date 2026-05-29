@@ -25,6 +25,7 @@ export interface ProductionSettlementDto {
   paymentFactory?: Partial<FactoryDto>;
   status?: string;
   totalSettledQty?: number;
+  shipmentCount?: number;
   totalSettledAmount?: number;
   totalContractFeeAmount?: number;
   totalSettlementFeeAmount?: number;

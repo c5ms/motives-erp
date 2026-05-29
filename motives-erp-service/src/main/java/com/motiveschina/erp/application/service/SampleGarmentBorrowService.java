@@ -151,8 +151,9 @@ public class SampleGarmentBorrowService {
     @Transactional
     public void approve(Long id) {
         var entity = repository.require(id, "借样单不存在");
-        AssertionUtils.must(entity.getStatus() == SampleGarmentBorrowStatus.EFFECTIVE, "只有已生效状态可审批");
+        AssertionUtils.must(entity.getStatus() == SampleGarmentBorrowStatus.EFFECTIVE, "只有已提交状态可审批");
         stockManager.recordSampleGarmentBorrow(entity);
+        entity.setStatus(SampleGarmentBorrowStatus.APPROVED);
         repository.save(entity);
     }
 
@@ -201,9 +202,10 @@ public class SampleGarmentBorrowService {
     }
 
     @Transactional
-    public void close(Long id) {
+    public void finish(Long id) {
         var entity = repository.require(id, "借样单不存在");
-        AssertionUtils.must(entity.getStatus() == SampleGarmentBorrowStatus.DRAFT || entity.getStatus() == SampleGarmentBorrowStatus.EFFECTIVE, "只有草稿或已生效状态可关闭");
+        AssertionUtils.must(entity.getStatus() == SampleGarmentBorrowStatus.APPROVED, "只有已审核状态可办结");
+        AssertionUtils.must(entity.isFinished(), "归还量+丢失量还未达到借出量，不可办结");
         entity.setStatus(SampleGarmentBorrowStatus.COMPLETED);
         repository.save(entity);
     }

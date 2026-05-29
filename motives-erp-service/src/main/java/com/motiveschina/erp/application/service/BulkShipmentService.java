@@ -99,6 +99,7 @@ public class BulkShipmentService {
             if (contract != null) {
                 shipment.setPaymentFactory(contract.getPaymentFactory());
                 shipment.setSettlementCompany(contract.getCompany());
+                shipment.setProcessingTaxRate(contract.getTaxRate());
             }
 
             // 从订单明细自动带出尺码

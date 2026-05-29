@@ -10,6 +10,7 @@ import type { ProductionSettlementDto } from '@/application/model/dto/Production
 import type { PurchaseOrderDto } from '@/application/model/dto/PurchaseOrderDto.ts';
 import type { PurchaseSettlementDto } from '@/application/model/dto/PurchaseSettlementDto.ts';
 import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
+import type { PurchaseSampleApplicationSimpleDto } from '@/application/model/dto/PurchaseSampleApplicationSimpleDto.ts';
 
 export interface PaymentRequestDto {
   id?: number;
@@ -50,6 +51,7 @@ export interface PaymentRequestDto {
   logisticsDepts?: Array<PaymentRequestLogisticsDeptDto>;
   logisticsSettlements?: Array<LogisticsSettlementDto>;
   otherFees?: Array<OtherFeeDto>;
+  sampleApplications?: Array<PurchaseSampleApplicationSimpleDto>;
   advanceOffsets?: Array<PaymentRequestAdvanceOffsetDto>;
   $action?: {
     edit?: boolean;

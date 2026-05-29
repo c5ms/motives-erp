@@ -7,7 +7,6 @@ import com.motiveschina.erp.application.model.dto.SampleGarmentBorrowRecordDto;
 import com.motiveschina.erp.application.model.query.SampleGarmentBorrowRecordQuery;
 import com.motiveschina.erp.domain.sample.borrow.SampleGarmentBorrowLine;
 import com.motiveschina.erp.domain.sample.borrow.SampleGarmentBorrowLineRepository;
-import com.motiveschina.erp.domain.sample.borrow.SampleGarmentBorrowOrder;
 import com.motiveschina.erp.domain.sample.borrow.SampleGarmentBorrowOrderRepository;
 import com.motiveschina.erp.domain.sample.borrow.SampleGarmentBorrowRecord;
 import com.motiveschina.erp.domain.sample.borrow.SampleGarmentBorrowRecordRepository;
@@ -40,14 +39,16 @@ public class SampleGarmentBorrowRecordService {
         var line = findBorrowLine(command.getBorrowLineId());
         var order = line.getOrder();
 
-        AssertionUtils.must(order.getStatus() == SampleGarmentBorrowStatus.EFFECTIVE, "只有已生效的借样单可操作");
+        AssertionUtils.must(order.getStatus() == SampleGarmentBorrowStatus.APPROVED, "只有已审核的借样单可归还");
 
         int currentReturned = line.getReturnedQty() != null ? line.getReturnedQty() : 0;
         int currentLost = line.getLostQty() != null ? line.getLostQty() : 0;
         int borrowQty = line.getBorrowQty() != null ? line.getBorrowQty() : 0;
-        int newReturned = currentReturned + command.getQty();
+        int unreturnedQty = borrowQty - currentReturned - currentLost;
 
-        AssertionUtils.must(newReturned + currentLost <= borrowQty, "归还数量超出借出数量");
+        AssertionUtils.must(command.getQty() <= unreturnedQty, "归还数量超出未归还数量，当前可归还：" + unreturnedQty);
+
+        int newReturned = currentReturned + command.getQty();
 
         line.setReturnedQty(newReturned);
         orderRepository.save(order);
@@ -65,14 +66,16 @@ public class SampleGarmentBorrowRecordService {
         var line = findBorrowLine(command.getBorrowLineId());
         var order = line.getOrder();
 
-        AssertionUtils.must(order.getStatus() == SampleGarmentBorrowStatus.EFFECTIVE, "只有已生效的借样单可操作");
+        AssertionUtils.must(order.getStatus() == SampleGarmentBorrowStatus.APPROVED, "只有已审核的借样单可标记丢失");
 
         int currentReturned = line.getReturnedQty() != null ? line.getReturnedQty() : 0;
         int currentLost = line.getLostQty() != null ? line.getLostQty() : 0;
         int borrowQty = line.getBorrowQty() != null ? line.getBorrowQty() : 0;
-        int newLost = currentLost + command.getQty();
+        int unreturnedQty = borrowQty - currentReturned - currentLost;
 
-        AssertionUtils.must(currentReturned + newLost <= borrowQty, "丢失数量超出借出数量");
+        AssertionUtils.must(command.getQty() <= unreturnedQty, "丢失数量超出未归还数量，当前可标记丢失：" + unreturnedQty);
+
+        int newLost = currentLost + command.getQty();
 
         line.setLostQty(newLost);
         orderRepository.save(order);
@@ -83,35 +86,10 @@ public class SampleGarmentBorrowRecordService {
         return converter.toDto(record);
     }
 
-    @Transactional
-    public SampleGarmentBorrowRecordDto recoverRecord(SampleGarmentBorrowRecordCommand command) {
-        var line = findBorrowLine(command.getBorrowLineId());
-        var order = line.getOrder();
-
-        AssertionUtils.must(order.getStatus() == SampleGarmentBorrowStatus.EFFECTIVE, "只有已生效的借样单可操作");
-
-        int currentLost = line.getLostQty() != null ? line.getLostQty() : 0;
-        AssertionUtils.must(currentLost >= command.getQty(), "找回数量不能超过已丢失数量");
-
-        int newLost = currentLost - command.getQty();
-        line.setLostQty(newLost);
-
-        int currentReturned = line.getReturnedQty() != null ? line.getReturnedQty() : 0;
-        line.setReturnedQty(currentReturned + command.getQty());
-
-        orderRepository.save(order);
-
-        stockManager.recordSampleGarmentReturn(line, command.getQty());
-
-        SampleGarmentBorrowRecord record = createRecord(order.getId(), command, SampleGarmentBorrowRecordType.RETURN);
-        recordRepository.save(record);
-
-        return converter.toDto(record);
-    }
-
     @Transactional(readOnly = true)
     public PageResult<SampleGarmentBorrowRecordDto> query(SampleGarmentBorrowRecordQuery query, Pageable pageable) {
         Page<SampleGarmentBorrowRecord> page = recordRepository.queryRecords(
+            query.getBorrowId(),
             StringUtils.trimToNull(query.getBorrowNoKeyword()),
             StringUtils.trimToNull(query.getStyleNoKeyword()),
             StringUtils.trimToNull(query.getBorrowerKeyword()),
@@ -126,6 +104,12 @@ public class SampleGarmentBorrowRecordService {
             .toList();
 
         return PageResult.of(dtos, page.getTotalElements());
+    }
+
+    @Transactional(readOnly = true)
+    public List<SampleGarmentBorrowRecordDto> queryByBorrowId(Long borrowId) {
+        List<SampleGarmentBorrowRecord> records = recordRepository.findByBorrowIdOrderByOperationTimeDesc(borrowId);
+        return records.stream().map(converter::toDto).toList();
     }
 
     private SampleGarmentBorrowLine findBorrowLine(Long lineId) {

@@ -196,6 +196,12 @@ public class BulkShipmentDto {
     @Schema(description = "加工成本（美元）")
     private BigDecimal processingCostUsd;
 
+    @Schema(description = "去税加工成本（原币）= processingCost ÷ (1 + taxRate/100)，仅人民币+有税率")
+    private BigDecimal processingCostWithoutTax;
+
+    @Schema(description = "加工合同税率（从合同继承）")
+    private BigDecimal processingTaxRate;
+
     @Schema(description = "运输成本")
     private BigDecimal shippingCost;
 
@@ -261,6 +267,9 @@ public class BulkShipmentDto {
 
     @Schema(description = "扣补款总额")
     private BigDecimal totalFeeAmount;
+
+    @Schema(description = "用于成本的扣补款金额")
+    private BigDecimal feeAmountForCost;
 
     @Schema(description = "费用分摊金额")
     private BigDecimal allocatedFeeAmount;

@@ -74,6 +74,8 @@ export interface BulkShipmentDto {
   materialCostUsd?: number;
   processingCost?: number;
   processingCostUsd?: number;
+  processingCostWithoutTax?: number;
+  processingTaxRate?: number;
   shippingCost?: number;
   shippingCostUsd?: number;
   commissionCost1Usd?: number;
