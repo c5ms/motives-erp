@@ -41,10 +41,6 @@ public class BulkQuotationService {
 
         // 1. 校验前后端身份一致性
         var sessionDeptCode = currentUser.getDeptCode();
-        AssertionUtils.must(
-            deptCode == null || deptCode.equals(sessionDeptCode),
-            "您的身份已变更，请刷新页面后重试"
-        );
 
         var entity = Optional.ofNullable(dto.getId()).map(quotationRepository::require).orElseGet(BulkQuotation::new);
 

@@ -4,6 +4,7 @@ import { AbstractStore } from '@/application/store/AbstractStore.ts';
 import type { AuthedUserDto } from '@/application/model/dto/AuthedUserDto.ts';
 import type { SystemGroupInfoVo } from '@/application/model/vo/SystemGroupInfoVo.ts';
 import { Permission } from '@/framework/util/Security.ts';
+import { getDeptCode, setDeptCode } from '@/framework/util/MetaTag.ts';
 
 const anonymousUser: AuthedUserDto = {
   id: -1,
@@ -60,20 +61,20 @@ export class AuthStore extends AbstractStore {
   }
 
   initDeptCode() {
-    const storedDeptCode = localStorage.getItem('deptCode');
+    const storedDeptCode = getDeptCode();
     const backendDeptCode = this.user.deptCode ?? null;
 
     this.deptScope = this.user.deptScope ?? [];
 
     if (backendDeptCode && this.deptScope.includes(backendDeptCode)) {
       this.deptCode = backendDeptCode;
-      localStorage.setItem('deptCode', backendDeptCode);
+      setDeptCode(backendDeptCode);
     } else if (storedDeptCode && this.deptScope.includes(storedDeptCode)) {
       this.deptCode = storedDeptCode;
     } else {
       this.deptCode = this.deptScope.length > 0 ? this.deptScope[0] : null;
       if (this.deptCode !== null) {
-        localStorage.setItem('deptCode', this.deptCode);
+        setDeptCode(this.deptCode);
       }
     }
   }
@@ -91,7 +92,7 @@ export class AuthStore extends AbstractStore {
       this.startLoading();
       await authApi.switchIdentity(deptCode);
       this.deptCode = deptCode;
-      localStorage.setItem('deptCode', deptCode);
+      setDeptCode(deptCode);
     } finally {
       this.finishLoading();
     }
@@ -114,7 +115,7 @@ export class AuthStore extends AbstractStore {
       this.deptCode = null;
       this.deptScope = [];
       this.accessibleSystemGroupList = [];
-      localStorage.removeItem('deptCode');
+      setDeptCode('');
     } finally {
       this.finishLoading();
     }
