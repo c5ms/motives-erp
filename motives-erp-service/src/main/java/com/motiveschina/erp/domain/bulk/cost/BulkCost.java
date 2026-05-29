@@ -120,9 +120,9 @@ public class BulkCost extends AbstractDomainRoot {
     @Column(name = "other_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal otherCost = BigDecimal.ZERO;
 
-    // 物料出运费用（美元），自动汇总，分摊到出货单
+    // 物料出口费用（美元），自动汇总，分摊到出货单
     @Column(name = "material_export_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal materialShipmentCostUsd = BigDecimal.ZERO;
+    private BigDecimal materialExportCostUsd = BigDecimal.ZERO;
 
     // 收汇金额（美元）
     @Column(name = "foreign_exchange_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
@@ -332,7 +332,7 @@ public class BulkCost extends AbstractDomainRoot {
                 shipment.setCommissionCost1Usd(totalCommission1.subtract(allocatedCost1Sum));
                 shipment.setCommissionCost2Usd(totalCommission2.subtract(allocatedCost2Sum));
                 shipment.setAllocatedOtherCostUsd(totalOther.subtract(allocatedOtherSum));
-                shipment.setAllocatedMaterialShipmentCostUsd(totalFreight.subtract(allocatedFreightSum));
+                shipment.setAllocatedMaterialExportCostUsd(totalFreight.subtract(allocatedFreightSum));
                 shipment.setAllocatedTaxCostUsd(totalTax.subtract(allocatedTaxSum));
             } else {
                 BigDecimal ratio = forexUsd.divide(totalForexUsd, DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP);
@@ -346,7 +346,7 @@ public class BulkCost extends AbstractDomainRoot {
                 shipment.setCommissionCost1Usd(allocatedCost1);
                 shipment.setCommissionCost2Usd(allocatedCost2);
                 shipment.setAllocatedOtherCostUsd(allocatedOther);
-                shipment.setAllocatedMaterialShipmentCostUsd(allocatedFreight);
+                shipment.setAllocatedMaterialExportCostUsd(allocatedFreight);
                 shipment.setAllocatedTaxCostUsd(allocatedTax);
 
                 allocatedCost1Sum = allocatedCost1Sum.add(allocatedCost1);
@@ -376,7 +376,7 @@ public class BulkCost extends AbstractDomainRoot {
         shipment.setCommissionCost1Usd(BigDecimal.ZERO.setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP));
         shipment.setCommissionCost2Usd(BigDecimal.ZERO.setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP));
         shipment.setAllocatedOtherCostUsd(BigDecimal.ZERO.setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP));
-        shipment.setAllocatedMaterialShipmentCostUsd(BigDecimal.ZERO.setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP));
+        shipment.setAllocatedMaterialExportCostUsd(BigDecimal.ZERO.setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP));
         shipment.setAllocatedTaxCostUsd(BigDecimal.ZERO.setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP));
         shipment.setAllocatedTaxCostUsd(BigDecimal.ZERO);
     }

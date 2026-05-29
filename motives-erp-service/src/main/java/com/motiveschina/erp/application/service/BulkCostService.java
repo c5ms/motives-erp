@@ -10,9 +10,6 @@ import com.motiveschina.erp.application.model.command.BulkCostSaveCommand;
 import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.BulkCostQuery;
 import com.motiveschina.erp.domain.bulk.cost.*;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
 import com.motiveschina.erp.domain.shipment.exp.*;
 import com.motiveschina.erp.domain.shipment.logistics.*;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFee;
@@ -20,15 +17,10 @@ import com.motiveschina.erp.domain.financial.otherfee.OtherFeeCostStatus;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeRepository;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeSettlementFeeStatus;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeStatus;
-import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
 import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.Money;
 import com.motiveschina.erp.domain.core.model.PayeeType;
-import com.motiveschina.erp.domain.financial.otherfee.*;
-import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
-import com.motiveschina.erp.domain.material.shipment.MaterialShipmentRepository;
-import com.motiveschina.erp.domain.shipment.logistics.*;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentFeeAllocation;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentFeeAllocationRepository;
 import com.motiveschina.erp.domain.sys.exchange.ExchangeRateList;
@@ -271,7 +263,7 @@ public class BulkCostService {
         cost.setCommissionRate2(command.getCommissionRate2());
         cost.setCustomsAcceptanceDate(command.getCustomsAcceptanceDate());
         cost.setOtherCost(command.getOtherCost() != null ? command.getOtherCost() : BigDecimal.ZERO);
-        cost.setMaterialShipmentCostUsd(command.getMaterialShipmentCostUsd() != null ? command.getMaterialShipmentCostUsd() : BigDecimal.ZERO);
+        cost.setMaterialExportCostUsd(command.getMaterialShipmentCostUsd() != null ? command.getMaterialShipmentCostUsd() : BigDecimal.ZERO);
 
         var shipments = shipmentRepository.findByBulkCost_Id(command.getId());
         processUpdateCosts(cost, shipments);
@@ -1089,7 +1081,7 @@ public class BulkCostService {
      */
     private void calculateMaterialShipmentCost(BulkCost cost) {
         if (cost.getMaterialCosts() == null || cost.getMaterialCosts().isEmpty()) {
-            cost.setMaterialShipmentCostUsd(BigDecimal.ZERO);
+            cost.setMaterialExportCostUsd(BigDecimal.ZERO);
             return;
         }
 
@@ -1099,7 +1091,7 @@ public class BulkCostService {
             .map(AmountUtil::roundMoney)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        cost.setMaterialShipmentCostUsd(totalFreightUsd);
+        cost.setMaterialExportCostUsd(totalFreightUsd);
     }
 
     @Transactional(readOnly = true)

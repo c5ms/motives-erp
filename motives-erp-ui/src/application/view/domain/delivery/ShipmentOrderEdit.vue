@@ -31,8 +31,8 @@
         <el-button :disabled="!canRevoke" :icon="RefreshLeft" :loading="isRevoking" type="warning" @click="handleRevoke">撤销</el-button>
       </el-button-group>
       <el-button-group>
-        <el-button :disabled="!canCreateBooking" :icon="DocumentAdd" type="primary" @click="handleCreateBooking">订舱</el-button>
-        <el-button :disabled="!canCreateExportOrder" :icon="DocumentAdd" type="primary" @click="handleCreateExportOrder">创建出口单</el-button>
+        <el-button :disabled="!canCreateBooking" :icon="DocumentAdd" type="primary" @click="handleCreateBooking">出运订舱</el-button>
+        <el-button :disabled="!canCreateExportOrder" :icon="DocumentAdd" type="primary" @click="handleCreateExportOrder">出口报关</el-button>
       </el-button-group>
     </template>
 
