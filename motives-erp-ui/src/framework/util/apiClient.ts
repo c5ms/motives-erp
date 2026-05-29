@@ -38,6 +38,38 @@ const axiosInstance: AxiosInstance = axios.create({
     }),
 });
 
+/**
+ * 读取所有 app- 开头的 meta 标签并转换为 HTTP headers
+ * 转换规则：app-userId → X-App-User-Id
+ */
+function getAppMetaHeaders(): Record<string, string> {
+  const headers: Record<string, string> = {};
+  const metaTags = document.querySelectorAll('meta[name^="app-"]');
+  
+  metaTags.forEach(meta => {
+    const name = meta.getAttribute('name') || '';
+    const content = meta.getAttribute('content') || '';
+    
+    if (name && content) {
+      const withoutPrefix = name.replace(/^app-/, '');
+      const kebabCase = withoutPrefix.replace(/([a-z])([A-Z])/g, '$1-$2');
+      const headerName = `X-App-${kebabCase.charAt(0).toUpperCase()}${kebabCase.slice(1)}`;
+      headers[headerName] = content;
+    }
+  });
+  
+  return headers;
+}
+
+// 添加请求拦截器：每次请求自动携带 app-* meta 标签作为 header
+axiosInstance.interceptors.request.use(config => {
+  const metaHeaders = getAppMetaHeaders();
+  Object.entries(metaHeaders).forEach(([key, value]) => {
+    config.headers.set(key, value);
+  });
+  return config;
+});
+
 function toHttpException(error: Error | AxiosError<unknown>): Exception {
   if (axios.isAxiosError(error)) {
     const axiosError = error as AxiosError<unknown>;
