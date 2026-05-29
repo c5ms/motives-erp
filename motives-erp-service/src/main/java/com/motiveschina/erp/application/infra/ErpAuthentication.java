@@ -1,6 +1,5 @@
 package com.motiveschina.erp.application.infra;
 
-import com.motiveschina.erp.framework.security.Identification;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
@@ -20,15 +19,11 @@ public class ErpAuthentication extends AbstractAuthenticationToken {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    private String credential;
     private CurrentUser currentUser;
-    private Identification identification;
 
-    public ErpAuthentication(Identification identification, CurrentUser currentUser, String credential) {
+    public ErpAuthentication(CurrentUser currentUser) {
         super(currentUser.getPermissions().stream().map(SimpleGrantedAuthority::new).collect(Collectors.toSet()));
-        this.identification = identification;
         this.currentUser = currentUser;
-        this.credential = credential;
     }
 
     @Override
@@ -43,7 +38,7 @@ public class ErpAuthentication extends AbstractAuthenticationToken {
 
     @Override
     public Object getCredentials() {
-        return credential;
+        return "";
     }
 
     @Override
