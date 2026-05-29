@@ -5,10 +5,13 @@ import com.motiveschina.erp.domain.core.model.FeeAllocationMethod;
 import com.motiveschina.erp.domain.core.model.Money;
 import com.motiveschina.erp.domain.shipment.exp.*;
 import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
+import com.motiveschina.erp.domain.shipment.logistics.ShipmentBooking;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentFeeAllocation;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentFeeAllocationRepository;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentFee;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentFeeRepository;
+import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
+import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderRepository;
 import com.motiveschina.erp.domain.sys.exchange.ExchangeRate;
 import com.motiveschina.erp.domain.sys.exchange.ExchangeRateRepository;
 import lombok.RequiredArgsConstructor;
@@ -24,9 +27,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 出口单费用分摊器
+ * 订舱单费用分摊器
  *
- * 触发场景：出口单点击"费用分摊"按钮
+ * 触发场景：订舱单点击"费用分摊"按钮
  *
  * 分摊规则：
  * - 按 feeAllocationMethod 计算权重
@@ -39,36 +42,41 @@ public class ShipmentFeeAllocator {
 
     private final ShipmentFeeRepository shipmentFeeRepository;
     private final ShipmentFeeAllocationRepository feeAllocationRepository;
+    private final ShipmentOrderRepository shipmentOrderRepository;
+    private final ExportOrderRepository exportOrderRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
     private final MaterialShipmentRepository materialShipmentRepository;
     private final ExchangeRateRepository exchangeRateRepository;
 
     @Transactional(rollbackFor = Exception.class)
-    public void allocate(ExportOrder exportOrder) {
-        var shipmentOrder = exportOrder.getShipmentOrder();
-        if (shipmentOrder == null) return;
-
-        var booking = shipmentOrder.getBooking();
-        if (booking == null) return;
-
+    public void allocate(ShipmentBooking booking) {
         var fees = shipmentFeeRepository.findByBookingId(booking.getId());
 
         if (fees == null || fees.isEmpty()) {
-            clearShippingCosts(exportOrder);
+            clearAllShippingCosts(booking);
             return;
         }
 
-        feeAllocationRepository.deleteByShipmentOrderId(shipmentOrder.getId());
-
-        List<BulkShipment> bulkShipments = bulkShipmentRepository.findByExportOrderId(exportOrder.getId());
-        List<MaterialShipment> materialShipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId());
+        var shipmentOrders = shipmentOrderRepository.findByBookingId(booking.getId());
+        if (shipmentOrders.isEmpty()) return;
 
         var method = booking.getFeeAllocationMethod();
-        if (!bulkShipments.isEmpty()) {
-            allocateForBulkShipments(shipmentOrder.getId(), fees, bulkShipments, method);
-        }
-        if (!materialShipments.isEmpty()) {
-            allocateForMaterialShipments(shipmentOrder.getId(), fees, materialShipments, method);
+
+        for (var shipmentOrder : shipmentOrders) {
+            feeAllocationRepository.deleteByShipmentOrderId(shipmentOrder.getId());
+
+            var exportOrders = exportOrderRepository.findByShipmentOrderId(shipmentOrder.getId());
+            for (var exportOrder : exportOrders) {
+                List<BulkShipment> bulkShipments = bulkShipmentRepository.findByExportOrderId(exportOrder.getId());
+                List<MaterialShipment> materialShipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId());
+
+                if (!bulkShipments.isEmpty()) {
+                    allocateForBulkShipments(shipmentOrder.getId(), fees, bulkShipments, method);
+                }
+                if (!materialShipments.isEmpty()) {
+                    allocateForMaterialShipments(shipmentOrder.getId(), fees, materialShipments, method);
+                }
+            }
         }
     }
 
@@ -200,20 +208,27 @@ public class ShipmentFeeAllocator {
         materialShipmentRepository.saveAll(shipments);
     }
 
-    private void clearShippingCosts(ExportOrder exportOrder) {
-        var bulkShipments = bulkShipmentRepository.findByExportOrderId(exportOrder.getId());
-        for (var shipment : bulkShipments) {
-            shipment.setShippingCost(BigDecimal.ZERO);
-            shipment.setShippingCostUsd(BigDecimal.ZERO);
-        }
-        bulkShipmentRepository.saveAll(bulkShipments);
+    private void clearAllShippingCosts(ShipmentBooking booking) {
+        var shipmentOrders = shipmentOrderRepository.findByBookingId(booking.getId());
+        for (var shipmentOrder : shipmentOrders) {
+            var exportOrders = exportOrderRepository.findByShipmentOrderId(shipmentOrder.getId());
+            for (var exportOrder : exportOrders) {
+                var bulkShipments = bulkShipmentRepository.findByExportOrderId(exportOrder.getId());
+                for (var shipment : bulkShipments) {
+                    shipment.setShippingCost(BigDecimal.ZERO);
+                    shipment.setShippingCostUsd(BigDecimal.ZERO);
+                }
+                bulkShipmentRepository.saveAll(bulkShipments);
 
-        var materialShipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId());
-        for (var shipment : materialShipments) {
-            shipment.setAllocatedShippingCost(BigDecimal.ZERO);
-            shipment.setAllocatedShippingCostUsd(BigDecimal.ZERO);
+                var materialShipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId());
+                for (var shipment : materialShipments) {
+                    shipment.setAllocatedShippingCost(BigDecimal.ZERO);
+                    shipment.setAllocatedShippingCostUsd(BigDecimal.ZERO);
+                }
+                materialShipmentRepository.saveAll(materialShipments);
+            }
+            feeAllocationRepository.deleteByShipmentOrderId(shipmentOrder.getId());
         }
-        materialShipmentRepository.saveAll(materialShipments);
     }
 
     private BigDecimal getUsdRate() {

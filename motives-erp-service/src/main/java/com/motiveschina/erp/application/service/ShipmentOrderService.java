@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.service;
 
 import cn.hutool.core.collection.CollectionUtil;
+import com.motiveschina.erp.application.converter.ExportOrderConverter;
 import com.motiveschina.erp.application.converter.MaterialShipmentConverter;
 import com.motiveschina.erp.application.converter.ShipmentOrderConverter;
 import com.motiveschina.erp.application.infra.ServiceUtils;
@@ -17,6 +18,7 @@ import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.BuyerType;
 import com.motiveschina.erp.domain.core.model.BusinessMode;
 import com.motiveschina.erp.domain.core.model.ConsigneeType;
+import com.motiveschina.erp.domain.core.model.ExportProgress;
 import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
@@ -27,7 +29,9 @@ import com.motiveschina.erp.domain.purchase.schedule.PurchaseSchedule;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleRepository;
 import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
+import com.motiveschina.erp.domain.shipment.exp.ExportOrder;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
+import com.motiveschina.erp.domain.shipment.exp.ExportOrderStatus;
 import com.motiveschina.erp.domain.shipment.exp.MaterialShipmentRepository;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
 import com.motiveschina.erp.domain.shipment.logistics.MaterialPacking;
@@ -71,6 +75,7 @@ public class ShipmentOrderService {
     private final PurchaseScheduleRepository purchaseScheduleRepository;
     private final ShipmentOrderConverter shipmentOrderConverter;
     private final MaterialShipmentConverter materialShipmentConverter;
+    private final ExportOrderConverter exportOrderConverter;
     private final ExportOrderService exportOrderService;
 
     @Transactional(readOnly = true)
@@ -438,14 +443,31 @@ var materialShipments = materialShipmentRepository.findByExportOrderId(exportOrd
         var existingExportOrders = exportOrderRepository.findByShipmentOrderId(shipmentOrderId);
         AssertionUtils.must(existingExportOrders.isEmpty(), "该出货单已存在出口单，不能重复创建");
 
-        // 3. 创建出口单 DTO
-        var exportOrderDto = new ExportOrderDto();
-        exportOrderDto.setShipmentOrderId(shipmentOrderId);
-        exportOrderDto.setSellerId(shipmentOrder.getCompany() != null ? shipmentOrder.getCompany().getId() : null);
-        exportOrderDto.setDeliveryType(shipmentOrder.getGoodType());
-        exportOrderDto.setRemark(command.getRemark());
+        // 3. 创建出口单实体
+        var exportOrder = new ExportOrder();
+        exportOrder.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_SHIPMENT_ORDER));
+        exportOrder.setGoodType(shipmentOrder.getGoodType());
+        exportOrder.setStatus(ExportOrderStatus.SUBMITTED);
+        exportOrder.setShipmentOrder(shipmentOrder);
+        exportOrder.setCustomer(shipmentOrder.getBuyerCustomer());
+        exportOrder.setSeller(shipmentOrder.getCompany());
+        exportOrder.setIncoterms(shipmentOrder.getIncoterms());
+        exportOrder.setRemark(command.getRemark());
+        exportOrder.determineBusinessMode();
 
-        // 4. 调用 ExportOrderService.save 创建出口单
-        return exportOrderService.save(exportOrderDto);
+        // 4. 同步更新出货单的出口进展
+        shipmentOrder.updateExportProgress(ExportProgress.ONGOING);
+        shipmentOrderRepository.save(shipmentOrder);
+
+        // 5. 关联物料出运到出口单
+        var materialShipments = materialShipmentRepository.findByShipmentOrderId(shipmentOrderId);
+        for (var shipment : materialShipments) {
+            shipment.setExportOrderId(exportOrder.getId());
+        }
+        materialShipmentRepository.saveAll(materialShipments);
+
+        // 6. 保存并返回
+        var saved = exportOrderRepository.save(exportOrder);
+        return exportOrderConverter.toDto(saved);
     }
 }

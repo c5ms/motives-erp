@@ -266,16 +266,16 @@ const getDeliveryDateClass = (deliveryDate: string): string => {
 
 const getBuyerName = (row: ShipmentOrderDto): string => {
   if (!row.buyerType) return '-';
-  if (row.buyerType === 'CUSTOMER') return row.buyerCustomerVo?.shortName || '-';
-  if (row.buyerType === 'COMPANY') return row.buyerCompanyVo?.name || '-';
-  if (row.buyerType === 'FACTORY') return row.buyerFactoryVo?.name || '-';
+  if (row.buyerType === 'CUSTOMER') return row.buyerCustomerShortName || '-';
+  if (row.buyerType === 'COMPANY') return row.buyerCompanyShortName || '-';
+  if (row.buyerType === 'FACTORY') return row.buyerFactoryName || '-';
   return '-';
 };
 
 const getConsigneeName = (row: ShipmentOrderDto): string => {
   if (!row.consigneeType) return '-';
-  if (row.consigneeType === 'CUSTOMER') return row.consigneeCustomerVo?.shortName || '-';
-  if (row.consigneeType === 'FACTORY') return row.consigneeFactoryVo?.name || '-';
+  if (row.consigneeType === 'CUSTOMER') return row.consigneeCustomerShortName || '-';
+  if (row.consigneeType === 'FACTORY') return row.consigneeFactoryName || '-';
   return '-';
 };
 

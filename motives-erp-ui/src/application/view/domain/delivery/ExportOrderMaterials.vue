@@ -9,7 +9,6 @@
         <template v-if="!isAnyEditing">
           <el-button v-if="canEdit" :icon="Plus" :loading="loading.isLoading" type="primary" @click="showReceiptItemSelector = true">添加物料</el-button>
           <el-button v-if="canEdit" :icon="Edit" :loading="loading.isLoading" type="success" @click="startEditAll()">编辑</el-button>
-          <el-button v-if="canAllocateFees" :icon="Coin" :loading="isAllocating" type="warning" @click="handleAllocateFees">费用分摊</el-button>
           <el-button :icon="Operation" :loading="loading.isLoading" type="warning" @click="handleRecalculatePrices">价格计算</el-button>
           <el-button :icon="Refresh" :loading="loading.isLoading" @click="loadMaterials">刷新</el-button>
         </template>
@@ -169,7 +168,7 @@
 import { ref, useTemplateRef, watch, computed } from 'vue';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 
-import { Check, Close, Coin, Delete, Edit, List, Operation, Plus, Refresh } from '@element-plus/icons-vue';
+import { Check, Close, Delete, Edit, List, Operation, Plus, Refresh } from '@element-plus/icons-vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
 import RichCellEditor from '@/application/view/common/RichCellEditor.vue';
@@ -203,9 +202,6 @@ const availableReceiptItems = ref<MaterialBatchDto[]>([]);
 const availableLoading = ref(false);
 const selectedReceiptItems = ref<MaterialBatchDto[]>([]);
 const receiptItemTable = useTemplateRef<TableInstance>('receiptItemTable');
-const isAllocating = ref(false);
-
-const canAllocateFees = computed(() => props.order?.shipmentOrderVo?.id && props.order?.status === ExportOrderStatus.DRAFT.name);
 
 function materialDisplay(material: MaterialBatchDto['material']) {
   if (!material) return '-';
@@ -315,25 +311,10 @@ async function handleSave() {
 }
 
 function cancelEdit() {
-  restore();
-}
-
-async function handleAllocateFees() {
-  if (!props.orderId || !canAllocateFees.value) return;
-  try {
-    await notifier.messageConfirm('确认分摊出货单费用？将根据分摊方式计算各出运明细的运输成本。');
-    isAllocating.value = true;
-    await exportOrderApi.allocateFees(props.orderId);
-    notifier.messageSuccess('费用分摊完成');
-    await loadMaterials();
-  } catch (e) {
-    notifier.messageError((e as Error)?.message || '费用分摊失败');
-  } finally {
-    isAllocating.value = false;
+    restore();
   }
-}
 
-watch(() => props.orderId, (id) => {
+  watch(() => props.orderId, (id) => {
   if (id) loadMaterials();
 }, { immediate: true });
 

@@ -179,4 +179,10 @@ public class ShipmentBookingController {
                                                 @Valid @RequestBody ArrangeWarehouseCommand command) {
         return shipmentBookingService.arrangeWarehouse(id, command);
     }
+
+    @Operation(summary = "费用分摊")
+    @PostMapping("shipmentBooking.allocateFees")
+    public void allocateFees(@Parameter(description = "订舱单ID") @RequestParam Long id) {
+        shipmentBookingService.allocateFees(id);
+    }
 }

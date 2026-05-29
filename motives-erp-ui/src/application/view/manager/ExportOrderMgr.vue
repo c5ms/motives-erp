@@ -1,9 +1,6 @@
 <template>
   <app-page v-show="!id">
     <app-grid-view :grid="requestGrid" pagination query-form-label-width="6em" show-query-form @query="queryRequest">
-      <template #title>
-        <el-button :icon="Plus" type="primary" @click="handleCreate">新建</el-button>
-      </template>
       <template #form>
         <app-grid-param label="出口单号">
           <el-input v-model="requestGridParams.query.no" clearable placeholder="出口单号" />
@@ -64,65 +61,34 @@
     </app-grid-view>
   </app-page>
 
-  <app-editor-window :editor="requestCreator" height="350px" title="新建出口单" width="600px">
-    <app-editor-view :editor="requestCreator" show-logs @save="saveNewRequest">
-      <el-form ref="CreateFormRef" :model="requestCreator.data" label-width="7em" @submit.prevent>
-        <div class="gap-x-4 p-4 pr-8">
-          <el-form-item :rules="[{ required: true, message: '请选择出货单' }]" label="出货单" prop="shipmentOrderId">
-            <shipment-order-select v-model="requestCreator.data.shipmentOrderId" class="w-full" />
-          </el-form-item>
-          <el-form-item :rules="[{ required: true, message: '请选择往来账户' }]" label="往来账户" prop="sellerId">
-            <company-select v-model="requestCreator.data.sellerId" />
-          </el-form-item>
-          <el-form-item :rules="[{ required: true, message: '请选择货物类型' }]" label="货物类型" prop="deliveryType">
-            <app-dict-select v-model="requestCreator.data.deliveryType" :dictionary="SysDictionary.DeliveryType" class="w-full" />
-          </el-form-item>
-        </div>
-      </el-form>
-      <div class="text-center">
-        <el-button :icon="Check" :loading="requestCreator.isWriting" type="primary" @click="saveNewRequest">保存并进入编辑</el-button>
-      </div>
-    </app-editor-view>
-  </app-editor-window>
-
   <export-order-edit v-if="!!id" :id="id" @deleted="backToList()" />
 </template>
 
 <script lang="ts" setup>
-import { computed, onMounted, ref } from 'vue';
-import { Check, Plus, RefreshLeft, Search } from '@element-plus/icons-vue';
+import { onMounted } from 'vue';
+import { RefreshLeft, Search } from '@element-plus/icons-vue';
 import exportOrderApi from '@/application/api/exportOrderApi.ts';
 import type { ExportOrderDto } from '@/application/model/dto/ExportOrderDto';
 import type { ExportOrderQuery } from '@/application/model/query/ExportOrderQuery';
 import useDataGrid from '@/framework/util/useDataGrid.ts';
-import useDataEditor from '@/framework/util/useDataEditor.ts';
 import AppGridView from '@/framework/component/AppGridView.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import AppGridParam from '@/framework/component/AppGridParam.vue';
 import AppPage from '@/framework/layout/AppPage.vue';
 import useDataGridParams from '@/framework/util/useDataGridParams.ts';
-import AppEditorWindow from '@/framework/component/AppEditorWindow.vue';
-import AppEditorView from '@/framework/component/AppEditorView.vue';
 import { SystemConsts } from '@/application/common/SystemConsts';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import bizDictionary from '@/application/dictionary/BizDictionary.ts';
 import AppDictSelect from '@/framework/component/AppDictSelect.vue';
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
-import CompanySelect from '@/application/view/support/select/CompanySelect.vue';
-import ShipmentOrderSelect from '@/application/view/support/select/ShipmentOrderSelect.vue';
 
 import ExportOrderEdit from '@/application/view/domain/delivery/ExportOrderEdit.vue';
 import { useOpenById } from '@/framework/util/useOpenById.ts';
-import notifier from '@/framework/util/Notifier.ts';
-import { get } from '@vueuse/core';
-import type { FormInstance } from 'element-plus';
 import AppDateRange from '@/framework/component/AppDateRange.vue';
 
 const requestGrid = useDataGrid<ExportOrderDto>();
 const requestGridParams = useDataGridParams<ExportOrderQuery>({});
 const { id, backToList, openById, onBackToList } = useOpenById();
-const requestCreator = useDataEditor<ExportOrderDto>();
-const CreateFormRef = ref<FormInstance>();
 
 
 
@@ -138,31 +104,9 @@ const queryRequest = async (reset: boolean = false) => {
 };
 
 function handleOpenDetail(row: ExportOrderDto) {
-  if (row?.id) openById(row.id);
-}
-
-function handleCreate() {
-  requestCreator.edit({
-    shipmentOrderId: undefined as unknown as number,
-    sellerId: undefined as unknown as number,
-    deliveryType: undefined,
-  });
-}
-
-async function saveNewRequest() {
-  await get(CreateFormRef)?.validate();
-  try {
-    requestCreator.startWriting();
-    const saved = await exportOrderApi.save(requestCreator.data);
-    requestCreator.close();
-    notifier.messageSuccess('出口单已保存');
-    openById(saved.id!);
-    await queryRequest();
-  } finally {
-    requestCreator.finishWriting();
+    if (row?.id) openById(row.id);
   }
-}
 
-onBackToList(() => queryRequest());
-onMounted(queryRequest);
+  onBackToList(() => queryRequest());
+  onMounted(queryRequest);
 </script>

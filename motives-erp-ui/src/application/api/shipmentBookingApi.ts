@@ -111,6 +111,10 @@ const shipmentBookingApi = {
   arrangeWarehouse(bookingId: number, command: ArrangeWarehouseCommand) {
     return client.post<ShipmentBookingDto>(`shipmentBooking.arrangeWarehouse?bookingId=${bookingId}`, command);
   },
+
+  allocateFees(bookingId: number) {
+    return client.post<void>(`shipmentBooking.allocateFees?id=${bookingId}`);
+  },
 };
 
 export default shipmentBookingApi;

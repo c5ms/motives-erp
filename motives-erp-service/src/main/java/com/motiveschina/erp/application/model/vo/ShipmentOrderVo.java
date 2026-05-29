@@ -1,5 +1,7 @@
 package com.motiveschina.erp.application.model.vo;
 
+import com.motiveschina.erp.domain.core.model.BuyerType;
+import com.motiveschina.erp.domain.core.model.ConsigneeType;
 import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -20,14 +22,47 @@ public class ShipmentOrderVo {
     @Schema(description = "进舱编号")
     private String loadingNo;
 
-    @Schema(description = "客户ID")
-    private Long customerId;
+    @Schema(description = "卖方ID")
+    private Long companyId;
 
-    @Schema(description = "客户简称")
-    private String customerShortName;
+    @Schema(description = "卖方简称")
+    private String companyShortName;
 
-    @Schema(description = "客户全称")
-    private String customerName;
+    @Schema(description = "买方类型")
+    private BuyerType buyerType;
+
+    @Schema(description = "买方客户ID")
+    private Long buyerCustomerId;
+
+    @Schema(description = "买方客户简称")
+    private String buyerCustomerShortName;
+
+    @Schema(description = "买方主体ID")
+    private Long buyerCompanyId;
+
+    @Schema(description = "买方主体简称")
+    private String buyerCompanyShortName;
+
+    @Schema(description = "买方工厂ID")
+    private Long buyerFactoryId;
+
+    @Schema(description = "买方工厂名称")
+    private String buyerFactoryName;
+
+    @Schema(description = "收货方类型")
+    private ConsigneeType consigneeType;
+
+    @Schema(description = "收货方客户ID")
+    private Long consigneeCustomerId;
+
+    @Schema(description = "收货方客户简称")
+    private String consigneeCustomerShortName;
+
+    @Schema(description = "收货方工厂ID")
+    private Long consigneeFactoryId;
+
+    @Schema(description = "收货方工厂名称")
+    private String consigneeFactoryName;
 
     @Schema(description = "货物类型")
     private GoodType goodType;
@@ -46,15 +81,6 @@ public class ShipmentOrderVo {
 
     @Schema(description = "运输方式")
     private String transportType;
-
-    @Schema(description = "收货人")
-    private String consignee;
-
-    @Schema(description = "收料工厂ID")
-    private Long receiveFactoryId;
-
-    @Schema(description = "收料工厂名称")
-    private String receiveFactoryName;
 
     @Schema(description = "箱型")
     private String containerType;

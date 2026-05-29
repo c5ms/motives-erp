@@ -107,10 +107,6 @@ const exportOrderApi = {
     return client.post<ExportOrderDto>(`exportOrder.completeCustoms?orderId=${orderId}`);
   },
 
-  allocateFees(id: number) {
-    return client.post(`exportOrder.allocateFees?id=${id}`);
-  },
-
   generateDocuments(orderId: number) {
     return client.get<ExportDocumentsDto>(`exportOrder.generateDocuments?orderId=${orderId}`);
   },

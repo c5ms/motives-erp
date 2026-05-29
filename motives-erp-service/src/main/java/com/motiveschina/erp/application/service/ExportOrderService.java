@@ -111,36 +111,8 @@ public class ExportOrderService {
 
     @Transactional(rollbackFor = Exception.class)
     public ExportOrderDto save(ExportOrderDto dto) {
-        var order = Optional.ofNullable(dto.getId())
-            .map(shipmentOrderRepository::require)
-            .orElseGet(ExportOrder::new);
-
-        if (order.isNew()) {
-            AssertionUtils.must(dto.getSellerId() != null, "往来账户必填");
-            AssertionUtils.must(dto.getDeliveryType() != null, "货物类型必填");
-            AssertionUtils.must(dto.getShipmentOrderId() != null, "出货单必填");
-            ShipmentOrder shipmentOrder = exportShipmentOrderRepository.require(dto.getShipmentOrderId());
-            AssertionUtils.must(
-                shipmentOrder.getStatus() == ShipmentOrderStatus.EFFECTIVE,
-                "只有生效状态的出货单才能创建出口单"
-            );
-            // 规则：一个 ShipmentOrder 只能创建一个 ExportOrder
-            var existingExportOrders = shipmentOrderRepository.findByShipmentOrderId(shipmentOrder.getId());
-            AssertionUtils.must(existingExportOrders.isEmpty(), "该出货单已存在出口单，不能重复创建");
-
-            order.setCustomer(shipmentOrder.getBuyerCustomer());
-            order.setSeller(companyRepository.require(dto.getSellerId()));
-            order.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_SHIPMENT_ORDER));
-            order.setGoodType(dto.getDeliveryType());
-            order.setStatus(ExportOrderStatus.DRAFT);
-            order.setShipmentOrder(shipmentOrder);
-
-            // 同步更新出货单的出口进展
-            shipmentOrder.updateExportProgress(ExportProgress.PENDING);
-            exportShipmentOrderRepository.save(shipmentOrder);
-        } else {
-            AssertionUtils.must(order.getStatus() == ExportOrderStatus.DRAFT, "仅草稿可修改");
-        }
+        var order = shipmentOrderRepository.require(dto.getId());
+        AssertionUtils.must(order.getStatus() == ExportOrderStatus.DRAFT, "仅草稿可修改");
 
         order.setCustomsDate(dto.getCustomsDate());
         order.setCustomMaster(dto.getCustomMaster());
@@ -158,16 +130,6 @@ public class ExportOrderService {
         order.determineBusinessMode();
 
         var saved = shipmentOrderRepository.save(order);
-
-        // 规则：创建 ExportOrder 时，批量设置所有 MaterialShipment 的 exportOrderId
-        if (dto.getId() == null && saved.getShipmentOrder() != null) {
-            var materialShipments = materialShipmentRepository.findByShipmentOrderId(saved.getShipmentOrder().getId());
-            for (var shipment : materialShipments) {
-                shipment.setExportOrderId(saved.getId());
-            }
-            materialShipmentRepository.saveAll(materialShipments);
-        }
-
         return shipmentOrderConverter.toDto(saved);
     }
 
@@ -693,15 +655,6 @@ public class ExportOrderService {
         }
 
         return shipmentOrderConverter.toDto(shipmentOrderRepository.save(order));
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public void allocateFees(Long exportOrderId) {
-        var exportOrder = shipmentOrderRepository.require(exportOrderId);
-        AssertionUtils.must(exportOrder.getShipmentOrder() != null, "未关联出货单，无法分摊费用");
-        AssertionUtils.must(exportOrder.getShipmentOrder().getBooking() != null, "出货单未关联订舱单，无法分摊费用");
-        AssertionUtils.must(exportOrder.getStatus() == ExportOrderStatus.DRAFT, "只有草稿状态可执行费用分摊");
-        shipmentFeeAllocator.allocate(exportOrder);
     }
 
     @Transactional(readOnly = true)

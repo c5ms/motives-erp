@@ -51,18 +51,28 @@ public class ExportOrderConverter {
         vo.setId(shipmentOrder.getId());
         vo.setNo(shipmentOrder.getNo() != null ? shipmentOrder.getNo().toString() : null);
         vo.setLoadingNo(shipmentOrder.getLoadingNo());
-        vo.setCustomerId(shipmentOrder.getBuyerCustomer() != null ? shipmentOrder.getBuyerCustomer().getId() : null);
-        vo.setCustomerShortName(shipmentOrder.getBuyerCustomer() != null ? shipmentOrder.getBuyerCustomer().getShortName() : null);
-        vo.setCustomerName(shipmentOrder.getBuyerCustomer() != null ? shipmentOrder.getBuyerCustomer().getName() : null);
+        vo.setCompanyId(shipmentOrder.getCompany() != null ? shipmentOrder.getCompany().getId() : null);
+        vo.setCompanyShortName(shipmentOrder.getCompany() != null ? shipmentOrder.getCompany().getShortName() : null);
+        vo.setBuyerType(shipmentOrder.getBuyerType());
+        vo.setBuyerCustomerId(shipmentOrder.getBuyerCustomer() != null ? shipmentOrder.getBuyerCustomer().getId() : null);
+        vo.setBuyerCustomerShortName(shipmentOrder.getBuyerCustomer() != null ? shipmentOrder.getBuyerCustomer().getShortName() : null);
+        vo.setBuyerCompanyId(shipmentOrder.getBuyerCompany() != null ? shipmentOrder.getBuyerCompany().getId() : null);
+        vo.setBuyerCompanyShortName(shipmentOrder.getBuyerCompany() != null ? shipmentOrder.getBuyerCompany().getShortName() : null);
+        vo.setBuyerFactoryId(shipmentOrder.getBuyerFactory() != null ? shipmentOrder.getBuyerFactory().getId() : null);
+        vo.setBuyerFactoryName(shipmentOrder.getBuyerFactory() != null ? shipmentOrder.getBuyerFactory().getName() : null);
+        vo.setConsigneeType(shipmentOrder.getConsigneeType());
+        vo.setConsigneeCustomerId(shipmentOrder.getConsigneeCustomer() != null ? shipmentOrder.getConsigneeCustomer().getId() : null);
+        vo.setConsigneeCustomerShortName(shipmentOrder.getConsigneeCustomer() != null ? shipmentOrder.getConsigneeCustomer().getShortName() : null);
+        vo.setConsigneeFactoryId(shipmentOrder.getConsigneeFactory() != null ? shipmentOrder.getConsigneeFactory().getId() : null);
+        vo.setConsigneeFactoryName(shipmentOrder.getConsigneeFactory() != null ? shipmentOrder.getConsigneeFactory().getName() : null);
+        vo.setGoodType(shipmentOrder.getGoodType());
         vo.setInvoiceNo(shipmentOrder.getInvoiceNo());
-        vo.setReceiveFactoryId(shipmentOrder.getConsigneeFactory() != null ? shipmentOrder.getConsigneeFactory().getId() : null);
-        vo.setReceiveFactoryName(shipmentOrder.getConsigneeFactory() != null ? shipmentOrder.getConsigneeFactory().getName() : null);
+        vo.setDeliveryDate(shipmentOrder.getDeliveryDate());
+        vo.setStatus(shipmentOrder.getStatus());
         if (booking != null) {
-            vo.setDeliveryDate(shipmentOrder != null ? shipmentOrder.getDeliveryDate() : null);
             vo.setPortOfLoading(booking.getPortOfLoading());
             vo.setPortOfDestination(booking.getPortOfDestination());
             vo.setTransportType(booking.getTransportType());
-            vo.setConsignee(booking.getConsignee());
             vo.setContainerType(booking.getContainerType());
             vo.setContainerQuantity(booking.getContainerQuantity());
         }

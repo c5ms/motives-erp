@@ -3,7 +3,7 @@
     <hero-header :title="detail.data?.no">
       <template #meta>
         <div class="space-x-1">
-          <span>{{ detail.data?.companyVo?.shortName ?? detail.data?.companyVo?.name ?? '-' }}</span>
+          <span>{{ detail.data?.companyShortName ?? '-' }}</span>
           <span>·</span>
           <span>{{ SysDictionary.BusinessMode.findLabel(detail.data?.businessMode) }}</span>
           <span>·</span>

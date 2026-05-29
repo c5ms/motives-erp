@@ -2,6 +2,7 @@
   <app-panel :icon="Money" title="订舱费用">
     <template #buttons>
       <el-button :disabled="!canEdit" :icon="Plus" type="primary" @click="handleAdd()">新增</el-button>
+      <el-button v-if="canAllocateFees" :icon="Coin" :loading="isAllocating" type="warning" @click="handleAllocateFees">费用分摊</el-button>
       <el-button v-if="isAnyEditing" :icon="Check" :loading="loading.isLoading" type="success" @click="saveAll()">保存</el-button>
       <el-button v-if="isAnyEditing" :icon="Back" :loading="loading.isLoading" type="primary" @click="cancelEdit()">取消</el-button>
     </template>
@@ -55,8 +56,8 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, watch } from 'vue';
-import { Back, Check, Delete, Money, Plus } from '@element-plus/icons-vue';
+import { computed, ref, watch } from 'vue';
+import { Back, Check, Coin, Delete, Money, Plus } from '@element-plus/icons-vue';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import bizDictionary from '@/application/dictionary/BizDictionary.ts';
 import AppPanel from '@/framework/component/AppPanel.vue';
@@ -80,8 +81,13 @@ const props = defineProps<{
 const emits = defineEmits<{ (e: 'updated', updated?: ShipmentBookingDto): void }>();
 
 const loading = useLoading();
+const isAllocating = ref(false);
 
 const canEdit = computed(() => !!props.booking?.$action?.editFees);
+const canAllocateFees = computed(() => {
+  const status = props.booking?.status;
+  return (status === 'BOOKING' || status === 'BOOKED') && props.booking?.feeAllocationMethod;
+});
 
 const {
   markChanged,
@@ -133,10 +139,25 @@ function handleRowDblClick(row: EditableItem<ShipmentFeeDto>) {
 }
 
 function getRowClass({ row }: { row: EditableItem<ShipmentFeeDto> }) {
-  return row.isDeleted ? 'text-gray-300 line-through' : '';
-}
+    return row.isDeleted ? 'text-gray-300 line-through' : '';
+  }
 
-async function saveAll() {
+  async function handleAllocateFees() {
+    if (!props.booking?.id) return;
+    try {
+      await notifier.messageConfirm('确认分摊费用？将根据分摊方式计算各出运明细的运输成本。');
+      isAllocating.value = true;
+      await shipmentBookingApi.allocateFees(props.booking.id);
+      notifier.messageSuccess('费用分摊完成');
+      emits('updated');
+    } catch (e) {
+      notifier.messageError((e as Error)?.message || '费用分摊失败');
+    } finally {
+      isAllocating.value = false;
+    }
+  }
+
+  async function saveAll() {
   if (!props.booking?.id) return;
 
   const validItems = editableItems.filter((e: EditableItem<ShipmentFeeDto>) => !e.isDeleted);

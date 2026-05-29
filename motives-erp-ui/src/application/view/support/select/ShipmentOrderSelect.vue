@@ -102,15 +102,15 @@ const select = (shipmentOrder: ShipmentOrderDto | null) => {
   }
   modelValue.value = shipmentOrder.id;
   selected.value = shipmentOrder;
-  display.value = `${shipmentOrder.no} - ${shipmentOrder.loadingNo} (${shipmentOrder.companyVo?.shortName || '-'})`;
+  display.value = `${shipmentOrder.no} - ${shipmentOrder.loadingNo} (${shipmentOrder.companyShortName || '-'})`;
   emits('select', shipmentOrder);
 };
 
 const getBuyerName = (row: ShipmentOrderDto): string => {
   if (!row.buyerType) return '-';
-  if (row.buyerType === 'CUSTOMER') return row.buyerCustomerVo?.shortName || '-';
-  if (row.buyerType === 'COMPANY') return row.buyerCompanyVo?.name || '-';
-  if (row.buyerType === 'FACTORY') return row.buyerFactoryVo?.name || '-';
+  if (row.buyerType === 'CUSTOMER') return row.buyerCustomerShortName || '-';
+  if (row.buyerType === 'COMPANY') return row.buyerCompanyShortName || '-';
+  if (row.buyerType === 'FACTORY') return row.buyerFactoryName || '-';
   return '-';
 };
 

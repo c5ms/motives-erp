@@ -92,14 +92,14 @@ public class LogisticsSettlementConverter {
             ShipmentOrder.Fields.consigneeCustomer,
             ShipmentOrder.Fields.consigneeFactory);
 
-        vo.setCustomerId(Optional.ofNullable(b.getBuyerCustomer())
+        vo.setBuyerCustomerId(Optional.ofNullable(b.getBuyerCustomer())
             .map(DomainRoot::getId).orElse(null));
-        vo.setCustomerName(Optional.ofNullable(b.getBuyerCustomer())
-            .map(Customer::getName).orElse(null));
+        vo.setBuyerCustomerShortName(Optional.ofNullable(b.getBuyerCustomer())
+            .map(Customer::getShortName).orElse(null));
 
-        vo.setReceiveFactoryId(Optional.ofNullable(b.getConsigneeFactory())
+        vo.setConsigneeFactoryId(Optional.ofNullable(b.getConsigneeFactory())
             .map(DomainRoot::getId).orElse(null));
-        vo.setReceiveFactoryName(Optional.ofNullable(b.getConsigneeFactory())
+        vo.setConsigneeFactoryName(Optional.ofNullable(b.getConsigneeFactory())
             .map(Factory::getName).orElse(null));
 
         return vo;

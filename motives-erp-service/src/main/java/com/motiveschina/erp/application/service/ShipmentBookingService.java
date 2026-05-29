@@ -12,6 +12,7 @@ import com.motiveschina.erp.application.model.dto.ShipmentBookingDto;
 import com.motiveschina.erp.application.model.dto.ShipmentFeeDto;
 import com.motiveschina.erp.application.model.dto.ShipmentOrderDto;
 import com.motiveschina.erp.application.model.query.ShipmentBookingQuery;
+import com.motiveschina.erp.application.service.support.ShipmentFeeAllocator;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.shipment.logistics.MaterialPacking;
 import com.motiveschina.erp.domain.shipment.logistics.MaterialPackingRepository;
@@ -54,6 +55,7 @@ public class ShipmentBookingService {
     private final ShipmentBookingConverter shipmentBookingConverter;
     private final ShipmentFeeConverter shipmentFeeConverter;
     private final ShipmentOrderConverter shipmentOrderConverter;
+    private final ShipmentFeeAllocator shipmentFeeAllocator;
 
     @Transactional(readOnly = true)
     public Page<ShipmentBookingDto> query(ShipmentBookingQuery query, Pageable pageable) {
@@ -617,5 +619,17 @@ public class ShipmentBookingService {
         });
 
         return shipmentBookingConverter.toDto(booking);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void allocateFees(Long bookingId) {
+        var booking = shipmentBookingRepository.require(bookingId);
+        AssertionUtils.must(
+            booking.getStatus() == ShipmentBookingStatus.BOOKING
+                || booking.getStatus() == ShipmentBookingStatus.BOOKED,
+            "仅订舱中和已订舱可执行费用分摊"
+        );
+        AssertionUtils.must(booking.getFeeAllocationMethod() != null, "未设置费用分摊方式，无法分摊费用");
+        shipmentFeeAllocator.allocate(booking);
     }
 }

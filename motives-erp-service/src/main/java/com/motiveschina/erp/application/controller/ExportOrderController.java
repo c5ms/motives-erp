@@ -41,15 +41,15 @@ public class ExportOrderController {
         return exportOrderService.getById(id);
     }
 
-    @Operation(summary = "分页查询出口单")
+@Operation(summary = "分页查询出口单")
     @GetMapping("exportOrder.query")
     public PageResult<ExportOrderDto> query(@ParameterObject ExportOrderQuery query,
-                                                @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+                                                 @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         var page = exportOrderService.query(query, pageable);
         return PageResult.of(page.getContent(), page.getTotalElements());
     }
 
-    @Operation(summary = "保存出口单（新建或更新，不含走货计划）")
+    @Operation(summary = "更新出口单基本信息（仅草稿可修改）")
     @PostMapping("exportOrder.save")
     public ExportOrderDto save(@RequestBody ExportOrderDto dto) {
         return exportOrderService.save(dto);
@@ -166,12 +166,6 @@ public class ExportOrderController {
     @PostMapping("exportOrder.updateMaterialShipments")
     public void updateMaterialShipments(@Parameter(description = "出口单ID") @RequestParam Long orderId, @RequestBody List<UpdateMaterialShipmentCommand> commands) {
         exportOrderService.updateMaterialShipments(orderId, commands);
-    }
-
-    @Operation(summary = "费用分摊")
-    @PostMapping("exportOrder.allocateFees")
-    public void allocateFees(@Parameter(description = "出口单ID") @RequestParam Long id) {
-        exportOrderService.allocateFees(id);
     }
 
     @Operation(summary = "生成报关单据")
