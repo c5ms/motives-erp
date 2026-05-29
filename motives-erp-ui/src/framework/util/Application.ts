@@ -98,9 +98,9 @@ export class Application {
     const routes: RouteRecordRaw[] = [];
 
     const processMenu = (parent: Menu, menu: Menu) => {
-      if (menu.path && menu.component) {
+      if (menu.name && menu.component) {
         routes.push({
-          path: menu.path,
+          path: '/' + menu.name,
           name: menu.name,
           props: true,
           component: menu.component,

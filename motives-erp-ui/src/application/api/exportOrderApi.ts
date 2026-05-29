@@ -1,5 +1,6 @@
 import client from '@/framework/util/apiClient.ts';
 import type { ExportOrderDto } from '@/application/model/dto/ExportOrderDto';
+import type { ExportDocumentsDto } from '@/application/model/dto/ExportDocumentsDto';
 import type { ExportOrderQuery } from '@/application/model/query/ExportOrderQuery';
 import type { BulkCostDto } from '@/application/model/dto/BulkCostDto.ts';
 import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto.ts';
@@ -108,6 +109,14 @@ const exportOrderApi = {
 
   allocateFees(id: number) {
     return client.post(`exportOrder.allocateFees?id=${id}`);
+  },
+
+  generateDocuments(orderId: number) {
+    return client.get<ExportDocumentsDto>(`exportOrder.generateDocuments?orderId=${orderId}`);
+  },
+
+  exportDocuments(orderId: number) {
+    return client.download(`exportOrder.exportDocuments?orderId=${orderId}`);
   },
 };
 

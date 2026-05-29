@@ -16,6 +16,7 @@ import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipmentStatus;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.framework.web.Download;
 
 import java.math.BigDecimal;
 
@@ -79,6 +80,7 @@ public class ExportOrderService {
     private final LedgerManager ledgerManager;
     private final ProfitManager profitManager;
     private final ShipmentFeeAllocator shipmentFeeAllocator;
+    private final ExportGenerator exportGenerator;
 
     @Transactional(readOnly = true)
     public Page<ExportOrderDto> query(ExportOrderQuery query, Pageable pageable) {
@@ -700,5 +702,34 @@ public class ExportOrderService {
         AssertionUtils.must(exportOrder.getShipmentOrder().getBooking() != null, "出货单未关联订舱单，无法分摊费用");
         AssertionUtils.must(exportOrder.getStatus() == ExportOrderStatus.DRAFT, "只有草稿状态可执行费用分摊");
         shipmentFeeAllocator.allocate(exportOrder);
+    }
+
+    @Transactional(readOnly = true)
+    public ExportDocumentsDto generateDocuments(Long orderId) {
+        var exportOrder = shipmentOrderRepository.require(orderId);
+        AssertionUtils.must(exportOrder.getShipmentOrder() != null, "未关联出货单，无法生成报关单据");
+
+        var shipmentOrder = exportOrder.getShipmentOrder();
+
+        var documents = new ExportDocumentsDto();
+        documents.setInvoice(exportGenerator.generateExportInvoice(shipmentOrder));
+        documents.setPackingList(exportGenerator.generateExportPackingList(shipmentOrder));
+        documents.setContract(exportGenerator.generateExportContract(shipmentOrder));
+        documents.setDeclaration(exportGenerator.generateExportDeclaration(shipmentOrder));
+
+        return documents;
+    }
+
+    @Transactional(readOnly = true)
+    public Download exportDocuments(Long orderId) throws java.io.IOException {
+        var exportOrder = shipmentOrderRepository.require(orderId);
+        AssertionUtils.must(exportOrder.getShipmentOrder() != null, "未关联出货单，无法导出报关单据");
+
+        var shipmentOrder = exportOrder.getShipmentOrder();
+        var workbook = exportGenerator.generateExportExcel(shipmentOrder);
+
+        var filename = "出口单据_" + (exportOrder.getNo() != null ? exportOrder.getNo().toString() : orderId) + ".xlsx";
+
+        return Download.of(filename, os -> workbook.write(os));
     }
 }

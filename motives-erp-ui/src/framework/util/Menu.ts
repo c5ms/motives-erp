@@ -5,7 +5,6 @@ import { Permission } from '@/framework/util/Security.ts';
  */
 export default interface Menu {
   name?: string;
-  path?: string;
   label?: string;
   openMode?: 'iframe' | 'blank' | 'component';
   url?: string | null;

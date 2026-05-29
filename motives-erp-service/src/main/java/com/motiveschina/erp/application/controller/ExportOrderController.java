@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
+import com.motiveschina.erp.application.model.dto.ExportDocumentsDto;
 import com.motiveschina.erp.application.model.dto.ExportOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialBatchDto;
 import com.motiveschina.erp.application.model.dto.MaterialDto;
@@ -171,5 +172,17 @@ public class ExportOrderController {
     @PostMapping("exportOrder.allocateFees")
     public void allocateFees(@Parameter(description = "出口单ID") @RequestParam Long id) {
         exportOrderService.allocateFees(id);
+    }
+
+    @Operation(summary = "生成报关单据")
+    @GetMapping("exportOrder.generateDocuments")
+    public ExportDocumentsDto generateDocuments(@Parameter(description = "出口单ID") @RequestParam Long orderId) {
+        return exportOrderService.generateDocuments(orderId);
+    }
+
+    @Operation(summary = "导出报关单据Excel")
+    @GetMapping("exportOrder.exportDocuments")
+    public Download exportDocuments(@Parameter(description = "出口单ID") @RequestParam Long orderId) throws IOException {
+        return exportOrderService.exportDocuments(orderId);
     }
 }

@@ -11,13 +11,6 @@ public interface Permissions {
 
 
     // ==================== 大货 (Bulk) ====================
-    Permission BULK_ORDER_CREATE = Permission.of("大货订单", "bulkOrder.create", "创建");
-    Permission BULK_ORDER_EDIT = Permission.of("大货订单", "bulkOrder.edit", "编辑");
-    Permission BULK_ORDER_DELETE = Permission.of("大货订单", "bulkOrder.edit", "删除");
     Permission BULK_ORDER_QUERY = Permission.of("大货订单", "bulkOrder.query", "查询");
-    Permission BULK_ORDER_SUBMIT = Permission.of("大货订单", "bulkOrder.submit", "提交");
-
-    Permission BULK_SHIPMENT_CREATE = Permission.of("走货计划", "bulkShipment.create", "创建");
-    Permission BULK_SHIPMENT_EDIT = Permission.of("走货计划", "bulkShipment.edit", "编辑");
 
 }
