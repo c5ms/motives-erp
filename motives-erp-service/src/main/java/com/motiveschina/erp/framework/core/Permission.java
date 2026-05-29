@@ -1,10 +1,10 @@
-package com.motiveschina.erp.framework.security;
+package com.motiveschina.erp.framework.core;
 
 import lombok.Data;
 
 /**
  * 功能权限抽象
- * 
+ *
  * Permission 定义功能权限的结构：
  * - group: 权限分组（如 "大货订单"）
  * - code: 权限代码（如 "bulkOrder.create"），存储于 Role.permissions

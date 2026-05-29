@@ -16,7 +16,7 @@ import com.motiveschina.erp.domain.sys.user.position.PurchasePosition;
 import com.motiveschina.erp.domain.sys.user.position.PurchasePositionRepository;
 import com.motiveschina.erp.domain.sys.user.position.UserPurchaseResponsibility;
 import com.motiveschina.erp.domain.sys.user.position.UserPurchaseResponsibilityRepository;
-import com.motiveschina.erp.framework.security.Permission;
+import com.motiveschina.erp.framework.core.Permission;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
