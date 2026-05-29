@@ -297,7 +297,7 @@ const handleCreateBom = (bulkOrder: BulkOrderDto) => {
     customerId: bulkOrder.customer?.id,
     styleId: bulkOrder.styleId,
   });
-  router.push({ name: SystemPages.bulk_plan_mgr });
+  router.push({ name: SystemPages.BulkBomMgr });
 };
 
 const handleCreateBudget = (bulkOrder: BulkOrderDto) => {
@@ -309,7 +309,7 @@ const handleCreateBudget = (bulkOrder: BulkOrderDto) => {
     customerId: bulkOrder.customer?.id,
     styleId: bulkOrder.styleId,
   });
-  router.push({ name: SystemPages.bulk_budget_mgr });
+  router.push({ name: SystemPages.BulkBudgetMgr });
 };
 
 const handleCreateVasBom = (bulkOrder: BulkOrderDto) => {
@@ -321,7 +321,7 @@ const handleCreateVasBom = (bulkOrder: BulkOrderDto) => {
     customerId: bulkOrder.customer?.id,
     styleId: bulkOrder.styleId,
   });
-  router.push({ name: SystemPages.vas_bom_mgr });
+  router.push({ name: SystemPages.VasBomMgr });
 };
 
 onBackToList(() => queryBulkOrder());

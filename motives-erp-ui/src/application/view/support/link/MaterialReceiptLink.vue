@@ -16,6 +16,6 @@ const props = defineProps<{
 const router = useRouter();
 
 const handleClick = () => {
-  router.push({ name: SystemPages.material_receipt_mgr, query: { id: props.id } });
+  router.push({ name: SystemPages.MaterialReceiptMgr, query: { id: props.id } });
 };
 </script>

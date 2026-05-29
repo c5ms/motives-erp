@@ -18,7 +18,7 @@ const router = useRouter();
 const handleOpen = () => {
   if (props.settlementId) {
     router.push({
-      name: SystemPages.purchase_settlement_mgr,
+      name: SystemPages.PurchaseSettlementMgr,
       query: { id: props.settlementId },
     });
   }

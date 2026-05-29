@@ -216,7 +216,7 @@ const handleCreateContract = (purchaseSchedule: PurchaseScheduleDto) => {
     isCustomerSpecified: purchaseSchedule.isCustomerSpecified,
     scheduleId: purchaseSchedule.id,
   });
-  router.push({ name: SystemPages.purchase_contract_mgr });
+  router.push({ name: SystemPages.PurchaseOrderMgr });
 };
 
 const handleCreateTransferOrder = (transferSchedule: MaterialTransferScheduleDto) => {
@@ -225,7 +225,7 @@ const handleCreateTransferOrder = (transferSchedule: MaterialTransferScheduleDto
     receiveFactoryId: transferSchedule.receiveFactoryId ?? transferSchedule.receiveFactory?.id,
     scheduleId: transferSchedule.id,
   });
-  router.push({ name: SystemPages.stock_transfer_order_mgr });
+  router.push({ name: SystemPages.StockTransferOrderMgr });
 };
 
 onMounted(async () => {

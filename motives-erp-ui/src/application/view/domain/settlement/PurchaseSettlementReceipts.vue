@@ -15,7 +15,7 @@
     <el-table v-if="receipts.length" :data="receipts" border empty-text="暂无收料单" row-key="id" show-overflow-tooltip size="small">
       <el-table-column label="收料单号" width="140">
         <template #default="{ row }">
-          <router-link :to="{ name: SystemPages.material_receipt_mgr, query: { id: row.id } }" class="text-blue-600 hover:underline">
+          <router-link :to="{ name: SystemPages.MaterialReceiptMgr, query: { id: row.id } }" class="text-blue-600 hover:underline">
             {{ row.no }}
           </router-link>
         </template>

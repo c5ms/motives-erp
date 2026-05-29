@@ -128,7 +128,7 @@ const batchGridParams = useDataGridParams<MaterialBatchQuery>({})
 
 const openMaterialReceipt = (row: MaterialBatchDto) => {
   if (!row.materialReceiptId) return
-  router.push({ name: SystemPages.material_receipt_mgr, query: { id: row.materialReceiptId } })
+  router.push({ name: SystemPages.MaterialReceiptMgr, query: { id: row.materialReceiptId } })
 }
 
 const queryBatch = async (reset = false) => {

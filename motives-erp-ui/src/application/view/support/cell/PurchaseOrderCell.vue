@@ -25,6 +25,6 @@ const props = defineProps<{
 }>();
 
 const handleEditContract = () => {
-  router.push({ name: SystemPages.purchase_contract_mgr, query: { id: props.contract?.id } });
+  router.push({ name: SystemPages.PurchaseOrderMgr, query: { id: props.contract?.id } });
 };
 </script>

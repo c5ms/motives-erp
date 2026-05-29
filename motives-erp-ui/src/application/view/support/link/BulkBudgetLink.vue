@@ -19,7 +19,7 @@ const router = useRouter();
 const handleOpenBudget = () => {
   if (props.id) {
     router.push({
-      name: SystemPages.bulk_budget_mgr,
+      name: SystemPages.BulkBudgetMgr,
       query: { id: props.id },
     });
   }

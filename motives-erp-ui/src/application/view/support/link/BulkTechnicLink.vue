@@ -19,7 +19,7 @@ const router = useRouter();
 const handleOpenBulkTechnic = () => {
   if (props.id) {
     router.push({
-      name: SystemPages.bulk_technic_mgr,
+      name: SystemPages.BulkTechnicMgr,
       query: { id: props.id },
     });
   }

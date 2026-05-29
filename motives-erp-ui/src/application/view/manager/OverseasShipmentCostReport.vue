@@ -234,7 +234,7 @@ const getCompanyCost = (row: OverseasShipmentCostReportItemDto, companyId: any, 
 
 const handleOpenCost = (row: OverseasShipmentCostReportItemDto) => {
   if (row.shipmentCostId) {
-    router.push({ name: SystemPages.bulk_shipment_cost_mgr, query: { id: row.shipmentCostId } })
+    router.push({ name: SystemPages.BulkCostMgr, query: { id: row.shipmentCostId } })
   }
 }
 

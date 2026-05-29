@@ -212,7 +212,7 @@ const handleCreateContract = (schedule: ProductionScheduleDto) => {
     currency: schedule.currency,
     scheduleId: schedule.id,
   });
-  router.push({ name: SystemPages.production_contract_mgr });
+  router.push({ name: SystemPages.ProductionContractMgr });
 };
 
 const handleCreateMaterialReturn = async (row: ProductionScheduleDto) => {
@@ -222,7 +222,7 @@ const handleCreateMaterialReturn = async (row: ProductionScheduleDto) => {
     const returnDoc = await productionMaterialReturnApi.create({ productionScheduleId: row.id });
     await querySchedules();
     Notifier.messageSuccess('核料单已创建');
-    await router.push({ name: SystemPages.production_material_return_mgr, query: { id: returnDoc.id } });
+    await router.push({ name: SystemPages.ProductionMaterialReturnMgr, query: { id: returnDoc.id } });
   } finally {
     scheduleGrid.finishLoading();
   }

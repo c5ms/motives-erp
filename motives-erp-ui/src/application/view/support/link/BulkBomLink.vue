@@ -19,7 +19,7 @@ const router = useRouter();
 const handleOpenPlan = () => {
   if (props.id) {
     router.push({
-      name: SystemPages.bulk_plan_mgr,
+      name: SystemPages.BulkBomMgr,
       query: { id: props.id },
     });
   }

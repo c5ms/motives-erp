@@ -222,6 +222,6 @@ const handleCreateContract = (purchaseSchedule: PurchaseScheduleDto) => {
     paymentMethod: purchaseSchedule.supplier?.paymentMethod,
     paymentTerm: purchaseSchedule.supplier?.paymentTerm,
   });
-  router.push({ name: SystemPages.purchase_contract_mgr });
+  router.push({ name: SystemPages.PurchaseOrderMgr });
 };
 </script>
