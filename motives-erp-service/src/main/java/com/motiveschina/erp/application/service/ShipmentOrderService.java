@@ -451,7 +451,7 @@ var materialShipments = materialShipmentRepository.findByExportOrderId(exportOrd
         exportOrder.setShipmentOrder(shipmentOrder);
         exportOrder.setCustomer(shipmentOrder.getBuyerCustomer());
         exportOrder.setSeller(shipmentOrder.getCompany());
-        exportOrder.setIncoterms(shipmentOrder.getIncoterms());
+        exportOrder.setIncoterms(shipmentOrder.getIncoterms() != null ? shipmentOrder.getIncoterms().name() : null);
         exportOrder.setRemark(command.getRemark());
         exportOrder.determineBusinessMode();
 
