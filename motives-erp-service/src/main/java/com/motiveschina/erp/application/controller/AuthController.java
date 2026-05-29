@@ -43,8 +43,7 @@ public class AuthController {
     @GetMapping("auth.loginByDingDing")
     public LoginResult loginByDingDing(@RequestParam String authCode, HttpServletRequest request, HttpServletResponse response) throws Exception {
         try {
-            var authentication = dingUserService.authorize(authCode);
-            authService.login(authentication, request, response);
+           authService.login(authCode,request,response);
             return LoginResult.ok();
         } catch (TeaException e) {
             throw BusinessException.of(e.getMessage());

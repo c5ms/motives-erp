@@ -12,6 +12,7 @@ import com.motiveschina.erp.application.infra.DingClient;
 import com.motiveschina.erp.application.model.dto.DingUserDto;
 import com.motiveschina.erp.application.model.dto.DingUserImportDto;
 import com.motiveschina.erp.application.model.query.DingUserQuery;
+import com.motiveschina.erp.application.service.support.DingUserSyncer;
 import com.motiveschina.erp.domain.sys.user.identity.DingDept;
 import com.motiveschina.erp.domain.sys.user.identity.DingDeptRepository;
 import com.motiveschina.erp.domain.sys.user.identity.DingUser;
@@ -55,33 +56,19 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class DingUserService {
     private final DingClient dingClient;
-    private final AuthenticationProvider authenticationProvider;
     private final DingUserRepository dingUserRepository;
     private final DingDeptRepository dingDeptRepository;
     private final UserRoleRepository userRoleRepository;
     private final UserPurchaseResponsibilityRepository userPurchaseResponsibilityRepository;
     private final PurchasePositionRepository purchasePositionRepository;
     private final DingUserConvertor dingUserConvertor;
-
-    @Transactional(rollbackFor = Exception.class)
-    public Authentication authorize(String authCode) throws Exception {
-        var token = dingClient.getUserTokenForSso(authCode);
-        var ssoUserInfo = dingClient.getUserForSso(token.getAccessToken());
-        var unionIdResponse = dingClient.getUserByUnionId(ssoUserInfo.getUnionId());
-        var getUserResponse = dingClient.getUserByUserId(unionIdResponse.getUserid());
-        var dingUser = syncUser(getUserResponse);
-        dingUser.setLastLoginTime(LocalDateTimeUtil.now());
-        dingUserRepository.save(dingUser);
-        var identification = new Identification(SystemConstants.PRINCIPAL_DING_USER, dingUser.getUserId());
-        var authenticationToken = new IdentificationToken(identification, authCode);
-        return authenticationProvider.authenticate(authenticationToken);
-    }
+    private final DingUserSyncer dingUserSyncer;
 
     @Transactional(rollbackFor = Exception.class)
     public Optional<DingUserDto> syncUserByUserId(String userid) {
         var getUserResponse = dingClient.getUserByUserId(userid);
         if (null != getUserResponse) {
-            var dingUser = syncUser(getUserResponse);
+            var dingUser = dingUserSyncer.syncUser(getUserResponse);
             dingUserRepository.save(dingUser);
             return Optional.ofNullable(dingUserConvertor.toDto(dingUser));
         }
@@ -138,7 +125,7 @@ public class DingUserService {
         for (OapiV2UserListResponse.ListUserResponse listUserResponse : resp.getList()) {
             var tplRsp = new OapiV2UserGetResponse.UserGetResponse();
             BeanUtils.copyProperties(listUserResponse, tplRsp);
-            users.add(syncUser(tplRsp));
+            users.add(dingUserSyncer.syncUser(tplRsp));
         }
         return users;
     }
@@ -259,29 +246,6 @@ public class DingUserService {
         return dingUser;
     }
 
-    private DingUser syncUser(OapiV2UserGetResponse.UserGetResponse resp) {
-        var dingUser = dingUserRepository.findByUserId(resp.getUserid()).orElseGet(DingUser::new);
-        dingUser.setJobNumber(resp.getJobNumber());
-        Optional.ofNullable(resp.getHiredDate())
-            .map(Instant::ofEpochMilli)
-            .map(LocalDateTimeUtil::of)
-            .map(LocalDateTime::toLocalDate)
-            .ifPresent(dingUser::setHiredDate);
-        dingUser.setUserId(resp.getUserid());
-        dingUser.setUnionId(resp.getUnionid());
-        dingUser.setAvatar(resp.getAvatar());
-        dingUser.setName(resp.getName());
-        dingUser.setActive(resp.getActive());
-        dingUser.setEmail(resp.getEmail());
-        dingUser.setMobile(resp.getMobile());
-        dingUser.setTelephone(resp.getTelephone());
-        dingUser.setPosition(resp.getTitle());
-        dingUser.setDeptId(resp.getDeptIdList().get(0));
-        var ext = JSONUtil.parseObj(resp.getExtension());
-        dingUser.setMobile(StringUtils.firstNonBlank(resp.getMobile(), ext.get("小号", String.class)));
-        dingUserRepository.save(dingUser);
-        return dingUser;
-    }
 
     private DingDept syncDeptById(Long deptId) {
         var dept = dingClient.getDeptByDeptId(deptId);

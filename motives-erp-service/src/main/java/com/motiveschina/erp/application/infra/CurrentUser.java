@@ -5,7 +5,6 @@ import com.motiveschina.erp.framework.core.TraceUser;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import org.springframework.lang.NonNull;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -86,11 +85,11 @@ public class CurrentUser implements TraceUser {
     }
 
 
-    void addPurchasePosition(Long positionId) {
+    public void addPurchasePosition(Long positionId) {
         purchasePositions.add(positionId);
     }
 
-    void addPermission(String permission) {
+    public void addPermission(String permission) {
         permissions.add(permission);
     }
 }
