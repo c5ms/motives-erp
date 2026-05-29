@@ -12,7 +12,4 @@ public class SystemGroupQuery {
 
     @Schema(description = "是否启用")
     private Boolean active;
-
-    @Schema(description = "是否自动创建")
-    private Boolean autoCreated;
 }

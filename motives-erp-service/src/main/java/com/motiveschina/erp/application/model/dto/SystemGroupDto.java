@@ -34,9 +34,6 @@ public class SystemGroupDto {
     @Schema(description = "创建人ID", accessMode = Schema.AccessMode.READ_ONLY)
     private Long createdBy;
 
-    @Schema(description = "是否自动创建", accessMode = Schema.AccessMode.READ_ONLY)
-    private Boolean autoCreated;
-
     @Schema(description = "是否启用")
     private Boolean active;
 }

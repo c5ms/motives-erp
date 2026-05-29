@@ -37,7 +37,6 @@ public class SystemGroupService {
         entity.setCode(dto.getCode());
         entity.setName(dto.getName());
         entity.setDeptId(dto.getDeptId());
-        entity.setAutoCreated(dto.getAutoCreated() != null ? dto.getAutoCreated() : false);
         entity.setActive(dto.getActive() != null ? dto.getActive() : true);
 
         systemGroupRepository.save(entity);
@@ -70,7 +69,6 @@ public class SystemGroupService {
         var spec = Specifications.query(SystemGroup.class)
             .and(StringUtils.isNotBlank(query.getName()), (r, q, b) -> b.like(r.get(SystemGroup.Fields.name), "%" + query.getName() + "%"))
             .and(Objects.nonNull(query.getActive()), (r, q, b) -> b.equal(r.get(SystemGroup.Fields.active), query.getActive()))
-            .and(Objects.nonNull(query.getAutoCreated()), (r, q, b) -> b.equal(r.get(SystemGroup.Fields.autoCreated), query.getAutoCreated()))
             .getSpec();
 
         return systemGroupRepository.findAll(spec, pageable).map(systemGroupConverter::toDto);

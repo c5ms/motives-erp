@@ -11,12 +11,6 @@
             <el-option label="禁用" :value="false" />
           </el-select>
         </app-grid-param>
-        <app-grid-param label="是否自动创建">
-          <el-select v-model="params.query.autoCreated" clearable placeholder="全部">
-            <el-option label="自动创建" :value="true" />
-            <el-option label="手动创建" :value="false" />
-          </el-select>
-        </app-grid-param>
       </template>
       <template #title>
         <el-button :icon="Plus" type="primary" @click="handleCreate">新建</el-button>
@@ -35,7 +29,6 @@
               <span v-if="row.dept">{{ row.dept.name }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="是否自动创建" prop="autoCreated" align="center" width="100" :formatter="appGridFormatter.onTrue('自动创建', 'info')" />
           <el-table-column label="是否启用" prop="active" align="center" width="80" :formatter="appGridFormatter.yesOrNo()" />
           <el-table-column label="操作" v-slot="{ row }" align="center" fixed="right" width="130">
             <el-button-group>
@@ -131,7 +124,7 @@ const loadDingDeptList = async () => {
 }
 
 const handleCreate = () => {
-  editor.edit({ active: true, autoCreated: false, deptId: undefined, code: '' })
+  editor.edit({ active: true, deptId: undefined, code: '' })
 }
 
 const handleEdit = async (row: SystemGroupDto) => {

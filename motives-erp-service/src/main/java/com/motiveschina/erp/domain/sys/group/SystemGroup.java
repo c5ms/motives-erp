@@ -45,12 +45,6 @@ public class SystemGroup extends AbstractDomainRoot {
     private Long createdBy;
 
     /**
-     * 是否自动创建
-     */
-    @Column(name = "auto_created")
-    private Boolean autoCreated = false;
-
-    /**
      * 是否启用
      */
     @Column(name = "active")

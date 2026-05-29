@@ -8,6 +8,5 @@ export interface SystemGroupDto {
   deptId?: number;
   dept?: DingDeptVo;
   createdBy?: number;
-  autoCreated?: boolean;
   active?: boolean;
 }
