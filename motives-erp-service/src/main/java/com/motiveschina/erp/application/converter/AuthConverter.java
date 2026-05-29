@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.converter;
 
+import com.motiveschina.erp.application.infra.CurrentUser;
 import com.motiveschina.erp.application.model.dto.AuthedUserDto;
 import com.motiveschina.erp.domain.sys.user.identity.DingDept;
 import com.motiveschina.erp.domain.sys.user.identity.DingDeptRepository;
@@ -7,7 +8,6 @@ import com.motiveschina.erp.domain.sys.user.identity.DingUser;
 import com.motiveschina.erp.domain.sys.user.identity.DingUserRepository;
 import com.motiveschina.erp.domain.sys.user.position.UserPurchaseResponsibility;
 import com.motiveschina.erp.domain.sys.user.position.UserPurchaseResponsibilityRepository;
-import com.motiveschina.erp.framework.security.UserDetails;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -53,7 +53,7 @@ public class AuthConverter {
     /**
      * UserDetails 转 AuthedUserDto
      */
-    public AuthedUserDto toAuthedUserDto(UserDetails userDetails) {
+    public AuthedUserDto toAuthedUserDto(CurrentUser userDetails) {
         if (userDetails.isAnonymous()) {
             return new AuthedUserDto()
                 .setId(-1L)
@@ -62,7 +62,7 @@ public class AuthConverter {
                 .setAnonymous(true);
         }
 
-        var user = dingUserRepository.require(userDetails.getUserId());
+        var user = dingUserRepository.require(userDetails.getId());
         var dto = this.toAuthedUserDto(user);
         dto.setPermissions(userDetails.getPermissions());
         dto.setAnonymous(false);

@@ -68,7 +68,7 @@ public class BulkBudgetReviewHandler implements ReviewHandler<BulkBudget> {
     public List<FormComponentValueVo> toDingForm(BulkBudget budget) {
         List<FormComponentValueVo> formValues = new ArrayList<>();
         formValues.add(DingClient.buildTextComponent(budget.getNo() != null ? budget.getNo().toString() : "", "系统预算编号"));
-        formValues.add(DingClient.buildMultiSelectComponent(List.of(String.valueOf(ServiceUtils.getCurrentUser().getDeptId())), "部门"));
+        formValues.add(DingClient.buildMultiSelectComponent(List.of(String.valueOf(ServiceUtils.getCurrentUser().getDingDeptId())), "部门"));
         formValues.add(DingClient.buildTextComponent(budget.getCustomer() != null ? budget.getCustomer().getShortName() : "", "客户"));
         return formValues;
     }

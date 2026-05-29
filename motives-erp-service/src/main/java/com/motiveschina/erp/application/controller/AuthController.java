@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.controller;
 import cn.hutool.core.util.IdUtil;
 import com.aliyun.tea.TeaException;
 import com.motiveschina.erp.application.converter.AuthConverter;
+import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.model.dto.AuthedUserDto;
 import com.motiveschina.erp.application.model.dto.DIngLoginSettingDto;
 import com.motiveschina.erp.application.model.dto.LoginResult;
@@ -11,8 +12,8 @@ import com.motiveschina.erp.application.service.AutoCreateSystemGroupService;
 import com.motiveschina.erp.application.service.DingUserService;
 import com.motiveschina.erp.application.infra.DingClient;
 import com.motiveschina.erp.framework.core.BusinessException;
-import com.motiveschina.erp.framework.security.AuthenticationService;
-import com.motiveschina.erp.framework.security.UserDetailsReader;
+import com.motiveschina.erp.application.service.AuthService;
+import com.motiveschina.erp.framework.core.TraceUserReader;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -33,8 +34,9 @@ public class AuthController {
     private final DingClient dingClient;
     private final DingUserService dingUserService;
     private final AutoCreateSystemGroupService autoCreateSystemGroupService;
-    private final AuthenticationService authenticationService;
+    private final AuthService authService;
     private final AuthConverter authConverter;
+
 
     @GetMapping("auth.getDingLoginSetting")
     public DIngLoginSettingDto getDingLoginSetting(@RequestParam("redirect") String redirect) {
@@ -49,7 +51,7 @@ public class AuthController {
     public LoginResult loginByDingDing(@RequestParam String authCode, HttpServletRequest request, HttpServletResponse response) throws Exception {
         try {
             var authentication = dingUserService.authorize(authCode);
-            authenticationService.login(authentication, request, response);
+            authService.login(authentication, request, response);
             var userDetails = UserDetailsReader.current();
             autoCreateSystemGroupService.checkAndCreateSystemGroup(userDetails.getUserId());
             return LoginResult.ok();
@@ -62,14 +64,14 @@ public class AuthController {
     @Operation(summary = "登出")
     @PostMapping("auth.logout")
     public void logout(HttpServletRequest request, HttpServletResponse response) {
-        authenticationService.logout(request, response);
+        authService.logout(request, response);
     }
 
 
     @Operation(summary = "获取当前用户")
     @GetMapping("auth.current")
     public AuthedUserDto current() {
-        var userDetails = UserDetailsReader.current();
+        var userDetails = ServiceUtils.getCurrentUser();
         return authConverter.toAuthedUserDto(userDetails);
     }
 

@@ -68,7 +68,7 @@ public class MaterialReceiptReviewHandler implements ReviewHandler<MaterialRecei
     public List<FormComponentValueVo> toDingForm(MaterialReceipt receipt) {
         List<FormComponentValueVo> formValues = new ArrayList<>();
         formValues.add(DingClient.buildTextComponent(receipt.getNo() != null ? receipt.getNo().toString() : "", "系统收料编号"));
-        formValues.add(DingClient.buildMultiSelectComponent(List.of(String.valueOf(ServiceUtils.getCurrentUser().getDeptId())), "部门"));
+        formValues.add(DingClient.buildMultiSelectComponent(List.of(String.valueOf(ServiceUtils.getCurrentUser().getDingDeptId())), "部门"));
         formValues.add(DingClient.buildTextComponent(receipt.getCustomer() != null ? receipt.getCustomer().getShortName() : "", "客户"));
         return formValues;
     }

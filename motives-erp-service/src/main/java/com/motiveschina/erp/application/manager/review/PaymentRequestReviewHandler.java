@@ -68,7 +68,7 @@ public class PaymentRequestReviewHandler implements ReviewHandler<PaymentRequest
     public List<FormComponentValueVo> toDingForm(PaymentRequest request) {
         List<FormComponentValueVo> formValues = new ArrayList<>();
         formValues.add(DingClient.buildTextComponent(request.getNo() != null ? request.getNo().toString() : "", "系统付款编号"));
-        formValues.add(DingClient.buildMultiSelectComponent(List.of(String.valueOf(ServiceUtils.getCurrentUser().getDeptId())), "部门"));
+        formValues.add(DingClient.buildMultiSelectComponent(List.of(String.valueOf(ServiceUtils.getCurrentUser().getDingDeptId())), "部门"));
         return formValues;
     }
 
