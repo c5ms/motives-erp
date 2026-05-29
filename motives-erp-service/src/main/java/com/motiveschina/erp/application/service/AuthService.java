@@ -1,4 +1,4 @@
-package com.motiveschina.erp.framework.security;
+package com.motiveschina.erp.application.service;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -10,20 +10,20 @@ import org.springframework.stereotype.Component;
 
 /**
  * 认证服务（framework 层）
- * 
+ *
  * 提供登录/登出功能，封装 Spring Security 的 SecurityContext 操作：
  * - login: 认证信息存储到 SecurityContext + 持久化到 Session
  * - logout: 清除 SecurityContext + 持久化空上下文
- * 
+ *
  * 与 SubjectReader 的关系：
  * - AuthenticationService: 写入安全上下文（登录/登出）
  * - SubjectReader: 读取安全上下文（获取当前用户）
- * 
+ *
  * 调用方式：注入 Bean
  */
 @Component
 @RequiredArgsConstructor
-public class AuthenticationService {
+public class AuthService {
 
     private final SecurityContextRepository securityContextRepository;
 

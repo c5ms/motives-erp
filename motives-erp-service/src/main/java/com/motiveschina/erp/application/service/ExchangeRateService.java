@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.common.SystemConstants;
+import com.motiveschina.erp.application.infra.CurrentUser;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.model.command.ExchangeRateMaintainCommand;
 import com.motiveschina.erp.application.model.dto.ExchangeRateDto;
@@ -12,7 +13,6 @@ import com.motiveschina.erp.domain.sys.dictionary.BizDictRepository;
 import com.motiveschina.erp.domain.sys.dictionary.BizDictStatus;
 import com.motiveschina.erp.domain.sys.exchange.ExchangeRate;
 import com.motiveschina.erp.domain.sys.exchange.ExchangeRateRepository;
-import com.motiveschina.erp.domain.sys.user.context.CurrentUser;
 import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;

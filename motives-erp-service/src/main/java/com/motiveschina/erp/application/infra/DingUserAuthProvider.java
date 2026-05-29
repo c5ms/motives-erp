@@ -4,7 +4,6 @@ import com.motiveschina.erp.application.common.AppProperties;
 import com.motiveschina.erp.application.common.Permissions;
 import com.motiveschina.erp.domain.sys.user.identity.DingUser;
 import com.motiveschina.erp.domain.sys.user.identity.DingUserRepository;
-import com.motiveschina.erp.domain.sys.user.permission.Role;
 import com.motiveschina.erp.domain.sys.user.permission.RoleRepository;
 import com.motiveschina.erp.domain.sys.user.permission.UserRole;
 import com.motiveschina.erp.domain.sys.user.permission.UserRoleRepository;
@@ -13,11 +12,10 @@ import com.motiveschina.erp.domain.sys.user.position.PurchasePositionRepository;
 import com.motiveschina.erp.domain.sys.user.position.UserPurchaseResponsibility;
 import com.motiveschina.erp.domain.sys.user.position.UserPurchaseResponsibilityRepository;
 import com.motiveschina.erp.framework.core.BusinessException;
-import com.motiveschina.erp.framework.security.ErpAuthentication;
-import com.motiveschina.erp.framework.security.Permission;
 import com.motiveschina.erp.framework.security.Identification;
 import com.motiveschina.erp.framework.security.IdentificationToken;
-import com.motiveschina.erp.framework.security.UserDetails;
+import com.motiveschina.erp.framework.security.Permission;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationProvider;
@@ -30,12 +28,10 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import static com.motiveschina.erp.framework.security.UserDetails.ROLE_ADMIN;
-
 /**
  * 钉钉用户认证提供者。
  * 实现 Spring Security AuthenticationProvider，负责钉钉用户认证。
- * 
+ * <p>
  * 核心职责：
  * - 验证用户身份
  * - 检查用户是否被禁用
@@ -62,54 +58,58 @@ public class DingUserAuthProvider implements AuthenticationProvider {
 
     @Override
     public Authentication authenticate(Authentication authentication) throws AuthenticationException {
-        IdentificationToken token = (IdentificationToken) authentication;
-        Identification identification = (Identification) token.getPrincipal();
-        String credential = (String) token.getCredentials();
+        var token = (IdentificationToken) authentication;
+        var identification = (Identification) token.getPrincipal();
+        var credential = (String) token.getCredentials();
 
         var dingUserId = identification.getIdentifier();
-        var dingUser = dingUserRepository.findByUserId(dingUserId)
-            .orElseThrow(() -> BusinessException.of("用户不存在"));
+        var dingUser = dingUserRepository.findByUserId(dingUserId).orElseThrow(() -> BusinessException.of("用户不存在"));
+        AssertionUtils.must(dingUser.getActive(), "用户已禁用，无法登录");
 
-        if (!dingUser.getActive()) {
-            throw BusinessException.of("用户已禁用，无法登录");
+        var isAdmin = isAdmin(dingUser);
+
+        var permissions = loadPermissionsByUser(dingUser, isAdmin);
+        var purchasePositions = loadPurchasePositionsByUser(dingUser, isAdmin);
+
+        var currentUser = CurrentUser.builder()
+            .dingUser(dingUser)
+            .isBizer(false)
+            .deptCode("tbd")
+            .deptScope(Set.of("tdb"))
+            .isAnonymous( false)
+            .isAdmin(isAdmin)
+            .build();
+
+        for (Long positionId : purchasePositions) {
+            currentUser.addPurchasePosition(positionId);
         }
 
-        Set<String> permissions = loadPermissionsByUser(dingUser);
-
-        if (isAdmin(dingUser)) {
-            permissions.add(ROLE_ADMIN);
-            permissions.addAll(loadAllPrivileges());
-            log.info("Admin role and all privileges granted to user: {}", dingUser.getUserId());
+        for (String permission : permissions) {
+            currentUser.addPermission(permission);
         }
 
-        Set<Long> purchasePositionIds = loadPurchasePositionsByUser(dingUser, isAdmin(dingUser));
-
-        var userDetails = new UserDetails(
-            dingUser.getId(),
-            dingUser.getName(),
-            dingUser.getAvatar(),
-            identification,
-            permissions,
-            purchasePositionIds,
-            false
-        );
-
-        return new ErpAuthentication(identification, userDetails, credential);
+        return new ErpAuthentication(identification, currentUser, credential);
     }
 
     /**
      * 加载用户通过角色获得的权限
      * 使用批量查询避免N+1问题
      */
-    private Set<String> loadPermissionsByUser(DingUser dingUser) {
+    private Set<String> loadPermissionsByUser(DingUser dingUser, boolean isAdmin) {
         var userRoles = userRoleRepository.findByUserId(dingUser.getId());
         if (userRoles.isEmpty()) {
             return new HashSet<>();
         }
         var roleIds = userRoles.stream().map(UserRole::getRoleId).toList();
-        return roleRepository.findAllById(roleIds).stream()
+        var permissions = roleRepository.findAllById(roleIds).stream()
             .flatMap(r -> (r.getPermissions() != null ? r.getPermissions() : java.util.List.<String>of()).stream())
             .collect(Collectors.toCollection(HashSet::new));
+        if (isAdmin) {
+            permissions.add("ROLE_admin");
+            permissions.addAll(loadAllPrivileges());
+            log.info("Admin role and all privileges granted to user: {}", dingUser.getUserId());
+        }
+        return permissions;
     }
 
     /**

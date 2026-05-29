@@ -61,10 +61,7 @@ public class MotivesConfigure implements WebMvcConfigurer {
     private final MotivesProperties properties;
     private final RequestLogInterceptor sysLogInterceptor;
 
-    @Bean
-    DomainAuditorAware auditorAware() {
-        return new DomainAuditorAware();
-    }
+
 
     @Bean
     ModelMapper modelMapper() {

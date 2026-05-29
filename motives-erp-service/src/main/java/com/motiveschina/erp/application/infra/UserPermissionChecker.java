@@ -1,6 +1,5 @@
 package com.motiveschina.erp.application.infra;
 
-import com.motiveschina.erp.domain.sys.user.context.CurrentUser;
 import lombok.experimental.UtilityClass;
 
 @UtilityClass
