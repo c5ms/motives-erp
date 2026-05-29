@@ -64,4 +64,12 @@ public class SecurityConfig {
             .sessionManagement(c -> c.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
             .build();
     }
+
+    // 关键：添加一个空的UserDetailsService Bean，阻止自动配置生成默认用户
+    @Bean
+    public org.springframework.security.core.userdetails.UserDetailsService userDetailsService() {
+        return username -> {
+            throw new UnsupportedOperationException("DingTalk SSO doesn't need local user details");
+        };
+    }
 }

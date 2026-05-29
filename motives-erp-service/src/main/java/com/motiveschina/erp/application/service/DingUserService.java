@@ -2,11 +2,8 @@ package com.motiveschina.erp.application.service;
 
 import cn.afterturn.easypoi.excel.ExcelImportUtil;
 import cn.afterturn.easypoi.excel.entity.ImportParams;
-import cn.hutool.core.date.LocalDateTimeUtil;
-import cn.hutool.json.JSONUtil;
 import com.dingtalk.api.response.OapiV2UserGetResponse;
 import com.dingtalk.api.response.OapiV2UserListResponse;
-import com.motiveschina.erp.application.common.SystemConstants;
 import com.motiveschina.erp.application.converter.DingUserConvertor;
 import com.motiveschina.erp.application.infra.DingClient;
 import com.motiveschina.erp.application.model.dto.DingUserDto;
@@ -19,14 +16,8 @@ import com.motiveschina.erp.domain.sys.user.identity.DingUser;
 import com.motiveschina.erp.domain.sys.user.identity.DingUserRepository;
 import com.motiveschina.erp.domain.sys.user.permission.UserRole;
 import com.motiveschina.erp.domain.sys.user.permission.UserRoleRepository;
-import com.motiveschina.erp.domain.sys.user.position.PurchasePosition;
-import com.motiveschina.erp.domain.sys.user.position.PurchasePositionRepository;
-import com.motiveschina.erp.domain.sys.user.position.PurchasePositionStatus;
-import com.motiveschina.erp.domain.sys.user.position.UserPurchaseResponsibility;
-import com.motiveschina.erp.domain.sys.user.position.UserPurchaseResponsibilityRepository;
+import com.motiveschina.erp.domain.sys.user.position.*;
 import com.motiveschina.erp.framework.core.Specifications;
-import com.motiveschina.erp.framework.security.Identification;
-import com.motiveschina.erp.framework.security.IdentificationToken;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
@@ -34,14 +25,10 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.security.authentication.AuthenticationProvider;
-import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.InputStream;
-import java.time.Instant;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -159,8 +146,8 @@ public class DingUserService {
             : null;
         final List<Long> userIdsByPosition = Objects.nonNull(query.getPositionId())
             ? userPurchaseResponsibilityRepository.findByPositionId(query.getPositionId()).stream()
-                .map(UserPurchaseResponsibility::getUserId)
-                .toList()
+            .map(UserPurchaseResponsibility::getUserId)
+            .toList()
             : null;
         var spec = Specifications.query(DingUser.class)
             .and(Objects.nonNull(deptIds) && !deptIds.isEmpty(), (root, q, b) -> root.get("deptId").in(deptIds))
@@ -175,8 +162,8 @@ public class DingUserService {
     public List<DingUserDto> search(DingUserQuery query) {
         final List<Long> userIdsByPosition = Objects.nonNull(query.getPositionId())
             ? userPurchaseResponsibilityRepository.findByPositionId(query.getPositionId()).stream()
-                .map(UserPurchaseResponsibility::getUserId)
-                .toList()
+            .map(UserPurchaseResponsibility::getUserId)
+            .toList()
             : null;
         var spec = Specifications.query(DingUser.class)
             .and(StringUtils.isNotBlank(query.getName()), (root, q, b) -> b.like(root.get("name"), "%" + query.getName() + "%"))
@@ -215,20 +202,20 @@ public class DingUserService {
         var positions = purchasePositionRepository.findAllById(positionIds);
 
         var disabledPositions = positions.stream()
-                .filter(position -> position.getStatus() != PurchasePositionStatus.ENABLED)
-                .toList();
+            .filter(position -> position.getStatus() != PurchasePositionStatus.ENABLED)
+            .toList();
         AssertionUtils.must(disabledPositions.isEmpty(),
-                "采购岗位 [" + disabledPositions.stream()
-                        .map(PurchasePosition::getName)
-                        .collect(Collectors.joining(",")) + "] 未启用，无法分配");
+            "采购岗位 [" + disabledPositions.stream()
+                .map(PurchasePosition::getName)
+                .collect(Collectors.joining(",")) + "] 未启用，无法分配");
         var responsibilities = positions.stream()
-                .map(position -> {
-                    UserPurchaseResponsibility responsibility = new UserPurchaseResponsibility();
-                    responsibility.setUserId(userId);
-                    responsibility.setPositionId(position.getId());
-                    return responsibility;
-                })
-                .collect(Collectors.toList());
+            .map(position -> {
+                UserPurchaseResponsibility responsibility = new UserPurchaseResponsibility();
+                responsibility.setUserId(userId);
+                responsibility.setPositionId(position.getId());
+                return responsibility;
+            })
+            .collect(Collectors.toList());
         userPurchaseResponsibilityRepository.saveAll(responsibilities);
     }
 
