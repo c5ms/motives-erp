@@ -2,8 +2,8 @@ package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.BulkQuotationDto;
 import com.motiveschina.erp.domain.bulk.quotation.BulkQuotation;
-import com.motiveschina.erp.domain.sys.user.identity.DingDept;
-import com.motiveschina.erp.domain.sys.user.identity.DingDeptRepository;
+import com.motiveschina.erp.domain.sys.group.SystemGroup;
+import com.motiveschina.erp.domain.sys.group.SystemGroupRepository;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
@@ -13,20 +13,20 @@ import org.springframework.stereotype.Component;
 public class BulkQuotationConverter {
 
     private final ModelMapper modelMapper;
-    private final DingDeptRepository dingDeptRepository;
+    private final SystemGroupRepository systemGroupRepository;
 
     public BulkQuotationDto toDto(BulkQuotation entity) {
         if (entity == null) return null;
 
         var dto = modelMapper.map(entity, BulkQuotationDto.class);
-        dto.setDeptName(getDeptName(entity.getDeptId()));
+        dto.setDeptName(getSystemGroupName(entity.getDeptCode()));
         return dto;
     }
 
-    private String getDeptName(Long deptId) {
-        if (deptId == null) return null;
-        return dingDeptRepository.findByDeptId(deptId)
-            .map(DingDept::getName)
+    private String getSystemGroupName(String deptCode) {
+        if (deptCode == null) return null;
+        return systemGroupRepository.findByCode(deptCode)
+            .map(SystemGroup::getName)
             .orElse(null);
     }
 }

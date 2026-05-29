@@ -2,7 +2,7 @@ import client from '@/framework/util/apiClient.ts';
 import type { LoginResult } from '@/application/model/dto/LoginResult.ts';
 import type { DIngLoginSettingDto } from '@/application/model/dto/DIngLoginSettingDto.ts';
 import type { AuthedUserDto } from '@/application/model/dto/AuthedUserDto.ts';
-import type { DeptInfoVo } from '@/application/model/vo/DeptInfoVo.ts';
+import type { SystemGroupInfoVo } from '@/application/model/vo/SystemGroupInfoVo.ts';
 
 export default {
   loginByDingDing(authCode: string) {
@@ -22,16 +22,16 @@ export default {
     return client.get<AuthedUserDto>('auth.current');
   },
 
-  getAccessibleDeptList() {
-    return client.get<DeptInfoVo[]>('auth.getAccessibleDeptList');
+  getAccessibleSystemGroupList() {
+    return client.get<SystemGroupInfoVo[]>('auth.getAccessibleSystemGroupList');
   },
 
-  switchIdentity(deptId: number) {
-    return client.post<DeptInfoVo>(`auth.switchIdentity?deptId=${deptId}`);
+  switchIdentity(deptCode: string) {
+    return client.post<SystemGroupInfoVo>(`auth.switchIdentity?deptCode=${deptCode}`);
   },
 
-  getCurrentDept(currentDeptId?: number) {
-    const url = currentDeptId ? `auth.getCurrentDept?currentDeptId=${currentDeptId}` : 'auth.getCurrentDept';
-    return client.get<DeptInfoVo>(url);
+  getCurrentSystemGroup(deptCode?: string) {
+    const url = deptCode ? `auth.getCurrentSystemGroup?deptCode=${deptCode}` : 'auth.getCurrentSystemGroup';
+    return client.get<SystemGroupInfoVo>(url);
   },
 };

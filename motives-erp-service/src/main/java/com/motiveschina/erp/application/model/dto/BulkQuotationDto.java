@@ -87,9 +87,9 @@ public class BulkQuotationDto {
     @Schema(description = "价格条款")
     private String incoterms;
 
-    @Schema(description = "所属部门ID")
-    private Long deptId;
+    @Schema(description = "所属系统组织架构编号")
+    private String deptCode;
 
-    @Schema(description = "所属部门名称", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "所属系统组织架构名称", accessMode = Schema.AccessMode.READ_ONLY)
     private String deptName;
 }

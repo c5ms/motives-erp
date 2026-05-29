@@ -6,6 +6,8 @@ import com.motiveschina.erp.application.common.Permissions;
 import com.motiveschina.erp.application.infra.CurrentUser;
 import com.motiveschina.erp.application.infra.DingClient;
 import com.motiveschina.erp.application.infra.ErpAuthentication;
+import com.motiveschina.erp.application.model.vo.SystemGroupInfoVo;
+import com.motiveschina.erp.application.manager.UserSystemGroupManager;
 import com.motiveschina.erp.application.service.support.DingUserSyncer;
 import com.motiveschina.erp.domain.sys.user.identity.DingUser;
 import com.motiveschina.erp.domain.sys.user.identity.DingUserRepository;
@@ -30,6 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.reflect.Field;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -61,6 +64,7 @@ public class AuthService {
     private final UserPurchaseResponsibilityRepository userPurchaseResponsibilityRepository;
     private final AppProperties appProperties;
     private final DingUserSyncer dingUserSyncer;
+    private final UserSystemGroupManager userSystemGroupManager;
 
     @Transactional(rollbackFor = Exception.class)
     public void login(String authCode, HttpServletRequest request, HttpServletResponse response) throws Exception {
@@ -71,12 +75,16 @@ public class AuthService {
         var dingUser = dingUserSyncer.syncUser(getUserResponse);
         dingUser.setLastLoginTime(LocalDateTimeUtil.now());
         dingUserRepository.save(dingUser);
-        // TODO 获取当前用户首选部门
-        createSession(dingUser, "deptId", request, response);
+
+        var deptScope = userSystemGroupManager.getCodes(dingUser.getId());
+        AssertionUtils.must(!deptScope.isEmpty(), "用户未分配系统组织架构，请联系管理员");
+
+        var defaultDeptCode = deptScope.iterator().next();
+        createSession(dingUser, deptScope, defaultDeptCode, request, response);
     }
 
 
-    public void switchDept(String deptId, HttpServletRequest request, HttpServletResponse response) {
+    public void switchDept(String deptCode, HttpServletRequest request, HttpServletResponse response) {
         var currentUser = Optional.ofNullable(SecurityContextHolder.getContext().getAuthentication())
             .map(Authentication::getDetails)
             .filter(CurrentUser.class::isInstance)
@@ -85,7 +93,32 @@ public class AuthService {
 
         var dingUser = currentUser.getDingUser();
 
-        createSession(dingUser, deptId,request, response);
+        // 1. 校验系统组织架构身份有效性
+        var deptScope = userSystemGroupManager.getCodes(dingUser.getId());
+        AssertionUtils.must(deptScope.contains(deptCode), "无效的系统组织架构身份");
+
+        createSession(dingUser, deptScope, deptCode, request, response);
+    }
+
+    /**
+     * 获取用户可访问的系统组织架构列表
+     *
+     * @param userId 用户ID
+     * @return 系统组织架构信息列表
+     */
+    public List<SystemGroupInfoVo> getAccessibleSystemGroupList(Long userId) {
+        return userSystemGroupManager.getGroups(userId);
+    }
+
+    /**
+     * 获取用户当前系统组织架构
+     *
+     * @param userId   用户ID
+     * @param deptCode 系统组织架构编号（可选）
+     * @return 当前系统组织架构信息
+     */
+    public SystemGroupInfoVo getCurrentSystemGroup(Long userId, String deptCode) {
+        return userSystemGroupManager.getCurrent(userId, deptCode);
     }
 
     /**
@@ -100,7 +133,7 @@ public class AuthService {
     }
 
 
-    private void createSession(DingUser dingUser, String deptId, HttpServletRequest request, HttpServletResponse response) {
+    private void createSession(DingUser dingUser, Set<String> deptScope, String deptCode, HttpServletRequest request, HttpServletResponse response) {
         AssertionUtils.must(dingUser.getActive(), "用户已禁用，无法登录");
 
         var isAdmin = isAdmin(dingUser);
@@ -111,8 +144,8 @@ public class AuthService {
         var currentUser = CurrentUser.builder()
             .dingUser(dingUser)
             .isBizer(false)
-            .deptCode("tbd")
-            .deptScope(Set.of("tdb"))
+            .deptCode(deptCode)
+            .deptScope(deptScope)
             .isAnonymous(false)
             .isAdmin(isAdmin)
             .build();

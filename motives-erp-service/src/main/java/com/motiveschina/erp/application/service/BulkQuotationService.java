@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.converter.BulkQuotationConverter;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.manager.ReviewManager;
+import com.motiveschina.erp.application.manager.UserSystemGroupManager;
 import com.motiveschina.erp.application.model.dto.BulkQuotationDto;
 import com.motiveschina.erp.application.model.query.BulkQuotationQuery;
 import com.motiveschina.erp.domain.bulk.quotation.BulkQuotation;
@@ -12,7 +13,6 @@ import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.style.StyleRepository;
 import com.motiveschina.erp.framework.core.Specifications;
-import com.motiveschina.erp.framework.security.UserDetailsReader;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -33,20 +33,30 @@ public class BulkQuotationService {
     private final BulkQuotationRepository quotationRepository;
     private final BulkQuotationConverter quotationConverter;
     private final ReviewManager reviewManager;
-    private final AutoCreateSystemGroupService autoCreateSystemGroupService;
+    private final UserSystemGroupManager userSystemGroupManager;
 
     @Transactional(rollbackFor = Exception.class)
-    public BulkQuotationDto save(BulkQuotationDto dto, Long currentDeptId) {
+    public BulkQuotationDto save(BulkQuotationDto dto, String deptCode) {
+        var currentUser = ServiceUtils.getCurrentUser();
+
+        // 1. 校验前后端身份一致性
+        var sessionDeptCode = currentUser.getDeptCode();
+        AssertionUtils.must(
+            deptCode == null || deptCode.equals(sessionDeptCode),
+            "您的身份已变更，请刷新页面后重试"
+        );
+
         var entity = Optional.ofNullable(dto.getId()).map(quotationRepository::require).orElseGet(BulkQuotation::new);
 
         if (entity.isNew()) {
-            var userDetails = UserDetailsReader.current();
-            var accessibleDeptIds = autoCreateSystemGroupService.getAccessibleDeptIds(userDetails.getUserId());
-            if (currentDeptId != null) {
-                AssertionUtils.must(accessibleDeptIds.contains(currentDeptId), "无效的部门身份");
-                entity.setDeptId(currentDeptId);
-            } else if (!accessibleDeptIds.isEmpty()) {
-                entity.setDeptId(accessibleDeptIds.get(0));
+            // 2. 获取用户可访问的系统组织架构
+            var accessibleCodes = userSystemGroupManager.getCodes(currentUser.getId());
+            // 3. 校验并设置 deptCode（使用 session 中的 deptCode）
+            if (sessionDeptCode != null) {
+                AssertionUtils.must(accessibleCodes.contains(sessionDeptCode), "无效的系统组织架构身份");
+                entity.setDeptCode(sessionDeptCode);
+            } else if (!accessibleCodes.isEmpty()) {
+                entity.setDeptCode(accessibleCodes.iterator().next());
             }
         }
 
@@ -111,10 +121,10 @@ public class BulkQuotationService {
         return quotationRepository.findAll(spec, pageable).map(quotationConverter::toDto);
     }
 
-@Transactional(readOnly = true)
+    @Transactional(readOnly = true)
     public Page<BulkQuotationDto> query(BulkQuotationQuery query, Pageable pageable) {
-        var currentUser = UserDetailsReader.current();
-        var accessibleDeptIds = autoCreateSystemGroupService.getAccessibleDeptIds(currentUser.getUserId());
+        var currentUser = ServiceUtils.getCurrentUser();
+        var accessibleCodes = userSystemGroupManager.getCodes(currentUser.getId());
 
         var spec = Specifications.query(BulkQuotation.class)
             .and(StringUtils.isNotBlank(query.getNo()), (r, q, b) -> b.like(r.get(BulkQuotation.Fields.no).as(String.class), "%" + query.getNo() + "%"))
@@ -122,7 +132,7 @@ public class BulkQuotationService {
             .and(StringUtils.isNotBlank(query.getSeason()), (r, q, b) -> b.like(r.get(BulkQuotation.Fields.season), "%" + query.getSeason() + "%"))
             .and(StringUtils.isNotBlank(query.getProductName()), (r, q, b) -> b.like(r.get(BulkQuotation.Fields.productName), "%" + query.getProductName() + "%"))
             .and(Objects.nonNull(query.getStatus()), (r, q, b) -> b.equal(r.get(BulkQuotation.Fields.status), query.getStatus()))
-            .and(!accessibleDeptIds.isEmpty(), (r, q, b) -> r.get(BulkQuotation.Fields.deptId).in(accessibleDeptIds))
+            .and(!accessibleCodes.isEmpty(), (r, q, b) -> r.get(BulkQuotation.Fields.deptCode).in(accessibleCodes))
             .getSpec();
 
         return quotationRepository.findAll(spec, pageable).map(quotationConverter::toDto);

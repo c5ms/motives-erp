@@ -10,6 +10,18 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 
+/**
+ * 用户系统组织架构 Service
+ * <p>
+ * 职责：用户系统组织架构的 CRUD 操作
+ * - set: 设置用户的系统组织架构
+ * - delete: 删除用户的系统组织架构
+ * - getByUserId: 查询用户的系统组织架构
+ * <p>
+ * 判断标准：DTO 输入输出 + Repository CRUD + 事务控制
+ * <p>
+ * 注意：查询逻辑已移至 UserSystemGroupManager，避免 Service 间循环依赖
+ */
 @Service
 @RequiredArgsConstructor
 public class UserSystemGroupService {

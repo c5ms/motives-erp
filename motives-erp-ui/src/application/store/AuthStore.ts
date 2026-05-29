@@ -2,7 +2,7 @@ import { reactive } from 'vue';
 import authApi from '@/application/api/authApi.ts';
 import { AbstractStore } from '@/application/store/AbstractStore.ts';
 import type { AuthedUserDto } from '@/application/model/dto/AuthedUserDto.ts';
-import type { DeptInfoVo } from '@/application/model/vo/DeptInfoVo.ts';
+import type { SystemGroupInfoVo } from '@/application/model/vo/SystemGroupInfoVo.ts';
 import { Permission } from '@/framework/util/Security.ts';
 
 const anonymousUser: AuthedUserDto = {
@@ -15,8 +15,9 @@ const anonymousUser: AuthedUserDto = {
 
 export class AuthStore extends AbstractStore {
   public user: AuthedUserDto = anonymousUser;
-  public currentDeptId: number | null = null;
-  public accessibleDeptList: DeptInfoVo[] = [];
+  public deptCode: string | null = null;
+  public deptScope: string[] = [];
+  public accessibleSystemGroupList: SystemGroupInfoVo[] = [];
 
   public hasPermission(permission: Permission) {
     return this.user.permissions?.includes(permission.code) ?? false;
@@ -34,9 +35,9 @@ export class AuthStore extends AbstractStore {
     return this.user.avatar;
   }
 
-  get displayDeptName() {
-    const currentDept = this.accessibleDeptList.find(d => d.deptId === this.currentDeptId);
-    return currentDept?.deptName || '未知部门';
+  get displaySystemGroupName() {
+    const currentGroup = this.accessibleSystemGroupList.find(g => g.code === this.deptCode);
+    return currentGroup?.name || '未知组织';
   }
 
   get userId(): number | null {
@@ -51,41 +52,46 @@ export class AuthStore extends AbstractStore {
     try {
       this.startLoading();
       this.user = await authApi.current();
-      await this.loadAccessibleDeptList();
-      this.loadCurrentDeptIdFromStorage();
+      await this.loadAccessibleSystemGroupList();
+      this.initDeptCode();
     } finally {
       this.finishLoading();
     }
   }
 
-  async loadAccessibleDeptList() {
-    try {
-      this.accessibleDeptList = await authApi.getAccessibleDeptList();
-    } catch (e) {
-      this.accessibleDeptList = [];
-    }
-  }
+  initDeptCode() {
+    const storedDeptCode = localStorage.getItem('deptCode');
+    const backendDeptCode = this.user.deptCode ?? null;
 
-  loadCurrentDeptIdFromStorage() {
-    const storedDeptId = localStorage.getItem('currentDeptId');
-    if (storedDeptId) {
-      const deptId = parseInt(storedDeptId);
-      if (this.accessibleDeptList.some(d => d.deptId === deptId)) {
-        this.currentDeptId = deptId;
-      } else {
-        this.currentDeptId = this.accessibleDeptList.length > 0 ? this.accessibleDeptList[0].deptId : null;
-      }
+    this.deptScope = this.user.deptScope ?? [];
+
+    if (backendDeptCode && this.deptScope.includes(backendDeptCode)) {
+      this.deptCode = backendDeptCode;
+      localStorage.setItem('deptCode', backendDeptCode);
+    } else if (storedDeptCode && this.deptScope.includes(storedDeptCode)) {
+      this.deptCode = storedDeptCode;
     } else {
-      this.currentDeptId = this.accessibleDeptList.length > 0 ? this.accessibleDeptList[0].deptId : null;
+      this.deptCode = this.deptScope.length > 0 ? this.deptScope[0] : null;
+      if (this.deptCode !== null) {
+        localStorage.setItem('deptCode', this.deptCode);
+      }
     }
   }
 
-  async switchIdentity(deptId: number) {
+  async loadAccessibleSystemGroupList() {
+    try {
+      this.accessibleSystemGroupList = await authApi.getAccessibleSystemGroupList();
+    } catch (e) {
+      this.accessibleSystemGroupList = [];
+    }
+  }
+
+  async switchIdentity(deptCode: string) {
     try {
       this.startLoading();
-      await authApi.switchIdentity(deptId);
-      this.currentDeptId = deptId;
-      localStorage.setItem('currentDeptId', deptId.toString());
+      await authApi.switchIdentity(deptCode);
+      this.deptCode = deptCode;
+      localStorage.setItem('deptCode', deptCode);
     } finally {
       this.finishLoading();
     }
@@ -105,9 +111,10 @@ export class AuthStore extends AbstractStore {
       this.startLoading();
       await authApi.logout();
       this.user = anonymousUser;
-      this.currentDeptId = null;
-      this.accessibleDeptList = [];
-      localStorage.removeItem('currentDeptId');
+      this.deptCode = null;
+      this.deptScope = [];
+      this.accessibleSystemGroupList = [];
+      localStorage.removeItem('deptCode');
     } finally {
       this.finishLoading();
     }

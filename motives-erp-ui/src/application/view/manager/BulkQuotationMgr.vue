@@ -169,7 +169,12 @@ const query = async (reset = false) => {
   }
 };
 
-const handleCreate = () => editor.edit({ status: BulkQuotationStatus.DRAFT.name, quotationRound: 1, isReturn: false });
+const handleCreate = () => editor.edit({
+  status: BulkQuotationStatus.DRAFT.name,
+  quotationRound: 1,
+  isReturn: false,
+  deptCode: auth.deptCode ?? undefined,
+});
 
 const handleEdit = async (row: BulkQuotationDto) => {
   editor.open();
@@ -190,6 +195,8 @@ const handleCopy = async (row: BulkQuotationDto) => {
     delete cloned.version;
     delete cloned.no;
     cloned.status = BulkQuotationStatus.DRAFT.name;
+    // 复制时使用当前身份（而非原数据身份）
+    cloned.deptCode = auth.deptCode ?? undefined;
     editor.edit(cloned);
   } catch (e) {
     editor.addError(e as Error);
@@ -200,12 +207,18 @@ const save = async () => {
   await formRef.value?.validate();
   try {
     editor.startWriting();
-    const res = await bulkQuotationApi.save(editor.data!, auth.currentDeptId || undefined);
+    // 保存时传递当前身份的 deptCode
+    const res = await bulkQuotationApi.save(editor.data!, auth.deptCode ?? undefined);
     editor.merge(res);
     editor.addSuccess('已保存');
     await query();
   } catch (e) {
-    editor.addError(e as Error);
+    // 捕获身份不一致错误，提示用户刷新
+    if ((e as Error).message?.includes('身份已变更')) {
+      Notifier.messageError('您的身份已变更，请刷新页面后重试');
+    } else {
+      editor.addError(e as Error);
+    }
   } finally {
     editor.finishWriting();
   }

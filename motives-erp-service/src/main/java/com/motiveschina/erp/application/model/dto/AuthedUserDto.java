@@ -42,4 +42,10 @@ public class AuthedUserDto {
 
     @Schema(description = "是否匿名用户")
     private boolean anonymous;
+
+    @Schema(description = "当前登录的系统组织架构编号")
+    private String deptCode;
+
+    @Schema(description = "用户被授权的系统组织架构编号集合")
+    private Set<String> deptScope;
 }

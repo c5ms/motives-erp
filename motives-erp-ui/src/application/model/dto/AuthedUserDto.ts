@@ -9,4 +9,6 @@ export interface AuthedUserDto {
   purchasePositionIds?: Array<number>;
   permissions?: Array<string>;
   anonymous?: boolean;
+  deptCode?: string;
+  deptScope?: Array<string>;
 }

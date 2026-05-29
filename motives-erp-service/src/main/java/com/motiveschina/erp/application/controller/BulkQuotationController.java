@@ -27,8 +27,8 @@ public class BulkQuotationController {
     @Operation(summary = "保存")
     @PostMapping("bulkQuotation.save")
     public BulkQuotationDto save(@Valid @RequestBody BulkQuotationDto dto,
-                                 @Parameter(description = "当前部门ID") @RequestParam(required = false) Long currentDeptId) {
-        return bulkQuotationService.save(dto, currentDeptId);
+                                 @Parameter(description = "当前系统组织架构编号") @RequestParam(required = false) String deptCode) {
+        return bulkQuotationService.save(dto, deptCode);
     }
 
     @Operation(summary = "根据ID获取")
