@@ -39,6 +39,7 @@ export const SystemPages = {
   production_material_return_mgr: 'production.material-return',
   production_transfer_mgr: 'production.transfer',
   purchase_request_mgr: 'purchase.sample-order',
+  purchase_sample_application_mgr: 'purchase.sample-application',
   material_request_mgr: 'purchase.request',
   material_purchase_schedule_mgr: 'purchase.schedule',
   purchase_contract_mgr: 'purchase.contract',
@@ -70,6 +71,9 @@ export const SystemPages = {
   material_intercompany_ledger_mgr: 'finance.intercompany-ledger',
   bulk_shipment_cost_mgr: 'finance.shipment-cost',
   financial_cost_report: 'finance.cost-report',
+  domestic_shipment_cost_report: 'finance.domestic-shipment-cost-report',
+  overseas_shipment_cost_report: 'finance.overseas-shipment-cost-report',
+  amoeba_consolidated_cost_report: 'finance.amoeba-consolidated-cost-report',
   logistics_bill_request_mgr: 'finance.logistics-bill',
   other_fee_mgr: 'finance.other-fee-bill',
   other_fee_bill_mgr: 'finance.other-fee-bill',
@@ -85,5 +89,10 @@ export const SystemPages = {
   
 purchase_approval_mgr: 'approval.purchase',
   production_approval_mgr: 'approval.production',
+  quotation_approval_mgr: 'approval.quotation',
+  budget_approval_mgr: 'approval.budget',
+  receipt_approval_mgr: 'approval.receipt',
+  payment_approval_mgr: 'approval.payment',
+  cost_approval_mgr: 'approval.cost',
 
 }

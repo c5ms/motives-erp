@@ -101,11 +101,13 @@ const previewRows = ref<
   }>
 >([]);
 
+const roundMoney = (n: number): number => Math.round(Number(n) * 100) / 100;
+
 const selectedInvoice = computed(() => props.invoices.find(x => x.id === selectedInvoiceId.value));
 
-const totalSettlementAmount = computed(() => props.receiptItems.reduce((sum, item) => sum + (item.materialBatch?.settledAmount ?? 0), 0));
+const totalSettlementAmount = computed(() => props.receiptItems.reduce((sum, item) => sum + roundMoney(item.materialBatch?.settledAmount ?? 0), 0));
 
-const totalAllocateAmount = computed(() => previewRows.value.reduce((sum, row) => sum + (row.allocateAmount ?? 0), 0));
+const totalAllocateAmount = computed(() => previewRows.value.reduce((sum, row) => sum + roundMoney(row.allocateAmount ?? 0), 0));
 
 const isOverBudget = computed(() => {
   if (!selectedInvoice.value) return false;

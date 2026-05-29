@@ -184,9 +184,11 @@ const buildNotice = (settlement: ProductionSettlementDto, shipments: BulkShipmen
     invoiceUnitPrice: n(sh.invoiceUnitPrice),
   }));
 
+  const roundMoney = (n: number): number => Math.round(Number(n) * 100) / 100;
+
   const totalShipQuantity = shipmentRows.reduce((sum, r) => sum + n(r.shipQuantity), 0);
-  const totalSettledAmount = shipmentRows.reduce((sum, r) => sum + n(r.settledAmount), 0);
-  const totalFeeAmount = shipmentRows.reduce((sum, r) => sum + n(r.totalFeeAmount), 0);
+  const totalSettledAmount = shipmentRows.reduce((sum, r) => sum + roundMoney(n(r.settledAmount)), 0);
+  const totalFeeAmount = shipmentRows.reduce((sum, r) => sum + roundMoney(n(r.totalFeeAmount)), 0);
 
   const feeRows = shipments.flatMap(sh =>
     (sh.fees ?? []).map(f => ({

@@ -29,8 +29,8 @@
       <el-table-column align="right" label="出货数量" prop="shipQuantity" width="80" />
       <el-table-column align="right" label="结算单价" width="100">
         <template #default="{ row }">
-          <el-input-number v-if="isEditing(row.id)" v-model="row.settledUnitPrice" :controls="false" :precision="4" size="small" @change="handleItemChange(row)" />
-          <span v-else class="font-semibold">{{ utils.formatter.money(row.settledUnitPrice, { digits: 4 }) }}</span>
+          <el-input-number v-if="isEditing(row.id)" v-model="row.settledUnitPrice" :controls="false" :precision="2" size="small" @change="handleItemChange(row)" />
+          <span v-else class="font-semibold">{{ utils.formatter.money(row.settledUnitPrice) }}</span>
         </template>
       </el-table-column>
       <el-table-column align="right" label="结算金额" width="100">
@@ -43,6 +43,7 @@
           <div class="flex items-center justify-between gap-1">
             <span class="font-semibold">{{ utils.formatter.money(row.totalFeeAmount) }}</span>
             <el-button v-if="canEdit" :icon="Edit" size="small" type="primary" @click="openFeeEditor(row)" />
+            <el-button v-if="!canEdit && row.totalFeeAmount > 0" :icon="View" size="small" type="info" @click="openFeeViewer(row)" />
           </div>
         </template>
       </el-table-column>
@@ -103,7 +104,7 @@
         <el-table-column align="right" label="出货数量" prop="shipQuantity" width="100" />
         <el-table-column align="right" label="排产单价" width="100">
           <template #default="{ row }">
-            {{ utils.formatter.money(row.productionSchedule?.unitPrice, { digits: 4 }) }}
+            {{ utils.formatter.money(row.productionSchedule?.unitPrice) }}
           </template>
         </el-table-column>
         <el-table-column align="right" label="预估金额" width="100">
@@ -134,12 +135,13 @@
     </el-dialog>
 
     <BulkShipmentFeeEditor v-model="feeEditorVisible" :shipment="currentShipment" :settlement-id="settlementId" @saved="handleFeeSaved" />
+    <BulkShipmentFeeEditor v-model="feeViewerVisible" :shipment="currentViewShipment" :settlement-id="settlementId" readonly @saved="handleFeeSaved" />
   </app-panel>
 </template>
 
 <script lang="ts" setup>
 import { computed, ref, toRef, watch } from 'vue';
-import { Check, Delete, Edit, Plus, Refresh, RefreshLeft, Tickets } from '@element-plus/icons-vue';
+import { Check, Delete, Edit, Plus, Refresh, RefreshLeft, Tickets, View } from '@element-plus/icons-vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter';
 import { SystemConsts } from '@/application/common/SystemConsts';
@@ -182,9 +184,13 @@ const addingShipments = ref(false);
 
 const feeEditorVisible = ref(false);
 const currentShipment = ref<BulkShipmentDto | null>(null);
+const feeViewerVisible = ref(false);
+const currentViewShipment = ref<BulkShipmentDto | null>(null);
+
+const roundMoney = (n: number): number => Math.round(Number(n) * 100) / 100;
 
 const totalSettledAmount = computed(() => {
-  return shipments.value.reduce((sum, s) => sum + (s.settledAmount || 0), 0);
+  return shipments.value.reduce((sum, s) => sum + roundMoney(s.settledAmount || 0), 0);
 });
 
 const loadShipments = async () => {
@@ -217,7 +223,7 @@ const selectedQuantityTotal = computed(() => {
 });
 
 const selectedAmountTotal = computed(() => {
-  return availableShipments.value.filter(s => selectedShipmentIds.value.includes(s.id!)).reduce((sum, s) => sum + (calcEstimatedAmount(s) || 0), 0);
+  return availableShipments.value.filter(s => selectedShipmentIds.value.includes(s.id!)).reduce((sum, s) => sum + roundMoney(calcEstimatedAmount(s) || 0), 0);
 });
 
 const isEditing = (shipmentId?: number) => shipmentId != null && editingShipmentIds.value.has(shipmentId);
@@ -304,6 +310,11 @@ const handleRemoveShipment = async (row: BulkShipmentDto) => {
 const openFeeEditor = (row: BulkShipmentDto) => {
   currentShipment.value = row;
   feeEditorVisible.value = true;
+};
+
+const openFeeViewer = (row: BulkShipmentDto) => {
+  currentViewShipment.value = row;
+  feeViewerVisible.value = true;
 };
 
 const handleFeeSaved = () => {

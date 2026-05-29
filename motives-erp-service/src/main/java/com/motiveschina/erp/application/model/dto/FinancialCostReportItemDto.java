@@ -87,7 +87,7 @@ public class FinancialCostReportItemDto {
     @Schema(description = "$运输成本")
     private BigDecimal shippingCostUsd;
 
-    @Schema(description = "$总成本")
+    @Schema(description = "$成本合计")
     private BigDecimal totalCostUsd;
 
     @Schema(description = "$面料成本（国内公司美元）")

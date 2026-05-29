@@ -76,7 +76,7 @@ const handleComplete = async () => {
     await sampleGarmentInboundApi.complete({
       id: props.inboundId,
       items: formData.value.items.map(item => ({
-        itemId: item.itemId,
+        lineId: item.itemId,
         locationRemark: item.locationRemark,
       })),
     });

@@ -47,6 +47,7 @@
           <div class="flex items-center justify-between gap-1">
             <span class="font-semibold">{{ utils.formatter.money(row.totalFeeAmount, { currency: currency }) }}</span>
             <el-button v-if="canEdit" :icon="Edit" size="small" type="primary" @click="openFeeEditor(row)" />
+            <el-button v-if="!canEdit && row.totalFeeAmount > 0" :icon="View" size="small" type="info" @click="openFeeViewer(row)" />
           </div>
         </template>
       </el-table-column>
@@ -91,12 +92,13 @@
     </div>
 
     <MaterialBatchFeeEditor v-model="feeEditorVisible" :currency="currency" :item="currentEditingItem" :settlement-id="settlementId" @saved="handleFeeSaved" />
+    <MaterialBatchFeeEditor v-model="feeViewerVisible" :currency="currency" :item="currentViewItem" :settlement-id="settlementId" readonly @saved="handleFeeSaved" />
   </app-panel>
 </template>
 
 <script lang="ts" setup>
 import { computed, ref, watch } from 'vue';
-import { Check, Edit, List, Refresh, RefreshLeft } from '@element-plus/icons-vue';
+import { Check, Edit, List, Refresh, RefreshLeft, View } from '@element-plus/icons-vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter';
 import utils from '@/framework/util/Utils';
@@ -121,13 +123,17 @@ const editingItemIds = ref<Set<number>>(new Set());
 const savingId = ref<number | null>(null);
 const feeEditorVisible = ref(false);
 const currentEditingItem = ref<MaterialBatchDto | undefined>(undefined);
+const feeViewerVisible = ref(false);
+const currentViewItem = ref<MaterialBatchDto | undefined>(undefined);
 
 const settlementId = computed(() => props.settlement?.id ?? 0);
 const contractId = computed(() => props.settlement?.purchaseOrderId ?? 0);
 const currency = computed(() => props.settlement?.purchaseOrder?.currency ?? '');
 
+const roundMoney = (n: number): number => Math.round(Number(n) * 100) / 100;
+
 const settledAmountSummary = computed(() => {
-  return items.value.reduce((sum, row) => sum + (row.settledAmount ?? 0), 0);
+  return items.value.reduce((sum, row) => sum + roundMoney(row.settledAmount ?? 0), 0);
 });
 
 const loadItems = async () => {
@@ -189,6 +195,11 @@ const handleSaveItem = async (row: MaterialBatchDto) => {
 const openFeeEditor = (row: MaterialBatchDto) => {
   currentEditingItem.value = row;
   feeEditorVisible.value = true;
+};
+
+const openFeeViewer = (row: MaterialBatchDto) => {
+  currentViewItem.value = row;
+  feeViewerVisible.value = true;
 };
 
 const handleFeeSaved = () => {

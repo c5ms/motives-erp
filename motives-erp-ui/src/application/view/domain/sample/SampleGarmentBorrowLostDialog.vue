@@ -3,14 +3,14 @@
     <el-form ref="formRef" :model="form" label-width="8em" @submit.prevent>
       <el-table :data="form.items" border height="300" row-key="id" @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="50" />
-        <el-table-column label="库存编号" width="150">
+        <el-table-column label="库存ID" width="100" align="center">
           <template #default="{ row }">
-            {{ row.stock?.no || '-' }}
+            {{ row.stock?.id || '-' }}
           </template>
         </el-table-column>
-        <el-table-column label="款号" width="150">
+        <el-table-column label="款号" width="120">
           <template #default="{ row }">
-            {{ row.stock?.styleNo || '-' }}
+            {{ row.stock?.style?.styleNo || '-' }}
           </template>
         </el-table-column>
         <el-table-column label="颜色" width="100">
@@ -50,7 +50,7 @@
         </el-table-column>
       </el-table>
 
-      <el-form-item :rules="[{required:true}]" class="mt-4" label="丢失原因" prop="remark">
+      <el-form-item :rules="[{required: true, message: '请输入丢失原因', trigger: 'blur'}]" class="mt-4" label="丢失原因" prop="remark">
         <el-input v-model.trim="form.remark" clearable maxlength="500" placeholder="请输入丢失原因" type="textarea" />
       </el-form-item>
     </el-form>
@@ -122,6 +122,13 @@ const handleSubmit = async () => {
   if (validItems.length === 0) {
     Notifier.messageWarning('请选择要标记丢失的明细并填写丢失数量');
     return;
+  }
+
+  for (const item of validItems) {
+    if ((item.lostQtyInput || 0) > (item.unreturnedQty || 0)) {
+      Notifier.messageWarning(`丢失数量不能超过未归还数量（${item.unreturnedQty}）`);
+      return;
+    }
   }
 
   try {

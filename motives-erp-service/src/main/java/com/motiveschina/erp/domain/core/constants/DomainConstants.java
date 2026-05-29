@@ -7,11 +7,16 @@ public class DomainConstants {
 
     // 金额精度
     public static final int DECIMAL_PRECISION = 18;
-    // 金额小数位
+    // 金额小数位（数据库存储）
     public static final int DECIMAL_SCALE = 8;
-
-    // 开票单价小数位（中国增值税发票要求）
+    // 金额计算精度（四舍五入后参与计算）
+    public static final int CALCULATION_SCALE = 2;
+    // 开票单价小数位（中国增值税发票要求，截断不舍入）
     public static final int INVOICE_UNIT_PRICE_SCALE = 13;
+    // 汇率显示精度
+    public static final int EXCHANGE_RATE_SCALE = 4;
+    // 重量/体积显示精度
+    public static final int WEIGHT_VOLUME_SCALE = 4;
 
     // 大货订单
     public static final String BIZ_BULK_ORDER = "BLK";

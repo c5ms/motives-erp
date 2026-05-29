@@ -177,13 +177,13 @@ public class MaterialIntercompanyLedger extends AbstractDomainRoot {
     private BigDecimal outQty = BigDecimal.ZERO;
 
     /**
-     * 出账成本金额，公式：出账数量 × (入账成本金额 / 入账数量)，用途：按比例分配成本
+     * 出账成本金额，公式：出账数量 × (结余成本金额 / 结余数量)，用途：按比例分配成本
      */
     @Column(name = "out_original_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal outOriginalAmount = BigDecimal.ZERO;
 
     /**
-     * 出账加价金额，公式：出账数量 × (入账加价金额 / 入账数量)，用途：按比例分配加价
+     * 出账加价金额，公式：出账数量 × (结余加价金额 / 结余数量)，用途：按比例分配加价
      */
     @Column(name = "out_markup_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal outMarkupAmount = BigDecimal.ZERO;

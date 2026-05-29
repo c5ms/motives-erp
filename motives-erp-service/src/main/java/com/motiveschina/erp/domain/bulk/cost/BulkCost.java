@@ -1,6 +1,5 @@
 package com.motiveschina.erp.domain.bulk.cost;
 
-import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.no.OrderNo;
@@ -8,6 +7,7 @@ import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import com.motiveschina.erp.framework.utils.AmountUtil;
 import io.hypersistence.utils.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -155,6 +155,18 @@ public class BulkCost extends AbstractDomainRoot {
     @Column(name = "exchange_rates", columnDefinition = "JSON")
     private List<BulkCostExchangeRate> exchangeRates = new ArrayList<>();
 
+    public void review() {
+        this.status = BulkCostStatus.REVIEW;
+    }
+
+    public void effective() {
+        this.status = BulkCostStatus.EFFECTIVE;
+    }
+
+    public void refuse() {
+        this.status = BulkCostStatus.REFUSE;
+    }
+
     public void addMaterialCost(BulkMaterialCost cost) {
         if (!this.materialCosts.contains(cost)) {
             this.materialCosts.add(cost);
@@ -194,28 +206,31 @@ public class BulkCost extends AbstractDomainRoot {
 
     // 公式：物料成本(USD) = Σ(mc.consumeAmountUsd + mc.freightCostUsd)
     // 公式：美金成本合计 = 物料成本(USD) + 加工成本(USD) + 出运成本
-    // 公式：总成本(USD) = 美金成本合计 + 税金 + 佣金1 + 佣金2 + 其他杂费
+    // 公式：总成本(USD) = 美金成本合计 + 税金 + 佣金1 + 佣金2 + 其他杂费 + 物料出口费用
+    // 规则：所有金额参与计算前先舍入到2位，最终结果保留2位
     public void calculateUsdTotals() {
         this.materialCostUsd = this.materialCosts.stream()
             .map(mc -> {
-                var consume = mc.getConsumeAmountUsd() != null ? mc.getConsumeAmountUsd() : BigDecimal.ZERO;
-                var freight = mc.getTotalFreightCostUsd();
+                var consume = AmountUtil.roundMoney(mc.getConsumeAmountUsd());
+                var freight = AmountUtil.roundMoney(mc.getTotalFreightCostUsd());
                 return consume.add(freight);
             })
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
+            .reduce(BigDecimal.ZERO, BigDecimal::add)
+            .setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP);
 
-        this.coreCostUsd = NumberUtil.add(
-            this.materialCostUsd,
-            this.processingCostUsd,
-            this.shippingCost
+        this.coreCostUsd = AmountUtil.roundMoney(
+            AmountUtil.roundMoney(this.materialCostUsd)
+                .add(AmountUtil.roundMoney(this.processingCostUsd))
+                .add(AmountUtil.roundMoney(this.shippingCost))
         );
 
-        this.totalCostUsd = NumberUtil.add(
-            this.coreCostUsd,
-            this.taxCostUsd,
-            this.commissionCost1,
-            this.commissionCost2,
-            this.otherCost
+        this.totalCostUsd = AmountUtil.roundMoney(
+            AmountUtil.roundMoney(this.coreCostUsd)
+                .add(AmountUtil.roundMoney(this.taxCostUsd))
+                .add(AmountUtil.roundMoney(this.commissionCost1))
+                .add(AmountUtil.roundMoney(this.commissionCost2))
+                .add(AmountUtil.roundMoney(this.otherCost))
+                .add(AmountUtil.roundMoney(this.materialExportCostUsd))
         );
     }
 
@@ -225,35 +240,42 @@ public class BulkCost extends AbstractDomainRoot {
 
     // 公式：利润 = 收汇金额 - 总成本(USD)
     // 公式：利润率 = 利润 / 收汇金额 × 100
+    // 规则：金额先舍入到2位，利润率中间计算用2位精度
     public void calculateProfit() {
         if (this.foreignExchangeAmount != null && this.foreignExchangeAmount.compareTo(BigDecimal.ZERO) > 0) {
-            this.profit = this.foreignExchangeAmount.subtract(this.totalCostUsd != null ? this.totalCostUsd : BigDecimal.ZERO);
-            this.profitRate = this.profit
-                .divide(this.foreignExchangeAmount, 4, RoundingMode.HALF_UP)
+            var forexRounded = AmountUtil.roundMoney(this.foreignExchangeAmount);
+            var totalCostRounded = AmountUtil.roundMoney(this.totalCostUsd);
+            this.profit = forexRounded.subtract(totalCostRounded).setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP);
+            this.profitRate = AmountUtil.roundMoney(this.profit)
+                .divide(forexRounded, DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP)
                 .multiply(BigDecimal.valueOf(100))
-                .setScale(2, RoundingMode.HALF_UP);
+                .setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP);
         } else {
-            this.profit = BigDecimal.ZERO;
-            this.profitRate = BigDecimal.ZERO;
+            this.profit = BigDecimal.ZERO.setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP);
+            this.profitRate = BigDecimal.ZERO.setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP);
         }
     }
 
     // 公式：佣金成本 = 收汇金额 × 佣金比例
+    // 规则：金额先舍入到2位，结果保留2位
     public void calculateCommissionCosts() {
-        var forex = this.foreignExchangeAmount != null && this.foreignExchangeAmount.compareTo(BigDecimal.ZERO) > 0
-            ? this.foreignExchangeAmount : BigDecimal.ZERO;
+        var forex = AmountUtil.roundMoney(this.foreignExchangeAmount);
 
         if (forex.compareTo(BigDecimal.ZERO) == 0) {
-            this.commissionCost1 = BigDecimal.ZERO;
-            this.commissionCost2 = BigDecimal.ZERO;
+            this.commissionCost1 = BigDecimal.ZERO.setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP);
+            this.commissionCost2 = BigDecimal.ZERO.setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP);
             return;
         }
 
         var rate1 = this.commissionRate1 != null ? this.commissionRate1 : BigDecimal.ZERO;
         var rate2 = this.commissionRate2 != null ? this.commissionRate2 : BigDecimal.ZERO;
 
-        this.commissionCost1 = forex.multiply(rate1).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
-        this.commissionCost2 = forex.multiply(rate2).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+        this.commissionCost1 = forex.multiply(rate1)
+            .divide(BigDecimal.valueOf(100), DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP)
+            .setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP);
+        this.commissionCost2 = forex.multiply(rate2)
+            .divide(BigDecimal.valueOf(100), DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP)
+            .setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP);
     }
 
     public void calculateTotalShipQuantity(List<BulkShipment> shipments) {
@@ -263,17 +285,19 @@ public class BulkCost extends AbstractDomainRoot {
             .sum();
     }
 
-    // 规则：按收汇金额比例分摊佣金/其他杂费/物料出运费用到出货单，末条出货取剩余金额（尾差处理）
+    // 规则：按收汇金额比例分摊佣金/其他杂费/物料出运费用/税金到出货单，末条出货取剩余金额（尾差处理）
+    // 规则：金额先舍入到2位，比例中间计算用2位精度
     public void allocateCostsToShipments(List<BulkShipment> shipments) {
         if (shipments == null || shipments.isEmpty()) return;
 
-        var totalCommission1 = this.commissionCost1 != null ? this.commissionCost1 : BigDecimal.ZERO;
-        var totalCommission2 = this.commissionCost2 != null ? this.commissionCost2 : BigDecimal.ZERO;
-        var totalOther = this.otherCost != null ? this.otherCost : BigDecimal.ZERO;
-        var totalFreight = this.materialShipmentCostUsd != null ? this.materialShipmentCostUsd : BigDecimal.ZERO;
+        var totalCommission1 = AmountUtil.roundMoney(this.commissionCost1);
+        var totalCommission2 = AmountUtil.roundMoney(this.commissionCost2);
+        var totalOther = AmountUtil.roundMoney(this.otherCost);
+        var totalFreight = AmountUtil.roundMoney(this.materialExportCostUsd);
+        var totalTax = AmountUtil.roundMoney(this.taxCostUsd);
 
         BigDecimal totalForexUsd = shipments.stream()
-            .map(this::getShipmentForexUsd)
+            .map(s -> AmountUtil.roundMoney(getShipmentForexUsd(s)))
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         if (totalForexUsd.compareTo(BigDecimal.ZERO) == 0) {
@@ -285,18 +309,19 @@ public class BulkCost extends AbstractDomainRoot {
         BigDecimal allocatedCost2Sum = BigDecimal.ZERO;
         BigDecimal allocatedOtherSum = BigDecimal.ZERO;
         BigDecimal allocatedFreightSum = BigDecimal.ZERO;
+        BigDecimal allocatedTaxSum = BigDecimal.ZERO;
 
         List<BulkShipment> sortedShipments = shipments.stream()
             .sorted((a, b) -> {
-                var aForex = getShipmentForexUsd(a);
-                var bForex = getShipmentForexUsd(b);
+                var aForex = AmountUtil.roundMoney(getShipmentForexUsd(a));
+                var bForex = AmountUtil.roundMoney(getShipmentForexUsd(b));
                 return bForex.compareTo(aForex);
             })
             .toList();
 
         for (int i = 0; i < sortedShipments.size(); i++) {
             var shipment = sortedShipments.get(i);
-            var forexUsd = getShipmentForexUsd(shipment);
+            var forexUsd = AmountUtil.roundMoney(getShipmentForexUsd(shipment));
 
             if (forexUsd.compareTo(BigDecimal.ZERO) == 0) {
                 setAllocatedCostsToZero(shipment);
@@ -308,23 +333,27 @@ public class BulkCost extends AbstractDomainRoot {
                 shipment.setCommissionCost2Usd(totalCommission2.subtract(allocatedCost2Sum));
                 shipment.setAllocatedOtherCostUsd(totalOther.subtract(allocatedOtherSum));
                 shipment.setAllocatedMaterialShipmentCostUsd(totalFreight.subtract(allocatedFreightSum));
+                shipment.setAllocatedTaxCostUsd(totalTax.subtract(allocatedTaxSum));
             } else {
-                BigDecimal ratio = forexUsd.divide(totalForexUsd, 6, RoundingMode.HALF_UP);
+                BigDecimal ratio = forexUsd.divide(totalForexUsd, DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP);
 
-                BigDecimal allocatedCost1 = totalCommission1.multiply(ratio).setScale(2, RoundingMode.HALF_UP);
-                BigDecimal allocatedCost2 = totalCommission2.multiply(ratio).setScale(2, RoundingMode.HALF_UP);
-                BigDecimal allocatedOther = totalOther.multiply(ratio).setScale(2, RoundingMode.HALF_UP);
-                BigDecimal allocatedFreight = totalFreight.multiply(ratio).setScale(2, RoundingMode.HALF_UP);
+                BigDecimal allocatedCost1 = AmountUtil.roundMoney(totalCommission1.multiply(ratio));
+                BigDecimal allocatedCost2 = AmountUtil.roundMoney(totalCommission2.multiply(ratio));
+                BigDecimal allocatedOther = AmountUtil.roundMoney(totalOther.multiply(ratio));
+                BigDecimal allocatedFreight = AmountUtil.roundMoney(totalFreight.multiply(ratio));
+                BigDecimal allocatedTax = totalTax.multiply(ratio).setScale(2, RoundingMode.HALF_UP);
 
                 shipment.setCommissionCost1Usd(allocatedCost1);
                 shipment.setCommissionCost2Usd(allocatedCost2);
                 shipment.setAllocatedOtherCostUsd(allocatedOther);
                 shipment.setAllocatedMaterialShipmentCostUsd(allocatedFreight);
+                shipment.setAllocatedTaxCostUsd(allocatedTax);
 
                 allocatedCost1Sum = allocatedCost1Sum.add(allocatedCost1);
                 allocatedCost2Sum = allocatedCost2Sum.add(allocatedCost2);
                 allocatedOtherSum = allocatedOtherSum.add(allocatedOther);
                 allocatedFreightSum = allocatedFreightSum.add(allocatedFreight);
+                allocatedTaxSum = allocatedTaxSum.add(allocatedTax);
             }
         }
     }
@@ -344,9 +373,11 @@ public class BulkCost extends AbstractDomainRoot {
 
     private void setAllocatedCostsToZero(BulkShipment shipment) {
         if (shipment == null) return;
-        shipment.setCommissionCost1Usd(BigDecimal.ZERO);
-        shipment.setCommissionCost2Usd(BigDecimal.ZERO);
-        shipment.setAllocatedOtherCostUsd(BigDecimal.ZERO);
-        shipment.setAllocatedMaterialShipmentCostUsd(BigDecimal.ZERO);
+        shipment.setCommissionCost1Usd(BigDecimal.ZERO.setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP));
+        shipment.setCommissionCost2Usd(BigDecimal.ZERO.setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP));
+        shipment.setAllocatedOtherCostUsd(BigDecimal.ZERO.setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP));
+        shipment.setAllocatedMaterialShipmentCostUsd(BigDecimal.ZERO.setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP));
+        shipment.setAllocatedTaxCostUsd(BigDecimal.ZERO.setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP));
+        shipment.setAllocatedTaxCostUsd(BigDecimal.ZERO);
     }
 }

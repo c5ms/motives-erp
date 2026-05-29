@@ -133,16 +133,16 @@ public class ProductionContract extends AbstractDomainRoot {
         this.productAmount = schedules.stream()
             .map(ProductionSchedule::getProductionAmount)
             .filter(java.util.Objects::nonNull)
-            .reduce(BigDecimal.ZERO, BigDecimal::add)
-            .setScale(DomainConstants.DECIMAL_SCALE, java.math.RoundingMode.HALF_UP);
+            .map(amount -> amount.setScale(DomainConstants.CALCULATION_SCALE, java.math.RoundingMode.HALF_UP))
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         this.extraAmount = schedules.stream()
             .map(ProductionSchedule::getFees)
             .filter(java.util.Objects::nonNull)
             .flatMap(List::stream)
             .map(ProductionContractFee::getAmount)
-            .reduce(BigDecimal.ZERO, BigDecimal::add)
-            .setScale(DomainConstants.DECIMAL_SCALE, java.math.RoundingMode.HALF_UP);
+            .map(amount -> amount.setScale(DomainConstants.CALCULATION_SCALE, java.math.RoundingMode.HALF_UP))
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         this.amount = ContractAmount.create(this.productAmount.add(this.extraAmount), this.taxRate);
 

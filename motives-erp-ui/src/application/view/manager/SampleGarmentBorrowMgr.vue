@@ -79,28 +79,28 @@
       <app-editor-view :editor="creator" show-logs @save="save">
         <el-form ref="formRef" :model="creator.data" label-width="8em" @submit.prevent>
           <div class="grid grid-cols-1 pt-4 pr-8">
-            <el-form-item :rules="[{required:true}]" label="仓库" prop="warehouseId">
+            <el-form-item :rules="[{ required: true, message: '请选择仓库' }]" label="仓库" prop="warehouseId">
               <warehouse-select-v2 v-model="creator.data.warehouseId" @select="handleWarehouseSelect" />
             </el-form-item>
-            <el-form-item :rules="[{required:true}]" label="借样对象" prop="borrowTarget">
+            <el-form-item :rules="[{ required: true, message: '请选择借样对象' }]" label="借样对象" prop="borrowTarget">
               <app-dict-select v-model="creator.data.borrowTarget" :dictionary="SysDictionary.SampleGarmentBorrowTarget" placeholder="请选择借样对象" @change="handleBorrowTargetChange" />
             </el-form-item>
-            <el-form-item v-if="creator.data.borrowTarget === 'CUSTOMER'" :rules="[{required:true}]" label="客户" prop="customerId">
+            <el-form-item v-if="creator.data.borrowTarget === 'CUSTOMER'" :rules="[{ required: true, message: '请选择客户' }]" label="客户" prop="customerId">
               <customer-select-v2 v-model="creator.data.customerId" @select="handleCustomerSelect" />
             </el-form-item>
-            <el-form-item v-if="creator.data.borrowTarget === 'FACTORY'" :rules="[{required:true}]" label="工厂" prop="factoryId">
+            <el-form-item v-if="creator.data.borrowTarget === 'FACTORY'" :rules="[{ required: true, message: '请选择工厂' }]" label="工厂" prop="factoryId">
               <factory-select-v2 v-model="creator.data.factoryId" @select="handleFactorySelect" />
             </el-form-item>
-            <el-form-item v-if="creator.data.borrowTarget === 'SUPPLIER'" :rules="[{required:true}]" label="供应商" prop="supplierId">
+            <el-form-item v-if="creator.data.borrowTarget === 'SUPPLIER'" :rules="[{ required: true, message: '请选择供应商' }]" label="供应商" prop="supplierId">
               <supplier-select-v2 v-model="creator.data.supplierId" @select="handleSupplierSelect" />
             </el-form-item>
-            <el-form-item :rules="[{required:true}]" label="借用人" prop="borrower">
+            <el-form-item :rules="[{ required: true, message: '请输入借用人' }]" label="借用人" prop="borrower">
               <el-input v-model.trim="creator.data.borrower" clearable maxlength="100" placeholder="请输入借用人" />
             </el-form-item>
-            <el-form-item :rules="[{required:true}]" label="借样原因" prop="reason">
+            <el-form-item :rules="[{ required: true, message: '请输入借样原因' }]" label="借样原因" prop="reason">
               <el-input v-model.trim="creator.data.reason" clearable maxlength="500" placeholder="请输入借样原因" />
             </el-form-item>
-            <el-form-item :rules="[{required:true}]" label="归还期限" prop="returnDueDate">
+            <el-form-item :rules="[{ required: true, message: '请选择归还期限' }]" label="归还期限" prop="returnDueDate">
               <el-date-picker v-model="creator.data.returnDueDate" placeholder="请选择归还期限" type="date" value-format="YYYY-MM-DD" />
             </el-form-item>
           </div>
@@ -167,10 +167,10 @@ const query = async (reset = false) => {
 const handleCreate = () => {
   creator.edit({
     borrowTarget: 'CUSTOMER',
-    warehouseId: 0,
-    customerId: 0,
-    factoryId: 0,
-    supplierId: 0,
+    warehouseId: undefined,
+    customerId: undefined,
+    factoryId: undefined,
+    supplierId: undefined,
     borrower: '',
     borrowDate: new Date().toISOString().split('T')[0],
     reason: '',
@@ -204,9 +204,9 @@ const handleSupplierSelect = (supplier: any) => {
 };
 
 const handleBorrowTargetChange = () => {
-  creator.data.customerId = 0;
-  creator.data.factoryId = 0;
-  creator.data.supplierId = 0;
+  creator.data.customerId = undefined;
+  creator.data.factoryId = undefined;
+  creator.data.supplierId = undefined;
 };
 
 const handleOpen = (row: SampleGarmentBorrowDto) => {
@@ -217,7 +217,7 @@ const save = async () => {
   await formRef.value?.validate();
   try {
     creator.startWriting();
-    const saved = await sampleGarmentBorrowApi.create(creator.data!);
+    const saved = await sampleGarmentBorrowApi.save(creator.data!);
     creator.close();
     openById(saved.id!);
     await query();

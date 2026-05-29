@@ -65,6 +65,9 @@ public class StockDto {
     @Schema(description = "样衣入库明细ID")
     private Long sampleGarmentInboundItemId;
 
+    @Schema(description = "库位备注")
+    private String locationRemark;
+
     @Schema(description = "入库单ID（样衣入库）")
     private Long inboundId;
 

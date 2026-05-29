@@ -46,6 +46,11 @@
               {{ row.trackingNos || '-' }}
             </template>
           </el-table-column>
+          <el-table-column label="签收备注" prop="confirmRemark" min-width="150" show-overflow-tooltip>
+            <template #default="{ row }">
+              {{ row.confirmRemark || '-' }}
+            </template>
+          </el-table-column>
           <el-table-column label="操作" width="150" align="center" fixed="right">
             <template #default="{ row }">
               <el-button-group>

@@ -8,6 +8,7 @@
         <span v-else>{{ contract.no ?? '-' }}</span>
       </el-descriptions-item>
       <el-descriptions-item label="供应商">{{ contract.supplier?.shortName }}</el-descriptions-item>
+      <el-descriptions-item label="往来账户">{{ contract.company?.shortName ?? '-' }}</el-descriptions-item>
       <el-descriptions-item label="客户">{{ contract.customer?.shortName }}</el-descriptions-item>
       <el-descriptions-item label="物料类型">
         <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="contract.materialCategory" />

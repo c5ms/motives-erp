@@ -66,6 +66,7 @@
               {{ row.warehouse?.name ?? row.factory?.shortName ?? '-' }}
             </template>
           </el-table-column>
+          <el-table-column label="库位备注" prop="locationRemark" width="150" show-overflow-tooltip />
           <el-table-column label="入库时间" prop="stockInTime" width="150">
             <template #default="{ row }">
               {{ row.stockInTime ? utils.formatter.date(row.stockInTime, SystemConsts.format_datetime) : '-' }}

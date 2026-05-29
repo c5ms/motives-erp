@@ -71,6 +71,9 @@ public class ProductionSettlementDto {
     @Schema(description = "总结算数量")
     private Integer totalSettledQty;
 
+    @Schema(description = "出货单数量")
+    private Integer shipmentCount;
+
     @Schema(description = "加工费结算金额")
     private BigDecimal totalSettledAmount;
 

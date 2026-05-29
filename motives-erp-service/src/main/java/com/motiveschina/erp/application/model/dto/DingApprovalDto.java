@@ -77,6 +77,9 @@ public class DingApprovalDto {
     @Schema(description = "币种", accessMode = Schema.AccessMode.READ_ONLY)
     private String currency;
 
+    @Schema(description = "GP", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal gp;
+
     @Schema(description = "待处理审批人用户ID列表", accessMode = Schema.AccessMode.READ_ONLY)
     private List<String> waitExecutorUserIds;
 

@@ -4,5 +4,8 @@ import com.motiveschina.erp.framework.core.DomainEnum;
 
 public enum BulkQuotationStatus implements DomainEnum {
     DRAFT,
-    EFFECTIVE
+    REVIEW,
+    EFFECTIVE,
+    REFUSE,
+    REVOKED
 }

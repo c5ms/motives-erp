@@ -24,6 +24,7 @@ import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.bulk.cost.*;
 import com.motiveschina.erp.domain.bulk.cost.BulkFreightCost;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
+import com.motiveschina.erp.framework.utils.AmountUtil;
 import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderRepository;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
@@ -204,6 +205,7 @@ public class BulkCostConverter {
             shipmentDto.setMaterialCostForCostView(mcDtos.stream()
                 .map(BulkMaterialCostDto::getConsumeAmount)
                 .filter(Objects::nonNull)
+                .map(AmountUtil::roundMoney)
                 .reduce(BigDecimal.ZERO, BigDecimal::add));
 
             items.add(shipmentDto);

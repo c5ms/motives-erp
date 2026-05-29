@@ -14,6 +14,7 @@ import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import com.motiveschina.erp.framework.utils.AmountUtil;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -79,6 +80,9 @@ public class ProductionSettlement extends AbstractDomainRoot {
     @Column(name = "total_settled_qty")
     private Integer totalSettledQty;
 
+    @Column(name = "shipment_count")
+    private Integer shipmentCount = 0;
+
     @Column(name = "total_settled_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalSettledAmount;
 
@@ -127,6 +131,7 @@ public class ProductionSettlement extends AbstractDomainRoot {
         settlement.setCompany(contract.getCompany());
         settlement.setPaymentFactory(contract.getPaymentFactory());
         settlement.setStatus(ProductionSettlementStatus.DRAFT);
+        settlement.setShipmentCount(0);
         return settlement;
     }
 
@@ -159,6 +164,7 @@ public class ProductionSettlement extends AbstractDomainRoot {
                 .filter(f -> this.contractFeeIds.contains(f.getId()))
                 .map(ProductionContractFee::getAmount)
                 .filter(Objects::nonNull)
+                .map(AmountUtil::roundMoney)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         }
 

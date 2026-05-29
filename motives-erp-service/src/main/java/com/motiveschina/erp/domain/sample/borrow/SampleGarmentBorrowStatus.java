@@ -20,9 +20,13 @@ public enum SampleGarmentBorrowStatus implements DomainEnum {
      */
     DRAFT,
     /**
-     * 已生效
+     * 已提交（待审核）
      */
     EFFECTIVE,
+    /**
+     * 已审核
+     */
+    APPROVED,
     /**
      * 已办结
      */

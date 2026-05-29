@@ -18,27 +18,22 @@ function canSubmit(dto: SampleGarmentBorrowDto) {
 
 function canApprove(dto: SampleGarmentBorrowDto) {
   if (!isExisting(dto.id)) return false;
-  return dto.status === 'DRAFT';
+  return dto.status === 'EFFECTIVE';
 }
 
 function canComplete(dto: SampleGarmentBorrowDto) {
   if (!isExisting(dto.id)) return false;
-  return dto.status === 'EFFECTIVE';
-}
-
-function canClose(dto: SampleGarmentBorrowDto) {
-  if (!isExisting(dto.id)) return false;
-  return dto.status === 'EFFECTIVE';
+  return dto.status === 'APPROVED';
 }
 
 function canReturn(dto: SampleGarmentBorrowDto) {
   if (!isExisting(dto.id)) return false;
-  return dto.status === 'EFFECTIVE' && (dto.unreturnedQty || 0) > 0;
+  return dto.status === 'APPROVED' && (dto.unreturnedQty || 0) > 0;
 }
 
 function canLost(dto: SampleGarmentBorrowDto) {
   if (!isExisting(dto.id)) return false;
-  return dto.status === 'EFFECTIVE' && (dto.unreturnedQty || 0) > 0;
+  return dto.status === 'APPROVED' && (dto.unreturnedQty || 0) > 0;
 }
 
 export default {
@@ -47,7 +42,6 @@ export default {
   canSubmit,
   canApprove,
   canComplete,
-  canClose,
   canReturn,
   canLost,
 };

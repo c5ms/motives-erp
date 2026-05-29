@@ -53,8 +53,10 @@ const currency = computed(() => props.settlement?.purchaseOrder?.currency ?? '')
 
 const selectedContractFeeIds = ref<number[]>([]);
 
+const roundMoney = (n: number): number => Math.round(Number(n) * 100) / 100;
+
 const totalAmount = computed(() => {
-  return props.contractFees?.filter(f => selectedContractFeeIds.value.includes(f.id!)).reduce((sum, f) => sum + (f.amount ?? 0), 0) ?? 0;
+  return props.contractFees?.filter(f => selectedContractFeeIds.value.includes(f.id!)).reduce((sum, f) => sum + roundMoney(f.amount ?? 0), 0) ?? 0;
 });
 
 watch(

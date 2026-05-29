@@ -10,6 +10,7 @@ import type { PaymentRequestContractAdvanceGroupDto } from '@/application/model/
 import type { LogisticsBillRequestDto } from '@/application/model/dto/LogisticsBillRequestDto';
 import type { LogisticsBillRequestDeptDto } from '@/application/model/dto/LogisticsBillRequestDeptDto';
 import type { OtherFeeSimpleDto } from '@/application/model/dto/OtherFeeSimpleDto';
+import type { PurchaseSampleApplicationSimpleDto } from '@/application/model/dto/PurchaseSampleApplicationSimpleDto';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 const paymentRequestApi = {
@@ -162,6 +163,22 @@ create(biz: string, companyId: number, payeeId: number, currency: string, paymen
   removeOtherFee(paymentRequestId: number, otherFeeId: number) {
     return client.post<PaymentRequestDto>(
       `paymentRequest.removeOtherFee?paymentRequestId=${paymentRequestId}&otherFeeId=${otherFeeId}`
+    );
+  },
+
+  listAvailableSampleApplications(paymentRequestId: number) {
+    return client.get<PurchaseSampleApplicationSimpleDto[]>("paymentRequest.listAvailableSampleApplications", { paymentRequestId });
+  },
+
+  addSampleApplication(paymentRequestId: number, applicationId: number) {
+    return client.post<PaymentRequestDto>(
+      `paymentRequest.addSampleApplication?paymentRequestId=${paymentRequestId}&applicationId=${applicationId}`
+    );
+  },
+
+  removeSampleApplication(paymentRequestId: number, applicationId: number) {
+    return client.post<PaymentRequestDto>(
+      `paymentRequest.removeSampleApplication?paymentRequestId=${paymentRequestId}&applicationId=${applicationId}`
     );
   },
 };

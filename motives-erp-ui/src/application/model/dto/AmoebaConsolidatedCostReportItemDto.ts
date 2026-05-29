@@ -1,0 +1,35 @@
+export interface AmoebaConsolidatedCostReportItemDto {
+  id?: number;
+  shipmentId?: number;
+  shipmentCostId?: number;
+  costId?: number;
+  costNo?: string;
+  budgetId?: number;
+  budgetNo?: string;
+  costCreateBy?: number;
+  costCreateByName?: string;
+  costCreateByDeptName?: string;
+  customerId?: number;
+  customerShortName?: string;
+  styleId?: number;
+  styleNo?: string;
+  invoiceNo?: string;
+  orderPo?: string;
+  shipDate?: string;
+  emlHead?: string;
+  factoryName?: string;
+  shipQuantity?: number;
+  settlementCompanyName?: string;
+  exchangeRates?: string;
+  fabricFeeUsd?: number;
+  accessoryFeeUsd?: number;
+  processingFeeUsd?: number;
+  transportFeeUsd?: number;
+  taxFeeUsd?: number;
+  commissionFeeUsd?: number;
+  otherFeeUsd?: number;
+  totalCostUsd?: number;
+  foreignExchangeUsd?: number;
+  profitUsd?: number;
+  profitRate?: number;
+}

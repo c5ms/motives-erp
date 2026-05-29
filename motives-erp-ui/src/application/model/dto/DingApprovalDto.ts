@@ -23,6 +23,7 @@ export interface DingApprovalDto {
   taxAmount?: number;
   totalAmountWithTax?: number;
   currency?: string;
+  gp?: number;
   waitExecutorUserIds?: Array<string>;
   waitExecutorUserNames?: Array<string>;
 }

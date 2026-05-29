@@ -190,6 +190,8 @@ public class ShipmentCostLedger extends AbstractDomainRoot {
      * <br>
      * 公式：USD 金额 = 不含税金额 / 汇率
      * <br>
+     * 规则：人民币成本账，amount字段保存不含税金额（原币）
+     * <br>
      * 规则：无税率则直接转换含税金额为 USD（支持任何币种）
      * <br>
      * 规则：参数决定结果，统一计算逻辑（以不变应万变）
@@ -210,7 +212,16 @@ public class ShipmentCostLedger extends AbstractDomainRoot {
             // 公式：不含税金额 = 含税金额 - 税额（Money封装）
             // 公式：USD金额 = 不含税金额 / 汇率（Money封装）
             this.taxAmount = amount.calculateTax(taxRate).getAmount();
-            this.amountUsd = amount.calculateAmountWithoutTax(taxRate).toUsd(usdRate).getAmount();
+            
+            // 规则：人民币成本账，amount字段保存不含税金额（原币）
+            if (Money.isRmb(amount.getCurrency())) {
+                var amountWithoutTax = amount.calculateAmountWithoutTax(taxRate);
+                this.amount = amountWithoutTax;  // ✅ 修改为不含税金额（原币）
+                this.amountUsd = amountWithoutTax.toUsd(usdRate).getAmount();
+            } else {
+                // 规则：其他币种，amount字段保持含税金额
+                this.amountUsd = amount.calculateAmountWithoutTax(taxRate).toUsd(usdRate).getAmount();
+            }
             return;
         }
 
@@ -224,21 +235,21 @@ public class ShipmentCostLedger extends AbstractDomainRoot {
     /**
      * 获取含税金额
      * <p>
-     * 规则：含税金额 = amount.getAmount()
+     * 规则：含税金额 = 不含税金额 + 税额
      * </p>
      */
     public BigDecimal getAmountWithTax() {
-        return amount.getAmount();
+        return amount.getAmount().add(taxAmount);
     }
 
     /**
      * 获取不含税金额
      * <p>
-     * 公式：不含税金额 = 含税金额 - 税额
+     * 规则：amount字段保存不含税金额（原币）
      * </p>
      */
     public BigDecimal getAmountWithoutTax() {
-        return amount.getAmount().subtract(taxAmount);
+        return amount.getAmount();
     }
 
 }

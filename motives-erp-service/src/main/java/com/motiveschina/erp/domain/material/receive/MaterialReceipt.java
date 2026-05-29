@@ -113,6 +113,18 @@ public class MaterialReceipt extends AbstractDomainRoot {
     })
     private List<MaterialReceiptDelivery> deliveryInfos = new ArrayList<>();
 
+    public void review() {
+        this.status = MaterialReceiptStatus.REVIEW;
+    }
+
+    public void effective() {
+        this.status = MaterialReceiptStatus.EFFECTIVE;
+    }
+
+    public void refuse() {
+        this.status = MaterialReceiptStatus.REFUSE;
+    }
+
     public void removeItem(Long itemId) {
         AssertionUtils.must(this.status == MaterialReceiptStatus.DRAFT || this.status == MaterialReceiptStatus.CANCELED, "收料单状态无效");
         this.items.stream()

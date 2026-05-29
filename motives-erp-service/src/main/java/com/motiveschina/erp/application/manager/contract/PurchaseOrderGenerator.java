@@ -102,7 +102,7 @@ public class PurchaseOrderGenerator {
                 ? totalAmountWithTax.divide(totalQuantity, 2, RoundingMode.HALF_UP)
                 : BigDecimal.ZERO;
             this.totalFeeAmount = itemFees.stream()
-                .map(fee -> fee.getAmount() != null ? fee.getAmount() : BigDecimal.ZERO)
+                .map(fee -> AmountUtil.roundMoney(fee.getAmount() != null ? fee.getAmount() : BigDecimal.ZERO))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
             this.currencyLabel = dictionaryReader.getLabelIfExist(SystemConstants.DICTIONARY_CURRENCY, contract.getCurrency());

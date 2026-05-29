@@ -9,6 +9,7 @@ import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import com.motiveschina.erp.framework.utils.AmountUtil;
 import io.hypersistence.utils.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -170,6 +171,7 @@ public class ExportOrder extends AbstractDomainRoot {
         this.totalValue = bulkShipments.stream()
             .map(BulkShipment::getTotalAmount)
             .filter(java.util.Objects::nonNull)
+            .map(AmountUtil::roundMoney)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         this.invoiceNos = bulkShipments.stream()
             .map(BulkShipment::getInvoiceNo)
@@ -203,6 +205,7 @@ public class ExportOrder extends AbstractDomainRoot {
         this.totalValue = materialShipments.stream()
             .map(MaterialShipment::getTotalAmount)
             .filter(java.util.Objects::nonNull)
+            .map(AmountUtil::roundMoney)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         this.invoiceNos = new ArrayList<>();
     }

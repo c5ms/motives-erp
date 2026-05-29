@@ -36,9 +36,7 @@
         <el-button :disabled="!canApprove" :icon="Check" :loading="detail.isWriting" type="primary" @click="handleApprove">审核通过</el-button>
         <el-button :disabled="!canReturn" :icon="RefreshLeft" :loading="detail.isWriting" type="primary" @click="handleOpenReturnDialog">归还</el-button>
         <el-button :disabled="!canLost" :icon="Warning" :loading="detail.isWriting" type="warning" @click="handleOpenLostDialog">丢失</el-button>
-        <el-button :disabled="!canRecover" :icon="CircleCheck" :loading="detail.isWriting" type="success" @click="handleOpenRecoverDialog">找回</el-button>
         <el-button :disabled="!canComplete" :icon="CircleCheck" :loading="detail.isWriting" type="success" @click="handleComplete">办结</el-button>
-        <el-button :disabled="!canClose" :icon="Lock" :loading="detail.isWriting" type="info" @click="handleClose">关闭</el-button>
         <el-button :disabled="!canDelete" :icon="Delete" :loading="detail.isWriting" type="danger" @click="handleDelete">删除</el-button>
       </el-button-group>
     </template>
@@ -95,14 +93,14 @@
         </template>
 
         <el-table :data="editableItems" border height="300" row-key="id" :row-class-name="getRowClass" @row-dblclick="handleRowDblClick">
-          <el-table-column label="库存编号" width="150">
+          <el-table-column label="库存ID" width="100" align="center">
             <template #default="{ row }">
-              {{ row.item.stock?.no || '-' }}
+              {{ row.item.stock?.id || '-' }}
             </template>
           </el-table-column>
-          <el-table-column label="款号" width="150">
+          <el-table-column label="款号" width="120">
             <template #default="{ row }">
-              {{ row.item.stock?.styleNo || '-' }}
+              {{ row.item.stock?.style?.styleNo || '-' }}
             </template>
           </el-table-column>
           <el-table-column label="颜色" width="100">
@@ -113,6 +111,16 @@
           <el-table-column label="尺码" width="100">
             <template #default="{ row }">
               {{ row.item.stock?.size || '-' }}
+            </template>
+          </el-table-column>
+          <el-table-column label="总数量" width="100" align="right">
+            <template #default="{ row }">
+              {{ row.item.stock?.totalQty ?? '-' }}
+            </template>
+          </el-table-column>
+          <el-table-column label="可用数量" width="100" align="right">
+            <template #default="{ row }">
+              {{ row.item.stock?.availableQty ?? '-' }}
             </template>
           </el-table-column>
           <el-table-column label="借出数量" width="120" align="right">
@@ -150,6 +158,26 @@
 
       <app-panel :icon="Document" title="操作记录">
         <el-table :data="records" border height="200" row-key="id">
+          <el-table-column label="ID" width="80" align="center">
+            <template #default="{ row }">
+              {{ row.id }}
+            </template>
+          </el-table-column>
+          <el-table-column label="款号" width="120">
+            <template #default="{ row }">
+              {{ row.styleNo || '-' }}
+            </template>
+          </el-table-column>
+          <el-table-column label="颜色" width="100">
+            <template #default="{ row }">
+              {{ row.color || '-' }}
+            </template>
+          </el-table-column>
+          <el-table-column label="尺码" width="80">
+            <template #default="{ row }">
+              {{ row.size || '-' }}
+            </template>
+          </el-table-column>
           <el-table-column label="操作类型" width="120" align="center">
             <template #default="{ row }">
               <app-dict-render :dictionary="SysDictionary.SampleGarmentBorrowRecordType" :value="row.operationType" />
@@ -191,11 +219,6 @@
       :lines="detail.data?.lines"
       @success="handleOperationSuccess" />
 
-    <sample-garment-borrow-recover-dialog
-      ref="recoverDialogRef"
-      :records="records"
-      @success="handleOperationSuccess" />
-
     <sample-garment-stock-select-window
       v-model="stockSelectVisible"
       :exclude-stock-ids="existingStockIds"
@@ -205,7 +228,7 @@
 
 <script lang="ts" setup>
 import { computed, onMounted, ref, useTemplateRef } from 'vue';
-import { Check, Close, CircleCheck, Delete, Document, Edit, Lock, Plus, RefreshLeft, Upload, Warning } from '@element-plus/icons-vue';
+import { Check, Close, CircleCheck, Delete, Document, Edit, Plus, RefreshLeft, Upload, Warning } from '@element-plus/icons-vue';
 import type { FormInstance } from 'element-plus';
 import AppPage from '@/framework/layout/AppPage.vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
@@ -232,7 +255,6 @@ import SupplierSelectV2 from '@/application/view/support/select/SupplierSelectV2
 import SampleGarmentStockSelectWindow from '@/application/view/support/select/SampleGarmentStockSelectWindow.vue';
 import SampleGarmentBorrowReturnDialog from './SampleGarmentBorrowReturnDialog.vue';
 import SampleGarmentBorrowLostDialog from './SampleGarmentBorrowLostDialog.vue';
-import SampleGarmentBorrowRecoverDialog from './SampleGarmentBorrowRecoverDialog.vue';
 
 const props = defineProps<{ id: number }>();
 const emit = defineEmits<{ deleted: []; saved: [] }>();
@@ -243,7 +265,6 @@ const records = ref<SampleGarmentBorrowRecordDto[]>([]);
 const stockSelectVisible = ref(false);
 const returnDialogRef = ref<InstanceType<typeof SampleGarmentBorrowReturnDialog>>();
 const lostDialogRef = ref<InstanceType<typeof SampleGarmentBorrowLostDialog>>();
-const recoverDialogRef = ref<InstanceType<typeof SampleGarmentBorrowRecoverDialog>>();
 
 const { markChanged, markDeleted, startEdit, startEditAll, addItem, getChangedItems, merge, restore, editableItems, initial, isAnyEditing, isAnyChange } = useArrayEditor<SampleGarmentBorrowLineDto>([]);
 
@@ -252,13 +273,8 @@ const canDelete = computed(() => SampleGarmentBorrowService.canDelete(detail.dat
 const canSubmit = computed(() => SampleGarmentBorrowService.canSubmit(detail.data));
 const canApprove = computed(() => SampleGarmentBorrowService.canApprove(detail.data));
 const canComplete = computed(() => SampleGarmentBorrowService.canComplete(detail.data));
-const canClose = computed(() => SampleGarmentBorrowService.canClose(detail.data));
 const canReturn = computed(() => SampleGarmentBorrowService.canReturn(detail.data));
 const canLost = computed(() => SampleGarmentBorrowService.canLost(detail.data));
-const canRecover = computed(() => {
-  if (!detail.data?.id) return false;
-  return detail.data.status === 'EFFECTIVE' && (detail.data.lostQty || 0) > 0;
-});
 
 const existingStockIds = computed(() => {
   return editableItems
@@ -324,19 +340,15 @@ const load = async () => {
 };
 
 const loadRecords = async () => {
-  try {
-    const result = await sampleGarmentBorrowRecordApi.query({ borrowId: props.id }, { page: 1, size: 1000 });
-    records.value = result.items || [];
-  } catch (e) {
-    Notifier.messageError((e as Error).message);
-  }
+    const result = await sampleGarmentBorrowRecordApi.queryByBorrowId(props.id);
+    records.value = result || [];
 };
 
 const handleSave = async () => {
   await formRef.value?.validate();
   try {
     detail.startWriting();
-    const saved = await sampleGarmentBorrowApi.update({
+    const saved = await sampleGarmentBorrowApi.save({
       id: detail.data!.id,
       borrowTarget: detail.data!.borrowTarget!,
       warehouseId: detail.data!.warehouseId!,
@@ -366,7 +378,7 @@ const handleSave = async () => {
 const handleSaveLines = async () => {
   try {
     detail.startWriting();
-    const saved = await sampleGarmentBorrowApi.update({
+    const saved = await sampleGarmentBorrowApi.save({
       id: detail.data!.id,
       borrowTarget: detail.data!.borrowTarget!,
       warehouseId: detail.data!.warehouseId!,
@@ -431,10 +443,6 @@ const handleOpenLostDialog = () => {
   lostDialogRef.value?.open();
 };
 
-const handleOpenRecoverDialog = () => {
-  recoverDialogRef.value?.open();
-};
-
 const handleOperationSuccess = async () => {
   await load();
   emit('saved');
@@ -444,22 +452,9 @@ const handleComplete = async () => {
   await Notifier.messageConfirm('确定办结？');
   try {
     detail.startWriting();
-    await sampleGarmentBorrowApi.complete(detail.data!.id!);
+    await sampleGarmentBorrowApi.finish(detail.data!.id!);
     await load();
     Notifier.messageSuccess('已办结');
-    emit('saved');
-  } finally {
-    detail.finishWriting();
-  }
-};
-
-const handleClose = async () => {
-  await Notifier.messageConfirm('确定关闭？');
-  try {
-    detail.startWriting();
-    await sampleGarmentBorrowApi.close(detail.data!.id!);
-    await load();
-    Notifier.messageSuccess('已关闭');
     emit('saved');
   } finally {
     detail.finishWriting();

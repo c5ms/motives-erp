@@ -26,6 +26,7 @@ export interface StockDto {
   composition?: string;
   sampleGarmentSource?: string;
   sampleGarmentInboundItemId?: number;
+  locationRemark?: string;
   inboundId?: number;
   inboundNo?: string;
   material?: Partial<MaterialDto>;

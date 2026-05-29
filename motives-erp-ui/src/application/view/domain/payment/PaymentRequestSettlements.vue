@@ -272,7 +272,7 @@ watch(
 function contractAllocatedSum(contractId: number): number {
   const row = contractRows.value.find(r => r.contractId === contractId);
   if (!row) return 0;
-  return (row.eligibleAdvances ?? []).reduce((s, adv) => s + (Number(draftAmounts[adv.id!]) || 0), 0);
+  return (row.eligibleAdvances ?? []).reduce((s, adv) => s + roundMoneyAmount(Number(draftAmounts[adv.id!]) || 0), 0);
 }
 
 /** 已抵扣：库表 payment_request_advance_offset 汇总（接口字段或详情 advanceOffsets） */
@@ -309,7 +309,7 @@ function eligiblePrepaymentPool(row: ContractRow): number {
   if (row.eligiblePrepaymentTotalAmount != null && row.eligiblePrepaymentTotalAmount !== undefined) {
     return Number(row.eligiblePrepaymentTotalAmount);
   }
-  return (row.eligibleAdvances ?? []).reduce((s, a) => s + (Number(a.advanceRemainingAmount ?? a.totalAmount) || 0), 0);
+  return (row.eligibleAdvances ?? []).reduce((s, a) => s + roundMoneyAmount(Number(a.advanceRemainingAmount ?? a.totalAmount) || 0), 0);
 }
 
 function advanceDraftMax(adv: PaymentRequestDto): number {

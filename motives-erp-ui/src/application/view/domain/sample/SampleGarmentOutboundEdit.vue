@@ -51,8 +51,11 @@
             <el-form-item label="出库原因" prop="reason" class="col-span-2">
               <el-input v-model.trim="detail.data!.reason" clearable maxlength="500" placeholder="请输入出库原因" />
             </el-form-item>
-            <el-form-item label="快递单号" prop="trackingNos" class="col-span-2">
-              <el-input v-model.trim="detail.data!.trackingNos" clearable maxlength="500" placeholder="请输入快递单号" :disabled="!canUpdateTrackingNos" />
+            <el-form-item label="快递单号" class="col-span-2">
+              {{ detail.data?.trackingNos || '-' }}
+            </el-form-item>
+            <el-form-item label="签收备注" class="col-span-2">
+              {{ detail.data?.confirmRemark || '-' }}
             </el-form-item>
           </div>
         </el-form>

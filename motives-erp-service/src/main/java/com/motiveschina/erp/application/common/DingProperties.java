@@ -19,5 +19,10 @@ public class DingProperties {
     public static class DingApprovalCode {
         private String purchase;
         private String production;
+        private String quotation;
+        private String budget;
+        private String receipt;
+        private String payment;
+        private String cost;
     }
 }

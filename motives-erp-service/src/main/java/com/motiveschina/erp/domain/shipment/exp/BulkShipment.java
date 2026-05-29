@@ -4,6 +4,7 @@ import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.bulk.cost.BulkCost;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.model.Money;
 import com.motiveschina.erp.domain.core.model.TransportType;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
@@ -15,6 +16,7 @@ import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import com.motiveschina.erp.framework.utils.AmountUtil;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -244,6 +246,9 @@ public class BulkShipment extends AbstractDomainRoot {
     // 加工成本（美元）
     @Column(name = "processing_cost_usd", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal processingCostUsd = BigDecimal.ZERO;
+    // 去税加工成本（原币）= processingCost ÷ (1 + taxRate/100)，仅人民币+有税率时计算
+    @Column(name = "processing_cost_without_tax", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal processingCostWithoutTax;
     // 运输成本（原币）
     @Column(name = "shipping_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal shippingCost = BigDecimal.ZERO;
@@ -312,6 +317,9 @@ public class BulkShipment extends AbstractDomainRoot {
     // 扣补款总额
     @Column(name = "total_fee_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalFeeAmount = BigDecimal.ZERO;
+    // 入成本的扣补款总额
+    @Column(name = "fee_amount_for_cost", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal feeAmountForCost = BigDecimal.ZERO;
     @Column(name = "allocated_fee_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal allocatedFeeAmount = BigDecimal.ZERO;
 
@@ -330,6 +338,9 @@ public class BulkShipment extends AbstractDomainRoot {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "payment_factory_id")
     private Factory paymentFactory;
+    // 加工合同税率（从加工合同继承）
+    @Column(name = "processing_tax_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal processingTaxRate;
     // 出货明细
     @OneToMany(mappedBy = "bulkShipment", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<BulkShipmentItem> items = new ArrayList<>();
@@ -399,19 +410,21 @@ public class BulkShipment extends AbstractDomainRoot {
         if (shipQuantity > 0) {
             var qty = BigDecimal.valueOf(shipQuantity);
             if (grossWeight != null) {
-                totalGrossWeight = grossWeight.multiply(qty);
+                totalGrossWeight = AmountUtil.roundWeightVolume(grossWeight.multiply(qty));
             }
             if (netWeight != null) {
-                totalNetWeight = netWeight.multiply(qty);
+                totalNetWeight = AmountUtil.roundWeightVolume(netWeight.multiply(qty));
             }
         }
         if (bulkOrder != null) {
             this.currency = bulkOrder.getCurrency();
         }
         // 公式：总价 = 报关单价 × 出运数量
+        // 规则：金额舍入到2位
         if (customsUnitPrice != null && shipQuantity > 0) {
-            totalAmount = customsUnitPrice.multiply(BigDecimal.valueOf(shipQuantity))
-                .setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+            totalAmount = AmountUtil.roundMoney(customsUnitPrice)
+                .multiply(BigDecimal.valueOf(shipQuantity))
+                .setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP);
         } else {
             totalAmount = null;
         }
@@ -438,23 +451,26 @@ public class BulkShipment extends AbstractDomainRoot {
         this.tidy();
     }
 
-    // 公式：总成本(USD) = 物料成本 + 运输成本 + 佣金1 + 佣金2 + 税金 + 其他杂费
+    // 公式：总成本(USD) = 物料成本 + 加工成本 + 运输成本 + 佣金1 + 佣金2 + 税金 + 其他杂费 + 物料出口运费
+    // 规则：金额先舍入到2位，结果保留2位
     public void calculateTotalCostUsd() {
-        this.totalCostUsd = NumberUtil.add(
-            this.materialCostUsd,
-            this.shippingCostUsd,
-            this.commissionCost1Usd,
-            this.commissionCost2Usd,
-            this.allocatedTaxCostUsd,
-            this.allocatedOtherCostUsd
+        this.totalCostUsd = AmountUtil.roundMoney(
+            AmountUtil.roundMoney(this.materialCostUsd)
+                .add(AmountUtil.roundMoney(this.processingCostUsd))
+                .add(AmountUtil.roundMoney(this.shippingCostUsd))
+                .add(AmountUtil.roundMoney(this.commissionCost1Usd))
+                .add(AmountUtil.roundMoney(this.commissionCost2Usd))
+                .add(AmountUtil.roundMoney(this.allocatedTaxCostUsd))
+                .add(AmountUtil.roundMoney(this.allocatedOtherCostUsd))
+                .add(AmountUtil.roundMoney(this.allocatedMaterialExportCostUsd))
         );
     }
 
     public void settle(BigDecimal unitPrice, BigDecimal totalFeeAmount, String remark) {
         this.settledQty = this.shipQuantity;
-        this.settledUnitPrice = unitPrice;
+        this.settledUnitPrice = AmountUtil.roundMoney(unitPrice);
         this.settlementRemark = remark;
-        this.totalFeeAmount = totalFeeAmount != null ? totalFeeAmount : BigDecimal.ZERO;
+        this.totalFeeAmount = totalFeeAmount != null ? AmountUtil.roundMoney(totalFeeAmount) : BigDecimal.ZERO.setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP);
         calculateSettlementAmount();
     }
 
@@ -467,7 +483,8 @@ public class BulkShipment extends AbstractDomainRoot {
         this.settledQty = null;
         this.settledUnitPrice = null;
         this.settledAmount = null;
-        this.totalFeeAmount = BigDecimal.ZERO;
+this.totalFeeAmount = BigDecimal.ZERO;
+        this.feeAmountForCost = BigDecimal.ZERO;
         this.allocatedFeeAmount = BigDecimal.ZERO;
         this.invoiceUnitPrice = null;
         this.settlementRemark = null;
@@ -476,31 +493,48 @@ public class BulkShipment extends AbstractDomainRoot {
 
     public void calculateSettlementAmount() {
         if (settledQty != null && settledQty > 0 && settledUnitPrice != null) {
-            settledAmount = settledUnitPrice.multiply(BigDecimal.valueOf(settledQty));
+            settledAmount = AmountUtil.roundMoney(settledUnitPrice)
+                .multiply(BigDecimal.valueOf(settledQty))
+                .setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP);
         }
+        // 规则：开票单价保持13位截断（税务合规）
         if (settledQty != null && settledQty > 0 && settledAmount != null) {
-            BigDecimal total = NumberUtil.add(
-                settledAmount,
-                totalFeeAmount != null ? totalFeeAmount : BigDecimal.ZERO,
-                allocatedFeeAmount != null ? allocatedFeeAmount : BigDecimal.ZERO);
-            invoiceUnitPrice = total.divide(BigDecimal.valueOf(settledQty), DomainConstants.INVOICE_UNIT_PRICE_SCALE, java.math.RoundingMode.DOWN);
+            BigDecimal total = AmountUtil.roundMoney(settledAmount)
+                .add(AmountUtil.roundMoney(totalFeeAmount))
+                .add(AmountUtil.roundMoney(allocatedFeeAmount));
+            invoiceUnitPrice = total.divide(BigDecimal.valueOf(settledQty), DomainConstants.INVOICE_UNIT_PRICE_SCALE, RoundingMode.DOWN);
         }
     }
 
+// 公式：加工成本 = 结算金额 + 入成本扣补款 + 费用分摊
+    // 公式：去税加工成本 = 加工成本 ÷ (1 + 税率/100)
+    // 规则：使用冗余税率字段，仅人民币+有税率时计算去税成本，否则去税成本等于原成本
     public void calculateProcessingCost() {
-        this.processingCost = NumberUtil.add(
-            this.settledAmount != null ? this.settledAmount : BigDecimal.ZERO,
-            this.totalFeeAmount != null ? this.totalFeeAmount : BigDecimal.ZERO,
-            this.allocatedFeeAmount != null ? this.allocatedFeeAmount : BigDecimal.ZERO
+        this.processingCost = AmountUtil.roundMoney(
+            AmountUtil.roundMoney(this.settledAmount != null ? this.settledAmount : BigDecimal.ZERO)
+                .add(AmountUtil.roundMoney(this.feeAmountForCost != null ? this.feeAmountForCost : BigDecimal.ZERO))
+                .add(AmountUtil.roundMoney(this.allocatedFeeAmount != null ? this.allocatedFeeAmount : BigDecimal.ZERO))
         );
+
+        var currency = this.productionSchedule != null ? this.productionSchedule.getCurrency() : null;
+        var taxRate = this.processingTaxRate;
+        if (Money.isRmb(currency) && taxRate != null && taxRate.compareTo(BigDecimal.ZERO) > 0) {
+            var divisor = BigDecimal.ONE.add(taxRate.divide(BigDecimal.valueOf(100), DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP));
+            this.processingCostWithoutTax = AmountUtil.roundMoney(this.processingCost.divide(divisor, DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP));
+        } else {
+            this.processingCostWithoutTax = this.processingCost;
+        }
     }
 
     // 公式：收汇金额 = 出口单价 × 出运数量
+    // 规则：金额舍入到2位
     public BigDecimal getForexExchangeAmount() {
         if (this.shippingUnitPrice == null || this.shipQuantity == null || this.shipQuantity <= 0) {
-            return BigDecimal.ZERO;
+            return BigDecimal.ZERO.setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP);
         }
-        return this.shippingUnitPrice.multiply(BigDecimal.valueOf(this.shipQuantity));
+        return AmountUtil.roundMoney(this.shippingUnitPrice)
+            .multiply(BigDecimal.valueOf(this.shipQuantity))
+            .setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP);
     }
 
 }

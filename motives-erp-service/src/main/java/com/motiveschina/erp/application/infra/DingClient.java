@@ -323,7 +323,7 @@ public class DingClient {
     public void revokeProcessInstance(String processInstanceId, String operatingUserId, String remark) {
         String uuid = UUID.randomUUID().toString();
         try {
-            operatingUserId = "17612670030328591";
+//            operatingUserId = "17612670030328591";
             Client client = createClient();
             TerminateProcessInstanceHeaders terminateProcessInstanceHeaders = new TerminateProcessInstanceHeaders();
             terminateProcessInstanceHeaders.xAcsDingtalkAccessToken = getAccessToken();
@@ -405,7 +405,7 @@ public class DingClient {
     public void executeTask(String processInstanceId, Long taskId, String result, String actionerUserId, String remark) {
         try {
             //todo 需要改成当前执行节点的审批人userId和taskId
-            actionerUserId = "17612670030328591";
+//            actionerUserId = "17612670030328591";
             Client client = createClient();
             ExecuteProcessInstanceHeaders executeProcessInstanceHeaders = new ExecuteProcessInstanceHeaders();
             executeProcessInstanceHeaders.xAcsDingtalkAccessToken = getAccessToken();
@@ -435,7 +435,7 @@ public class DingClient {
     public void forwardWorkflowTask(String processInstanceId, Long taskId, String toUserId, String operateUserId, String remark) {
         try {
 //           toUserId = "17448773609797742";
-            operateUserId = "17612670030328591";
+//            operateUserId = "17612670030328591";
             Client client = createClient();
             RedirectWorkflowTaskHeaders redirectWorkflowTaskHeaders = new RedirectWorkflowTaskHeaders();
             redirectWorkflowTaskHeaders.xAcsDingtalkAccessToken = getAccessToken();

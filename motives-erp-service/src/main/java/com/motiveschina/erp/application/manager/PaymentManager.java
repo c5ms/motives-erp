@@ -1,6 +1,8 @@
 package com.motiveschina.erp.application.manager;
 
 import cn.hutool.core.util.NumberUtil;
+import com.motiveschina.erp.domain.purchase.PurchaseSampleApplication;
+import com.motiveschina.erp.domain.purchase.PurchaseSampleApplicationRepository;
 import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequest;
 import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequestDeptRepository;
 import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequestRepository;
@@ -35,6 +37,7 @@ public class PaymentManager {
     private final LogisticsBillRequestDeptRepository logisticsBillRequestDeptRepository;
     private final PaymentRequestAdvanceOffsetRepository advanceOffsetRepository;
     private final OtherFeeRepository otherFeeRepository;
+    private final PurchaseSampleApplicationRepository sampleApplicationRepository;
 
     // ==================== 公开方法（付款金额计算） ====================
 
@@ -94,7 +97,15 @@ public class PaymentManager {
             }
         }
 
-        // 5. 计算预付款抵扣（仅采购/加工）
+        // 5. 调放样申请金额合计
+        var sampleApplications = sampleApplicationRepository.findByPaymentRequestId(paymentRequest.getId());
+        for (var application : sampleApplications) {
+            if (application.getTotalAmount() != null) {
+                gross = NumberUtil.add(gross, application.getTotalAmount());
+            }
+        }
+
+        // 6. 计算预付款抵扣（仅采购/加工）
         BigDecimal offsetSum = BigDecimal.ZERO;
         // 规则：仅采购/加工付款计算预付款抵扣
         if (paymentRequest.getBiz() == PaymentRequestBiz.PURCHASE
@@ -109,7 +120,7 @@ public class PaymentManager {
         BigDecimal offsetRounded = offsetSum.setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
         paymentRequest.setAdvanceOffsetTotalAmount(offsetRounded);
 
-        // 6. 设置已付款费用关联扣除金额
+        // 7. 设置已付款费用关联扣除金额
         BigDecimal paidOtherFeeOffsetRounded = paidOtherFeeOffsetSum.setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
         paymentRequest.setPaidOtherFeeOffsetAmount(paidOtherFeeOffsetRounded);
 
@@ -180,6 +191,15 @@ public class PaymentManager {
                 otherFeeRepository.save(fee);
             }
         }
+
+        // 6. 标记调放样申请已付款（仅调放样付款）
+        if (paymentRequest.getBiz() == PaymentRequestBiz.SAMPLE_FEE) {
+            var sampleApplications = sampleApplicationRepository.findByPaymentRequestId(paymentRequest.getId());
+            for (var application : sampleApplications) {
+                application.markPaid(paymentRequest.getId());
+                sampleApplicationRepository.save(application);
+            }
+        }
     }
 
     // ==================== 公开方法（结算解绑） ====================
@@ -240,6 +260,15 @@ public class PaymentManager {
                 fee.setPaymentRequest(null);
                 fee.setIsPaid(false);
                 otherFeeRepository.save(fee);
+            }
+        }
+
+        // 6. 解绑调放样申请（仅调放样付款）
+        if (paymentRequest.getBiz() == PaymentRequestBiz.SAMPLE_FEE) {
+            var sampleApplications = sampleApplicationRepository.findByPaymentRequestId(paymentRequest.getId());
+            for (var application : sampleApplications) {
+                application.unmarkPaid();
+                sampleApplicationRepository.save(application);
             }
         }
     }

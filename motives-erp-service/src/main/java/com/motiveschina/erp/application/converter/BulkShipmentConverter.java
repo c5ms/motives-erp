@@ -44,6 +44,17 @@ public class BulkShipmentConverter {
         dto.setExportOrder(Optional.ofNullable(shipment.getExportOrderId()).flatMap(exportOrderRepository::findById).map(d -> BeanUtil.copyProperties(d, ExportOrderVo.class)).orElse(null));
         dto.setShipmentOrder(Optional.ofNullable(shipment.getLogisticsAcceptanceId()).flatMap(shipmentOrderRepository::findById).map(d -> BeanUtil.copyProperties(d, ShipmentOrderVo.class)).orElse(null));
 
+        var bulkOrder = shipment.getBulkOrder();
+        if (bulkOrder != null) {
+            var bulkOrderVo = new BulkOrderVo();
+            bulkOrderVo.setId(bulkOrder.getId());
+            bulkOrderVo.setNo(bulkOrder.getNo());
+            bulkOrderVo.setPo(bulkOrder.getPo());
+            bulkOrderVo.setPoItem(bulkOrder.getPoItem());
+            bulkOrderVo.setColor(bulkOrder.getColor());
+            dto.setBulkOrder(bulkOrderVo);
+        }
+
         var schedule = shipment.getProductionSchedule();
         if (schedule != null) {
             dto.setProductionScheduleId(schedule.getId());
@@ -99,6 +110,9 @@ public class BulkShipmentConverter {
 
         dto.setMaterialCostUsd(shipment.getMaterialCostUsd());
         dto.setProcessingCost(shipment.getProcessingCost());
+        dto.setProcessingCostUsd(shipment.getProcessingCostUsd());
+        dto.setProcessingCostWithoutTax(shipment.getProcessingCostWithoutTax());
+        dto.setProcessingTaxRate(shipment.getProcessingTaxRate());
         dto.setShippingCost(shipment.getShippingCost());
         dto.setShippingCostUsd(shipment.getShippingCostUsd());
         dto.setTotalCostUsd(shipment.getTotalCostUsd());
@@ -138,6 +152,7 @@ public class BulkShipmentConverter {
         dto.setSettledUnitPrice(shipment.getSettledUnitPrice());
         dto.setSettledAmount(shipment.getSettledAmount());
         dto.setTotalFeeAmount(shipment.getTotalFeeAmount());
+        dto.setFeeAmountForCost(shipment.getFeeAmountForCost());
         dto.setAllocatedFeeAmount(shipment.getAllocatedFeeAmount());
         dto.setInvoiceUnitPrice(shipment.getInvoiceUnitPrice());
         dto.setSettlementRemark(shipment.getSettlementRemark());

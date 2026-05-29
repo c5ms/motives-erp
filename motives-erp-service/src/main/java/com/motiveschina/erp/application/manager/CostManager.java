@@ -11,6 +11,9 @@ import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
 import com.motiveschina.erp.domain.financial.cost.ShipmentCostLedgerRepository;
 import com.motiveschina.erp.domain.financial.material.*;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeRepository;
+import com.motiveschina.erp.domain.sys.company.Company;
+import com.motiveschina.erp.domain.sys.company.CompanyRepository;
+import com.motiveschina.erp.domain.sys.company.CompanyStatus;
 import com.motiveschina.erp.domain.sys.exchange.ExchangeRateList;
 import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -69,6 +72,7 @@ public class CostManager {
     private final BulkMaterialRepository bulkMaterialRepository;
     private final MaterialCalculator materialCalculator;
     private final BulkCostCalculator bulkCostCalculator;
+    private final CompanyRepository companyRepository;
 
     /**
      * 计算出货物料成本
@@ -126,10 +130,20 @@ public class CostManager {
         var exchangeRateList = ExchangeRateList.of(cost.getRateMap());
         var customsDate = cost.getCustomsAcceptanceDate();
 
+        var enabledCompanies = companyRepository.findAllByStatus(CompanyStatus.ENABLED);
+        var tariffBearer = enabledCompanies.stream()
+            .filter(Company::isTariffBearer)
+            .findFirst()
+            .orElseThrow(() -> BusinessException.of("未配置关税承担方，请在往来账户中配置"));
+        var commissionBearer = enabledCompanies.stream()
+            .filter(Company::isCommissionBearer)
+            .findFirst()
+            .orElseThrow(() -> BusinessException.of("未配置佣金承担方，请在往来账户中配置"));
+
         var shipments = shipmentRepository.findByBulkCost_Id(cost.getId());
         var otherFees = otherFeeRepository.findByCostId(cost.getId());
 
-        var calculator = new FinancialCostCalculator(exchangeRateList, customsDate);
+        var calculator = new FinancialCostCalculator(exchangeRateList, customsDate, tariffBearer, commissionBearer);
         calculator.addOtherFees(otherFees);
 
         for (var shipment : shipments) {

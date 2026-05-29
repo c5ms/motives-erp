@@ -33,4 +33,7 @@ public class ProductionSettlementFee extends AbstractDomainRoot {
 
     @Column(name = "remark", length = 500)
     private String remark;
+
+    @Column(name = "include_in_cost", columnDefinition = "boolean default true")
+    private Boolean includeInCost = true;
 }

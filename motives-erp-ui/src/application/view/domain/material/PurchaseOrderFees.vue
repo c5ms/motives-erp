@@ -96,11 +96,13 @@ const handleRowDblClick = (row: EditableItem<PurchaseOrderFeeDto>) => {
   if (!row.isEditing && canEdit.value) startEdit(row);
 };
 
+const roundMoney = (n: number): number => Math.round(Number(n) * 100) / 100;
+
 const getRowClass = ({ row }: { row: EditableItem<PurchaseOrderFeeDto> }) => {
   return row.isDeleted ? 'text-gray-300 line-through' : '';
 };
 
-const feeTotal = computed(() => editableItems.filter(r => !r.isDeleted).reduce((sum, r) => sum + (r.item.amount ?? 0), 0));
+const feeTotal = computed(() => editableItems.filter(r => !r.isDeleted).reduce((sum, r) => sum + roundMoney(r.item.amount ?? 0), 0));
 
 const cancelEdit = async () => {
   if (isAnyChange.value) {

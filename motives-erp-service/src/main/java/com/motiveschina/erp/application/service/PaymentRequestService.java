@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.service;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
+import com.motiveschina.erp.application.converter.PurchaseSampleApplicationConverter;
 import com.motiveschina.erp.application.converter.LogisticsSettlementConverter;
 import com.motiveschina.erp.application.converter.PurchaseSettlementConverter;
 import com.motiveschina.erp.application.converter.PaymentRequestConverter;
@@ -14,11 +15,13 @@ import com.motiveschina.erp.application.model.dto.PaymentRequestAdvanceOffsetSav
 import com.motiveschina.erp.application.model.dto.PaymentRequestContractAdvanceGroupDto;
 import com.motiveschina.erp.application.model.dto.PaymentRequestDto;
 import com.motiveschina.erp.application.model.dto.OtherFeeSimpleDto;
+import com.motiveschina.erp.application.model.dto.PurchaseSampleApplicationSimpleDto;
 import com.motiveschina.erp.application.model.dto.ProductionSettlementDto;
 import com.motiveschina.erp.application.model.query.PaymentRequestQuery;
 import com.motiveschina.erp.application.model.vo.PurchaseOrderVo;
 import com.motiveschina.erp.application.model.vo.ProductionContractVo;
 import com.motiveschina.erp.application.manager.PaymentManager;
+import com.motiveschina.erp.application.manager.ReviewManager;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequestDept;
 import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequestDeptRepository;
@@ -28,6 +31,9 @@ import com.motiveschina.erp.domain.financial.otherfee.OtherFee;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeRepository;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeSettlementFeeStatus;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeStatus;
+import com.motiveschina.erp.domain.purchase.PurchaseSampleApplication;
+import com.motiveschina.erp.domain.purchase.PurchaseSampleApplicationRepository;
+import com.motiveschina.erp.domain.purchase.PurchaseSampleApplicationStatus;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderRepository;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderStatus;
@@ -66,6 +72,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+
+import com.motiveschina.erp.framework.utils.AmountUtil;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -85,7 +93,7 @@ public class PaymentRequestService {
     private static final BigDecimal ADVANCE_PAYMENT_RATIO_MULTIPLIER = new BigDecimal("100");
     /** payment_request_settlement_offset.offset_amount 落库与分摊计算保留小数位 */
     private static final int SETTLEMENT_OFFSET_AMOUNT_SCALE = 2;
-    private static final int SETTLEMENT_OFFSET_DIVIDE_SCALE = SETTLEMENT_OFFSET_AMOUNT_SCALE + 8;
+    private static final int SETTLEMENT_OFFSET_DIVIDE_SCALE = DomainConstants.CALCULATION_SCALE;
 
     private final PaymentRequestRepository paymentRequestRepository;
     private final PaymentRequestAdvanceOffsetRepository advanceOffsetRepository;
@@ -109,7 +117,10 @@ public class PaymentRequestService {
     private final LogisticsBillRequestRepository logisticsBillRequestRepository;
     private final LogisticsBillRequestDeptRepository logisticsBillRequestDeptRepository;
     private final OtherFeeRepository otherFeeRepository;
+    private final PurchaseSampleApplicationRepository sampleApplicationRepository;
+    private final PurchaseSampleApplicationConverter sampleApplicationConverter;
     private final PaymentManager paymentManager;
+    private final ReviewManager reviewManager;
 
     @Transactional(rollbackFor = Exception.class)
     public PaymentRequestDto create(PaymentRequestBiz biz, Long companyId, Long payeeId, String currency, String paymentMethod, PayeeType payeeType) {
@@ -156,6 +167,9 @@ public class PaymentRequestService {
                 var thirdCompany = thirdCompanyRepository.require(payeeId);
                 paymentRequest.setThirdCompany(thirdCompany);
             }
+        } else if (biz == PaymentRequestBiz.SAMPLE_FEE) {
+            var supplier = supplierRepository.require(payeeId);
+            paymentRequest.setSupplier(supplier);
         }
 
         paymentRequestRepository.save(paymentRequest);
@@ -305,7 +319,7 @@ public class PaymentRequestService {
     @Transactional(rollbackFor = Exception.class)
     public PaymentRequestDto submit(Long id) {
         var paymentRequest = paymentRequestRepository.require(id);
-        AssertionUtils.must(paymentRequest.canEdit(), "只有草稿可提交");
+        AssertionUtils.must(paymentRequest.canEdit(), "只有草稿可提交审批");
 
         if (paymentRequest.isAdvancePayment()) {
             AssertionUtils.must(paymentRequest.hasContract(), "预付款必须关联合同");
@@ -321,6 +335,9 @@ public class PaymentRequestService {
             AssertionUtils.must(!otherFees.isEmpty(), "请添加费用登记");
             recalculateOtherFeeTotalAmount(paymentRequest);
             paymentRequestRepository.save(paymentRequest);
+        } else if (paymentRequest.getBiz() == PaymentRequestBiz.SAMPLE_FEE) {
+            var sampleApplications = sampleApplicationRepository.findByPaymentRequestId(paymentRequest.getId());
+            AssertionUtils.must(!sampleApplications.isEmpty(), "请添加调放样申请");
         } else {
             var hasSettlements = hasSettlements(paymentRequest);
             AssertionUtils.must(hasSettlements, "请添加结算单");
@@ -329,16 +346,14 @@ public class PaymentRequestService {
             validateSettlementAdvanceOffsets(paymentRequest);
         }
 
-        paymentRequest.submit();
-        paymentRequestRepository.save(paymentRequest);
-
+        reviewManager.startReview(paymentRequest);
         return getById(id).orElse(null);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public PaymentRequestDto confirmPayment(Long id) {
         var paymentRequest = paymentRequestRepository.require(id);
-        AssertionUtils.must(paymentRequest.getStatus() == PaymentRequestStatus.SUBMITTED, "只有已提交可确认付款");
+        AssertionUtils.must(paymentRequest.getStatus() == PaymentRequestStatus.EFFECTIVE, "只有已生效可确认付款");
 
         if (!paymentRequest.isAdvancePayment()) {
             paymentManager.recalculateTotalAmount(paymentRequest);
@@ -403,7 +418,8 @@ public class PaymentRequestService {
         if (!paymentRequest.isAdvancePayment()) {
             paymentManager.recalculateTotalAmount(paymentRequest);
         }
-        paymentRequestRepository.save(paymentRequest);
+        reviewManager.revokeReview(paymentRequest);
+//        paymentRequestRepository.save(paymentRequest);
 
         return getById(id).orElse(null);
     }
@@ -442,17 +458,11 @@ public class PaymentRequestService {
     }
 
     private BigDecimal roundMoney(BigDecimal v) {
-        if (v == null) {
-            return BigDecimal.ZERO;
-        }
-        return v.setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+        return AmountUtil.roundMoney(v);
     }
 
     private BigDecimal roundSettlementOffsetAmount(BigDecimal v) {
-        if (v == null) {
-            return BigDecimal.ZERO.setScale(SETTLEMENT_OFFSET_AMOUNT_SCALE, RoundingMode.HALF_UP);
-        }
-        return v.setScale(SETTLEMENT_OFFSET_AMOUNT_SCALE, RoundingMode.HALF_UP);
+        return AmountUtil.roundMoney(v);
     }
 
     private Map<Long, BigDecimal> settlementTotalsByContract(PaymentRequest pr) {
@@ -964,13 +974,14 @@ public class PaymentRequestService {
         if (contractTotal.compareTo(BigDecimal.ZERO) <= 0) {
             return null;
         }
-        BigDecimal ratio = payAmount
-            .divide(contractTotal, 4, RoundingMode.HALF_UP)
+        // 规则：金额先舍入到2位，比例计算中间精度用2位
+        BigDecimal ratio = AmountUtil.roundMoney(payAmount)
+            .divide(AmountUtil.roundMoney(contractTotal), DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP)
             .multiply(ADVANCE_PAYMENT_RATIO_MULTIPLIER)
-            .setScale(2, RoundingMode.HALF_UP);
+            .setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP);
         BigDecimal max = new BigDecimal("999.99");
         if (ratio.compareTo(BigDecimal.ZERO) < 0) {
-            return BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+            return BigDecimal.ZERO.setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP);
         }
         if (ratio.compareTo(max) > 0) {
             return max;
@@ -1093,8 +1104,9 @@ public class PaymentRequestService {
         BigDecimal total = deptFees.stream()
             .map(LogisticsBillRequestDept::getAmount)
             .filter(Objects::nonNull)
+            .map(this::roundMoney)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
-        paymentRequest.setTotalAmount(roundMoney(total));
+        paymentRequest.setTotalAmount(total);
     }
 
     @Transactional(readOnly = true)
@@ -1255,8 +1267,8 @@ public class PaymentRequestService {
         BigDecimal total = otherFees.stream()
             .map(OtherFee::getAmount)
             .filter(Objects::nonNull)
-            .reduce(BigDecimal.ZERO, BigDecimal::add)
-            .setScale(2, RoundingMode.HALF_UP);
+            .map(this::roundMoney)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
         paymentRequest.setTotalAmount(total);
     }
 
@@ -1276,5 +1288,72 @@ public class PaymentRequestService {
         if (pr.getPayeeType() == PayeeType.FORWARDER) return pr.getForwarder() != null ? pr.getForwarder().getId() : null;
         if (pr.getPayeeType() == PayeeType.THIRD_COMPANY) return pr.getThirdCompany() != null ? pr.getThirdCompany().getId() : null;
         return null;
+    }
+
+    @Transactional(readOnly = true)
+    public List<PurchaseSampleApplicationSimpleDto> listAvailableSampleApplications(Long paymentRequestId) {
+        var paymentRequest = paymentRequestRepository.require(paymentRequestId);
+        AssertionUtils.must(paymentRequest.getBiz() == PaymentRequestBiz.SAMPLE_FEE, "业务类型不正确");
+        AssertionUtils.must(paymentRequest.getSupplier() != null, "收款方未设置");
+
+        var applications = sampleApplicationRepository.findBySupplierIdAndCurrencyAndStatusAndPaymentRequestIdNull(
+            paymentRequest.getSupplier().getId(),
+            paymentRequest.getCurrency(),
+            PurchaseSampleApplicationStatus.APPROVED
+        );
+        return applications.stream()
+            .map(sampleApplicationConverter::toSimpleDto)
+            .toList();
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public PaymentRequestDto addSampleApplication(Long paymentRequestId, Long applicationId) {
+        var paymentRequest = paymentRequestRepository.require(paymentRequestId);
+        AssertionUtils.must(paymentRequest.canEdit(), "只有草稿可编辑");
+        AssertionUtils.must(paymentRequest.getBiz() == PaymentRequestBiz.SAMPLE_FEE, "业务类型不正确");
+
+        var application = sampleApplicationRepository.require(applicationId);
+        AssertionUtils.must(application.getStatus() == PurchaseSampleApplicationStatus.APPROVED, "只有已审批可添加");
+        AssertionUtils.must(application.getPaymentRequestId() == null, "已关联其他付款单，不可重复添加");
+        AssertionUtils.must(application.getSupplier() != null
+            && application.getSupplier().getId().equals(paymentRequest.getSupplier().getId()), "供应商不一致");
+        AssertionUtils.must(application.getCurrency() != null
+            && application.getCurrency().equals(paymentRequest.getCurrency()), "币种不一致");
+
+        application.setPaymentRequestId(paymentRequest.getId());
+        sampleApplicationRepository.save(application);
+
+        recalculateSampleApplicationTotalAmount(paymentRequest);
+        paymentRequestRepository.save(paymentRequest);
+
+        return getById(paymentRequestId).orElse(null);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public PaymentRequestDto removeSampleApplication(Long paymentRequestId, Long applicationId) {
+        var paymentRequest = paymentRequestRepository.require(paymentRequestId);
+        AssertionUtils.must(paymentRequest.canEdit(), "只有草稿可编辑");
+
+        var application = sampleApplicationRepository.require(applicationId);
+        AssertionUtils.must(application.getPaymentRequestId() != null
+            && application.getPaymentRequestId().equals(paymentRequest.getId()), "付款单关联不正确");
+
+        application.setPaymentRequestId(null);
+        sampleApplicationRepository.save(application);
+
+        recalculateSampleApplicationTotalAmount(paymentRequest);
+        paymentRequestRepository.save(paymentRequest);
+
+        return getById(paymentRequestId).orElse(null);
+    }
+
+    private void recalculateSampleApplicationTotalAmount(PaymentRequest paymentRequest) {
+        var applications = sampleApplicationRepository.findByPaymentRequestId(paymentRequest.getId());
+        BigDecimal total = applications.stream()
+            .map(PurchaseSampleApplication::getTotalAmount)
+            .filter(Objects::nonNull)
+            .map(this::roundMoney)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        paymentRequest.setTotalAmount(total);
     }
 }

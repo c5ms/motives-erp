@@ -18,6 +18,7 @@ import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
+import com.motiveschina.erp.framework.utils.AmountUtil;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -211,6 +212,7 @@ public class BulkMaterialCost extends AbstractDomainRoot {
         return freightCosts.stream()
             .map(BulkFreightCost::getAllocatedAmountUsd)
             .filter(amount -> amount != null)
+            .map(AmountUtil::roundMoney)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 

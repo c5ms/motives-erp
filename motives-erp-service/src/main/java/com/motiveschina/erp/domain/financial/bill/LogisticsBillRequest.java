@@ -10,6 +10,7 @@ import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Forwarder;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import com.motiveschina.erp.framework.utils.AmountUtil;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -105,10 +106,14 @@ public class LogisticsBillRequest extends AbstractDomainRoot {
 
     public void recalcTotalAmount() {
         if (items == null || items.isEmpty()) {
-            this.totalAmount = BigDecimal.ZERO;
+            this.totalAmount = BigDecimal.ZERO.setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP);
             return;
         }
-        this.totalAmount = items.stream().map(LogisticsBillRequestItem::getSettleAmount).filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+        this.totalAmount = items.stream()
+            .map(LogisticsBillRequestItem::getSettleAmount)
+            .filter(Objects::nonNull)
+            .map(AmountUtil::roundMoney)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     public void recalcEntries() {
@@ -138,8 +143,8 @@ public class LogisticsBillRequest extends AbstractDomainRoot {
                 byKey.put(key, entry);
             }
 
-            BigDecimal amount = Optional.ofNullable(item.getSettleAmount()).orElse(BigDecimal.ZERO);
-            entry.setAmount(entry.getAmount().add(amount).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP));
+            BigDecimal amount = AmountUtil.roundMoney(Optional.ofNullable(item.getSettleAmount()).orElse(BigDecimal.ZERO));
+            entry.setAmount(AmountUtil.roundMoney(entry.getAmount()).add(amount));
             entry.setQuantity(entry.getQuantity() + 1);
         }
 

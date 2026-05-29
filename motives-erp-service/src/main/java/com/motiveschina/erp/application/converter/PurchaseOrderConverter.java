@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.converter;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import com.motiveschina.erp.application.model.dto.*;
+import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.StyleVo;
 import com.motiveschina.erp.application.actions.PurchaseOrderAction;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
@@ -49,6 +50,7 @@ public class PurchaseOrderConverter {
         BeanUtil.copyProperties(contract, dto);
         BeanUtil.copyProperties(contract.getAmount(), dto);
         dto.setCompanyId(Optional.ofNullable(contract.getCompany()).map(DomainRoot::getId).orElse(null));
+        dto.setCompany(Optional.ofNullable(contract.getCompany()).map(c -> modelMapper.map(c, CompanyVo.class)).orElse(null));
         dto.setSupplierId(Optional.ofNullable(contract.getSupplier()).map(DomainRoot::getId).orElse(null));
         dto.setClauseId(Optional.ofNullable(contract.getClause()).map(DomainRoot::getId).orElse(null));
         dto.setContractFileId(Optional.ofNullable(contract.getContractFile()).map(DomainRoot::getId).orElse(null));

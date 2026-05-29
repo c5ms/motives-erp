@@ -400,12 +400,14 @@ const syncIdsFromRows = () => {
     .filter((x): x is NonNullable<typeof x> => x != null);
 };
 
+const roundMoney = (n: number): number => Math.round(Number(n) * 100) / 100;
+
 const invoicedAmountForRow = (row: PurchaseSettlementPickReceiptItemDto) => {
   const rid = row.materialBatchId;
   if (!rid || !detail.data?.items) return 0;
   const it = detail.data.items.find(x => x.materialBatchId === rid);
   const details = it?.invoiceDetails ?? [];
-  return details.reduce((sum, d) => sum + (d?.usedAmountWithTax ?? 0), 0);
+  return details.reduce((sum, d) => sum + roundMoney(d?.usedAmountWithTax ?? 0), 0);
 };
 
 const getRowInvoiceDetails = (row: PurchaseSettlementPickReceiptItemDto) => {

@@ -10,6 +10,9 @@ import java.time.LocalDateTime;
 @Schema(description = "样衣借出操作记录查询条件")
 public class SampleGarmentBorrowRecordQuery {
 
+    @Schema(description = "借样单ID")
+    private Long borrowId;
+
     @Schema(description = "借样单号模糊匹配")
     private String borrowNoKeyword;
 

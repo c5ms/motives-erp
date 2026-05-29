@@ -10,6 +10,7 @@ import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.style.Style;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import com.motiveschina.erp.framework.utils.AmountUtil;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -209,8 +210,8 @@ public class SampleOrder extends AbstractDomainRoot {
         this.totalChargeAmount = charges.stream()
             .map(SampleOrderCharge::getAmount)
             .filter(Objects::nonNull)
-            .reduce(BigDecimal.ZERO, BigDecimal::add)
-            .setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+            .map(AmountUtil::roundMoney)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
         this.receivedQuantity = receipts.stream()
             .map(SampleOrderReceipt::getQuantity)
             .filter(Objects::nonNull)

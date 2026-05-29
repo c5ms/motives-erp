@@ -1,0 +1,273 @@
+<template>
+  <app-page>
+    <app-grid-view :grid="approvalGrid" pagination query-form-label-width="5em" show-query-form @query="queryApproval">
+      <template #title>
+        <el-tabs v-model="activeTab" class="approval-tabs">
+          <el-tab-pane name="ALL"><template #label><span class="flex items-center gap-2"><app-icon :icon="List" size="1em" /><span>全部审批</span></span></template></el-tab-pane>
+          <el-tab-pane name="PENDING"><template #label><span class="flex items-center gap-2"><app-icon :icon="Tickets" size="1em" /><span>待处理的</span></span></template></el-tab-pane>
+          <el-tab-pane name="PROCESSED"><template #label><span class="flex items-center gap-2"><app-icon :icon="Check" size="1em" /><span>已处理的</span></span></template></el-tab-pane>
+          <el-tab-pane name="MY_INITIATED"><template #label><span class="flex items-center gap-2"><app-icon :icon="Position" size="1em" /><span>我发起的</span></span></template></el-tab-pane>
+          <el-tab-pane name="CC_TO_ME"><template #label><span class="flex items-center gap-2"><app-icon :icon="Share" size="1em" /><span>抄送我的</span></span></template></el-tab-pane>
+        </el-tabs>
+      </template>
+      <template #form>
+        <app-grid-param label="钉钉审批号"><el-input v-model="approvalGridParams.query.businessId" clearable placeholder="请输入钉钉审批号" /></app-grid-param>
+        <app-grid-param label="单号"><el-input v-model="approvalGridParams.query.no" clearable placeholder="请输入单号" /></app-grid-param>
+        <app-grid-param label="审批标题"><el-input v-model="approvalGridParams.query.title" clearable placeholder="请输入标题" /></app-grid-param>
+        <app-grid-param label="当前状态"><el-select v-model="approvalGridParams.query.status" clearable placeholder="全部" class="w-full"><el-option v-for="(value, key) in DingApprovalStatus" :key="key" :label="value.label" :value="key" /></el-select></app-grid-param>
+      </template>
+      <template #buttons>
+        <el-button :icon="Search" type="primary" @click="queryApproval()">查询</el-button>
+        <el-button :icon="RefreshLeft" type="primary" @click="queryApproval(true)">重置</el-button>
+      </template>
+      <template #data>
+        <el-table :data="approvalGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
+          <el-table-column type="index" label="序号" width="60" align="center" />
+          <el-table-column label="钉钉审批号" prop="businessId" width="180" v-slot="{ row }">
+            <el-link v-if="row.businessId && row.processInstanceId" type="primary" @click="handleViewDetail(row.processInstanceId)">{{ row.businessId }}</el-link>
+            <span v-else>{{ row.businessId || '-' }}</span>
+          </el-table-column>
+          <el-table-column label="发起人" min-width="180" v-slot="{ row }">
+            <div v-if="row.originatorUserName || row.originatorDeptName" class="space-y-0.5">
+              <div v-if="row.originatorUserName" class="font-semibold">{{ row.originatorUserName }}</div>
+              <div v-if="row.originatorDeptName" class="text-xs text-gray-500">{{ row.originatorDeptName }}</div>
+            </div>
+            <span v-else class="text-gray-500">-</span>
+          </el-table-column>
+          <el-table-column label="审批标题" prop="title" min-width="200" />
+          <el-table-column label="单号" prop="no" min-width="150" v-slot="{ row }"><span v-if="row.no">{{ row.no }}</span><span v-else class="text-gray-500">-</span></el-table-column>
+          <el-table-column label="付款金额" v-slot="{ row }" min-width="150">
+            <span v-if="row.totalAmountWithTax">{{ formatMoney(row.totalAmountWithTax, row.currency) }}</span>
+            <span v-else class="text-gray-500">-</span>
+          </el-table-column>
+          <el-table-column label="客户" v-slot="{ row }" min-width="200"><customer-cell :customer="row.customer" /></el-table-column>
+          <el-table-column label="供应商" v-slot="{ row }" min-width="200"><supplier-cell :supplier="row.supplier" /></el-table-column>
+          <el-table-column label="审批人" v-slot="{ row }" min-width="200">
+            <div v-if="row.waitExecutorUserNames && row.waitExecutorUserNames.length > 0" class="flex flex-wrap gap-1">
+              <el-tag v-for="(userName, index) in row.waitExecutorUserNames" :key="index" size="small">{{ userName }}</el-tag>
+            </div>
+            <span v-else class="text-gray-500">-</span>
+          </el-table-column>
+          <el-table-column label="当前状态" prop="status" width="130" v-slot="{ row }">{{ DingApprovalStatus[row.status as keyof typeof DingApprovalStatus]?.label || row.status || '-' }}</el-table-column>
+          <el-table-column label="创建时间" prop="createAt" width="200" :formatter="appGridFormatter.date(SystemConsts.format_datetime)" />
+          <el-table-column label="完成时间" prop="finishTime" width="200" :formatter="appGridFormatter.date(SystemConsts.format_datetime)" />
+          <el-table-column label="操作" width="100" align="center" fixed="right" v-slot="{ row }"><el-button type="primary" link @click="handleRefreshApproval(row)">刷新</el-button></el-table-column>
+        </el-table>
+      </template>
+    </app-grid-view>
+    <el-dialog v-model="detailDialogVisible" :close-on-click-modal="false" title="审批详情" width="1400px">
+      <div v-loading="detailLoading.isLoading" class="approval-detail-content">
+        <div v-if="approvalDetail"><approval-detail-layout :detail="approvalDetail" :can-operate="canOperateApproval" @comment="handleComment" @forward="handleForward" @execute="handleExecute" /></div>
+        <div v-else class="text-gray-500">暂无数据</div>
+      </div>
+    </el-dialog>
+    <el-dialog v-model="commentDialogVisible" :close-on-click-modal="false" title="审批评论" width="500px">
+      <el-form ref="commentFormRef" :model="commentForm" label-width="100px">
+        <el-form-item label="评论内容" prop="text" :rules="[{ required: true, message: '评论内容不能为空' }]"><el-input v-model="commentForm.text" type="textarea" :rows="4" placeholder="请输入评论内容" /></el-form-item>
+      </el-form>
+      <template #footer><el-button @click="commentDialogVisible = false">取消</el-button><el-button :loading="commentLoading.isLoading" type="primary" @click="handleSubmitComment">提交</el-button></template>
+    </el-dialog>
+    <el-dialog v-model="forwardDialogVisible" :close-on-click-modal="false" title="审批转交" width="500px">
+      <el-form ref="forwardFormRef" :model="forwardForm" label-width="100px">
+        <el-form-item label="转交给" prop="toUserId" :rules="[{ required: true, message: '请选择转交人' }]">
+          <el-select v-model="forwardForm.toUserId" filterable :loading="userSearchLoading" clearable placeholder="请选择转交人" class="w-full">
+            <el-option v-for="user in userList" :key="user.userId" :label="user.name" :value="user.userId">
+              <div class="flex items-center gap-2"><el-avatar v-if="user.avatar" :src="user.avatar" :size="24" /><el-avatar v-else :size="24"><span>{{ user.name?.charAt(0) || '' }}</span></el-avatar><span>{{ user.name }}</span></div>
+            </el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="备注"><el-input v-model="forwardForm.remark" type="textarea" :rows="3" placeholder="请输入备注" /></el-form-item>
+      </el-form>
+      <template #footer><el-button @click="forwardDialogVisible = false">取消</el-button><el-button :loading="forwardLoading.isLoading" type="primary" @click="handleSubmitForward">提交</el-button></template>
+    </el-dialog>
+    <el-dialog v-model="executeDialogVisible" :close-on-click-modal="false" :title="executeForm.result === 'agree' ? '审批同意' : '审批拒绝'" width="500px">
+      <el-form ref="executeFormRef" :model="executeForm" label-width="100px"><el-form-item label="备注"><el-input v-model="executeForm.remark" type="textarea" :rows="4" placeholder="请输入备注" /></el-form-item></el-form>
+      <template #footer><el-button @click="executeDialogVisible = false">取消</el-button><el-button :loading="executeLoading.isLoading" type="primary" @click="handleSubmitExecute">提交</el-button></template>
+    </el-dialog>
+  </app-page>
+</template>
+
+<script lang="ts" setup>
+import { computed, onMounted, ref, watch } from 'vue';
+import { Check, List, Position, RefreshLeft, Search, Share, Tickets } from '@element-plus/icons-vue';
+import type { FormInstance } from 'element-plus';
+import AppPage from '@/framework/layout/AppPage.vue';
+import AppGridView from '@/framework/component/AppGridView.vue';
+import AppGridParam from '@/framework/component/AppGridParam.vue';
+import AppIcon from '@/framework/component/AppIcon.vue';
+import useDataGrid from '@/framework/util/useDataGrid.ts';
+import useDataGridParams from '@/framework/util/useDataGridParams.ts';
+import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
+import dingApprovalApi from '@/application/api/dingApprovalApi.ts';
+import type { DingApprovalDto } from '@/application/model/dto/DingApprovalDto';
+import type { DingApprovalQuery } from '@/application/model/query/DingApprovalQuery';
+import type { DingApprovalCommentCommand } from '@/application/model/command/DingApprovalCommentCommand';
+import type { DingApprovalExecuteCommand } from '@/application/model/command/DingApprovalExecuteCommand';
+import type { DingApprovalForwardCommand } from '@/application/model/command/DingApprovalForwardCommand';
+import type { DingApprovalDetailDto } from '@/application/model/dto/DingApprovalDetailDto';
+import type { DingUserDto } from '@/application/model/dto/DingUserDto.ts';
+import { SystemConsts } from '@/application/common/SystemConsts';
+import { useLoading } from '@/framework/util/UseLoading.ts';
+import Notifier from '@/framework/util/Notifier.ts';
+import DingApprovalStatus from '@/application/model/enums/DingApprovalStatus.ts';
+import DingApprovalTaskStatus from '@/application/model/enums/DingApprovalTaskStatus.ts';
+import dingUserApi from '@/application/api/dingUserApi.ts';
+import CustomerCell from '@/application/view/support/cell/CustomerCell.vue';
+import SupplierCell from '@/application/view/support/cell/SupplierCell.vue';
+import utils from '@/framework/util/Utils.ts';
+import ApprovalDetailLayout from '@/application/view/domain/approval/ApprovalDetailLayout.vue';
+import { useAuthentication } from '@/application/store/AuthStore.ts';
+
+const approvalGrid = useDataGrid<DingApprovalDto>();
+const approvalGridParams = useDataGridParams<DingApprovalQuery>({});
+const activeTab = ref('ALL');
+const detailDialogVisible = ref(false);
+const approvalDetail = ref<DingApprovalDetailDto | null>(null);
+const detailLoading = useLoading();
+const commentDialogVisible = ref(false);
+const commentFormRef = ref<FormInstance>();
+const commentForm = ref({ text: '' });
+const commentLoading = useLoading();
+const forwardDialogVisible = ref(false);
+const forwardFormRef = ref<FormInstance>();
+const forwardForm = ref({ toUserId: '', remark: '' });
+const forwardLoading = useLoading();
+const userSearchLoading = ref(false);
+const userList = ref<DingUserDto[]>([]);
+const executeDialogVisible = ref(false);
+const executeFormRef = ref<FormInstance>();
+const executeForm = ref({ result: 'agree' as 'agree' | 'refuse', remark: '' });
+const executeLoading = useLoading();
+
+const auth = useAuthentication();
+
+const canOperateApproval = computed(() => {
+  const detail = approvalDetail.value;
+  const currentUserId = auth.userId;
+  if (!detail || !detail.tasks || !currentUserId) return false;
+  return detail.tasks.some(task => task.taskStatus === DingApprovalTaskStatus.RUNNING.name && task.dingUserId === currentUserId);
+});
+
+const handleViewDetail = async (processInstanceId: string) => {
+  if (!processInstanceId) return;
+  try {
+    detailLoading.startLoading();
+    detailDialogVisible.value = true;
+    approvalDetail.value = await dingApprovalApi.getDetail(processInstanceId);
+  } catch (error) {
+    console.error('获取审批详情失败:', error);
+    Notifier.messageError('获取审批详情失败');
+    detailDialogVisible.value = false;
+  } finally {
+    detailLoading.finishLoading();
+  }
+};
+
+const handleRefreshApproval = async (approval: DingApprovalDto) => {
+  if (!approval?.id) { Notifier.messageError('审批ID不存在'); return; }
+  try {
+    await dingApprovalApi.refresh(approval.id);
+    Notifier.messageSuccess('审批已刷新');
+    await queryApproval();
+  } catch (error) {
+    console.error('刷新审批失败:', error);
+    Notifier.messageError('刷新审批失败');
+  }
+};
+
+const formatMoney = (amount?: number, currency?: string) => {
+  if (amount == null) return '-';
+  return utils.formatter.money(amount, { currency: currency });
+};
+
+const queryApproval = async (reset: boolean = false) => {
+  try {
+    reset && approvalGridParams.reset();
+    const query = { ...approvalGridParams.query };
+    query.scope = activeTab.value;
+    approvalGrid.startLoading();
+    const result = await dingApprovalApi.queryPayment(query, approvalGrid.pagination);
+    approvalGrid.updatePage(result);
+  } finally {
+    approvalGrid.finishLoading();
+  }
+};
+
+watch(activeTab, () => queryApproval());
+
+const handleComment = () => {
+  if (!approvalDetail.value?.processInstanceId) { Notifier.messageError('流程实例ID不存在'); return; }
+  commentForm.value = { text: '' };
+  commentDialogVisible.value = true;
+};
+
+const handleSubmitComment = async () => {
+  await commentFormRef.value?.validate();
+  if (!approvalDetail.value?.processInstanceId) { Notifier.messageError('流程实例ID不存在'); return; }
+  try {
+    commentLoading.startLoading();
+    const command: DingApprovalCommentCommand = { processInstanceId: approvalDetail.value.processInstanceId, text: commentForm.value.text };
+    await dingApprovalApi.comment(command);
+    Notifier.messageSuccess('评论已提交');
+    commentDialogVisible.value = false;
+    await handleViewDetail(approvalDetail.value.processInstanceId);
+  } catch (error) { console.error('提交评论失败:', error); Notifier.messageError('提交评论失败'); } finally { commentLoading.finishLoading(); }
+};
+
+const loadUserList = async () => {
+  try { userSearchLoading.value = true; userList.value = await dingUserApi.searchUser({}); } catch (error) { userList.value = []; } finally { userSearchLoading.value = false; }
+};
+
+const handleForward = async () => {
+  if (!approvalDetail.value?.processInstanceId) { Notifier.messageError('流程实例ID不存在'); return; }
+  forwardForm.value = { toUserId: '', remark: '' };
+  forwardDialogVisible.value = true;
+  await loadUserList();
+};
+
+const handleSubmitForward = async () => {
+  await forwardFormRef.value?.validate();
+  if (!approvalDetail.value?.processInstanceId) { Notifier.messageError('流程实例ID不存在'); return; }
+  try {
+    forwardLoading.startLoading();
+    const command: DingApprovalForwardCommand = { processInstanceId: approvalDetail.value.processInstanceId, toUserId: forwardForm.value.toUserId, remark: forwardForm.value.remark };
+    await dingApprovalApi.forward(command);
+    Notifier.messageSuccess('审批已转交');
+    forwardDialogVisible.value = false;
+    await handleViewDetail(approvalDetail.value.processInstanceId);
+  } catch (error) { console.error('转交审批失败:', error); Notifier.messageError('转交审批失败'); } finally { forwardLoading.finishLoading(); }
+};
+
+const handleExecute = (result: 'agree' | 'refuse') => {
+  if (!approvalDetail.value?.processInstanceId) { Notifier.messageError('流程实例ID不存在'); return; }
+  executeForm.value = { result, remark: '' };
+  executeDialogVisible.value = true;
+};
+
+const handleSubmitExecute = async () => {
+  if (!approvalDetail.value?.processInstanceId) { Notifier.messageError('流程实例ID不存在'); return; }
+  try {
+    executeLoading.startLoading();
+    const command: DingApprovalExecuteCommand = { processInstanceId: approvalDetail.value.processInstanceId, result: executeForm.value.result, remark: executeForm.value.remark };
+    await dingApprovalApi.execute(command);
+    Notifier.messageSuccess(executeForm.value.result === 'agree' ? '审批已同意' : '审批已拒绝');
+    executeDialogVisible.value = false;
+    await handleViewDetail(approvalDetail.value.processInstanceId);
+  } catch (error) { console.error('执行审批失败:', error); Notifier.messageError('执行审批失败'); } finally { executeLoading.finishLoading(); }
+};
+
+onMounted(queryApproval);
+</script>
+
+<style scoped>
+@reference "tailwindcss";
+.approval-tabs { @apply -mb-1; }
+.approval-tabs :deep(.el-tabs__header) { @apply mb-0; }
+.approval-tabs :deep(.el-tabs__nav-wrap::after) { @apply bg-gray-200; }
+.approval-tabs :deep(.el-tabs__item) { @apply px-4 py-2 text-sm font-medium text-gray-600 transition-colors duration-200; @apply hover:text-blue-600; }
+.approval-tabs :deep(.el-tabs__item.is-active) { @apply text-blue-600 font-semibold; }
+.approval-tabs :deep(.el-tabs__item .flex) { @apply items-center; }
+.approval-tabs :deep(.el-tabs__item .flex span) { @apply leading-none; }
+.approval-tabs :deep(.el-tabs__active-bar) { @apply bg-blue-600; height: 2px; }
+.approval-detail-content { max-height: 70vh; overflow-y: auto; padding-right: 8px; }
+</style>

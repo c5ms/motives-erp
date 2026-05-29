@@ -6,6 +6,7 @@ import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.Money;
 import com.motiveschina.erp.domain.financial.material.*;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
+import com.motiveschina.erp.framework.utils.AmountUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -182,11 +183,14 @@ public class BulkCostCalculator {
 
         // 公式：成本金额(原币) = 台账数量 × 开票单价 ÷ (1 + taxRate/100)（去税）
         // 规则：非人民币不去税
-        var consumeAmount = NumberUtil.mul(ledgerQty, invoiceUnitPrice);
+        // 规则：金额先舍入到2位
+        var consumeAmount = AmountUtil.roundMoney(ledgerQty)
+            .multiply(invoiceUnitPrice != null ? invoiceUnitPrice : BigDecimal.ZERO)
+            .setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP);
         var taxRateValue = contract != null ? contract.getTaxRate() : null;
         if (taxRateValue != null && taxRateValue.compareTo(BigDecimal.ZERO) > 0 && Money.isRmb(cost.getCurrency())) {
-            var taxRateDecimal = taxRateValue.divide(BigDecimal.valueOf(100), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-            consumeAmount = consumeAmount.divide(BigDecimal.ONE.add(taxRateDecimal), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+            var taxRateDecimal = taxRateValue.divide(BigDecimal.valueOf(100), DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP);
+            consumeAmount = AmountUtil.roundMoney(consumeAmount.divide(BigDecimal.ONE.add(taxRateDecimal), DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP));
         }
         cost.setConsumeAmount(consumeAmount);
 
@@ -274,11 +278,14 @@ public class BulkCostCalculator {
 
         // 公式：成本金额(原币) = 台账数量 × 开票单价 ÷ (1 + taxRate/100)（去税）
         // 规则：非人民币不去税
-        var consumeAmount = NumberUtil.mul(ledgerQty, invoiceUnitPrice);
+        // 规则：金额先舍入到2位
+        var consumeAmount = AmountUtil.roundMoney(ledgerQty)
+            .multiply(invoiceUnitPrice != null ? invoiceUnitPrice : BigDecimal.ZERO)
+            .setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP);
         var taxRateValue = contract != null ? contract.getTaxRate() : null;
         if (taxRateValue != null && taxRateValue.compareTo(BigDecimal.ZERO) > 0 && Money.isRmb(cost.getCurrency())) {
-            var taxRateDecimal = taxRateValue.divide(BigDecimal.valueOf(100), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-            consumeAmount = consumeAmount.divide(BigDecimal.ONE.add(taxRateDecimal), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+            var taxRateDecimal = taxRateValue.divide(BigDecimal.valueOf(100), DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP);
+            consumeAmount = AmountUtil.roundMoney(consumeAmount.divide(BigDecimal.ONE.add(taxRateDecimal), DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP));
         }
         cost.setConsumeAmount(consumeAmount);
 

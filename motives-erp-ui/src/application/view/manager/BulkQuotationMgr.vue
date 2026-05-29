@@ -225,12 +225,12 @@ const handleDelete = async (row: BulkQuotationDto) => {
 
 const handleSubmit = async (row: BulkQuotationDto) => {
   if (!row?.id) return;
-  await Notifier.messageConfirm('确定提交？');
+  await Notifier.messageConfirm('确认提交该报价单吗？');
   try {
     editor.startWriting();
     const res = await bulkQuotationApi.submit(row.id!);
     editor.merge(res);
-    editor.addSuccess('已提交');
+    Notifier.messageSuccess('报价单提交成功');
     await query();
   } catch (e) {
     editor.addError(e as Error);
@@ -241,12 +241,12 @@ const handleSubmit = async (row: BulkQuotationDto) => {
 
 const handleRevoke = async (row: BulkQuotationDto) => {
   if (!row?.id) return;
-  await Notifier.messageConfirm('确定撤销？');
+  await Notifier.messageConfirm('确认撤销该报价单吗？');
   try {
     editor.startWriting();
     const res = await bulkQuotationApi.revoke(row.id!);
     editor.merge(res);
-    editor.addSuccess('已撤销');
+    Notifier.messageSuccess('报价单撤销成功');
     await query();
   } catch (e) {
     editor.addError(e as Error);

@@ -49,6 +49,11 @@ import LogisticsBillRequestMgr from "@/application/view/manager/LogisticsBillReq
 import OtherFeeMgr from "@/application/view/manager/OtherFeeMgr.vue";
 import PurchaseApprovalMgr from "@/application/view/manager/PurchaseApprovalMgr.vue";
 import ProductionApprovalMgr from "@/application/view/manager/ProductionApprovalMgr.vue";
+import QuotationApprovalMgr from "@/application/view/manager/QuotationApprovalMgr.vue";
+import BudgetApprovalMgr from "@/application/view/manager/BudgetApprovalMgr.vue";
+import ReceiptApprovalMgr from "@/application/view/manager/ReceiptApprovalMgr.vue";
+import PaymentApprovalMgr from "@/application/view/manager/PaymentApprovalMgr.vue";
+import CostApprovalMgr from "@/application/view/manager/CostApprovalMgr.vue";
 import BulkShipmentMgr from "@/application/view/manager/BulkShipmentMgr.vue";
 import LogisticsAcceptanceMgr from "@/application/view/manager/LogisticsAcceptanceMgr.vue";
 import ExportOrderMgr from "@/application/view/manager/ExportOrderMgr.vue";
@@ -70,13 +75,16 @@ import MaterialInboundLedgerMgr from "@/application/view/manager/MaterialInbound
 import MaterialIntercompanyLedgerMgr from "@/application/view/manager/MaterialIntercompanyLedgerMgr.vue";
 import BulkCostMgr from "@/application/view/manager/BulkCostMgr.vue";
 import FinancialCostReport from "@/application/view/manager/FinancialCostReport.vue";
+import DomesticShipmentCostReport from "@/application/view/manager/DomesticShipmentCostReport.vue";
+import OverseasShipmentCostReport from "@/application/view/manager/OverseasShipmentCostReport.vue";
+import AmoebaConsolidatedCostReport from "@/application/view/manager/AmoebaConsolidatedCostReport.vue";
 import PaymentRequestMgr from "@/application/view/manager/PaymentRequestMgr.vue";
 import GarmentInvoiceCounterpartMgr from "@/application/view/manager/GarmentInvoiceCounterpartMgr.vue";
-import GarmentInvoiceCounterpartEdit from "@/application/view/domain/financial/GarmentInvoiceCounterpartEdit.vue";
 import ExchangeRateMgr from "@/application/view/manager/ExchangeRateMgr.vue";
 import ProfitRateMgr from "@/application/view/manager/ProfitRateMgr.vue";
 import PurchaseTestingFeeReport from "@/application/view/manager/PurchaseTestingFeeReport.vue";
 import TariffRateMgr from "@/application/view/manager/TariffRateMgr.vue";
+import PurchaseSampleApplicationMgr from "@/application/view/manager/PurchaseSampleApplicationMgr.vue";
 
 export default createApplication({
   useAuth: import.meta.env.PROD,
@@ -114,7 +122,6 @@ export default createApplication({
         {label: "物料分类", name: SystemPages.material_type_mgr, path: "/MaterialTypeMgr", component: MaterialTypeMgr},
         {label: "物料档案", name: SystemPages.material_mgr, path: "/MaterialMgr", component: MaterialMgr},
         {label: "物料登记", name: SystemPages.material_register_order_mgr, path: "/MaterialRegisterOrderMgr", component: MaterialRegisterOrderMgr},
-
         {label: "物料开发单", name: SystemPages.material_dev_order_mgr, path: "/MaterialDevOrderMgr", component: MaterialDevOrderMgr}
       ]
     },
@@ -159,6 +166,7 @@ export default createApplication({
       icon: markRaw(ShoppingCart),
       children: [
         {label: "采购申请", name: SystemPages.purchase_request_mgr, path: "/PurchaseRequestMgr", component: PurchaseRequestMgr},
+        {label: "调放样申请", name: SystemPages.purchase_sample_application_mgr, path: "/PurchaseSampleApplicationMgr", component: PurchaseSampleApplicationMgr},
         {label: "采购规划", name: SystemPages.material_request_mgr, path: "/MaterialRequestMgr", component: MaterialRequestMgr},
         {label: "采购跟踪", name: SystemPages.material_purchase_schedule_mgr, path: "/PurchaseScheduleMgr", component: PurchaseScheduleMgr},
         {label: "采购下单", name: SystemPages.purchase_contract_mgr, path: "/PurchaseOrderMgr", component: PurchaseOrderMgr},
@@ -204,12 +212,15 @@ export default createApplication({
         {label: "跨公司台账", name: SystemPages.material_intercompany_ledger_mgr, path: "/MaterialIntercompanyLedgerMgr", component: MaterialIntercompanyLedgerMgr},
         {label: "走货成本单", name: SystemPages.bulk_shipment_cost_mgr, path: "/BulkCostMgr", component: BulkCostMgr},
         {label: "财务成本表", name: SystemPages.financial_cost_report, path: "/FinancialCostReport", component: FinancialCostReport},
+        {label: "国内走货成本报表", name: SystemPages.domestic_shipment_cost_report, path: "/DomesticShipmentCostReport", component: DomesticShipmentCostReport},
+        {label: "国外走货成本报表", name: SystemPages.overseas_shipment_cost_report, path: "/OverseasShipmentCostReport", component: OverseasShipmentCostReport},
+        {label: "阿米巴成本报表", name: SystemPages.amoeba_consolidated_cost_report, path: "/AmoebaConsolidatedCostReport", component: AmoebaConsolidatedCostReport},
         {label: "物流账单", name: SystemPages.logistics_bill_request_mgr, path: "/LogisticsBillRequestMgr", component: LogisticsBillRequestMgr},
         {label: "费用登记", name: SystemPages.other_fee_mgr, path: "/OtherFeeMgr", component: OtherFeeMgr},
         {label: "发票单据", name: SystemPages.invoice_mgr, path: "/InvoiceMgr", component: InvoiceMgr},
         {label: "发票登记", name: SystemPages.invoice_match_request_mgr, path: "/InvoiceMatchRequestMgr", component: InvoiceMatchRequestMgr},
         {label: "付款申请", name: SystemPages.payment_request_mgr, path: "/PaymentRequestMgr", component: PaymentRequestMgr},
-        {label: "成衣发票对开", name: SystemPages.garment_invoice_counterpart_mgr, path: "/GarmentInvoiceCounterpartMgr", component: GarmentInvoiceCounterpartMgr, detailPath: "/GarmentInvoiceCounterpartEdit", detailComponent: GarmentInvoiceCounterpartEdit},
+        {label: "成衣发票对开", name: SystemPages.garment_invoice_counterpart_mgr, path: "/GarmentInvoiceCounterpartMgr", component: GarmentInvoiceCounterpartMgr},
 
       ]
     },
@@ -229,6 +240,11 @@ export default createApplication({
       children: [
         {label: "采购审批", name: SystemPages.purchase_approval_mgr, path: "/PurchaseApprovalMgr", component: PurchaseApprovalMgr},
         {label: "加工合同审批", name: SystemPages.production_approval_mgr, path: "/ProductionApprovalMgr", component: ProductionApprovalMgr},
+        {label: "报价单审批", name: SystemPages.quotation_approval_mgr, path: "/QuotationApprovalMgr", component: QuotationApprovalMgr},
+        {label: "大货预算审批", name: SystemPages.budget_approval_mgr, path: "/BudgetApprovalMgr", component: BudgetApprovalMgr},
+        {label: "采购收料审批", name: SystemPages.receipt_approval_mgr, path: "/ReceiptApprovalMgr", component: ReceiptApprovalMgr},
+        {label: "付款申请审批", name: SystemPages.payment_approval_mgr, path: "/PaymentApprovalMgr", component: PaymentApprovalMgr},
+        {label: "走货成本单审批", name: SystemPages.cost_approval_mgr, path: "/CostApprovalMgr", component: CostApprovalMgr},
       ]
     },
 

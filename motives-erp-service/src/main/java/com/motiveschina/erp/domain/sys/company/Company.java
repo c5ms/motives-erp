@@ -1,11 +1,16 @@
 package com.motiveschina.erp.domain.sys.company;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.motiveschina.erp.domain.core.model.Region;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 
 /**
@@ -93,6 +98,14 @@ public class Company extends AbstractDomainRoot {
     @Column(name = "status", length = 20)
     private CompanyStatus status = CompanyStatus.DRAFT;
 
+    @Column(name = "cost_bearer_config", columnDefinition = "json")
+    private String costBearerConfig;
+
+    @JsonIgnore
+    private static final ObjectMapper objectMapper = new ObjectMapper();
+    @JsonIgnore
+    private static final Logger log = LoggerFactory.getLogger(Company.class);
+
     public boolean isDomestic() {
         return this.region == Region.DOMESTIC;
     }
@@ -118,6 +131,54 @@ public class Company extends AbstractDomainRoot {
     public void submit() {
         AssertionUtils.must(this.status == CompanyStatus.DRAFT, "公司状态无效");
         this.status = CompanyStatus.ENABLED;
+    }
+
+    public boolean isTariffBearer() {
+        var config = parseCostBearerConfig();
+        return config != null && Boolean.TRUE.equals(config.get("isTariffBearer"));
+    }
+
+    public boolean isCommissionBearer() {
+        var config = parseCostBearerConfig();
+        return config != null && Boolean.TRUE.equals(config.get("isCommissionBearer"));
+    }
+
+    private java.util.Map<String, Boolean> parseCostBearerConfig() {
+        if (costBearerConfig == null || costBearerConfig.isBlank()) {
+            return null;
+        }
+        try {
+            return objectMapper.readValue(costBearerConfig, new TypeReference<java.util.Map<String, Boolean>>() {});
+        } catch (Exception e) {
+            log.warn("Failed to parse costBearerConfig: {}", costBearerConfig, e);
+            return null;
+        }
+    }
+
+    public void setTariffBearer(boolean isTariffBearer) {
+        var config = parseCostBearerConfig();
+        if (config == null) {
+            config = new java.util.HashMap<>();
+        }
+        config.put("isTariffBearer", isTariffBearer);
+        try {
+            this.costBearerConfig = objectMapper.writeValueAsString(config);
+        } catch (Exception e) {
+            log.warn("Failed to serialize costBearerConfig", e);
+        }
+    }
+
+    public void setCommissionBearer(boolean isCommissionBearer) {
+        var config = parseCostBearerConfig();
+        if (config == null) {
+            config = new java.util.HashMap<>();
+        }
+        config.put("isCommissionBearer", isCommissionBearer);
+        try {
+            this.costBearerConfig = objectMapper.writeValueAsString(config);
+        } catch (Exception e) {
+            log.warn("Failed to serialize costBearerConfig", e);
+        }
     }
 
 }

@@ -5,11 +5,14 @@ import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.manager.CostManager;
 import com.motiveschina.erp.application.manager.GarmentInvoiceCounterpartManager;
 import com.motiveschina.erp.application.manager.ProfitManager;
+import com.motiveschina.erp.application.manager.ReviewManager;
 import com.motiveschina.erp.application.model.command.BulkCostSaveCommand;
-
 import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.BulkCostQuery;
 import com.motiveschina.erp.domain.bulk.cost.*;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
+import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
 import com.motiveschina.erp.domain.shipment.exp.*;
 import com.motiveschina.erp.domain.shipment.logistics.*;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFee;
@@ -22,6 +25,10 @@ import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.Money;
 import com.motiveschina.erp.domain.core.model.PayeeType;
+import com.motiveschina.erp.domain.financial.otherfee.*;
+import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
+import com.motiveschina.erp.domain.material.shipment.MaterialShipmentRepository;
+import com.motiveschina.erp.domain.shipment.logistics.*;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentFeeAllocation;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentFeeAllocationRepository;
 import com.motiveschina.erp.domain.sys.exchange.ExchangeRateList;
@@ -30,6 +37,7 @@ import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.style.StyleRepository;
 import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.core.Specifications;
+import com.motiveschina.erp.framework.utils.AmountUtil;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -60,11 +68,11 @@ public class BulkCostService {
     private final ShipmentFeeRepository shipmentFeeRepository;
     private final ShipmentFeeAllocationRepository feeAllocationRepository;
     private final MaterialShipmentRepository materialShipmentRepository;
-    private final MaterialBatchRepository materialBatchRepository;
     private final OtherFeeRepository otherFeeRepository;
     private final BulkOtherCostRepository costOtherFeeRepository;
     private final GarmentInvoiceCounterpartManager garmentInvoiceCounterpartManager;
     private final ProfitManager profitManager;
+    private final ReviewManager reviewManager;
 
     @Transactional(readOnly = true)
     public Page<BulkCostDto> query(BulkCostQuery query, Pageable pageable) {
@@ -183,22 +191,21 @@ public class BulkCostService {
         AssertionUtils.must(id != null, "ID不能为空");
 
         var cost = costRepository.findByIdForSummary(id).orElseThrow(() -> BusinessException.of("成本单不存在"));
-        AssertionUtils.must(cost.getStatus() == BulkCostStatus.DRAFT, "只有草稿可提交");
-        AssertionUtils.must(!cost.getMaterialCosts().isEmpty(), "请先添加出货单");
+        AssertionUtils.must(cost.getStatus() == BulkCostStatus.DRAFT, "只有草稿可提交审批");
+        AssertionUtils.must(!cost.getMaterialCosts().isEmpty(), "请先添加物料出货单");
         AssertionUtils.must(cost.getExchangeRates().isEmpty() || cost.hasAllExchangeRates(), "请输入所有币种的汇率");
 
         var shipments = shipmentRepository.findByBulkCost_IdWithDetails(id);
         calculateFobAmounts(cost, shipments);
         saveShipments(shipments);
 
-        cost.setStatus(BulkCostStatus.EFFECTIVE);
-        costManager.submitBulkCost(cost);
+        reviewManager.startReview(cost);
+//        costRepository.save(cost);
 
         for (var shipment : shipments) {
             garmentInvoiceCounterpartManager.autoCreateIfNeeded(shipment);
         }
 
-        costRepository.save(cost);
         return converter.toDto(cost);
     }
 
@@ -221,8 +228,7 @@ public class BulkCostService {
             }
         }
 
-        cost.setStatus(BulkCostStatus.DRAFT);
-        costRepository.save(cost);
+        reviewManager.revokeReview(cost);
         return converter.toDto(cost);
     }
 
@@ -373,6 +379,10 @@ public class BulkCostService {
      */
     private void processCalculateAllCosts(BulkCost cost, List<BulkShipment> shipments) {
         collectCurrencies(cost, shipments);
+        // 1. 计算加工成本（含税和去税）
+        for (var shipment : shipments) {
+            shipment.calculateProcessingCost();
+        }
         allocateMaterialFreightCosts(cost, shipments);
         calculateMaterialShipmentCost(cost);
         generateShippingCostDetails(cost, shipments);
@@ -530,29 +540,24 @@ public class BulkCostService {
 
         for (var mc : cost.getMaterialCosts()) {
             var currency = mc.getCurrency();
-            var amount = mc.getConsumeAmount() != null ? mc.getConsumeAmount() : BigDecimal.ZERO;
+            var amount = AmountUtil.roundMoney(mc.getConsumeAmount());
 
             if (Money.USD.equals(currency)) {
                 mc.setConsumeAmountUsd(amount);
             } else if (Money.CNY.equals(currency)) {
-                var taxRate = mc.getTaxRate() != null ? mc.getTaxRate() : BigDecimal.ZERO;
+                // 规则：原币成本已在 BulkCostCalculator.buildMaterialCost 中去税，直接除以汇率
                 var rate = rateMap.get(currency);
                 if (rate != null && rate.compareTo(BigDecimal.ZERO) > 0) {
-                    if (taxRate.compareTo(BigDecimal.ZERO) > 0) {
-                        BigDecimal divisor = BigDecimal.ONE.add(taxRate.divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP));
-                        mc.setConsumeAmountUsd(amount.divide(divisor.multiply(rate), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP));
-                    } else {
-                        mc.setConsumeAmountUsd(amount.divide(rate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP));
-                    }
+                    mc.setConsumeAmountUsd(AmountUtil.roundMoney(amount.divide(rate, DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP)));
                 } else {
-                    mc.setConsumeAmountUsd(BigDecimal.ZERO);
+                    mc.setConsumeAmountUsd(BigDecimal.ZERO.setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP));
                 }
             } else {
                 var rate = rateMap.get(currency);
                 if (rate != null && rate.compareTo(BigDecimal.ZERO) > 0) {
-                    mc.setConsumeAmountUsd(amount.divide(rate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP));
+                    mc.setConsumeAmountUsd(AmountUtil.roundMoney(amount.divide(rate, DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP)));
                 } else {
-                    mc.setConsumeAmountUsd(BigDecimal.ZERO);
+                    mc.setConsumeAmountUsd(BigDecimal.ZERO.setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP));
                 }
             }
         }
@@ -561,24 +566,26 @@ public class BulkCostService {
             var materialCostUsd = cost.getMaterialCosts().stream()
                 .filter(mc -> mc.getBulkShipmentId() != null && mc.getBulkShipmentId().equals(shipment.getId()))
                 .map(mc -> {
-                    var consume = mc.getConsumeAmountUsd() != null ? mc.getConsumeAmountUsd() : BigDecimal.ZERO;
-                    var freight = mc.getTotalFreightCostUsd();
+                    var consume = AmountUtil.roundMoney(mc.getConsumeAmountUsd());
+                    var freight = AmountUtil.roundMoney(mc.getTotalFreightCostUsd());
                     return consume.add(freight);
                 })
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+                .reduce(BigDecimal.ZERO, BigDecimal::add)
+                .setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP);
             shipment.setMaterialCostUsd(materialCostUsd);
 
             var shippingCostUsd = cost.getShippingCostDetails().stream()
                 .filter(d -> d.getBulkShipmentId() != null && d.getBulkShipmentId().equals(shipment.getId()))
                 .map(BulkShipmentCost::getShippingCostUsd)
                 .filter(Objects::nonNull)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+                .map(AmountUtil::roundMoney)
+                .reduce(BigDecimal.ZERO, BigDecimal::add)
+                .setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP);
             shipment.setShippingCostUsd(shippingCostUsd);
 
             var processingCurrency = shipment.getProductionSchedule() != null
                 ? shipment.getProductionSchedule().getCurrency() : null;
-            var processingCost = shipment.getProcessingCost() != null
-                ? shipment.getProcessingCost() : BigDecimal.ZERO;
+            var processingCost = AmountUtil.roundMoney(shipment.getProcessingCost());
 
             BigDecimal processingCostUsd;
             if (Money.USD.equals(processingCurrency)) {
@@ -590,20 +597,20 @@ public class BulkCostService {
                 var rate = rateMap.get(processingCurrency);
                 if (rate != null && rate.compareTo(BigDecimal.ZERO) > 0) {
                     if (taxRate.compareTo(BigDecimal.ZERO) > 0) {
-                        BigDecimal divisor = BigDecimal.ONE.add(taxRate.divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP));
-                        processingCostUsd = processingCost.divide(divisor.multiply(rate), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+                        BigDecimal divisor = BigDecimal.ONE.add(taxRate.divide(BigDecimal.valueOf(100), DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP));
+                        processingCostUsd = AmountUtil.roundMoney(processingCost.divide(divisor.multiply(rate), DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP));
                     } else {
-                        processingCostUsd = processingCost.divide(rate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+                        processingCostUsd = AmountUtil.roundMoney(processingCost.divide(rate, DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP));
                     }
                 } else {
-                    processingCostUsd = BigDecimal.ZERO;
+                    processingCostUsd = BigDecimal.ZERO.setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP);
                 }
             } else if (processingCurrency != null) {
                 var rate = rateMap.get(processingCurrency);
                 processingCostUsd = rate != null && rate.compareTo(BigDecimal.ZERO) > 0
-                    ? processingCost.divide(rate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP) : BigDecimal.ZERO;
+                    ? AmountUtil.roundMoney(processingCost.divide(rate, DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP)) : BigDecimal.ZERO.setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP);
             } else {
-                processingCostUsd = BigDecimal.ZERO;
+                processingCostUsd = BigDecimal.ZERO.setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP);
             }
             shipment.setProcessingCostUsd(processingCostUsd);
 
@@ -614,7 +621,9 @@ public class BulkCostService {
         var totalProcessingCostUsd = shipments.stream()
             .map(BulkShipment::getProcessingCostUsd)
             .filter(Objects::nonNull)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
+            .map(AmountUtil::roundMoney)
+            .reduce(BigDecimal.ZERO, BigDecimal::add)
+            .setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP);
         cost.setProcessingCostUsd(totalProcessingCostUsd);
 
         cost.calculateUsdTotals();
@@ -626,7 +635,7 @@ public class BulkCostService {
         for (var detail : cost.getShippingCostDetails()) {
             if (detail.getCurrency() != null && detail.getShippingCostOriginal() != null) {
                 String currency = detail.getCurrency();
-                BigDecimal originalAmount = detail.getShippingCostOriginal();
+                BigDecimal originalAmount = AmountUtil.roundMoney(detail.getShippingCostOriginal());
                 BigDecimal rate = rateMap.getOrDefault(currency, BigDecimal.ONE);
                 BigDecimal usdAmount;
 
@@ -635,12 +644,12 @@ public class BulkCostService {
                     usdAmount = originalAmount;
                 } else if (Money.CNY.equals(currency)) {
                     usdAmount = rate.compareTo(BigDecimal.ZERO) > 0
-                        ? originalAmount.divide(rate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP) : BigDecimal.ZERO;
+                        ? AmountUtil.roundMoney(originalAmount.divide(rate, DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP)) : BigDecimal.ZERO.setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP);
                 } else {
-                    usdAmount = originalAmount.divide(rate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+                    usdAmount = AmountUtil.roundMoney(originalAmount.divide(rate, DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP));
                 }
 
-                detail.setRate(rate);
+                detail.setRate(AmountUtil.roundExchangeRate(rate));
                 detail.setShippingCostUsd(usdAmount);
             }
         }
@@ -648,7 +657,9 @@ public class BulkCostService {
         BigDecimal totalShippingCost = cost.getShippingCostDetails().stream()
             .map(BulkShipmentCost::getShippingCostUsd)
             .filter(Objects::nonNull)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
+            .map(AmountUtil::roundMoney)
+            .reduce(BigDecimal.ZERO, BigDecimal::add)
+            .setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP);
         cost.setShippingCost(totalShippingCost);
     }
 
@@ -693,7 +704,7 @@ public class BulkCostService {
             if (shipment == null || fee == null || booking == null) continue;
 
             String currency = allocation.getCurrency();
-            BigDecimal originalAmount = allocation.getAllocatedAmount();
+            BigDecimal originalAmount = AmountUtil.roundMoney(allocation.getAllocatedAmount());
 
             BigDecimal rate = rateMap.getOrDefault(currency, BigDecimal.ONE);
             BigDecimal usdAmount;
@@ -702,9 +713,9 @@ public class BulkCostService {
                 usdAmount = originalAmount;
             } else if (Money.CNY.equals(currency)) {
                 usdAmount = rate.compareTo(BigDecimal.ZERO) > 0
-                    ? originalAmount.divide(rate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP) : BigDecimal.ZERO;
+                    ? AmountUtil.roundMoney(originalAmount.divide(rate, DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP)) : BigDecimal.ZERO.setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP);
             } else {
-                usdAmount = originalAmount.divide(rate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+                usdAmount = AmountUtil.roundMoney(originalAmount.divide(rate, DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP));
             }
 
             var detail = new BulkShipmentCost();
@@ -723,7 +734,7 @@ public class BulkCostService {
             detail.setShipQuantity(shipment.getShipQuantity());
             detail.setCurrency(currency);
             detail.setShippingCostOriginal(originalAmount);
-            detail.setRate(rate);
+            detail.setRate(AmountUtil.roundExchangeRate(rate));
             detail.setShippingCostUsd(usdAmount);
 
             if (fee.getCompany() != null) {
@@ -736,7 +747,9 @@ public class BulkCostService {
         BigDecimal totalShippingCost = cost.getShippingCostDetails().stream()
             .map(BulkShipmentCost::getShippingCostUsd)
             .filter(Objects::nonNull)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
+            .map(AmountUtil::roundMoney)
+            .reduce(BigDecimal.ZERO, BigDecimal::add)
+            .setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP);
         cost.setShippingCost(totalShippingCost);
     }
 
@@ -804,7 +817,7 @@ public class BulkCostService {
      */
     private void calculateForeignExchangeAmount(BulkCost cost, List<BulkShipment> shipments) {
         if (shipments.isEmpty()) {
-            cost.setForeignExchangeAmount(BigDecimal.ZERO);
+            cost.setForeignExchangeAmount(BigDecimal.ZERO.setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP));
             return;
         }
 
@@ -815,14 +828,17 @@ public class BulkCostService {
             .orElse(null);
 
         if (baseCurrency == null) {
-            cost.setForeignExchangeAmount(BigDecimal.ZERO);
+            cost.setForeignExchangeAmount(BigDecimal.ZERO.setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP));
             return;
         }
 
         // 公式：收汇金额 = Σ(shippingUnitPrice × shipQuantity)
+        // 规则：金额先舍入到2位
         BigDecimal totalOriginalAmount = shipments.stream()
             .filter(s -> s.getShippingUnitPrice() != null && s.getShipQuantity() != null && s.getShipQuantity() > 0)
-            .map(s -> s.getShippingUnitPrice().multiply(BigDecimal.valueOf(s.getShipQuantity())))
+            .map(s -> AmountUtil.roundMoney(s.getShippingUnitPrice())
+                .multiply(BigDecimal.valueOf(s.getShipQuantity()))
+                .setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP))
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         Map<String, BigDecimal> rateMap = cost.getRateMap();
@@ -832,9 +848,9 @@ public class BulkCostService {
         } else {
             var rate = rateMap.get(baseCurrency);
             if (rate != null && rate.compareTo(BigDecimal.ZERO) > 0) {
-                cost.setForeignExchangeAmount(totalOriginalAmount.divide(rate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP));
+                cost.setForeignExchangeAmount(AmountUtil.roundMoney(totalOriginalAmount.divide(rate, DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP)));
             } else {
-                cost.setForeignExchangeAmount(BigDecimal.ZERO);
+                cost.setForeignExchangeAmount(BigDecimal.ZERO.setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP));
             }
         }
     }
@@ -862,7 +878,7 @@ public class BulkCostService {
 
         // 规则：关税金额来自出口单计算，直接汇总
         var totalCustomsTaxUsd = shipments.stream()
-            .map(s -> s.getTariffAmount() != null ? s.getTariffAmount() : BigDecimal.ZERO)
+            .map(s -> AmountUtil.roundMoney(s.getTariffAmount() != null ? s.getTariffAmount() : BigDecimal.ZERO))
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         cost.setTaxCostUsd(totalCustomsTaxUsd);
     }
@@ -1005,8 +1021,9 @@ public class BulkCostService {
                             allocatedOriginal = totalFeeOriginal.subtract(allocatedOriginalSum).max(BigDecimal.ZERO);
                         } else {
                             // 按比例计算原币金额
-                            BigDecimal ratio = consumeLedgerQty.divide(totalShipmentQty, 6, RoundingMode.HALF_UP);
-                            allocatedOriginal = totalFeeOriginal.multiply(ratio).setScale(2, RoundingMode.HALF_UP);
+                            // 规则：金额先舍入到2位
+                            BigDecimal ratio = consumeLedgerQty.divide(totalShipmentQty, DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP);
+                            allocatedOriginal = AmountUtil.roundMoney(totalFeeOriginal.multiply(ratio));
                             allocatedOriginalSum = allocatedOriginalSum.add(allocatedOriginal);
                         }
 
@@ -1017,9 +1034,9 @@ public class BulkCostService {
                             allocatedUsd = allocatedOriginal;
                         } else {
                             if (rate.compareTo(BigDecimal.ZERO) > 0) {
-                                allocatedUsd = allocatedOriginal.divide(rate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+                                allocatedUsd = AmountUtil.roundMoney(allocatedOriginal.divide(rate, DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP));
                             } else {
-                                allocatedUsd = BigDecimal.ZERO;
+                                allocatedUsd = BigDecimal.ZERO.setScale(DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP);
                             }
                         }
 
@@ -1079,6 +1096,7 @@ public class BulkCostService {
         BigDecimal totalFreightUsd = cost.getMaterialCosts().stream()
             .map(BulkMaterialCost::getTotalFreightCostUsd)
             .filter(Objects::nonNull)
+            .map(AmountUtil::roundMoney)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         cost.setMaterialShipmentCostUsd(totalFreightUsd);
@@ -1219,11 +1237,11 @@ public class BulkCostService {
     }
 
     private BigDecimal calculateOtherFeeAmountUsd(OtherFee otherFee, BulkCost cost) {
-        var amount = otherFee.getAmount() != null ? otherFee.getAmount() : BigDecimal.ZERO;
+        var amount = AmountUtil.roundMoney(otherFee.getAmount());
         var currency = otherFee.getCurrency();
 
         if ("USD".equals(currency)) {
-            return amount.setScale(3, RoundingMode.HALF_UP);
+            return amount;
         }
 
         var rateMap = cost.getRateMap();
@@ -1232,6 +1250,6 @@ public class BulkCostService {
             throw BusinessException.of("未找到币种[" + currency + "]的汇率，请先配置汇率列表");
         }
 
-        return amount.divide(rate, 8, RoundingMode.HALF_UP).setScale(3, RoundingMode.HALF_UP);
+        return AmountUtil.roundMoney(amount.divide(rate, DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP));
     }
 }

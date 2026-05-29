@@ -3,20 +3,20 @@ package com.motiveschina.erp.application.service;
 import com.google.common.collect.Lists;
 import com.motiveschina.erp.application.converter.BulkBudgetConverter;
 import com.motiveschina.erp.application.converter.BulkOrderConverter;
+import com.motiveschina.erp.application.infra.ServiceUtils;
+import com.motiveschina.erp.application.manager.ReviewManager;
 import com.motiveschina.erp.application.model.command.BudgetSaveCommand;
 import com.motiveschina.erp.application.model.dto.BulkBudgetDto;
 import com.motiveschina.erp.application.model.dto.BulkBudgetItemDto;
 import com.motiveschina.erp.application.model.dto.BulkBudgetMaterialDto;
 import com.motiveschina.erp.application.model.dto.BulkOrderDto;
 import com.motiveschina.erp.application.model.query.BulkBudgetQuery;
-import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.budget.*;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderStatus;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.BudgetProgress;
-import com.motiveschina.erp.domain.sys.material.MaterialRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.style.StyleRepository;
 import com.motiveschina.erp.framework.core.Specifications;
@@ -38,7 +38,6 @@ public class BulkBudgetService {
 
     private final CustomerRepository customerRepository;
     private final StyleRepository styleRepository;
-    private final MaterialRepository materialRepository;
     private final BulkOrderRepository bulkOrderRepository;
     private final BulkBudgetRepository bulkBudgetRepository;
     private final BulkBudgetMaterialRepository bulkBudgetMaterialRepository;
@@ -46,6 +45,7 @@ public class BulkBudgetService {
 
     private final BulkBudgetConverter bulkBudgetConverter;
     private final BulkOrderConverter bulkOrderConverter;
+    private final ReviewManager reviewManager;
 
     @Transactional(rollbackFor = Exception.class)
     public BulkBudgetDto save(BulkBudgetDto dto) {
@@ -79,8 +79,7 @@ public class BulkBudgetService {
     @Transactional(rollbackFor = Exception.class)
     public BulkBudgetDto submit(Long id) {
         var budget = bulkBudgetRepository.require(id);
-        budget.submit();
-        bulkBudgetRepository.save(budget);
+        reviewManager.startReview(budget);
 
         for (BulkBudgetItem item : budget.getItems()) {
             var order = item.getBulkOrder();
@@ -95,8 +94,8 @@ public class BulkBudgetService {
     @Transactional(rollbackFor = Exception.class)
     public BulkBudgetDto revoke(Long id) {
         var budget = bulkBudgetRepository.require(id);
-        budget.revoke();
-        bulkBudgetRepository.save(budget);
+        AssertionUtils.must(budget.getStatus() == BulkBudgetStatus.EFFECTIVE, "只有已生效可撤销");
+        reviewManager.revokeReview(budget);
 
         for (BulkBudgetItem item : budget.getItems()) {
             var order = item.getBulkOrder();

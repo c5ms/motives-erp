@@ -43,8 +43,11 @@
         <hero-stat v-if="detail.data?.contractTotalAmount" label="合同总金额">
           {{ utils.formatter.money(detail.data?.contractTotalAmount, { currency: detail.data?.currency }) }}
         </hero-stat>
-        <hero-stat v-if="!isAdvancePayment" label="结算单数">
+        <hero-stat v-if="!isAdvancePayment && !isSampleFeePayment" label="结算单数">
           {{ settlementsCount }}
+        </hero-stat>
+        <hero-stat v-if="isSampleFeePayment" label="调放样申请数">
+          {{ detail.data?.sampleApplications?.length ?? 0 }}
         </hero-stat>
         <hero-stat v-if="detail.data?.createAt" label="创建时间">
           {{ utils.formatter.date(detail.data?.createAt) }}
@@ -94,7 +97,7 @@
       </app-panel>
 
       <PaymentRequestSettlements
-        v-if="!isAdvancePayment && !isLogisticsPayment && !isLogisticsSettlementPayment && detail.data?.biz !== 'OTHER_FEE'"
+        v-if="!isAdvancePayment && !isLogisticsPayment && !isLogisticsSettlementPayment && detail.data?.biz !== 'OTHER_FEE' && detail.data?.biz !== 'SAMPLE_FEE'"
         :can-edit="!!detail.data?.$action?.edit"
         :payment-request="detail.data!"
         @changed="load"
@@ -160,6 +163,75 @@
           费用合计: {{ utils.formatter.money(detail.data?.totalAmount ?? 0, { currency: detail.data?.currency }) }}
         </div>
       </app-panel>
+
+      <app-panel v-if="isSampleFeePayment" :icon="List" title="调放样申请">
+        <template v-if="detail.data?.$action?.edit" #buttons>
+          <el-button :icon="Plus" type="primary" @click="openSampleApplicationSelector">添加调放样申请</el-button>
+        </template>
+        <el-table :data="detail.data?.sampleApplications || []" border size="small" row-key="id">
+          <el-table-column type="expand">
+            <template #default="{ row }">
+              <div style="padding: 8px 20px">
+                <div class="mb-2 font-semibold text-gray-600">{{ row.no }} - 样料明细</div>
+                <el-table :data="row.details || []" border size="small" max-height="400" :row-class-name="({ row: d }: any) => d.sampleFeeApplicationAmount === 0 ? 'line-through text-gray-400' : ''">
+                  <el-table-column label="开发需求" prop="devRequirement" min-width="150" show-overflow-tooltip />
+                  <el-table-column label="款号/品号" prop="styleNo" width="100" />
+                  <el-table-column label="颜色" prop="color" width="80" />
+                  <el-table-column label="样衣件数" prop="samplePieceCount" width="80" align="right" />
+                  <el-table-column label="样品单耗" prop="sampleConsumption" width="80" align="right" :formatter="(r: any) => r.sampleConsumption?.toFixed(4) ?? '-'" />
+                  <el-table-column label="单耗单位" prop="consumptionUnit" width="80" align="center" :formatter="appGridFormatter.dict(BizDictionary.MaterialUnit)" />
+                  <el-table-column label="需求数量" prop="demandQuantity" width="80" align="right" :formatter="(r: any) => r.demandQuantity?.toFixed(4) ?? '-'" />
+                  <el-table-column label="申请数量" prop="applicationQuantity" width="80" align="right" :formatter="(r: any) => r.applicationQuantity?.toFixed(4) ?? '-'" />
+                  <el-table-column label="物料品号" prop="materialNo" width="100" />
+                  <el-table-column label="样品单价" prop="sampleUnitPrice" width="80" align="right" :formatter="(r: any) => r.sampleUnitPrice?.toFixed(4) ?? '-'" />
+                  <el-table-column label="样品费" width="80" align="right">
+                    <template #default="{ row: d }">{{ utils.formatter.money(d.sampleFee, { currency: row.currency }) }}</template>
+                  </el-table-column>
+                  <el-table-column label="小批量上机费" width="100" align="right">
+                    <template #default="{ row: d }">{{ utils.formatter.money(d.smallBatchMachineFee, { currency: row.currency }) }}</template>
+                  </el-table-column>
+                  <el-table-column label="染色小缸费" width="100" align="right">
+                    <template #default="{ row: d }">{{ utils.formatter.money(d.dyeingSmallVatFee, { currency: row.currency }) }}</template>
+                  </el-table-column>
+                  <el-table-column label="版费" width="80" align="right">
+                    <template #default="{ row: d }">{{ utils.formatter.money(d.patternFee, { currency: row.currency }) }}</template>
+                  </el-table-column>
+                  <el-table-column label="其它费用" width="80" align="right">
+                    <template #default="{ row: d }">{{ utils.formatter.money(d.otherFee, { currency: row.currency }) }}</template>
+                  </el-table-column>
+                  <el-table-column label="其它费用说明" prop="otherFeeDescription" width="120" show-overflow-tooltip />
+                  <el-table-column label="样品费总计" width="100" align="right">
+                    <template #default="{ row: d }">{{ utils.formatter.money(d.sampleFeeTotal, { currency: row.currency }) }}</template>
+                  </el-table-column>
+                  <el-table-column label="减免金额" width="80" align="right">
+                    <template #default="{ row: d }">{{ utils.formatter.money(d.savedAmount, { currency: row.currency }) }}</template>
+                  </el-table-column>
+                  <el-table-column label="样品费申请总额" width="120" align="right">
+                    <template #default="{ row: d }">{{ utils.formatter.money(d.sampleFeeApplicationAmount, { currency: row.currency }) }}</template>
+                  </el-table-column>
+                </el-table>
+                <div v-if="!row.details?.length" class="text-center py-4 text-gray-400">暂无样料明细</div>
+              </div>
+            </template>
+          </el-table-column>
+          <el-table-column label="申请单号" prop="no" width="140" />
+          <el-table-column label="样品类别" prop="sampleCategory" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SampleCategory)" />
+          <el-table-column label="申请类别" prop="applicationCategory" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.ApplicationCategory)" />
+          <el-table-column label="供应商" prop="supplierName" min-width="120" />
+          <el-table-column label="采购担当" prop="purchaseManager" width="100" />
+          <el-table-column label="币种" prop="currency" width="80" align="center" :formatter="appGridFormatter.dict(BizDictionary.Currency)" />
+          <el-table-column label="申请金额" prop="totalAmount" width="120" align="right" :formatter="appGridFormatter.money()" />
+          <el-table-column v-if="detail.data?.$action?.edit" label="操作" width="80" align="center" fixed="right">
+            <template #default="{ row }">
+              <el-button :icon="Delete" link type="danger" @click="handleRemoveSampleApplication(row)" />
+            </template>
+          </el-table-column>
+        </el-table>
+        <div v-if="!detail.data?.sampleApplications?.length" class="text-center py-8 text-gray-400">暂无调放样申请</div>
+        <div class="mt-2 text-right font-semibold">
+          申请金额合计: {{ utils.formatter.money(detail.data?.totalAmount ?? 0, { currency: detail.data?.currency }) }}
+        </div>
+      </app-panel>
     </div>
 
     <el-dialog v-model="showLogisticsDeptFeeSelector" title="选择部门费用" width="900px">
@@ -211,6 +283,29 @@
         <el-button :loading="addingOtherFee" type="primary" @click="handleAddOtherFees">确定</el-button>
       </template>
     </el-dialog>
+
+    <el-dialog v-model="showSampleApplicationSelector" title="选择调放样申请" width="900px">
+      <el-table
+        ref="availableSampleApplicationTableRef"
+        :data="availableSampleApplications"
+        border
+        row-key="id"
+        @selection-change="handleSampleApplicationSelectionChange"
+      >
+        <el-table-column type="selection" width="50" align="center" />
+        <el-table-column label="申请单号" prop="no" width="140" />
+        <el-table-column label="样品类别" prop="sampleCategory" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.SampleCategory)" />
+        <el-table-column label="申请类别" prop="applicationCategory" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.ApplicationCategory)" />
+        <el-table-column label="供应商" prop="supplierName" min-width="120" />
+        <el-table-column label="采购担当" prop="purchaseManager" width="100" />
+        <el-table-column label="币种" prop="currency" width="80" align="center" :formatter="appGridFormatter.dict(BizDictionary.Currency)" />
+        <el-table-column label="申请金额" prop="totalAmount" width="120" align="right" :formatter="appGridFormatter.money()" />
+      </el-table>
+      <template #footer>
+        <el-button @click="showSampleApplicationSelector = false">取消</el-button>
+        <el-button :loading="addingSampleApplication" type="primary" @click="handleAddSampleApplications">确定</el-button>
+      </template>
+    </el-dialog>
   </app-page>
 </template>
 
@@ -239,6 +334,7 @@ import type { PaymentRequestLogisticsDeptDto } from "@/application/model/dto/Pay
 import type { LogisticsBillRequestDeptDto } from "@/application/model/dto/LogisticsBillRequestDeptDto";
 import type { LogisticsSettlementDto } from "@/application/model/dto/LogisticsSettlementDto";
 import type { OtherFeeSimpleDto } from "@/application/model/dto/OtherFeeSimpleDto";
+import type { PurchaseSampleApplicationSimpleDto } from "@/application/model/dto/PurchaseSampleApplicationSimpleDto";
 import PaymentRequestSettlements from "./PaymentRequestSettlements.vue";
 import LogisticsSettlementSelectWindowForPayment from "@/application/view/support/select/LogisticsSettlementSelectWindowForPayment.vue";
 
@@ -257,6 +353,10 @@ const availableOtherFees = ref<OtherFeeSimpleDto[]>([]);
 const selectedOtherFeeIds = ref<number[]>([]);
 const addingOtherFee = ref(false);
 const otherFeeNoFilter = ref('');
+const showSampleApplicationSelector = ref(false);
+const availableSampleApplications = ref<PurchaseSampleApplicationSimpleDto[]>([]);
+const selectedSampleApplicationIds = ref<number[]>([]);
+const addingSampleApplication = ref(false);
 
 const payeeDisplayName = computed(() => {
   const partner = detail.data?.supplier ?? detail.data?.factory ?? detail.data?.forwarder;
@@ -293,6 +393,10 @@ const isOtherFeePayment = computed(() => {
   return detail.data?.biz === 'OTHER_FEE';
 });
 
+const isSampleFeePayment = computed(() => {
+  return detail.data?.biz === 'SAMPLE_FEE';
+});
+
 const filteredOtherFees = computed(() => {
   if (!otherFeeNoFilter.value) return availableOtherFees.value;
   const keyword = otherFeeNoFilter.value.toLowerCase();
@@ -309,10 +413,12 @@ const showAdvanceOffsetSummary = computed(() => {
   return detail.data?.biz === 'PURCHASE' || detail.data?.biz === 'PRODUCTION';
 });
 
+const roundMoney = (n: number): number => Math.round(Number(n) * 100) / 100;
+
 const advanceOffsetTotalAmount = computed(() => {
   const raw = detail.data?.advanceOffsetTotalAmount;
   if (raw != null && raw !== undefined) return Number(raw);
-  return (detail.data?.advanceOffsets ?? []).reduce((s, o) => s + Number(o.amount ?? 0), 0);
+  return (detail.data?.advanceOffsets ?? []).reduce((s, o) => s + roundMoney(Number(o.amount ?? 0)), 0);
 });
 
 const contractNo = computed(() => {
@@ -350,7 +456,7 @@ const handleCancelEdit = () => {
 };
 
 const handleSubmit = async () => {
-  if (!isAdvancePayment.value && !isLogisticsPayment.value && !isLogisticsSettlementPayment.value && !isOtherFeePayment.value && !settlementsCount.value) {
+  if (!isAdvancePayment.value && !isLogisticsPayment.value && !isLogisticsSettlementPayment.value && !isOtherFeePayment.value && !isSampleFeePayment.value && !settlementsCount.value) {
     Notifier.messageWarning("请添加结算单");
     return;
   }
@@ -366,17 +472,21 @@ const handleSubmit = async () => {
     Notifier.messageWarning("请添加费用登记");
     return;
   }
+  if (isSampleFeePayment.value && !detail.data?.sampleApplications?.length) {
+    Notifier.messageWarning("请添加调放样申请");
+    return;
+  }
   if (detail.data?.biz === "PURCHASE" || detail.data?.biz === "PRODUCTION") {
     await load();
     const groups = await paymentRequestApi.listContractAdvanceGroups(props.id);
     for (const g of groups) {
       if (!g.eligibleAdvances?.length) continue;
       const need = Number(g.settlementTotalAmount ?? 0);
-      const poolFromAdvances = (g.eligibleAdvances ?? []).reduce((s, a) => s + (Number(a.advanceRemainingAmount ?? a.totalAmount) || 0), 0);
+      const poolFromAdvances = (g.eligibleAdvances ?? []).reduce((s, a) => s + roundMoney(Number(a.advanceRemainingAmount ?? a.totalAmount) || 0), 0);
       const pool = g.eligiblePrepaymentTotalAmount ?? poolFromAdvances;
       const expected = g.expectedOffsetTotalAmount ?? expectedAdvanceOffsetTotal(need, pool);
       const biz = detail.data?.biz;
-      const sum = (detail.data?.advanceOffsets ?? []).filter(o => (biz === 'PURCHASE' ? o.advancePurchaseOrderId === g.contractId : o.advanceProductionContractId === g.contractId)).reduce((s, r) => s + (Number(r.amount) || 0), 0);
+      const sum = (detail.data?.advanceOffsets ?? []).filter(o => (biz === 'PURCHASE' ? o.advancePurchaseOrderId === g.contractId : o.advanceProductionContractId === g.contractId)).reduce((s, r) => s + roundMoney(Number(r.amount) || 0), 0);
       if (!moneyAmountEquals(sum, expected)) {
         const zeroHint = expected === 0 ? '。应抵扣为 0 时，表示本合同下「已付款」预付款的剩余可抵扣合计为 0（或无可抵预付），此时已抵扣也应为 0' : '';
         Notifier.messageWarning(`合同「${g.contractNo ?? g.contractId}」预付款抵扣须满足规则（应抵扣 ${expected}）${zeroHint}，请保存后再提交`);
@@ -541,6 +651,49 @@ const handleRemoveOtherFee = async (fee: OtherFeeSimpleDto) => {
   try {
     detail.startWriting();
     const saved = await paymentRequestApi.removeOtherFee(props.id, fee.id);
+    detail.merge(saved);
+    Notifier.messageSuccess("已移除");
+  } finally {
+    detail.finishWriting();
+  }
+};
+
+const openSampleApplicationSelector = async () => {
+  const applications = await paymentRequestApi.listAvailableSampleApplications(props.id);
+  availableSampleApplications.value = applications;
+  selectedSampleApplicationIds.value = [];
+  showSampleApplicationSelector.value = true;
+};
+
+const handleSampleApplicationSelectionChange = (selection: PurchaseSampleApplicationSimpleDto[]) => {
+  selectedSampleApplicationIds.value = selection.map(a => a.id!);
+};
+
+const handleAddSampleApplications = async () => {
+  if (!selectedSampleApplicationIds.value.length) {
+    Notifier.messageWarning("请选择调放样申请");
+    return;
+  }
+  try {
+    addingSampleApplication.value = true;
+    for (const applicationId of selectedSampleApplicationIds.value) {
+      const saved = await paymentRequestApi.addSampleApplication(props.id, applicationId);
+      detail.merge(saved);
+    }
+    showSampleApplicationSelector.value = false;
+    selectedSampleApplicationIds.value = [];
+    Notifier.messageSuccess("已添加");
+  } finally {
+    addingSampleApplication.value = false;
+  }
+};
+
+const handleRemoveSampleApplication = async (application: PurchaseSampleApplicationSimpleDto) => {
+  if (!application.id) return;
+  await Notifier.messageConfirm("确定移除该调放样申请吗？");
+  try {
+    detail.startWriting();
+    const saved = await paymentRequestApi.removeSampleApplication(props.id, application.id);
     detail.merge(saved);
     Notifier.messageSuccess("已移除");
   } finally {

@@ -60,6 +60,8 @@ public class FinancialCostCalculator {
 
     private final ExchangeRateList exchangeRateList;
     private final LocalDate costDate;
+    private final Company tariffBearer;
+    private final Company commissionBearer;
 
     // ========== 第一层：聚合成本（需要分组）==========
     private final List<MaterialCostAggregate> materialCostAggregates = new ArrayList<>();
@@ -72,9 +74,11 @@ public class FinancialCostCalculator {
     private final List<ShipmentCostLedger> commissionLedgers = new ArrayList<>();
     private final List<ShipmentCostLedger> otherFeeLedgers = new ArrayList<>();
 
-    public FinancialCostCalculator(ExchangeRateList exchangeRateList, LocalDate costDate) {
+    public FinancialCostCalculator(ExchangeRateList exchangeRateList, LocalDate costDate, Company tariffBearer, Company commissionBearer) {
         this.exchangeRateList = exchangeRateList;
         this.costDate = costDate;
+        this.tariffBearer = tariffBearer;
+        this.commissionBearer = commissionBearer;
     }
 
     // ========== 聚合成本：add 方法 ==========
@@ -249,7 +253,7 @@ public class FinancialCostCalculator {
      * <br>
      * 规则：allocatedTaxCostUsd 存在才生成税金成本账
      * <br>
-     * 规则：归属主体为 shipment.settlementCompany
+     * 规则：归属主体为配置的关税承担方
      * <br>
      * 规则：ownerType = COMPANY
      * <br>
@@ -257,15 +261,11 @@ public class FinancialCostCalculator {
      * </p>
      */
     public void addTaxCost(BulkShipment shipment) {
-        // 规则：税金不存在则跳过
-        if (shipment.getSettlementCompany() == null) {
-            return;
-        }
         if (shipment.getAllocatedTaxCostUsd() == null || NumberUtil.isLessOrEqual(shipment.getAllocatedTaxCostUsd(), BigDecimal.ZERO)) {
             return;
         }
 
-        var company = shipment.getSettlementCompany();
+        var company = tariffBearer;
         var amountUsd = shipment.getAllocatedTaxCostUsd();
 
         var region = shipment.getProductionSchedule() != null
@@ -298,7 +298,7 @@ public class FinancialCostCalculator {
      * <br>
      * 规则：commissionCost1Usd/commissionCost2Usd 存在才生成佣金成本账
      * <br>
-     * 规则：归属主体为 shipment.settlementCompany
+     * 规则：归属主体为配置的佣金承担方
      * <br>
      * 规则：ownerType = COMPANY
      * <br>
@@ -306,21 +306,14 @@ public class FinancialCostCalculator {
      * </p>
      */
     public void addCommissionCosts(BulkShipment shipment) {
-        // 规则：结算公司不存在则跳过
-        if (shipment.getSettlementCompany() == null) {
-            return;
-        }
-
-        var company = shipment.getSettlementCompany();
+        var company = commissionBearer;
 
         var region = shipment.getProductionSchedule() != null
             ? shipment.getProductionSchedule().getRegion()
             : Region.DOMESTIC;
 
-        var commissionAmounts = List.of(shipment.getCommissionCost1Usd(), shipment.getCommissionCost2Usd());
-        for (var commissionAmount : commissionAmounts) {
-            if (NumberUtil.isLessOrEqual(commissionAmount, BigDecimal.ZERO)) continue;
-
+        var commission1Amount = shipment.getCommissionCost1Usd();
+        if (NumberUtil.isGreater(commission1Amount, BigDecimal.ZERO)) {
             var ledger = region == Region.DOMESTIC
                 ? ShipmentCostLedger.ofDomestic()
                 : ShipmentCostLedger.ofOverseas();
@@ -329,9 +322,30 @@ public class FinancialCostCalculator {
             ledger.setOwnerCompany(company);
             ledger.setOwnerType(OwnerType.COMPANY);
             ledger.setOwnerRegion(company.getRegion());
-            ledger.setCostType(CostType.COMMISSION);
+            ledger.setCostType(CostType.COMMISSION1);
             ledger.setGoodType(GoodType.BULK);
-            ledger.setAmount(Money.of(Money.USD, commissionAmount));
+            ledger.setAmount(Money.of(Money.USD, commission1Amount));
+            ledger.setUsdRate(BigDecimal.ONE);
+            ledger.setTaxRate(BigDecimal.ZERO);
+            ledger.calculateAmounts();
+            ledger.setCostDate(costDate);
+
+            commissionLedgers.add(ledger);
+        }
+
+        var commission2Amount = shipment.getCommissionCost2Usd();
+        if (NumberUtil.isGreater(commission2Amount, BigDecimal.ZERO)) {
+            var ledger = region == Region.DOMESTIC
+                ? ShipmentCostLedger.ofDomestic()
+                : ShipmentCostLedger.ofOverseas();
+
+            ledger.setShipment(shipment);
+            ledger.setOwnerCompany(company);
+            ledger.setOwnerType(OwnerType.COMPANY);
+            ledger.setOwnerRegion(company.getRegion());
+            ledger.setCostType(CostType.COMMISSION2);
+            ledger.setGoodType(GoodType.BULK);
+            ledger.setAmount(Money.of(Money.USD, commission2Amount));
             ledger.setUsdRate(BigDecimal.ONE);
             ledger.setTaxRate(BigDecimal.ZERO);
             ledger.calculateAmounts();
@@ -482,7 +496,7 @@ public class FinancialCostCalculator {
                 ledger.setGoodType(GoodType.BULK);
                 ledger.setAmount(Money.of(agg.currency, agg.totalAmount));
                 ledger.setUsdRate(exchangeRateList.require(agg.currency));
-                ledger.setTaxRate(BigDecimal.ZERO);
+                ledger.setTaxRate(agg.taxRate != null ? agg.taxRate : BigDecimal.ZERO);  // 从聚合类获取税率
                 ledger.calculateAmounts();
                 ledger.setCostDate(costDate);
 

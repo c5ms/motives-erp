@@ -147,6 +147,7 @@ public class ProductionSettlementService {
         shipment.setSettlementId(settlement.getId());
         shipmentRepository.save(shipment);
 
+        settlement.setShipmentCount(shipmentRepository.countBySettlementId(settlementId));
         recalculateTotalAmount(settlement);
         settlementRepository.save(settlement);
 
@@ -166,6 +167,7 @@ public class ProductionSettlementService {
 
         feeRepository.deleteByShipment_Id(shipmentId);
 
+        settlement.setShipmentCount(shipmentRepository.countBySettlementId(settlementId));
         recalculateTotalAmount(settlement);
         settlementRepository.save(settlement);
 
@@ -202,18 +204,26 @@ public class ProductionSettlementService {
         feeRepository.deleteByShipment_Id(shipmentId);
         settlement.removeShipmentFees(shipmentId);
 
-        BigDecimal totalFeeAmount = BigDecimal.ZERO;
+        BigDecimal totalFeeAmountIncluded = BigDecimal.ZERO;
+        BigDecimal totalFeeAmountExcluded = BigDecimal.ZERO;
         for (var dto : feeDtos) {
             var fee = BeanUtil.copyProperties(dto, ProductionSettlementFee.class);
+            fee.setId(null);
+            fee.setVersion(null);
             fee.setProductionSettlement(settlement);
             fee.setShipment(shipment);
             settlement.addSettlementFee(fee);
             if (fee.getAmount() != null) {
-                totalFeeAmount = totalFeeAmount.add(fee.getAmount());
+                if (Boolean.TRUE.equals(fee.getIncludeInCost())) {
+                    totalFeeAmountIncluded = totalFeeAmountIncluded.add(fee.getAmount());
+                } else {
+                    totalFeeAmountExcluded = totalFeeAmountExcluded.add(fee.getAmount());
+                }
             }
         }
 
-        shipment.setTotalFeeAmount(totalFeeAmount);
+        shipment.setTotalFeeAmount(totalFeeAmountIncluded.add(totalFeeAmountExcluded));
+        shipment.setFeeAmountForCost(totalFeeAmountIncluded);
         shipment.calculateSettlementAmount();
         shipment.calculateProcessingCost();
         shipmentRepository.save(shipment);
@@ -295,13 +305,14 @@ public class ProductionSettlementService {
         AssertionUtils.must(settlement.getStatus() == ProductionSettlementStatus.EFFECTIVE, "只有生效状态可撤销");
         AssertionUtils.must(!Boolean.TRUE.equals(settlement.getIsPaid()), "已付款结算不可撤销");
 
+        // 1. 出货单只改状态，保留结算数据
         var shipments = shipmentRepository.findBySettlementId(id);
         for (var shipment : shipments) {
             shipment.setIsSettled(false);
             shipmentRepository.save(shipment);
         }
 
-        // 1. 恢复关联费用状态为未关联
+        // 2. 恢复关联费用状态为未关联
         if (CollUtil.isNotEmpty(settlement.getOtherFeeIds())) {
             var otherFees = otherFeeRepository.findByIdIn(settlement.getOtherFeeIds());
             for (var otherFee : otherFees) {
@@ -310,6 +321,7 @@ public class ProductionSettlementService {
             otherFeeRepository.saveAll(otherFees);
         }
 
+        // 3. 恢复合同费用状态
         if (CollUtil.isNotEmpty(settlement.getContractFeeIds())) {
             var fees = contractFeeRepository.findAllById(settlement.getContractFeeIds());
             for (var fee : fees) {
@@ -318,12 +330,8 @@ public class ProductionSettlementService {
             contractFeeRepository.saveAll(fees);
         }
 
+        // 4. 只改状态，不清空数据
         settlement.setStatus(ProductionSettlementStatus.CANCELED);
-        for (var fee : settlement.getSettlementFees()) {
-            fee.setProductionSettlement(null);
-        }
-        settlement.getSettlementFees().clear();
-        settlement.calculateTotalAmount(Collections.emptyList(), Collections.emptyList());
         settlementRepository.save(settlement);
 
         return getById(id).orElse(null);

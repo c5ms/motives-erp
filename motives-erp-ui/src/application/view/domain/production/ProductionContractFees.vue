@@ -135,6 +135,7 @@ const saveAll = async () => {
 
 const handleAdd = () => {
   const newFee: ProductionContractFeeDto = {
+    scheduleId: props.schedule?.id,
     feeType: undefined,
     amount: undefined,
     remark: undefined,

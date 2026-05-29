@@ -40,6 +40,10 @@ public class StockConverter {
             dto.setComposition(stock.getSampleSpec().getComposition());
             dto.setSampleGarmentSource(stock.getSampleSpec().getSampleGarmentSource());
         }
+        dto.setLocationRemark(stock.getLocationRemark());
+        dto.setStyle(Optional.ofNullable(stock.getStyle())
+            .map(s -> BeanUtil.copyProperties(s, StyleVo.class))
+            .orElse(null));
         return dto;
     }
 }

@@ -77,8 +77,25 @@ public class BulkQuotation extends AbstractDomainRoot {
     @Column(name = "incoterms", length = 50)
     private String incoterms;
 
+    public void review() {
+        this.status = BulkQuotationStatus.REVIEW;
+    }
+
+    public void effective() {
+        this.status = BulkQuotationStatus.EFFECTIVE;
+    }
+
+    public void refuse() {
+        AssertionUtils.must(this.status == BulkQuotationStatus.REVIEW, "报价单状态无效");
+        this.status = BulkQuotationStatus.REFUSE;
+    }
+
+    public void revoke() {
+        AssertionUtils.must(this.status == BulkQuotationStatus.EFFECTIVE, "报价单状态无效");
+        this.status = BulkQuotationStatus.REVOKED;
+    }
+
     public void submit() {
-        AssertionUtils.must(this.status == BulkQuotationStatus.DRAFT, "报价单状态无效");
         this.status = BulkQuotationStatus.EFFECTIVE;
     }
 

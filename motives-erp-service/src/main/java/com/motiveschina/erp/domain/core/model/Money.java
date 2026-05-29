@@ -83,7 +83,7 @@ public class Money {
         if (isZero()) {
             return Money.of(USD, BigDecimal.ZERO);
         }
-        var usdAmount = amount.divide(rate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+        var usdAmount = amount.divide(rate, DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP);
         return Money.of(USD, usdAmount);
     }
 
@@ -101,9 +101,9 @@ public class Money {
         if (taxRate == null || taxRate.compareTo(BigDecimal.ZERO) <= 0) {
             return Money.of(this.currency, BigDecimal.ZERO);
         }
-        var effectiveRate = taxRate.divide(BigDecimal.valueOf(100), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+        var effectiveRate = taxRate.divide(BigDecimal.valueOf(100), DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP);
         var divisor = BigDecimal.ONE.add(effectiveRate);
-        var taxAmount = amount.multiply(effectiveRate).divide(divisor, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+        var taxAmount = amount.multiply(effectiveRate).divide(divisor, DomainConstants.CALCULATION_SCALE, RoundingMode.HALF_UP);
         return Money.of(this.currency, taxAmount);
     }
 

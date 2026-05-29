@@ -3,16 +3,9 @@ package com.motiveschina.erp.domain.bulk.budget;
 import com.motiveschina.erp.framework.core.DomainEnum;
 
 public enum BulkBudgetStatus implements DomainEnum {
-    /**
-     * 草稿
-     */
     DRAFT,
-    /**
-     * 已生效
-     */
+    REVIEW,
     EFFECTIVE,
-    /**
-     * 已撤销
-     */
+    REFUSE,
     REVOKED
 }
