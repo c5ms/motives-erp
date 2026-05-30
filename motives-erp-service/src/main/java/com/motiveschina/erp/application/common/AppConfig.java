@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.common;
 
-import com.motiveschina.erp.application.infra.UserDeptCodeInterceptor;
+import com.motiveschina.erp.application.infra.UserIdentityInterceptor;
 import jakarta.annotation.Nonnull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -18,7 +18,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 public class AppConfig implements WebMvcConfigurer {
 
     private final AppProperties appProperties;
-    private final UserDeptCodeInterceptor userDeptCodeInterceptor;
+    private final UserIdentityInterceptor userIdentityInterceptor;
     @PostConstruct
     public void init() {
         var userIds = appProperties.getAdmin().getUserIds();
@@ -31,6 +31,6 @@ public class AppConfig implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(@Nonnull InterceptorRegistry registry) {
-        registry.addInterceptor(userDeptCodeInterceptor);
+        registry.addInterceptor(userIdentityInterceptor);
     }
 }

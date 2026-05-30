@@ -2,13 +2,12 @@ package com.motiveschina.erp.application.infra;
 
 import com.motiveschina.erp.domain.sys.tax.TariffRateList;
 import com.motiveschina.erp.domain.sys.tax.TariffRateRepository;
-import com.motiveschina.erp.domain.sys.tax.TariffRateeProvider;
+import com.motiveschina.erp.domain.sys.tax.TariffRateProvider;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
-import java.util.Collections;
 
 /**
  * 默认关税税率提供者实现。
@@ -19,7 +18,7 @@ import java.util.Collections;
  */
 @Component
 @RequiredArgsConstructor
-public class DefaultTariffRateeProvider implements TariffRateeProvider {
+public class DefaultTariffRateProvider implements TariffRateProvider {
 
     private final TariffRateRepository tariffRateRepository;
 

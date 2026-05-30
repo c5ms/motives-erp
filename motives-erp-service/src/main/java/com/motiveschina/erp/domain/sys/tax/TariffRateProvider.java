@@ -8,7 +8,7 @@ import java.time.LocalDate;
  * 提供按国家和日期查询税率的方法，用于出运阶段税金计算。
  * </p>
  */
-public interface TariffRateeProvider {
+public interface TariffRateProvider {
 
     /**
      * 查询指定国家和日期的所有关税税率

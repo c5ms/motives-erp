@@ -17,7 +17,7 @@ import java.util.Objects;
  */
 @Slf4j
 @Component
-public class UserDeptCodeInterceptor implements HandlerInterceptor {
+public class UserIdentityInterceptor implements HandlerInterceptor {
 
     private static final String HEADER_USER_DEPT_CODE = "x-app-dept-code";
 

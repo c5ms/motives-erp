@@ -14,7 +14,7 @@ import com.motiveschina.erp.domain.sys.exchange.ExchangeRateProvider;
 import com.motiveschina.erp.domain.sys.profit.ProfitRate;
 import com.motiveschina.erp.domain.sys.profit.ProfitRateRepository;
 import com.motiveschina.erp.domain.sys.tax.TariffRateList;
-import com.motiveschina.erp.domain.sys.tax.TariffRateeProvider;
+import com.motiveschina.erp.domain.sys.tax.TariffRateProvider;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import com.motiveschina.erp.framework.utils.AmountUtil;
 import lombok.RequiredArgsConstructor;
@@ -71,7 +71,7 @@ public class PriceCalculator {
 
     private final ProfitRateRepository profitRateRepository;
     private final PurchaseScheduleRepository purchaseScheduleRepository;
-    private final TariffRateeProvider tariffRateeProvider;
+    private final TariffRateProvider tariffRateProvider;
     private final ExchangeRateProvider exchangeRateProvider;
 
     /**
@@ -182,7 +182,7 @@ public class PriceCalculator {
     private TariffRateList findTariffRateList(ExportOrder order) {
         if (order == null || StringUtils.isBlank(order.getDestinationCountry())) return null;
         var businessDate = order.getCustomsDate() != null ? order.getCustomsDate() : LocalDate.now();
-        return tariffRateeProvider.get(businessDate, order.getDestinationCountry());
+        return tariffRateProvider.get(businessDate, order.getDestinationCountry());
     }
 
     /**
