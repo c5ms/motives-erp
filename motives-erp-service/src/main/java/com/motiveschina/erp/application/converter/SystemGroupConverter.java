@@ -25,6 +25,15 @@ public class SystemGroupConverter {
         return dto;
     }
 
+    public SystemGroupDto toAuthDto(SystemGroup entity) {
+        if (entity == null) return null;
+
+        var dto = new SystemGroupDto();
+        dto.setCode(entity.getCode());
+        dto.setName(entity.getName());
+        return dto;
+    }
+
     public SystemGroupVo toVo(SystemGroup entity) {
         if (entity == null) return null;
         return modelMapper.map(entity, SystemGroupVo.class);

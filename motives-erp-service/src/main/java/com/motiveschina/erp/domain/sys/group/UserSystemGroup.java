@@ -35,13 +35,17 @@ public class UserSystemGroup extends AbstractDomainRoot {
 
     /**
      * 有效起始日期
+     * @deprecated 此字段已废弃，将在未来版本中删除
      */
+    @Deprecated
     @Column(name = "valid_from", nullable = false)
     private LocalDate validFrom;
 
     /**
      * 有效结束日期（长期授权为空）
+     * @deprecated 此字段已废弃，将在未来版本中删除
      */
+    @Deprecated
     @Column(name = "valid_to")
     private LocalDate validTo;
 }

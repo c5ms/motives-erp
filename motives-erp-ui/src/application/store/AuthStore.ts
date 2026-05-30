@@ -2,7 +2,7 @@ import { reactive } from 'vue';
 import authApi from '@/application/api/authApi.ts';
 import { AbstractStore } from '@/application/store/AbstractStore.ts';
 import type { AuthedUserDto } from '@/application/model/dto/AuthedUserDto.ts';
-import type { SystemGroupInfoVo } from '@/application/model/vo/SystemGroupInfoVo.ts';
+import type { SystemGroupDto } from '@/application/model/dto/SystemGroupDto.ts';
 import { Permission } from '@/framework/util/Security.ts';
 import { getDeptCode, setDeptCode } from '@/framework/util/MetaTag.ts';
 
@@ -18,7 +18,7 @@ export class AuthStore extends AbstractStore {
   public user: AuthedUserDto = anonymousUser;
   public deptCode: string | null = null;
   public deptScope: string[] = [];
-  public accessibleSystemGroupList: SystemGroupInfoVo[] = [];
+  public systemGroupList: SystemGroupDto[] = [];
 
   public hasPermission(permission: Permission) {
     return this.user.permissions?.includes(permission.code) ?? false;
@@ -37,7 +37,7 @@ export class AuthStore extends AbstractStore {
   }
 
   get displaySystemGroupName() {
-    const currentGroup = this.accessibleSystemGroupList.find(g => g.code === this.deptCode);
+    const currentGroup = this.systemGroupList.find(g => g.code === this.deptCode);
     return currentGroup?.name || '未知组织';
   }
 
@@ -53,7 +53,7 @@ export class AuthStore extends AbstractStore {
     try {
       this.startLoading();
       this.user = await authApi.current();
-      await this.loadAccessibleSystemGroupList();
+      await this.loadSystemGroupList();
       this.initDeptCode();
     } finally {
       this.finishLoading();
@@ -79,20 +79,20 @@ export class AuthStore extends AbstractStore {
     }
   }
 
-  async loadAccessibleSystemGroupList() {
+  async loadSystemGroupList() {
     try {
-      this.accessibleSystemGroupList = await authApi.getAccessibleSystemGroupList();
+      this.systemGroupList = await authApi.listSystemGroups();
     } catch (e) {
-      this.accessibleSystemGroupList = [];
+      this.systemGroupList = [];
     }
   }
 
-  async switchIdentity(deptCode: string) {
+  async switchSystemGroup(systemGroupCode: string) {
     try {
       this.startLoading();
-      await authApi.switchIdentity(deptCode);
-      this.deptCode = deptCode;
-      setDeptCode(deptCode);
+      await authApi.switchSystemGroup(systemGroupCode);
+      this.deptCode = systemGroupCode;
+      setDeptCode(systemGroupCode);
     } finally {
       this.finishLoading();
     }
@@ -114,7 +114,7 @@ export class AuthStore extends AbstractStore {
       this.user = anonymousUser;
       this.deptCode = null;
       this.deptScope = [];
-      this.accessibleSystemGroupList = [];
+      this.systemGroupList = [];
       setDeptCode('');
     } finally {
       this.finishLoading();

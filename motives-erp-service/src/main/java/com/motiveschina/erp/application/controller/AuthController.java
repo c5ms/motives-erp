@@ -8,7 +8,7 @@ import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.model.dto.AuthedUserDto;
 import com.motiveschina.erp.application.model.dto.DIngLoginSettingDto;
 import com.motiveschina.erp.application.model.dto.LoginResult;
-import com.motiveschina.erp.application.model.vo.SystemGroupInfoVo;
+import com.motiveschina.erp.application.model.dto.SystemGroupDto;
 import com.motiveschina.erp.application.service.AuthService;
 import com.motiveschina.erp.framework.core.BusinessException;
 import io.swagger.v3.oas.annotations.Operation;
@@ -64,26 +64,17 @@ public class AuthController {
         return authConverter.toAuthedUserDto(userDetails);
     }
 
-    @Operation(summary = "获取可选择的系统组织架构列表")
-    @GetMapping("auth.getAccessibleSystemGroupList")
-    public List<SystemGroupInfoVo> getAccessibleSystemGroupList() {
+    @Operation(summary = "列出用户可选择的系统组织架构")
+    @GetMapping("auth.listSystemGroups")
+    public List<SystemGroupDto> listSystemGroups() {
         var currentUser = ServiceUtils.getCurrentUser();
-        return authService.getAccessibleSystemGroupList(currentUser.getId());
+        return authService.listSystemGroups(currentUser.getId());
     }
 
-    @Operation(summary = "切换用户当前身份")
-    @PostMapping("auth.switchIdentity")
-    public SystemGroupInfoVo switchIdentity(@Parameter(description = "系统组织架构编号") @RequestParam String deptCode) {
-        authService.switchDept(deptCode);
-        return authService.getCurrentSystemGroup(ServiceUtils.getCurrentUser().getId(), deptCode);
-    }
-
-    @Operation(summary = "获取用户当前身份")
-    @GetMapping("auth.getCurrentSystemGroup")
-    public SystemGroupInfoVo getCurrentSystemGroup(@Parameter(description = "当前系统组织架构编号（可选）") @RequestParam(required = false) String deptCode) {
-        var currentUser = ServiceUtils.getCurrentUser();
-        var effectiveDeptCode = deptCode != null ? deptCode : currentUser.getDeptCode();
-        return authService.getCurrentSystemGroup(currentUser.getId(), effectiveDeptCode);
+@Operation(summary = "切换用户系统组织架构")
+    @PostMapping("auth.switchSystemGroup")
+    public SystemGroupDto switchSystemGroup(@Parameter(description = "系统组织架构编号") @RequestParam String systemGroupCode) {
+        return authService.switchSystemGroup(systemGroupCode);
     }
 
 }

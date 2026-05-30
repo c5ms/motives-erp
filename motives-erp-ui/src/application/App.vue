@@ -31,14 +31,14 @@
               <el-avatar :src="auth.displayAvatar" shape="square" :size="24"/>
               <div class="text-center">
                 <p class="text-xs">{{ auth.displayName }}</p>
-                <el-dropdown v-if="auth.accessibleSystemGroupList.length > 1" trigger="click" @command="handleSwitchIdentity">
+                <el-dropdown v-if="auth.systemGroupList.length > 1" trigger="click" @command="handleSwitchSystemGroup">
                   <span class="text-xs text-gray-400 cursor-pointer hover:text-white">
                     {{ auth.displaySystemGroupName }} <el-icon class="el-icon--right"><ArrowDown /></el-icon>
                   </span>
                   <template #dropdown>
                     <el-dropdown-menu>
                       <el-dropdown-item
-                        v-for="group in auth.accessibleSystemGroupList"
+                        v-for="group in auth.systemGroupList"
                         :key="group.code"
                         :command="group.code"
                         :disabled="group.code === auth.deptCode"
@@ -105,9 +105,9 @@ const handleLogout = async () => {
   window.location.reload();
 };
 
-const handleSwitchIdentity = async (deptCode: string) => {
-  await auth.switchIdentity(deptCode);
-  notifier.messageSuccess('身份已切换');
+const handleSwitchSystemGroup = async (systemGroupCode: string) => {
+  await auth.switchSystemGroup(systemGroupCode);
+  notifier.messageSuccess('系统组织架构已切换');
 };
 
 const handleOpenLogin = () => {
