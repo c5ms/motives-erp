@@ -112,21 +112,6 @@ export class Application {
           },
         });
 
-        if (menu.detailPath && menu.detailComponent) {
-          routes.push({
-            path: menu.detailPath,
-            name: menu.detailPath.replace('/', ''),
-            props: true,
-            component: menu.detailComponent,
-            meta: {
-              menu: menu,
-              group: parent.label,
-              title: menu.label + '详情',
-              icon: menu.icon,
-            },
-          });
-        }
-
         if (menu.children) {
           menu.children.forEach(child => processMenu(menu, child));
         }

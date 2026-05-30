@@ -61,7 +61,6 @@ import LogisticsAcceptanceMgr from "@/application/view/manager/LogisticsAcceptan
 import ExportOrderMgr from "@/application/view/manager/ExportOrderMgr.vue";
 import ShipmentOrderMgr from "@/application/view/manager/ShipmentOrderMgr.vue";
 import ShipmentBookingMgr from "@/application/view/manager/ShipmentBookingMgr.vue";
-import ShipmentBookingEdit from "@/application/view/domain/delivery/ShipmentBookingEdit.vue";
 import MaterialReceiptMgr from "@/application/view/manager/MaterialReceiptMgr.vue";
 import MaterialBatchMgr from "@/application/view/manager/MaterialBatchMgr.vue";
 import MaterialTypeMgr from "@/application/view/manager/MaterialTypeMgr.vue";

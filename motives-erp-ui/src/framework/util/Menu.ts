@@ -11,8 +11,6 @@ export default interface Menu {
   icon?: any;
   children?: Array<Menu>;
   component?: any;
-  detailPath?: string;
-  detailComponent?: any;
   isDeveloping?: boolean;
   permission?: Permission;
   isForbidden?: boolean;
