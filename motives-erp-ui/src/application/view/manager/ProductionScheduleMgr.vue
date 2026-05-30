@@ -52,6 +52,10 @@
             <factory-cell v-if="row.factory" :factory="row.factory"  show-region />
             <span v-else class="text-gray-500">尚未排产</span>
           </el-table-column>
+          <el-table-column label="生产区域" v-slot="{ row }" width="80" align="center">
+            <app-dict-render v-if="row.factory?.region" :dictionary="SysDictionary.Region" :value="row.factory.region" />
+            <span v-else class="text-gray-400">-</span>
+          </el-table-column>
           <el-table-column label="合同" v-slot="{ row }" width="180">
             <production-contract-cell v-if="row.contract" :contract="row.contract" />
           </el-table-column>
@@ -93,8 +97,6 @@
           <el-table-column label="操作" v-slot="{ row }" width="120">
             <div class="grid grid-cols-2">
               <el-button :disabled="!row.$action?.edit" :icon="Edit" type="primary" @click="handleOpenSchedule(row)" link>排产</el-button>
-              <el-button :disabled="!row.$action?.split" :icon="CopyDocument" type="primary" @click="handleSplit(row)" link>拆分</el-button>
-              <el-button :disabled="!row.$action?.delete" :icon="Delete" type="danger" @click="handleDelete(row)" link>删除</el-button>
               <el-button :icon="List" type="primary" @click="handleTrack(row)" link>报工</el-button>
             </div>
           </el-table-column>
@@ -110,7 +112,7 @@
 
 <script lang="ts" setup>
 import { ref } from 'vue';
-import { Calendar, CopyDocument, Cpu, Delete, Document, Edit, List, RefreshLeft, Search } from '@element-plus/icons-vue';
+import { Calendar, Cpu, Document, Edit, List, RefreshLeft, Search } from '@element-plus/icons-vue';
 import Notifier from '@/framework/util/Notifier.ts';
 import AppPage from '@/framework/layout/AppPage.vue';
 import AppGridView from '@/framework/component/AppGridView.vue';
@@ -203,19 +205,6 @@ const handleCancelSchedule = async () => {
   }
 };
 
-const handleDelete = async (row: ProductionScheduleDto) => {
-  if (!row.id) return;
-  try {
-    await Notifier.messageConfirm('确认删除排产？删除后无法恢复。');
-    scheduleGrid.startLoading();
-    await productionScheduleApi.deleteSchedule(row.id);
-    Notifier.messageSuccess('排产已删除');
-    await querySchedules();
-  } finally {
-    scheduleGrid.finishLoading();
-  }
-};
-
 const handleCreateContract = (schedule: ProductionScheduleDto) => {
   putQuickActions(SystemConsts.quick_action_create_production_contract, {
     factoryId: schedule.factory?.id,
@@ -223,7 +212,7 @@ const handleCreateContract = (schedule: ProductionScheduleDto) => {
     currency: schedule.currency,
     scheduleId: schedule.id,
   });
-  router.push({ name: SystemPages.production_contract_mgr });
+  router.push({ name: SystemPages.ProductionContractMgr });
 };
 
 const handleCreateMaterialReturn = async (row: ProductionScheduleDto) => {
@@ -233,20 +222,7 @@ const handleCreateMaterialReturn = async (row: ProductionScheduleDto) => {
     const returnDoc = await productionMaterialReturnApi.create({ productionScheduleId: row.id });
     await querySchedules();
     Notifier.messageSuccess('核料单已创建');
-    await router.push({ name: SystemPages.production_material_return_mgr, query: { id: returnDoc.id } });
-  } finally {
-    scheduleGrid.finishLoading();
-  }
-};
-
-const handleSplit = async (row: ProductionScheduleDto) => {
-  if (!row.id) return;
-  try {
-    await Notifier.messageConfirm('确认拆分排产？将创建一个新的空白排产，您可以通过"编辑"按钮填写排产信息。');
-    scheduleGrid.startLoading();
-    const newSchedule = await productionScheduleApi.createEmptySchedule(row.id);
-    Notifier.messageSuccess(`已创建新排产 #${newSchedule.id}，请点击编辑按钮填写排产信息`);
-    await querySchedules();
+    await router.push({ name: SystemPages.ProductionMaterialReturnMgr, query: { id: returnDoc.id } });
   } finally {
     scheduleGrid.finishLoading();
   }

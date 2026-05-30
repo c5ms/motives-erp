@@ -8,8 +8,8 @@
     <app-window v-model="visible" title="选择出运订舱" width="1000px">
       <app-grid-view :grid="grid" pagination @query="query">
         <template #form>
-          <app-grid-param label="订舱单号">
-            <el-input v-model="params.no" clearable placeholder="请输入订舱单号" />
+          <app-grid-param label="订舱委托号">
+            <el-input v-model="params.no" clearable placeholder="请输入订舱委托号" />
           </app-grid-param>
         </template>
 
@@ -19,7 +19,7 @@
 
         <template #data>
           <el-table :data="grid.rows" border height="400" @row-click="handleRowClick">
-            <el-table-column label="订舱单号" prop="no" width="130" />
+            <el-table-column label="订舱委托号" prop="no" width="130" />
             <el-table-column label="状态" prop="status" align="center" width="90" :formatter="appGridFormatter.dict(SysDictionary.LogisticsAcceptanceStatus)" />
             <el-table-column label="发票号" width="150">
               <template #default="{ row }">

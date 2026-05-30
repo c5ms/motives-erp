@@ -23,6 +23,10 @@ public interface MaterialRequestRepository extends DomainRepository<MaterialRequ
 
     List<MaterialRequest> findByBulkMaterial_Id(Long id);
 
+    List<MaterialRequest> findByProductionSchedule_Id(Long id);
+
+    List<MaterialRequest> findByReturnDoc_Id(Long returnId);
+
     @EntityGraph(attributePaths = {
         MaterialRequest.Fields.material,
         MaterialRequest.Fields.supplier,
@@ -79,6 +83,23 @@ public interface MaterialRequestRepository extends DomainRepository<MaterialRequ
     @Query("SELECT r FROM MaterialRequest r WHERE r.id = :id")
     Optional<MaterialRequest> findByIdWithDetail(@Param("id") Long id);
 
-    @Query("SELECT DISTINCT ps.factory FROM ProductionSchedule ps WHERE ps.bulkOrder.id = :bulkOrderId AND ps.factory IS NOT NULL")
-    List<com.motiveschina.erp.domain.sys.partner.Factory> findFactoriesByBulkOrderId(@Param("bulkOrderId") Long bulkOrderId);
+    void deleteByProductionSchedule_Id(Long scheduleId);
+
+    @Query("SELECT r FROM MaterialRequest r " +
+        "WHERE r.bulkMaterial.id = :bulkMaterialId " +
+        "AND r.bulkOrder.id = :bulkOrderId " +
+        "ORDER BY r.id ASC")
+    List<MaterialRequest> findByBulkMaterialIdAndBulkOrderId(
+        @Param("bulkMaterialId") Long bulkMaterialId,
+        @Param("bulkOrderId") Long bulkOrderId);
+
+    @Query("SELECT r FROM MaterialRequest r " +
+        "WHERE r.factory.id = :factoryId " +
+        "AND r.bulkMaterial.id = :bulkMaterialId " +
+        "AND r.bulkOrder.id = :bulkOrderId " +
+        "ORDER BY r.id ASC")
+    List<MaterialRequest> findByFactoryIdAndBulkMaterialIdAndBulkOrderId(
+        @Param("factoryId") Long factoryId,
+        @Param("bulkMaterialId") Long bulkMaterialId,
+        @Param("bulkOrderId") Long bulkOrderId);
 }

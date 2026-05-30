@@ -61,10 +61,10 @@
           <el-table-column label="成分" prop="material.composition" min-width="120" />
           <el-table-column label="排产数量" prop="schedule.scheduleQty" align="right" min-width="80" :formatter="appGridFormatter.number(0)" />
           <el-table-column label="采购单耗" prop="bulkMaterial.purchaseConsumption" align="right" min-width="80" :formatter="appGridFormatter.number(4)" />
-          <el-table-column label="采购需求" prop="purchaseDemandQty" align="right" min-width="90" :formatter="appGridFormatter.number(2)" />
+          <el-table-column label="采购需求" prop="demandQty" align="right" min-width="90" :formatter="appGridFormatter.number(2)" />
           <el-table-column label="大货单耗" prop="bulkMaterial.productionConsumption" align="right" min-width="80" :formatter="appGridFormatter.number(4)" />
           <el-table-column label="生产需求" prop="productionDemandQty" align="right" min-width="90" :formatter="appGridFormatter.number(2)" />
-          <el-table-column label="已收数量" prop="receivedQty" align="right" min-width="90" :formatter="appGridFormatter.number(2)" />
+          <el-table-column label="到料数量" prop="receivedQty" align="right" min-width="90" :formatter="appGridFormatter.number(2)" />
           <el-table-column label="料差数量" align="right" min-width="90" v-slot="{ row }">
             <span v-if="getMaterialDiff(row) > 0" class="text-green-500 font-semibold">+{{ formatMaterialDiff(row) }}</span>
             <span v-else-if="getMaterialDiff(row) < 0" class="text-red-500 font-semibold">-{{ formatMaterialDiff(row) }}</span>
@@ -85,9 +85,9 @@
 <script lang="ts" setup>
 import { List, RefreshLeft, Search } from '@element-plus/icons-vue';
 import { ref } from 'vue';
-import productionMaterialRequestApi from '@/application/api/productionMaterialRequestApi.ts';
-import type { ProductionMaterialRequestDto } from '@/application/model/dto/ProductionMaterialRequestDto';
-import type { ProductionMaterialRequestQuery } from '@/application/model/query/ProductionMaterialRequestQuery.ts';
+import materialRequestApi from '@/application/api/materialRequestApi.ts';
+import type { MaterialRequestDto } from '@/application/model/dto/MaterialRequestDto';
+import type { MaterialRequestQuery } from '@/application/model/query/MaterialRequestQuery';
 import useDataGrid from '@/framework/util/useDataGrid.ts';
 import AppGridView from '@/framework/component/AppGridView.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
@@ -105,8 +105,8 @@ import utils from '@/framework/util/Utils.ts';
 import { SystemConsts } from '@/application/common/SystemConsts';
 import { onMounted } from 'vue';
 
-const grid = useDataGrid<ProductionMaterialRequestDto>();
-const gridQuery = useDataGridParams<ProductionMaterialRequestQuery>({});
+const grid = useDataGrid<MaterialRequestDto>();
+const gridQuery = useDataGridParams<MaterialRequestQuery>({});
 
 const detailVisible = ref(false);
 const selectedPmrId = ref<number>();
@@ -115,25 +115,25 @@ const query = async (reset: boolean = false) => {
   try {
     reset && gridQuery.reset();
     grid.startLoading();
-    const result = await productionMaterialRequestApi.query(gridQuery.query, grid.pagination);
+    const result = await materialRequestApi.query(gridQuery.query, grid.pagination);
     grid.updatePage(result);
   } finally {
     grid.finishLoading();
   }
 };
 
-const getMaterialDiff = (row: ProductionMaterialRequestDto): number => {
+const getMaterialDiff = (row: MaterialRequestDto): number => {
   const demand = row.productionDemandQty ?? 0;
   const received = row.receivedQty ?? 0;
   return received - demand;
 };
 
-const formatMaterialDiff = (row: ProductionMaterialRequestDto): string => {
+const formatMaterialDiff = (row: MaterialRequestDto): string => {
   const diff = getMaterialDiff(row);
   return utils.formatter.number(Math.abs(diff), { digits: 2 });
 };
 
-const showDetail = (row: ProductionMaterialRequestDto) => {
+const showDetail = (row: MaterialRequestDto) => {
   selectedPmrId.value = row.id;
   detailVisible.value = true;
 };

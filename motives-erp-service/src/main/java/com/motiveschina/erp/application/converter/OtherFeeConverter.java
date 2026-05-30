@@ -10,7 +10,7 @@ import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
-import com.motiveschina.erp.domain.sys.user.identity.DingUserRepository;
+import com.motiveschina.erp.domain.sys.user.DingUserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

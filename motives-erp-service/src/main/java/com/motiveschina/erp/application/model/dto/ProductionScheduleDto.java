@@ -57,9 +57,6 @@ public class ProductionScheduleDto {
     @Schema(description = "排产数量", accessMode = Schema.AccessMode.READ_ONLY)
     private Integer scheduleQty;
 
-    @Schema(description = "排产明细")
-    private List<ProductionScheduleItemDto> items;
-
     @Schema(description = "已生产数量", accessMode = Schema.AccessMode.READ_ONLY)
     private Integer producedQty;
 

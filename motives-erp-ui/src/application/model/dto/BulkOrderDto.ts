@@ -54,13 +54,14 @@ export interface BulkOrderDto {
   mainComposition?: string;
   takingFactoryId?: number;
   takingFactory?: Partial<FactoryDto>;
+  productionFactoryId?: number;
+  productionFactory?: Partial<FactoryDto>;
   status?: string;
   remark?: string;
   items?: Array<BulkOrderItemDto>;
   quotationProgress?: string;
   budgetProgress?: string;
-  scheduledQty?: number;
-  unscheduledQty?: number;
+
   productionScheduleId?: number;
   scheduleSummary?: Partial<BulkOrderScheduleSummaryDto>;
 }

@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.converter;
 
+import com.motiveschina.erp.application.model.dto.AvailableScheduleDto;
 import com.motiveschina.erp.application.model.dto.PurchaseScheduleDto;
 import com.motiveschina.erp.application.model.dto.PurchasePositionDto;
 import com.motiveschina.erp.application.model.vo.*;
@@ -67,6 +68,31 @@ public class PurchaseScheduleConverter {
             if (vo.getPurchaseUnit() == null) vo.setPurchaseUnit(m.getPurchaseUnit());
         }
         return vo;
+    }
+
+    public AvailableScheduleDto toAvailableScheduleDto(PurchaseSchedule schedule) {
+        var dto = new AvailableScheduleDto();
+        dto.setScheduleId(schedule.getId());
+        dto.setContractId(schedule.getPurchaseOrder() != null ? schedule.getPurchaseOrder().getId() : null);
+        dto.setContractNo(schedule.getPurchaseOrder() != null && schedule.getPurchaseOrder().getNo() != null
+            ? schedule.getPurchaseOrder().getNo().toString() : null);
+        dto.setMaterialId(schedule.getMaterial() != null ? schedule.getMaterial().getId() : null);
+        dto.setMaterialCode(schedule.getMaterial() != null ? schedule.getMaterial().getCode() : null);
+        dto.setMaterialName(schedule.getMaterial() != null ? schedule.getMaterial().getInvoiceName() : null);
+        dto.setSupplierId(schedule.getSupplier() != null ? schedule.getSupplier().getId() : null);
+        dto.setSupplierShortName(schedule.getSupplier() != null ? schedule.getSupplier().getShortName() : null);
+        dto.setStyleId(schedule.getStyle() != null ? schedule.getStyle().getId() : null);
+        dto.setStyleName(schedule.getStyle() != null ? schedule.getStyle().getStyleName() : null);
+        dto.setBulkOrderId(schedule.getBulkOrder() != null ? schedule.getBulkOrder().getId() : null);
+        dto.setBulkOrderNo(schedule.getBulkOrder() != null && schedule.getBulkOrder().getNo() != null
+            ? schedule.getBulkOrder().getNo().toString() : null);
+        var request = schedule.getRequest();
+        dto.setFactoryId(request != null && request.getFactory() != null ? request.getFactory().getId() : null);
+        dto.setFactoryName(request != null && request.getFactory() != null ? request.getFactory().getName() : null);
+        dto.setPurchaseQuantity(schedule.getPurchaseQuantity());
+        dto.setContractUnitPrice(schedule.getUnitPrice());
+        dto.setPurchaseOrderEntryId(schedule.getPurchaseOrderEntry() != null ? schedule.getPurchaseOrderEntry().getId() : null);
+        return dto;
     }
 
 }

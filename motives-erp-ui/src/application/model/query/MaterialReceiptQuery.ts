@@ -7,5 +7,4 @@ export interface MaterialReceiptQuery {
   bulkOrderNo?: string;
   styleId?: number;
   supplierId?: number;
-  receiveStatus?: string;
 }

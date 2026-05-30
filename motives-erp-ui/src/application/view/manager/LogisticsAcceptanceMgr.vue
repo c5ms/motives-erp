@@ -95,7 +95,7 @@ import { Check, Delete, Plus, Printer, RefreshLeft, Search } from '@element-plus
 import useDataEditor from '@/framework/util/useDataEditor.ts';
 import logisticsAcceptanceApi from '@/application/api/logisticsAcceptanceApi.ts';
 import type { LogisticsAcceptanceDto } from '@/application/model/dto/LogisticsAcceptanceDto';
-import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
+import type { ExportOrderDto } from '@/application/model/dto/ExportOrderDto';
 import type { LogisticsAcceptanceQuery } from '@/application/model/query/LogisticsAcceptanceQuery';
 import type { LogisticsAcceptanceCreateCommand } from '@/application/model/command/LogisticsAcceptanceCreateCommand';
 import useDataGrid from '@/framework/util/useDataGrid.ts';
@@ -139,7 +139,7 @@ const sellerIdRules = computed(() => {
 
 const printContentRef = ref<InstanceType<typeof LogisticsAcceptancePrintContent> | null>(null);
 const printBooking = ref<LogisticsAcceptanceDto | undefined>();
-const printRequests = ref<ShipmentOrderDto[]>([]);
+const printRequests = ref<ExportOrderDto[]>([]);
 
 const queryBooking = async (reset = false) => {
   if (reset) bookingGridQuery.reset();
@@ -189,7 +189,7 @@ const handleDelete = async (row: LogisticsAcceptanceDto) => {
 
 const handlePrint = async (row: LogisticsAcceptanceDto) => {
   try {
-    const requests = await logisticsAcceptanceApi.listBoundShipmentOrders(row.id!);
+    const requests = await logisticsAcceptanceApi.listBoundExportOrders(row.id!);
     printBooking.value = row;
     printRequests.value = requests ?? [];
     await new Promise(resolve => setTimeout(resolve, 50));

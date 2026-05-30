@@ -1,108 +1,92 @@
 package com.motiveschina.erp.application.model.vo;
 
+import com.motiveschina.erp.domain.core.model.BuyerType;
+import com.motiveschina.erp.domain.core.model.ConsigneeType;
 import com.motiveschina.erp.domain.core.model.GoodType;
-import com.motiveschina.erp.domain.core.model.ContainerMode;
-import com.motiveschina.erp.domain.core.model.CustomsType;
-import com.motiveschina.erp.domain.shipment.order.ShipmentOrderStatus;
-import com.motiveschina.erp.domain.core.model.TransportType;
-import com.motiveschina.erp.domain.core.no.OrderNo;
+import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.List;
 
 @Data
-@Schema(description = "出运委托简要信息")
+@Schema(description = "出货单简要信息")
 public class ShipmentOrderVo {
 
     @Schema(description = "ID")
     private Long id;
 
-    @Schema(description = "委托编号")
-    private OrderNo no;
+    @Schema(description = "出货单编号")
+    private String no;
+
+    @Schema(description = "进舱编号")
+    private String loadingNo;
+
+    @Schema(description = "卖方ID")
+    private Long companyId;
+
+    @Schema(description = "卖方简称")
+    private String companyShortName;
+
+    @Schema(description = "买方类型")
+    private BuyerType buyerType;
+
+    @Schema(description = "买方客户ID")
+    private Long buyerCustomerId;
+
+    @Schema(description = "买方客户简称")
+    private String buyerCustomerShortName;
+
+    @Schema(description = "买方主体ID")
+    private Long buyerCompanyId;
+
+    @Schema(description = "买方主体简称")
+    private String buyerCompanyShortName;
+
+    @Schema(description = "买方工厂ID")
+    private Long buyerFactoryId;
+
+    @Schema(description = "买方工厂名称")
+    private String buyerFactoryName;
+
+    @Schema(description = "收货方类型")
+    private ConsigneeType consigneeType;
+
+    @Schema(description = "收货方客户ID")
+    private Long consigneeCustomerId;
+
+    @Schema(description = "收货方客户简称")
+    private String consigneeCustomerShortName;
+
+    @Schema(description = "收货方工厂ID")
+    private Long consigneeFactoryId;
+
+    @Schema(description = "收货方工厂名称")
+    private String consigneeFactoryName;
 
     @Schema(description = "货物类型")
     private GoodType goodType;
 
-    @Schema(description = "报关类型")
-    private CustomsType customsType;
+    @Schema(description = "发票号")
+    private String invoiceNo;
 
-    @Schema(description = "船期")
-    private LocalDate shipDate;
+    @Schema(description = "走货船期")
+    private LocalDate deliveryDate;
 
-    @Schema(description = "相关发票")
-    private List<String> invoiceNos;
-
-    @Schema(description = "发货人")
-    private String shipper;
-
-    @Schema(description = "收货人")
-    private String consignee;
-
-    @Schema(description = "通知人")
-    private String notifier;
-
-    @Schema(description = "装货联系人")
-    private String loadingContact;
-
-    @Schema(description = "起运港")
+    @Schema(description = "启运港")
     private String portOfLoading;
 
     @Schema(description = "目的港")
     private String portOfDestination;
 
-    @Schema(description = "总计划数量")
-    private Integer totalPlanQuantity;
-
-    @Schema(description = "总到仓数量")
-    private Integer totalStockedQuantity;
-
-    @Schema(description = "总毛重")
-    private BigDecimal totalGrossWeight;
-
-    @Schema(description = "总净重")
-    private BigDecimal totalNetWeight;
-
-    @Schema(description = "总箱数")
-    private Integer totalCarton;
-
-    @Schema(description = "总体积")
-    private BigDecimal totalVolume;
-
-    @Schema(description = "总价值")
-    private BigDecimal totalValue;
-
     @Schema(description = "运输方式")
-    private TransportType transportType;
+    private String transportType;
 
-    @Schema(description = "集装箱规格")
+    @Schema(description = "箱型")
     private String containerType;
 
-    @Schema(description = "集装箱数量")
+    @Schema(description = "箱量")
     private Integer containerQuantity;
-
-    @Schema(description = "装箱方式")
-    private String packingDescription;
-
-    @Schema(description = "装箱顺序")
-    private Integer packingSequence;
-
-    @Schema(description = "订舱箱型（LCL拼箱/FCL整箱）")
-    private ContainerMode containerMode;
-
-    @Schema(description = "预排箱号")
-    private String prePackingNo;
-
-    @Schema(description = "实际箱号")
-    private String actualPackingNo;
-
-    @Schema(description = "备注")
-    private String remark;
-
-    @Schema(description = "订舱 ID")
-    private Long logisticsAcceptanceId;
 
     @Schema(description = "状态")
     private ShipmentOrderStatus status;

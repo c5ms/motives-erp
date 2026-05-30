@@ -6,7 +6,6 @@ import com.motiveschina.erp.application.model.dto.MaterialBatchDto;
 import com.motiveschina.erp.application.model.query.MaterialBatchQuery;
 import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
-import com.motiveschina.erp.domain.core.model.CustomsProgress;
 import com.motiveschina.erp.framework.core.Specifications;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -49,10 +48,8 @@ public class MaterialBatchService {
                 (root, q, b) -> b.equal(root.get(MaterialBatch.Fields.settlementProgress), query.getSettlementProgress()))
             .and(Objects.nonNull(query.getInvoiceProgress()),
                 (root, q, b) -> b.equal(root.get(MaterialBatch.Fields.invoiceProgress), query.getInvoiceProgress()))
-            .and(Objects.nonNull(query.getShipmentProgress()),
-                (root, q, b) -> b.equal(root.get(MaterialBatch.Fields.shipmentProgress), query.getShipmentProgress()))
-            .and(Objects.nonNull(query.getCustomsProgress()),
-                (root, q, b) -> b.equal(root.get(MaterialBatch.Fields.customsProgress), query.getCustomsProgress()))
+            .and(Objects.nonNull(query.getReceiveStatus()),
+                (root, q, b) -> b.equal(root.get(MaterialBatch.Fields.status), query.getReceiveStatus()))
             .getSpec();
 
         return materialBatchRepository.findAll(spec, pageable).map(materialBatchConverter::toDto);

@@ -49,7 +49,7 @@ import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import utils from '@/framework/util/Utils.ts';
 import { SystemConsts } from '@/application/common/SystemConsts.ts';
-import productionMaterialRequestApi from '@/application/api/productionMaterialRequestApi.ts';
+import materialRequestApi from '@/application/api/materialRequestApi.ts';
 import type { MaterialBatchDto } from '@/application/model/dto/MaterialBatchDto.ts';
 import type { MaterialTransferScheduleDto } from '@/application/model/dto/MaterialTransferScheduleDto.ts';
 import MaterialReceiptLink from '@/application/view/support/link/MaterialReceiptLink.vue';
@@ -89,8 +89,8 @@ const loadSources = async () => {
   try {
     isLoading.value = true;
     const [receipts, transfers] = await Promise.all([
-      productionMaterialRequestApi.listReceiptItems(props.pmrId),
-      productionMaterialRequestApi.listTransferSchedules(props.pmrId),
+      materialRequestApi.listReceiptItems(props.pmrId),
+      materialRequestApi.listTransferSchedules(props.pmrId),
     ]);
     receiptItems.value = receipts ?? [];
     transferSchedules.value = transfers ?? [];

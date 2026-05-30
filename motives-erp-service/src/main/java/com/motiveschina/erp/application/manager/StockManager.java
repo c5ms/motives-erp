@@ -24,8 +24,8 @@ import com.motiveschina.erp.domain.inventory.transfer.StockTransferOrder;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
 import com.motiveschina.erp.domain.material.receive.MaterialBatch;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
+import com.motiveschina.erp.domain.material.request.MaterialRequest;
+import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
@@ -53,7 +53,7 @@ public class StockManager {
     private final StockTransactionRepository stockTransactionRepository;
     private final MaterialTransferScheduleRepository materialTransferScheduleRepository;
     private final PurchaseScheduleRepository materialPurchaseScheduleRepository;
-    private final ProductionMaterialRequestRepository productionMaterialRequestRepository;
+    private final MaterialRequestRepository materialRequestRepository;
 
     // ==================== 库存整理 ====================
 
@@ -386,13 +386,13 @@ public class StockManager {
      * 流程：遍历退料请求 → 创建余料库存 → 创建入库交易
      * </p>
      */
-    public void processProductionReturn(ProductionMaterialReturn returnDoc, List<ProductionMaterialRequest> requests) {
+    public void processProductionReturn(ProductionMaterialReturn returnDoc, List<MaterialRequest> requests) {
         if (returnDoc == null || CollectionUtils.isEmpty(requests)) {
             return;
         }
         LocalDate businessDate = LocalDate.now();
 
-        for (ProductionMaterialRequest request : requests) {
+        for (MaterialRequest request : requests) {
             BigDecimal actualRemainQty = request.getActualRemainQty() != null ? request.getActualRemainQty() : BigDecimal.ZERO;
             // 生成余料库存
             if (NumberUtil.isGreater(actualRemainQty, BigDecimal.ZERO)) {

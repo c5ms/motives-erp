@@ -2,11 +2,9 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.motiveschina.erp.application.model.vo.*;
-import com.motiveschina.erp.domain.core.model.CustomsProgress;
 import com.motiveschina.erp.domain.core.model.InvoiceProgress;
-import com.motiveschina.erp.domain.core.model.MaterialReceiveStatus;
+import com.motiveschina.erp.domain.core.model.MaterialBatchStatus;
 import com.motiveschina.erp.domain.core.model.SettlementProgress;
-import com.motiveschina.erp.domain.core.model.ShipmentProgress;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -74,12 +72,12 @@ public class MaterialBatchDto {
     private SupplierVo supplier;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    @Schema(description = "生产物料需求ID", accessMode = Schema.AccessMode.READ_ONLY)
-    private Long productionMaterialRequestId;
+    @Schema(description = "物料需求ID", accessMode = Schema.AccessMode.READ_ONLY)
+    private Long materialRequestId;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    @Schema(description = "生产物料需求信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private ProductionMaterialRequestVo productionMaterialRequest;
+    @Schema(description = "物料需求信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private MaterialRequestVo materialRequest;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @Schema(description = "排产ID", accessMode = Schema.AccessMode.READ_ONLY)
@@ -182,7 +180,7 @@ public class MaterialBatchDto {
     @Schema(description = "备注")
     private String remark;
 
-    
+
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @Schema(description = "结算差异原因", accessMode = Schema.AccessMode.READ_ONLY)
@@ -197,20 +195,12 @@ public class MaterialBatchDto {
     private InvoiceProgress invoiceProgress;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    @Schema(description = "出运进度", accessMode = Schema.AccessMode.READ_ONLY)
-    private ShipmentProgress shipmentProgress;
-
-    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    @Schema(description = "报关进度", accessMode = Schema.AccessMode.READ_ONLY)
-    private CustomsProgress customsProgress;
-
-    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @Schema(description = "结算进度", accessMode = Schema.AccessMode.READ_ONLY)
     private SettlementProgress settlementProgress;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @Schema(description = "入库状态", accessMode = Schema.AccessMode.READ_ONLY)
-    private MaterialReceiveStatus receiveStatus;
+    private MaterialBatchStatus receiveStatus;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @Schema(description = "附加费用列表", accessMode = Schema.AccessMode.READ_ONLY)

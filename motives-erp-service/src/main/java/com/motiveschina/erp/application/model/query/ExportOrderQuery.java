@@ -1,0 +1,39 @@
+package com.motiveschina.erp.application.model.query;
+
+import com.motiveschina.erp.domain.shipment.exp.ExportOrderStatus;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+
+import java.time.LocalDate;
+
+@Data
+@Schema(description = "出口单查询条件")
+public class ExportOrderQuery {
+
+    @Schema(description = "委托编号（模糊）")
+    private String no;
+
+    @Schema(description = "大货订单号")
+    private String bulkOrderNo;
+
+    @Schema(description = "发票号（模糊，匹配关联走货计划）")
+    private String invoiceNo;
+
+    @Schema(description = "客户ID")
+    private Long customerId;
+
+    @Schema(description = "启运港")
+    private String portOfLoading;
+
+    @Schema(description = "目的港")
+    private String portOfDestination;
+
+    @Schema(description = "交付日期起")
+    private LocalDate deliveryDateFrom;
+
+    @Schema(description = "交付日期止")
+    private LocalDate deliveryDateTo;
+
+    @Schema(description = "状态")
+    private ExportOrderStatus status;
+}

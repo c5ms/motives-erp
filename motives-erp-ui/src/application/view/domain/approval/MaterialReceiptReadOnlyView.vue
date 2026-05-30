@@ -125,7 +125,6 @@ import AppPanel from '@/framework/component/AppPanel.vue';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import utils from '@/framework/util/Utils.ts';
 import MaterialReceiptStatus from '@/application/model/enums/MaterialReceiptStatus.ts';
-import MaterialReceiveStatus from '@/application/model/enums/MaterialReceiveStatus.ts';
 
 const props = defineProps<{
   receipt: MaterialReceiptDto;

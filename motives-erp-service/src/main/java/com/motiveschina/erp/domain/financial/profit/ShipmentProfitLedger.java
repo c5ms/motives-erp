@@ -1,6 +1,6 @@
 package com.motiveschina.erp.domain.financial.profit;
 
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.*;
 import com.motiveschina.erp.domain.sys.company.Company;
@@ -103,10 +103,14 @@ public class ShipmentProfitLedger extends AbstractDomainRoot {
 
     // ====== 业务模式与来源 ======
 
-    // 从ShipmentOrder继承 用于账目生成和查询过滤
+    // 从ExportOrder继承 用于账目生成和查询过滤
     @Enumerated(EnumType.STRING)
     @Column(name = "business_mode", length = 30)
     private BusinessMode businessMode;
+
+    // 关联出口单ID（利润账归属的出口单）
+    @Column(name = "export_order_id")
+    private Long exportOrderId;
 
     // 物料独立出口时记录来源物流受理ID
     @Column(name = "source_acceptance_id")
@@ -116,8 +120,8 @@ public class ShipmentProfitLedger extends AbstractDomainRoot {
     @Column(name = "source_cost_id")
     private Long sourceCostId;
 
-    // 物料利润账关联MaterialShipment 用于撤销时逆向追溯
-    @Column(name = "material_shipment_id")
+    // 物料利润账关联 MaterialShipment 用于撤销时逆向追溯
+    @Column(name = "material_export_id")
     private Long materialShipmentId;
 
     // ====== 来源判断方法 ======

@@ -2,12 +2,12 @@ package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.infra.CurrentUser;
 import com.motiveschina.erp.application.model.dto.AuthedUserDto;
-import com.motiveschina.erp.domain.sys.user.identity.DingDept;
-import com.motiveschina.erp.domain.sys.user.identity.DingDeptRepository;
-import com.motiveschina.erp.domain.sys.user.identity.DingUser;
-import com.motiveschina.erp.domain.sys.user.identity.DingUserRepository;
-import com.motiveschina.erp.domain.sys.user.position.UserPurchaseResponsibility;
-import com.motiveschina.erp.domain.sys.user.position.UserPurchaseResponsibilityRepository;
+import com.motiveschina.erp.domain.sys.user.DingDept;
+import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
+import com.motiveschina.erp.domain.sys.user.DingUser;
+import com.motiveschina.erp.domain.sys.user.DingUserRepository;
+import com.motiveschina.erp.domain.sys.position.UserPurchaseResponsibility;
+import com.motiveschina.erp.domain.sys.position.UserPurchaseResponsibilityRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

@@ -16,13 +16,11 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
-import org.apache.commons.collections4.CollectionUtils;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 
 @Entity
@@ -35,7 +33,7 @@ public class ProductionSchedule extends AbstractDomainRoot {
     /**
      * 大货订单
      */
-    @ManyToOne(fetch = FetchType.LAZY)
+    @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "bulk_order_id")
     private BulkOrder bulkOrder;
 
@@ -160,8 +158,6 @@ public class ProductionSchedule extends AbstractDomainRoot {
      * - DRAFT → EFFECTIVE：用户提交排产（submitSchedule）
      * - EFFECTIVE → CONTRACTED：合同生效后（在 tidy 中自动变更）
      * - CONTRACTED → EFFECTIVE：合同取消/失效后（在 tidy 中自动回退）
-     * - * → TRANSFERRED：调厂审批通过后（transferSchedule）
-     * - TRANSFERRED → EFFECTIVE：撤销调厂后（revokeScheduleTransfer）
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "status")
@@ -200,12 +196,6 @@ public class ProductionSchedule extends AbstractDomainRoot {
     private List<ProductionContractFee> fees = new ArrayList<>();
 
     /**
-     * 排产明细（针对订单条目的排产数量）
-     */
-    @OneToMany(mappedBy = "productionSchedule", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<ProductionScheduleItem> items = new ArrayList<>();
-
-    /**
      * 加贸手册
      */
     @ManyToOne(fetch = FetchType.LAZY)
@@ -241,13 +231,7 @@ public class ProductionSchedule extends AbstractDomainRoot {
         schedule.setBulkOrder(bulkOrder);
         schedule.setCustomer(bulkOrder.getCustomer());
         schedule.setStyle(bulkOrder.getStyle());
-        for (var orderItem : bulkOrder.getItems()) {
-            var item = new ProductionScheduleItem();
-            item.setProductionSchedule(schedule);
-            item.setBulkOrderItem(orderItem);
-            item.setScheduleQty(orderItem.getTotalQuantity() != null ? orderItem.getTotalQuantity() : 0);
-            schedule.getItems().add(item);
-        }
+        schedule.setScheduleQty(bulkOrder.getTotalOrderQuantity());
         return schedule;
     }
 
@@ -260,11 +244,10 @@ public class ProductionSchedule extends AbstractDomainRoot {
     @PreUpdate
     public void tidy() {
 
-        if (CollectionUtils.isEmpty(this.items)) {
-            this.scheduleQty = 0;
-        } else {
-            this.scheduleQty = this.items.stream()
-                .mapToInt(i -> i.getScheduleQty() != null ? i.getScheduleQty() : 0)
+        if (bulkOrder != null) {
+            this.scheduleQty = bulkOrder.getTotalOrderQuantity();
+            this.deliveredQty = bulkOrder.getItems().stream()
+                .mapToInt(item -> item.getDeliveredQty() != null ? item.getDeliveredQty() : 0)
                 .sum();
         }
 
@@ -283,20 +266,18 @@ public class ProductionSchedule extends AbstractDomainRoot {
             this.setExtraAmount(extraAmount);
         }
 
-        if (this.status != ProductionScheduleStatus.TRANSFERRED) {
-            if (this.contract != null && this.contract.getStatus() == ProductionContractStatus.EFFECTIVE) {
-                if (this.status == ProductionScheduleStatus.EFFECTIVE) {
-                    this.status = ProductionScheduleStatus.CONTRACTED;
-                }
-                var taxRate = this.getContract().getTaxRate();
-                var totalAmountWithTax = this.productionAmount.add(this.extraAmount);
-                this.contractAmount = ContractAmount.create(totalAmountWithTax, taxRate);
-            } else {
-                if (this.status == ProductionScheduleStatus.CONTRACTED) {
-                    this.status = ProductionScheduleStatus.EFFECTIVE;
-                }
-                this.contractAmount = ContractAmount.empty();
+        if (this.contract != null && this.contract.getStatus() == ProductionContractStatus.EFFECTIVE) {
+            if (this.status == ProductionScheduleStatus.EFFECTIVE) {
+                this.status = ProductionScheduleStatus.CONTRACTED;
             }
+            var taxRate = this.getContract().getTaxRate();
+            var totalAmountWithTax = this.productionAmount.add(this.extraAmount);
+            this.contractAmount = ContractAmount.create(totalAmountWithTax, taxRate);
+        } else {
+            if (this.status == ProductionScheduleStatus.CONTRACTED) {
+                this.status = ProductionScheduleStatus.EFFECTIVE;
+            }
+            this.contractAmount = ContractAmount.empty();
         }
     }
 
@@ -306,37 +287,14 @@ public class ProductionSchedule extends AbstractDomainRoot {
     }
 
     public void updateDeliveredQuantity() {
-        if (CollectionUtils.isEmpty(this.items)) {
+        var bulkOrder = this.getBulkOrder();
+        if (bulkOrder == null || bulkOrder.getItems() == null) {
             this.deliveredQty = 0;
         } else {
-            this.deliveredQty = this.items.stream()
+            this.deliveredQty = bulkOrder.getItems().stream()
                 .mapToInt(item -> item.getDeliveredQty() != null ? item.getDeliveredQty() : 0)
                 .sum();
         }
-    }
-
-    public void addItem(ProductionScheduleItem item) {
-        if (!this.items.contains(item)) {
-            this.items.add(item);
-            item.setProductionSchedule(this);
-        }
-    }
-
-    public void removeItem(Long itemId) {
-        this.items.removeIf(item -> item.hasTheSameId(itemId));
-        this.tidy();
-    }
-
-    public Optional<ProductionScheduleItem> findItemByBulkOrderItemId(Long bulkOrderItemId) {
-        return this.items.stream()
-            .filter(item -> item.getBulkOrderItem() != null
-                && item.getBulkOrderItem().getId().equals(bulkOrderItemId))
-            .findFirst();
-    }
-
-    public void removeItemByBulkOrderItemId(Long bulkOrderItemId) {
-        this.items.removeIf(item -> item.getBulkOrderItem() != null
-            && item.getBulkOrderItem().getId().equals(bulkOrderItemId));
     }
 
     /**

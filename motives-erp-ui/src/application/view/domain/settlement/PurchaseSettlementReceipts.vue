@@ -15,7 +15,7 @@
     <el-table v-if="receipts.length" :data="receipts" border empty-text="暂无收料单" row-key="id" show-overflow-tooltip size="small">
       <el-table-column label="收料单号" width="140">
         <template #default="{ row }">
-          <router-link :to="{ name: SystemPages.material_receipt_mgr, query: { id: row.id } }" class="text-blue-600 hover:underline">
+          <router-link :to="{ name: SystemPages.MaterialReceiptMgr, query: { id: row.id } }" class="text-blue-600 hover:underline">
             {{ row.no }}
           </router-link>
         </template>
@@ -29,7 +29,7 @@
       <el-table-column label="报关责任" prop="customsResponsibility" align="center" width="110" :formatter="appGridFormatter.dict(BizDictionary.CustomsResponsibility)" />
       <el-table-column label="批次" prop="batchDate" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
       <el-table-column label="单据状态" prop="status" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialReceiptStatus)" />
-      <el-table-column label="入库状态" prop="receiveStatus" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialReceiveStatus)" />
+      <el-table-column label="入库状态" prop="receiveStatus" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialBatchStatus)" />
       <el-table-column label="结算状态" prop="settlementProgress" align="center" :formatter="appGridFormatter.dict(SysDictionary.SettlementProgress)" />
       <el-table-column label="条目数" width="80" align="center">
         <template #default="{ row }">
@@ -60,7 +60,7 @@
         <el-table-column label="报关责任" prop="customsResponsibility" align="center" width="110" :formatter="appGridFormatter.dict(BizDictionary.CustomsResponsibility)" />
         <el-table-column label="批次" prop="batchDate" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
         <el-table-column label="单据状态" prop="status" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialReceiptStatus)" />
-        <el-table-column label="入库状态" prop="receiveStatus" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialReceiveStatus)" />
+        <el-table-column label="入库状态" prop="receiveStatus" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialBatchStatus)" />
         <el-table-column label="结算状态" prop="settlementProgress" align="center" :formatter="appGridFormatter.dict(SysDictionary.SettlementProgress)" />
         <el-table-column label="条目数" width="80" align="center">
           <template #default="{ row }">

@@ -5,11 +5,11 @@ import com.motiveschina.erp.application.manager.support.ShipmentCostReportHelper
 import com.motiveschina.erp.application.model.dto.DomesticShipmentCostReportDto;
 import com.motiveschina.erp.application.model.dto.DomesticShipmentCostReportItemDto;
 import com.motiveschina.erp.application.model.query.FinancialCostReportQuery;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
 import com.motiveschina.erp.domain.core.model.CostType;
 import com.motiveschina.erp.domain.core.model.Money;
 import com.motiveschina.erp.domain.core.model.Region;
 import com.motiveschina.erp.domain.financial.cost.ShipmentCostLedger;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import com.motiveschina.erp.framework.utils.AmountUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

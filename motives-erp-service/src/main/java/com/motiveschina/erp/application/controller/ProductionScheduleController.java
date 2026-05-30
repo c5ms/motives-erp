@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.command.UpdateScheduleProductionInfoCommand;
-import com.motiveschina.erp.application.model.dto.ProductionMaterialRequestDto;
+import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.ProductionScheduleQuery;
 import com.motiveschina.erp.application.service.ProductionScheduleService;
@@ -65,24 +65,10 @@ public class ProductionScheduleController {
         return productionScheduleService.cancelSchedule(id);
     }
 
-    @Operation(summary = "删除排产", description = "物理删除排产记录。仅 DRAFT 或 EFFECTIVE 状态可删除，禁止删除订单的最后一个排产")
-    @PostMapping("productionSchedule.deleteSchedule")
-    @Transactional(rollbackFor = Exception.class)
-    public void deleteSchedule(@Parameter(description = "排产记录 ID") @RequestParam Long id) {
-        productionScheduleService.deleteSchedule(id);
-    }
-
-    @Operation(summary = "根据大货订单 ID 查询所有排产")
+    @Operation(summary = "根据大货订单 ID 查询排产")
     @GetMapping("productionSchedule.listByBulkOrderId")
-    public List<ProductionScheduleDto> listByBulkOrderId(@Parameter(description = "大货订单 ID") @RequestParam Long bulkOrderId) {
+    public Optional<ProductionScheduleDto> listByBulkOrderId(@Parameter(description = "大货订单 ID") @RequestParam Long bulkOrderId) {
         return productionScheduleService.listByBulkOrderId(bulkOrderId);
-    }
-
-    @Operation(summary = "创建空白排产", description = "拆分排产：创建空白排产，用户后续通过编辑按钮填写排产信息")
-    @PostMapping("productionSchedule.createEmptySchedule")
-    @Transactional(rollbackFor = Exception.class)
-    public ProductionScheduleDto createEmptySchedule(@Parameter(description = "原排产记录 ID") @RequestParam Long id) {
-        return productionScheduleService.createEmptySchedule(id);
     }
 
     @Operation(summary = "提交排产", description = "将排产状态从 DRAFT 变为 EFFECTIVE，提交后禁止拆分")
@@ -94,7 +80,7 @@ public class ProductionScheduleController {
 
     @Operation(summary = "查询排产物料需求")
     @GetMapping("productionSchedule.listMaterialRequests")
-    public List<ProductionMaterialRequestDto> listMaterialRequests(@Parameter(description = "排产 ID") @RequestParam Long scheduleId) {
+    public List<MaterialRequestDto> listMaterialRequests(@Parameter(description = "排产 ID") @RequestParam Long scheduleId) {
         return productionScheduleService.listMaterialRequests(scheduleId);
     }
 

@@ -25,6 +25,6 @@ const props = defineProps<{
 }>();
 
 const handleEditOrder = () => {
-  router.push({ name: SystemPages.stock_transfer_order_mgr, query: { id: props.order?.id } });
+  router.push({ name: SystemPages.StockTransferOrderMgr, query: { id: props.order?.id } });
 };
 </script>

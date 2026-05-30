@@ -2,7 +2,7 @@ package com.motiveschina.erp.application.manager;
 
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.cost.BulkMaterialCostRepository;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import com.motiveschina.erp.domain.financial.invoice.GarmentInvoiceCounterpart;
 import com.motiveschina.erp.domain.financial.invoice.GarmentInvoiceCounterpartItem;
 import com.motiveschina.erp.domain.financial.invoice.GarmentInvoiceCounterpartRepository;

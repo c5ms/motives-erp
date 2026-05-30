@@ -39,14 +39,8 @@
         <app-grid-param label="开票状态">
           <app-dict-select v-model="batchGridParams.query.invoiceProgress" :dictionary="SysDictionary.InvoiceProgress" clearable placeholder="全部"/>
         </app-grid-param>
-        <app-grid-param label="出运状态">
-          <app-dict-select v-model="batchGridParams.query.shipmentProgress" :dictionary="SysDictionary.ShipmentProgress" clearable placeholder="全部"/>
-        </app-grid-param>
-        <app-grid-param label="报关状态">
-          <app-dict-select v-model="batchGridParams.query.customsProgress" :dictionary="SysDictionary.CustomsProgress" clearable placeholder="全部"/>
-        </app-grid-param>
         <app-grid-param label="入库状态">
-          <app-dict-select v-model="batchGridParams.query.receiveStatus" :dictionary="SysDictionary.MaterialReceiveStatus" clearable placeholder="全部"/>
+          <app-dict-select v-model="batchGridParams.query.receiveStatus" :dictionary="SysDictionary.MaterialBatchStatus" clearable placeholder="全部"/>
         </app-grid-param>
       </template>
 
@@ -64,6 +58,7 @@
 
       <template #data>
         <el-table :data="batchGrid.rows" border height="100%" highlight-current-row row-key="id">
+          <el-table-column label="批次号" prop="id" width="60" />
           <el-table-column label="收料单号" prop="materialReceiptNo" width="140" :formatter="appGridFormatter.link(openMaterialReceipt)"/>
           <el-table-column label="采购单号" prop="purchaseOrder.no" width="120"/>
           <el-table-column label="大货订单" prop="bulkOrder.no" width="120"/>
@@ -91,11 +86,7 @@
           <el-table-column label="已开票金额" prop="invoicedAmount" width="100" align="right"
             :formatter="appGridFormatter.money('CNY', 2)"/>
           <el-table-column label="入库状态" prop="receiveStatus" width="90" align="center"
-                           :formatter="appGridFormatter.dict(SysDictionary.MaterialReceiveStatus)"/>
-          <el-table-column label="出运状态" prop="shipmentProgress" width="90" align="center"
-            :formatter="appGridFormatter.dict(SysDictionary.ShipmentProgress)"/>
-          <el-table-column label="报关状态" prop="customsProgress" width="90" align="center"
-            :formatter="appGridFormatter.dict(SysDictionary.CustomsProgress)"/>
+                           :formatter="appGridFormatter.dict(SysDictionary.MaterialBatchStatus)"/>
           <el-table-column label="结算进度" prop="settlementProgress" width="90" align="center"
             :formatter="appGridFormatter.dict(SysDictionary.SettlementProgress)"/>
           <el-table-column label="开票状态" prop="invoiceProgress" width="90" align="center"
@@ -137,7 +128,7 @@ const batchGridParams = useDataGridParams<MaterialBatchQuery>({})
 
 const openMaterialReceipt = (row: MaterialBatchDto) => {
   if (!row.materialReceiptId) return
-  router.push({ name: SystemPages.material_receipt_mgr, query: { id: row.materialReceiptId } })
+  router.push({ name: SystemPages.MaterialReceiptMgr, query: { id: row.materialReceiptId } })
 }
 
 const queryBatch = async (reset = false) => {

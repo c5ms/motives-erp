@@ -34,8 +34,10 @@ public class DomainConstants {
     public static final String BIZ_SAMPLE_ORDER = "DY";
     // 样衣签收单
     public static final String BIZ_SAMPLE_RECEIPT = "SR";
-    // 出运委托
+    // 出口单
     public static final String BIZ_SHIPMENT_ORDER = "CYWT";
+    // 出运订舱单
+    public static final String BIZ_SHIPMENT_BOOKING = "CYDC";
     // 物流受理单
     public static final String BIZ_LOGISTICS_ACCEPTANCE = "DC";
     // 关务受理
@@ -88,6 +90,8 @@ public class DomainConstants {
     public static final String BIZ_TARIFF_SETTLEMENT = "TS";
     // 走货成本单
     public static final String BIZ_SHIPMENT_COST = "ZKCB";
+    // 走货发票
+    public static final String BIZ_SHIPMENT_INVOICE = "INV";
     // 付款申请
     public static final String BIZ_PAYMENT_REQUEST = "FKSQ";
     // VAS BOM

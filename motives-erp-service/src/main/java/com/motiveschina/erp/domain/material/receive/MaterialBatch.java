@@ -9,8 +9,8 @@ import com.motiveschina.erp.domain.bulk.vas.VasBomItem;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.*;
 import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlement;
-import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest;
+import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
+import com.motiveschina.erp.domain.material.request.MaterialRequest;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderEntry;
 import com.motiveschina.erp.domain.sys.company.Company;
@@ -34,9 +34,8 @@ import java.math.BigDecimal;
 @FieldNameConstants
 public class MaterialBatch extends AbstractDomainRoot {
 
-    // submit时反向关联 一个收料批次只能出运1次 利润账生成时直接获取Shipment
     @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "material_shipment_id")
+    @JoinColumn(name = "material_export_id")
     private MaterialShipment materialShipment;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -60,8 +59,8 @@ public class MaterialBatch extends AbstractDomainRoot {
     private PurchaseSettlement purchaseSettlement;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "production_material_request_id")
-    private ProductionMaterialRequest productionMaterialRequest;
+    @JoinColumn(name = "material_request_id")
+    private MaterialRequest materialRequest;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "production_schedule_id")
@@ -145,16 +144,6 @@ public class MaterialBatch extends AbstractDomainRoot {
     @Column(name = "invoice_progress", length = 20)
     private InvoiceProgress invoiceProgress = InvoiceProgress.NONE;
 
-    // 出运进度
-    @Enumerated(EnumType.STRING)
-    @Column(name = "shipment_progress", length = 20)
-    private ShipmentProgress shipmentProgress = ShipmentProgress.NONE;
-
-    // 报关进度
-    @Enumerated(EnumType.STRING)
-    @Column(name = "customs_progress", length = 20)
-    private CustomsProgress customsProgress = CustomsProgress.NONE;
-
     @Enumerated(EnumType.STRING)
     @Column(name = "settlement_progress", length = 20)
     private SettlementProgress settlementProgress = SettlementProgress.PENDING;
@@ -162,7 +151,7 @@ public class MaterialBatch extends AbstractDomainRoot {
     // 入库状态
     @Enumerated(EnumType.STRING)
     @Column(name = "receive_status", length = 20)
-    private MaterialReceiveStatus receiveStatus = MaterialReceiveStatus.PENDING;
+    private MaterialBatchStatus status = MaterialBatchStatus.PENDING;
 
     @Column(name = "remark", length = 500)
     private String remark;

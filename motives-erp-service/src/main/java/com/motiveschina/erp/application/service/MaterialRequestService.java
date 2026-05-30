@@ -1,12 +1,18 @@
 package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.converter.FactoryConverter;
+import com.motiveschina.erp.application.converter.MaterialBatchConverter;
 import com.motiveschina.erp.application.converter.MaterialRequestConverter;
+import com.motiveschina.erp.application.converter.MaterialTransferScheduleConverter;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.infra.UserPermissionChecker;
 import com.motiveschina.erp.application.model.dto.FactoryDto;
+import com.motiveschina.erp.application.model.dto.MaterialBatchDto;
 import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
+import com.motiveschina.erp.application.model.dto.MaterialTransferScheduleDto;
 import com.motiveschina.erp.application.model.query.MaterialRequestQuery;
+import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleRepository;
+import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
 import com.motiveschina.erp.domain.material.request.MaterialRequestCategory;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
@@ -32,6 +38,10 @@ public class MaterialRequestService {
     private final MaterialRequestConverter materialRequestConverter;
     private final FactoryConverter factoryConverter;
     private final ProductionScheduleRepository productionScheduleRepository;
+    private final MaterialBatchRepository materialBatchRepository;
+    private final MaterialBatchConverter materialBatchConverter;
+    private final MaterialTransferScheduleRepository materialTransferScheduleRepository;
+    private final MaterialTransferScheduleConverter materialTransferScheduleConverter;
 
     @Transactional(readOnly = true)
     public Optional<MaterialRequestDto> getById(Long id) {
@@ -67,6 +77,8 @@ public class MaterialRequestService {
                     root.get(MaterialRequest.Fields.bulkMaterial).get("purchasePosition").get("id").in(purchasePositions)
                 );
             })
+            .and(Objects.nonNull(query.getFactoryId()), (root, q, b) -> b.equal(root.get(MaterialRequest.Fields.factory).get("id"), query.getFactoryId()))
+            .and(Objects.nonNull(query.getIsReady()), (root, q, b) -> b.equal(root.get(MaterialRequest.Fields.isReady), query.getIsReady()))
             .getSpec();
         return materialRequestRepository.findAll(spec, pageable).map(materialRequestConverter::toDto);
     }
@@ -77,10 +89,30 @@ public class MaterialRequestService {
         if (request.getBulkOrder() == null) {
             return Collections.emptyList();
         }
-        return productionScheduleRepository.
-            findByBulkOrderId(request.getBulkOrder().getId())
-            .stream()
-            .map(schedule -> factoryConverter.toDto(schedule.getFactory())).toList();
+        return productionScheduleRepository.findByBulkOrderId(request.getBulkOrder().getId())
+            .map(schedule -> factoryConverter.toDto(schedule.getFactory()))
+            .map(List::of)
+            .orElse(Collections.emptyList());
+    }
+
+    @Transactional
+    public void markReady(Long id) {
+        var request = materialRequestRepository.require(id, "物料需求不存在");
+        request.markReady();
+    }
+
+    @Transactional(readOnly = true)
+    public List<MaterialBatchDto> listReceiptItems(Long id) {
+        return materialBatchRepository.findByMaterialRequestId(id).stream()
+            .map(materialBatchConverter::toDto)
+            .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<MaterialTransferScheduleDto> listTransferSchedules(Long id) {
+        return materialTransferScheduleRepository.findByRequestId(id).stream()
+            .map(materialTransferScheduleConverter::toDto)
+            .toList();
     }
 
 }

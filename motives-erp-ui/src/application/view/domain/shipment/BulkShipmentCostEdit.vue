@@ -91,9 +91,9 @@
               <template #append>USD(不含税)</template>
             </el-input>
           </el-form-item>
-          <el-form-item label="物料出口费用">
-            <span v-if="!detail.isEditing">{{ utils.formatter.money(detail.data?.materialExportCostUsd, {currency: 'USD'}) }} (不含税)</span>
-            <el-input v-else :model-value="detail.data?.materialExportCostUsd" disabled>
+          <el-form-item label="物料出运费用">
+            <span v-if="!detail.isEditing">{{ utils.formatter.money(detail.data?.materialShipmentCostUsd, {currency: 'USD'}) }} (不含税)</span>
+            <el-input v-else :model-value="detail.data?.materialShipmentCostUsd" disabled>
               <template #append>USD(不含税)</template>
             </el-input>
           </el-form-item>
@@ -162,7 +162,7 @@
 <el-table-column label="订单单价" width="100" align="right">
                 <template #default="{row}">{{ row.unitPrice != null ? utils.formatter.money(row.unitPrice, {currency: row.currency ?? row.productionSchedule?.bulkOrder?.currency}) : '-' }}</template>
               </el-table-column>
-             <el-table-column label="出运单价" width="100" align="right">
+             <el-table-column label="出口单价" width="100" align="right">
                <template #default="{row}">{{ row.shippingUnitPrice != null ? utils.formatter.money(row.shippingUnitPrice, {currency: row.currency ?? row.productionSchedule?.bulkOrder?.currency}) : '-' }}</template>
              </el-table-column>
              <el-table-column label="报关单价" prop="customsUnitPrice" width="120" align="right">
@@ -268,7 +268,7 @@
                      </template>
                    </el-table-column>
 
-                   <el-table-column label="订舱单号" width="140">
+                   <el-table-column label="订舱委托号" width="140">
                      <template #default="{row}">{{ row.logisticsAcceptanceNo ?? '-' }}</template>
                    </el-table-column>
                    <el-table-column label="收料单号" width="120">

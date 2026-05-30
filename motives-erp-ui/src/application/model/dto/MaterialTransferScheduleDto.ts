@@ -2,7 +2,7 @@ import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
 import type { MaterialDto } from '@/application/model/dto/MaterialDto.ts';
-import type { ProductionMaterialRequestDto } from '@/application/model/dto/ProductionMaterialRequestDto.ts';
+import type { MaterialRequestDto } from '@/application/model/dto/MaterialRequestDto.ts';
 import type { PurchaseRequestDto } from '@/application/model/dto/PurchaseRequestDto.ts';
 import type { StockTransferOrderDto } from '@/application/model/dto/StockTransferOrderDto.ts';
 import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
@@ -33,7 +33,7 @@ export interface MaterialTransferScheduleDto {
   receiveFactory?: Partial<FactoryDto>;
   stockTransferOrder?: Partial<StockTransferOrderDto>;
   productionMaterialRequestId?: number;
-  productionMaterialRequest?: Partial<ProductionMaterialRequestDto>;
+  productionMaterialRequest?: Partial<MaterialRequestDto>;
   currency?: string;
   unitPrice?: number;
   remark?: string;

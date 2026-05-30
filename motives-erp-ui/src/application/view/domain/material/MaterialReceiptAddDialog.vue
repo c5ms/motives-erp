@@ -52,7 +52,7 @@
       </el-table-column>
       <el-table-column label="进度" width="100" align="right">
         <template #default="{row}">
-          <span class="text-gray-500">已{{ fmtNum(row.receivedQty ?? 0) }}</span>
+          <span class="text-gray-500">到料 {{ fmtNum(row.receivedQty ?? 0) }}</span>
           <span :class="getRequestPendingQty(row) > 0 ? 'text-orange-600 font-semibold' : 'text-green-600'"> 待{{ fmtNum(getRequestPendingQty(row)) }}</span>
         </template>
       </el-table-column>
@@ -82,7 +82,7 @@ import Notifier from "@/framework/util/Notifier";
 import utils from "@/framework/util/Utils";
 import BizDictionary from "@/application/dictionary/BizDictionary";
 import type {PurchaseOrderEntryDto} from "@/application/model/dto/PurchaseOrderEntryDto";
-import type {ProductionMaterialRequestDto} from "@/application/model/dto/ProductionMaterialRequestDto";
+import type {MaterialRequestDto} from "@/application/model/dto/MaterialRequestDto";
 
 interface DispatchRequest {
   productionMaterialRequestId: number;
@@ -106,7 +106,7 @@ const emits = defineEmits<{
 
 const visible = ref(false);
 const loading = ref(false);
-const requestGrid = useDataGrid<ProductionMaterialRequestDto & {dispatchQty?: number}>();
+const requestGrid = useDataGrid<MaterialRequestDto & {dispatchQty?: number}>();
 const totalDispatchQty = ref<number>();
 
 const fmtNum = (v: number) => utils.formatter.number(v, {digits: 2});
@@ -121,17 +121,17 @@ const getBaseUnitQty = (purchaseQty: number | undefined, conversionRate: number 
   return qty * rate;
 };
 
-const isBulkBomRequest = (row: ProductionMaterialRequestDto) => {
+const isBulkBomRequest = (row: MaterialRequestDto) => {
   return row.bulkBom != null;
 };
 
-const isVasBomRequest = (row: ProductionMaterialRequestDto) => {
-  return row.vasBom != null || row.vasBomItem != null;
+const isVasBomRequest = (row: MaterialRequestDto) => {
+  return row.vasBom != null || row.items?.some(item => item.vasBomItem != null);
 };
 
-const getRequestPendingQty = (row: ProductionMaterialRequestDto) => {
+const getRequestPendingQty = (row: MaterialRequestDto) => {
   if (isBulkBomRequest(row)) {
-    const demand = row.purchaseDemandQty ?? 0;
+    const demand = row.demandQty ?? 0;
     const received = row.receivedQty ?? 0;
     return demand - received;
   }
@@ -140,28 +140,28 @@ const getRequestPendingQty = (row: ProductionMaterialRequestDto) => {
     const received = row.receivedQty ?? 0;
     return demand - received;
   }
-  const demand = row.purchaseDemandQty ?? 0;
+  const demand = row.demandQty ?? 0;
   const received = row.receivedQty ?? 0;
   return demand - received;
 };
 
-const getDisplayProductionQty = (row: ProductionMaterialRequestDto) => {
+const getDisplayProductionQty = (row: MaterialRequestDto) => {
   if (isBulkBomRequest(row)) {
-    return row.purchaseDemandQty ?? 0;
+    return row.demandQty ?? 0;
   }
   return row.productionDemandQty ?? 0;
 };
 
-const getDemandDiff = (row: ProductionMaterialRequestDto) => {
+const getDemandDiff = (row: MaterialRequestDto) => {
   if (isBulkBomRequest(row)) {
     return 0;
   }
-  const purchase = row.purchaseDemandQty ?? 0;
+  const purchase = row.demandQty ?? 0;
   const production = row.productionDemandQty ?? 0;
   return purchase - production;
 };
 
-const getDemandDiffText = (row: ProductionMaterialRequestDto) => {
+const getDemandDiffText = (row: MaterialRequestDto) => {
   if (isBulkBomRequest(row)) {
     return '';
   }
@@ -171,7 +171,7 @@ const getDemandDiffText = (row: ProductionMaterialRequestDto) => {
   return `(${diff > 0 ? '+' : ''}${diff}${arrow})`;
 };
 
-const getDemandDiffClass = (row: ProductionMaterialRequestDto) => {
+const getDemandDiffClass = (row: MaterialRequestDto) => {
   if (isBulkBomRequest(row)) {
     return '';
   }
@@ -210,7 +210,7 @@ const allocationPreview = computed(() => {
   }
 });
 
-const getAllocationResult = (row: ProductionMaterialRequestDto & {dispatchQty?: number}): AllocationResult => {
+const getAllocationResult = (row: MaterialRequestDto & {dispatchQty?: number}): AllocationResult => {
   const pending = getRequestPendingQty(row);
   const allocated = row.dispatchQty || 0;
   

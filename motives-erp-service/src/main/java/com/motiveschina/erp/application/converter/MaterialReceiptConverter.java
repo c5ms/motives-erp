@@ -52,7 +52,6 @@ public class MaterialReceiptConverter {
         }
         dto.setItems(CollectionUtil.emptyIfNull(receipt.getItems()).stream().map(this::toBatchDto).toList());
         dto.setDeliveryInfos(buildDeliveryInfos(receipt));
-        dto.setReceiveStatus(receipt.getReceiveStatus());
         dto.setSettlementProgress(receipt.getSettlementProgress());
         dto.setAction(actionManager.getPermission(receipt, MaterialReceiptAction.class));
         return dto;
@@ -83,9 +82,9 @@ public class MaterialReceiptConverter {
             dto.setMaterialReceiptNo(item.getMaterialReceipt().getNo() != null ? item.getMaterialReceipt().getNo().toString() : null);
             dto.setMaterialReceiptBatchDate(item.getMaterialReceipt().getBatchDate());
         }
-        if (item.getProductionMaterialRequest() != null) {
-            dto.setProductionMaterialRequestId(item.getProductionMaterialRequest().getId());
-            dto.setProductionMaterialRequest(BeanUtil.copyProperties(item.getProductionMaterialRequest(), ProductionMaterialRequestVo.class));
+        if (item.getMaterialRequest() != null) {
+            dto.setMaterialRequestId(item.getMaterialRequest().getId());
+            dto.setMaterialRequest(BeanUtil.copyProperties(item.getMaterialRequest(), MaterialRequestVo.class));
         }
         if (item.getProductionSchedule() != null) {
             dto.setProductionScheduleId(item.getProductionSchedule().getId());

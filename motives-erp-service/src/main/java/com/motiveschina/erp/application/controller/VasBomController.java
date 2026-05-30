@@ -3,7 +3,6 @@ package com.motiveschina.erp.application.controller;
 import com.motiveschina.erp.application.model.dto.BulkOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialCalculateResultDto;
 import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
-import com.motiveschina.erp.application.model.dto.ProductionMaterialRequestDto;
 import com.motiveschina.erp.application.model.dto.VasBomDto;
 import com.motiveschina.erp.application.model.dto.VasBomSkuDto;
 import com.motiveschina.erp.application.model.command.VasBomAddItemCommand;
@@ -169,13 +168,5 @@ public class VasBomController {
         @Parameter(description = "VAS清单ID") @RequestParam Long vasBomId
     ) {
         return vasBomService.listAvailableOrders(vasBomId);
-    }
-
-    @Operation(summary = "查询VAS生产物料需求")
-    @GetMapping("vasBom.listProductionMaterialRequests")
-    public List<ProductionMaterialRequestDto> listProductionMaterialRequests(
-        @Parameter(description = "VAS清单ID") @RequestParam Long vasBomId
-    ) {
-        return vasBomService.listProductionMaterialRequests(vasBomId);
     }
 }

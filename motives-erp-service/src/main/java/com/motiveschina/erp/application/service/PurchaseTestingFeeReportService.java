@@ -9,7 +9,7 @@ import com.motiveschina.erp.domain.financial.otherfee.OtherFeeRepository;
 import com.motiveschina.erp.domain.financial.payment.PaymentRequest;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
-import com.motiveschina.erp.domain.sys.user.identity.DingDeptRepository;
+import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import jakarta.persistence.criteria.Join;
 import lombok.RequiredArgsConstructor;
@@ -56,9 +56,9 @@ public class PurchaseTestingFeeReportService {
         List<OtherFee> fees = otherFeeRepository.findAll(spec);
 
         fees = fees.stream()
-            .filter(fee -> fee.getFeeType() != null && 
-                (fee.getFeeType() == FeeType.GARMENT_TESTING_FEE || 
-                 fee.getFeeType() == FeeType.FABRIC_TESTING_FEE || 
+            .filter(fee -> fee.getFeeType() != null &&
+                (fee.getFeeType() == FeeType.GARMENT_TESTING_FEE ||
+                 fee.getFeeType() == FeeType.FABRIC_TESTING_FEE ||
                  fee.getFeeType() == FeeType.ACCESSORY_TESTING_FEE))
             .collect(Collectors.toList());
 
@@ -188,19 +188,19 @@ public class PurchaseTestingFeeReportService {
 
     private List<PurchaseTestingFeeReportDto.SupplierSummaryItem> calculateSupplierSummary(List<OtherFee> fees) {
         Map<String, Map<String, BigDecimal>> supplierCurrencyAmounts = new HashMap<>();
-        
+
         for (OtherFee fee : fees) {
             String supplierName = getSupplierName(fee.getSupplier() != null ? fee.getSupplier().getId() : null);
             String currency = fee.getCurrency() != null ? fee.getCurrency() : "UNKNOWN";
             BigDecimal amount = fee.getAmount() != null ? fee.getAmount() : BigDecimal.ZERO;
-            
+
             supplierCurrencyAmounts
                 .computeIfAbsent(supplierName, k -> new HashMap<>())
                 .merge(currency, amount, BigDecimal::add);
         }
-        
+
         Map<String, BigDecimal> totalByCurrency = calculateSummary(fees);
-        
+
         List<PurchaseTestingFeeReportDto.SupplierSummaryItem> result = new ArrayList<>();
         for (var supplierEntry : supplierCurrencyAmounts.entrySet()) {
             for (var currencyEntry : supplierEntry.getValue().entrySet()) {
@@ -208,7 +208,7 @@ public class PurchaseTestingFeeReportService {
                 item.setSupplierName(supplierEntry.getKey());
                 item.setCurrency(currencyEntry.getKey());
                 item.setTotalAmount(currencyEntry.getValue());
-                
+
                 BigDecimal allTotal = totalByCurrency.getOrDefault(currencyEntry.getKey(), BigDecimal.ZERO);
                 if (allTotal.compareTo(BigDecimal.ZERO) > 0) {
                     BigDecimal percentage = currencyEntry.getValue()
@@ -218,11 +218,11 @@ public class PurchaseTestingFeeReportService {
                 } else {
                     item.setPercentage(BigDecimal.ZERO);
                 }
-                
+
                 result.add(item);
             }
         }
-        
+
         for (var currencyEntry : totalByCurrency.entrySet()) {
             PurchaseTestingFeeReportDto.SupplierSummaryItem totalItem = new PurchaseTestingFeeReportDto.SupplierSummaryItem();
             totalItem.setSupplierName("合计");
@@ -231,7 +231,7 @@ public class PurchaseTestingFeeReportService {
             totalItem.setPercentage(new BigDecimal("100.00"));
             result.add(totalItem);
         }
-        
+
         return result;
     }
 

@@ -6,21 +6,23 @@ import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentItem;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipmentItem;
 import com.motiveschina.erp.domain.bulk.vas.VasBom;
 import com.motiveschina.erp.domain.bulk.vas.VasBomItem;
 import com.motiveschina.erp.domain.bulk.vas.VasBomItemRepository;
 import com.motiveschina.erp.domain.bulk.vas.VasBomSku;
+import com.motiveschina.erp.domain.core.model.MaterialBatchStatus;
+import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferSchedule;
+import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleRepository;
+import com.motiveschina.erp.domain.inventory.transfer.StockTransferOrder;
+import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
+import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
 import com.motiveschina.erp.domain.material.request.MaterialRequestCategory;
 import com.motiveschina.erp.domain.material.request.MaterialRequestItem;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestItem;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
-import com.motiveschina.erp.domain.production.schedule.ProductionScheduleItem;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.core.model.PurchasePurpose;
 import com.motiveschina.erp.domain.purchase.request.PurchaseRequest;
@@ -53,7 +55,7 @@ import java.util.stream.Collectors;
  * <ul>
  *   <li>BOM生效 → calculatePurchaseDemand(BulkBom) → BulkBomService</li>
  *   <li>VAS BOM生效 → calculatePurchaseDemand(VasBom) → VasBomService</li>
- *   <li>排产确认 → calculateProductionDemandBatch → BulkBomService</li>
+ *   <li>排产确认 → updateProductionDemand → ProductionScheduleService</li>
  *   <li>物料采购单 → calculatePurchaseDemand(MaterialPurchaseOrder) → MaterialPurchaseOrderService</li>
  *   <li>走货成本 → calculateMaterialConsumption → CostCalculator</li>
  *   <li>核料 → calculateExpectedConsumeQty → ProductionManager</li>
@@ -72,12 +74,12 @@ public class MaterialCalculator {
 
     private final MaterialRepository materialRepository;
     private final MaterialRequestRepository materialRequestRepository;
-    private final ProductionMaterialRequestRepository productionMaterialRequestRepository;
     private final MaterialBatchRepository materialBatchRepository;
     private final PurchaseScheduleRepository materialPurchaseScheduleRepository;
     private final VasBomItemRepository vasBomItemRepository;
     private final BulkOrderRepository bulkOrderRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
+    private final MaterialTransferScheduleRepository materialTransferScheduleRepository;
 
     // ==================== 公开方法（对外接口） ====================
 
@@ -120,25 +122,78 @@ public class MaterialCalculator {
     }
 
     /**
-     * 计算排产物料需求（批量）
+     * 更新排产物料需求
      * <p>
-     * 从BOM提取物料，查询有效订单的排产计划，计算生产需求
+     * 场景：排产确认时，更新 MaterialRequest 的生产需求字段
+     * <br>
+     * 流程：查询排产计划 → 查询关联的 MaterialRequest → 计算并更新生产需求
      * </p>
      */
-    public void calculateProductionDemandBatch(BulkBom bom, List<BulkOrder> orders) {
-        var materials = bom.getGroups().stream()
-            .flatMap(g -> g.getMaterials().stream())
-            .toList();
+    public void updateProductionDemand(ProductionSchedule schedule, List<BulkMaterial> materials) {
+        if (schedule == null || schedule.getFactory() == null) {
+            return;
+        }
 
-        var effectiveOrders = orders.stream()
-            .filter(BulkOrder::isEffective)
-            .toList();
+        var bulkOrder = schedule.getBulkOrder();
+        if (bulkOrder == null) {
+            return;
+        }
 
-        for (var order : effectiveOrders) {
-            var schedules = productionScheduleRepository.findByBulkOrderId(order.getId());
-            for (var schedule : schedules) {
-                calculateProductionDemand(schedule, materials);
+        var scheduleItems = schedule.getBulkOrder().getItems();
+        if (scheduleItems == null || scheduleItems.isEmpty()) {
+            return;
+        }
+
+        // 1. 查询订单关联的所有 MaterialRequest
+        var existingRequests = materialRequestRepository.findByBulkOrder_Id(bulkOrder.getId());
+        var existingMap = existingRequests.stream()
+            .collect(Collectors.toMap(
+                r -> r.getBulkMaterial() != null ? r.getBulkMaterial().getId() : 0L,
+                r -> r
+            ));
+
+        // 2. 遍历物料，更新生产需求
+        for (var bulkMaterial : materials) {
+            if (!bulkMaterial.canGenerateMaterialRequest()) {
+                continue;
             }
+
+            var existing = existingMap.get(bulkMaterial.getId());
+            if (existing == null) {
+                continue;
+            }
+
+            // 3. 计算排产明细的生产需求
+            var productionDemandQty = BigDecimal.ZERO;
+
+            for (var bulkOrderItem : scheduleItems) {
+                if (bulkOrderItem == null) {
+                    continue;
+                }
+
+                var scheduleQty = bulkOrderItem.getTotalQuantity();
+                if (scheduleQty == null || scheduleQty <= 0) {
+                    continue;
+                }
+
+                var resolved = resolveMaterial(bulkMaterial, bulkOrderItem);
+                if (resolved.isEmpty()) {
+                    continue;
+                }
+
+                var productionConsumption = bulkMaterial.getProductionConsumption();
+
+                // 公式：生产需求 = 排产数量 × 生产单耗
+                var itemProductionDemand = NumberUtil.mul(scheduleQty, productionConsumption);
+
+                productionDemandQty = productionDemandQty.add(itemProductionDemand);
+            }
+
+            // 4. 更新 MaterialRequest
+            existing.setProductionSchedule(schedule);
+            existing.setFactory(schedule.getFactory());
+            existing.setProductionDemandQty(productionDemandQty);
+            materialRequestRepository.save(existing);
         }
     }
 
@@ -354,20 +409,20 @@ public class MaterialCalculator {
      * 流程：遍历需求明细 → 计算每项消耗 → 累加总消耗
      * </p>
      */
-    public BigDecimal calculateExpectedConsumeQty(ProductionMaterialRequest request) {
+    public BigDecimal calculateExpectedConsumeQty(MaterialRequest request) {
         if (request.getItems() == null || request.getItems().isEmpty()) {
             return BigDecimal.ZERO;
         }
 
         BigDecimal totalConsumeQty = BigDecimal.ZERO;
 
-        for (ProductionMaterialRequestItem item : request.getItems()) {
-            var scheduleItem = item.getProductionScheduleItem();
-            if (scheduleItem == null) {
+        for (MaterialRequestItem item : request.getItems()) {
+            var bulkOrderItem = item.getBulkOrderItem();
+            if (bulkOrderItem == null) {
                 continue;
             }
 
-            Integer deliveredQty = scheduleItem.getDeliveredQty();
+            Integer deliveredQty = bulkOrderItem.getDeliveredQty();
             BigDecimal consumption = item.getProductionConsumption();
 
             if (deliveredQty == null || deliveredQty <= 0 || consumption == null) {
@@ -513,106 +568,6 @@ public class MaterialCalculator {
     }
 
     /**
-     * 计算生产需求（单排产）
-     */
-    private ProductionDemandResult calculateProductionDemand(ProductionSchedule schedule, List<BulkMaterial> materials) {
-        if (schedule == null || schedule.getFactory() == null) {
-            return ProductionDemandResult.empty();
-        }
-
-        var bulkOrder = schedule.getBulkOrder();
-        if (bulkOrder == null) {
-            return ProductionDemandResult.empty();
-        }
-
-        var scheduleItems = schedule.getItems();
-        if (scheduleItems == null || scheduleItems.isEmpty()) {
-            return ProductionDemandResult.empty();
-        }
-
-        // 1. 获取现有需求，建立索引
-        var existingRequests = productionMaterialRequestRepository.findByProductionSchedule_Id(schedule.getId());
-        var existingMap = existingRequests.stream()
-            .collect(Collectors.toMap(
-                r -> r.getProductionSchedule().getId() + ":" + r.getBulkMaterial().getId() + ":" + r.getMaterial().getId() + ":" + (r.getSupplier() != null ? r.getSupplier().getId() : "null"),
-                r -> r
-            ));
-
-        // 2. 计算新需求并合并
-        var savedRequests = new ArrayList<ProductionMaterialRequest>();
-        var processedKeys = new HashSet<String>();
-
-        for (var bulkMaterial : materials) {
-            if (!bulkMaterial.canGenerateMaterialRequest()) {
-                continue;
-            }
-
-            var newItems = scheduleItems.stream()
-                .map(scheduleItem -> createProductionRequestItem(bulkMaterial, scheduleItem))
-                .filter(Optional::isPresent)
-                .map(Optional::get)
-                .filter(ProductionMaterialRequestItem::isActive)
-                .toList();
-
-            if (newItems.isEmpty()) {
-                continue;
-            }
-
-            var itemGroups = newItems.stream()
-                .collect(Collectors.groupingBy(ProductionMaterialRequestItem::groupKey));
-
-            for (var entry : itemGroups.entrySet()) {
-                var items = entry.getValue();
-                var material = items.get(0).getMaterial();
-                var supplier = items.get(0).getSupplier();
-
-                var key = schedule.getId() + ":" + bulkMaterial.getId() + ":" + material.getId() + ":" + (supplier != null ? supplier.getId() : "null");
-                processedKeys.add(key);
-
-                var existing = existingMap.get(key);
-                if (existing != null) {
-                    mergeProductionRequestItems(existing, items);
-                    savedRequests.add(productionMaterialRequestRepository.save(existing));
-                } else {
-                    var request = new ProductionMaterialRequest();
-                    request.setProductionSchedule(schedule);
-                    request.setFactory(schedule.getFactory());
-                    request.setBulkOrder(bulkOrder);
-                    request.setBulkBom(bulkMaterial.getBom());
-                    request.setBulkMaterial(bulkMaterial);
-                    request.setMaterial(material);
-                    request.setSupplier(supplier);
-                    request.setCustomer(bulkOrder.getCustomer());
-                    request.setStyle(bulkOrder.getStyle());
-                    request.setItems(items);
-                    savedRequests.add(productionMaterialRequestRepository.save(request));
-                }
-            }
-        }
-
-        // 3. 清理不再需要的需求
-        var clearedCount = 0;
-        var removedCount = 0;
-        for (var entry : existingMap.entrySet()) {
-            if (!processedKeys.contains(entry.getKey())) {
-                var request = entry.getValue();
-                var hasMaterialBatch = materialBatchRepository.existsByProductionMaterialRequestId(request.getId());
-
-                if (hasMaterialBatch) {
-                    request.clear();
-                    productionMaterialRequestRepository.save(request);
-                    clearedCount++;
-                } else {
-                    productionMaterialRequestRepository.delete(request);
-                    removedCount++;
-                }
-            }
-        }
-
-        return new ProductionDemandResult(savedRequests, clearedCount, removedCount);
-    }
-
-    /**
      * 删除采购需求（订单维度）
      */
     private int removePurchaseDemand(BulkOrder order) {
@@ -698,68 +653,6 @@ public class MaterialCalculator {
     }
 
     /**
-     * 创建生产需求明细
-     */
-    private Optional<ProductionMaterialRequestItem> createProductionRequestItem(BulkMaterial bulkMaterial, ProductionScheduleItem scheduleItem) {
-        var bulkOrderItem = scheduleItem.getBulkOrderItem();
-        if (bulkOrderItem == null) {
-            return Optional.empty();
-        }
-
-        var scheduleQty = scheduleItem.getScheduleQty();
-        if (scheduleQty == null || scheduleQty <= 0) {
-            return Optional.empty();
-        }
-
-        return resolveMaterial(bulkMaterial, bulkOrderItem).map(material -> {
-            var productionConsumption = bulkMaterial.getProductionConsumption();
-            var purchaseConsumption = bulkMaterial.getPurchaseConsumption();
-
-            var demandQty = NumberUtil.mul(scheduleQty, productionConsumption);
-            var purchaseDemandQty = NumberUtil.mul(scheduleQty, purchaseConsumption);
-
-            if (demandQty.compareTo(BigDecimal.ZERO) <= 0) {
-                return null;
-            }
-
-            return ProductionMaterialRequestItem
-                .create(material, demandQty, productionConsumption, purchaseDemandQty, purchaseConsumption)
-                .setProductionScheduleItem(scheduleItem)
-                .setBulkOrderItem(bulkOrderItem);
-        });
-    }
-
-    /**
-     * 合并生产需求明细
-     */
-    private void mergeProductionRequestItems(ProductionMaterialRequest request, List<ProductionMaterialRequestItem> newItems) {
-        var existingItemMap = request.getItems().stream()
-            .filter(item -> item.getProductionScheduleItem() != null)
-            .collect(Collectors.toMap(
-                item -> item.getProductionScheduleItem().getId(),
-                item -> item
-            ));
-
-        for (var newItem : newItems) {
-            var scheduleItemId = newItem.getProductionScheduleItem().getId();
-            var existing = existingItemMap.remove(scheduleItemId);
-
-            if (existing != null) {
-                existing.setDemandQty(newItem.getDemandQty());
-                existing.setPurchaseDemandQty(newItem.getPurchaseDemandQty());
-                existing.setProductionConsumption(newItem.getProductionConsumption());
-                existing.setPurchaseConsumption(newItem.getPurchaseConsumption());
-            } else {
-                newItem.setProductionMaterialRequest(request);
-                request.getItems().add(newItem);
-            }
-        }
-
-        request.getItems().removeAll(existingItemMap.values());
-        request.tidy();
-    }
-
-    /**
      * 删除采购需求（内部）
      * <p>
      * 已采购：清空明细保留记录
@@ -779,109 +672,13 @@ public class MaterialCalculator {
     }
 
     /**
-     * 计算 VAS 物料需求（采购 + 生产）
-     * <p>
-     * VAS 特点：单耗固定为1，SKU数量 = 物料需求数量
-     * </p>
+     * 计算 VAS 物料需求
      *
      * @param vasBom VAS 清单
      * @return 计算结果
      */
-    public VasDemandResult calculateVasDemand(VasBom vasBom) {
-        var purchaseResult = calculatePurchaseDemand(vasBom);
-        var productionResult = calculateVasProductionDemand(vasBom);
-        return new VasDemandResult(purchaseResult.savedRequests(), productionResult.savedRequests());
-    }
-
-    /**
-     * 计算 VAS 生产需求（工厂维度）
-     * <p>
-     * 按排产计划分别创建 ProductionMaterialRequest：
-     * - 只处理已排产的订单（factory != null）
-     * - 同 SKU 多工厂 → 多个 ProductionMaterialRequest
-     * - 未排产订单 → 跳过
-     * </p>
-     */
-    private ProductionDemandResult calculateVasProductionDemand(VasBom vasBom) {
-        var orders = bulkOrderRepository.findByVasBomId(vasBom.getId());
-        if (orders.isEmpty()) {
-            return ProductionDemandResult.empty();
-        }
-
-        var existingRequests = productionMaterialRequestRepository.findByVasBom_Id(vasBom.getId());
-        var existingMap = existingRequests.stream()
-            .collect(Collectors.toMap(
-                r -> buildVasProductionKey(r),
-                r -> r
-            ));
-
-        var savedRequests = new ArrayList<ProductionMaterialRequest>();
-        var processedKeys = new HashSet<String>();
-
-        for (var vasBomItem : vasBom.getItems().stream().filter(VasBomItem::isConfirmed).toList()) {
-            var sku = findSkuByCode(vasBom, vasBomItem.getSkuCode());
-            if (sku == null || sku.getBulkOrderItemIds() == null || sku.getBulkOrderItemIds().isEmpty()) {
-                continue;
-            }
-
-            for (var order : orders) {
-                var schedules = productionScheduleRepository.findByBulkOrderId(order.getId());
-                for (var schedule : schedules) {
-                    if (schedule.getFactory() == null) {
-                        continue;
-                    }
-
-                    var scheduleQty = calculateScheduleSkuQuantity(schedule, sku.getBulkOrderItemIds());
-                    if (scheduleQty <= 0) {
-                        continue;
-                    }
-
-                    var key = buildVasProductionKey(vasBomItem, schedule);
-                    processedKeys.add(key);
-
-                    var existing = existingMap.get(key);
-                    if (existing != null) {
-                        existing.setProductionDemandQty(BigDecimal.valueOf(scheduleQty));
-                        existing.setPurchaseDemandQty(BigDecimal.valueOf(scheduleQty));
-                        savedRequests.add(productionMaterialRequestRepository.save(existing));
-                    } else {
-                        var request = new ProductionMaterialRequest();
-                        request.setVasBom(vasBom);
-                        request.setVasBomItem(vasBomItem);
-                        request.setFactory(schedule.getFactory());
-                        request.setProductionSchedule(schedule);
-                        request.setBulkOrder(order);
-                        request.setMaterial(vasBomItem.getMaterial());
-                        request.setSupplier(vasBomItem.getMaterial().getSupplier());
-                        request.setCustomer(vasBom.getCustomer());
-                        request.setStyle(vasBom.getStyle());
-                        request.setProductionDemandQty(BigDecimal.valueOf(scheduleQty));
-                        request.setPurchaseDemandQty(BigDecimal.valueOf(scheduleQty));
-                        savedRequests.add(productionMaterialRequestRepository.save(request));
-                    }
-                }
-            }
-        }
-
-        var clearedCount = 0;
-        var removedCount = 0;
-        for (var entry : existingMap.entrySet()) {
-            if (!processedKeys.contains(entry.getKey())) {
-                var request = entry.getValue();
-                var hasMaterialBatch = materialBatchRepository.existsByProductionMaterialRequestId(request.getId());
-
-                if (hasMaterialBatch) {
-                    request.clear();
-                    productionMaterialRequestRepository.save(request);
-                    clearedCount++;
-                } else {
-                    productionMaterialRequestRepository.delete(request);
-                    removedCount++;
-                }
-            }
-        }
-
-        return new ProductionDemandResult(savedRequests, clearedCount, removedCount);
+    public PurchaseDemandResult calculateVasDemand(VasBom vasBom) {
+        return calculatePurchaseDemand(vasBom);
     }
 
     /**
@@ -910,19 +707,18 @@ public class MaterialCalculator {
         return BigDecimal.valueOf(totalQty);
     }
 
-    // ==================== VAS 物料需求计算 ====================
-
     /**
      * 计算 SKU 在排产计划中的数量
      */
     private int calculateScheduleSkuQuantity(ProductionSchedule schedule, List<Long> bulkOrderItemIds) {
-        if (schedule.getItems() == null || schedule.getItems().isEmpty()) {
+        var bulkOrder = schedule.getBulkOrder();
+        if (bulkOrder == null || bulkOrder.getItems() == null || bulkOrder.getItems().isEmpty()) {
             return 0;
         }
 
-        return schedule.getItems().stream()
-            .filter(item -> item.getBulkOrderItem() != null && bulkOrderItemIds.contains(item.getBulkOrderItem().getId()))
-            .mapToInt(item -> item.getScheduleQty() != null ? item.getScheduleQty() : 0)
+        return bulkOrder.getItems().stream()
+            .filter(item -> bulkOrderItemIds.contains(item.getId()))
+            .mapToInt(item -> item.getTotalQuantity() != null ? item.getTotalQuantity() : 0)
             .sum();
     }
 
@@ -939,23 +735,6 @@ public class MaterialCalculator {
             .orElse(null);
     }
 
-    /**
-     * 构建 VAS 生产需求唯一键
-     */
-    private String buildVasProductionKey(ProductionMaterialRequest request) {
-        var vasBomItem = request.getVasBomItem();
-        var factory = request.getFactory();
-        var schedule = request.getProductionSchedule();
-        return (vasBomItem != null ? vasBomItem.getId() : "null") + ":" + (factory != null ? factory.getId() : "null") + ":" + (schedule != null ? schedule.getId() : "null");
-    }
-
-    /**
-     * 构建 VAS 生产需求唯一键
-     */
-    private String buildVasProductionKey(VasBomItem vasBomItem, ProductionSchedule schedule) {
-        return vasBomItem.getId() + ":" + schedule.getFactory().getId() + ":" + schedule.getId();
-    }
-
     public record PurchaseDemandResult(List<MaterialRequest> savedRequests, int removedCount) {
         public PurchaseDemandResult(List<MaterialRequest> savedRequests, int removedCount) {
             this.savedRequests = savedRequests != null ? savedRequests : List.of();
@@ -967,26 +746,49 @@ public class MaterialCalculator {
         }
     }
 
-    public record ProductionDemandResult(List<ProductionMaterialRequest> savedRequests, int clearedCount, int removedCount) {
-        public ProductionDemandResult(List<ProductionMaterialRequest> savedRequests, int clearedCount, int removedCount) {
-            this.savedRequests = savedRequests != null ? savedRequests : List.of();
-            this.clearedCount = clearedCount;
-            this.removedCount = removedCount;
-        }
+    // ==================== 物料需求收到数量同步 ====================
 
-        public static ProductionDemandResult empty() {
-            return new ProductionDemandResult(List.of(), 0, 0);
+    /**
+     * 同步物料需求收到数量（采购收货）
+     */
+    public void syncMaterialRequestReceivedQty(MaterialReceipt receipt) {
+        if (receipt == null || receipt.getItems() == null || receipt.getItems().isEmpty()) {
+            return;
         }
+        var mrIds = receipt.getItems().stream()
+            .map(MaterialBatch::getMaterialRequest)
+            .filter(mr -> mr != null && mr.getId() != null)
+            .map(MaterialRequest::getId)
+            .distinct().toList();
+        syncMaterialRequestReceivedQtyByIds(mrIds);
     }
 
-    public record VasDemandResult(List<MaterialRequest> materialRequests, List<ProductionMaterialRequest> productionMaterialRequests) {
-        public VasDemandResult(List<MaterialRequest> materialRequests, List<ProductionMaterialRequest> productionMaterialRequests) {
-            this.materialRequests = materialRequests != null ? materialRequests : List.of();
-            this.productionMaterialRequests = productionMaterialRequests != null ? productionMaterialRequests : List.of();
+    /**
+     * 同步物料需求收到数量（调拨单）
+     */
+    public void syncMaterialRequestReceivedQty(StockTransferOrder order) {
+        if (order == null || order.getId() == null) {
+            return;
         }
+        var mrIds = materialTransferScheduleRepository.findByStockTransferOrder_Id(order.getId())
+            .stream()
+            .map(MaterialTransferSchedule::getRequest)
+            .filter(mr -> mr != null && mr.getId() != null)
+            .map(MaterialRequest::getId)
+            .distinct().toList();
+        syncMaterialRequestReceivedQtyByIds(mrIds);
+    }
 
-        public static VasDemandResult empty() {
-            return new VasDemandResult(List.of(), List.of());
+    /**
+     * 核心逻辑：汇总满足指定状态的批次数量
+     */
+    private void syncMaterialRequestReceivedQtyByIds(List<Long> mrIds) {
+        for (var mrId : mrIds) {
+            var request = materialRequestRepository.require(mrId);
+            var purchaseReceived = materialBatchRepository.sumReceiveQtyByMrIdAndStatuses(
+                mrId, List.of(MaterialBatchStatus.RECEIVED));
+            request.setReceivedQty(purchaseReceived);
+            materialRequestRepository.save(request);
         }
     }
 }

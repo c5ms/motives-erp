@@ -16,16 +16,16 @@ public class LogisticsSettlementFeeConverter {
         if (fee == null) return null;
 
         var dto = BeanUtil.copyProperties(fee, LogisticsSettlementFeeDto.class,
-            LogisticsSettlementFee.Fields.logisticsFee);
+            LogisticsSettlementFee.Fields.shipmentFee);
 
-        dto.setLogisticsFeeId(Optional.ofNullable(fee.getLogisticsFee())
+        dto.setShipmentFeeId(Optional.ofNullable(fee.getShipmentFee())
             .map(DomainRoot::getId).orElse(null));
 
-        var bookingFee = fee.getLogisticsFee();
-        dto.setCurrency(bookingFee != null ? bookingFee.getCurrency()
+        var shipmentFee = fee.getShipmentFee();
+        dto.setCurrency(shipmentFee != null ? shipmentFee.getCurrency()
             : Optional.ofNullable(fee.getSettlement()).map(LogisticsSettlement::getCurrency).orElse(null));
-        dto.setBookingFeeSettled(bookingFee != null
-            ? Boolean.TRUE.equals(bookingFee.getIsSettled())
+        dto.setShipmentFeeSettled(shipmentFee != null
+            ? Boolean.TRUE.equals(shipmentFee.getIsSettled())
             : false);
         dto.setSettlementPaid(Boolean.TRUE.equals(Optional.ofNullable(fee.getSettlement())
             .map(LogisticsSettlement::getIsPaid).orElse(false)));

@@ -43,7 +43,7 @@ public class MaterialRequestItem {
     @Column(name = "demand_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal demandQty = BigDecimal.ZERO;
 
-    @Column(name = "production_consumption")
+    @Column(name = "purchase_consumption", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal purchaseConsumption;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -65,6 +65,12 @@ public class MaterialRequestItem {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")
     private Customer customer;
+
+    @Column(name = "production_demand_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal productionDemandQty = BigDecimal.ZERO;
+
+    @Column(name = "production_consumption", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal productionConsumption;
 
     public static MaterialRequestItem create(Material material, BigDecimal demandQty) {
         var item = new MaterialRequestItem();

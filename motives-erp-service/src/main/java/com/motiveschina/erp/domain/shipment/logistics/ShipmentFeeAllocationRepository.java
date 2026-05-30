@@ -1,0 +1,43 @@
+package com.motiveschina.erp.domain.shipment.logistics;
+
+import com.motiveschina.erp.framework.core.DomainRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+@Repository
+public interface ShipmentFeeAllocationRepository extends DomainRepository<ShipmentFeeAllocation, Long> {
+
+    void deleteByShipmentOrderId(Long shipmentOrderId);
+
+    @Query("SELECT a FROM ShipmentFeeAllocation a " +
+        "LEFT JOIN FETCH a.shipmentFee f " +
+        "LEFT JOIN FETCH f.forwarder " +
+        "LEFT JOIN FETCH f.company " +
+        "LEFT JOIN FETCH f.settlement s " +
+        "LEFT JOIN FETCH s.payer " +
+        "WHERE a.bulkShipmentId IN :shipmentIds")
+    List<ShipmentFeeAllocation> findByBulkShipmentIdInWithDetails(@Param("shipmentIds") List<Long> shipmentIds);
+
+    @Query("SELECT a FROM ShipmentFeeAllocation a " +
+        "LEFT JOIN FETCH a.shipmentFee f " +
+        "LEFT JOIN FETCH f.company " +
+        "LEFT JOIN FETCH a.materialShipment m " +
+        "WHERE a.materialShipmentId IN :shipmentIds " +
+        "AND (a.bulkShipmentCostId IS NULL OR a.bulkShipmentCostId = :costId)")
+    List<ShipmentFeeAllocation> findByMaterialShipmentIdInWithFeeAndNotUsed(
+        @Param("shipmentIds") List<Long> shipmentIds,
+        @Param("costId") Long costId);
+
+    @Modifying
+    @Query("UPDATE ShipmentFeeAllocation a SET a.bulkShipmentCostId = :costId WHERE a.id IN :ids")
+    void occupyByIds(@Param("ids") List<Long> ids, @Param("costId") Long costId);
+
+    @Modifying
+    @Query("UPDATE ShipmentFeeAllocation a SET a.bulkShipmentCostId = NULL WHERE a.bulkShipmentCostId = :costId")
+    void releaseByBulkShipmentCostId(@Param("costId") Long costId);
+
+}

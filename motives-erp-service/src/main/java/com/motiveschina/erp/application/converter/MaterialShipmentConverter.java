@@ -5,9 +5,10 @@ import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderEntry;
 import com.motiveschina.erp.domain.material.receive.MaterialBatch;
-import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
+import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
+import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
-import com.motiveschina.erp.domain.sys.exchange.ExchangeRateRepository;
+import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderRepository;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
@@ -19,7 +20,7 @@ import java.util.Optional;
 public class MaterialShipmentConverter {
 
     private final ModelMapper modelMapper;
-    private final BulkOrderRepository bulkOrderRepository;
+    private final ShipmentOrderRepository shipmentOrderRepository;
 
     public MaterialShipmentDto toDto(MaterialShipment shipment) {
         if (shipment == null) return null;
@@ -40,7 +41,19 @@ public class MaterialShipmentConverter {
             }).orElse(null))
             .setContractId(contract != null ? contract.getId() : null)
             .setPurchaseOrder(Optional.ofNullable(contract).map(c -> modelMapper.map(c, PurchaseOrderVo.class)).orElse(null))
-            .setBulkOrder(Optional.ofNullable(shipment.getBulkOrderId()).flatMap(bulkOrderRepository::findById).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null));
+            .setBulkOrderId(shipment.getBulkOrder() != null ? shipment.getBulkOrder().getId() : null)
+            .setBulkOrder(Optional.ofNullable(shipment.getBulkOrder()).map(o -> {
+                var vo = modelMapper.map(o, BulkOrderVo.class);
+                vo.setNo(o.getNo());
+                return vo;
+            }).orElse(null))
+            .setBulkOrderNo(shipment.getBulkOrder() != null && shipment.getBulkOrder().getNo() != null
+                ? shipment.getBulkOrder().getNo().toString() : null)
+            .setShipmentOrderId(shipment.getShipmentOrderId())
+            .setShipmentOrder(Optional.ofNullable(shipment.getShipmentOrderId())
+                .flatMap(shipmentOrderRepository::findById)
+                .map(this::toShipmentOrderVo)
+                .orElse(null));
 
         if (shipment.getEmlHead() != null) {
             dto.setEmlHeadId(shipment.getEmlHead().getId());
@@ -77,7 +90,7 @@ public class MaterialShipmentConverter {
         dto.setClearanceUnitPrice(shipment.getClearanceUnitPrice());
         dto.setCostUnitPrice(shipment.getCostUnitPrice());
         dto.setCostRate(shipment.getCostRate());
-        dto.setCurrency(Optional.ofNullable(shipment.getCurrency())
+        dto.setPurchaseCurrency(Optional.ofNullable(shipment.getPurchaseCurrency())
             .or(() -> Optional.ofNullable(receiptItem).map(MaterialBatch::getPurchaseCurrency))
             .or(() -> Optional.ofNullable(contract).map(PurchaseOrder::getCurrency))
             .orElse(null));
@@ -97,5 +110,16 @@ public class MaterialShipmentConverter {
         }
 
         return dto;
+    }
+
+    private ShipmentOrderVo toShipmentOrderVo(ShipmentOrder shipmentOrder) {
+        var vo = new ShipmentOrderVo();
+        vo.setId(shipmentOrder.getId());
+        vo.setNo(shipmentOrder.getNo() != null ? shipmentOrder.getNo().toString() : null);
+        vo.setLoadingNo(shipmentOrder.getLoadingNo());
+        vo.setGoodType(shipmentOrder.getGoodType());
+        vo.setInvoiceNo(shipmentOrder.getInvoiceNo());
+        vo.setStatus(shipmentOrder.getStatus());
+        return vo;
     }
 }

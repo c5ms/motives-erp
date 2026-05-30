@@ -3,25 +3,15 @@ package com.motiveschina.erp.application.manager;
 import com.motiveschina.erp.application.manager.contract.ProductionContractGenerator;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
-import com.motiveschina.erp.domain.shipment.logistics.LogisticsAcceptance;
-import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferSchedule;
-import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleRepository;
-import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleStatus;
-import com.motiveschina.erp.domain.inventory.transfer.StockTransferOrder;
-import com.motiveschina.erp.domain.material.receive.MaterialBatch;
-import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
-import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
-import com.motiveschina.erp.domain.core.model.MaterialReceiveStatus;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
+import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipmentStatus;
+import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
 import com.motiveschina.erp.domain.production.report.ProductionReport;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
 import com.motiveschina.erp.domain.production.schedule.*;
-import com.motiveschina.erp.domain.production.transfer.ProductionTransfer;
 import com.motiveschina.erp.domain.core.model.MaterialCheckProgress;
 import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -48,10 +38,7 @@ public class ProductionManager {
     private final BulkShipmentRepository bulkShipmentRepository;
     private final ProductionReportRepository productionReportRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
-    private final ProductionScheduleItemRepository productionScheduleItemRepository;
-    private final ProductionMaterialRequestRepository productionMaterialRequestRepository;
-    private final MaterialBatchRepository materialBatchRepository;
-    private final MaterialTransferScheduleRepository materialTransferScheduleRepository;
+    private final MaterialRequestRepository materialRequestRepository;
     private final ProductionContractGenerator productionContractGenerator;
     private final ProductionContractRepository productionContractRepository;
     private final MaterialCalculator materialCalculator;
@@ -59,32 +46,12 @@ public class ProductionManager {
     // ==================== 排产申请 ====================
 
     /**
-     * 同步订单排产进度（先计算 SKU 维度，再汇总订单维度）
-     */
-    public void syncOrderScheduleProgress(BulkOrder order) {
-        var schedules = productionScheduleRepository.findByBulkOrderId(order.getId());
-
-        // 1. 先计算 SKU 维度排产进度
-        var allScheduleItems = schedules.stream()
-            .filter(s -> s.getStatus() != ProductionScheduleStatus.TRANSFERRED)
-            .flatMap(s -> s.getItems().stream())
-            .toList();
-        for (var orderItem : order.getItems()) {
-            orderItem.updateScheduleProgress(allScheduleItems);
-        }
-
-        // 2. 再汇总订单维度排产进度
-        order.updateScheduleProgress();
-
-        bulkOrderRepository.save(order);
-    }
-
-    /**
      * 为生效订单创建排产记录
      * 1. 检查订单是否生效
      * 2. 检查是否已存在排产
      * 3. 创建排产并初始化明细
-     * 4. 更新订单生产状态为待排产
+     * 4. 设置双向关联
+     * 5. 更新订单生产状态为待排产
      */
     public void createScheduleForOrder(BulkOrder order) {
         if (!order.isEffective()) {
@@ -96,36 +63,10 @@ public class ProductionManager {
         var schedule = ProductionSchedule.create(order);
         schedule.tidy();
         productionScheduleRepository.save(schedule);
-    }
 
-    /**
-     * 创建空白排产（拆分快捷入口）
-     * <p>
-     * 场景：排产拆分时创建空白排产，继承订单信息
-     * <br>
-     * 流程：校验原排产状态 → 创建空白排产 → 继承订单信息 → 初始化数量为0
-     * </p>
-     */
-    public ProductionSchedule createEmptySchedule(Long scheduleId) {
-
-        var originalSchedule = productionScheduleRepository.require(scheduleId);
-
-        AssertionUtils.must(originalSchedule.getStatus() == ProductionScheduleStatus.DRAFT,
-            "排产已生效，不允许拆分。如需更换工厂请使用调厂功能");
-
-        var bulkOrder = originalSchedule.getBulkOrder();
-
-        var newSchedule = ProductionSchedule.create(bulkOrder);
-
-        // 规则：拆分后排产数量设为0，工厂/交期/单价为空
-        for (var item : newSchedule.getItems()) {
-            item.setScheduleQty(0);
-        }
-
-        newSchedule.tidy();
-        productionScheduleRepository.save(newSchedule);
-
-        return newSchedule;
+        // 设置双向关联
+        order.setProductionSchedule(schedule);
+        bulkOrderRepository.save(order);
     }
 
     /**
@@ -133,7 +74,7 @@ public class ProductionManager {
      * <p>
      * 场景：排产提交生效时，校验必填字段并更新状态
      * <br>
-     * 流程：校验状态 → 校验必填字段 → 更新状态 → 整理数据
+     * 流程：校验状态 → 校验必填字段 → 更新状态 → 整理数据 → 同步订单生产工厂
      * </p>
      */
     public void submitSchedule(Long scheduleId) {
@@ -150,7 +91,38 @@ public class ProductionManager {
         schedule.tidy();
         productionScheduleRepository.save(schedule);
 
-        syncOrderScheduleProgress(schedule.getBulkOrder());
+        // 同步订单的生产工厂
+        var order = schedule.getBulkOrder();
+        if (order != null) {
+            order.setProductionFactory(schedule.getFactory());
+            bulkOrderRepository.save(order);
+        }
+    }
+
+    /**
+     * 撤销排产
+     * <p>
+     * 场景：排产生效后撤销，回退状态并清除订单生产工厂
+     * <br>
+     * 流程：校验状态 → 回退状态 → 整理数据 → 清除订单生产工厂
+     * </p>
+     */
+    public void revokeSchedule(Long scheduleId) {
+        var schedule = productionScheduleRepository.require(scheduleId);
+
+        // 规则：只有 EFFECTIVE 状态可以撤销
+        AssertionUtils.must(schedule.getStatus() == ProductionScheduleStatus.EFFECTIVE, "只有生效状态的排产可以撤销");
+
+        schedule.setStatus(ProductionScheduleStatus.DRAFT);
+        schedule.tidy();
+        productionScheduleRepository.save(schedule);
+
+        // 清除订单的生产工厂
+        var order = schedule.getBulkOrder();
+        if (order != null) {
+            order.setProductionFactory(null);
+            bulkOrderRepository.save(order);
+        }
     }
 
     // ==================== 生产报告 ====================
@@ -191,8 +163,8 @@ public class ProductionManager {
      * 2. 重算每个排产的已交付数量
      * 3. 更新排产交付状态和订单状态
      */
-    public void syncLogisticsStatus(LogisticsAcceptance acceptance) {
-        for (BulkShipment bulkShipment : bulkShipmentRepository.findByLogisticsAcceptanceId(acceptance.getId())) {
+    public void syncLogisticsStatus(ShipmentOrder acceptance) {
+        for (BulkShipment bulkShipment : bulkShipmentRepository.findByShipmentOrderId(acceptance.getId())) {
             var scheduleRef = bulkShipment.getProductionSchedule();
             if (scheduleRef == null) {
                 continue;
@@ -205,16 +177,16 @@ public class ProductionManager {
     public void recalculateDeliveredQuantity(ProductionSchedule schedule) {
         var shipments = bulkShipmentRepository.findByProductionScheduleIdAndStatus(schedule.getId(), BulkShipmentStatus.EFFECTIVE);
 
-        for (var scheduleItem : schedule.getItems()) {
-            scheduleItem.updateDeliveredQuantity(shipments);
+        var bulkOrder = schedule.getBulkOrder();
+        if (bulkOrder != null) {
+            for (var orderItem : bulkOrder.getItems()) {
+                orderItem.updateDeliveredQuantity(shipments);
+            }
+            bulkOrderRepository.save(bulkOrder);
         }
-        productionScheduleItemRepository.saveAll(schedule.getItems());
 
         schedule.updateDeliveredQuantity();
-
-        // 规则：存在"最后一次走货"且已走货完成 → 标记为已完成
         schedule.setIsShipped(bulkShipmentRepository.existsFinalShipmentCompleted(schedule.getId()));
-
         productionScheduleRepository.save(schedule);
     }
 
@@ -245,119 +217,7 @@ public class ProductionManager {
 
     // ==================== 物料收货 ====================
 
-    /**
-     * 同步物料需求收到数量（采购收货）
-     */
-    public void syncMaterialRequestReceivedQty(MaterialReceipt receipt) {
-        if (receipt == null || receipt.getItems() == null || receipt.getItems().isEmpty()) {
-            return;
-        }
-        var pmrIds = receipt.getItems().stream()
-            .map(MaterialBatch::getProductionMaterialRequest)
-            .filter(pmr -> pmr != null && pmr.getId() != null)
-            .map(ProductionMaterialRequest::getId)
-            .distinct().toList();
-        syncMaterialRequestReceivedQtyByIds(pmrIds);
-    }
-
-    /**
-     * 同步物料需求收到数量（调拨单）
-     */
-    public void syncMaterialRequestReceivedQty(StockTransferOrder order) {
-        if (order == null || order.getId() == null) {
-            return;
-        }
-        var pmrIds = materialTransferScheduleRepository.findByStockTransferOrder_Id(order.getId())
-            .stream()
-            .map(MaterialTransferSchedule::getProductionMaterialRequest)
-            .filter(pmr -> pmr != null && pmr.getId() != null)
-            .map(ProductionMaterialRequest::getId)
-            .distinct().toList();
-        syncMaterialRequestReceivedQtyByIds(pmrIds);
-    }
-
-    /**
-     * 核心逻辑：汇总采购收货 + 调拨计划
-     */
-    private void syncMaterialRequestReceivedQtyByIds(List<Long> pmrIds) {
-        for (var pmrId : pmrIds) {
-            var request = productionMaterialRequestRepository.require(pmrId);
-
-            var purchaseReceived = materialBatchRepository.findByProductionMaterialRequestId(pmrId)
-                .stream()
-                .filter(item -> item.getMaterialReceipt().getReceiveStatus() == MaterialReceiveStatus.RECEIVED)
-                .map(item -> item.getReceiveQty() != null ? item.getReceiveQty() : BigDecimal.ZERO)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-            var transferReceived = materialTransferScheduleRepository
-                .findByProductionMaterialRequestIdAndTransferStatus(pmrId, MaterialTransferScheduleStatus.ORDER_EFFECTIVE)
-                .stream()
-                .map(s -> s.getEffectiveQty() != null ? s.getEffectiveQty() : BigDecimal.ZERO)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-            request.setReceivedQty(purchaseReceived.add(transferReceived));
-            productionMaterialRequestRepository.save(request);
-        }
-    }
-
-    // ==================== 调厂管理 ====================
-
-    /**
-     * 排产调厂，将原排产转移至新工厂
-     * <p>
-     * 场景：排产调厂时，将原排产转移至新工厂
-     * <br>
-     * 流程：校验无生产/发货记录 → 原排产状态变为已调厂 → 创建新排产
-     * </p>
-     */
-    public ProductionSchedule transferSchedule(ProductionTransfer transfer, ProductionSchedule fromSchedule) {
-        // 规则：已有生产记录不可全部调厂
-        AssertionUtils.must(!productionReportRepository.existsBySchedule_Id(fromSchedule.getId()), "已有生产记录，不可全部调厂");
-        // 规则：已有走货计划需先取消后调厂
-        AssertionUtils.must(!bulkShipmentRepository.existsByProductionScheduleId(fromSchedule.getId()), "已有走货计划，请先取消后调厂");
-
-        fromSchedule.setStatus(ProductionScheduleStatus.TRANSFERRED);
-        fromSchedule.tidy();
-        productionScheduleRepository.save(fromSchedule);
-
-        var newSchedule = ProductionSchedule.create(fromSchedule.getBulkOrder());
-        newSchedule.setFactory(transfer.getToFactory());
-        newSchedule.setDeliveryDate(transfer.getDeliveryDate());
-        newSchedule.setUnitPrice(transfer.getUnitPrice());
-        newSchedule.setCurrency(transfer.getCurrency());
-        newSchedule.setEmlHead(transfer.getEmlHead());
-        productionScheduleRepository.save(newSchedule);
-
-        syncOrderScheduleProgress(fromSchedule.getBulkOrder());
-
-        return newSchedule;
-    }
-
-    /**
-     * 撤销调厂，恢复原排产状态
-     * <p>
-     * 场景：调厂撤销时，恢复原排产状态
-     * <br>
-     * 流程：校验新排产无生产数据/合同关联 → 删除新排产 → 恢复原排产状态
-     * </p>
-     */
-    public void revokeScheduleTransfer(ProductionSchedule fromSchedule, ProductionSchedule toSchedule) {
-        // 规则：新排产已有生产数据不可撤销
-        AssertionUtils.must(productionReportRepository.findBySchedule_Id(toSchedule.getId()).isEmpty(),
-            "新排产已有生产数据，不可撤销");
-        // 规则：新排产已关联合同不可撤销
-        AssertionUtils.must(toSchedule.getContract() == null, "新排产已关联合同，不可撤销");
-
-        productionScheduleRepository.delete(toSchedule);
-
-        fromSchedule.setStatus(ProductionScheduleStatus.EFFECTIVE);
-        fromSchedule.tidy();
-        productionScheduleRepository.save(fromSchedule);
-
-        syncOrderScheduleProgress(fromSchedule.getBulkOrder());
-    }
-
-// ==================== 合同-排产关联 ====================
+    // ==================== 合同-排产关联 ====================
 
     /**
      * 加工合同生效（审批通过后）
@@ -471,7 +331,7 @@ public class ProductionManager {
         // 规则：排产核料状态为待核料才可发起
         AssertionUtils.must(schedule.getMaterialCheckProgress() == MaterialCheckProgress.PENDING, "该排产已核料，不可再次发起");
 
-        var requests = productionMaterialRequestRepository.findByProductionSchedule_Id(schedule.getId());
+        var requests = materialRequestRepository.findByProductionSchedule_Id(schedule.getId());
         AssertionUtils.mustNot(requests.isEmpty(), "该排产无物料需求，无法核料");
 
         boolean hasValidRequest = false;
@@ -487,7 +347,7 @@ public class ProductionManager {
         }
         AssertionUtils.must(hasValidRequest, "该排产无已收料物料，无法核料");
 
-        productionMaterialRequestRepository.saveAll(requests);
+        materialRequestRepository.saveAll(requests);
 
         schedule.setMaterialCheckProgress(MaterialCheckProgress.ONGOING);
         productionScheduleRepository.save(schedule);
@@ -517,7 +377,7 @@ public class ProductionManager {
      * 2. 恢复排产核料状态为待核料
      */
     public void cancelMaterialReturn(ProductionMaterialReturn returnDoc) {
-        var requests = productionMaterialRequestRepository.findByReturnId(returnDoc.getId());
+        var requests = materialRequestRepository.findByReturnDoc_Id(returnDoc.getId());
         for (var request : requests) {
             request.setReturnDoc(null);
             request.setActualRemainQty(null);
@@ -527,7 +387,7 @@ public class ProductionManager {
             request.setBusinessRemark(null);
             request.setFactoryRemark(null);
         }
-        productionMaterialRequestRepository.saveAll(requests);
+        materialRequestRepository.saveAll(requests);
 
         var schedule = productionScheduleRepository.require(returnDoc.getProductionScheduleId());
         schedule.setMaterialCheckProgress(MaterialCheckProgress.PENDING);

@@ -3,7 +3,7 @@ package com.motiveschina.erp.application.converter;
 import com.motiveschina.erp.application.model.dto.CommentDto;
 import com.motiveschina.erp.domain.sys.comment.Comment;
 import com.motiveschina.erp.domain.sys.comment.CommentRepository;
-import com.motiveschina.erp.domain.sys.user.identity.DingUserRepository;
+import com.motiveschina.erp.domain.sys.user.DingUserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;

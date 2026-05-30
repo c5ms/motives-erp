@@ -196,7 +196,7 @@ const resetQuery = () => {
 
 const handleOpenCost = (row: AmoebaConsolidatedCostReportItemDto) => {
   if (row.shipmentCostId) {
-    router.push({ name: SystemPages.bulk_shipment_cost_mgr, query: { id: row.shipmentCostId } })
+    router.push({ name: SystemPages.BulkCostMgr, query: { id: row.shipmentCostId } })
   }
 }
 

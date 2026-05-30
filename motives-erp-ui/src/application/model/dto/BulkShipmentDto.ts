@@ -5,7 +5,7 @@ import type { BulkShipmentItemDto } from '@/application/model/dto/BulkShipmentIt
 import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { LogisticsAcceptanceDto } from '@/application/model/dto/LogisticsAcceptanceDto.ts';
-import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto.ts';
+import type { ExportOrderDto } from '@/application/model/dto/ExportOrderDto.ts';
 import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
 import type { ProductionScheduleDto } from '@/application/model/dto/ProductionScheduleDto.ts';
 import type { ProductionSettlementFeeAllocationDto } from '@/application/model/dto/ProductionSettlementFeeAllocationDto.ts';
@@ -41,8 +41,8 @@ export interface BulkShipmentDto {
   inlandOrigin?: string;
   company?: Partial<CompanyDto>;
   productionScheduleId?: number;
-  shipmentOrderId?: number;
-  shipmentOrder?: Partial<ShipmentOrderDto>;
+  exportOrderId?: number;
+  exportOrder?: Partial<ExportOrderDto>;
   logisticsAcceptanceId?: number;
   logisticsAcceptance?: Partial<LogisticsAcceptanceDto>;
   deliveryOrderId?: number;
@@ -89,7 +89,7 @@ export interface BulkShipmentDto {
   shippingUnitPrice?: number;
   tariffRate?: number;
   tariffAmount?: number;
-  allocatedMaterialExportCostUsd?: number;
+  allocatedMaterialShipmentCostUsd?: number;
   costUnitPrice?: number;
   clearanceUnitPrice?: number;
   costRate?: number;

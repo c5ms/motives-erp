@@ -8,14 +8,16 @@ import com.motiveschina.erp.application.model.dto.ExchangeRateDto;
 import com.motiveschina.erp.application.model.query.FinancialCostReportQuery;
 import com.motiveschina.erp.domain.bulk.budget.BulkBudget;
 import com.motiveschina.erp.domain.bulk.cost.BulkCostStatus;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
 import com.motiveschina.erp.domain.financial.cost.ShipmentCostLedger;
 import com.motiveschina.erp.domain.financial.cost.ShipmentCostLedgerRepository;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipmentStatus;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
-import com.motiveschina.erp.domain.sys.user.identity.DingDeptRepository;
-import com.motiveschina.erp.domain.sys.user.identity.DingUserRepository;
+import com.motiveschina.erp.domain.sys.user.DingDept;
+import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
+import com.motiveschina.erp.domain.sys.user.DingUser;
+import com.motiveschina.erp.domain.sys.user.DingUserRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -201,12 +203,12 @@ public class ShipmentCostReportHelper {
         return NumberUtil.round(NumberUtil.nullToZero(shipment.getTotalAmount()), 2);
     }
 
-    public java.util.Optional<com.motiveschina.erp.domain.sys.user.identity.DingUser> getDingUser(Long userId) {
+    public java.util.Optional<DingUser> getDingUser(Long userId) {
         if (userId == null) return java.util.Optional.empty();
         return dingUserRepository.findById(userId);
     }
 
-    public java.util.Optional<com.motiveschina.erp.domain.sys.user.identity.DingDept> getDingDept(Long deptId) {
+    public java.util.Optional<DingDept> getDingDept(Long deptId) {
         if (deptId == null) return java.util.Optional.empty();
         return dingDeptRepository.findByDeptId(deptId);
     }

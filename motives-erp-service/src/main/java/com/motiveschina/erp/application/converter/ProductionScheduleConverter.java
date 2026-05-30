@@ -2,10 +2,8 @@ package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.actions.ProductionScheduleAction;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
-import com.motiveschina.erp.application.model.dto.ProductionScheduleItemDto;
 import com.motiveschina.erp.application.model.vo.SasNptsEmlHeadVo;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
-import com.motiveschina.erp.domain.production.schedule.ProductionScheduleItem;
 import com.motiveschina.erp.framework.core.action.ActionManager;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
@@ -34,24 +32,6 @@ public class ProductionScheduleConverter {
             dto.setEmlHead(emlVo);
         }
 
-        if (schedule.getItems() != null) {
-            dto.setItems(schedule.getItems().stream().map(this::toBatchDto).toList());
-        }
-
-        return dto;
-    }
-
-    private ProductionScheduleItemDto toBatchDto(ProductionScheduleItem item) {
-        var dto = new ProductionScheduleItemDto();
-        dto.setId(item.getId());
-        dto.setBulkOrderItemId(item.getBulkOrderItem() != null ? item.getBulkOrderItem().getId() : null);
-        dto.setScheduleQty(item.getScheduleQty());
-        dto.setDeliveredQty(item.getDeliveredQty());
-        if (item.getBulkOrderItem() != null) {
-            dto.setColor(item.getBulkOrderItem().getColor());
-            dto.setSize(item.getBulkOrderItem().getSize());
-            dto.setOrderQuantity(item.getBulkOrderItem().getTotalQuantity());
-        }
         return dto;
     }
 

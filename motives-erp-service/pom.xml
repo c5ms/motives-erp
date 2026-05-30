@@ -16,7 +16,7 @@
 
     <properties>
         <!-- build -->
-<java.version>17</java.version>
+        <java.version>17</java.version>
         <maven.compiler.source>${java.version}</maven.compiler.source>
         <maven.compiler.target>${java.version}</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -133,7 +133,6 @@
             <artifactId>easypoi-spring-boot-starter</artifactId>
             <version>4.5.0</version>
         </dependency>
-
         <!-- ==================== 缓存相关 ==================== -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

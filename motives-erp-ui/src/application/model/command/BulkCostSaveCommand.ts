@@ -5,6 +5,6 @@ export interface BulkCostSaveCommand {
   commissionRate2?: number;
   customsAcceptanceDate?: string;
   otherCost?: number;
-  materialExportCostUsd?: number;
+  materialShipmentCostUsd?: number;
   otherFeeIds?: Array<number>;
 }

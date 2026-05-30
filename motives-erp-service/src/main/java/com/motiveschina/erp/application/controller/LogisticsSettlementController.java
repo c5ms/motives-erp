@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.command.AddCustomFeeCommand;
-import com.motiveschina.erp.application.model.dto.LogisticsFeeDto;
+import com.motiveschina.erp.application.model.dto.ShipmentFeeDto;
 import com.motiveschina.erp.application.model.dto.LogisticsSettlementDto;
 import com.motiveschina.erp.application.model.dto.LogisticsSettlementFeeDto;
 import com.motiveschina.erp.application.model.query.LogisticsSettlementQuery;
@@ -30,16 +30,16 @@ public class LogisticsSettlementController {
     @Operation(summary = "创建结算单")
     @PostMapping("logisticsSettlement.create")
     public LogisticsSettlementDto create(
-        @Parameter(description = "出运订舱ID") @RequestParam Long logisticsAcceptanceId,
+        @Parameter(description = "出运单ID") @RequestParam Long shipmentOrderId,
         @Parameter(description = "付款方ID（公司抬头）") @RequestParam Long payerId,
         @Parameter(description = "收款方ID（货代）") @RequestParam Long payeeId,
         @Parameter(description = "币种") @RequestParam String currency) {
-        return service.create(logisticsAcceptanceId, payerId, payeeId, currency);
+        return service.create(shipmentOrderId, payerId, payeeId, currency);
     }
 
     @Operation(summary = "查询可添加的费用")
     @GetMapping("logisticsSettlement.availableFees")
-    public List<LogisticsFeeDto> availableFees(
+    public List<ShipmentFeeDto> availableFees(
         @Parameter(description = "结算单ID") @RequestParam Long settlementId) {
         return service.availableFees(settlementId);
     }

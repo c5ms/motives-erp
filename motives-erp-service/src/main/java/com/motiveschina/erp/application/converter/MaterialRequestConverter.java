@@ -16,12 +16,7 @@ public class MaterialRequestConverter {
 
     public MaterialRequestDto toDto(MaterialRequest plan) {
         if (plan == null) return null;
-        var qty = plan.getQuantity();
-        var dto = modelMapper.map(plan, MaterialRequestDto.class)
-            .setDemandQty(qty.getDemandQty())
-            .setPurchaseQty(qty.getPurchaseQty())
-            .setTransferQty(qty.getTransferQty())
-            .setPendingQty(qty.getPendingQty());
+        var dto = modelMapper.map(plan, MaterialRequestDto.class);
 
         if (plan.getItems() != null) {
             dto.setItems(plan.getItems().stream()
@@ -29,6 +24,11 @@ public class MaterialRequestConverter {
                 .toList());
         }
         return dto;
+    }
+
+    public java.util.List<MaterialRequestDto> toDtoList(java.util.List<MaterialRequest> plans) {
+        if (plans == null) return java.util.List.of();
+        return plans.stream().map(this::toDto).toList();
     }
 
     private MaterialRequestItemDto toBatchDto(MaterialRequestItem item) {

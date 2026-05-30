@@ -1,7 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.*;
-import com.motiveschina.erp.domain.core.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -24,8 +23,14 @@ public class MaterialShipmentDto {
     @Schema(description = "更新时间", accessMode = Schema.AccessMode.READ_ONLY)
     private LocalDateTime updateAt;
 
-    @Schema(description = "出运委托ID")
+    @Schema(description = "出口单ID")
+    private Long exportOrderId;
+
+    @Schema(description = "出运单ID")
     private Long shipmentOrderId;
+
+    @Schema(description = "出运单", accessMode = Schema.AccessMode.READ_ONLY)
+    private ShipmentOrderVo shipmentOrder;
 
     @Schema(description = "收料条目ID")
     private Long materialBatchId;
@@ -51,17 +56,20 @@ public class MaterialShipmentDto {
     @Schema(description = "大货订单", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkOrderVo bulkOrder;
 
+    @Schema(description = "大货订单ID")
+    private Long bulkOrderId;
+
+    @Schema(description = "大货订单编号")
+    private String bulkOrderNo;
+
     @Schema(description = "所属客户", accessMode = Schema.AccessMode.READ_ONLY)
     private CustomerVo customer;
 
     @Schema(description = "关联款式", accessMode = Schema.AccessMode.READ_ONLY)
     private StyleVo style;
 
-    @Schema(description = "送仓编号", accessMode = Schema.AccessMode.READ_ONLY)
-    private OrderNo warehouseNo;
-
-    @Schema(description = "出运数量")
-    private BigDecimal shipQuantity;
+    @Schema(description = "出口数量")
+    private BigDecimal exportQuantity;
 
     @Schema(description = "总毛重")
     private BigDecimal totalGrossWeight;
@@ -71,6 +79,12 @@ public class MaterialShipmentDto {
 
     @Schema(description = "总体积")
     private BigDecimal totalVolume;
+
+    @Schema(description = "总件数")
+    private Integer totalPackages;
+
+    @Schema(description = "包装方式")
+    private String packagingMethod;
 
     @Schema(description = "总金额")
     private BigDecimal totalAmount;
@@ -89,8 +103,8 @@ public class MaterialShipmentDto {
     @Schema(description = "汇率")
     private BigDecimal exchangeRate;
 
-    @Schema(description = "币种")
-    private String currency;
+    @Schema(description = "采购币种")
+    private String purchaseCurrency;
 
     @Schema(description = "利润率ID")
     private Long profitRateId;
@@ -130,6 +144,9 @@ public class MaterialShipmentDto {
 
     @Schema(description = "境内货源地")
     private String inlandOrigin;
+
+    @Schema(description = "海关编码")
+    private String hsCode;
 
     @Schema(description = "往来账户（公司抬头/卖方）", accessMode = Schema.AccessMode.READ_ONLY)
     private CompanyVo company;

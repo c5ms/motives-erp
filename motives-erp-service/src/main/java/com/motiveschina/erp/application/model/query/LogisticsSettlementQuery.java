@@ -21,11 +21,11 @@ public class LogisticsSettlementQuery {
     @Schema(description = "收款方ID")
     private Long payeeId;
 
-    @Schema(description = "出运订舱ID")
-    private Long logisticsAcceptanceId;
+    @Schema(description = "出运单ID")
+    private Long shipmentOrderId;
 
-    @Schema(description = "订舱单号")
-    private String logisticsAcceptanceNo;
+    @Schema(description = "出运单号")
+    private String shipmentOrderNo;
 
     @Schema(description = "币种")
     private String currency;

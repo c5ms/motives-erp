@@ -27,7 +27,6 @@ export interface MaterialReceiptDto {
   materialCategory?: string;
   purpose?: string;
   status?: string;
-  receiveStatus?: string;
   settlementProgress?: string;
   receiver?: string;
   batchDate?: string;
@@ -39,7 +38,6 @@ export interface MaterialReceiptDto {
     submit?: boolean;
     delete?: boolean;
     revoke?: boolean;
-    receive?: boolean;
   };
 }
 

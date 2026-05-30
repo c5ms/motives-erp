@@ -188,7 +188,7 @@ public class Stock extends AbstractDomainRoot {
         };
     }
 
-    public static Stock createForLeftover(com.motiveschina.erp.domain.production.material.ProductionMaterialRequest request, LocalDateTime stockInTime) {
+    public static Stock createForLeftover(com.motiveschina.erp.domain.material.request.MaterialRequest request, LocalDateTime stockInTime) {
         Stock newStock = new Stock();
         newStock.status = StockStatus.NORMAL;
         newStock.stockType = StockType.LEFTOVER_MATERIAL;

@@ -13,7 +13,7 @@
           <div v-if="hoveredGroupIndex === groupIndex && group.children" class="top-menu-bar-dropdown" @mouseenter="handleGroupEnter(groupIndex)" @mouseleave="handleGroupLeave(groupIndex)">
             <div
               v-for="menu in group.children"
-              :key="menu.name || menu.path"
+              :key="menu.name"
               class="top-menu-bar-dropdown-item"
               :class="{ 'is-disabled': menu.isDeveloping || menu.isForbidden, 'is-active': route.name === menu.name }"
               @click="handleMenuClick(menu)"
@@ -110,8 +110,6 @@ const handleMenuClick = (menu: Menu) => {
 
   if (menu.name && router.hasRoute(menu.name)) {
     router.push({ name: menu.name });
-  } else if (menu.path) {
-    router.push(menu.path);
   }
   // 清除所有定时器并立即关闭
   closeTimers.forEach(timer => {
@@ -129,8 +127,6 @@ const handleOpenMenuInNewTab = (menu: Menu) => {
     // 使用路由名称构建 URL
     const route = router.resolve({ name: menu.name });
     url = route.href;
-  } else if (menu.path) {
-    url = menu.path;
   }
 
   if (url) {

@@ -1,6 +1,6 @@
 package com.motiveschina.erp.domain.bulk.cost;
 
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
@@ -285,7 +285,7 @@ public class BulkCost extends AbstractDomainRoot {
             .sum();
     }
 
-    // 规则：按收汇金额比例分摊佣金/其他杂费/物料出口费用/税金到出货单，末条出货取剩余金额（尾差处理）
+    // 规则：按收汇金额比例分摊佣金/其他杂费/物料出运费用/税金到出货单，末条出货取剩余金额（尾差处理）
     // 规则：金额先舍入到2位，比例中间计算用2位精度
     public void allocateCostsToShipments(List<BulkShipment> shipments) {
         if (shipments == null || shipments.isEmpty()) return;

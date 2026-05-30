@@ -19,7 +19,7 @@ const router = useRouter();
 const handleOpenVasBom = () => {
   if (props.id) {
     router.push({
-      name: SystemPages.vas_bom_mgr,
+      name: SystemPages.VasBomMgr,
       query: { id: props.id },
     });
   }

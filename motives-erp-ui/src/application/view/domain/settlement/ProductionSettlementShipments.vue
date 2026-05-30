@@ -15,7 +15,7 @@
     <el-table v-if="shipments.length > 0" :data="shipments" border empty-text="暂无出货单" row-key="id" show-overflow-tooltip @row-dblclick="handleRowDblClick">
       <el-table-column label="出货单号" min-width="130">
         <template #default="{ row }">
-          <router-link :to="{ name: SystemPages.bulk_shipment_mgr, query: { id: row.id } }" class="text-blue-600 hover:underline">
+          <router-link :to="{ name: SystemPages.BulkShipmentMgr, query: { id: row.id } }" class="text-blue-600 hover:underline">
             {{ row.no }}
           </router-link>
         </template>

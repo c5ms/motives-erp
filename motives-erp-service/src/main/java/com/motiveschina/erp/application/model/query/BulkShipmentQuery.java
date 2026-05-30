@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.query;
 
+import com.motiveschina.erp.domain.shipment.exp.BulkShipmentStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -19,7 +20,7 @@ public class BulkShipmentQuery {
     private String invoiceNo;
 
     @Schema(description = "运输状态")
-    private com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus status;
+    private BulkShipmentStatus status;
 
     @Schema(description = "创建时间开始")
     private LocalDate createAtStart;

@@ -14,9 +14,6 @@
         <hero-stat label="单据状态">
           <app-dict-render :dictionary="SysDictionary.MaterialReceiptStatus" :value="detail.data?.status" />
         </hero-stat>
-        <hero-stat label="入库状态">
-          <app-dict-render :dictionary="SysDictionary.MaterialReceiveStatus" :value="detail.data?.receiveStatus" />
-        </hero-stat>
         <hero-stat label="结算进度">
           <app-dict-render :dictionary="SysDictionary.SettlementProgress" :value="detail.data?.settlementProgress" />
         </hero-stat>
@@ -26,7 +23,6 @@
     <template #buttons>
       <el-button-group>
         <el-button :disabled="!detail.data?.$action?.submit" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSubmit">提交</el-button>
-        <el-button :disabled="!canReceive" :icon="CircleCheck" :loading="detail.isWriting" type="success" @click="handleReceive">入库</el-button>
         <el-button :disabled="!detail.data?.$action?.revoke" :icon="Close" :loading="detail.isWriting" type="warning" @click="handleRevoke">撤销</el-button>
         <el-button :disabled="!detail.data?.$action?.delete" :icon="Delete" :loading="detail.isWriting" type="danger" @click="handleDelete">删除</el-button>
       </el-button-group>
@@ -153,7 +149,7 @@
 
 <script lang="ts" setup>
 import {computed, reactive, ref, watch} from "vue";
-import {Check, CircleCheck, Close, Delete, Document, Edit, Plus} from "@element-plus/icons-vue";
+import {Check, Close, Delete, Document, Edit, Plus} from "@element-plus/icons-vue";
 import AppPage from "@/framework/layout/AppPage.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
 import AppTag from "@/framework/component/AppTag.vue";
@@ -180,7 +176,7 @@ import type {MaterialReceiptDto} from "@/application/model/dto/MaterialReceiptDt
 import type {PurchaseOrderDto} from "@/application/model/dto/PurchaseOrderDto";
 import type {PurchaseOrderEntryDto} from "@/application/model/dto/PurchaseOrderEntryDto";
 import MaterialReceiptStatus from "@/application/model/enums/MaterialReceiptStatus";
-import MaterialReceiptReceiveStatus from "@/application/model/enums/MaterialReceiveStatus.ts";
+import MaterialBatchStatus from "@/application/model/enums/MaterialBatchStatus.ts";
 
 const props = defineProps<{id: number}>();
 const emits = defineEmits(['saved', 'deleted']);
@@ -213,8 +209,6 @@ const loadContract = async (contractId: number | undefined) => {
 };
 
 const canEdit = computed(() => detail.data?.$action?.edit);
-
-const canReceive = computed(() => detail.data?.$action?.receive);
 
 const isEditingReceipt = ref(false);
 const receiptEditBackup = ref<{receiver?: string; batchDate?: string; remark?: string} | null>(null);
@@ -346,19 +340,6 @@ const handleRevoke = async () => {
     const saved = await materialReceiptApi.revoke(detail.data!.id!);
     detail.merge(saved);
     Notifier.messageSuccess('收料单已撤销');
-    emits('saved');
-  } finally {
-    detail.finishWriting();
-  }
-};
-
-const handleReceive = async () => {
-  await Notifier.messageConfirm('确认入库该收料单吗？');
-  try {
-    detail.startWriting();
-    const saved = await materialReceiptApi.receive(detail.data!.id!);
-    detail.merge(saved);
-    Notifier.messageSuccess('收料单已入库');
     emits('saved');
   } finally {
     detail.finishWriting();

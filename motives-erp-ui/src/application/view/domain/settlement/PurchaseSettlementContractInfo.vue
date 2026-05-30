@@ -2,7 +2,7 @@
   <app-panel :icon="Document" :is-loading="loading" title="合同信息">
     <el-descriptions v-if="contract" :column="4" border label-width="8em">
       <el-descriptions-item label="采购单">
-        <router-link v-if="contract.id" :to="{ name: SystemPages.purchase_contract_mgr, query: { id: contract.id } }" class="text-blue-600 hover:underline">
+        <router-link v-if="contract.id" :to="{ name: SystemPages.PurchaseOrderMgr, query: { id: contract.id } }" class="text-blue-600 hover:underline">
           {{ contract.no ?? '-' }}
         </router-link>
         <span v-else>{{ contract.no ?? '-' }}</span>

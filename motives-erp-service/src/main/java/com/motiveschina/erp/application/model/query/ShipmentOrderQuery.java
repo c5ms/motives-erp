@@ -1,47 +1,49 @@
 package com.motiveschina.erp.application.model.query;
 
-import com.motiveschina.erp.domain.core.model.CustomsProgress;
-import com.motiveschina.erp.domain.core.model.CustomsType;
-import com.motiveschina.erp.domain.shipment.order.ShipmentOrderStatus;
+import com.motiveschina.erp.domain.core.model.BuyerType;
+import com.motiveschina.erp.domain.core.model.ConsigneeType;
+import com.motiveschina.erp.domain.core.model.GoodType;
+import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @Data
-@Schema(description = "出运委托查询条件")
+@Schema(description = "出货单查询条件")
 public class ShipmentOrderQuery {
 
-    @Schema(description = "委托编号（模糊）")
+    @Schema(description = "出货单编号（模糊）")
     private String no;
 
-    @Schema(description = "报关类型")
-    private CustomsType customsType;
-
-    @Schema(description = "大货订单号")
-    private String bulkOrderNo;
-
-    @Schema(description = "发票号（模糊，匹配关联走货计划）")
-    private String invoiceNo;
+    @Schema(description = "进舱编号（模糊）")
+    private String loadingNo;
 
     @Schema(description = "客户ID")
     private Long customerId;
 
-    @Schema(description = "启运港")
-    private String portOfLoading;
-
-    @Schema(description = "目的港")
-    private String portOfDestination;
-
-    @Schema(description = "交付日期起")
-    private LocalDate deliveryDateFrom;
-
-    @Schema(description = "交付日期止")
-    private LocalDate deliveryDateTo;
+    @Schema(description = "货物类型")
+    private GoodType goodType;
 
     @Schema(description = "状态")
     private ShipmentOrderStatus status;
 
-    @Schema(description = "报关进度")
-    private CustomsProgress customsProgress;
+    @Schema(description = "状态列表")
+    private List<ShipmentOrderStatus> statuses;
+
+    @Schema(description = "走货船期起")
+    private LocalDate deliveryDateFrom;
+
+    @Schema(description = "走货船期止")
+    private LocalDate deliveryDateTo;
+
+    @Schema(description = "买方类型")
+    private BuyerType buyerType;
+
+    @Schema(description = "收货方类型")
+    private ConsigneeType consigneeType;
+
+    @Schema(description = "卖方ID")
+    private Long companyId;
 }

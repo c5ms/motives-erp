@@ -29,14 +29,4 @@ public interface MaterialTransferScheduleRepository extends DomainRepository<Mat
      */
     List<MaterialTransferSchedule> findByStockTransferOrderIsNullAndOriginalFactory_Id(Long originalFactoryId);
 
-    /**
-     * 查询指定产线物料需求在特定状态下的调拨计划
-     */
-    List<MaterialTransferSchedule> findByProductionMaterialRequestIdAndTransferStatus(Long productionMaterialRequestId, MaterialTransferScheduleStatus transferStatus);
-
-    /**
-     * 查询指定产线物料需求的所有调拨计划（不限状态）
-     */
-    List<MaterialTransferSchedule> findByProductionMaterialRequestId(Long productionMaterialRequestId);
-
 }

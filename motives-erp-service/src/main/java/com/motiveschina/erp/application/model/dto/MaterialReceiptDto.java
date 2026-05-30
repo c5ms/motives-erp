@@ -11,7 +11,6 @@ import com.motiveschina.erp.domain.core.model.MaterialCategory;
 import com.motiveschina.erp.domain.core.model.SettlementProgress;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.model.PurchasePurpose;
-import com.motiveschina.erp.domain.core.model.MaterialReceiveStatus;
 import com.motiveschina.erp.domain.material.receive.MaterialReceiptStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -93,10 +92,6 @@ public class MaterialReceiptDto {
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @Schema(description = "状态", accessMode = Schema.AccessMode.READ_ONLY)
     private MaterialReceiptStatus status;
-
-    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    @Schema(description = "收货状态", accessMode = Schema.AccessMode.READ_ONLY)
-    private MaterialReceiveStatus receiveStatus;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @Schema(description = "结算进度", accessMode = Schema.AccessMode.READ_ONLY)

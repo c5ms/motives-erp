@@ -2,7 +2,7 @@ import client from '@/framework/util/apiClient.ts';
 import type { MaterialReceiptQuery } from '@/application/model/query/MaterialReceiptQuery';
 import type { MaterialReceiptDto, DeliveryInfo } from '@/application/model/dto/MaterialReceiptDto';
 import type { MaterialBatchDto } from '@/application/model/dto/MaterialBatchDto';
-import type { ProductionMaterialRequestDto } from '@/application/model/dto/ProductionMaterialRequestDto';
+import type { MaterialRequestDto } from '@/application/model/dto/MaterialRequestDto';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 import type { MaterialReceiptSaveCommand } from '@/application/model/command/MaterialReceiptSaveCommand.ts';
 import type { MaterialBatchAddCommand } from '@/application/model/command/MaterialBatchAddCommand.ts';
@@ -60,7 +60,7 @@ const materialReceiptApi = {
   },
 
   listAvailableProductionMaterialRequests(purchaseOrderEntryId: number) {
-    return client.get<ProductionMaterialRequestDto[]>(`materialReceipt.listAvailableProductionMaterialRequests?purchaseOrderEntryId=${purchaseOrderEntryId}`);
+    return client.get<MaterialRequestDto[]>(`materialReceipt.listAvailableProductionMaterialRequests?purchaseOrderEntryId=${purchaseOrderEntryId}`);
   },
 
   saveDeliveryInfos(command: MaterialReceiptDeliverySaveCommand) {

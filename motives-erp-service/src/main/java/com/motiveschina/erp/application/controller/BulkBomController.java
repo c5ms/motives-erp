@@ -4,7 +4,6 @@ import com.motiveschina.erp.application.model.dto.BulkBomDto;
 import com.motiveschina.erp.application.model.dto.BulkBomGroupDto;
 import com.motiveschina.erp.application.model.dto.BulkOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
-import com.motiveschina.erp.application.model.dto.ProductionMaterialRequestDto;
 import com.motiveschina.erp.application.model.vo.SysFileVo;
 import com.motiveschina.erp.application.model.query.BulkBomQuery;
 import com.motiveschina.erp.application.service.BulkBomService;
@@ -92,13 +91,6 @@ public class BulkBomController {
     @GetMapping("bulkBom.listMaterialRequest")
     public List<MaterialRequestDto> listMaterialPlanV2(@Parameter(description = "物料清单ID") @RequestParam Long planId) {
         return bulkBomService.listMaterialRequest(planId);
-    }
-
-    @Operation(summary = "列出生产物料需求")
-    @GetMapping("bulkBom.listProductionMaterialRequest")
-    public List<ProductionMaterialRequestDto> listProductionMaterialRequest(
-        @Parameter(description = "物料清单ID") @RequestParam Long planId) {
-        return bulkBomService.listProductionMaterialRequest(planId);
     }
 
     @Operation(summary = "计算物料需求")

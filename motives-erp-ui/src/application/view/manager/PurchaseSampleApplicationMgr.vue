@@ -185,7 +185,7 @@ const handleCreate = () => {
     customerId: undefined,
     customerDesignated: undefined,
     supplierId: undefined,
-    department: auth.displaySystemGroupName,
+    department: auth.displayDeptName,
     currency: undefined,
     expectedDeliveryDate: undefined,
     bizRemark: undefined,

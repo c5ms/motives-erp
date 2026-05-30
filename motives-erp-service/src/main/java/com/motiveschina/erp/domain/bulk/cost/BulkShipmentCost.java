@@ -1,6 +1,6 @@
 package com.motiveschina.erp.domain.bulk.cost;
 
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import com.motiveschina.erp.domain.core.model.FeeType;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Forwarder;
@@ -60,6 +60,12 @@ public class BulkShipmentCost extends AbstractDomainRoot {
 
     @Column(name = "logistics_fee_id")
     private Long logisticsFeeId;
+
+    @Column(name = "shipment_order_id")
+    private Long shipmentOrderId;
+
+    @Column(name = "shipment_fee_id")
+    private Long shipmentFeeId;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "fee_type", length = 20)

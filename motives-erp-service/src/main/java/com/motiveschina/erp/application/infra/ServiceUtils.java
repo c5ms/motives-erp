@@ -2,7 +2,7 @@ package com.motiveschina.erp.application.infra;
 
 import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.domain.core.no.OrderNo;
-import com.motiveschina.erp.domain.sys.user.identity.DingUser;
+import com.motiveschina.erp.domain.sys.user.DingUser;
 import lombok.experimental.UtilityClass;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;

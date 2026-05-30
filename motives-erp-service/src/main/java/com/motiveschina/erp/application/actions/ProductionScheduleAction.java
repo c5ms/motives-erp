@@ -12,6 +12,7 @@ import lombok.experimental.Accessors;
  * 操作权限规则：
  * - submit（提交排产）：仅 DRAFT 状态可用
  * - edit（编辑排产）：仅 DRAFT 状态可用
+ * - schedule（排产确认）：仅 DRAFT 状态可用
  * - split（拆分排产）：仅 DRAFT 状态可用（防止绕过调厂审批）
  * - cancelSchedule（取消排产）：DRAFT 或 EFFECTIVE 状态可用
  * - createContract（签合同）：仅 EFFECTIVE 状态可用
@@ -57,11 +58,6 @@ public class ProductionScheduleAction implements Action {
      * 签合同
      */
     private Allow createContract = Allow.deny();
-
-/**
- * 删除排产（仅 DRAFT 或 EFFECTIVE 状态，且非最后一个排产）
-     */
-    private Allow delete = Allow.deny();
 
     /**
      * 报工

@@ -13,21 +13,12 @@ import java.util.Optional;
 @Repository
 public interface LogisticsSettlementRepository extends DomainRepository<LogisticsSettlement, Long> {
 
-    @EntityGraph(attributePaths = {"settlementFees"})
-    Optional<LogisticsSettlement> findWithFeesById(Long id);
-
     @Query("SELECT DISTINCT s FROM LogisticsSettlement s " +
-        "LEFT JOIN FETCH s.logisticsAcceptance db " +
-        "LEFT JOIN FETCH db.buyer " +
-        "LEFT JOIN FETCH db.sellers " +
         "LEFT JOIN FETCH s.payer " +
         "LEFT JOIN FETCH s.payee " +
         "LEFT JOIN FETCH s.settlementFees sf " +
-        "LEFT JOIN FETCH sf.logisticsFee " +
         "WHERE s.id = :id")
     Optional<LogisticsSettlement> findDetailById(@Param("id") Long id);
-
-    List<LogisticsSettlement> findByPaymentRequest(PaymentRequest paymentRequest);
 
     List<LogisticsSettlement> findByPaymentRequestId(Long paymentRequestId);
 

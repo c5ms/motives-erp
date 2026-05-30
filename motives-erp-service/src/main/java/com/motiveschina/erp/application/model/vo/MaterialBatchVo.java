@@ -1,9 +1,5 @@
 package com.motiveschina.erp.application.model.vo;
 
-import com.motiveschina.erp.domain.core.model.CustomsProgress;
-import com.motiveschina.erp.domain.core.model.CustomsResponsibility;
-import com.motiveschina.erp.domain.core.model.ShipmentProgress;
-import com.motiveschina.erp.domain.core.model.ShipmentResponsibility;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -61,9 +57,4 @@ public class MaterialBatchVo {
     @Schema(description = "开票单价")
     private BigDecimal invoiceUnitPrice;
 
-    @Schema(description = "出运进度")
-    private ShipmentProgress shipmentProgress;
-
-    @Schema(description = "报关进度")
-    private CustomsProgress customsProgress;
-}
+    }

@@ -1,11 +1,11 @@
 import { reactive } from 'vue';
 import authApi from '@/application/api/authApi.ts';
-import { AbstractStore } from '@/application/store/AbstractStore.ts';
 import type { AuthedUserDto } from '@/application/model/dto/AuthedUserDto.ts';
-import type { SystemGroupInfoVo } from '@/application/model/vo/SystemGroupInfoVo.ts';
+import type { DeptDto } from '@/application/model/dto/DeptDto.ts';
 import { Permission } from '@/framework/util/Security.ts';
-import { getDeptCode, setDeptCode } from '@/framework/util/MetaTag.ts';
+import { getMetaContent, setMetaContent } from '@/framework/util/MetaTag.ts';
 
+const APP_DEPT_CODE_META_NAME = 'app-dept-code';
 const anonymousUser: AuthedUserDto = {
   id: -1,
   nick: '匿名用户',
@@ -14,11 +14,28 @@ const anonymousUser: AuthedUserDto = {
   anonymous: true,
 };
 
-export class AuthStore extends AbstractStore {
+function getDeptCode(): string | null {
+  return getMetaContent(APP_DEPT_CODE_META_NAME);
+}
+
+function setDeptCode(code: string): void {
+  setMetaContent(APP_DEPT_CODE_META_NAME, code);
+}
+
+export class AuthStore  {
   public user: AuthedUserDto = anonymousUser;
   public deptCode: string | null = null;
   public deptScope: string[] = [];
-  public accessibleSystemGroupList: SystemGroupInfoVo[] = [];
+  public deptList: DeptDto[] = [];
+  public isLoading = false;
+
+  startLoading() {
+    this.isLoading = true;
+  }
+
+  finishLoading() {
+    this.isLoading = false;
+  }
 
   public hasPermission(permission: Permission) {
     return this.user.permissions?.includes(permission.code) ?? false;
@@ -36,9 +53,9 @@ export class AuthStore extends AbstractStore {
     return this.user.avatar;
   }
 
-  get displaySystemGroupName() {
-    const currentGroup = this.accessibleSystemGroupList.find(g => g.code === this.deptCode);
-    return currentGroup?.name || '未知组织';
+  get displayDeptName() {
+    const currentDept = this.deptList.find(g => g.code === this.deptCode);
+    return currentDept?.name || '未知组织';
   }
 
   get userId(): number | null {
@@ -53,7 +70,7 @@ export class AuthStore extends AbstractStore {
     try {
       this.startLoading();
       this.user = await authApi.current();
-      await this.loadAccessibleSystemGroupList();
+      await this.loadDeptList();
       this.initDeptCode();
     } finally {
       this.finishLoading();
@@ -79,18 +96,18 @@ export class AuthStore extends AbstractStore {
     }
   }
 
-  async loadAccessibleSystemGroupList() {
+  async loadDeptList() {
     try {
-      this.accessibleSystemGroupList = await authApi.getAccessibleSystemGroupList();
+      this.deptList = await authApi.listDepts();
     } catch (e) {
-      this.accessibleSystemGroupList = [];
+      this.deptList = [];
     }
   }
 
-  async switchIdentity(deptCode: string) {
+  async switchDept(deptCode: string) {
     try {
       this.startLoading();
-      await authApi.switchIdentity(deptCode);
+      await authApi.switchDept(deptCode);
       this.deptCode = deptCode;
       setDeptCode(deptCode);
     } finally {
@@ -114,7 +131,7 @@ export class AuthStore extends AbstractStore {
       this.user = anonymousUser;
       this.deptCode = null;
       this.deptScope = [];
-      this.accessibleSystemGroupList = [];
+      this.deptList = [];
       setDeptCode('');
     } finally {
       this.finishLoading();

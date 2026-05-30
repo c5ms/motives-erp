@@ -1,10 +1,10 @@
 package com.motiveschina.erp.application.converter;
 
-import com.motiveschina.erp.application.model.dto.ProductionMaterialRequestDto;
+import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
 import com.motiveschina.erp.application.model.dto.ProductionMaterialReturnDto;
 import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialRequest;
+import com.motiveschina.erp.domain.material.request.MaterialRequest;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
@@ -53,9 +53,9 @@ public class ProductionMaterialReturnConverter {
         return dto;
     }
 
-    public ProductionMaterialRequestDto toRequestDto(ProductionMaterialRequest request) {
+    public MaterialRequestDto toRequestDto(MaterialRequest request) {
         if (request == null) return null;
-        return new ProductionMaterialRequestDto()
+        return new MaterialRequestDto()
             .setId(request.getId())
             .setMaterialId(request.getMaterial() != null ? request.getMaterial().getId() : null)
             .setMaterial(Optional.ofNullable(request.getMaterial()).map(m -> modelMapper.map(m, MaterialVo.class)).orElse(null))
@@ -67,7 +67,6 @@ public class ProductionMaterialReturnConverter {
             .setActualConsumeQty(request.getActualConsumeQty())
             .setBusinessRemark(request.getBusinessRemark())
             .setFactoryRemark(request.getFactoryRemark())
-            .setPurpose(request.getBulkMaterial() != null ? request.getBulkMaterial().getPurpose() : 
-                       (request.getVasBomItem() != null ? request.getVasBomItem().getPurpose() : null));
+            .setPurpose(request.getBulkMaterial() != null ? request.getBulkMaterial().getPurpose() : null);
     }
 }

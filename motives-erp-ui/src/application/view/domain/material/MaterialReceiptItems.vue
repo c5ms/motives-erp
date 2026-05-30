@@ -32,7 +32,7 @@
       </el-table-column>
       <el-table-column label="款式编号" prop="item.style.styleNo" width="80" />
       <el-table-column label="收料工厂" prop="item.receiveFactory.shortName" width="70" />
-      <el-table-column label="采购需求" prop="item.productionMaterialRequest.purchaseDemandQty" width="80" align="right" :formatter="appGridFormatter.number(2)" />
+      <el-table-column label="采购需求" prop="item.materialRequest.demandQty" width="80" align="right" :formatter="appGridFormatter.number(2)" />
       <el-table-column label="预计数量" width="100" align="right" class-name="editable-column">
         <template #default="{ row }">
           <div class="bg-sky-50 h-full flex items-center justify-end">
@@ -62,8 +62,6 @@
       <el-table-column :label="settlementLabel('结算数量')" prop="item.settledQty" width="110" align="right" :formatter="appGridFormatter.number(2)" />
       <el-table-column :label="settlementLabel('结算单价')" prop="item.settledUnitPrice" width="110" align="right" :formatter="appGridFormatter.money(currency, 2)" />
       <el-table-column :label="settlementLabel('结算金额')" prop="item.settledAmount" width="110" align="right" :formatter="appGridFormatter.money(currency, 2)" />
-      <el-table-column label="出运状态" prop="item.shipmentProgress" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.ShipmentProgress)"/>
-      <el-table-column label="报关状态" prop="item.customsProgress" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.CustomsProgress)"/>
       <el-table-column label="备注" min-width="150" class-name="editable-column">
         <template #default="{ row }">
           <div class="bg-sky-50 h-full flex items-center">

@@ -13,12 +13,11 @@ import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderItemRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentItem;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentRepository;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
-import com.motiveschina.erp.domain.shipment.order.ShipmentOrderRepository;
-import com.motiveschina.erp.domain.production.schedule.ProductionScheduleItemRepository;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipmentItem;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipmentStatus;
+import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleStatus;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
@@ -46,11 +45,10 @@ public class BulkShipmentService {
     private final BulkOrderRepository bulkOrderRepository;
     private final BulkOrderItemRepository bulkOrderItemRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
-    private final ProductionScheduleItemRepository productionScheduleItemRepository;
     private final BulkShipmentConverter bulkShipmentConverter;
     private final ProductionScheduleConverter productionScheduleConverter;
     private final ShipmentValidator shipmentValidator;
-    private final ShipmentOrderRepository shipmentOrderRepository;
+    private final ExportOrderRepository shipmentOrderRepository;
     private final ProductionManager productionManager;
 
     @Transactional(rollbackFor = Exception.class)
@@ -184,15 +182,15 @@ public class BulkShipmentService {
     @Transactional(rollbackFor = Exception.class)
     public void revoke(Long id) {
         BulkShipment shipment = bulkShipmentRepository.require(id);
-        Long shipmentOrderId = shipment.getShipmentOrderId();
+        Long exportOrderId = shipment.getExportOrderId();
         shipment.revoke();
         bulkShipmentRepository.save(shipment);
 
         productionManager.recalculateDeliveredQuantity(shipment.getProductionSchedule());
 
-        if (shipmentOrderId != null) {
-            var request = shipmentOrderRepository.require(shipmentOrderId);
-            var added = bulkShipmentRepository.findByShipmentOrderId(shipmentOrderId);
+        if (exportOrderId != null) {
+            var request = shipmentOrderRepository.require(exportOrderId);
+            var added = bulkShipmentRepository.findByExportOrderId(exportOrderId);
             request.update(added);
             shipmentOrderRepository.save(request);
         }

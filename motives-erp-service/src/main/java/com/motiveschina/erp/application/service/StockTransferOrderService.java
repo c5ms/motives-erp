@@ -7,14 +7,13 @@ import com.motiveschina.erp.application.model.dto.MaterialTransferScheduleDto;
 import com.motiveschina.erp.application.model.dto.StockTransferOrderDto;
 import com.motiveschina.erp.application.model.query.StockTransferOrderQuery;
 import com.motiveschina.erp.application.infra.ServiceUtils;
-import com.motiveschina.erp.application.manager.ProductionManager;
+import com.motiveschina.erp.application.manager.MaterialCalculator;
 import com.motiveschina.erp.application.manager.StockManager;
 import com.motiveschina.erp.domain.inventory.transfer.StockTransferOrder;
 import com.motiveschina.erp.domain.inventory.transfer.StockTransferOrderRepository;
 import com.motiveschina.erp.domain.inventory.transfer.StockTransferOrderStatus;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleRepository;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferScheduleStatus;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.framework.core.Specifications;
@@ -36,12 +35,11 @@ public class StockTransferOrderService {
 
     private final StockTransferOrderRepository stockTransferOrderRepository;
     private final MaterialTransferScheduleRepository materialTransferScheduleRepository;
-    private final ProductionMaterialRequestRepository productionMaterialRequestRepository;
     private final FactoryRepository factoryRepository;
     private final StockTransferOrderConverter stockTransferOrderConverter;
     private final MaterialTransferScheduleConverter materialTransferScheduleConverter;
     private final StockManager stockManager;
-    private final ProductionManager productionManager;
+    private final MaterialCalculator materialCalculator;
 
     @Transactional(readOnly = true)
     public Page<StockTransferOrderDto> query(StockTransferOrderQuery query, Pageable pageable) {
@@ -148,7 +146,7 @@ public class StockTransferOrderService {
         AssertionUtils.must(!schedules.isEmpty(), "请先添加调拨明细再提交");
 
         for (var schedule : schedules) {
-            AssertionUtils.must(schedule.getProductionMaterialRequest() != null,
+            AssertionUtils.must(schedule.getRequest() != null,
                 "调拨计划 #" + schedule.getId() + " 未分配产线物料需求，请先分配");
         }
 
@@ -160,7 +158,7 @@ public class StockTransferOrderService {
         order.setStatus(StockTransferOrderStatus.EFFECTIVE);
         stockTransferOrderRepository.save(order);
 
-        productionManager.syncMaterialRequestReceivedQty(order);
+        materialCalculator.syncMaterialRequestReceivedQty(order);
 
         return stockTransferOrderConverter.toDto(order);
     }
@@ -180,7 +178,7 @@ public class StockTransferOrderService {
         order.setStatus(StockTransferOrderStatus.REVOKED);
         stockTransferOrderRepository.save(order);
 
-        productionManager.syncMaterialRequestReceivedQty(order);
+        materialCalculator.syncMaterialRequestReceivedQty(order);
 
         return stockTransferOrderConverter.toDto(order);
     }

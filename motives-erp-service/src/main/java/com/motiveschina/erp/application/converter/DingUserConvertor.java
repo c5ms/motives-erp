@@ -1,19 +1,19 @@
 package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.DingUserDto;
-import com.motiveschina.erp.application.model.vo.SystemGroupVo;
-import com.motiveschina.erp.domain.sys.group.SystemGroup;
-import com.motiveschina.erp.domain.sys.group.SystemGroupRepository;
-import com.motiveschina.erp.domain.sys.group.UserSystemGroup;
-import com.motiveschina.erp.domain.sys.group.UserSystemGroupRepository;
-import com.motiveschina.erp.domain.sys.user.identity.DingDept;
-import com.motiveschina.erp.domain.sys.user.identity.DingDeptRepository;
-import com.motiveschina.erp.domain.sys.user.identity.DingUser;
-import com.motiveschina.erp.domain.sys.user.identity.DingUserRepository;
-import com.motiveschina.erp.domain.sys.user.permission.UserRole;
-import com.motiveschina.erp.domain.sys.user.permission.UserRoleRepository;
-import com.motiveschina.erp.domain.sys.user.position.UserPurchaseResponsibility;
-import com.motiveschina.erp.domain.sys.user.position.UserPurchaseResponsibilityRepository;
+import com.motiveschina.erp.application.model.vo.DeptVo;
+import com.motiveschina.erp.domain.sys.user.Dept;
+import com.motiveschina.erp.domain.sys.user.DeptRepository;
+import com.motiveschina.erp.domain.sys.user.UserDept;
+import com.motiveschina.erp.domain.sys.user.UserDeptRepository;
+import com.motiveschina.erp.domain.sys.user.DingDept;
+import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
+import com.motiveschina.erp.domain.sys.user.DingUser;
+import com.motiveschina.erp.domain.sys.user.DingUserRepository;
+import com.motiveschina.erp.domain.sys.permission.UserRole;
+import com.motiveschina.erp.domain.sys.permission.UserRoleRepository;
+import com.motiveschina.erp.domain.sys.position.UserPurchaseResponsibility;
+import com.motiveschina.erp.domain.sys.position.UserPurchaseResponsibilityRepository;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.modelmapper.ModelMapper;
@@ -34,8 +34,8 @@ public class DingUserConvertor {
     private final DingUserRepository dingUserRepository;
     private final UserRoleRepository userRoleRepository;
     private final UserPurchaseResponsibilityRepository userPurchaseResponsibilityRepository;
-    private final UserSystemGroupRepository userSystemGroupRepository;
-    private final SystemGroupRepository systemGroupRepository;
+    private final UserDeptRepository userDeptRepository;
+    private final DeptRepository deptRepository;
     private final ModelMapper modelMapper;
 
     public Optional<DingUserDto> toDto(String userid) {
@@ -46,35 +46,23 @@ public class DingUserConvertor {
     public DingUserDto toDto(DingUser dingUser) {
         if (dingUser == null) return null;
         var dept = dingDeptRepository.findByDeptId(dingUser.getDeptId());
-        var userSystemGroups = userSystemGroupRepository.findByUserId(dingUser.getId());
+        var userDepts = userDeptRepository.findByUserId(dingUser.getId());
 
-        var systemGroups = userSystemGroups.stream()
-            .map(UserSystemGroup::getSystemGroupId)
-            .map(systemGroupRepository::findById)
+        var depts = userDepts.stream()
+            .map(UserDept::getDeptId)
+            .map(deptRepository::findById)
             .filter(Optional::isPresent)
             .map(Optional::get)
-            .map(this::toSystemGroupVo)
+            .map(this::toDeptVo)
             .collect(Collectors.toList());
 
-        var systemGroupIds = userSystemGroups.stream()
-            .map(UserSystemGroup::getSystemGroupId)
+        var deptIds = userDepts.stream()
+            .map(UserDept::getDeptId)
             .collect(Collectors.toList());
 
-        var systemGroupNames = systemGroups.stream()
-            .map(SystemGroupVo::getName)
+        var deptNames = depts.stream()
+            .map(DeptVo::getName)
             .collect(Collectors.joining(", "));
-
-        var validFrom = userSystemGroups.stream()
-            .map(UserSystemGroup::getValidFrom)
-            .filter(java.util.Objects::nonNull)
-            .findFirst()
-            .orElse(null);
-
-        var validTo = userSystemGroups.stream()
-            .map(UserSystemGroup::getValidTo)
-            .filter(java.util.Objects::nonNull)
-            .findFirst()
-            .orElse(null);
 
         return new DingUserDto()
             .setUserId(dingUser.getUserId())
@@ -92,14 +80,12 @@ public class DingUserConvertor {
             .setLastLoginTime(dingUser.getLastLoginTime())
             .setRoleIds(userRoleRepository.findByUserId(dingUser.getId()).stream().map(UserRole::getRoleId).toList())
             .setPurchasePositionIds(userPurchaseResponsibilityRepository.findByUserId(dingUser.getId()).stream().map(UserPurchaseResponsibility::getPositionId).toList())
-            .setSystemGroupIds(systemGroupIds)
-            .setSystemGroups(systemGroups)
-            .setSystemGroupNames(systemGroupNames)
-            .setSystemGroupValidFrom(validFrom)
-            .setSystemGroupValidTo(validTo);
+            .setDeptIds(deptIds)
+            .setDepts(depts)
+            .setDeptNames(deptNames);
     }
 
-    private SystemGroupVo toSystemGroupVo(SystemGroup entity) {
-        return modelMapper.map(entity, SystemGroupVo.class);
+    private DeptVo toDeptVo(Dept entity) {
+        return modelMapper.map(entity, DeptVo.class);
     }
 }

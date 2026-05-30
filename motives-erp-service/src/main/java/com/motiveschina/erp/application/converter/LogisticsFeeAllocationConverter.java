@@ -1,10 +1,10 @@
 package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.LogisticsFeeAllocationDto;
-import com.motiveschina.erp.domain.shipment.logistics.LogisticsFee;
-import com.motiveschina.erp.domain.shipment.logistics.LogisticsFeeAllocation;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
-import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
+import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
+import com.motiveschina.erp.domain.shipment.logistics.ShipmentFee;
+import com.motiveschina.erp.domain.shipment.logistics.ShipmentFeeAllocation;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -12,19 +12,19 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class LogisticsFeeAllocationConverter {
 
-    public LogisticsFeeAllocationDto toDto(LogisticsFeeAllocation entity) {
+    public LogisticsFeeAllocationDto toDto(ShipmentFeeAllocation entity) {
         if (entity == null) return null;
 
         var dto = new LogisticsFeeAllocationDto();
         dto.setId(entity.getId());
-        dto.setLogisticsAcceptanceId(entity.getLogisticsAcceptanceId());
-        dto.setLogisticsFeeId(entity.getLogisticsFeeId());
+        dto.setLogisticsAcceptanceId(entity.getShipmentOrderId());
+        dto.setLogisticsFeeId(entity.getShipmentFeeId());
         dto.setBulkShipmentId(entity.getBulkShipmentId());
         dto.setMaterialShipmentId(entity.getMaterialShipmentId());
         dto.setCurrency(entity.getCurrency());
         dto.setAllocatedAmount(entity.getAllocatedAmount());
 
-        LogisticsFee fee = entity.getLogisticsFee();
+        ShipmentFee fee = entity.getShipmentFee();
         if (fee != null) {
             dto.setFeeType(fee.getFeeType());
             if (fee.getForwarder() != null) {

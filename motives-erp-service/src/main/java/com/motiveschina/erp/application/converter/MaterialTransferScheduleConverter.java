@@ -5,7 +5,7 @@ import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.purchase.request.PurchaseRequestRepository;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferSchedule;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
+import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
@@ -18,7 +18,7 @@ public class MaterialTransferScheduleConverter {
 
     private final BulkOrderRepository bulkOrderRepository;
     private final PurchaseRequestRepository purchaseRequestRepository;
-    private final ProductionMaterialRequestRepository productionMaterialRequestRepository;
+    private final MaterialRequestRepository materialRequestRepository;
     private final ModelMapper modelMapper;
 
     public MaterialTransferScheduleDto toDto(MaterialTransferSchedule transfer) {
@@ -33,7 +33,7 @@ public class MaterialTransferScheduleConverter {
             .setOriginalFactory(Optional.ofNullable(transfer.getOriginalFactory()).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null))
             .setReceiveFactory(Optional.ofNullable(transfer.getReceiveFactory()).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null))
             .setStockTransferOrder(Optional.ofNullable(transfer.getStockTransferOrder()).map(o -> modelMapper.map(o, StockTransferOrderVo.class)).orElse(null))
-            .setProductionMaterialRequestId(transfer.getProductionMaterialRequest() != null ? transfer.getProductionMaterialRequest().getId() : null)
-            .setProductionMaterialRequest(Optional.ofNullable(transfer.getProductionMaterialRequest()).map(p -> modelMapper.map(p, ProductionMaterialRequestVo.class)).orElse(null));
+            .setRequestId(transfer.getRequest() != null ? transfer.getRequest().getId() : null)
+            .setProductionMaterialRequest(Optional.ofNullable(transfer.getRequest()).map(p -> modelMapper.map(p, MaterialRequestVo.class)).orElse(null));
     }
 }

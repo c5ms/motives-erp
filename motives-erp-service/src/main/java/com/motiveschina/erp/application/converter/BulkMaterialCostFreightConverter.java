@@ -2,11 +2,9 @@ package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.BulkMaterialCostFreightDto;
 import com.motiveschina.erp.domain.bulk.cost.BulkFreightCost;
-import com.motiveschina.erp.domain.shipment.logistics.LogisticsAcceptance;
-import com.motiveschina.erp.domain.shipment.logistics.LogisticsAcceptanceRepository;
-import com.motiveschina.erp.domain.shipment.order.ShipmentOrder;
-import com.motiveschina.erp.domain.shipment.order.ShipmentOrderRepository;
-import com.motiveschina.erp.domain.material.shipment.MaterialShipment;
+import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
+import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
+import com.motiveschina.erp.domain.shipment.exp.ExportOrder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -16,8 +14,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class BulkMaterialCostFreightConverter {
 
-    private final ShipmentOrderRepository shipmentOrderRepository;
-    private final LogisticsAcceptanceRepository logisticsAcceptanceRepository;
+    private final ExportOrderRepository exportOrderRepository;
 
     public BulkMaterialCostFreightDto toDto(BulkFreightCost entity) {
         if (entity == null) return null;
@@ -39,19 +36,9 @@ public class BulkMaterialCostFreightConverter {
                 dto.setMaterialShipmentNo(shipment.getPurchaseOrder().getNo().toString());
             }
 
-            Long shipmentOrderId = shipment.getShipmentOrderId();
-            if (shipmentOrderId != null) {
-                Optional<ShipmentOrder> requestOpt = shipmentOrderRepository.findById(shipmentOrderId);
-                if (requestOpt.isPresent()) {
-                    ShipmentOrder shipmentOrder = requestOpt.get();
-                    Long logisticsAcceptanceId = shipmentOrder.getLogisticsAcceptanceId();
-                    if (logisticsAcceptanceId != null) {
-                        Optional<LogisticsAcceptance> bookingOpt = logisticsAcceptanceRepository.findById(logisticsAcceptanceId);
-                        if (bookingOpt.isPresent() && bookingOpt.get().getNo() != null) {
-                            dto.setLogisticsAcceptanceNo(bookingOpt.get().getNo().toString());
-                        }
-                    }
-                }
+            Long exportOrderId = shipment.getExportOrderId();
+            if (exportOrderId != null) {
+                Optional<ExportOrder> requestOpt = exportOrderRepository.findById(exportOrderId);
             }
 
             if (shipment.getMaterialBatch() != null && shipment.getMaterialBatch().getMaterialReceipt() != null) {

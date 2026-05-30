@@ -44,7 +44,7 @@ public class AvailableShipmentDto {
     @Schema(description = "走货数量")
     private Integer shipQuantity;
 
-    @Schema(description = "出运单价")
+    @Schema(description = "出口单价")
     private BigDecimal shippingUnitPrice;
 
     @Schema(description = "总价")

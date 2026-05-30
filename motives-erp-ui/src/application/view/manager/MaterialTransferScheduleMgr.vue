@@ -129,7 +129,7 @@ const handleCreateTransferOrder = (schedule: MaterialTransferScheduleDto) => {
     originalFactoryId: schedule.originalFactoryId ?? schedule.originalFactory?.id,
     receiveFactoryId: schedule.receiveFactoryId ?? schedule.receiveFactory?.id,
   });
-  router.push({ name: SystemPages.stock_transfer_order_mgr });
+  router.push({ name: SystemPages.StockTransferOrderMgr });
 };
 
 querySchedule();

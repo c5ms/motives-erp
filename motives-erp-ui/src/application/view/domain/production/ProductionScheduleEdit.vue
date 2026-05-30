@@ -68,21 +68,19 @@
             </el-descriptions>
 
             <div>
-              <div class="text-sm text-gray-500 mb-1">排产件数明细</div>
-              <el-table :data="scheduleDetail.data?.items || []" border size="small" max-height="200">
-                <el-table-column label="ID" prop="id" width="70" align="right" />
+              <div class="text-sm text-gray-500 mb-1">订单明细</div>
+              <el-table :data="bulkOrder?.items || []" border size="small" max-height="200">
                 <el-table-column label="颜色" prop="color" width="100">
                   <template #default="{ row }">{{ row.color || '-' }}</template>
                 </el-table-column>
                 <el-table-column label="尺码" prop="size" width="80">
                   <template #default="{ row }">{{ row.size || '-' }}</template>
                 </el-table-column>
-                <el-table-column label="订单数量" prop="orderQuantity" width="100" align="right" :formatter="appGridFormatter.number()" />
-                <el-table-column label="排产数量" prop="scheduleQty" width="100" align="right" :formatter="appGridFormatter.number()" />
+                <el-table-column label="订单数量" prop="totalQuantity" width="100" align="right" :formatter="appGridFormatter.number()" />
                 <el-table-column label="已交货" prop="deliveredQty" width="100" align="right" :formatter="appGridFormatter.number()" />
                 <el-table-column label="出运情况" min-width="120">
                   <template #default="{ row }">
-                    <progress-line :total="row.scheduleQty || 0" :value="row.deliveredQty || 0" />
+                    <progress-line :total="row.totalQuantity || 0" :value="row.deliveredQty || 0" />
                   </template>
                 </el-table-column>
               </el-table>
@@ -312,10 +310,12 @@ import type { FormInstance } from 'element-plus';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import productionScheduleApi from '@/application/api/productionScheduleApi.ts';
 import productionReportApi from '@/application/api/productionReportApi.ts';
-import productionMaterialRequestApi from '@/application/api/productionMaterialRequestApi.ts';
+import materialRequestApi from '@/application/api/materialRequestApi.ts';
+import bulkOrderApi from '@/application/api/bulkOrderApi.ts';
 import type { ProductionScheduleDto } from '@/application/model/dto/ProductionScheduleDto';
 import type { ProductionReportDto } from '@/application/model/dto/ProductionReportDto';
-import type { ProductionMaterialRequestDto } from '@/application/model/dto/ProductionMaterialRequestDto';
+import type { MaterialRequestDto } from '@/application/model/dto/MaterialRequestDto';
+import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto';
 import ProductionReportChart from './ProductionReportChart.vue';
 import BulkOrderLink from '@/application/view/support/link/BulkOrderLink.vue';
 import ProductionContractLink from '@/application/view/support/link/ProductionContractLink.vue';
@@ -332,7 +332,8 @@ const scheduleDetail = useDataDetail<ProductionScheduleDto>();
 const reportLoading = useLoading();
 const materialLoading = useLoading();
 const reports = ref<ProductionReportDto[]>([]);
-const materialRequests = ref<ProductionMaterialRequestDto[]>([]);
+const materialRequests = ref<MaterialRequestDto[]>([]);
+const bulkOrder = ref<BulkOrderDto | null>(null);
 const productionInfoFormRef = ref<FormInstance | null>(null);
 const reportFormRef = ref<FormInstance | null>(null);
 const reportEditor = useDataEditor<ProductionReportDto>();
@@ -352,6 +353,10 @@ const loadSchedule = async () => {
     scheduleDetail.startLoading();
     const data = await productionScheduleApi.getById(props.id);
     scheduleDetail.load(data);
+    if (data?.bulkOrderId) {
+      const bulkOrderData = await bulkOrderApi.getById(data.bulkOrderId);
+      bulkOrder.value = bulkOrderData;
+    }
   } finally {
     scheduleDetail.finishLoading();
   }
@@ -377,9 +382,9 @@ const loadMaterialRequests = async () => {
   }
 };
 
-const handleMarkReady = async (row: ProductionMaterialRequestDto, isReady: boolean) => {
-  try {
-    await productionMaterialRequestApi.markReady(row.id!, isReady);
+const handleMarkReady = async (row: MaterialRequestDto, isReady: boolean) => {
+    try {
+      await materialRequestApi.markReady(row.id!);
     Notifier.messageSuccess(isReady ? '已标记为齐料' : '已取消齐料标记');
     await loadMaterialRequests();
   } catch (e) {

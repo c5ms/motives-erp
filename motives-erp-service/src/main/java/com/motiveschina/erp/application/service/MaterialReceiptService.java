@@ -3,23 +3,23 @@ package com.motiveschina.erp.application.service;
 import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.application.converter.MaterialBatchConverter;
 import com.motiveschina.erp.application.converter.MaterialReceiptConverter;
-import com.motiveschina.erp.application.converter.ProductionMaterialRequestConverter;
+import com.motiveschina.erp.application.converter.MaterialRequestConverter;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.manager.ProductionManager;
+import com.motiveschina.erp.application.manager.MaterialCalculator;
 import com.motiveschina.erp.application.manager.PurchaseManager;
-import com.motiveschina.erp.application.manager.ReviewManager;
 import com.motiveschina.erp.application.manager.StockManager;
 import com.motiveschina.erp.application.model.command.*;
 import com.motiveschina.erp.application.model.dto.MaterialBatchDto;
 import com.motiveschina.erp.application.model.dto.MaterialReceiptDto;
-import com.motiveschina.erp.application.model.dto.ProductionMaterialRequestDto;
+import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
 import com.motiveschina.erp.application.model.query.MaterialReceiptQuery;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.*;
 import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlementFeeRepository;
 import com.motiveschina.erp.domain.material.receive.*;
-import com.motiveschina.erp.domain.material.shipment.MaterialShipmentRepository;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialRequestRepository;
+import com.motiveschina.erp.domain.shipment.exp.MaterialShipmentRepository;
+import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderEntryRepository;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderRepository;
@@ -49,22 +49,21 @@ import java.util.Optional;
 public class MaterialReceiptService {
 
     private final PurchaseManager purchaseManager;
-    private final ProductionManager productionManager;
+    private final MaterialCalculator materialCalculator;
     private final StockManager stockManager;
-    private final ReviewManager reviewManager;
 
     private final PurchaseOrderEntryRepository materialPurchaseContractEntryRepository;
     private final PurchaseOrderRepository materialPurchaseContractRepository;
     private final MaterialReceiptRepository materialReceiptRepository;
     private final PurchaseScheduleRepository materialPurchaseScheduleRepository;
     private final MaterialShipmentRepository materialShipmentRepository;
-    private final ProductionMaterialRequestRepository productionMaterialRequestRepository;
+    private final MaterialRequestRepository materialRequestRepository;
     private final PurchaseSettlementFeeRepository purchaseSettlementFeeRepository;
     private final FactoryRepository factoryRepository;
 
     private final MaterialReceiptConverter materialReceiptConverter;
     private final MaterialBatchConverter itemConverter;
-    private final ProductionMaterialRequestConverter productionMaterialRequestConverter;
+    private final MaterialRequestConverter materialRequestConverter;
 
     @Transactional(readOnly = true)
     public Page<MaterialReceiptDto> query(MaterialReceiptQuery query, Pageable pageable) {
@@ -150,7 +149,7 @@ public class MaterialReceiptService {
 
             // 规则：检查是否已出运
             var usedItem = receipt.getItems().stream().filter(item -> item.getMaterialShipment() != null).findFirst();
-            AssertionUtils.must(usedItem.isEmpty(), "物料批次已关联出运委托，不可删除");
+            AssertionUtils.must(usedItem.isEmpty(), "物料批次已关联出口单，不可删除");
         }
         materialReceiptRepository.delete(receipt);
     }
@@ -167,45 +166,24 @@ public class MaterialReceiptService {
             if (item.getPurchaseOrderEntry() != null && item.getPurchaseOrderEntry().isPrepareMaterial()) {
                 AssertionUtils.must(item.getReceiveFactory() != null, "备料物料必须指定收料工厂");
             } else {
-                AssertionUtils.must(item.getProductionMaterialRequest() != null, "大货物料必须关联产线需求");
+                AssertionUtils.must(item.getMaterialRequest() != null, "大货物料必须关联产线需求");
             }
         }
-        for (var item : receipt.getItems()) {
-            item.setCustomsProgress(CustomsProgress.NONE);
-            item.setShipmentProgress(ShipmentProgress.NONE);
-        }
-        reviewManager.startReview(receipt);
-        // 注意：不调用 stockManager.confirmMaterialReceipt，提交时不生成库存
-        purchaseManager.refreshContractReceiptTotals(receipt.getPurchaseOrder());
-
-        return materialReceiptConverter.toDto(receipt);
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public MaterialReceiptDto receive(Long id) {
-        var receipt = materialReceiptRepository.require(id);
-        // 规则：只有草稿或已生效状态可以收料
-        AssertionUtils.must(receipt.getStatus() == MaterialReceiptStatus.DRAFT || receipt.getStatus() == MaterialReceiptStatus.EFFECTIVE, "收料单状态无效");
-        // 规则：每个收料批次的入库数量必须大于 0
-        AssertionUtils.must(receipt.getItems().stream().allMatch(item -> item.getReceiveQty() != null && item.getReceiveQty().compareTo(BigDecimal.ZERO) > 0), "每个收料批次的入库数量必须大于 0");
-        receipt.setReceiveStatus(MaterialReceiveStatus.RECEIVED);
+        // 1. 设置批次收料数量和状态
         receipt.getItems().forEach(item -> {
-            item.setReceiveStatus(MaterialReceiveStatus.RECEIVED);
-            // 规则：从NONE状态直接入库，标记为NA（不需要出运和报关）
-            if (item.getShipmentProgress() == ShipmentProgress.NONE) {
-                item.setShipmentProgress(ShipmentProgress.NA);
-            }
-            if (item.getCustomsProgress() == CustomsProgress.NONE) {
-                item.setCustomsProgress(CustomsProgress.NA);
-            }
+            item.setReceiveQty(item.getExpectedQty());
+            item.setStatus(MaterialBatchStatus.RECEIVED);
         });
+        // 2. 更新收料单状态
+        receipt.setStatus(MaterialReceiptStatus.EFFECTIVE);
         materialReceiptRepository.saveAndFlush(receipt);
-        // 规则：收料时生成库存
+        // 3. 生成库存
         stockManager.confirmMaterialReceipt(receipt);
-        // 同步产线需求已收料数量
-        productionManager.syncMaterialRequestReceivedQty(receipt);
-        // 刷新采购单收料汇总
+        // 4. 同步产线需求已收料数量
+        materialCalculator.syncMaterialRequestReceivedQty(receipt);
+        // 5. 刷新采购单收料汇总
         purchaseManager.refreshContractReceiptTotals(receipt.getPurchaseOrder());
+
         return materialReceiptConverter.toDto(receipt);
     }
 
@@ -213,36 +191,32 @@ public class MaterialReceiptService {
     public MaterialReceiptDto revoke(Long id) {
         var receipt = materialReceiptRepository.require(id);
 
-        // 规则：已入库先撤销入库
-        if (receipt.getReceiveStatus() == MaterialReceiveStatus.RECEIVED) {
-            // 规则：检查是否已结算
-            AssertionUtils.mustNull(receipt.getPurchaseSettlement(), "收料单已结算，不可撤销");
+        // 规则：只有已生效状态可以撤销
+        AssertionUtils.must(receipt.getStatus() == MaterialReceiptStatus.EFFECTIVE, "只有已生效状态的收料单可以撤销");
 
-            // 规则：检查是否已开票
-            if (receipt.getItems() != null && !receipt.getItems().isEmpty()) {
-                var invoicedItem = receipt.getItems().stream()
-                    .filter(item -> item.getInvoiceProgress() != InvoiceProgress.NONE)
-                    .findFirst();
-                AssertionUtils.must(invoicedItem.isEmpty(), "物料批次已开票，不可撤销");
-            }
+        // 规则：检查是否已结算
+        AssertionUtils.mustNull(receipt.getPurchaseSettlement(), "收料单已结算，不可撤销");
 
-            stockManager.cancelMaterialReceipt(receipt);
-            receipt.setReceiveStatus(MaterialReceiveStatus.PENDING);
-            receipt.getItems().forEach(item -> {
-                item.setReceiveStatus(MaterialReceiveStatus.PENDING);
-            });
-        } else if (receipt.getStatus() == MaterialReceiptStatus.EFFECTIVE) {
-            // 规则：出运中的批次禁止撤销
-            AssertionUtils.must(receipt.getItems().stream().noneMatch(item -> Objects.nonNull(item.getMaterialShipment())), "物料批次已出运，不可撤销");
-            receipt.setStatus(MaterialReceiptStatus.CANCELED);
-        } else {
-            AssertionUtils.must(false, "收料单状态无效，不可撤销");
+        // 规则：检查是否已开票
+        if (receipt.getItems() != null && !receipt.getItems().isEmpty()) {
+            var invoicedItem = receipt.getItems().stream()
+                .filter(item -> item.getInvoiceProgress() != InvoiceProgress.NONE)
+                .findFirst();
+            AssertionUtils.must(invoicedItem.isEmpty(), "物料批次已开票，不可撤销");
         }
 
-//        materialReceiptRepository.saveAndFlush(receipt);
-        reviewManager.revokeReview(receipt);
+        // 规则：出运中的批次禁止撤销
+        AssertionUtils.must(receipt.getItems().stream().noneMatch(item -> Objects.nonNull(item.getMaterialShipment())), "物料批次已出运，不可撤销");
+
+        stockManager.cancelMaterialReceipt(receipt);
+        receipt.getItems().forEach(item -> {
+            item.setStatus(MaterialBatchStatus.PENDING);
+        });
+        receipt.setStatus(MaterialReceiptStatus.CANCELED);
+
+        materialReceiptRepository.saveAndFlush(receipt);
         purchaseManager.refreshContractReceiptTotals(receipt.getPurchaseOrder());
-        productionManager.syncMaterialRequestReceivedQty(receipt);
+        materialCalculator.syncMaterialRequestReceivedQty(receipt);
 
         return materialReceiptConverter.toDto(receipt);
     }
@@ -253,23 +227,22 @@ public class MaterialReceiptService {
         var purchaseOrderEntry = materialPurchaseContractEntryRepository.require(command.getPurchaseOrderEntryId());
 
         for (var item : command.getItems()) {
-            var productionMaterialRequest = productionMaterialRequestRepository.require(item.getProductionMaterialRequestId(), "生产物料需求不存在");
+            var materialRequest = materialRequestRepository.require(item.getProductionMaterialRequestId(), "生产物料需求不存在");
 
             var batch = new MaterialBatch();
             batch.setMaterialReceipt(receipt);
             batch.setPurchaseOrderEntry(purchaseOrderEntry);
-            batch.setProductionMaterialRequest(productionMaterialRequest);
-            batch.setVasBom(productionMaterialRequest.getVasBom());
-            batch.setVasBomItem(productionMaterialRequest.getVasBomItem());
-            batch.setBulkBom(productionMaterialRequest.getBulkBom());
-            batch.setBulkMaterial(productionMaterialRequest.getBulkMaterial());
-            batch.setBulkOrder(productionMaterialRequest.getBulkOrder());
-            batch.setProductionSchedule(productionMaterialRequest.getProductionSchedule());
-            batch.setReceiveFactory(productionMaterialRequest.getFactory());
-            batch.setCustomer(productionMaterialRequest.getCustomer());
-            batch.setStyle(productionMaterialRequest.getStyle());
-            batch.setMaterial(productionMaterialRequest.getMaterial());
-            batch.setSupplier(productionMaterialRequest.getSupplier());
+            batch.setMaterialRequest(materialRequest);
+            batch.setVasBom(materialRequest.getVasBom());
+            batch.setBulkBom(materialRequest.getBulkBom());
+            batch.setBulkMaterial(materialRequest.getBulkMaterial());
+            batch.setBulkOrder(materialRequest.getBulkOrder());
+            batch.setProductionSchedule(materialRequest.getProductionSchedule());
+            batch.setReceiveFactory(materialRequest.getFactory());
+            batch.setCustomer(materialRequest.getCustomer());
+            batch.setStyle(materialRequest.getStyle());
+            batch.setMaterial(materialRequest.getMaterial());
+            batch.setSupplier(materialRequest.getSupplier());
             batch.setCompany(purchaseOrderEntry.getPurchaseOrder().getCompany());
             batch.setPurchaseCurrency(purchaseOrderEntry.getCurrency());
             batch.setPurchaseTaxRate(purchaseOrderEntry.getPurchaseOrder().getTaxRate());
@@ -278,7 +251,7 @@ public class MaterialReceiptService {
             var expectedQty = item.getExpectedQty() != null ? item.getExpectedQty() : BigDecimal.ZERO;
             batch.setExpectedQty(expectedQty);
             // 公式：基本单位单价 = 采购单位单价 / 换算率
-            var conversionRate = productionMaterialRequest.getMaterial().getConversionRate();
+            var conversionRate = materialRequest.getMaterial().getConversionRate();
             // 规则：换算率为空或0时，使用默认值1（不换算）
             if (conversionRate == null || conversionRate.compareTo(BigDecimal.ZERO) == 0) {
                 conversionRate = BigDecimal.ONE;
@@ -343,7 +316,7 @@ public class MaterialReceiptService {
     public MaterialReceiptDto removeBatch(Long receiptId, Long batchId) {
         var receipt = materialReceiptRepository.require(receiptId);
         AssertionUtils.must(receipt.getSettlementProgress() != SettlementProgress.COMPLETED, "收料单已结算，不可移除条目");
-        AssertionUtils.must(!materialShipmentRepository.existsByMaterialBatch_Id(batchId), "物料批次已关联出运单，不可移除");
+        AssertionUtils.must(!materialShipmentRepository.existsByMaterialBatch_Id(batchId), "物料批次已关联出口单，不可移除");
         purchaseSettlementFeeRepository.deleteByMaterialBatch_Id(batchId);
         receipt.removeItem(batchId);
         var saved = materialReceiptRepository.save(receipt);
@@ -378,26 +351,20 @@ public class MaterialReceiptService {
     }
 
     @Transactional(readOnly = true)
-    public List<ProductionMaterialRequestDto> listAvailableProductionMaterialRequests(Long purchaseOrderEntryId) {
+    public List<MaterialRequestDto> listAvailableProductionMaterialRequests(Long purchaseOrderEntryId) {
         var schedules = materialPurchaseScheduleRepository.findByPurchaseOrderEntryId(purchaseOrderEntryId);
-
-        var bulkMaterialIds = schedules.stream()
-            .map(s -> s.getBulkMaterial().getId())
-            .distinct()
-            .toList();
-
-        var bulkOrderIds = schedules.stream()
-            .map(s -> s.getBulkOrder().getId())
-            .distinct()
-            .toList();
-
-        if (bulkMaterialIds.isEmpty() || bulkOrderIds.isEmpty()) {
+        if (schedules.isEmpty()) {
             return List.of();
         }
 
-        var requests = productionMaterialRequestRepository.findByBulkMaterialIdInAndBulkOrderIds(
-            bulkMaterialIds, bulkOrderIds);
-        return productionMaterialRequestConverter.toDtoList(requests);
+        var requests = schedules.stream()
+            .map(s -> s.getRequest())
+            .filter(Objects::nonNull)
+            .filter(r -> r.getIsReady() == null || !r.getIsReady())
+            .distinct()
+            .toList();
+
+        return materialRequestConverter.toDtoList(requests);
     }
 
     @Transactional(rollbackFor = Exception.class)

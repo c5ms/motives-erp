@@ -2,7 +2,7 @@
  * Meta 标签操作工具
  */
 
-const APP_DEPT_CODE_META_NAME = 'app-dept-code';
+
 
 /**
  * 获取 meta 标签内容
@@ -22,23 +22,3 @@ export function setMetaContent(name: string, content: string): void {
   }
 }
 
-/**
- * 获取部门代码
- */
-export function getDeptCode(): string | null {
-  return getMetaContent(APP_DEPT_CODE_META_NAME);
-}
-
-/**
- * 设置部门代码
- */
-export function setDeptCode(code: string): void {
-  setMetaContent(APP_DEPT_CODE_META_NAME, code);
-}
-
-export default {
-  getMetaContent,
-  setMetaContent,
-  getDeptCode,
-  setDeptCode,
-};

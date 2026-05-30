@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.command.CreateProductionMaterialReturnCommand;
-import com.motiveschina.erp.application.model.dto.ProductionMaterialRequestDto;
+import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
 import com.motiveschina.erp.application.model.dto.ProductionMaterialReturnDto;
 import com.motiveschina.erp.application.model.query.ProductionMaterialReturnQuery;
 import com.motiveschina.erp.application.service.ProductionMaterialReturnService;
@@ -36,7 +36,7 @@ public class ProductionMaterialReturnController {
 
     @Operation(summary = "获取核料明细")
     @GetMapping("productionMaterialReturn.getRequests")
-    public List<ProductionMaterialRequestDto> getRequests(@Parameter(description = "核料单ID") @RequestParam Long returnId) {
+    public List<MaterialRequestDto> getRequests(@Parameter(description = "核料单ID") @RequestParam Long returnId) {
         return productionMaterialReturnService.getRequests(returnId);
     }
 
@@ -66,7 +66,7 @@ public class ProductionMaterialReturnController {
     @PostMapping("productionMaterialReturn.updateItems")
     @Transactional(rollbackFor = Exception.class)
     public ProductionMaterialReturnDto updateItems(@Parameter(description = "核料单ID") @RequestParam Long id,
-                                                   @Valid @RequestBody List<ProductionMaterialRequestDto> itemDtos) {
+                                                   @Valid @RequestBody List<MaterialRequestDto> itemDtos) {
         return productionMaterialReturnService.updateItems(id, itemDtos);
     }
 

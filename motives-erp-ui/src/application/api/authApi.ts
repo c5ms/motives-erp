@@ -2,7 +2,7 @@ import client from '@/framework/util/apiClient.ts';
 import type { LoginResult } from '@/application/model/dto/LoginResult.ts';
 import type { DIngLoginSettingDto } from '@/application/model/dto/DIngLoginSettingDto.ts';
 import type { AuthedUserDto } from '@/application/model/dto/AuthedUserDto.ts';
-import type { SystemGroupInfoVo } from '@/application/model/vo/SystemGroupInfoVo.ts';
+import type { DeptDto } from '@/application/model/dto/DeptDto.ts';
 
 export default {
   loginByDingDing(authCode: string) {
@@ -22,16 +22,11 @@ export default {
     return client.get<AuthedUserDto>('auth.current');
   },
 
-  getAccessibleSystemGroupList() {
-    return client.get<SystemGroupInfoVo[]>('auth.getAccessibleSystemGroupList');
+  listDepts() {
+    return client.get<DeptDto[]>('auth.listDepts');
   },
 
-  switchIdentity(deptCode: string) {
-    return client.post<SystemGroupInfoVo>(`auth.switchIdentity?deptCode=${deptCode}`);
-  },
-
-  getCurrentSystemGroup(deptCode?: string) {
-    const url = deptCode ? `auth.getCurrentSystemGroup?deptCode=${deptCode}` : 'auth.getCurrentSystemGroup';
-    return client.get<SystemGroupInfoVo>(url);
+  switchDept(deptCode: string) {
+    return client.post<DeptDto>(`auth.switchDept?deptCode=${deptCode}`);
   },
 };

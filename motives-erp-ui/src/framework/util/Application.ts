@@ -98,9 +98,9 @@ export class Application {
     const routes: RouteRecordRaw[] = [];
 
     const processMenu = (parent: Menu, menu: Menu) => {
-      if (menu.path && menu.component) {
+      if (menu.name && menu.component) {
         routes.push({
-          path: menu.path,
+          path: '/' + menu.name,
           name: menu.name,
           props: true,
           component: menu.component,
@@ -111,21 +111,6 @@ export class Application {
             icon: menu.icon,
           },
         });
-
-        if (menu.detailPath && menu.detailComponent) {
-          routes.push({
-            path: menu.detailPath,
-            name: menu.detailPath.replace('/', ''),
-            props: true,
-            component: menu.detailComponent,
-            meta: {
-              menu: menu,
-              group: parent.label,
-              title: menu.label + '详情',
-              icon: menu.icon,
-            },
-          });
-        }
 
         if (menu.children) {
           menu.children.forEach(child => processMenu(menu, child));

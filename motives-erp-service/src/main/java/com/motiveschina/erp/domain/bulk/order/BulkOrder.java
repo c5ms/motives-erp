@@ -6,6 +6,7 @@ import com.motiveschina.erp.domain.bulk.budget.BulkBudgetItem;
 import com.motiveschina.erp.domain.bulk.quotation.BulkQuotation;
 import com.motiveschina.erp.domain.bulk.vas.VasBom;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.core.model.BudgetProgress;
 import com.motiveschina.erp.domain.core.model.QuotationProgress;
 import com.motiveschina.erp.domain.core.no.OrderNo;
@@ -101,6 +102,11 @@ public class BulkOrder extends AbstractDomainRoot {
     @JoinColumn(name = "budget_item_id")
     private BulkBudgetItem budgetItem;
 
+    // 生产排期
+    @OneToOne
+    @JoinColumn(name = "production_schedule_id")
+    private ProductionSchedule productionSchedule;
+
     // 预算进度
     @Enumerated(EnumType.STRING)
     @Column(name = "budget_progress", length = 20)
@@ -155,6 +161,11 @@ public class BulkOrder extends AbstractDomainRoot {
     @JoinColumn(name = "factory_id")
     private Factory takingFactory;
 
+    // 生产工厂（排产确认后从 ProductionSchedule.factory 同步）
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "production_factory_id")
+    private Factory productionFactory;
+
     // 订单状态
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
@@ -167,14 +178,6 @@ public class BulkOrder extends AbstractDomainRoot {
     // 大货件数总数(根据订单明细自动计算)
     @Column(name = "total_quantity")
     private Integer totalOrderQuantity = 0;
-
-    // 已排产数量（排除已调厂状态）
-    @Column(name = "scheduled_qty")
-    private Integer scheduledQty = 0;
-
-    // 未排产数量
-    @Column(name = "unscheduled_qty")
-    private Integer unscheduledQty = 0;
 
     // 备注
     @Column(name = "remark", length = 500)
@@ -224,16 +227,6 @@ public class BulkOrder extends AbstractDomainRoot {
 
     public boolean isDelivered() {
         return this.status == BulkOrderStatus.DELIVERED;
-    }
-
-    /**
-     * 汇总所有 SKU 的已排产数量
-     */
-    public void updateScheduleProgress() {
-        this.scheduledQty = this.items.stream()
-            .mapToInt(item -> item.getScheduledQty() != null ? item.getScheduledQty() : 0)
-            .sum();
-        this.unscheduledQty = this.totalOrderQuantity - this.scheduledQty;
     }
 
 }

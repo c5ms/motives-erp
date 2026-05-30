@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.*;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipmentStatus;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipmentStatus;
 import com.motiveschina.erp.domain.core.model.TransportType;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -94,17 +94,17 @@ public class BulkShipmentDto {
     @Schema(description = "生产排产ID")
     private Long productionScheduleId;
 
-    @Schema(description = "出运委托ID")
-    private Long shipmentOrderId;
+    @Schema(description = "出口单ID")
+    private Long exportOrderId;
 
-    @Schema(description = "出运委托", accessMode = Schema.AccessMode.READ_ONLY)
-    private ShipmentOrderVo shipmentOrder;
+    @Schema(description = "出口单", accessMode = Schema.AccessMode.READ_ONLY)
+    private ExportOrderVo exportOrder;
 
     @Schema(description = "订舱 ID")
-    private Long logisticsAcceptanceId;
+    private Long shipmentOrderId;
 
     @Schema(description = "订舱", accessMode = Schema.AccessMode.READ_ONLY)
-    private LogisticsAcceptanceVo logisticsAcceptance;
+    private ShipmentOrderVo shipmentOrder;
 
     @Schema(description = "货运单 ID")
     private Long deliveryOrderId;
@@ -148,7 +148,7 @@ public class BulkShipmentDto {
     @Schema(description = "总价（只读，tidy 计算）", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal totalAmount;
 
-    @Schema(description = "收汇金额（出运单价×数量）", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "收汇金额（出口单价×数量）", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal forexExchangeAmount;
 
     @Schema(description = "包装方式")
@@ -229,7 +229,7 @@ public class BulkShipmentDto {
     @Schema(description = "报关单价(USD) = 成本单价 / 成本率")
     private BigDecimal customsUnitPrice;
 
-    @Schema(description = "出运单价")
+    @Schema(description = "出口单价")
     private BigDecimal shippingUnitPrice;
 
     @Schema(description = "关税税率(%)，用户输入")
@@ -238,8 +238,8 @@ public class BulkShipmentDto {
     @Schema(description = "关税金额(USD) = 报关单价 × 税率 × 数量（成本核算统一用美元）")
     private BigDecimal tariffAmount;
 
-    @Schema(description = "物料出口运输成本分摊(USD)")
-    private BigDecimal allocatedMaterialExportCostUsd;
+    @Schema(description = "物料出运运输成本分摊(USD)")
+    private BigDecimal allocatedMaterialShipmentCostUsd;
 
     @Schema(description = "成本单价（美元）")
     private BigDecimal costUnitPrice;

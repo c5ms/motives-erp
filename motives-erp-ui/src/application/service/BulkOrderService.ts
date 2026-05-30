@@ -1,10 +1,11 @@
 import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto';
-import { allTrue, isExisting, isZero } from '@/framework/util/Checks.ts';
+import { allTrue, isExisting } from '@/framework/util/Checks.ts';
+import BulkOrderStatus from '@/application/model/enums/BulkOrderStatus.ts';
 
-function canSchedule(order: BulkOrderDto) {
-  return allTrue([isExisting(order?.id), isZero(order?.scheduledQty)]);
+function canDelete(order?: BulkOrderDto): boolean {
+  return allTrue([isExisting(order?.id), order?.status === BulkOrderStatus.DRAFT.name]);
 }
 
 export default {
-  canSchedule,
+  canDelete,
 };

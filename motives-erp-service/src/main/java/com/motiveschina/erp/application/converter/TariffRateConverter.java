@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.TariffRateDto;
-import com.motiveschina.erp.domain.sys.tax.TariffRate;
+import com.motiveschina.erp.domain.sys.tariff.TariffRate;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;

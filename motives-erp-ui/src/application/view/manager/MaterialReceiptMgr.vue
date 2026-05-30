@@ -14,9 +14,6 @@
         <app-grid-param label="状态">
           <app-dict-select v-model="receiptGridParams.query.status" :dictionary="SysDictionary.MaterialReceiptStatus" clearable placeholder="全部" />
         </app-grid-param>
-        <app-grid-param label="收货状态">
-          <app-dict-select v-model="receiptGridParams.query.receiveStatus" :dictionary="SysDictionary.MaterialReceiveStatus" clearable placeholder="全部" />
-        </app-grid-param>
         <app-grid-param label="结算进度">
           <app-dict-select v-model="receiptGridParams.query.settlementProgress" :dictionary="SysDictionary.SettlementProgress" clearable placeholder="全部" />
         </app-grid-param>
@@ -47,7 +44,6 @@
           <el-table-column label="物料类型" prop="materialCategory" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)" />
           <el-table-column label="批次" prop="batchDate" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
           <el-table-column label="单据状态" prop="status" align="center"  :formatter="appGridFormatter.dict(SysDictionary.MaterialReceiptStatus)" />
-          <el-table-column label="入库状态" prop="receiveStatus" align="center"  :formatter="appGridFormatter.dict(SysDictionary.MaterialReceiveStatus)" />
           <el-table-column label="结算状态" prop="settlementProgress" align="center"  :formatter="appGridFormatter.dict(SysDictionary.SettlementProgress)" />
           <el-table-column label="创建日期" prop="createAt" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
           <el-table-column label="收料人" prop="receiver" width="100" />

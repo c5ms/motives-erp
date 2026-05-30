@@ -8,13 +8,11 @@ import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.model.dto.AuthedUserDto;
 import com.motiveschina.erp.application.model.dto.DIngLoginSettingDto;
 import com.motiveschina.erp.application.model.dto.LoginResult;
-import com.motiveschina.erp.application.model.vo.SystemGroupInfoVo;
+import com.motiveschina.erp.application.model.dto.DeptDto;
 import com.motiveschina.erp.application.service.AuthService;
 import com.motiveschina.erp.framework.core.BusinessException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -42,9 +40,9 @@ public class AuthController {
     }
 
     @GetMapping("auth.loginByDingDing")
-    public LoginResult loginByDingDing(@RequestParam String authCode, HttpServletRequest request, HttpServletResponse response) throws Exception {
+    public LoginResult loginByDingDing(@RequestParam String authCode) throws Exception {
         try {
-            authService.login(authCode, request, response);
+            authService.login(authCode);
             return LoginResult.ok();
         } catch (TeaException e) {
             throw BusinessException.of(e.getMessage());
@@ -54,8 +52,8 @@ public class AuthController {
 
     @Operation(summary = "登出")
     @PostMapping("auth.logout")
-    public void logout(HttpServletRequest request, HttpServletResponse response) {
-        authService.logout(request, response);
+    public void logout() {
+        authService.logout();
     }
 
 
@@ -66,27 +64,17 @@ public class AuthController {
         return authConverter.toAuthedUserDto(userDetails);
     }
 
-    @Operation(summary = "获取可选择的系统组织架构列表")
-    @GetMapping("auth.getAccessibleSystemGroupList")
-    public List<SystemGroupInfoVo> getAccessibleSystemGroupList() {
+    @Operation(summary = "列出用户可选择的部门")
+    @GetMapping("auth.listDepts")
+    public List<DeptDto> listDepts() {
         var currentUser = ServiceUtils.getCurrentUser();
-        return authService.getAccessibleSystemGroupList(currentUser.getId());
+        return authService.listDepts(currentUser.getId());
     }
 
-    @Operation(summary = "切换用户当前身份")
-    @PostMapping("auth.switchIdentity")
-    public SystemGroupInfoVo switchIdentity(@Parameter(description = "系统组织架构编号") @RequestParam String deptCode,
-                                            HttpServletRequest request, HttpServletResponse response) {
-        authService.switchDept(deptCode, request, response);
-        return authService.getCurrentSystemGroup(ServiceUtils.getCurrentUser().getId(), deptCode);
-    }
-
-    @Operation(summary = "获取用户当前身份")
-    @GetMapping("auth.getCurrentSystemGroup")
-    public SystemGroupInfoVo getCurrentSystemGroup(@Parameter(description = "当前系统组织架构编号（可选）") @RequestParam(required = false) String deptCode) {
-        var currentUser = ServiceUtils.getCurrentUser();
-        var effectiveDeptCode = deptCode != null ? deptCode : currentUser.getDeptCode();
-        return authService.getCurrentSystemGroup(currentUser.getId(), effectiveDeptCode);
+    @Operation(summary = "切换用户部门")
+    @PostMapping("auth.switchDept")
+    public DeptDto switchDept(@Parameter(description = "部门编号") @RequestParam String deptCode) {
+        return authService.switchDept(deptCode);
     }
 
 }
