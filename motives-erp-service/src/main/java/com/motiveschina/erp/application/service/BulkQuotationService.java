@@ -1,10 +1,11 @@
 package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.converter.BulkQuotationConverter;
+import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.manager.ReviewManager;
+import com.motiveschina.erp.application.manager.UserSystemGroupManager;
 import com.motiveschina.erp.application.model.dto.BulkQuotationDto;
 import com.motiveschina.erp.application.model.query.BulkQuotationQuery;
-import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.bulk.quotation.BulkQuotation;
 import com.motiveschina.erp.domain.bulk.quotation.BulkQuotationRepository;
 import com.motiveschina.erp.domain.bulk.quotation.BulkQuotationStatus;
@@ -32,10 +33,29 @@ public class BulkQuotationService {
     private final BulkQuotationRepository quotationRepository;
     private final BulkQuotationConverter quotationConverter;
     private final ReviewManager reviewManager;
+    private final UserSystemGroupManager userSystemGroupManager;
 
     @Transactional(rollbackFor = Exception.class)
-    public BulkQuotationDto save(BulkQuotationDto dto) {
+    public BulkQuotationDto save(BulkQuotationDto dto, String deptCode) {
+        var currentUser = ServiceUtils.getCurrentUser();
+
+        // 1. 校验前后端身份一致性
+        var sessionDeptCode = currentUser.getDeptCode();
+
         var entity = Optional.ofNullable(dto.getId()).map(quotationRepository::require).orElseGet(BulkQuotation::new);
+
+        if (entity.isNew()) {
+            // 2. 获取用户可访问的系统组织架构
+            var accessibleCodes = userSystemGroupManager.getCodes(currentUser.getId());
+            // 3. 校验并设置 deptCode（使用 session 中的 deptCode）
+            if (sessionDeptCode != null) {
+                AssertionUtils.must(accessibleCodes.contains(sessionDeptCode), "无效的系统组织架构身份");
+                entity.setDeptCode(sessionDeptCode);
+            } else if (!accessibleCodes.isEmpty()) {
+                entity.setDeptCode(accessibleCodes.iterator().next());
+            }
+        }
+
         entity.setCustomer(customerRepository.require(dto.getCustomerId()));
         entity.setStyle(styleRepository.require(dto.getStyleId()));
         entity.setSeason(dto.getSeason());
@@ -99,13 +119,18 @@ public class BulkQuotationService {
 
     @Transactional(readOnly = true)
     public Page<BulkQuotationDto> query(BulkQuotationQuery query, Pageable pageable) {
+        var currentUser = ServiceUtils.getCurrentUser();
+        var accessibleCodes = userSystemGroupManager.getCodes(currentUser.getId());
+
         var spec = Specifications.query(BulkQuotation.class)
             .and(StringUtils.isNotBlank(query.getNo()), (r, q, b) -> b.like(r.get(BulkQuotation.Fields.no).as(String.class), "%" + query.getNo() + "%"))
             .and(Objects.nonNull(query.getCustomerId()), (r, q, b) -> b.equal(r.get(BulkQuotation.Fields.customer).get("id"), query.getCustomerId()))
             .and(StringUtils.isNotBlank(query.getSeason()), (r, q, b) -> b.like(r.get(BulkQuotation.Fields.season), "%" + query.getSeason() + "%"))
             .and(StringUtils.isNotBlank(query.getProductName()), (r, q, b) -> b.like(r.get(BulkQuotation.Fields.productName), "%" + query.getProductName() + "%"))
             .and(Objects.nonNull(query.getStatus()), (r, q, b) -> b.equal(r.get(BulkQuotation.Fields.status), query.getStatus()))
+            .and(!accessibleCodes.isEmpty(), (r, q, b) -> r.get(BulkQuotation.Fields.deptCode).in(accessibleCodes))
             .getSpec();
+
         return quotationRepository.findAll(spec, pageable).map(quotationConverter::toDto);
     }
 }

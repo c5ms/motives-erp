@@ -1,12 +1,16 @@
 package com.motiveschina.erp.domain.sys.user.identity;
 
+import io.hypersistence.utils.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
+import org.hibernate.annotations.Type;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 钉钉用户实体。
@@ -83,6 +87,13 @@ public class DingUser {
      */
     @Column(name = "dept_id")
     private long deptId;
+
+    /**
+     * 用户的所有钉钉部门ID（包括主部门+兼职部门）
+     */
+    @Type(JsonType.class)
+    @Column(name = "ding_dept_ids", columnDefinition = "TEXT")
+    private List<Long> dingDeptIds = new ArrayList<>();
 
     /**
      * 用户职位名称

@@ -34,6 +34,8 @@ import MaterialTransferScheduleMgr from "@/application/view/manager/MaterialTran
 import MaterialRequestMgr from "@/application/view/manager/MaterialRequestMgr.vue";
 import PurchaseOrderMgr from "@/application/view/manager/PurchaseOrderMgr.vue";
 import DeptMgr from "@/application/view/manager/DeptMgr.vue";
+import SystemGroupMgr from "@/application/view/manager/SystemGroupMgr.vue";
+import UserSystemGroupMgr from "@/application/view/manager/UserSystemGroupMgr.vue";
 import RoleMgr from "@/application/view/manager/RoleMgr.vue";
 import PurchasePositionMgr from "@/application/view/manager/PurchasePositionMgr.vue";
 import PurchaseRoleAuthMgr from "@/application/view/manager/PurchaseRoleAuthMgr.vue";
@@ -98,6 +100,8 @@ export default createApplication({
       icon: markRaw(Setting),
       children: [
         {label: "组织架构", name: SystemPages.DeptMgr, component: DeptMgr},
+        {label: "系统内组织架构", name: SystemPages.system_group_mgr, path: "/SystemGroupMgr", component: SystemGroupMgr},
+        {label: "用户组织架构授权", name: SystemPages.user_system_group_mgr, path: "/UserSystemGroupMgr", component: UserSystemGroupMgr},
         {label: "角色", name: SystemPages.RoleMgr, component: RoleMgr},
         {label: "采购岗位", name: SystemPages.PurchasePositionMgr, component: PurchasePositionMgr},
         {label: "采购岗位授权", name: SystemPages.PurchaseRoleAuthMgr, component: PurchaseRoleAuthMgr},

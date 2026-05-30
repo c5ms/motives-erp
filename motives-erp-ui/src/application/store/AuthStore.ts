@@ -2,7 +2,9 @@ import { reactive } from 'vue';
 import authApi from '@/application/api/authApi.ts';
 import { AbstractStore } from '@/application/store/AbstractStore.ts';
 import type { AuthedUserDto } from '@/application/model/dto/AuthedUserDto.ts';
+import type { SystemGroupInfoVo } from '@/application/model/vo/SystemGroupInfoVo.ts';
 import { Permission } from '@/framework/util/Security.ts';
+import { getDeptCode, setDeptCode } from '@/framework/util/MetaTag.ts';
 
 const anonymousUser: AuthedUserDto = {
   id: -1,
@@ -14,6 +16,9 @@ const anonymousUser: AuthedUserDto = {
 
 export class AuthStore extends AbstractStore {
   public user: AuthedUserDto = anonymousUser;
+  public deptCode: string | null = null;
+  public deptScope: string[] = [];
+  public accessibleSystemGroupList: SystemGroupInfoVo[] = [];
 
   public hasPermission(permission: Permission) {
     return this.user.permissions?.includes(permission.code) ?? false;
@@ -31,8 +36,9 @@ export class AuthStore extends AbstractStore {
     return this.user.avatar;
   }
 
-  get displayDeptName() {
-    return this.user.departmentName || '未知部门';
+  get displaySystemGroupName() {
+    const currentGroup = this.accessibleSystemGroupList.find(g => g.code === this.deptCode);
+    return currentGroup?.name || '未知组织';
   }
 
   get userId(): number | null {
@@ -47,6 +53,46 @@ export class AuthStore extends AbstractStore {
     try {
       this.startLoading();
       this.user = await authApi.current();
+      await this.loadAccessibleSystemGroupList();
+      this.initDeptCode();
+    } finally {
+      this.finishLoading();
+    }
+  }
+
+  initDeptCode() {
+    const storedDeptCode = getDeptCode();
+    const backendDeptCode = this.user.deptCode ?? null;
+
+    this.deptScope = this.user.deptScope ?? [];
+
+    if (backendDeptCode && this.deptScope.includes(backendDeptCode)) {
+      this.deptCode = backendDeptCode;
+      setDeptCode(backendDeptCode);
+    } else if (storedDeptCode && this.deptScope.includes(storedDeptCode)) {
+      this.deptCode = storedDeptCode;
+    } else {
+      this.deptCode = this.deptScope.length > 0 ? this.deptScope[0] : null;
+      if (this.deptCode !== null) {
+        setDeptCode(this.deptCode);
+      }
+    }
+  }
+
+  async loadAccessibleSystemGroupList() {
+    try {
+      this.accessibleSystemGroupList = await authApi.getAccessibleSystemGroupList();
+    } catch (e) {
+      this.accessibleSystemGroupList = [];
+    }
+  }
+
+  async switchIdentity(deptCode: string) {
+    try {
+      this.startLoading();
+      await authApi.switchIdentity(deptCode);
+      this.deptCode = deptCode;
+      setDeptCode(deptCode);
     } finally {
       this.finishLoading();
     }
@@ -66,6 +112,10 @@ export class AuthStore extends AbstractStore {
       this.startLoading();
       await authApi.logout();
       this.user = anonymousUser;
+      this.deptCode = null;
+      this.deptScope = [];
+      this.accessibleSystemGroupList = [];
+      setDeptCode('');
     } finally {
       this.finishLoading();
     }

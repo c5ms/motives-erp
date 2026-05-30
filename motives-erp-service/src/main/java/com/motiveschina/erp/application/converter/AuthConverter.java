@@ -59,12 +59,16 @@ public class AuthConverter {
                 .setId(-1L)
                 .setNick("匿名用户")
                 .setPermissions(userDetails.getPermissions())
+                .setDeptCode(userDetails.getDeptCode())
+                .setDeptScope(userDetails.getDeptScope())
                 .setAnonymous(true);
         }
 
         var user = dingUserRepository.require(userDetails.getId());
         var dto = this.toAuthedUserDto(user);
         dto.setPermissions(userDetails.getPermissions());
+        dto.setDeptCode(userDetails.getDeptCode());
+        dto.setDeptScope(userDetails.getDeptScope());
         dto.setAnonymous(false);
         return dto;
     }

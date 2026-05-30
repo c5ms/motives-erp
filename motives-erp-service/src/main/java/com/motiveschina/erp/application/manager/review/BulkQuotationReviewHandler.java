@@ -12,6 +12,8 @@ import com.motiveschina.erp.domain.approval.DingApprovalStatus;
 import com.motiveschina.erp.domain.bulk.quotation.BulkQuotation;
 import com.motiveschina.erp.domain.bulk.quotation.BulkQuotationRepository;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.sys.group.SystemGroup;
+import com.motiveschina.erp.domain.sys.group.SystemGroupRepository;
 import com.motiveschina.erp.domain.sys.user.identity.DingUser;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +29,7 @@ import java.util.List;
 public class BulkQuotationReviewHandler implements ReviewHandler<BulkQuotation> {
 
     private final BulkQuotationRepository quotationRepository;
+    private final SystemGroupRepository systemGroupRepository;
     private final DingProperties dingProperties;
 
     @Override
@@ -68,7 +71,10 @@ public class BulkQuotationReviewHandler implements ReviewHandler<BulkQuotation> 
     public List<FormComponentValueVo> toDingForm(BulkQuotation quotation) {
         List<FormComponentValueVo> formValues = new ArrayList<>();
         formValues.add(DingClient.buildTextComponent(quotation.getNo() != null ? quotation.getNo().toString() : "", "系统报价编号"));
-        formValues.add(DingClient.buildMultiSelectComponent(List.of(String.valueOf(ServiceUtils.getCurrentUser().getDingDeptId())), "部门"));
+        Long currentDeptId = systemGroupRepository.findByCode(ServiceUtils.getCurrentUser().getDeptCode())
+            .map(SystemGroup::getDeptId)
+            .orElse(null);
+        formValues.add(DingClient.buildMultiSelectComponent(List.of(String.valueOf(currentDeptId)), "审批部门"));
         formValues.add(DingClient.buildTextComponent(quotation.getCustomer() != null ? quotation.getCustomer().getShortName() : "", "客户"));
         formValues.add(DingClient.buildTextComponent(quotation.getStyle().getStyleNo(), "款号"));
         formValues.add(DingClient.buildTextComponent(quotation.getGp() != null ? quotation.getGp().toString() : "0", "GP"));

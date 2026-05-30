@@ -71,17 +71,7 @@ public class CurrentUser implements TraceUser {
 
 
     public Boolean isBizer() {
-        throw new UnsupportedOperationException("isBizer is unimplemented.");
-    }
-
-
-    public Set<String> getDeptScope() {
-        throw new UnsupportedOperationException("getDeptScope is unimplemented.");
-    }
-
-
-    public String getDeptCode() {
-        throw new UnsupportedOperationException("getDeptCode is unimplemented.");
+        return this.isBizer;
     }
 
 

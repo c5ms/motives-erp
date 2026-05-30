@@ -3,30 +3,29 @@ package com.motiveschina.erp.application.controller;
 import cn.hutool.core.util.IdUtil;
 import com.aliyun.tea.TeaException;
 import com.motiveschina.erp.application.converter.AuthConverter;
+import com.motiveschina.erp.application.infra.DingClient;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.model.dto.AuthedUserDto;
 import com.motiveschina.erp.application.model.dto.DIngLoginSettingDto;
 import com.motiveschina.erp.application.model.dto.LoginResult;
-import com.motiveschina.erp.application.service.DingUserService;
-import com.motiveschina.erp.application.infra.DingClient;
-import com.motiveschina.erp.framework.core.BusinessException;
+import com.motiveschina.erp.application.model.vo.SystemGroupInfoVo;
 import com.motiveschina.erp.application.service.AuthService;
-import com.motiveschina.erp.framework.core.TraceUserReader;
+import com.motiveschina.erp.framework.core.BusinessException;
 import io.swagger.v3.oas.annotations.Operation;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
+import io.swagger.v3.oas.annotations.Parameter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 @RestController
 @RequiredArgsConstructor
 public class AuthController {
 
     private final DingClient dingClient;
-    private final DingUserService dingUserService;
     private final AuthService authService;
     private final AuthConverter authConverter;
 
@@ -41,9 +40,9 @@ public class AuthController {
     }
 
     @GetMapping("auth.loginByDingDing")
-    public LoginResult loginByDingDing(@RequestParam String authCode, HttpServletRequest request, HttpServletResponse response) throws Exception {
+    public LoginResult loginByDingDing(@RequestParam String authCode) throws Exception {
         try {
-           authService.login(authCode,request,response);
+            authService.login(authCode);
             return LoginResult.ok();
         } catch (TeaException e) {
             throw BusinessException.of(e.getMessage());
@@ -53,8 +52,8 @@ public class AuthController {
 
     @Operation(summary = "登出")
     @PostMapping("auth.logout")
-    public void logout(HttpServletRequest request, HttpServletResponse response) {
-        authService.logout(request, response);
+    public void logout() {
+        authService.logout();
     }
 
 
@@ -63,6 +62,28 @@ public class AuthController {
     public AuthedUserDto current() {
         var userDetails = ServiceUtils.getCurrentUser();
         return authConverter.toAuthedUserDto(userDetails);
+    }
+
+    @Operation(summary = "获取可选择的系统组织架构列表")
+    @GetMapping("auth.getAccessibleSystemGroupList")
+    public List<SystemGroupInfoVo> getAccessibleSystemGroupList() {
+        var currentUser = ServiceUtils.getCurrentUser();
+        return authService.getAccessibleSystemGroupList(currentUser.getId());
+    }
+
+    @Operation(summary = "切换用户当前身份")
+    @PostMapping("auth.switchIdentity")
+    public SystemGroupInfoVo switchIdentity(@Parameter(description = "系统组织架构编号") @RequestParam String deptCode) {
+        authService.switchDept(deptCode);
+        return authService.getCurrentSystemGroup(ServiceUtils.getCurrentUser().getId(), deptCode);
+    }
+
+    @Operation(summary = "获取用户当前身份")
+    @GetMapping("auth.getCurrentSystemGroup")
+    public SystemGroupInfoVo getCurrentSystemGroup(@Parameter(description = "当前系统组织架构编号（可选）") @RequestParam(required = false) String deptCode) {
+        var currentUser = ServiceUtils.getCurrentUser();
+        var effectiveDeptCode = deptCode != null ? deptCode : currentUser.getDeptCode();
+        return authService.getCurrentSystemGroup(currentUser.getId(), effectiveDeptCode);
     }
 
 }

@@ -86,4 +86,10 @@ public class BulkQuotationDto {
     @Size(max = 50, message = "价格条款长度不能超过50个字符")
     @Schema(description = "价格条款")
     private String incoterms;
+
+    @Schema(description = "所属系统组织架构编号")
+    private String deptCode;
+
+    @Schema(description = "所属系统组织架构名称", accessMode = Schema.AccessMode.READ_ONLY)
+    private String deptName;
 }
