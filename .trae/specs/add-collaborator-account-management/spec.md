@@ -1,209 +1,272 @@
-# 工厂协同账号管理功能 Spec
+# 工厂协同账号管理功能 Spec（新设计）
 
 ## Why
 
-外部工厂需要登入系统进行核料协同作业，当前系统无工厂协同账号管理功能，工厂无法通过账号登入系统。
+外部工厂需要登入系统进行核料协同作业，当前系统无工厂协同账号管理功能。采用新设计：协同账号持有 partnerId + partnerType 主动关联合作方，管理功能完全独立，不污染工厂管理模块，未来可扩展支持供应商账号。
 
 ## What Changes
 
-- 新增 CollaboratorAccount 实体（协同账号）
-- 新增 AccountStatus 枚举（账号状态）
-- 新增 PartnerType 枚举（合作方类型）
+- 新增 CollaboratorAccount 实体（协同账号，持有 partnerId + partnerType）
+- 新增 CollaboratorAccountStatus 枚举（账号状态）
+- 新增 PartnerType 枚举（合作方类型：FACTORY/SUPPLIER）
 - 新增 CollaboratorAccountRepository（数据访问层）
-- 新增 CollaboratorAccountController（REST 接口）
+- 新增 CollaboratorAccountController（REST 接口，简单模式）
 - 新增 CollaboratorAccountService（业务逻辑层）
 - 新增 PasswordEncryptor（密码加密支持类）
-- 新增 CreateCollaboratorAccountCommand（命令对象）
 - 新增 CollaboratorAccountDto（数据传输对象）
 - 新增 CollaboratorAccountConverter（转换器）
-- 前端工厂管理页面新增协同账号列和操作按钮
-- 前端新增开通账号弹窗组件
-- 前端新增 collaboratorAccountApi.ts
+- 新增前端协同账号管理页面（简单模式，独立管理）
+- 新增前端 collaboratorAccountApi.ts
 
 ## Impact
 
-- Affected specs: 工厂管理模块
+- Affected specs: 无（完全独立的新功能）
 - Affected code: 
   - 后端：domain/sys/collaborator/, application/controller/, application/service/, application/model/
-  - 前端：application/view/manager/FactoryMgr.vue, application/api/
+  - 前端：application/view/manager/CollaboratorAccountMgr.vue, application/api/
 
 ---
 
-## 原始开发任务文档
+## 设计对比
 
-> **重要**：开发前请完整阅读以下原始任务文档，理解整体背景和设计意图。
+| 项目 | 原设计 | 新设计 |
+|------|--------|--------|
+| 关联方式 | partnerId + partnerType | partnerId + partnerType（保留） |
+| 管理入口 | 工厂管理页面内嵌 | 独立管理页面 |
+| 页面模式 | 弹窗组件 | 简单模式（列表+弹窗） |
+| 功能范围 | 创建、禁用、启用、查询 | 创建、启用、禁用、重置密码、删除 |
+| 扩展性 | 支持 SUPPLIER 类型 | 支持 SUPPLIER 类型（保留） |
 
-# 开发任务：工厂协同账号管理功能
+---
 
-## 一、改造目标
+## ADDED Requirements
 
-实现工厂协同账号管理功能，让外部工厂能够登入系统进行核料协同作业，职责分离设计。
+### Requirement: 协同账号实体
 
-## 二、问题诊断
+系统 SHALL 提供 CollaboratorAccount 实体用于存储协同账号信息，持有 partnerId + partnerType 主动关联合作方。
 
-- 外部工厂需要登入系统进行核料协同作业
-- 当前系统无工厂协同账号管理功能
-- 工厂无法通过账号登入系统
+#### Scenario: 创建协同账号实体
+- **WHEN** 系统创建 CollaboratorAccount 实体
+- **THEN** 实体包含 partnerId、partnerType、username、password、status 字段
+- **AND** 实体继承 AbstractDomainRoot
+- **AND** 表名为 sys_collaborator_account
 
-## 三、方案选择
+### Requirement: 账号状态枚举
 
-**方案对比**：
+系统 SHALL 提供 CollaboratorAccountStatus 枚举定义账号状态。
 
-| 方案 | 说明 | 优劣 |
-|------|------|------|
-| 方案A：Factory直接加字段 | Factory 实体上直接添加账号字段 | 简单，但污染工厂主数据 |
-| 方案B：单独实体+融入Factory | CollaboratorAccount 单独实体，接口融入 FactoryController | 违反职责分离，不易扩展 |
-| 方案C：单独 Controller/Service | CollaboratorAccount 单独实体，独立 Controller/Service | ✅ 已选择，职责分离，易于维护，可扩展 |
+#### Scenario: 定义账号状态
+- **WHEN** 系统定义 CollaboratorAccountStatus 枚举
+- **THEN** 枚举包含 ENABLED 和 DISABLED 两个值
 
-**选择理由**：
-- 职责分离（每个 Controller 对应一个实体）
-- 易于维护（代码职责清晰）
-- 可扩展（未来供应商协同账号，按 partnerType 区分）
-- 符合开发规范
+### Requirement: 合作方类型枚举
 
-**设计原则**：
-- 工厂单向持有账号（一对一）
-- partnerId + partnerType 组合唯一
-- 用户从工厂管理界面操作账号（界面统一，后端职责分离）
+系统 SHALL 提供 PartnerType 枚举定义合作方类型，支持工厂和供应商。
 
-## 四、数据模型变更
+#### Scenario: 定义合作方类型
+- **WHEN** 系统定义 PartnerType 枚举
+- **THEN** 枚举包含 FACTORY 和 SUPPLIER 两个值
 
-### 新增实体：CollaboratorAccount
+### Requirement: 创建协同账号接口
+
+系统 SHALL 提供创建协同账号的 REST 接口。
+
+#### Scenario: 成功创建账号
+- **WHEN** 用户调用 collaboratorAccount.save 接口
+- **AND** 合作方存在且未开通账号
+- **AND** 用户名唯一
+- **THEN** 系统创建协同账号
+- **AND** 密码使用 BCrypt 加密存储
+- **AND** 状态设置为 ENABLED
+
+#### Scenario: 合作方已开通账号
+- **WHEN** 用户调用 collaboratorAccount.save 接口
+- **AND** 合作方已开通账号
+- **THEN** 系统返回错误"该合作方已开通协同账号"
+
+#### Scenario: 用户名已存在
+- **WHEN** 用户调用 collaboratorAccount.save 接口
+- **AND** 用户名已存在
+- **THEN** 系统返回错误"用户名已存在"
+
+### Requirement: 启用协同账号接口
+
+系统 SHALL 提供启用协同账号的 REST 接口。
+
+#### Scenario: 成功启用账号
+- **WHEN** 用户调用 collaboratorAccount.enable 接口
+- **AND** 账号存在且状态为 DISABLED
+- **THEN** 系统将账号状态设置为 ENABLED
+
+### Requirement: 禁用协同账号接口
+
+系统 SHALL 提供禁用协同账号的 REST 接口。
+
+#### Scenario: 成功禁用账号
+- **WHEN** 用户调用 collaboratorAccount.disable 接口
+- **AND** 账号存在且状态为 ENABLED
+- **THEN** 系统将账号状态设置为 DISABLED
+
+### Requirement: 重置密码接口
+
+系统 SHALL 提供重置协同账号密码的 REST 接口。
+
+#### Scenario: 成功重置密码
+- **WHEN** 用户调用 collaboratorAccount.resetPassword 接口
+- **AND** 账号存在
+- **THEN** 系统将密码更新为新密码（BCrypt 加密）
+
+### Requirement: 分页查询接口
+
+系统 SHALL 提供协同账号分页查询的 REST 接口。
+
+#### Scenario: 查询账号列表
+- **WHEN** 用户调用 collaboratorAccount.query 接口
+- **THEN** 系统返回账号列表（含合作方名称关联显示）
+
+#### Scenario: 按合作方类型筛选
+- **WHEN** 用户调用 collaboratorAccount.query 接口
+- **AND** 指定 partnerType = FACTORY
+- **THEN** 系统仅返回工厂类型的协同账号
+
+### Requirement: 前端协同账号管理页面
+
+系统 SHALL 提供独立的协同账号管理页面（简单模式）。
+
+#### Scenario: 显示账号列表
+- **WHEN** 用户进入协同账号管理页面
+- **THEN** 页面显示账号列表（用户名、合作方名称、合作方类型、状态）
+
+#### Scenario: 查询筛选
+- **WHEN** 用户输入查询条件
+- **THEN** 系统按用户名、合作方名称、合作方类型、状态筛选
+
+#### Scenario: 创建账号弹窗
+- **WHEN** 用户点击"新建"按钮
+- **THEN** 显示弹窗包含合作方类型选择器、合作方选择器、用户名、密码、确认密码字段
+
+#### Scenario: 编辑账号弹窗
+- **WHEN** 用户点击账号链接
+- **THEN** 显示弹窗包含账号信息，可重置密码
+
+#### Scenario: 启用/禁用按钮
+- **WHEN** 用户查看账号列表
+- **THEN** 根据账号状态显示"启用"或"禁用"按钮
+
+---
+
+## 数据模型设计
+
+### CollaboratorAccount 实体
 
 **位置**：`domain/sys/collaborator/CollaboratorAccount.java`
 
 **表名**：`sys_collaborator_account`
 
-**字段定义**：
-
-| 字段 | 类型 | 归属域 | 说明 |
-|------|------|--------|------|
-| partnerId | Long | 身份域（去向） | 关联工厂/供应商 |
-| partnerType | PartnerType | 身份域（本体） | 合作方类型（FACTORY/SUPPLIER） |
-| username | String | 身份域（本体标识） | 用户名（全局唯一） |
-| password | String | 身份域（身份凭证） | 密码（BCrypt加密） |
-| status | AccountStatus | 结果域（最终状态） | ENABLED/DISABLED |
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| partnerId | Long | 关联合作方ID（工厂ID或供应商ID） |
+| partnerType | PartnerType | 合作方类型（FACTORY/SUPPLIER） |
+| username | String | 用户名（全局唯一） |
+| password | String | 密码（BCrypt加密） |
+| status | CollaboratorAccountStatus | ENABLED/DISABLED |
 
 **继承自 AbstractDomainRoot**：id、createdBy、createdAt、updatedBy、updatedAt
 
-### 新增枚举：AccountStatus
+**唯一约束**：partnerId + partnerType 组合唯一
 
-**位置**：`domain/sys/collaborator/AccountStatus.java`
+### CollaboratorAccountStatus 枚举
 
-**取值**：
-- ENABLED：已开通
-- DISABLED：已禁用
+**位置**：`domain/sys/collaborator/CollaboratorAccountStatus.java`
 
-### 新增枚举：PartnerType
+| 值 | 说明 |
+|------|------|
+| ENABLED | 已启用 |
+| DISABLED | 已禁用 |
+
+### PartnerType 枚举
 
 **位置**：`domain/sys/collaborator/PartnerType.java`
 
-**取值**：
-- FACTORY：工厂
-- SUPPLIER：供应商（预留）
+| 值 | 说明 |
+|------|------|
+| FACTORY | 工厂 |
+| SUPPLIER | 供应商（预留扩展） |
 
-### 新增Repository：CollaboratorAccountRepository
+---
 
-**位置**：`domain/sys/collaborator/CollaboratorAccountRepository.java`
+## 后端接口设计
 
-**核心方法**：
-- `findByPartnerIdAndPartnerType(Long partnerId, PartnerType partnerType)`
-- `findByUsername(String username)`
-- `require(Long id)`
-- `requireByPartnerIdAndPartnerType(Long partnerId, PartnerType partnerType)`
-
-### 关系设计
-
-**Factory ↔ CollaboratorAccount**：一对一（工厂单向持有）
-
-- 一个工厂一个账号
-- partnerId + partnerType 组合唯一约束
-- username 全局唯一
-
-## 五、后端接口需求
-
-### CollaboratorAccountController（RPC 风格）
+### CollaboratorAccountController
 
 **位置**：`application/controller/CollaboratorAccountController.java`
 
 | 接口 | 说明 | 请求参数 |
 |------|------|----------|
-| `collaboratorAccount.create` | 开通账号 | CreateCollaboratorAccountCommand |
+| `collaboratorAccount.save` | 创建账号 | CollaboratorAccountDto |
+| `collaboratorAccount.enable` | 启用账号 | id |
 | `collaboratorAccount.disable` | 禁用账号 | id |
-| `collaboratorAccount.enable` | 重新开通账号 | id |
-| `collaboratorAccount.getByPartner` | 查询账号信息 | partnerId, partnerType |
+| `collaboratorAccount.resetPassword` | 重置密码 | id, password |
+| `collaboratorAccount.getById` | 获取账号详情 | id |
+| `collaboratorAccount.query` | 分页查询 | CollaboratorAccountQuery |
+| `collaboratorAccount.delete` | 删除账号 | id |
 
-### CollaboratorAccountService
+---
 
-**位置**：`application/service/CollaboratorAccountService.java`
+## 前端界面设计
 
-**核心逻辑**：
-1. 校验合作方存在
-2. 校验合作方未开通账号
-3. 校验用户名唯一
-4. 创建账号（密码加密）
-5. 保存
+### 协同账号管理页面
 
-### 密码加密支持类
+**位置**：`application/view/manager/CollaboratorAccountMgr.vue`
 
-**位置**：`application/service/support/PasswordEncryptor.java`
+**模式**：简单模式（列表+弹窗）
 
-**加密方式**：BCrypt（Spring Security 提供）
+**查询表单**：
+- 用户名（包含）
+- 合作方名称（包含）
+- 合作方类型（下拉选择：工厂/供应商/全部）
+- 状态（下拉选择）
 
-### Converter
+**列表显示**：
+- 用户名（可点击链接）
+- 合作方名称
+- 合作方类型
+- 状态
+- 创建时间
 
-**位置**：`application/converter/CollaboratorAccountConverter.java`
+**操作按钮**：
+- 新建：打开创建弹窗
+- 启用/禁用：根据状态切换
+- 删除：删除账号
 
-**转换**：CollaboratorAccount ↔ CollaboratorAccountDto
-
-### Model 层
-
-**Command**：`model/command/CreateCollaboratorAccountCommand.java`
-
-**Dto**：`model/dto/CollaboratorAccountDto.java`
-
-## 六、前端界面需求
-
-### 工厂管理页面
-
-**位置**：`application/view/manager/FactoryMgr.vue`
-
-**新增功能**：
-- 工厂列表新增"协同账号"列（显示用户名、状态）
-- 操作列新增"开通账号"按钮
-
-### 开通账号弹窗
-
-**位置**：`application/view/domain/factory/CollaboratorAccountCreateDialog.vue`
-
-**弹窗内容**：
-- 工厂名称（显示，不可编辑）
-- 用户名（必填，校验唯一性）
+**创建弹窗**：
+- 合作方类型选择器（必填，下拉选择：工厂/供应商）
+- 合作方选择器（必填，根据类型动态切换：工厂选择器/供应商选择器）
+- 用户名（必填）
 - 密码（必填，最少6位）
 - 确认密码（必填，需一致）
 
-### API 封装
+**编辑弹窗**：
+- 用户名（显示）
+- 合作方名称（显示）
+- 合作方类型（显示）
+- 状态（显示）
+- 重置密码输入框
 
-**位置**：`application/api/collaboratorAccountApi.ts`
+---
 
-**新增方法**：
-- `createCollaboratorAccount(command)`
-- `disableCollaboratorAccount(id)`
-- `enableCollaboratorAccount(id)`
-- `getCollaboratorAccountByPartner(partnerId, partnerType)`
-
-## 七、业务规则
+## 业务规则
 
 ### 一对一约束
 
-- 一个工厂只能有一个协同账号
+- 一个合作方只能有一个协同账号
 - partnerId + partnerType 组合唯一
-- 开通前校验：该合作方是否已开通账号
+- 创建前校验：该合作方是否已开通账号
 
 ### 用户名唯一性
 
 - username 全局唯一（跨工厂、跨供应商）
-- 开通前校验：用户名是否已存在
+- 创建前校验：用户名是否已存在
 
 ### 密码加密规则
 
@@ -214,130 +277,23 @@
 
 | 操作 | 状态变更 |
 |------|----------|
-| 开通账号 | status = ENABLED |
+| 创建账号 | status = ENABLED |
 | 禁用账号 | status = DISABLED |
-| 重新开通 | status = ENABLED |
+| 启用账号 | status = ENABLED |
 
 ### 合作方校验
 
-- 开通账号前，校验合作方存在（Factory/Supplier）
-- partnerType 决定校验哪个 Repository
+- 创建账号前，校验合作方存在
+- partnerType 决定校验哪个 Repository（FactoryRepository/SupplierRepository）
 
 ---
 
-## ADDED Requirements
+## REMOVED Requirements（原设计移除）
 
-### Requirement: 协同账号实体
+### Requirement: 工厂管理页面集成
+**Reason**: 新设计让协同账号功能与工厂管理彻底独立
+**Migration**: 不再在 FactoryMgr.vue 中添加协同账号列和操作按钮，使用独立的 CollaboratorAccountMgr.vue 页面
 
-系统 SHALL 提供 CollaboratorAccount 实体用于存储协同账号信息。
-
-#### Scenario: 创建协同账号实体
-- **WHEN** 系统创建 CollaboratorAccount 实体
-- **THEN** 实体包含 partnerId、partnerType、username、password、status 字段
-- **AND** 实体继承 AbstractDomainRoot
-- **AND** 表名为 sys_collaborator_account
-
-### Requirement: 账号状态枚举
-
-系统 SHALL 提供 AccountStatus 枚举定义账号状态。
-
-#### Scenario: 定义账号状态
-- **WHEN** 系统定义 AccountStatus 枚举
-- **THEN** 枚举包含 ENABLED 和 DISABLED 两个值
-
-### Requirement: 合作方类型枚举
-
-系统 SHALL 提供 PartnerType 枚举定义合作方类型。
-
-#### Scenario: 定义合作方类型
-- **WHEN** 系统定义 PartnerType 枚举
-- **THEN** 枚举包含 FACTORY 和 SUPPLIER 两个值
-
-### Requirement: 开通协同账号接口
-
-系统 SHALL 提供开通协同账号的 REST 接口。
-
-#### Scenario: 成功开通账号
-- **WHEN** 用户调用 collaboratorAccount.create 接口
-- **AND** 合作方存在且未开通账号
-- **AND** 用户名唯一
-- **THEN** 系统创建协同账号
-- **AND** 密码使用 BCrypt 加密存储
-- **AND** 状态设置为 ENABLED
-
-#### Scenario: 合作方已开通账号
-- **WHEN** 用户调用 collaboratorAccount.create 接口
-- **AND** 合作方已开通账号
-- **THEN** 系统返回错误"该合作方已开通协同账号"
-
-#### Scenario: 用户名已存在
-- **WHEN** 用户调用 collaboratorAccount.create 接口
-- **AND** 用户名已存在
-- **THEN** 系统返回错误"用户名已存在"
-
-### Requirement: 禁用协同账号接口
-
-系统 SHALL 提供禁用协同账号的 REST 接口。
-
-#### Scenario: 成功禁用账号
-- **WHEN** 用户调用 collaboratorAccount.disable 接口
-- **AND** 账号存在
-- **THEN** 系统将账号状态设置为 DISABLED
-
-### Requirement: 重新开通协同账号接口
-
-系统 SHALL 提供重新开通协同账号的 REST 接口。
-
-#### Scenario: 成功重新开通
-- **WHEN** 用户调用 collaboratorAccount.enable 接口
-- **AND** 账号存在且状态为 DISABLED
-- **THEN** 系统将账号状态设置为 ENABLED
-
-### Requirement: 查询协同账号接口
-
-系统 SHALL 提供按合作方查询协同账号的 REST 接口。
-
-#### Scenario: 成功查询账号
-- **WHEN** 用户调用 collaboratorAccount.getByPartner 接口
-- **AND** 合作方已开通账号
-- **THEN** 系统返回账号信息（不含密码）
-
-#### Scenario: 合作方未开通账号
-- **WHEN** 用户调用 collaboratorAccount.getByPartner 接口
-- **AND** 合作方未开通账号
-- **THEN** 系统返回空结果
-
-### Requirement: 前端工厂管理页面增强
-
-系统 SHALL 在工厂管理页面显示协同账号信息。
-
-#### Scenario: 显示协同账号列
-- **WHEN** 用户查看工厂列表
-- **THEN** 列表显示协同账号列（用户名、状态）
-
-#### Scenario: 显示开通账号按钮
-- **WHEN** 工厂未开通协同账号
-- **THEN** 操作列显示"开通账号"按钮
-
-#### Scenario: 显示禁用/启用按钮
-- **WHEN** 工厂已开通协同账号
-- **THEN** 根据账号状态显示"禁用"或"重新开通"按钮
-
-### Requirement: 开通账号弹窗
-
-系统 SHALL 提供开通账号弹窗组件。
-
-#### Scenario: 填写账号信息
-- **WHEN** 用户点击"开通账号"按钮
-- **THEN** 显示弹窗包含工厂名称、用户名、密码、确认密码字段
-
-#### Scenario: 密码校验
-- **WHEN** 用户输入密码和确认密码
-- **AND** 两次密码不一致
-- **THEN** 系统提示"密码不一致"
-
-#### Scenario: 成功开通
-- **WHEN** 用户填写正确信息并提交
-- **THEN** 系统调用 collaboratorAccount.create 接口
-- **AND** 弹窗关闭
-- **AND** 列表刷新显示新账号信息
+### Requirement: 按合作方查询接口（getByPartner）
+**Reason**: 新设计使用独立的协同账号管理页面，使用分页查询替代
+**Migration**: 使用 collaboratorAccount.query 分页查询替代，支持按 partnerType 筛选
