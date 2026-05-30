@@ -207,8 +207,7 @@ const save = async () => {
   await formRef.value?.validate();
   try {
     editor.startWriting();
-    // 保存时传递当前身份的 deptCode
-    const res = await bulkQuotationApi.save(editor.data!, auth.deptCode ?? undefined);
+    const res = await bulkQuotationApi.save(editor.data!);
     editor.merge(res);
     editor.addSuccess('已保存');
     await query();

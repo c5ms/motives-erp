@@ -92,15 +92,4 @@ public class UserSystemGroupManager {
             .orElse(groups.get(0));
     }
 
-    /**
-     * 校验系统组织架构身份有效性
-     *
-     * @param userId   用户ID
-     * @param deptCode 系统组织架构编号
-     * @return 是否有效
-     */
-    public boolean isValid(Long userId, String deptCode) {
-        var codes = getCodes(userId);
-        return codes.contains(deptCode);
-    }
 }
