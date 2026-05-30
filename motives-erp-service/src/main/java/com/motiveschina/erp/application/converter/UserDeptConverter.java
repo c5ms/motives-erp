@@ -24,12 +24,6 @@ public class UserDeptConverter {
 
         var dto = new UserDeptDto();
         dto.setUserId(entities.get(0).getUserId());
-        dto.setValidFrom(entities.get(0).getValidFrom());
-        dto.setValidTo(entities.stream()
-            .map(UserDept::getValidTo)
-            .filter(java.util.Objects::nonNull)
-            .findFirst()
-            .orElse(null));
         dto.setDeptIds(entities.stream()
             .map(UserDept::getDeptId)
             .toList());

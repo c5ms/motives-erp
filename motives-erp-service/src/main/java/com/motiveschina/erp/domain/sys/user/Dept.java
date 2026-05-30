@@ -3,6 +3,8 @@ package com.motiveschina.erp.domain.sys.user;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
@@ -47,4 +49,11 @@ public class Dept extends AbstractDomainRoot {
      */
     @Column(name = "active")
     private Boolean active = true;
+
+    /**
+     * 部门类型
+     */
+    @Column(name = "type", length = 20)
+    @Enumerated(EnumType.STRING)
+    private DeptType type;
 }

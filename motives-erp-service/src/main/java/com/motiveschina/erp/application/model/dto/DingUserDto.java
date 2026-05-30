@@ -54,10 +54,4 @@ public class DingUserDto implements Serializable {
 
     @Schema(description = "部门名称（多个用逗号分隔）")
     private String deptNames;
-
-    @Schema(description = "授权有效起始日期")
-    private LocalDate deptValidFrom;
-
-    @Schema(description = "授权有效结束日期")
-    private LocalDate deptValidTo;
 }

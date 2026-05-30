@@ -6,6 +6,4 @@ export interface UserDeptDto {
   userId?: number;
   deptIds?: number[];
   depts?: DeptVo[];
-  validFrom?: string;
-  validTo?: string;
 }

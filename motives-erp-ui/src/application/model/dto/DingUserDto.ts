@@ -29,6 +29,4 @@ export interface DingUserDto {
   deptIds?: number[];
   depts?: DeptVo[];
   deptNames?: string;
-  deptValidFrom?: string;
-  deptValidTo?: string;
 }

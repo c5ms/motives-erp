@@ -64,18 +64,6 @@ public class DingUserConvertor {
             .map(DeptVo::getName)
             .collect(Collectors.joining(", "));
 
-        var validFrom = userDepts.stream()
-            .map(UserDept::getValidFrom)
-            .filter(java.util.Objects::nonNull)
-            .findFirst()
-            .orElse(null);
-
-        var validTo = userDepts.stream()
-            .map(UserDept::getValidTo)
-            .filter(java.util.Objects::nonNull)
-            .findFirst()
-            .orElse(null);
-
         return new DingUserDto()
             .setUserId(dingUser.getUserId())
             .setUnionId(dingUser.getUnionId())
@@ -94,9 +82,7 @@ public class DingUserConvertor {
             .setPurchasePositionIds(userPurchaseResponsibilityRepository.findByUserId(dingUser.getId()).stream().map(UserPurchaseResponsibility::getPositionId).toList())
             .setDeptIds(deptIds)
             .setDepts(depts)
-            .setDeptNames(deptNames)
-            .setDeptValidFrom(validFrom)
-            .setDeptValidTo(validTo);
+            .setDeptNames(deptNames);
     }
 
     private DeptVo toDeptVo(Dept entity) {

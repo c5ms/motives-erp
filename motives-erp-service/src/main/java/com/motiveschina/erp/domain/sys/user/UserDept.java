@@ -8,8 +8,6 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
-import java.time.LocalDate;
-
 /**
  * 用户部门关联实体。
  * 用于关联用户和部门，控制用户可访问的部门数据范围。
@@ -32,20 +30,4 @@ public class UserDept extends AbstractDomainRoot {
      */
     @Column(name = "dept_id", nullable = false)
     private Long deptId;
-
-    /**
-     * 有效起始日期
-     * @deprecated 此字段已废弃，将在未来版本中删除
-     */
-    @Deprecated
-    @Column(name = "valid_from", nullable = false)
-    private LocalDate validFrom;
-
-    /**
-     * 有效结束日期（长期授权为空）
-     * @deprecated 此字段已废弃，将在未来版本中删除
-     */
-    @Deprecated
-    @Column(name = "valid_to")
-    private LocalDate validTo;
 }

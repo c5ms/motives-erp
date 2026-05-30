@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.vo;
 
+import com.motiveschina.erp.domain.sys.user.DeptType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -18,4 +19,7 @@ public class DeptVo {
 
     @Schema(description = "是否启用")
     private Boolean active;
+
+    @Schema(description = "部门类型")
+    private DeptType type;
 }

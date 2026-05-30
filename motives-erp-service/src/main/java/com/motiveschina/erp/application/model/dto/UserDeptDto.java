@@ -5,7 +5,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
-import java.time.LocalDate;
 import java.util.List;
 
 @Data
@@ -27,10 +26,4 @@ public class UserDeptDto {
 
     @Schema(description = "部门信息列表", accessMode = Schema.AccessMode.READ_ONLY)
     private List<DeptVo> depts;
-
-    @Schema(description = "有效起始日期")
-    private LocalDate validFrom;
-
-    @Schema(description = "有效结束日期")
-    private LocalDate validTo;
 }

@@ -8,8 +8,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
-
 /**
  * 用户部门 Service
  * <p>
@@ -31,8 +29,6 @@ public class UserDeptService {
     public UserDeptDto set(UserDeptDto dto) {
         var userId = dto.getUserId();
         var deptIds = dto.getDeptIds();
-        var validFrom = dto.getValidFrom() != null ? dto.getValidFrom() : LocalDate.now();
-        var validTo = dto.getValidTo();
 
         userDeptRepository.deleteByUserId(userId);
 
@@ -44,8 +40,6 @@ public class UserDeptService {
             var entity = new UserDept();
             entity.setUserId(userId);
             entity.setDeptId(deptId);
-            entity.setValidFrom(validFrom);
-            entity.setValidTo(validTo);
             userDeptRepository.save(entity);
         }
 

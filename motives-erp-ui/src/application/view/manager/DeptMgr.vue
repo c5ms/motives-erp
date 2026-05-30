@@ -30,10 +30,11 @@
             </template>
           </el-table-column>
           <el-table-column label="是否启用" prop="active" align="center" width="80" :formatter="appGridFormatter.yesOrNo()" />
+          <el-table-column label="部门类型" prop="type" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.DeptType)" />
           <el-table-column label="操作" v-slot="{ row }" align="center" fixed="right" width="130">
             <el-button-group>
-              <el-button :icon="Edit" @click="handleEdit(row)" />
-              <el-button :icon="Delete" @click="handleDelete(row)" />
+              <el-button :disabled="!DeptService.canEdit(row)" :icon="Edit" @click="handleEdit(row)" />
+              <el-button :disabled="!DeptService.canDelete(row)" :icon="Delete" @click="handleDelete(row)" />
             </el-button-group>
           </el-table-column>
         </el-table>
@@ -43,8 +44,8 @@
     <app-editor-window :editor="editor" title="系统内组织架构" width="600px">
       <app-editor-view :editor="editor" @save="save">
         <template #buttons>
-          <el-button :loading="editor.isLoading" type="primary" @click="save">保存</el-button>
-          <el-button :disabled="!editor.data?.id" :loading="editor.isLoading" type="danger" @click="handleDelete(editor.data)">删除</el-button>
+          <el-button :disabled="!DeptService.canEdit(editor.data)" :loading="editor.isLoading" type="primary" @click="save">保存</el-button>
+          <el-button :disabled="!DeptService.canDelete(editor.data)" :loading="editor.isLoading" type="danger" @click="handleDelete(editor.data)">删除</el-button>
         </template>
         <template #default>
           <el-form ref="formRef" :model="editor.data" label-width="12em" @submit.prevent>
@@ -69,6 +70,9 @@
               <el-form-item label="是否启用" prop="active">
                 <el-switch v-model="editor.data.active" />
               </el-form-item>
+              <el-form-item label="部门类型" prop="type">
+                <app-dict-select v-model="editor.data.type" :dictionary="SysDictionary.DeptType" clearable placeholder="请选择部门类型" style="width: 100%" />
+              </el-form-item>
             </div>
           </el-form>
         </template>
@@ -91,6 +95,8 @@ import useDataGridParams from '@/framework/util/useDataGridParams'
 import useDataEditor from '@/framework/util/useDataEditor'
 import Notifier from '@/framework/util/Notifier'
 import appGridFormatter from '@/framework/component/AppGridFormatter'
+import SysDictionary from '@/application/dictionary/SysDictionary'
+import DeptService from '@/application/service/DeptService'
 import deptApi from '@/application/api/deptApi'
 import dingDeptApi from '@/application/api/dingDeptApi'
 import type { DeptDto } from '@/application/model/dto/DeptDto'

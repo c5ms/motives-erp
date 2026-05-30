@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.DingDeptVo;
+import com.motiveschina.erp.domain.sys.user.DeptType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -36,4 +37,7 @@ public class DeptDto {
 
     @Schema(description = "是否启用")
     private Boolean active;
+
+    @Schema(description = "部门类型")
+    private DeptType type;
 }

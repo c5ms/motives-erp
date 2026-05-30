@@ -114,7 +114,7 @@ export default createApplication({
         {label: "往来账户", name: SystemPages.CompanyMgr, component: CompanyMgr},
         {label: "条款", name: SystemPages.ClauseMgr, component: ClauseMgr},
         {label: "关税税率", name: SystemPages.TariffRateMgr, component: TariffRateMgr},
-        {label: "汇率", name: SystemPages.ExchangeRateMgr, component: ExchangeRateMgr, icon: markRaw(Coin)},
+        {label: "汇率", name: SystemPages.ExchangeRateMgr, component: ExchangeRateMgr},
         {label: "利润率", name: SystemPages.ProfitRateMgr, component: ProfitRateMgr},
         {label: "业务字典", name: SystemPages.BizDictMgr, component: BizDictMgr},
         {label: "系统文件", name: SystemPages.SysFileMgr, component: SysFileMgr},
@@ -130,28 +130,16 @@ export default createApplication({
         {label: "物料开发单", name: SystemPages.MaterialDevOrderMgr, component: MaterialDevOrderMgr}
       ]
     },
-
     {
-      label: "开发",
-      icon: markRaw(Tools),
-      children: [
-        {label: "款式", name: SystemPages.StyleMgr, component: StyleMgr},
-        // {label: "打样单", name: SystemPages.SampleOrderMgr, path: "/SampleOrderMgr", component: SampleOrderMgr},
-        // {label: "样料采购单", name: SystemPages.SampleMaterialRequestMgr, path: "/SampleMaterialRequestMgr", component: SampleMaterialRequestMgr},
-        // {label: "打样排产", name: SystemPages.SampleProductionScheduleMgr, path: "/SampleProductionScheduleMgr", component: SampleProductionScheduleMgr},
-        // {label: "样衣领用", name: SystemPages.SampleUsageMgr, path: "/SampleUsageMgr", component: SampleUsageMgr},
-      ]
-    },
-    {
-      label: "大货",
+      label: "业务部",
       icon: markRaw(Tickets),
       children: [
-        {label: "大货报价", name: SystemPages.BulkQuotationMgr, component: BulkQuotationMgr,permission: permissions.bulkOrder},
-        {label: "大货订单", name: SystemPages.BulkOrderMgr, component: BulkOrderMgr},
+        {label: "款式登记", name: SystemPages.StyleMgr, component: StyleMgr},
+        {label: "大货报价", name: SystemPages.BulkQuotationMgr, component: BulkQuotationMgr},
+        {label: "大货订单", name: SystemPages.BulkOrderMgr, component: BulkOrderMgr,permission: permissions.BulkOrderMgr},
         {label: "大货预算", name: SystemPages.BulkBudgetMgr, component: BulkBudgetMgr},
         {label: "物料清单", name: SystemPages.BulkBomMgr, component: BulkBomMgr},
         {label: "随单物料", name: SystemPages.VasBomMgr, component: VasBomMgr},
-        // {label: "大货工艺", name: SystemPages.BulkTechnicMgr, path: "/BulkTechnicMgr", component: BulkTechnicMgr},
         {label: "出货管理", name: SystemPages.BulkShipmentMgr, component: BulkShipmentMgr},
       ]
     },

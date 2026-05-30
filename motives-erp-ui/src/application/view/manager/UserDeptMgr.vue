@@ -34,17 +34,9 @@
               <el-tag v-else type="info" size="small">未授权</el-tag>
             </template>
           </el-table-column>
-          <el-table-column label="授权有效期" min-width="150">
-            <template #default="{ row }">
-              <span v-if="row.deptValidFrom">
-                {{ row.deptValidFrom }} ~ {{ row.deptValidTo || '长期' }}
-              </span>
-              <span v-else>-</span>
-            </template>
-          </el-table-column>
           <el-table-column label="是否启用" prop="active" align="center" width="80" :formatter="appGridFormatter.yesOrNo()" />
           <el-table-column label="操作" v-slot="{ row }" align="center" fixed="right" width="100">
-            <el-button :icon="Key" @click="handleSetDept(row)" />
+            <el-button :disabled="!UserDeptService.canSetDept(row)" :icon="Key" @click="handleSetDept(row)" />
           </el-table-column>
         </el-table>
       </template>
@@ -87,12 +79,6 @@
                   </el-option>
                 </el-select>
               </el-form-item>
-              <el-form-item label="有效起始日期" prop="deptValidFrom">
-                <el-date-picker v-model="editor.data.deptValidFrom" type="date" placeholder="选择起始日期" value-format="YYYY-MM-DD" style="width: 100%" />
-              </el-form-item>
-              <el-form-item label="有效结束日期" prop="deptValidTo">
-                <el-date-picker v-model="editor.data.deptValidTo" type="date" placeholder="留空表示长期有效" value-format="YYYY-MM-DD" style="width: 100%" />
-              </el-form-item>
             </div>
           </el-form>
         </template>
@@ -115,6 +101,7 @@ import useDataGridParams from '@/framework/util/useDataGridParams'
 import useDataEditor from '@/framework/util/useDataEditor'
 import Notifier from '@/framework/util/Notifier'
 import appGridFormatter from '@/framework/component/AppGridFormatter'
+import UserDeptService from '@/application/service/UserDeptService'
 import dingUserApi from '@/application/api/dingUserApi'
 import deptApi from '@/application/api/deptApi'
 import userDeptApi from '@/application/api/userDeptApi'
@@ -155,8 +142,6 @@ const handleSetDept = async (row: DingUserDto) => {
     departmentName: row.departmentName,
     deptIds: row.deptIds || [],
     deptNames: row.deptNames,
-    deptValidFrom: row.deptValidFrom,
-    deptValidTo: row.deptValidTo,
   })
 }
 
@@ -167,8 +152,6 @@ const save = async () => {
     const dto: UserDeptDto = {
       userId: editor.data!.id,
       deptIds: editor.data!.deptIds,
-      validFrom: editor.data!.deptValidFrom,
-      validTo: editor.data!.deptValidTo,
     }
     await userDeptApi.set(dto)
     editor.addSuccess('已保存')

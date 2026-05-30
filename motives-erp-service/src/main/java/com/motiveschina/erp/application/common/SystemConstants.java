@@ -12,10 +12,6 @@ import java.util.Set;
 @UtilityClass
 public final class SystemConstants {
 
-    // ========== 认证常量 ==========
-
-    public final static String PRINCIPAL_DING_USER = "DING_USER";
-
     // ========== 业务字典类型 ==========
 
     public final static String DICTIONARY_CURRENCY = "Currency";
@@ -27,12 +23,6 @@ public final class SystemConstants {
     // ========== 缓存 ==========
 
     public final static String CACHE_BIZ_DICTIONARY = "CACHE_BIZ_DICTIONARY";
-
-    // ========== 费用分类 ==========
-
-    public final static String FEE_TYPE_CATE_FREIGHT = "FREIGHT";
-    public final static String FEE_TYPE_CATE_ORIGIN_PORT = "ORIGIN_PORT_FEE";
-    public final static String FEE_TYPE_CATE_DEST_PORT = "DEST_PORT_FEE";
 
     // ========== 文件管理常量 ==========
 

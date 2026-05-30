@@ -9,4 +9,5 @@ export interface DeptDto {
   dept?: DingDeptVo;
   createdBy?: number;
   active?: boolean;
+  type?: string;
 }
