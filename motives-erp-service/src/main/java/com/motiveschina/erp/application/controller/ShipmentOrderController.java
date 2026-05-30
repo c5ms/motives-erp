@@ -62,10 +62,10 @@ public class ShipmentOrderController {
         shipmentOrderService.delete(orderId);
     }
 
-    @Operation(summary = "提交生效出货单（草稿→生效）")
-    @PostMapping("shipmentOrder.submit")
-    public ShipmentOrderDto submit(@Parameter(description = "出货单ID") @RequestParam Long id) {
-        return shipmentOrderService.effect(id);
+    @Operation(summary = "申请报关（草稿→待报关）")
+    @PostMapping("shipmentOrder.applyDeclare")
+    public ShipmentOrderDto applyDeclare(@Parameter(description = "出货单ID") @RequestParam Long id) {
+        return shipmentOrderService.applyDeclare(id);
     }
 
     @Operation(summary = "批量保存物料装箱明细")
@@ -82,10 +82,10 @@ public class ShipmentOrderController {
         shipmentOrderService.deleteGoods(orderId, goodIds);
     }
 
-    @Operation(summary = "标记已完成（生效→已完成）")
-    @PostMapping("shipmentOrder.markCompleted")
-    public ShipmentOrderDto markCompleted(@Parameter(description = "出货单ID") @RequestParam Long id) {
-        return shipmentOrderService.complete(id);
+    @Operation(summary = "完成报关（待报关→已报关）")
+    @PostMapping("shipmentOrder.completeDeclare")
+    public ShipmentOrderDto completeDeclare(@Parameter(description = "出货单ID") @RequestParam Long id) {
+        return shipmentOrderService.completeDeclare(id);
     }
 
     @Operation(summary = "撤销（按状态逆向处理）")

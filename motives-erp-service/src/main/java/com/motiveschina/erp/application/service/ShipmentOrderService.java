@@ -247,21 +247,21 @@ public class ShipmentOrderService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ShipmentOrderDto effect(Long id) {
+    public ShipmentOrderDto applyDeclare(Long id) {
         var order = shipmentOrderRepository.require(id);
-        AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.DRAFT, "仅草稿可生效");
+        AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.DRAFT, "仅草稿可申请报关");
         var goods = materialPackingRepository.findByShipmentOrderId(id);
         AssertionUtils.must(!goods.isEmpty(), "请添加货物明细");
-        order.effect();
+        order.applyDeclare();
         var saved = shipmentOrderRepository.save(order);
         return shipmentOrderConverter.toDto(saved);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ShipmentOrderDto complete(Long id) {
+    public ShipmentOrderDto completeDeclare(Long id) {
         var order = shipmentOrderRepository.require(id);
-        AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.EFFECTIVE, "仅生效状态可标记完成");
-        order.complete();
+        AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.PENDING, "仅待报关状态可完成报关");
+        order.completeDeclare();
 
         var exportOrders = exportOrderRepository.findByShipmentOrderId(id);
         for (var exportOrder : exportOrders) {
@@ -279,21 +279,17 @@ public class ShipmentOrderService {
     @Transactional(rollbackFor = Exception.class)
     public ShipmentOrderDto revoke(Long id) {
         var order = shipmentOrderRepository.require(id);
-        var currentStatus = order.getStatus();
-        AssertionUtils.must(currentStatus != ShipmentOrderStatus.DRAFT, "草稿不可撤销");
+        order.revoke();
 
-        if (currentStatus == ShipmentOrderStatus.COMPLETED) {
-            order.setStatus(ShipmentOrderStatus.EFFECTIVE);
+        if (order.getStatus() == ShipmentOrderStatus.PENDING) {
             var exportOrders = exportOrderRepository.findByShipmentOrderId(id);
             for (var exportOrder : exportOrders) {
-var materialShipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId());
-            materialBatchRepository.saveAll(materialShipments.stream()
-                .map(ms -> ms.getMaterialBatch())
-                .filter(Objects::nonNull)
-                .toList());
+                var materialShipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId());
+                materialBatchRepository.saveAll(materialShipments.stream()
+                    .map(ms -> ms.getMaterialBatch())
+                    .filter(Objects::nonNull)
+                    .toList());
             }
-        } else if (currentStatus == ShipmentOrderStatus.EFFECTIVE) {
-            order.setStatus(ShipmentOrderStatus.DRAFT);
         }
 
         var saved = shipmentOrderRepository.save(order);
@@ -437,7 +433,7 @@ var materialShipments = materialShipmentRepository.findByExportOrderId(exportOrd
     public ExportOrderDto createExportOrder(Long shipmentOrderId, CreateExportOrderFromShipmentOrderCommand command) {
         // 1. 校验出货单状态
         var shipmentOrder = shipmentOrderRepository.require(shipmentOrderId);
-        AssertionUtils.must(shipmentOrder.getStatus() == ShipmentOrderStatus.EFFECTIVE, "只有生效状态的出货单才能创建出口单");
+        AssertionUtils.must(shipmentOrder.getStatus() == ShipmentOrderStatus.PENDING, "只有待报关状态的出货单才能创建出口单");
 
         // 2. 校验出货单未关联出口单
         var existingExportOrders = exportOrderRepository.findByShipmentOrderId(shipmentOrderId);

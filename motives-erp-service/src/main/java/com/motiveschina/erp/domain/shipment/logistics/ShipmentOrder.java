@@ -140,11 +140,27 @@ public class ShipmentOrder extends AbstractDomainRoot {
         return this.status == ShipmentOrderStatus.DRAFT;
     }
 
-    // 规则：只有草稿可生效
-    public void effect() {
-        AssertionUtils.must(this.status == ShipmentOrderStatus.DRAFT, "只有草稿可生效");
+    // 规则：只有草稿可申请报关
+    public void applyDeclare() {
+        AssertionUtils.must(this.status == ShipmentOrderStatus.DRAFT, "只有草稿可申请报关");
         AssertionUtils.must(this.businessMode != null, "出货线路必填");
-        this.status = ShipmentOrderStatus.EFFECTIVE;
+        this.status = ShipmentOrderStatus.PENDING;
+    }
+
+    // 规则：只有待报关可完成报关
+    public void completeDeclare() {
+        AssertionUtils.must(this.status == ShipmentOrderStatus.PENDING, "只有待报关可完成报关");
+        this.status = ShipmentOrderStatus.DECLARED;
+    }
+
+    // 规则：撤销按步骤回退
+    public void revoke() {
+        AssertionUtils.must(this.status != ShipmentOrderStatus.DRAFT, "草稿不可撤销");
+        if (this.status == ShipmentOrderStatus.DECLARED) {
+            this.status = ShipmentOrderStatus.PENDING;
+        } else if (this.status == ShipmentOrderStatus.PENDING) {
+            this.status = ShipmentOrderStatus.DRAFT;
+        }
     }
 
     // 规则：买方类型校验
@@ -175,11 +191,7 @@ public class ShipmentOrder extends AbstractDomainRoot {
         }
     }
 
-    // 规则：只有生效可出运
-    public void complete() {
-        AssertionUtils.must(this.status == ShipmentOrderStatus.EFFECTIVE, "只有生效可标记完成");
-        this.status = ShipmentOrderStatus.COMPLETED;
-    }
+
 
     // 规则：更新订舱进展
     public void updateBookingProgress() {
@@ -191,17 +203,12 @@ public class ShipmentOrder extends AbstractDomainRoot {
         if (this.booking == null) {
             return BookingProgress.NONE;
         }
-        switch (this.booking.getStatus()) {
-            case DRAFT:
-            case SUBMITTED:
-                return BookingProgress.PENDING;
-            case BOOKING:
-                return BookingProgress.BOOKING;
-            case BOOKED:
-                return BookingProgress.BOOKED;
-            default:
-                return BookingProgress.NONE;
-        }
+        return switch (this.booking.getStatus()) {
+            case DRAFT, PENDING -> BookingProgress.PENDING;
+            case WAREHOUSE_ARRANGING -> BookingProgress.WAREHOUSE_ARRANGING;
+            case WAREHOUSED -> BookingProgress.WAREHOUSED;
+            case COMPLETED -> BookingProgress.COMPLETED;
+        };
     }
 
     // 规则：更新出口进展

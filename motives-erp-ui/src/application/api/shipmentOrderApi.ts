@@ -27,8 +27,8 @@ const shipmentOrderApi = {
     return client.post<ShipmentOrderDto>('shipmentOrder.save', dto);
   },
 
-  submit(id: number) {
-    return client.post<ShipmentOrderDto>(`shipmentOrder.submit?id=${id}`);
+  applyDeclare(id: number) {
+    return client.post<ShipmentOrderDto>(`shipmentOrder.applyDeclare?id=${id}`);
   },
 
   delete(id: number) {
@@ -51,8 +51,8 @@ const shipmentOrderApi = {
     return client.post<ShipmentOrderDto>(`shipmentOrder.markBooked?id=${id}&loadingNo=${encodeURIComponent(loadingNo)}`);
   },
 
-  markCompleted(id: number) {
-    return client.post<ShipmentOrderDto>(`shipmentOrder.markCompleted?id=${id}`);
+  completeDeclare(id: number) {
+    return client.post<ShipmentOrderDto>(`shipmentOrder.completeDeclare?id=${id}`);
   },
 
   findFees(orderId: number) {

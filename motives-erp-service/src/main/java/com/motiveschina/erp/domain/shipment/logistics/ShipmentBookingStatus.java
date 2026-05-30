@@ -12,31 +12,39 @@ public enum ShipmentBookingStatus implements DomainEnum {
      */
     DRAFT,
     /**
-     * 已提交
+     * 待订舱
      */
-    SUBMITTED,
+    PENDING,
     /**
-     * 订舱中
+     * 待进仓
      */
-    BOOKING,
+    WAREHOUSE_ARRANGING,
     /**
-     * 已订舱
+     * 已进仓
      */
-    BOOKED;
+    WAREHOUSED,
+    /**
+     * 已完成
+     */
+    COMPLETED;
 
     public boolean isDraft() {
         return this == DRAFT;
     }
 
-    public boolean isSubmitted() {
-        return this == SUBMITTED;
+    public boolean isPending() {
+        return this == PENDING;
     }
 
-    public boolean isBooking() {
-        return this == BOOKING;
+    public boolean isWarehouseArranging() {
+        return this == WAREHOUSE_ARRANGING;
     }
 
-    public boolean isBooked() {
-        return this == BOOKED;
+    public boolean isWarehoused() {
+        return this == WAREHOUSED;
+    }
+
+    public boolean isCompleted() {
+        return this == COMPLETED;
     }
 }

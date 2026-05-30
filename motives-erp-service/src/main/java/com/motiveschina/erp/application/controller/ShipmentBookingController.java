@@ -62,25 +62,31 @@ public class ShipmentBookingController {
         shipmentBookingService.delete(bookingId);
     }
 
-    @Operation(summary = "提交订舱单（草稿→已提交）")
+    @Operation(summary = "提交订舱单（草稿→待订舱）")
     @PostMapping("shipmentBooking.submit")
     public ShipmentBookingDto submit(@Parameter(description = "订舱单ID") @RequestParam Long id) {
         return shipmentBookingService.submit(id);
     }
 
-    @Operation(summary = "受理订舱单（已提交→订舱中）")
-    @PostMapping("shipmentBooking.accept")
-    public ShipmentBookingDto accept(@Parameter(description = "订舱单ID") @RequestParam Long id) {
-        return shipmentBookingService.accept(id);
+    @Operation(summary = "安排进仓（待订舱→待进仓）")
+    @PostMapping("shipmentBooking.arrangeWarehouse")
+    public ShipmentBookingDto arrangeWarehouse(@Parameter(description = "订舱单ID") @RequestParam Long id) {
+        return shipmentBookingService.arrangeWarehouse(id);
     }
 
-    @Operation(summary = "确认订舱（订舱中→已订舱）")
+    @Operation(summary = "确认进仓（待进仓→已进仓）")
+    @PostMapping("shipmentBooking.confirmWarehoused")
+    public ShipmentBookingDto confirmWarehoused(@Parameter(description = "订舱单ID") @RequestParam Long id) {
+        return shipmentBookingService.confirmWarehoused(id);
+    }
+
+    @Operation(summary = "完成（已进仓→已完成）")
     @PostMapping("shipmentBooking.complete")
     public ShipmentBookingDto complete(@Parameter(description = "订舱单ID") @RequestParam Long id) {
         return shipmentBookingService.complete(id);
     }
 
-    @Operation(summary = "撤销（已提交→草稿）")
+    @Operation(summary = "撤销（按步骤回退）")
     @PostMapping("shipmentBooking.revoke")
     public ShipmentBookingDto revoke(@Parameter(description = "订舱单ID") @RequestParam Long id) {
         return shipmentBookingService.revoke(id);
@@ -173,11 +179,11 @@ public class ShipmentBookingController {
         return shipmentBookingService.createFromShipmentOrder(command);
     }
 
-    @Operation(summary = "安排进仓")
-    @PostMapping("shipmentBooking.arrangeWarehouse")
-    public ShipmentBookingDto arrangeWarehouse(@Parameter(description = "订舱单ID") @RequestParam Long id,
+    @Operation(summary = "设置进仓信息")
+    @PostMapping("shipmentBooking.setWarehouseInfo")
+    public ShipmentBookingDto setWarehouseInfo(@Parameter(description = "订舱单ID") @RequestParam Long id,
                                                 @Valid @RequestBody ArrangeWarehouseCommand command) {
-        return shipmentBookingService.arrangeWarehouse(id, command);
+        return shipmentBookingService.setWarehouseInfo(id, command);
     }
 
     @Operation(summary = "费用分摊")

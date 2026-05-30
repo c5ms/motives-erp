@@ -25,9 +25,9 @@
       <el-button-group>
         <el-button :disabled="!canDelete" :icon="Delete" :loading="isDeleting" type="danger" @click="handleDelete">删除</el-button>
         <el-button :disabled="!canSubmit" :icon="Check" :loading="isSubmitting" type="primary" @click="handleSubmit">提交</el-button>
-        <el-button :disabled="!canAccept" :icon="Check" :loading="isAccepting" type="primary" @click="handleAccept">受理</el-button>
-        <el-button :disabled="!canComplete" :icon="Check" :loading="isCompleting" type="success" @click="handleComplete">完成订舱</el-button>
         <el-button :disabled="!canArrangeWarehouse" :icon="Location" :loading="isArrangingWarehouse" type="primary" @click="handleArrangeWarehouse">安排进仓</el-button>
+        <el-button :disabled="!canConfirmWarehoused" :icon="Check" :loading="isConfirmingWarehoused" type="primary" @click="handleConfirmWarehoused">已进仓</el-button>
+        <el-button :disabled="!canComplete" :icon="Check" :loading="isCompleting" type="success" @click="handleComplete">完成</el-button>
         <el-button :disabled="!canRevoke" :icon="RefreshLeft" :loading="isRevoking" type="warning" @click="handleRevoke">撤销</el-button>
         <el-button :icon="Printer" @click="handlePrint">打印</el-button>
       </el-button-group>
@@ -191,7 +191,7 @@ const arrangeWarehouseFormRef = useTemplateRef<FormInstance>('arrangeWarehouseFo
 const detail = useDataDetail<ShipmentBookingDto>();
 const isDeleting = ref(false);
 const isSubmitting = ref(false);
-const isAccepting = ref(false);
+const isConfirmingWarehoused = ref(false);
 const isCompleting = ref(false);
 const isRevoking = ref(false);
 const isArrangingWarehouse = ref(false);
@@ -207,7 +207,7 @@ const arrangeWarehouseRules: FormRules = {
 const canEdit = computed(() => !!detail.data?.$action?.edit);
 const canDelete = computed(() => !!detail.data?.$action?.delete);
 const canSubmit = computed(() => !!detail.data?.$action?.submit);
-const canAccept = computed(() => !!detail.data?.$action?.accept);
+const canConfirmWarehoused = computed(() => !!detail.data?.$action?.confirmWarehoused);
 const canComplete = computed(() => !!detail.data?.$action?.complete);
 const canRevoke = computed(() => !!detail.data?.$action?.revoke);
 const canArrangeWarehouse = computed(() => !!detail.data?.$action?.arrangeWarehouse);
@@ -277,15 +277,15 @@ const handleSubmit = async () => {
   }
 };
 
-const handleAccept = async () => {
-  await notifier.messageConfirm('确定受理？');
+const handleConfirmWarehoused = async () => {
+  await notifier.messageConfirm('确定确认已进仓？');
   try {
-    isAccepting.value = true;
-    const result = await shipmentBookingApi.accept(props.id);
+    isConfirmingWarehoused.value = true;
+    const result = await shipmentBookingApi.confirmWarehoused(props.id);
     detail.merge(result);
-    notifier.messageSuccess('受理成功');
+    notifier.messageSuccess('确认进仓成功');
   } finally {
-    isAccepting.value = false;
+    isConfirmingWarehoused.value = false;
   }
 };
 

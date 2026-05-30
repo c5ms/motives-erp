@@ -187,31 +187,61 @@ public class ShipmentBooking extends AbstractDomainRoot {
 
     // 规则：只有草稿可删除
     public boolean canDelete() {
-        return this.status == ShipmentBookingStatus.DRAFT;
+        return this.status.isDraft();
     }
 
     // 规则：只有草稿可提交
     public void submit() {
-        AssertionUtils.must(this.status == ShipmentBookingStatus.DRAFT, "只有草稿可提交");
-        this.status = ShipmentBookingStatus.SUBMITTED;
+        AssertionUtils.must(this.status.isDraft(), "只有草稿可提交");
+        this.status = ShipmentBookingStatus.PENDING;
     }
 
-    // 规则：只有已提交可撤销
+    // 规则：只有待订舱可安排进仓
+    public void arrangeWarehouse() {
+        AssertionUtils.must(this.status.isPending(), "只有待订舱可安排进仓");
+        this.status = ShipmentBookingStatus.WAREHOUSE_ARRANGING;
+    }
+
+    // 规则：只有待进仓可确认进仓
+    public void confirmWarehoused() {
+        AssertionUtils.must(this.status.isWarehouseArranging(), "只有待进仓可确认进仓");
+        this.status = ShipmentBookingStatus.WAREHOUSED;
+    }
+
+    // 规则：只有已进仓可完成
+    public void complete() {
+        AssertionUtils.must(this.status.isWarehoused(), "只有已进仓可完成");
+        this.status = ShipmentBookingStatus.COMPLETED;
+    }
+
+    // 规则：只有待进仓/已进仓/已完成可撤销，按步骤回退
     public void revoke() {
-        AssertionUtils.must(this.status == ShipmentBookingStatus.SUBMITTED, "只有已提交可撤销");
-        this.status = ShipmentBookingStatus.DRAFT;
+        AssertionUtils.must(
+            this.status.isWarehouseArranging() || this.status.isWarehoused() || this.status.isCompleted(),
+            "只有待进仓/已进仓/已完成可撤销"
+        );
+        this.status = switch (this.status) {
+            case COMPLETED -> ShipmentBookingStatus.WAREHOUSED;
+            case WAREHOUSED -> ShipmentBookingStatus.WAREHOUSE_ARRANGING;
+            case WAREHOUSE_ARRANGING -> ShipmentBookingStatus.PENDING;
+            default -> this.status;
+        };
     }
 
-    // 规则：只有已提交可受理
-    public void accept() {
-        AssertionUtils.must(this.status == ShipmentBookingStatus.SUBMITTED, "只有已提交可受理");
-        this.status = ShipmentBookingStatus.BOOKING;
+    public boolean isPending() {
+        return this.status.isPending();
     }
 
-    // 规则：只有订舱中可确认订舱
-    public void confirm() {
-        AssertionUtils.must(this.status == ShipmentBookingStatus.BOOKING, "只有订舱中可确认订舱");
-        this.status = ShipmentBookingStatus.BOOKED;
+    public boolean isWarehouseArranging() {
+        return this.status.isWarehouseArranging();
+    }
+
+    public boolean isWarehoused() {
+        return this.status.isWarehoused();
+    }
+
+    public boolean isCompleted() {
+        return this.status.isCompleted();
     }
 
     @PrePersist

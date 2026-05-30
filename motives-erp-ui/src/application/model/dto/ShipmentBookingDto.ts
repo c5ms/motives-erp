@@ -50,7 +50,7 @@ export interface ShipmentBookingDto {
     edit?: boolean;
     delete?: boolean;
     submit?: boolean;
-    accept?: boolean;
+    confirmWarehoused?: boolean;
     complete?: boolean;
     revoke?: boolean;
     editFees?: boolean;

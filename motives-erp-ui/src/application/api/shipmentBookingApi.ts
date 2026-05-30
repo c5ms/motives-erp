@@ -32,8 +32,8 @@ const shipmentBookingApi = {
     return client.post<ShipmentBookingDto>(`shipmentBooking.submit?id=${id}`);
   },
 
-  accept(id: number) {
-    return client.post<ShipmentBookingDto>(`shipmentBooking.accept?id=${id}`);
+  confirmWarehoused(id: number) {
+    return client.post<ShipmentBookingDto>(`shipmentBooking.confirmWarehoused?id=${id}`);
   },
 
   complete(id: number) {

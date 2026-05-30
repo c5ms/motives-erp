@@ -9,8 +9,9 @@ import lombok.Getter;
 public enum BookingProgress implements DomainEnum {
     NONE("未订舱"),
     PENDING("待订舱"),
-    BOOKING("订舱中"),
-    BOOKED("已订舱");
+    WAREHOUSE_ARRANGING("待进仓"),
+    WAREHOUSED("已进仓"),
+    COMPLETED("已完成");
 
     private final String label;
 

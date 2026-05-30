@@ -26,8 +26,8 @@
     <template #buttons>
       <el-button-group>
         <el-button :disabled="!canDelete" :icon="Delete" :loading="isDeleting" type="danger" @click="handleDelete">删除</el-button>
-        <el-button :disabled="!canSubmit" :icon="Check" :loading="isSubmitting" type="primary" @click="handleSubmit">提交</el-button>
-        <el-button :disabled="!canMarkCompleted" :icon="Check" :loading="isMarkingCompleted" type="success" @click="handleMarkCompleted">完成</el-button>
+        <el-button :disabled="!canApplyDeclare" :icon="Check" :loading="isApplyingDeclare" type="primary" @click="handleApplyDeclare">申请报关</el-button>
+        <el-button :disabled="!canCompleteDeclare" :icon="Check" :loading="isCompletingDeclare" type="success" @click="handleCompleteDeclare">完成报关</el-button>
         <el-button :disabled="!canRevoke" :icon="RefreshLeft" :loading="isRevoking" type="warning" @click="handleRevoke">撤销</el-button>
       </el-button-group>
       <el-button-group>
@@ -174,18 +174,18 @@ const createBookingDialogRef = useTemplateRef<InstanceType<typeof CreateBookingD
 const createExportOrderDialogRef = useTemplateRef<InstanceType<typeof CreateExportOrderDialog>>('createExportOrderDialogRef');
 const detail = useDataDetail<ShipmentOrderDto>();
 const isDeleting = ref(false);
-const isSubmitting = ref(false);
-const isMarkingCompleted = ref(false);
+const isApplyingDeclare = ref(false);
+const isCompletingDeclare = ref(false);
 const isRevoking = ref(false);
 
 const canEdit = computed(() => !!detail.data?.$action?.edit);
 const canDelete = computed(() => !!detail.data?.$action?.delete);
-const canSubmit = computed(() => !!detail.data?.$action?.submit);
+const canApplyDeclare = computed(() => !!detail.data?.$action?.applyDeclare);
 const canRevoke = computed(() => !!detail.data?.$action?.revoke);
 const canEditEstimatedGoods = computed(() => !!detail.data?.$action?.editEstimatedGoods);
 const canEditActualGoods = computed(() => !!detail.data?.$action?.editActualGoods);
 const canEditStockInfo = computed(() => !!detail.data?.$action?.editStockInfo);
-const canMarkCompleted = computed(() => !!detail.data?.$action?.markCompleted);
+const canCompleteDeclare = computed(() => !!detail.data?.$action?.completeDeclare);
 const canCreateBooking = computed(() => !!detail.data?.$action?.createBooking);
 const canCreateExportOrder = computed(() => !!detail.data?.$action?.createExportOrder);
 
@@ -228,27 +228,27 @@ const handleDelete = async () => {
   }
 };
 
-const handleSubmit = async () => {
-  await notifier.messageConfirm('确定提交生效？');
+const handleApplyDeclare = async () => {
+  await notifier.messageConfirm('确定申请报关？');
   try {
-    isSubmitting.value = true;
-    const result = await shipmentOrderApi.submit(props.id);
+    isApplyingDeclare.value = true;
+    const result = await shipmentOrderApi.applyDeclare(props.id);
     detail.merge(result);
-    notifier.messageSuccess('提交成功');
+    notifier.messageSuccess('申请报关成功');
   } finally {
-    isSubmitting.value = false;
+    isApplyingDeclare.value = false;
   }
 };
 
-const handleMarkCompleted = async () => {
-  await notifier.messageConfirm('确定标记已完成？');
+const handleCompleteDeclare = async () => {
+  await notifier.messageConfirm('确定完成报关？');
   try {
-    isMarkingCompleted.value = true;
-    const result = await shipmentOrderApi.markCompleted(props.id);
+    isCompletingDeclare.value = true;
+    const result = await shipmentOrderApi.completeDeclare(props.id);
     detail.merge(result);
-    notifier.messageSuccess('标记已完成成功');
+    notifier.messageSuccess('完成报关成功');
   } finally {
-    isMarkingCompleted.value = false;
+    isCompletingDeclare.value = false;
   }
 };
 

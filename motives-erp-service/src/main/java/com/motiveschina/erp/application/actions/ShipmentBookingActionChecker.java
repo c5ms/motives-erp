@@ -12,21 +12,22 @@ public class ShipmentBookingActionChecker extends AbstractActionChecker<Shipment
     @Override
     protected ShipmentBookingAction doAuthorize(ShipmentBooking booking) {
         ShipmentBookingStatus status = booking.getStatus();
-        boolean isDraft = status == ShipmentBookingStatus.DRAFT;
-        boolean isSubmitted = status == ShipmentBookingStatus.SUBMITTED;
-        boolean isBooking = status == ShipmentBookingStatus.BOOKING;
-        boolean isBooked = status == ShipmentBookingStatus.BOOKED;
-        boolean canRevoke = isSubmitted;
+        boolean isDraft = status.isDraft();
+        boolean isPending = status.isPending();
+        boolean isWarehouseArranging = status.isWarehouseArranging();
+        boolean isWarehoused = status.isWarehoused();
+        boolean isCompleted = status.isCompleted();
+        boolean canRevoke = isWarehouseArranging || isWarehoused || isCompleted;
 
         return new ShipmentBookingAction()
             .setEdit(Allow.allowWhen(isDraft, "只有草稿状态可编辑"))
             .setSubmit(Allow.allowWhen(isDraft, "只有草稿状态可提交"))
-            .setAccept(Allow.allowWhen(isSubmitted, "只有已提交状态可受理"))
-            .setComplete(Allow.allowWhen(isBooking, "只有订舱中状态可确认订舱"))
+            .setArrangeWarehouse(Allow.allowWhen(isPending, "只有待订舱状态可安排进仓"))
+            .setConfirmWarehoused(Allow.allowWhen(isWarehouseArranging, "只有待进仓状态可确认进仓"))
+            .setComplete(Allow.allowWhen(isWarehoused, "只有已进仓状态可完成"))
             .setDelete(Allow.allowWhen(isDraft, "只有草稿状态可删除"))
-            .setRevoke(Allow.allowWhen(canRevoke, "只有已提交状态可撤销"))
-            .setEditFees(Allow.allowWhen(isBooking || isBooked, "只有订舱中和已订舱状态可编辑费用"))
-            .setLinkShipmentOrders(Allow.allowWhen(isDraft, "只有草稿状态可关联出运单"))
-            .setArrangeWarehouse(Allow.allowWhen(isBooked, "只有已订舱状态可安排进仓"));
+            .setRevoke(Allow.allowWhen(canRevoke, "只有待进仓/已进仓/已完成状态可撤销"))
+            .setEditFees(Allow.allowWhen(isWarehouseArranging || isWarehoused || isCompleted, "只有待进仓/已进仓/已完成状态可编辑费用"))
+            .setLinkShipmentOrders(Allow.allowWhen(isDraft, "只有草稿状态可关联出运单"));
     }
 }
