@@ -26,6 +26,10 @@ public final class SystemConstants {
 
     // ========== 文件管理常量 ==========
 
+    public final static String FILE_CATEGORY_CONTRACT_PRODUCTION = "CONTRACT_PRODUCTION";
+    public final static String FILE_CATEGORY_CONTRACT_PURCHASE = "CONTRACT_PURCHASE";
+    public final static String FILE_CATEGORY_CUSTOMS_EML = "CUSTOMS_EML";
+
     public final static long FILE_MAX_SIZE = 100 * 1024 * 1024;
 
     public final static Set<String> FILE_ALLOWED_EXTENSIONS = Set.of(
@@ -35,8 +39,6 @@ public final class SystemConstants {
         "mp4", "avi", "mov", "wmv", "sql"
     );
 
-    public final static String FILE_CATEGORY_CONTRACT_PRODUCTION = "CONTRACT_PRODUCTION";
-    public final static String FILE_CATEGORY_CONTRACT_PURCHASE = "CONTRACT_PURCHASE";
-    public final static String FILE_CATEGORY_CUSTOMS_EML = "CUSTOMS_EML";
+
 
 }
