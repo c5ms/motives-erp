@@ -7,9 +7,9 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface SystemGroupRepository extends DomainRepository<SystemGroup, Long> {
+public interface DeptRepository extends DomainRepository<Dept, Long> {
 
-    List<SystemGroup> findByActiveTrue();
+    List<Dept> findByActiveTrue();
 
-    Optional<SystemGroup> findByCode(String code);
+    Optional<Dept> findByCode(String code);
 }

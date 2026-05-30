@@ -9,25 +9,25 @@ import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
 /**
- * 系统内组织架构实体。
+ * 部门实体。
  * 与钉钉部门一对一关系，用于扩展用户的数据操作权限范围。
- * 用户可授权多个系统组织架构，在右上角切换当前身份（部门）。
+ * 用户可授权多个部门，在右上角切换当前身份。
  */
 @Entity
 @Table(name = "sys_group")
 @Getter
 @Setter
 @FieldNameConstants
-public class SystemGroup extends AbstractDomainRoot {
+public class Dept extends AbstractDomainRoot {
 
     /**
-     * 组织架构编号
+     * 部门编号
      */
     @Column(name = "code", length = 50, nullable = false, unique = true)
     private String code;
 
     /**
-     * 组织架构名称
+     * 部门名称
      */
     @Column(name = "name", length = 100, nullable = false)
     private String name;
