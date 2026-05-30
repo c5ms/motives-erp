@@ -3,7 +3,7 @@ package com.motiveschina.erp.application.service;
 import com.motiveschina.erp.application.converter.CollaboratorAccountConverter;
 import com.motiveschina.erp.application.model.dto.CollaboratorAccountDto;
 import com.motiveschina.erp.application.model.query.CollaboratorAccountQuery;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import com.motiveschina.erp.domain.sys.collaborator.CollaboratorAccount;
 import com.motiveschina.erp.domain.sys.collaborator.CollaboratorAccountRepository;
 import com.motiveschina.erp.domain.sys.collaborator.CollaboratorAccountStatus;
@@ -30,7 +30,7 @@ public class CollaboratorAccountService {
     private final FactoryRepository factoryRepository;
     private final SupplierRepository supplierRepository;
     private final CollaboratorAccountConverter collaboratorAccountConverter;
-    private final BCryptPasswordEncoder bCryptPasswordEncoder;
+    private final PasswordEncoder passwordEncoder;
 
     @Transactional(rollbackFor = Exception.class)
     public CollaboratorAccountDto save(CollaboratorAccountDto dto) {
@@ -43,7 +43,7 @@ public class CollaboratorAccountService {
         account.setPartnerId(dto.getPartnerId());
         account.setPartnerType(dto.getPartnerType());
         account.setUsername(dto.getUsername());
-        account.setPassword(bCryptPasswordEncoder.encode(dto.getPassword()));
+        account.setPassword(passwordEncoder.encode(dto.getPassword()));
         account.setStatus(CollaboratorAccountStatus.ENABLED);
 
         collaboratorAccountRepository.save(account);
@@ -69,7 +69,7 @@ public class CollaboratorAccountService {
     @Transactional(rollbackFor = Exception.class)
     public CollaboratorAccountDto resetPassword(Long id, String newPassword) {
         CollaboratorAccount account = collaboratorAccountRepository.require(id);
-        account.setPassword(bCryptPasswordEncoder.encode(newPassword));
+        account.setPassword(passwordEncoder.encode(newPassword));
         collaboratorAccountRepository.save(account);
         return collaboratorAccountConverter.toDto(account);
     }

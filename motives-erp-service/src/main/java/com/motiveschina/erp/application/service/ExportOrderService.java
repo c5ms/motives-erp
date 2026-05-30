@@ -4,8 +4,8 @@ import com.motiveschina.erp.application.converter.*;
 import com.motiveschina.erp.application.manager.LedgerManager;
 import com.motiveschina.erp.application.manager.PriceCalculator;
 import com.motiveschina.erp.application.manager.ProfitManager;
+import com.motiveschina.erp.application.model.dto.ExportDocumentsDto;
 import com.motiveschina.erp.domain.core.model.*;
-import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.model.command.UpdateCustomsInfoCommand;
 import com.motiveschina.erp.application.model.command.UpdateMaterialCustomsCommand;
 import com.motiveschina.erp.application.model.command.UpdateMaterialShipmentCommand;
@@ -15,16 +15,11 @@ import com.motiveschina.erp.application.service.support.*;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipmentStatus;
-import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.framework.web.Download;
-
-import java.math.BigDecimal;
 
 import com.motiveschina.erp.domain.shipment.exp.ExportOrder;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderRepository;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderStatus;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrderStatus;
 
 import com.motiveschina.erp.domain.material.receive.MaterialBatch;
@@ -38,8 +33,6 @@ import com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlHeadRepository;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
-import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
-import com.motiveschina.erp.domain.sys.style.StyleRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.criteria.Subquery;
@@ -50,7 +43,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.motiveschina.erp.framework.utils.AssertionUtils;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;

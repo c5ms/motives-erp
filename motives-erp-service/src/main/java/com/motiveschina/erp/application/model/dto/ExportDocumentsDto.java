@@ -1,9 +1,9 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.application.service.shipment.ExportContract;
-import com.motiveschina.erp.application.service.shipment.ExportDeclaration;
-import com.motiveschina.erp.application.service.shipment.ExportInvoice;
-import com.motiveschina.erp.application.service.shipment.ExportPackingList;
+import com.motiveschina.erp.application.model.doc.ExportContract;
+import com.motiveschina.erp.application.model.doc.ExportDeclaration;
+import com.motiveschina.erp.application.model.doc.ExportInvoice;
+import com.motiveschina.erp.application.model.doc.ExportPackingList;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

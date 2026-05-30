@@ -1,4 +1,4 @@
-package com.motiveschina.erp.application.service.shipment;
+package com.motiveschina.erp.application.model.doc;
 
 import lombok.Getter;
 import lombok.Setter;
