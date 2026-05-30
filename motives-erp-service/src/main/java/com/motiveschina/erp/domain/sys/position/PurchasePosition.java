@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.sys.user.position;
+package com.motiveschina.erp.domain.sys.position;
 
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;

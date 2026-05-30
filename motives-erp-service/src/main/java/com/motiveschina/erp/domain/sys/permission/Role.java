@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.sys.user.permission;
+package com.motiveschina.erp.domain.sys.permission;
 
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import io.hypersistence.utils.hibernate.type.json.JsonType;

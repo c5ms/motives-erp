@@ -7,7 +7,7 @@ import com.motiveschina.erp.application.model.vo.DingDeptVo;
 import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.sys.profit.ProfitRate;
 import com.motiveschina.erp.domain.sys.partner.Customer;
-import com.motiveschina.erp.domain.sys.user.identity.DingDept;
+import com.motiveschina.erp.domain.sys.user.DingDept;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;

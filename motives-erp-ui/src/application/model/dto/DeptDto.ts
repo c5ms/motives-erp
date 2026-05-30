@@ -1,6 +1,6 @@
 import type { DingDeptVo } from '../vo/DingDeptVo';
 
-export interface SystemGroupDto {
+export interface DeptDto {
   id?: number;
   version?: number;
   code?: string;

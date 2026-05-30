@@ -83,6 +83,8 @@ export const SystemPages = {
   StyleMgr: 'StyleMgr',
   SupplierMgr: 'SupplierMgr',
   SysFileMgr: 'SysFileMgr',
+  SystemDeptMgr: 'SystemDeptMgr',
+  UserDeptMgr: 'UserDeptMgr',
   TariffRateMgr: 'TariffRateMgr',
   ThirdCompanyMgr: 'ThirdCompanyMgr',
   VasBomMgr: 'VasBomMgr',

@@ -11,9 +11,9 @@ import lombok.NoArgsConstructor;
 @Schema(description = "部门信息")
 public class DeptInfoVo {
 
-    @Schema(description = "部门ID")
-    private Long deptId;
+    @Schema(description = "部门编号")
+    private String code;
 
     @Schema(description = "部门名称")
-    private String deptName;
+    private String name;
 }

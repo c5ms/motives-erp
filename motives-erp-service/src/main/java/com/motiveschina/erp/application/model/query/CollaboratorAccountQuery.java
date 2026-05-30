@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.query;
 
 import com.motiveschina.erp.domain.sys.collaborator.CollaboratorAccountStatus;
-import com.motiveschina.erp.domain.sys.collaborator.PartnerType;
+import com.motiveschina.erp.domain.core.model.PartnerType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

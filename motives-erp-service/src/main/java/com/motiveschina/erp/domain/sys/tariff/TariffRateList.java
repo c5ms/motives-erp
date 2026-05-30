@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.sys.tax;
+package com.motiveschina.erp.domain.sys.tariff;
 
 import java.math.BigDecimal;
 import java.util.Collections;

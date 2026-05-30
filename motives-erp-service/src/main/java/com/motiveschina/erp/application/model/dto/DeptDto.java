@@ -7,8 +7,8 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 @Data
-@Schema(description = "系统内组织架构")
-public class SystemGroupDto {
+@Schema(description = "部门")
+public class DeptDto {
 
     @Schema(description = "ID")
     private Long id;
@@ -16,20 +16,20 @@ public class SystemGroupDto {
     @Schema(description = "版本号", accessMode = Schema.AccessMode.READ_ONLY)
     private Long version;
 
-    @NotBlank(message = "组织架构编号不能为空")
-    @Schema(description = "组织架构编号")
+    @NotBlank(message = "部门编号不能为空")
+    @Schema(description = "部门编号")
     private String code;
 
-    @NotBlank(message = "组织架构名称不能为空")
-    @Schema(description = "组织架构名称")
+    @NotBlank(message = "部门名称不能为空")
+    @Schema(description = "部门名称")
     private String name;
 
-    @NotNull(message = "部门不能为空")
+    @NotNull(message = "钉钉部门不能为空")
     @Schema(description = "对应的钉钉部门ID（一对一）")
     private Long deptId;
 
-    @Schema(description = "部门信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private DingDeptVo dept;
+    @Schema(description = "钉钉部门信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private DingDeptVo dingDept;
 
     @Schema(description = "创建人ID", accessMode = Schema.AccessMode.READ_ONLY)
     private Long createdBy;

@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.sys.collaborator;
 
+import com.motiveschina.erp.domain.core.model.PartnerType;
 import com.motiveschina.erp.framework.core.DomainRepository;
 import org.springframework.stereotype.Repository;
 

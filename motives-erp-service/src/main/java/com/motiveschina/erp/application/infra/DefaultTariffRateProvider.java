@@ -1,8 +1,8 @@
 package com.motiveschina.erp.application.infra;
 
-import com.motiveschina.erp.domain.sys.tax.TariffRateList;
-import com.motiveschina.erp.domain.sys.tax.TariffRateRepository;
-import com.motiveschina.erp.domain.sys.tax.TariffRateProvider;
+import com.motiveschina.erp.domain.sys.tariff.TariffRateList;
+import com.motiveschina.erp.domain.sys.tariff.TariffRateRepository;
+import com.motiveschina.erp.domain.sys.tariff.TariffRateProvider;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;

@@ -1,4 +1,4 @@
-import type { SystemGroupVo } from '../vo/SystemGroupVo';
+import type { DeptVo } from '../vo/DeptVo';
 
 export interface DingUserDto {
   id?: number;
@@ -26,9 +26,9 @@ export interface DingUserDto {
   lastLoginTime?: string;
   roleIds?: Array<number>;
   purchasePositionIds?: Array<number>;
-  systemGroupIds?: number[];
-  systemGroups?: SystemGroupVo[];
-  systemGroupNames?: string;
-  systemGroupValidFrom?: string;
-  systemGroupValidTo?: string;
+  deptIds?: number[];
+  depts?: DeptVo[];
+  deptNames?: string;
+  deptValidFrom?: string;
+  deptValidTo?: string;
 }

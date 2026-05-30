@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.sys.collaborator;
 
+import com.motiveschina.erp.domain.core.model.PartnerType;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

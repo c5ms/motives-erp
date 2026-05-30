@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.sys.user.identity;
+package com.motiveschina.erp.domain.sys.user;
 
 import io.hypersistence.utils.hibernate.type.json.JsonType;
 import jakarta.persistence.*;

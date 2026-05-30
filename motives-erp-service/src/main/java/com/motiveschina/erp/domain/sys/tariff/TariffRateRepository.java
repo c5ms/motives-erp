@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.sys.tax;
+package com.motiveschina.erp.domain.sys.tariff;
 
 import com.motiveschina.erp.framework.core.DomainRepository;
 import org.springframework.data.jpa.repository.Query;

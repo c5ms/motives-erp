@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.sys.user.permission;
+package com.motiveschina.erp.domain.sys.permission;
 
 import jakarta.persistence.*;
 import lombok.Getter;

@@ -8,7 +8,7 @@ import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.model.dto.AuthedUserDto;
 import com.motiveschina.erp.application.model.dto.DIngLoginSettingDto;
 import com.motiveschina.erp.application.model.dto.LoginResult;
-import com.motiveschina.erp.application.model.dto.SystemGroupDto;
+import com.motiveschina.erp.application.model.dto.DeptDto;
 import com.motiveschina.erp.application.service.AuthService;
 import com.motiveschina.erp.framework.core.BusinessException;
 import io.swagger.v3.oas.annotations.Operation;
@@ -64,17 +64,17 @@ public class AuthController {
         return authConverter.toAuthedUserDto(userDetails);
     }
 
-    @Operation(summary = "列出用户可选择的系统组织架构")
-    @GetMapping("auth.listSystemGroups")
-    public List<SystemGroupDto> listSystemGroups() {
+    @Operation(summary = "列出用户可选择的部门")
+    @GetMapping("auth.listDepts")
+    public List<DeptDto> listDepts() {
         var currentUser = ServiceUtils.getCurrentUser();
-        return authService.listSystemGroups(currentUser.getId());
+        return authService.listDepts(currentUser.getId());
     }
 
-@Operation(summary = "切换用户系统组织架构")
-    @PostMapping("auth.switchSystemGroup")
-    public SystemGroupDto switchSystemGroup(@Parameter(description = "系统组织架构编号") @RequestParam String systemGroupCode) {
-        return authService.switchSystemGroup(systemGroupCode);
+    @Operation(summary = "切换用户部门")
+    @PostMapping("auth.switchDept")
+    public DeptDto switchDept(@Parameter(description = "部门编号") @RequestParam String deptCode) {
+        return authService.switchDept(deptCode);
     }
 
 }

@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.domain.sys.collaborator.CollaboratorAccountStatus;
-import com.motiveschina.erp.domain.sys.collaborator.PartnerType;
+import com.motiveschina.erp.domain.core.model.PartnerType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

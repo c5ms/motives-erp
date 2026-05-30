@@ -2,7 +2,7 @@ package com.motiveschina.erp.domain.sys.profit;
 
 import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.sys.partner.Customer;
-import com.motiveschina.erp.domain.sys.user.identity.DingDept;
+import com.motiveschina.erp.domain.sys.user.DingDept;
 
 import java.time.LocalDate;
 import java.util.Optional;

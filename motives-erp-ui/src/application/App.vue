@@ -31,25 +31,25 @@
               <el-avatar :src="auth.displayAvatar" shape="square" :size="24"/>
               <div class="text-center">
                 <p class="text-xs">{{ auth.displayName }}</p>
-                <el-dropdown v-if="auth.systemGroupList.length > 1" trigger="click" @command="handleSwitchSystemGroup">
+                <el-dropdown v-if="auth.deptList.length > 1" trigger="click" @command="handleSwitchDept">
                   <span class="text-xs text-gray-400 cursor-pointer hover:text-white">
-                    {{ auth.displaySystemGroupName }} <el-icon class="el-icon--right"><ArrowDown /></el-icon>
+                    {{ auth.displayDeptName }} <el-icon class="el-icon--right"><ArrowDown /></el-icon>
                   </span>
                   <template #dropdown>
                     <el-dropdown-menu>
                       <el-dropdown-item
-                        v-for="group in auth.systemGroupList"
-                        :key="group.code"
-                        :command="group.code"
-                        :disabled="group.code === auth.deptCode"
+                        v-for="dept in auth.deptList"
+                        :key="dept.code"
+                        :command="dept.code"
+                        :disabled="dept.code === auth.deptCode"
                       >
-                        {{ group.name }}
-                        <el-tag v-if="group.code === auth.deptCode" size="small" type="success" class="ml-1">当前</el-tag>
+                        {{ dept.name }}
+                        <el-tag v-if="dept.code === auth.deptCode" size="small" type="success" class="ml-1">当前</el-tag>
                       </el-dropdown-item>
                     </el-dropdown-menu>
                   </template>
                 </el-dropdown>
-                <p class="text-xs text-gray-400" v-else>{{ auth.displaySystemGroupName }}</p>
+                <p class="text-xs text-gray-400" v-else>{{ auth.displayDeptName }}</p>
               </div>
             </div>
             <div v-if="!auth.isAnonymous">
@@ -87,7 +87,7 @@ import assets from '@/application/assets';
 import AppLayout from '@/framework/layout/AppLayout.vue';
 import useHtmlTitle from '@/framework/util/UseHtmlTitle.ts';
 import notifier from '@/framework/util/Notifier.ts';
-import {ArrowDown} from '@element-plus/icons-vue';;
+import {ArrowDown} from '@element-plus/icons-vue';
 
 const auth = useAuthentication();
 const title = useHtmlTitle();
@@ -105,8 +105,8 @@ const handleLogout = async () => {
   window.location.reload();
 };
 
-const handleSwitchSystemGroup = async (systemGroupCode: string) => {
-  await auth.switchSystemGroup(systemGroupCode);
+const handleSwitchDept = async (deptCode: string) => {
+  await auth.switchDept(deptCode);
   notifier.messageSuccess('系统组织架构已切换');
 };
 
@@ -117,10 +117,8 @@ const handleOpenLogin = () => {
 const initialize = async () => {
   state.isLoading = true;
   try {
-    // 加载业务字典
     await bizDictionaryManager.load();
 
-    // 检查是否是在钉钉登录中
     if (DingDingService.isDingLoginProcessing()) {
       try {
         state.isLoading = true;
@@ -133,10 +131,8 @@ const initialize = async () => {
       return;
     }
 
-    // 读取用户身份
     await auth.load();
 
-    // 检查菜单权限
     application.checkPermission(auth.user.permissions || []);
   } catch (e) {
     state.err = e;

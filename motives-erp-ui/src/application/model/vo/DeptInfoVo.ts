@@ -1,4 +1,4 @@
 export interface DeptInfoVo {
-  deptId?: number;
-  deptName?: string;
+  code?: string;
+  name?: string;
 }

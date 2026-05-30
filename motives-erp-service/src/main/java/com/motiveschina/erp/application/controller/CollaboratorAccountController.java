@@ -3,7 +3,7 @@ package com.motiveschina.erp.application.controller;
 import com.motiveschina.erp.application.model.dto.CollaboratorAccountDto;
 import com.motiveschina.erp.application.model.query.CollaboratorAccountQuery;
 import com.motiveschina.erp.application.service.CollaboratorAccountService;
-import com.motiveschina.erp.domain.sys.collaborator.PartnerType;
+import com.motiveschina.erp.domain.core.model.PartnerType;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;

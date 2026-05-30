@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.infra;
 
-import com.motiveschina.erp.domain.sys.user.identity.DingUser;
+import com.motiveschina.erp.domain.sys.user.DingUser;
 import com.motiveschina.erp.framework.core.TraceUser;
 import lombok.Builder;
 import lombok.Getter;

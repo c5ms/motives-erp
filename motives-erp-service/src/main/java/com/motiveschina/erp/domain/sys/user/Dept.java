@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.sys.group;
+package com.motiveschina.erp.domain.sys.user;
 
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.Column;
@@ -10,11 +10,9 @@ import lombok.experimental.FieldNameConstants;
 
 /**
  * 部门实体。
- * 与钉钉部门一对一关系，用于扩展用户的数据操作权限范围。
- * 用户可授权多个部门，在右上角切换当前身份。
  */
 @Entity
-@Table(name = "sys_group")
+@Table(name = "sys_dept")
 @Getter
 @Setter
 @FieldNameConstants

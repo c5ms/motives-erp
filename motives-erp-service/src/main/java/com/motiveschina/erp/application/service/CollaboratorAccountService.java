@@ -7,7 +7,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import com.motiveschina.erp.domain.sys.collaborator.CollaboratorAccount;
 import com.motiveschina.erp.domain.sys.collaborator.CollaboratorAccountRepository;
 import com.motiveschina.erp.domain.sys.collaborator.CollaboratorAccountStatus;
-import com.motiveschina.erp.domain.sys.collaborator.PartnerType;
+import com.motiveschina.erp.domain.core.model.PartnerType;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
 import com.motiveschina.erp.framework.core.Specifications;

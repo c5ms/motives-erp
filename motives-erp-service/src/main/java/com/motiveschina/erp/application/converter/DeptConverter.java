@@ -1,42 +1,42 @@
 package com.motiveschina.erp.application.converter;
 
-import com.motiveschina.erp.application.model.dto.SystemGroupDto;
+import com.motiveschina.erp.application.model.dto.DeptDto;
 import com.motiveschina.erp.application.model.vo.DingDeptVo;
-import com.motiveschina.erp.application.model.vo.SystemGroupVo;
-import com.motiveschina.erp.domain.sys.group.SystemGroup;
-import com.motiveschina.erp.domain.sys.user.identity.DingDept;
-import com.motiveschina.erp.domain.sys.user.identity.DingDeptRepository;
+import com.motiveschina.erp.application.model.vo.DeptVo;
+import com.motiveschina.erp.domain.sys.user.Dept;
+import com.motiveschina.erp.domain.sys.user.DingDept;
+import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
-public class SystemGroupConverter {
+public class DeptConverter {
 
     private final ModelMapper modelMapper;
     private final DingDeptRepository dingDeptRepository;
 
-    public SystemGroupDto toDto(SystemGroup entity) {
+    public DeptDto toDto(Dept entity) {
         if (entity == null) return null;
 
-        var dto = modelMapper.map(entity, SystemGroupDto.class);
-        dto.setDept(toDingDeptVo(entity.getDeptId()));
+        var dto = modelMapper.map(entity, DeptDto.class);
+        dto.setDingDept(toDingDeptVo(entity.getDeptId()));
         return dto;
     }
 
-    public SystemGroupDto toAuthDto(SystemGroup entity) {
+    public DeptDto toAuthDto(Dept entity) {
         if (entity == null) return null;
 
-        var dto = new SystemGroupDto();
+        var dto = new DeptDto();
         dto.setCode(entity.getCode());
         dto.setName(entity.getName());
         return dto;
     }
 
-    public SystemGroupVo toVo(SystemGroup entity) {
+    public DeptVo toVo(Dept entity) {
         if (entity == null) return null;
-        return modelMapper.map(entity, SystemGroupVo.class);
+        return modelMapper.map(entity, DeptVo.class);
     }
 
     private DingDeptVo toDingDeptVo(Long deptId) {

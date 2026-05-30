@@ -8,7 +8,7 @@ import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequest;
 import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequestDept;
 import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequestEntry;
 import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequestItem;
-import com.motiveschina.erp.domain.sys.user.identity.DingDeptRepository;
+import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;

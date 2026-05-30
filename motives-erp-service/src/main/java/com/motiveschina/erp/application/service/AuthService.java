@@ -3,25 +3,25 @@ package com.motiveschina.erp.application.service;
 import cn.hutool.core.date.LocalDateTimeUtil;
 import com.motiveschina.erp.application.common.AppProperties;
 import com.motiveschina.erp.application.common.Permissions;
-import com.motiveschina.erp.application.converter.SystemGroupConverter;
+import com.motiveschina.erp.application.converter.DeptConverter;
 import com.motiveschina.erp.application.infra.CurrentUser;
 import com.motiveschina.erp.application.infra.DingClient;
 import com.motiveschina.erp.application.infra.ErpAuthentication;
-import com.motiveschina.erp.application.model.dto.SystemGroupDto;
+import com.motiveschina.erp.application.model.dto.DeptDto;
 import com.motiveschina.erp.application.service.support.DingUserSyncer;
-import com.motiveschina.erp.domain.sys.group.SystemGroup;
-import com.motiveschina.erp.domain.sys.group.SystemGroupRepository;
-import com.motiveschina.erp.domain.sys.group.UserSystemGroup;
-import com.motiveschina.erp.domain.sys.group.UserSystemGroupRepository;
-import com.motiveschina.erp.domain.sys.user.identity.DingUser;
-import com.motiveschina.erp.domain.sys.user.identity.DingUserRepository;
-import com.motiveschina.erp.domain.sys.user.permission.RoleRepository;
-import com.motiveschina.erp.domain.sys.user.permission.UserRole;
-import com.motiveschina.erp.domain.sys.user.permission.UserRoleRepository;
-import com.motiveschina.erp.domain.sys.user.position.PurchasePosition;
-import com.motiveschina.erp.domain.sys.user.position.PurchasePositionRepository;
-import com.motiveschina.erp.domain.sys.user.position.UserPurchaseResponsibility;
-import com.motiveschina.erp.domain.sys.user.position.UserPurchaseResponsibilityRepository;
+import com.motiveschina.erp.domain.sys.user.Dept;
+import com.motiveschina.erp.domain.sys.user.DeptRepository;
+import com.motiveschina.erp.domain.sys.user.UserDept;
+import com.motiveschina.erp.domain.sys.user.UserDeptRepository;
+import com.motiveschina.erp.domain.sys.user.DingUser;
+import com.motiveschina.erp.domain.sys.user.DingUserRepository;
+import com.motiveschina.erp.domain.sys.permission.RoleRepository;
+import com.motiveschina.erp.domain.sys.permission.UserRole;
+import com.motiveschina.erp.domain.sys.permission.UserRoleRepository;
+import com.motiveschina.erp.domain.sys.position.PurchasePosition;
+import com.motiveschina.erp.domain.sys.position.PurchasePositionRepository;
+import com.motiveschina.erp.domain.sys.position.UserPurchaseResponsibility;
+import com.motiveschina.erp.domain.sys.position.UserPurchaseResponsibilityRepository;
 import com.motiveschina.erp.framework.core.Permission;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -33,7 +33,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.reflect.Field;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -53,9 +52,9 @@ public class AuthService {
     private final UserPurchaseResponsibilityRepository userPurchaseResponsibilityRepository;
     private final AppProperties appProperties;
     private final DingUserSyncer dingUserSyncer;
-    private final UserSystemGroupRepository userSystemGroupRepository;
-    private final SystemGroupRepository systemGroupRepository;
-    private final SystemGroupConverter systemGroupConverter;
+    private final UserDeptRepository userDeptRepository;
+    private final DeptRepository deptRepository;
+    private final DeptConverter deptConverter;
 
     /**
      * 钉钉登录
@@ -82,21 +81,21 @@ public class AuthService {
         dingUserRepository.save(dingUser);
 
         // 3. 建立默认身份上下文
-        var defaultSystemGroup = loadDefaultSystemGroup(dingUser.getId());
-        establishIdentityContext(dingUser, defaultSystemGroup);
+        var defaultDept = loadDefaultDept(dingUser.getId());
+        establishIdentityContext(dingUser, defaultDept);
     }
 
     /**
      * 切换身份
      * <p>
-     * 业务含义：切换一个钉钉用户在 ERP 系统的 SystemGroup 身份，系统重新定义他的身份上下文
+     * 业务含义：切换一个钉钉用户在 ERP 系统的部门身份，系统重新定义他的身份上下文
      * <p>
      * 业务流程：
      * 1. 加载当前钉钉用户
-     * 2. 加载目标系统组织架构
+     * 2. 加载目标部门
      * 3. 重新定义身份上下文
      */
-    public SystemGroupDto switchSystemGroup(String systemGroupCode) {
+    public DeptDto switchDept(String deptCode) {
         // 1. 加载当前钉钉用户
         var currentUser = Optional.ofNullable(SecurityContextHolder.getContext().getAuthentication())
             .map(Authentication::getDetails)
@@ -105,23 +104,23 @@ public class AuthService {
             .orElse(CurrentUser.anonymous());
         var dingUser = currentUser.getDingUser();
 
-        // 2. 加载目标系统组织架构
-        var targetSystemGroup = systemGroupRepository.findByCode(systemGroupCode)
-            .orElseThrow(() -> new IllegalArgumentException("系统组织架构不存在"));
+        // 2. 加载目标部门
+        var targetDept = deptRepository.findByCode(deptCode)
+            .orElseThrow(() -> new IllegalArgumentException("部门不存在"));
 
         // 3. 重新定义身份上下文
-        establishIdentityContext(dingUser, targetSystemGroup);
+        establishIdentityContext(dingUser, targetDept);
 
-        return systemGroupConverter.toAuthDto(targetSystemGroup);
+        return deptConverter.toAuthDto(targetDept);
     }
 
     /**
-     * 列出用户可选择的系统组织架构
+     * 列出用户可选择的部门
      */
-    public List<SystemGroupDto> listSystemGroups(Long userId) {
-        return userSystemGroupRepository.findSystemGroupsByUserId(userId)
+    public List<DeptDto> listDepts(Long userId) {
+        return userDeptRepository.findDeptsByUserId(userId)
             .stream()
-            .map(systemGroupConverter::toAuthDto)
+            .map(deptConverter::toAuthDto)
             .toList();
     }
 
@@ -135,20 +134,20 @@ public class AuthService {
     /**
      * 建立身份上下文
      * <p>
-     * 业务含义：针对某一个钉钉用户，在 ERP 系统中的某个 SystemGroup，进行认证授权
+     * 业务含义：针对某一个钉钉用户，在 ERP 系统中的某个部门，进行认证授权
      * <p>
      * 业务流程：
-     * 1. 查询用户身份范围，验证目标 SystemGroup 在范围内
+     * 1. 查询用户身份范围，验证目标部门在范围内
      * 2. 校验用户状态
      * 3. 加载用户权限
      * 4. 加载用户采购岗位
      * 5. 构建身份上下文
      * 6. 设置安全上下文
      */
-    private void establishIdentityContext(DingUser dingUser, SystemGroup systemGroup) {
-        // 1. 查询用户身份范围，验证目标 SystemGroup 在范围内
+    private void establishIdentityContext(DingUser dingUser, Dept dept) {
+        // 1. 查询用户身份范围，验证目标部门在范围内
         var identityScope = loadIdentityScope(dingUser.getId());
-        AssertionUtils.must(identityScope.contains(systemGroup.getCode()), "用户不属于该系统组织架构");
+        AssertionUtils.must(identityScope.contains(dept.getCode()), "用户不属于该部门");
 
         // 2. 校验用户状态
         AssertionUtils.must(dingUser.getActive(), "用户已禁用，无法登录");
@@ -166,7 +165,7 @@ public class AuthService {
         var currentUser = CurrentUser.builder()
             .dingUser(dingUser)
             .isBizer(false)
-            .deptCode(systemGroup.getCode())
+            .deptCode(dept.getCode())
             .deptScope(identityScope)
             .isAnonymous(false)
             .isAdmin(isAdmin)
@@ -258,33 +257,33 @@ public class AuthService {
     }
 
     /**
-     * 加载用户默认系统组织架构
+     * 加载用户默认部门
      * <p>
-     * 规则：按照授权顺序（ID排序），取第一个有效的 SystemGroup
+     * 规则：按照授权顺序（ID排序），取第一个有效的部门
      */
-    private SystemGroup loadDefaultSystemGroup(Long userId) {
-        var userSystemGroups = userSystemGroupRepository.findByUserId(userId);
-        AssertionUtils.must(!userSystemGroups.isEmpty(), "用户未分配系统组织架构，请联系管理员");
+    private Dept loadDefaultDept(Long userId) {
+        var userDepts = userDeptRepository.findByUserId(userId);
+        AssertionUtils.must(!userDepts.isEmpty(), "用户未分配部门，请联系管理员");
 
-        var systemGroupId = userSystemGroups.get(0).getSystemGroupId();
-        return systemGroupRepository.require(systemGroupId, "系统组织架构不存在");
+        var deptId = userDepts.get(0).getDeptId();
+        return deptRepository.require(deptId, "部门不存在");
     }
 
     /**
      * 加载用户身份范围（批量查询）
      */
     private Set<String> loadIdentityScope(Long userId) {
-        var userSystemGroups = userSystemGroupRepository.findByUserId(userId);
-        if (userSystemGroups.isEmpty()) {
+        var userDepts = userDeptRepository.findByUserId(userId);
+        if (userDepts.isEmpty()) {
             return Collections.emptySet();
         }
 
-        var systemGroupIds = userSystemGroups.stream()
-            .map(UserSystemGroup::getSystemGroupId)
+        var deptIds = userDepts.stream()
+            .map(UserDept::getDeptId)
             .toList();
 
-        return systemGroupRepository.findAllById(systemGroupIds).stream()
-            .map(SystemGroup::getCode)
+        return deptRepository.findAllById(deptIds).stream()
+            .map(Dept::getCode)
             .collect(Collectors.toSet());
     }
 

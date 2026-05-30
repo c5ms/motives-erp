@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.sys.group;
+package com.motiveschina.erp.domain.sys.user;
 
 import com.motiveschina.erp.framework.core.DomainRepository;
 import org.springframework.stereotype.Repository;
