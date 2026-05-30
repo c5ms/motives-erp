@@ -1,6 +1,6 @@
 package com.motiveschina.erp.domain.financial.tariff;
 
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.financial.payment.PaymentRequest;
 import com.motiveschina.erp.domain.sys.company.Company;

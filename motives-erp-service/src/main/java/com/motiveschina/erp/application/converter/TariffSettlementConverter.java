@@ -8,12 +8,12 @@ import com.motiveschina.erp.application.model.vo.BulkCostVo;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.StyleVo;
-import com.motiveschina.erp.domain.bulk.shipment.BulkShipment;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import com.motiveschina.erp.domain.financial.tariff.TariffSettlement;
 import com.motiveschina.erp.domain.financial.tariff.TariffSettlementFee;
 import com.motiveschina.erp.domain.financial.tariff.TariffSettlementFeeRepository;
-import com.motiveschina.erp.domain.sys.user.identity.DingDeptRepository;
-import com.motiveschina.erp.domain.sys.user.identity.DingUserRepository;
+import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
+import com.motiveschina.erp.domain.sys.user.DingUserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
