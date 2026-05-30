@@ -7,8 +7,11 @@ import com.motiveschina.erp.application.infra.CurrentUser;
 import com.motiveschina.erp.application.infra.DingClient;
 import com.motiveschina.erp.application.infra.ErpAuthentication;
 import com.motiveschina.erp.application.model.vo.SystemGroupInfoVo;
-import com.motiveschina.erp.application.manager.UserSystemGroupManager;
 import com.motiveschina.erp.application.service.support.DingUserSyncer;
+import com.motiveschina.erp.domain.sys.group.SystemGroup;
+import com.motiveschina.erp.domain.sys.group.SystemGroupRepository;
+import com.motiveschina.erp.domain.sys.group.UserSystemGroup;
+import com.motiveschina.erp.domain.sys.group.UserSystemGroupRepository;
 import com.motiveschina.erp.domain.sys.user.identity.DingUser;
 import com.motiveschina.erp.domain.sys.user.identity.DingUserRepository;
 import com.motiveschina.erp.domain.sys.user.permission.RoleRepository;
@@ -28,25 +31,13 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.reflect.Field;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/**
- * 认证服务（application 层）
- * <p>
- * 提供登录/登出功能，封装 Spring Security 的 SecurityContext 操作：
- * - login: 创建认证信息并存入 SecurityContext
- * - logout: 清除 SecurityContext
- * <p>
- * 与 SubjectReader 的关系：
- * - AuthService: 写入安全上下文（登录/登出）
- * - SubjectReader: 读取安全上下文（获取当前用户）
- * <p>
- * 调用方式：注入 Bean
- */
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -60,7 +51,8 @@ public class AuthService {
     private final UserPurchaseResponsibilityRepository userPurchaseResponsibilityRepository;
     private final AppProperties appProperties;
     private final DingUserSyncer dingUserSyncer;
-    private final UserSystemGroupManager userSystemGroupManager;
+    private final UserSystemGroupRepository userSystemGroupRepository;
+    private final SystemGroupRepository systemGroupRepository;
 
     @Transactional(rollbackFor = Exception.class)
     public void login(String authCode) throws Exception {
@@ -72,13 +64,12 @@ public class AuthService {
         dingUser.setLastLoginTime(LocalDateTimeUtil.now());
         dingUserRepository.save(dingUser);
 
-        var deptScope = userSystemGroupManager.getCodes(dingUser.getId());
+        var deptScope = getSystemGroupCodes(dingUser.getId());
         AssertionUtils.must(!deptScope.isEmpty(), "用户未分配系统组织架构，请联系管理员");
 
         var defaultDeptCode = deptScope.iterator().next();
         createSession(dingUser, deptScope, defaultDeptCode);
     }
-
 
     public void switchDept(String deptCode) {
         var currentUser = Optional.ofNullable(SecurityContextHolder.getContext().getAuthentication())
@@ -90,40 +81,23 @@ public class AuthService {
         var dingUser = currentUser.getDingUser();
 
         // 1. 校验系统组织架构身份有效性
-        var deptScope = userSystemGroupManager.getCodes(dingUser.getId());
+        var deptScope = getSystemGroupCodes(dingUser.getId());
         AssertionUtils.must(deptScope.contains(deptCode), "无效的系统组织架构身份");
 
         createSession(dingUser, deptScope, deptCode);
     }
 
-    /**
-     * 获取用户可访问的系统组织架构列表
-     *
-     * @param userId 用户ID
-     * @return 系统组织架构信息列表
-     */
     public List<SystemGroupInfoVo> getAccessibleSystemGroupList(Long userId) {
-        return userSystemGroupManager.getGroups(userId);
+        return getSystemGroups(userId);
     }
 
-    /**
-     * 获取用户当前系统组织架构
-     *
-     * @param userId   用户ID
-     * @param deptCode 系统组织架构编号（可选）
-     * @return 当前系统组织架构信息
-     */
     public SystemGroupInfoVo getCurrentSystemGroup(Long userId, String deptCode) {
-        return userSystemGroupManager.getCurrent(userId, deptCode);
+        return getCurrentSystemGroupInfo(userId, deptCode);
     }
 
-    /**
-     * 登出：清除认证信息
-     */
     public void logout() {
         SecurityContextHolder.clearContext();
     }
-
 
     private void createSession(DingUser dingUser, Set<String> deptScope, String deptCode) {
         AssertionUtils.must(dingUser.getActive(), "用户已禁用，无法登录");
@@ -150,18 +124,12 @@ public class AuthService {
             currentUser.addPermission(permission);
         }
 
-
         var authentication = new ErpAuthentication(currentUser);
         var context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(authentication);
         SecurityContextHolder.setContext(context);
     }
 
-
-    /**
-     * 加载用户通过角色获得的权限
-     * 使用批量查询避免N+1问题
-     */
     private Set<String> loadPermissionsByUser(DingUser dingUser, boolean isAdmin) {
         var userRoles = userRoleRepository.findByUserId(dingUser.getId());
         if (userRoles.isEmpty()) {
@@ -179,17 +147,11 @@ public class AuthService {
         return permissions;
     }
 
-    /**
-     * 判断用户是否为管理员
-     */
     private boolean isAdmin(DingUser dingUser) {
         return appProperties.getAdmin().containsUserId(dingUser.getUserId())
             || appProperties.getAdmin().containsUserId("any");
     }
 
-    /**
-     * 加载所有功能权限（从 Permissions 常量读取）
-     */
     private Set<String> loadAllPrivileges() {
         Set<String> allPrivileges = new HashSet<>();
         for (Field field : Permissions.class.getDeclaredFields()) {
@@ -206,11 +168,6 @@ public class AuthService {
         return allPrivileges;
     }
 
-    /**
-     * 加载用户的采购岗位ID列表。
-     * - 管理员：自动获得所有岗位
-     * - 非管理员：从 UserPurchaseResponsibility 加载已分配的岗位
-     */
     private Set<Long> loadPurchasePositionsByUser(DingUser dingUser, boolean isAdmin) {
         if (isAdmin) {
             return purchasePositionRepository.findAll().stream()
@@ -220,6 +177,48 @@ public class AuthService {
         return userPurchaseResponsibilityRepository.findByUserId(dingUser.getId()).stream()
             .map(UserPurchaseResponsibility::getPositionId)
             .collect(Collectors.toSet());
+    }
+
+    private Set<String> getSystemGroupCodes(Long userId) {
+        var userSystemGroups = userSystemGroupRepository.findByUserId(userId);
+        if (userSystemGroups.isEmpty()) {
+            return Collections.emptySet();
+        }
+
+        return userSystemGroups.stream()
+            .map(UserSystemGroup::getSystemGroupId)
+            .flatMap(systemGroupId -> systemGroupRepository.findById(systemGroupId).stream())
+            .map(SystemGroup::getCode)
+            .collect(Collectors.toSet());
+    }
+
+    private List<SystemGroupInfoVo> getSystemGroups(Long userId) {
+        var userSystemGroups = userSystemGroupRepository.findByUserId(userId);
+        if (userSystemGroups.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        return userSystemGroups.stream()
+            .map(UserSystemGroup::getSystemGroupId)
+            .flatMap(systemGroupId -> systemGroupRepository.findById(systemGroupId).stream())
+            .map(g -> new SystemGroupInfoVo(g.getCode(), g.getName()))
+            .toList();
+    }
+
+    private SystemGroupInfoVo getCurrentSystemGroupInfo(Long userId, String deptCode) {
+        var groups = getSystemGroups(userId);
+        if (groups.isEmpty()) {
+            return null;
+        }
+
+        if (deptCode == null) {
+            return groups.get(0);
+        }
+
+        return groups.stream()
+            .filter(g -> g.getCode().equals(deptCode))
+            .findFirst()
+            .orElse(groups.get(0));
     }
 
 }
