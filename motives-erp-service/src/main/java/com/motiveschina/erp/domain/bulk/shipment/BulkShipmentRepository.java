@@ -65,6 +65,32 @@ public interface BulkShipmentRepository extends DomainRepository<BulkShipment, L
 
     int countBySettlementId(Long settlementId);
 
+    // ====== 关税结算相关查询 ======
+
+    List<BulkShipment> findByTariffSettlementId(Long tariffSettlementId);
+
+    int countByTariffSettlementId(Long tariffSettlementId);
+
+    // 规则：关税结算可用出货单：成本单已提交生效、出货单已提交(status=EFFECTIVE)、未绑定关税结算(tariffSettlementId=null)、客户匹配
+    @Query("SELECT s FROM BulkShipment s " +
+        "WHERE s.customer.id = :customerId " +
+        "AND s.bulkCost.status = 'EFFECTIVE' " +
+        "AND s.status = 'EFFECTIVE' " +
+        "AND s.tariffSettlementId IS NULL")
+    List<BulkShipment> findAvailableForTariffSettlement(@Param("customerId") Long customerId);
+
+    @Query("SELECT s FROM BulkShipment s " +
+        "WHERE s.customer.id = :customerId " +
+        "AND s.bulkCost.status = 'EFFECTIVE' " +
+        "AND s.status = 'EFFECTIVE' " +
+        "AND s.tariffSettlementId IS NULL " +
+        "AND (:shipDateStart IS NULL OR s.shipDate >= :shipDateStart) " +
+        "AND (:shipDateEnd IS NULL OR s.shipDate < :shipDateEnd)")
+    List<BulkShipment> findAvailableForTariffSettlementWithDateRange(
+        @Param("customerId") Long customerId,
+        @Param("shipDateStart") java.time.LocalDate shipDateStart,
+        @Param("shipDateEnd") java.time.LocalDate shipDateEnd);
+
     @Query("SELECT s FROM BulkShipment s " +
         "WHERE s.customer.id = :customerId " +
         "AND s.style.id = :styleId " +

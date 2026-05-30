@@ -10,5 +10,6 @@ public enum PaymentRequestBiz implements DomainEnum {
     LOGISTICS,
     LOGISTICS_ACCEPTANCE_SETTLEMENT,
     OTHER_FEE,
-    SAMPLE_FEE
+    SAMPLE_FEE,
+    TARIFF_SETTLEMENT
 }

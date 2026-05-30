@@ -128,6 +128,10 @@ public class BulkShipmentConverter {
         dto.setCostRate(shipment.getCostRate());
         dto.setForexExchangeAmount(shipment.getForexExchangeAmount());
 
+        dto.setTariffSettlementId(shipment.getTariffSettlementId());
+        dto.setTariffSettlementAmount(shipment.getTariffSettlementAmount());
+        dto.setIsTariffSettled(shipment.getIsTariffSettled());
+
         return dto;
     }
 

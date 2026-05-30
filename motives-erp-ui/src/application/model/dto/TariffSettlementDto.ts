@@ -1,0 +1,40 @@
+import type { TariffSettlementFeeDto } from '@/application/model/dto/TariffSettlementFeeDto.ts';
+import type { TariffSettlementActionDto } from '@/application/model/dto/TariffSettlementActionDto.ts';
+import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto.ts';
+
+export interface TariffSettlementDto {
+  id?: number;
+  version?: number;
+  createAt?: string;
+  updateAt?: string;
+  createBy?: number;
+  creator?: string;
+  department?: string;
+  no?: string;
+  customerId?: number;
+  customerName?: string;
+  customerShortName?: string;
+  currency?: string;
+  companyId?: number;
+  companyName?: string;
+  companyShortName?: string;
+  payeeId?: number;
+  payeeName?: string;
+  payeeShortName?: string;
+  payeeBank?: string;
+  payeeBankAccount?: string;
+  payeeSwiftCode?: string;
+  status?: string;
+  settlementDate?: string;
+  settler?: string;
+  shipmentCount?: number;
+  totalAmount?: number;
+  totalFeeAmount?: number;
+  remark?: string;
+  fees?: Array<TariffSettlementFeeDto>;
+  shipments?: Array<BulkShipmentDto>;
+  paymentRequestId?: number;
+  paymentRequestNo?: string;
+  isPaid?: boolean;
+  $action?: TariffSettlementActionDto;
+}

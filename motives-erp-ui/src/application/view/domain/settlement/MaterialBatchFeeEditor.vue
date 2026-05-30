@@ -39,7 +39,6 @@
 
     <div class="flex justify-between items-center p-2 bg-gray-50 border border-t-0 border-gray-200 mt-2">
       <el-button v-if="!readonly" :icon="Plus" size="small" type="primary" @click="addNew">添加</el-button>
-      <span v-else class="text-gray-500">只读模式</span>
       <span class="text-red-600 font-bold">合计：{{ utils.formatter.money(readonly ? feeSummaryReadonly : feeSummary, { currency: currency }) }}</span>
     </div>
 

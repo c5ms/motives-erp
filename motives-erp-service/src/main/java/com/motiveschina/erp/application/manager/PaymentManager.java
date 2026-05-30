@@ -13,6 +13,7 @@ import com.motiveschina.erp.domain.financial.payment.PaymentRequestBiz;
 import com.motiveschina.erp.domain.financial.settlement.LogisticsSettlementRepository;
 import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlementRepository;
 import com.motiveschina.erp.domain.financial.settlement.ProductionSettlementRepository;
+import com.motiveschina.erp.domain.financial.tariff.TariffSettlementRepository;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -33,6 +34,7 @@ public class PaymentManager {
     private final PurchaseSettlementRepository materialSettlementRepository;
     private final ProductionSettlementRepository productionSettlementRepository;
     private final LogisticsSettlementRepository logisticsSettlementRepository;
+    private final TariffSettlementRepository tariffSettlementRepository;
     private final LogisticsBillRequestRepository logisticsBillRequestRepository;
     private final LogisticsBillRequestDeptRepository logisticsBillRequestDeptRepository;
     private final PaymentRequestAdvanceOffsetRepository advanceOffsetRepository;
@@ -105,7 +107,15 @@ public class PaymentManager {
             }
         }
 
-        // 6. 计算预付款抵扣（仅采购/加工）
+        // 6. 关税结算单金额合计
+        var tariffSettlements = tariffSettlementRepository.findByPaymentRequest_Id(paymentRequest.getId());
+        for (var settlement : tariffSettlements) {
+            if (settlement.getTotalAmount() != null) {
+                gross = NumberUtil.add(gross, settlement.getTotalAmount());
+            }
+        }
+
+        // 7. 计算预付款抵扣（仅采购/加工）
         BigDecimal offsetSum = BigDecimal.ZERO;
         // 规则：仅采购/加工付款计算预付款抵扣
         if (paymentRequest.getBiz() == PaymentRequestBiz.PURCHASE
@@ -120,7 +130,7 @@ public class PaymentManager {
         BigDecimal offsetRounded = offsetSum.setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
         paymentRequest.setAdvanceOffsetTotalAmount(offsetRounded);
 
-        // 7. 设置已付款费用关联扣除金额
+        // 8. 设置已付款费用关联扣除金额
         BigDecimal paidOtherFeeOffsetRounded = paidOtherFeeOffsetSum.setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
         paymentRequest.setPaidOtherFeeOffsetAmount(paidOtherFeeOffsetRounded);
 
@@ -200,6 +210,13 @@ public class PaymentManager {
                 sampleApplicationRepository.save(application);
             }
         }
+
+        // 7. 标记关税结算单已付款
+        var tariffSettlements = tariffSettlementRepository.findByPaymentRequest_Id(paymentRequest.getId());
+        for (var settlement : tariffSettlements) {
+            settlement.markPaid();
+            tariffSettlementRepository.save(settlement);
+        }
     }
 
     // ==================== 公开方法（结算解绑） ====================
@@ -270,6 +287,13 @@ public class PaymentManager {
                 application.unmarkPaid();
                 sampleApplicationRepository.save(application);
             }
+        }
+
+        // 7. 解绑关税结算单
+        var tariffSettlements = tariffSettlementRepository.findByPaymentRequest_Id(paymentRequest.getId());
+        for (var settlement : tariffSettlements) {
+            settlement.revokePayment();
+            tariffSettlementRepository.save(settlement);
         }
     }
 }

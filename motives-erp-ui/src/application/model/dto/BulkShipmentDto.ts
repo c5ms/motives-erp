@@ -12,6 +12,7 @@ import type { ProductionSettlementFeeAllocationDto } from '@/application/model/d
 import type { ProductionSettlementFeeDto } from '@/application/model/dto/ProductionSettlementFeeDto.ts';
 import type { SasNptsEmlHeadDto } from '@/application/model/dto/SasNptsEmlHeadDto.ts';
 import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
+import type { TariffSettlementFeeDto } from '@/application/model/dto/TariffSettlementFeeDto.ts';
 
 export interface BulkShipmentDto {
   id?: number;
@@ -110,4 +111,12 @@ export interface BulkShipmentDto {
   materialCosts?: Array<BulkMaterialCostDto>;
   quotedGp?: number;
   budgetGp?: number;
+  tariffSettlementId?: number;
+  tariffSettlementAmount?: number;
+  isTariffSettled?: boolean;
+  tariffFeeAmount?: number;
+  tariffFees?: Array<TariffSettlementFeeDto>;
+  bulkCostId?: number;
+  bulkCostNo?: string;
+  bulkCostStatus?: string;
 }

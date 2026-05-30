@@ -24,6 +24,7 @@ import ProductionScheduleMgr from "@/application/view/manager/ProductionSchedule
 import SysFileMgr from "@/application/view/manager/SysFileMgr.vue";
 import PurchaseSettlementMgr from "@/application/view/manager/PurchaseSettlementMgr.vue";
 import LogisticsSettlementMgr from "@/application/view/manager/LogisticsSettlementMgr.vue";
+import TariffSettlementMgr from "@/application/view/manager/TariffSettlementMgr.vue";
 import NotFound from "@/application/page/NotFound.vue";
 import ProductionContractMgr from "@/application/view/manager/ProductionContractMgr.vue";
 import ProductionReportMgr from "@/application/view/manager/ProductionReportMgr.vue";
@@ -211,6 +212,7 @@ export default createApplication({
         {label: "采购费结算", name: SystemPages.purchase_settlement_mgr, path: "/PurchaseSettlementMgr", component: PurchaseSettlementMgr},
         {label: "加工费结算", name: SystemPages.production_settlement_mgr, path: "/ProductionSettlementMgr", component: ProductionSettlementMgr},
         {label: "物流结算", name: SystemPages.logistics_settlement_mgr, path: "/LogisticsSettlementMgr", component: LogisticsSettlementMgr},
+        {label: "关税结算", name: SystemPages.tariff_settlement_mgr, path: "/TariffSettlementMgr", component: TariffSettlementMgr},
         {label: "物料台账", name: SystemPages.material_inbound_ledger_mgr, path: "/MaterialInboundLedgerMgr", component: MaterialInboundLedgerMgr},
         {label: "跨公司台账", name: SystemPages.material_intercompany_ledger_mgr, path: "/MaterialIntercompanyLedgerMgr", component: MaterialIntercompanyLedgerMgr},
         {label: "走货成本单", name: SystemPages.bulk_shipment_cost_mgr, path: "/BulkCostMgr", component: BulkCostMgr},

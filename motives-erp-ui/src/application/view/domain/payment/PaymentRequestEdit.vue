@@ -43,11 +43,14 @@
         <hero-stat v-if="detail.data?.contractTotalAmount" label="合同总金额">
           {{ utils.formatter.money(detail.data?.contractTotalAmount, { currency: detail.data?.currency }) }}
         </hero-stat>
-        <hero-stat v-if="!isAdvancePayment && !isSampleFeePayment" label="结算单数">
+        <hero-stat v-if="!isAdvancePayment && !isSampleFeePayment && !isTariffSettlementPayment" label="结算单数">
           {{ settlementsCount }}
         </hero-stat>
         <hero-stat v-if="isSampleFeePayment" label="调放样申请数">
           {{ detail.data?.sampleApplications?.length ?? 0 }}
+        </hero-stat>
+        <hero-stat v-if="isTariffSettlementPayment" label="关税结算单数">
+          {{ detail.data?.tariffSettlements?.length ?? 0 }}
         </hero-stat>
         <hero-stat v-if="detail.data?.createAt" label="创建时间">
           {{ utils.formatter.date(detail.data?.createAt) }}
@@ -97,7 +100,7 @@
       </app-panel>
 
       <PaymentRequestSettlements
-        v-if="!isAdvancePayment && !isLogisticsPayment && !isLogisticsSettlementPayment && detail.data?.biz !== 'OTHER_FEE' && detail.data?.biz !== 'SAMPLE_FEE'"
+        v-if="!isAdvancePayment && !isLogisticsPayment && !isLogisticsSettlementPayment && detail.data?.biz !== 'OTHER_FEE' && detail.data?.biz !== 'SAMPLE_FEE' && detail.data?.biz !== 'TARIFF_SETTLEMENT'"
         :can-edit="!!detail.data?.$action?.edit"
         :payment-request="detail.data!"
         @changed="load"
@@ -232,6 +235,83 @@
           申请金额合计: {{ utils.formatter.money(detail.data?.totalAmount ?? 0, { currency: detail.data?.currency }) }}
         </div>
       </app-panel>
+
+      <app-panel v-if="isTariffSettlementPayment" :icon="List" title="关税结算单">
+        <template v-if="detail.data?.$action?.edit" #buttons>
+          <el-button :icon="Plus" type="primary" @click="openTariffSettlementSelector">添加关税结算单</el-button>
+        </template>
+        <el-table :data="detail.data?.tariffSettlements || []" border size="small" row-key="id">
+          <el-table-column type="expand">
+            <template #default="{ row }">
+              <div style="padding: 8px 20px">
+                <div class="mb-2 font-semibold text-gray-600">{{ row.no }} - 出货单明细（{{ row.shipments?.length ?? 0 }} 条）</div>
+                <el-table :data="row.shipments || []" border size="small" max-height="400">
+                  <el-table-column label="成本单号" min-width="130">
+                    <template #default="{ row: s }">{{ s.bulkCost?.no || '-' }}</template>
+                  </el-table-column>
+                  <el-table-column label="走货发票号" prop="invoiceNo" min-width="120">
+                    <template #default="{ row: s }">{{ s.invoiceNo || '-' }}</template>
+                  </el-table-column>
+                  <el-table-column label="款号" min-width="100">
+                    <template #default="{ row: s }">{{ s.style?.styleNo || '-' }}</template>
+                  </el-table-column>
+                  <el-table-column label="PO号" min-width="100">
+                    <template #default="{ row: s }">{{ s.bulkOrder?.po || '-' }}</template>
+                  </el-table-column>
+                  <el-table-column label="船期" prop="shipDate" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
+                  <el-table-column label="成衣走货数量" prop="shipQuantity" width="110" align="center" />
+                  <el-table-column label="$清关单价" width="100" align="right">
+                    <template #default="{ row: s }">{{ utils.formatter.money(s.clearanceUnitPrice, { currency: 'USD' }) }}</template>
+                  </el-table-column>
+                  <el-table-column label="$出运单价" width="100" align="right">
+                    <template #default="{ row: s }">{{ utils.formatter.money(s.shippingUnitPrice, { currency: 'USD' }) }}</template>
+                  </el-table-column>
+                  <el-table-column label="$结汇总额" width="120" align="right">
+                    <template #default="{ row: s }">{{ utils.formatter.money(s.forexExchangeAmount, { currency: 'USD' }) }}</template>
+                  </el-table-column>
+                  <el-table-column label="关税税率%" width="100" align="right">
+                    <template #default="{ row: s }">{{ s.tariffRate ? (s.tariffRate * 100) + '%' : '-' }}</template>
+                  </el-table-column>
+                  <el-table-column label="$关税" width="120" align="right">
+                    <template #default="{ row: s }">{{ utils.formatter.money(s.tariffAmount, { currency: 'USD' }) }}</template>
+                  </el-table-column>
+                  <el-table-column label="$实际税金" width="120" align="right">
+                    <template #default="{ row: s }">
+                      <span class="font-semibold">{{ utils.formatter.money(s.tariffSettlementAmount, { currency: row.currency }) }}</span>
+                    </template>
+                  </el-table-column>
+                  <el-table-column align="center" label="扣补款" width="120">
+                    <template #default="{ row: s }">
+                      <div class="flex items-center justify-between gap-1">
+                        <span class="font-semibold">{{ utils.formatter.money(s.tariffFeeAmount, { currency: row.currency }) }}</span>
+                        <el-button v-if="s.tariffFeeAmount > 0" :icon="View" size="small" type="info" @click="openTariffShipmentFeeViewer(row, s)" />
+                      </div>
+                    </template>
+                  </el-table-column>
+                </el-table>
+                <div v-if="!row.shipments?.length" class="text-center py-4 text-gray-400">暂无出货单</div>
+                <div class="mt-2 text-right space-x-4">
+                  <span class="text-red-600 font-semibold">实际税金合计: {{ utils.formatter.money(row.totalAmount ?? 0, { currency: row.currency }) }}</span>
+                  <span class="text-orange-600 font-semibold">扣补款合计: {{ utils.formatter.money(row.totalFeeAmount ?? 0, { currency: row.currency }) }}</span>
+                </div>
+              </div>
+            </template>
+          </el-table-column>
+          <el-table-column label="结算单编号" prop="no" min-width="130" />
+          <el-table-column label="状态" prop="status" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.TariffSettlementStatus)" />
+          <el-table-column label="客户" prop="customerShortName" min-width="120" />
+          <el-table-column label="付款方" prop="companyShortName" min-width="120" />
+          <el-table-column label="收款方" prop="payeeShortName" min-width="100" />
+          <el-table-column label="币种" prop="currency" align="center" width="72" :formatter="appGridFormatter.dict(BizDictionary.Currency)" />
+          <el-table-column label="金额" prop="totalAmount" width="120" align="right" :formatter="appGridFormatter.moneyFromRow(r => r.currency)" />
+          <el-table-column v-if="detail.data?.$action?.edit" label="操作" width="80" align="center" fixed="right">
+            <template #default="{ row }">
+              <el-button :icon="Delete" link type="danger" @click="handleRemoveTariffSettlement(row)" />
+            </template>
+          </el-table-column>
+        </el-table>
+        <div v-if="!detail.data?.tariffSettlements?.length" class="text-center py-8 text-gray-400">暂无关税结算单</div>
+      </app-panel>
     </div>
 
     <el-dialog v-model="showLogisticsDeptFeeSelector" title="选择部门费用" width="900px">
@@ -306,12 +386,41 @@
         <el-button :loading="addingSampleApplication" type="primary" @click="handleAddSampleApplications">确定</el-button>
       </template>
     </el-dialog>
+
+    <el-dialog v-model="showTariffSettlementSelector" title="选择关税结算单" width="900px">
+      <el-table
+        ref="availableTariffSettlementTableRef"
+        :data="availableTariffSettlements"
+        border
+        row-key="id"
+        @selection-change="handleTariffSettlementSelectionChange"
+      >
+        <el-table-column type="selection" width="50" align="center" />
+        <el-table-column label="结算单编号" prop="no" width="140" />
+        <el-table-column label="客户" prop="customerShortName" min-width="120" />
+        <el-table-column label="付款方" prop="companyShortName" min-width="120" />
+        <el-table-column label="收款方" prop="payeeShortName" width="100" />
+        <el-table-column label="币种" prop="currency" width="80" align="center" :formatter="appGridFormatter.dict(BizDictionary.Currency)" />
+        <el-table-column label="金额" prop="totalAmount" width="120" align="right" :formatter="appGridFormatter.money()" />
+      </el-table>
+      <template #footer>
+        <el-button @click="showTariffSettlementSelector = false">取消</el-button>
+        <el-button :loading="addingTariffSettlement" type="primary" @click="handleAddTariffSettlements">确定</el-button>
+      </template>
+    </el-dialog>
+
+    <TariffShipmentFeeEditor
+      v-model="tariffShipmentFeeViewerVisible"
+      :shipment="currentTariffShipment"
+      :settlement-id="currentTariffSettlementId"
+      readonly
+    />
   </app-page>
 </template>
 
 <script lang="ts" setup>
 import { computed, ref, useTemplateRef } from "vue";
-import { Check, Delete, Edit, Back, RefreshLeft, Money, InfoFilled, Plus, List } from "@element-plus/icons-vue";
+import { Check, Delete, Edit, Back, RefreshLeft, Money, InfoFilled, Plus, List, View } from "@element-plus/icons-vue";
 import type { FormInstance } from "element-plus";
 import AppPage from "@/framework/layout/AppPage.vue";
 import AppPanel from "@/framework/component/AppPanel.vue";
@@ -333,10 +442,13 @@ import type { PaymentRequestDto } from "@/application/model/dto/PaymentRequestDt
 import type { PaymentRequestLogisticsDeptDto } from "@/application/model/dto/PaymentRequestLogisticsDeptDto";
 import type { LogisticsBillRequestDeptDto } from "@/application/model/dto/LogisticsBillRequestDeptDto";
 import type { LogisticsSettlementDto } from "@/application/model/dto/LogisticsSettlementDto";
+import type { TariffSettlementDto } from "@/application/model/dto/TariffSettlementDto";
 import type { OtherFeeSimpleDto } from "@/application/model/dto/OtherFeeSimpleDto";
 import type { PurchaseSampleApplicationSimpleDto } from "@/application/model/dto/PurchaseSampleApplicationSimpleDto";
 import PaymentRequestSettlements from "./PaymentRequestSettlements.vue";
 import LogisticsSettlementSelectWindowForPayment from "@/application/view/support/select/LogisticsSettlementSelectWindowForPayment.vue";
+import TariffShipmentFeeEditor from "@/application/view/domain/financial/TariffShipmentFeeEditor.vue";
+import type { BulkShipmentDto } from "@/application/model/dto/BulkShipmentDto";
 
 const props = defineProps<{ id: number }>();
 const emits = defineEmits(['deleted', 'saved']);
@@ -357,6 +469,13 @@ const showSampleApplicationSelector = ref(false);
 const availableSampleApplications = ref<PurchaseSampleApplicationSimpleDto[]>([]);
 const selectedSampleApplicationIds = ref<number[]>([]);
 const addingSampleApplication = ref(false);
+const showTariffSettlementSelector = ref(false);
+const availableTariffSettlements = ref<TariffSettlementDto[]>([]);
+const selectedTariffSettlementIds = ref<number[]>([]);
+const addingTariffSettlement = ref(false);
+const tariffShipmentFeeViewerVisible = ref(false);
+const currentTariffShipment = ref<BulkShipmentDto | null>(null);
+const currentTariffSettlementId = ref<number | undefined>(undefined);
 
 const payeeDisplayName = computed(() => {
   const partner = detail.data?.supplier ?? detail.data?.factory ?? detail.data?.forwarder;
@@ -366,11 +485,14 @@ const payeeDisplayName = computed(() => {
 });
 
 const payeeContactInfo = computed(() => {
-  const partner = detail.data?.supplier;
+  const partner = detail.data?.supplier ?? detail.data?.factory ?? detail.data?.forwarder;
   if (!partner) return '';
   const parts: string[] = [];
-  if (partner.contactName) parts.push(`联系人: ${partner.contactName}`);
-  if (partner.contactPhone) parts.push(`电话: ${partner.contactPhone}`);
+  if (partner.bank) parts.push(`收款银行: ${partner.bank}`);
+  if (partner.bankAccount) parts.push(`银行账号: ${partner.bankAccount}`);
+  if (partner.swiftCode) parts.push(`Swift Code: ${partner.swiftCode}`);
+  if ('contactName' in partner && partner.contactName) parts.push(`联系人: ${partner.contactName}`);
+  if ('contactPhone' in partner && partner.contactPhone) parts.push(`电话: ${partner.contactPhone}`);
   return parts.join('\n');
 });
 
@@ -378,7 +500,8 @@ const settlementsCount = computed(() => {
   const material = detail.data?.materialSettlements?.length ?? 0;
   const production = detail.data?.productionSettlements?.length ?? 0;
   const logisticsAcceptance = detail.data?.logisticsSettlements?.length ?? 0;
-  return material + production + logisticsAcceptance;
+  const tariff = detail.data?.tariffSettlements?.length ?? 0;
+  return material + production + logisticsAcceptance + tariff;
 });
 
 const isAdvancePayment = computed(() => {
@@ -395,6 +518,10 @@ const isOtherFeePayment = computed(() => {
 
 const isSampleFeePayment = computed(() => {
   return detail.data?.biz === 'SAMPLE_FEE';
+});
+
+const isTariffSettlementPayment = computed(() => {
+  return detail.data?.biz === 'TARIFF_SETTLEMENT';
 });
 
 const filteredOtherFees = computed(() => {
@@ -474,6 +601,10 @@ const handleSubmit = async () => {
   }
   if (isSampleFeePayment.value && !detail.data?.sampleApplications?.length) {
     Notifier.messageWarning("请添加调放样申请");
+    return;
+  }
+  if (isTariffSettlementPayment.value && !detail.data?.tariffSettlements?.length) {
+    Notifier.messageWarning("请添加关税结算单");
     return;
   }
   if (detail.data?.biz === "PURCHASE" || detail.data?.biz === "PRODUCTION") {
@@ -699,6 +830,55 @@ const handleRemoveSampleApplication = async (application: PurchaseSampleApplicat
   } finally {
     detail.finishWriting();
   }
+};
+
+const openTariffSettlementSelector = async () => {
+  const settlements = await paymentRequestApi.listAvailableTariffSettlements(props.id);
+  availableTariffSettlements.value = settlements;
+  selectedTariffSettlementIds.value = [];
+  showTariffSettlementSelector.value = true;
+};
+
+const handleTariffSettlementSelectionChange = (selection: TariffSettlementDto[]) => {
+  selectedTariffSettlementIds.value = selection.map(s => s.id!);
+};
+
+const handleAddTariffSettlements = async () => {
+  if (!selectedTariffSettlementIds.value.length) {
+    Notifier.messageWarning("请选择关税结算单");
+    return;
+  }
+  try {
+    addingTariffSettlement.value = true;
+    for (const settlementId of selectedTariffSettlementIds.value) {
+      const saved = await paymentRequestApi.addTariffSettlement(props.id, settlementId);
+      detail.merge(saved);
+    }
+    showTariffSettlementSelector.value = false;
+    selectedTariffSettlementIds.value = [];
+    Notifier.messageSuccess("已添加");
+  } finally {
+    addingTariffSettlement.value = false;
+  }
+};
+
+const handleRemoveTariffSettlement = async (settlement: TariffSettlementDto) => {
+  if (!settlement.id) return;
+  await Notifier.messageConfirm("确定移除该关税结算单吗？");
+  try {
+    detail.startWriting();
+    const saved = await paymentRequestApi.removeTariffSettlement(props.id, settlement.id);
+    detail.merge(saved);
+    Notifier.messageSuccess("已移除");
+  } finally {
+    detail.finishWriting();
+  }
+};
+
+const openTariffShipmentFeeViewer = (settlement: TariffSettlementDto, shipment: BulkShipmentDto) => {
+  currentTariffShipment.value = shipment;
+  currentTariffSettlementId.value = settlement.id;
+  tariffShipmentFeeViewerVisible.value = true;
 };
 
 load();

@@ -5,6 +5,7 @@ import cn.hutool.core.collection.CollUtil;
 import com.motiveschina.erp.application.actions.PurchaseSettlementAction;
 import com.motiveschina.erp.application.actions.PaymentRequestAction;
 import com.motiveschina.erp.application.actions.ProductionSettlementAction;
+import com.motiveschina.erp.application.converter.TariffSettlementConverter;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentItemDto;
 import com.motiveschina.erp.application.model.vo.BulkCostVo;
@@ -17,6 +18,7 @@ import com.motiveschina.erp.application.model.dto.PaymentRequestAdvanceOffsetDto
 import com.motiveschina.erp.application.model.dto.OtherFeeDto;
 import com.motiveschina.erp.application.model.dto.PurchaseSampleApplicationSimpleDto;
 import com.motiveschina.erp.application.model.dto.PaymentRequestDto;
+import com.motiveschina.erp.application.model.dto.TariffSettlementDto;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeRepository;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFee;
 import com.motiveschina.erp.domain.purchase.PurchaseSampleApplicationRepository;
@@ -76,6 +78,9 @@ import com.motiveschina.erp.domain.financial.settlement.ProductionSettlement;
 import com.motiveschina.erp.domain.financial.settlement.ProductionSettlementFee;
 import com.motiveschina.erp.domain.financial.settlement.ProductionSettlementFeeRepository;
 import com.motiveschina.erp.domain.financial.settlement.ProductionSettlementRepository;
+import com.motiveschina.erp.domain.financial.tariff.TariffSettlement;
+import com.motiveschina.erp.domain.financial.tariff.TariffSettlementFeeRepository;
+import com.motiveschina.erp.domain.financial.tariff.TariffSettlementRepository;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.PayeeType;
 import com.motiveschina.erp.framework.core.DomainRoot;
@@ -105,6 +110,8 @@ public class PaymentRequestConverter {
     private final PurchaseSettlementRepository materialSettlementRepository;
     private final ProductionSettlementRepository productionSettlementRepository;
     private final LogisticsSettlementRepository logisticsSettlementRepository;
+    private final TariffSettlementRepository tariffSettlementRepository;
+    private final TariffSettlementFeeRepository tariffSettlementFeeRepository;
     private final LogisticsBillRequestRepository logisticsBillRequestRepository;
     private final LogisticsBillRequestDeptRepository logisticsBillRequestDeptRepository;
     private final MaterialReceiptRepository materialReceiptRepository;
@@ -120,6 +127,7 @@ public class PaymentRequestConverter {
     private final OtherFeeRepository otherFeeRepository;
     private final PurchaseSampleApplicationRepository sampleApplicationRepository;
     private final PurchaseSampleApplicationConverter sampleApplicationConverter;
+    private final TariffSettlementConverter tariffSettlementConverter;
     private final ActionManager actionManager;
 
     public PaymentRequestDto toQueryResult(PaymentRequest entity) {
@@ -239,6 +247,18 @@ public class PaymentRequestConverter {
                 .toList());
         } else {
             dto.setSampleApplications(Collections.emptyList());
+        }
+
+        if (entity.getBiz() == PaymentRequestBiz.TARIFF_SETTLEMENT) {
+            var tariffSettlements = tariffSettlementRepository.findByPaymentRequest_Id(entity.getId());
+            dto.setTariffSettlements(tariffSettlements.stream()
+                .map(ts -> {
+                    var shipments = bulkShipmentRepository.findByTariffSettlementId(ts.getId());
+                    return tariffSettlementConverter.toDtoWithShipments(ts, shipments);
+                })
+                .toList());
+        } else {
+            dto.setTariffSettlements(Collections.emptyList());
         }
 
         dto.setAction(actionManager.getPermission(entity, PaymentRequestAction.class));

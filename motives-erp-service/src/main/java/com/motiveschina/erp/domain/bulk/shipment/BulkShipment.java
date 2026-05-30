@@ -341,6 +341,21 @@ public class BulkShipment extends AbstractDomainRoot {
     // 加工合同税率（从加工合同继承）
     @Column(name = "processing_tax_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal processingTaxRate;
+
+    // ====== 关税结算 ======
+    // 关税结算单ID
+    @Column(name = "tariff_settlement_id")
+    private Long tariffSettlementId;
+    // 关税结算金额（用户填写的实际税金）
+    @Column(name = "tariff_settlement_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal tariffSettlementAmount;
+    // 是否已关税结算
+    @Column(name = "is_tariff_settled", columnDefinition = "boolean default false")
+    private Boolean isTariffSettled = false;
+    // 关税结算扣补款金额合计
+    @Column(name = "tariff_fee_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal tariffFeeAmount = BigDecimal.ZERO;
+
     // 出货明细
     @OneToMany(mappedBy = "bulkShipment", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<BulkShipmentItem> items = new ArrayList<>();
@@ -478,17 +493,37 @@ public class BulkShipment extends AbstractDomainRoot {
         this.isSettled = true;
     }
 
-    public void revokeSettlement() {
+public void revokeSettlement() {
         this.settlementId = null;
         this.settledQty = null;
         this.settledUnitPrice = null;
         this.settledAmount = null;
-this.totalFeeAmount = BigDecimal.ZERO;
+ this.totalFeeAmount = BigDecimal.ZERO;
         this.feeAmountForCost = BigDecimal.ZERO;
         this.allocatedFeeAmount = BigDecimal.ZERO;
         this.invoiceUnitPrice = null;
         this.settlementRemark = null;
         this.isSettled = false;
+    }
+
+    // ====== 关税结算方法 ======
+
+    // 规则：关税结算金额由用户填写实际税金
+    public void settleTariff(BigDecimal amount) {
+        this.tariffSettlementAmount = amount != null ? AmountUtil.roundMoney(amount) : BigDecimal.ZERO;
+    }
+
+    // 规则：关税结算提交时标记已结算
+    public void markTariffSettled() {
+        this.isTariffSettled = true;
+    }
+
+    // 规则：撤销关税结算时清空所有关税结算数据
+    public void revokeTariffSettlement() {
+        this.tariffSettlementId = null;
+        this.tariffSettlementAmount = null;
+        this.isTariffSettled = false;
+        this.tariffFeeAmount = BigDecimal.ZERO;
     }
 
     public void calculateSettlementAmount() {

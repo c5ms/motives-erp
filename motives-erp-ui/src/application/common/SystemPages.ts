@@ -67,6 +67,7 @@ export const SystemPages = {
   purchase_settlement_mgr: 'finance.purchase-settlement',
   production_settlement_mgr: 'finance.production-settlement',
   logistics_settlement_mgr: 'finance.logistics-settlement',
+  tariff_settlement_mgr: 'finance.tariff-settlement',
   profit_rate_mgr: 'finance.profit-rate-mgr',
   material_inbound_ledger_mgr: 'finance.inbound-ledger',
   material_intercompany_ledger_mgr: 'finance.intercompany-ledger',

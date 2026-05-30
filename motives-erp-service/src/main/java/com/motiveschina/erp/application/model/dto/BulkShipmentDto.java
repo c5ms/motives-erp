@@ -306,4 +306,19 @@ public class BulkShipmentDto {
 
     @Schema(description = "预算GP（来自预算明细）", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal budgetGp;
+
+    @Schema(description = "关税结算单ID")
+    private Long tariffSettlementId;
+
+    @Schema(description = "关税结算金额")
+    private BigDecimal tariffSettlementAmount;
+
+    @Schema(description = "是否已关税结算")
+    private Boolean isTariffSettled;
+
+    @Schema(description = "关税结算扣补款金额合计")
+    private BigDecimal tariffFeeAmount;
+
+    @Schema(description = "关税结算扣补款明细列表", accessMode = Schema.AccessMode.READ_ONLY)
+    private List<TariffSettlementFeeDto> tariffFees;
 }

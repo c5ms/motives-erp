@@ -9,6 +9,7 @@ import com.motiveschina.erp.application.model.dto.PaymentRequestAdvanceOffsetSav
 import com.motiveschina.erp.application.model.dto.PaymentRequestContractAdvanceGroupDto;
 import com.motiveschina.erp.application.model.dto.PaymentRequestDto;
 import com.motiveschina.erp.application.model.dto.ProductionSettlementDto;
+import com.motiveschina.erp.application.model.dto.TariffSettlementDto;
 import com.motiveschina.erp.application.model.query.PaymentRequestQuery;
 import com.motiveschina.erp.application.model.vo.PurchaseOrderVo;
 import com.motiveschina.erp.application.model.vo.ProductionContractVo;
@@ -276,5 +277,28 @@ public class PaymentRequestController {
         @Parameter(description = "付款申请ID") @RequestParam Long paymentRequestId,
         @Parameter(description = "调放样申请ID") @RequestParam Long applicationId) {
         return service.removeSampleApplication(paymentRequestId, applicationId);
+    }
+
+    @Operation(summary = "查询可添加的关税结算单")
+    @GetMapping("paymentRequest.listAvailableTariffSettlements")
+    public List<TariffSettlementDto> listAvailableTariffSettlements(
+        @Parameter(description = "付款申请ID") @RequestParam Long paymentRequestId) {
+        return service.listAvailableTariffSettlements(paymentRequestId);
+    }
+
+    @Operation(summary = "添加关税结算单")
+    @PostMapping("paymentRequest.addTariffSettlement")
+    public PaymentRequestDto addTariffSettlement(
+        @Parameter(description = "付款申请ID") @RequestParam Long paymentRequestId,
+        @Parameter(description = "关税结算单ID") @RequestParam Long settlementId) {
+        return service.addTariffSettlement(paymentRequestId, settlementId);
+    }
+
+    @Operation(summary = "移除关税结算单")
+    @PostMapping("paymentRequest.removeTariffSettlement")
+    public PaymentRequestDto removeTariffSettlement(
+        @Parameter(description = "付款申请ID") @RequestParam Long paymentRequestId,
+        @Parameter(description = "关税结算单ID") @RequestParam Long settlementId) {
+        return service.removeTariffSettlement(paymentRequestId, settlementId);
     }
 }

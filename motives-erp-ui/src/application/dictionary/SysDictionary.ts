@@ -92,6 +92,7 @@ import BulkCostStatus from '@/application/model/enums/BulkCostStatus.ts';
 import BusinessMode from '@/application/model/enums/BusinessMode.ts';
 import ProductionSettlementStatus from '@/application/model/enums/ProductionSettlementStatus.ts';
 import LogisticsSettlementStatus from '@/application/model/enums/LogisticsSettlementStatus.ts';
+import TariffSettlementStatus from '@/application/model/enums/TariffSettlementStatus.ts';
 import PaymentRequestStatus from '@/application/model/enums/PaymentRequestStatus.ts';
 import PaymentRequestBiz from '@/application/model/enums/PaymentRequestBiz.ts';
 import PurchaseSampleApplicationStatus from '@/application/model/enums/PurchaseSampleApplicationStatus.ts';
@@ -240,4 +241,5 @@ export default {
   SampleGarmentBorrowStatus: Dictionary.fromObject(SampleGarmentBorrowStatus),
   SampleGarmentBorrowTarget: Dictionary.fromObject(SampleGarmentBorrowTarget),
   SampleGarmentBorrowRecordType: Dictionary.fromObject(SampleGarmentBorrowRecordType),
+  TariffSettlementStatus: Dictionary.fromObject(TariffSettlementStatus),
 };

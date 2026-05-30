@@ -8,6 +8,7 @@ import com.motiveschina.erp.application.converter.PurchaseSettlementConverter;
 import com.motiveschina.erp.application.converter.PaymentRequestConverter;
 import com.motiveschina.erp.application.converter.ProductionSettlementConverter;
 import com.motiveschina.erp.application.converter.LogisticsBillRequestConverter;
+import com.motiveschina.erp.application.converter.TariffSettlementConverter;
 import com.motiveschina.erp.application.model.dto.LogisticsSettlementDto;
 import com.motiveschina.erp.application.model.dto.LogisticsBillRequestDeptDto;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementDto;
@@ -17,6 +18,7 @@ import com.motiveschina.erp.application.model.dto.PaymentRequestDto;
 import com.motiveschina.erp.application.model.dto.OtherFeeSimpleDto;
 import com.motiveschina.erp.application.model.dto.PurchaseSampleApplicationSimpleDto;
 import com.motiveschina.erp.application.model.dto.ProductionSettlementDto;
+import com.motiveschina.erp.application.model.dto.TariffSettlementDto;
 import com.motiveschina.erp.application.model.query.PaymentRequestQuery;
 import com.motiveschina.erp.application.model.vo.PurchaseOrderVo;
 import com.motiveschina.erp.application.model.vo.ProductionContractVo;
@@ -54,6 +56,9 @@ import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlement;
 import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlementRepository;
 import com.motiveschina.erp.domain.financial.settlement.ProductionSettlement;
 import com.motiveschina.erp.domain.financial.settlement.ProductionSettlementRepository;
+import com.motiveschina.erp.domain.financial.tariff.TariffSettlement;
+import com.motiveschina.erp.domain.financial.tariff.TariffSettlementRepository;
+import com.motiveschina.erp.domain.financial.tariff.TariffSettlementStatus;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.PayeeType;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
@@ -101,6 +106,7 @@ public class PaymentRequestService {
     private final PurchaseSettlementRepository materialSettlementRepository;
     private final ProductionSettlementRepository productionSettlementRepository;
     private final LogisticsSettlementRepository logisticsSettlementRepository;
+    private final TariffSettlementRepository tariffSettlementRepository;
     private final PurchaseOrderRepository materialPurchaseContractRepository;
     private final ProductionContractRepository productionContractRepository;
     private final CompanyRepository companyRepository;
@@ -114,6 +120,7 @@ public class PaymentRequestService {
     private final ProductionSettlementConverter productionSettlementConverter;
     private final LogisticsSettlementConverter logisticsSettlementConverter;
     private final LogisticsBillRequestConverter logisticsBillRequestConverter;
+    private final TariffSettlementConverter tariffSettlementConverter;
     private final LogisticsBillRequestRepository logisticsBillRequestRepository;
     private final LogisticsBillRequestDeptRepository logisticsBillRequestDeptRepository;
     private final OtherFeeRepository otherFeeRepository;
@@ -170,6 +177,9 @@ public class PaymentRequestService {
         } else if (biz == PaymentRequestBiz.SAMPLE_FEE) {
             var supplier = supplierRepository.require(payeeId);
             paymentRequest.setSupplier(supplier);
+        } else if (biz == PaymentRequestBiz.TARIFF_SETTLEMENT) {
+            var forwarder = forwarderRepository.require(payeeId);
+            paymentRequest.setForwarder(forwarder);
         }
 
         paymentRequestRepository.save(paymentRequest);
@@ -338,6 +348,9 @@ public class PaymentRequestService {
         } else if (paymentRequest.getBiz() == PaymentRequestBiz.SAMPLE_FEE) {
             var sampleApplications = sampleApplicationRepository.findByPaymentRequestId(paymentRequest.getId());
             AssertionUtils.must(!sampleApplications.isEmpty(), "请添加调放样申请");
+        } else if (paymentRequest.getBiz() == PaymentRequestBiz.TARIFF_SETTLEMENT) {
+            var tariffSettlements = tariffSettlementRepository.findByPaymentRequest_Id(paymentRequest.getId());
+            AssertionUtils.must(!tariffSettlements.isEmpty(), "请添加关税结算单");
         } else {
             var hasSettlements = hasSettlements(paymentRequest);
             AssertionUtils.must(hasSettlements, "请添加结算单");
@@ -451,6 +464,10 @@ public class PaymentRequestService {
         if (paymentRequest.getBiz() == PaymentRequestBiz.LOGISTICS_ACCEPTANCE_SETTLEMENT) {
             var logisticsAcceptanceSettlements = logisticsSettlementRepository.findByPaymentRequestId(paymentRequest.getId());
             return CollUtil.isNotEmpty(logisticsAcceptanceSettlements);
+        }
+        if (paymentRequest.getBiz() == PaymentRequestBiz.TARIFF_SETTLEMENT) {
+            var tariffSettlements = tariffSettlementRepository.findByPaymentRequest_Id(paymentRequest.getId());
+            return CollUtil.isNotEmpty(tariffSettlements);
         }
         var materialSettlements = materialSettlementRepository.findByPaymentRequestId(paymentRequest.getId());
         var productionSettlements = productionSettlementRepository.findByPaymentRequestId(paymentRequest.getId());
@@ -1355,5 +1372,53 @@ public class PaymentRequestService {
             .map(this::roundMoney)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         paymentRequest.setTotalAmount(total);
+    }
+
+    // ==================== 关税结算单 ====================
+
+    @Transactional(readOnly = true)
+    public List<TariffSettlementDto> listAvailableTariffSettlements(Long paymentRequestId) {
+        var paymentRequest = paymentRequestRepository.require(paymentRequestId);
+        AssertionUtils.must(paymentRequest.getBiz() == PaymentRequestBiz.TARIFF_SETTLEMENT, "业务类型不正确");
+        AssertionUtils.must(paymentRequest.getForwarder() != null, "收款方未设置");
+
+        var settlements = tariffSettlementRepository.findAvailableForPayment(
+            paymentRequest.getForwarder().getId(),
+            paymentRequest.getCurrency()
+        );
+        return settlements.stream()
+            .map(tariffSettlementConverter::toDto)
+            .toList();
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public PaymentRequestDto addTariffSettlement(Long paymentRequestId, Long settlementId) {
+        var paymentRequest = paymentRequestRepository.require(paymentRequestId);
+        AssertionUtils.must(paymentRequest.canEdit(), "只有草稿可编辑");
+        AssertionUtils.must(paymentRequest.getBiz() == PaymentRequestBiz.TARIFF_SETTLEMENT, "业务类型不正确");
+
+        var settlement = tariffSettlementRepository.require(settlementId);
+        settlement.attachToPaymentRequest(paymentRequest);
+        tariffSettlementRepository.save(settlement);
+
+        paymentManager.recalculateTotalAmount(paymentRequest);
+        paymentRequestRepository.save(paymentRequest);
+
+        return getById(paymentRequestId).orElse(null);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public PaymentRequestDto removeTariffSettlement(Long paymentRequestId, Long settlementId) {
+        var paymentRequest = paymentRequestRepository.require(paymentRequestId);
+        AssertionUtils.must(paymentRequest.canEdit(), "只有草稿可编辑");
+
+        var settlement = tariffSettlementRepository.require(settlementId);
+        settlement.detachFromPaymentRequest(paymentRequest);
+        tariffSettlementRepository.save(settlement);
+
+        paymentManager.recalculateTotalAmount(paymentRequest);
+        paymentRequestRepository.save(paymentRequest);
+
+        return getById(paymentRequestId).orElse(null);
     }
 }
