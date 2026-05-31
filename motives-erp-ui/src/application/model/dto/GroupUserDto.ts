@@ -3,5 +3,7 @@ export interface GroupUserDto {
   userId?: number;
   name?: string;
   jobNumber?: string;
-  departmentName?: string;
+  mobile?: string;
+  email?: string;
+  active?: boolean;
 }

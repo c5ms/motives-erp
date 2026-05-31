@@ -45,6 +45,7 @@ public class GroupService {
         entity.setName(dto.getName());
         entity.setDingDeptId(dto.getDingDeptId());
         entity.setActive(dto.getActive() != null ? dto.getActive() : true);
+        entity.setType(dto.getType());
 
         groupRepository.save(entity);
         return groupConverter.toDto(entity);

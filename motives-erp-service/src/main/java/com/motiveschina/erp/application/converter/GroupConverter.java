@@ -6,6 +6,7 @@ import com.motiveschina.erp.application.model.vo.GroupVo;
 import com.motiveschina.erp.domain.sys.user.Group;
 import com.motiveschina.erp.domain.sys.user.DingDept;
 import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
+import com.motiveschina.erp.domain.sys.user.GroupType;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
@@ -22,6 +23,9 @@ public class GroupConverter {
 
         var dto = modelMapper.map(entity, GroupDto.class);
         dto.setDingDept(toDingDeptVo(entity.getDingDeptId()));
+        if (dto.getType() == null) {
+            dto.setType(GroupType.FUNCTIONAL);
+        }
         return dto;
     }
 
@@ -39,12 +43,12 @@ public class GroupConverter {
         return modelMapper.map(entity, GroupVo.class);
     }
 
-    private DingDeptVo toDingDeptVo(Long dingDeptId) {
-        if (dingDeptId == null) return null;
-        return dingDeptRepository.findByDeptId(dingDeptId)
-            .map(this::toDingDeptVo)
-            .orElse(null);
-    }
+private DingDeptVo toDingDeptVo(Long dingDeptId) {
+    if (dingDeptId == null) return null;
+    return dingDeptRepository.findById(dingDeptId)
+        .map(this::toDingDeptVo)
+        .orElse(null);
+}
 
     private DingDeptVo toDingDeptVo(DingDept dept) {
         return modelMapper.map(dept, DingDeptVo.class);

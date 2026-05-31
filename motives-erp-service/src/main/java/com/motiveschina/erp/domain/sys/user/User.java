@@ -86,7 +86,7 @@ public class User {
      * 主部门ID（关联部门）
      */
     @Column(name = "ding_dept_id")
-    private long dingDeptId;
+    private Long dingDeptId;
 
     /**
      * 用户的所有钉钉部门ID（包括主部门+兼职部门）

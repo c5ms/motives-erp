@@ -98,7 +98,7 @@ export default createApplication({
       label: "基础",
       icon: markRaw(Setting),
       children: [
-        {label: "用户管理", name: SystemPages.DeptMgr, component: UserMgr, permission: permissions.Dept},
+        {label: "用户管理", name: SystemPages.UserMgr, component: UserMgr, permission: permissions.Dept},
         {label: "菜单管理", name: SystemPages.MenuMgr, component: MenuMgr},
         {label: "用户组", name: SystemPages.GroupMgr, component: GroupMgr, permission: permissions.Group},
         {label: "角色", name: SystemPages.RoleMgr, component: RoleMgr, permission: permissions.Role},

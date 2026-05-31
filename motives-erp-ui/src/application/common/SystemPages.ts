@@ -16,7 +16,7 @@ export const SystemPages = {
   CustomerMgr: 'CustomerMgr',
   CustomsRequestMgr: 'CustomsRequestMgr',
   DeclarationElementMgr: 'DeclarationElementMgr',
-  DeptMgr: 'DeptMgr',
+  UserMgr: 'UserMgr',
   DomesticShipmentCostReport: 'DomesticShipmentCostReport',
   ExchangeRateMgr: 'ExchangeRateMgr',
   ExportOrderMgr: 'ExportOrderMgr',
