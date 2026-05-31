@@ -16,8 +16,8 @@ import com.motiveschina.erp.domain.shipment.exp.BulkShipmentStatus;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.user.DingDept;
 import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
-import com.motiveschina.erp.domain.sys.user.DingUser;
-import com.motiveschina.erp.domain.sys.user.DingUserRepository;
+import com.motiveschina.erp.domain.sys.user.User;
+import com.motiveschina.erp.domain.sys.user.UserRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -38,7 +38,7 @@ public class ShipmentCostReportHelper {
     private final BulkShipmentRepository shipmentRepository;
     private final ShipmentCostLedgerRepository costLedgerRepository;
     private final CompanyRepository companyRepository;
-    private final DingUserRepository dingUserRepository;
+    private final UserRepository userRepository;
     private final DingDeptRepository dingDeptRepository;
     private final CompanyConverter companyConverter;
 
@@ -144,9 +144,9 @@ public class ShipmentCostReportHelper {
             target.setCostNo(cost.getNo() != null ? cost.getNo().toString() : null);
             target.setCostCreateBy(cost.getCreateBy());
             if (cost.getCreateBy() != null) {
-                dingUserRepository.findById(cost.getCreateBy()).ifPresent(user -> {
+                userRepository.findById(cost.getCreateBy()).ifPresent(user -> {
                     target.setCostCreateByName(user.getName());
-                    dingDeptRepository.findByDeptId(user.getDeptId()).ifPresent(dept -> target.setCostCreateByDeptName(dept.getName()));
+                    dingDeptRepository.findByDeptId(user.getDingDeptId()).ifPresent(dept -> target.setCostCreateByDeptName(dept.getName()));
                 });
             }
         }
@@ -203,9 +203,9 @@ public class ShipmentCostReportHelper {
         return NumberUtil.round(NumberUtil.nullToZero(shipment.getTotalAmount()), 2);
     }
 
-    public java.util.Optional<DingUser> getDingUser(Long userId) {
+    public java.util.Optional<User> getDingUser(Long userId) {
         if (userId == null) return java.util.Optional.empty();
-        return dingUserRepository.findById(userId);
+        return userRepository.findById(userId);
     }
 
     public java.util.Optional<DingDept> getDingDept(Long deptId) {

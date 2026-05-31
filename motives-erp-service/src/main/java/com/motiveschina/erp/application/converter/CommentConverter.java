@@ -3,7 +3,7 @@ package com.motiveschina.erp.application.converter;
 import com.motiveschina.erp.application.model.dto.CommentDto;
 import com.motiveschina.erp.domain.sys.comment.Comment;
 import com.motiveschina.erp.domain.sys.comment.CommentRepository;
-import com.motiveschina.erp.domain.sys.user.DingUserRepository;
+import com.motiveschina.erp.domain.sys.user.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,7 +16,7 @@ import java.util.Optional;
 public class CommentConverter {
 
     private final CommentRepository commentRepository;
-    private final DingUserRepository dingUserRepository;
+    private final UserRepository userRepository;
 
     public Optional<CommentDto> toDto(Long id) {
         if (id == null) return Optional.empty();
@@ -28,7 +28,7 @@ public class CommentConverter {
         String createByName = null;
         String createByAvatar = null;
         if (c.getCreateBy() != null) {
-            var user = dingUserRepository.findById(c.getCreateBy()).orElse(null);
+            var user = userRepository.findById(c.getCreateBy()).orElse(null);
             if (user != null) {
                 createByName = user.getName();
                 createByAvatar = user.getAvatar();

@@ -5,8 +5,8 @@ import com.motiveschina.erp.application.model.dto.GroupDto;
 import com.motiveschina.erp.application.model.dto.GroupUserDto;
 import com.motiveschina.erp.application.model.query.AvailableUserQuery;
 import com.motiveschina.erp.application.model.query.GroupQuery;
-import com.motiveschina.erp.domain.sys.user.DingUser;
-import com.motiveschina.erp.domain.sys.user.DingUserRepository;
+import com.motiveschina.erp.domain.sys.user.User;
+import com.motiveschina.erp.domain.sys.user.UserRepository;
 import com.motiveschina.erp.domain.sys.user.Group;
 import com.motiveschina.erp.domain.sys.user.GroupRepository;
 import com.motiveschina.erp.domain.sys.user.UserGroup;
@@ -31,7 +31,7 @@ public class GroupService {
     private final GroupRepository groupRepository;
     private final GroupConverter groupConverter;
     private final UserGroupRepository userGroupRepository;
-    private final DingUserRepository dingUserRepository;
+    private final UserRepository userRepository;
 
     @Transactional(rollbackFor = Exception.class)
     public GroupDto save(GroupDto dto) {
@@ -95,7 +95,7 @@ public class GroupService {
         if (userIds.isEmpty()) {
             return List.of();
         }
-        return dingUserRepository.findAllById(userIds).stream()
+        return userRepository.findAllById(userIds).stream()
             .map(this::toGroupUserDto)
             .toList();
     }
@@ -104,15 +104,15 @@ public class GroupService {
     public List<GroupUserDto> listAvailableUsers(AvailableUserQuery query) {
         groupRepository.require(query.getGroupId());
         var excludeUserIds = userGroupRepository.findUserIdsByGroupId(query.getGroupId());
-        var spec = Specifications.query(DingUser.class)
-            .and(excludeUserIds.isEmpty() ? null : (r, q, b) -> b.not(r.get(DingUser.Fields.id).in(excludeUserIds)))
+        var spec = Specifications.query(User.class)
+            .and(excludeUserIds.isEmpty() ? null : (r, q, b) -> b.not(r.get(User.Fields.id).in(excludeUserIds)))
             .and(StringUtils.isNotBlank(query.getKeyword()), (r, q, b) -> b.or(
-                b.like(r.get(DingUser.Fields.name), "%" + query.getKeyword() + "%"),
-                b.like(r.get(DingUser.Fields.jobNumber), "%" + query.getKeyword() + "%"),
-                b.like(r.get(DingUser.Fields.mobile), "%" + query.getKeyword() + "%")
+                b.like(r.get(User.Fields.name), "%" + query.getKeyword() + "%"),
+                b.like(r.get(User.Fields.jobNumber), "%" + query.getKeyword() + "%"),
+                b.like(r.get(User.Fields.mobile), "%" + query.getKeyword() + "%")
             ))
             .getSpec();
-        return dingUserRepository.findAll(spec).stream()
+        return userRepository.findAll(spec).stream()
             .map(this::toGroupUserDto)
             .toList();
     }
@@ -120,7 +120,7 @@ public class GroupService {
     @Transactional(rollbackFor = Exception.class)
     public void addUser(Long groupId, Long userId) {
         groupRepository.require(groupId);
-        dingUserRepository.require(userId);
+        userRepository.require(userId);
         AssertionUtils.must(
             !userGroupRepository.existsByGroupIdAndUserId(groupId, userId),
             "用户已在组中"
@@ -134,11 +134,11 @@ public class GroupService {
     @Transactional(rollbackFor = Exception.class)
     public void removeUser(Long groupId, Long userId) {
         groupRepository.require(groupId);
-        dingUserRepository.require(userId);
+        userRepository.require(userId);
         userGroupRepository.deleteByGroupIdAndUserId(groupId, userId);
     }
 
-    private GroupUserDto toGroupUserDto(DingUser user) {
+    private GroupUserDto toGroupUserDto(User user) {
         var dto = new GroupUserDto();
         dto.setId(user.getId());
         dto.setName(user.getName());

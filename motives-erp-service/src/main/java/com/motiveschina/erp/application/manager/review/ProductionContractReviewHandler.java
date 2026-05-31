@@ -12,7 +12,7 @@ import com.motiveschina.erp.domain.approval.DingApproval;
 import com.motiveschina.erp.domain.approval.DingApprovalStatus;
 import com.motiveschina.erp.domain.production.schedule.*;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
-import com.motiveschina.erp.domain.sys.user.DingUser;
+import com.motiveschina.erp.domain.sys.user.User;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -90,16 +90,16 @@ public class ProductionContractReviewHandler implements ReviewHandler<Production
 
     @Override
     public DingApproval toDingApproval(ProductionContract contract) {
-        DingUser dingUser = ServiceUtils.getDingUser();
+        User user = ServiceUtils.getDingUser();
         String processCode = dingProperties.getCode().getProduction();
         String title = buildTitle(contract);
 
         DingApproval approval = new DingApproval();
         approval.setProcessCode(processCode);
         approval.setTitle(title);
-        approval.setOriginatorUserId(dingUser.getUserId());
-        approval.setOriginatorDeptId(dingUser.getDeptId());
-        approval.setAllExecutedUserIds(Lists.newArrayList(dingUser.getUserId()));
+        approval.setOriginatorUserId(user.getDingUserId());
+        approval.setOriginatorDeptId(user.getDingDeptId());
+        approval.setAllExecutedUserIds(Lists.newArrayList(user.getDingUserId()));
         approval.setStatus(DingApprovalStatus.RUNNING);
         approval.getBasicInfo().setId(contract.getId());
         approval.getBasicInfo().setNo(contract.getNo());

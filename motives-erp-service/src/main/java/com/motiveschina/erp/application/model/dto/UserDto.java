@@ -14,7 +14,7 @@ import java.util.List;
  */
 @Data
 @Schema(description = "用户")
-public class DingUserDto implements Serializable {
+public class UserDto implements Serializable {
 
     private long id;
     private String userId;

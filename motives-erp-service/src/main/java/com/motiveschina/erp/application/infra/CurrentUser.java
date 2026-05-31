@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.infra;
 
-import com.motiveschina.erp.domain.sys.user.DingUser;
+import com.motiveschina.erp.domain.sys.user.User;
 import com.motiveschina.erp.framework.core.TraceUser;
 import lombok.Builder;
 import lombok.Getter;
@@ -18,7 +18,7 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class CurrentUser implements TraceUser {
 
-    private final DingUser dingUser;
+    private final User user;
     private final boolean isAdmin;
     private final boolean isAnonymous;
 
@@ -31,13 +31,13 @@ public class CurrentUser implements TraceUser {
 
     public static CurrentUser anonymous() {
         var anonymous = CurrentUser.builder()
-            .dingUser(
-                new DingUser()
+            .user(
+                new User()
                     .setActive(true)
                     .setName("anonymous")
                     .setId(-1L)
-                    .setUserId("-1")
-                    .setDeptId(-1L)
+                    .setDingUserId("-1")
+                    .setDingDeptId(-1L)
             )
             .isAdmin(false)
             .isAnonymous(true)
@@ -51,22 +51,22 @@ public class CurrentUser implements TraceUser {
 
     @Override
     public Long getId() {
-        return dingUser.getId();
+        return user.getId();
     }
 
 
     public Long getDingDeptId() {
-        return dingUser.getDeptId();
+        return user.getDingDeptId();
     }
 
 
     public String getDingUserId() {
-        return dingUser.getUserId();
+        return user.getDingUserId();
     }
 
 
     public String getName() {
-        return dingUser.getName();
+        return user.getName();
     }
 
 

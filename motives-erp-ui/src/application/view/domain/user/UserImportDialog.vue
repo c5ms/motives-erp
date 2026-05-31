@@ -71,7 +71,7 @@
 import { computed, ref } from 'vue';
 import { Delete, Document, Upload } from '@element-plus/icons-vue';
 import Notifier from '@/framework/util/Notifier.ts';
-import dingUserApi from '@/application/api/dingUserApi.ts';
+import userApi from '@/application/api/userApi.ts';
 
 const props = defineProps<{
   modelValue: boolean;
@@ -170,7 +170,7 @@ const handleImport = async () => {
     const formData = new FormData();
     formData.append('file', selectedFile.value);
 
-    const result = await dingUserApi.importExcel(formData);
+    const result = await userApi.importExcel(formData);
 
     if (result.success) {
       Notifier.messageSuccess(`导入成功！共导入 ${result.successCount} 个用户`);

@@ -22,8 +22,8 @@ import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.approval.*;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
-import com.motiveschina.erp.domain.sys.user.DingUser;
-import com.motiveschina.erp.domain.sys.user.DingUserRepository;
+import com.motiveschina.erp.domain.sys.user.User;
+import com.motiveschina.erp.domain.sys.user.UserRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -47,7 +47,7 @@ import java.util.*;
 public class ApprovalService {
 
     private final DingApprovalRepository dingApprovalRepository;
-    private final DingUserRepository dingUserRepository;
+    private final UserRepository userRepository;
     private final DingDeptRepository dingDeptRepository;
     private final DingClient dingClient;
     private final ReviewManager reviewManager;
@@ -65,13 +65,13 @@ public class ApprovalService {
         String allExecutedUserIds = null, waitExecutorUserIds = null, executedUserIds = null, originatorUserId = null, ccUserId = null;
         if (!ServiceUtils.getCurrentUser().isAnonymous()) {
             CurrentUser currentUser = ServiceUtils.getCurrentUser();
-            DingUser dingUser = dingUserRepository.require(currentUser.getId());
+            User user = userRepository.require(currentUser.getId());
             DingApprovalQuery.DingApprovalScope scope = query.getScope();
-            if (DingApprovalQuery.DingApprovalScope.ALL == scope) allExecutedUserIds = dingUser.getUserId();
-            else if (DingApprovalQuery.DingApprovalScope.PENDING == scope) waitExecutorUserIds = dingUser.getUserId();
-            else if (DingApprovalQuery.DingApprovalScope.PROCESSED == scope) executedUserIds = dingUser.getUserId();
-            else if (DingApprovalQuery.DingApprovalScope.MY_INITIATED == scope) originatorUserId = dingUser.getUserId();
-            else if (DingApprovalQuery.DingApprovalScope.CC_TO_ME == scope) ccUserId = dingUser.getUserId();
+            if (DingApprovalQuery.DingApprovalScope.ALL == scope) allExecutedUserIds = user.getDingUserId();
+            else if (DingApprovalQuery.DingApprovalScope.PENDING == scope) waitExecutorUserIds = user.getDingUserId();
+            else if (DingApprovalQuery.DingApprovalScope.PROCESSED == scope) executedUserIds = user.getDingUserId();
+            else if (DingApprovalQuery.DingApprovalScope.MY_INITIATED == scope) originatorUserId = user.getDingUserId();
+            else if (DingApprovalQuery.DingApprovalScope.CC_TO_ME == scope) ccUserId = user.getDingUserId();
         }
         var spec = buildDingApprovalSpec(query.getProcessInstanceId(), query.getTitle(), query.getStatus(),
             dingProperties.getCode().getPurchase(), query.getBusinessId(), query.getNo(),
@@ -85,13 +85,13 @@ public class ApprovalService {
         String allExecutedUserIds = null, waitExecutorUserIds = null, executedUserIds = null, originatorUserId = null, ccUserId = null;
         if (!ServiceUtils.getCurrentUser().isAnonymous()) {
             CurrentUser currentUser = ServiceUtils.getCurrentUser();
-            DingUser dingUser = dingUserRepository.require(currentUser.getId());
+            User user = userRepository.require(currentUser.getId());
             DingApprovalQuery.DingApprovalScope scope = query.getScope();
-            if (DingApprovalQuery.DingApprovalScope.ALL == scope) allExecutedUserIds = dingUser.getUserId();
-            else if (DingApprovalQuery.DingApprovalScope.PENDING == scope) waitExecutorUserIds = dingUser.getUserId();
-            else if (DingApprovalQuery.DingApprovalScope.PROCESSED == scope) executedUserIds = dingUser.getUserId();
-            else if (DingApprovalQuery.DingApprovalScope.MY_INITIATED == scope) originatorUserId = dingUser.getUserId();
-            else if (DingApprovalQuery.DingApprovalScope.CC_TO_ME == scope) ccUserId = dingUser.getUserId();
+            if (DingApprovalQuery.DingApprovalScope.ALL == scope) allExecutedUserIds = user.getDingUserId();
+            else if (DingApprovalQuery.DingApprovalScope.PENDING == scope) waitExecutorUserIds = user.getDingUserId();
+            else if (DingApprovalQuery.DingApprovalScope.PROCESSED == scope) executedUserIds = user.getDingUserId();
+            else if (DingApprovalQuery.DingApprovalScope.MY_INITIATED == scope) originatorUserId = user.getDingUserId();
+            else if (DingApprovalQuery.DingApprovalScope.CC_TO_ME == scope) ccUserId = user.getDingUserId();
         }
         var spec = buildDingApprovalSpec(query.getProcessInstanceId(), query.getTitle(), query.getStatus(),
             dingProperties.getCode().getProduction(), query.getBusinessId(), query.getNo(),
@@ -105,13 +105,13 @@ public class ApprovalService {
         String allExecutedUserIds = null, waitExecutorUserIds = null, executedUserIds = null, originatorUserId = null, ccUserId = null;
         if (!ServiceUtils.getCurrentUser().isAnonymous()) {
             CurrentUser currentUser = ServiceUtils.getCurrentUser();
-            DingUser dingUser = dingUserRepository.require(currentUser.getId());
+            User user = userRepository.require(currentUser.getId());
             DingApprovalQuery.DingApprovalScope scope = query.getScope();
-            if (DingApprovalQuery.DingApprovalScope.ALL == scope) allExecutedUserIds = dingUser.getUserId();
-            else if (DingApprovalQuery.DingApprovalScope.PENDING == scope) waitExecutorUserIds = dingUser.getUserId();
-            else if (DingApprovalQuery.DingApprovalScope.PROCESSED == scope) executedUserIds = dingUser.getUserId();
-            else if (DingApprovalQuery.DingApprovalScope.MY_INITIATED == scope) originatorUserId = dingUser.getUserId();
-            else if (DingApprovalQuery.DingApprovalScope.CC_TO_ME == scope) ccUserId = dingUser.getUserId();
+            if (DingApprovalQuery.DingApprovalScope.ALL == scope) allExecutedUserIds = user.getDingUserId();
+            else if (DingApprovalQuery.DingApprovalScope.PENDING == scope) waitExecutorUserIds = user.getDingUserId();
+            else if (DingApprovalQuery.DingApprovalScope.PROCESSED == scope) executedUserIds = user.getDingUserId();
+            else if (DingApprovalQuery.DingApprovalScope.MY_INITIATED == scope) originatorUserId = user.getDingUserId();
+            else if (DingApprovalQuery.DingApprovalScope.CC_TO_ME == scope) ccUserId = user.getDingUserId();
         }
         var spec = buildDingApprovalSpec(query.getProcessInstanceId(), query.getTitle(), query.getStatus(),
             dingProperties.getCode().getQuotation(), query.getBusinessId(), query.getNo(),
@@ -125,13 +125,13 @@ public class ApprovalService {
         String allExecutedUserIds = null, waitExecutorUserIds = null, executedUserIds = null, originatorUserId = null, ccUserId = null;
         if (!ServiceUtils.getCurrentUser().isAnonymous()) {
             CurrentUser currentUser = ServiceUtils.getCurrentUser();
-            DingUser dingUser = dingUserRepository.require(currentUser.getId());
+            User user = userRepository.require(currentUser.getId());
             DingApprovalQuery.DingApprovalScope scope = query.getScope();
-            if (DingApprovalQuery.DingApprovalScope.ALL == scope) allExecutedUserIds = dingUser.getUserId();
-            else if (DingApprovalQuery.DingApprovalScope.PENDING == scope) waitExecutorUserIds = dingUser.getUserId();
-            else if (DingApprovalQuery.DingApprovalScope.PROCESSED == scope) executedUserIds = dingUser.getUserId();
-            else if (DingApprovalQuery.DingApprovalScope.MY_INITIATED == scope) originatorUserId = dingUser.getUserId();
-            else if (DingApprovalQuery.DingApprovalScope.CC_TO_ME == scope) ccUserId = dingUser.getUserId();
+            if (DingApprovalQuery.DingApprovalScope.ALL == scope) allExecutedUserIds = user.getDingUserId();
+            else if (DingApprovalQuery.DingApprovalScope.PENDING == scope) waitExecutorUserIds = user.getDingUserId();
+            else if (DingApprovalQuery.DingApprovalScope.PROCESSED == scope) executedUserIds = user.getDingUserId();
+            else if (DingApprovalQuery.DingApprovalScope.MY_INITIATED == scope) originatorUserId = user.getDingUserId();
+            else if (DingApprovalQuery.DingApprovalScope.CC_TO_ME == scope) ccUserId = user.getDingUserId();
         }
         var spec = buildDingApprovalSpec(query.getProcessInstanceId(), query.getTitle(), query.getStatus(),
             dingProperties.getCode().getBudget(), query.getBusinessId(), query.getNo(),
@@ -145,13 +145,13 @@ public class ApprovalService {
         String allExecutedUserIds = null, waitExecutorUserIds = null, executedUserIds = null, originatorUserId = null, ccUserId = null;
         if (!ServiceUtils.getCurrentUser().isAnonymous()) {
             CurrentUser currentUser = ServiceUtils.getCurrentUser();
-            DingUser dingUser = dingUserRepository.require(currentUser.getId());
+            User user = userRepository.require(currentUser.getId());
             DingApprovalQuery.DingApprovalScope scope = query.getScope();
-            if (DingApprovalQuery.DingApprovalScope.ALL == scope) allExecutedUserIds = dingUser.getUserId();
-            else if (DingApprovalQuery.DingApprovalScope.PENDING == scope) waitExecutorUserIds = dingUser.getUserId();
-            else if (DingApprovalQuery.DingApprovalScope.PROCESSED == scope) executedUserIds = dingUser.getUserId();
-            else if (DingApprovalQuery.DingApprovalScope.MY_INITIATED == scope) originatorUserId = dingUser.getUserId();
-            else if (DingApprovalQuery.DingApprovalScope.CC_TO_ME == scope) ccUserId = dingUser.getUserId();
+            if (DingApprovalQuery.DingApprovalScope.ALL == scope) allExecutedUserIds = user.getDingUserId();
+            else if (DingApprovalQuery.DingApprovalScope.PENDING == scope) waitExecutorUserIds = user.getDingUserId();
+            else if (DingApprovalQuery.DingApprovalScope.PROCESSED == scope) executedUserIds = user.getDingUserId();
+            else if (DingApprovalQuery.DingApprovalScope.MY_INITIATED == scope) originatorUserId = user.getDingUserId();
+            else if (DingApprovalQuery.DingApprovalScope.CC_TO_ME == scope) ccUserId = user.getDingUserId();
         }
         var spec = buildDingApprovalSpec(query.getProcessInstanceId(), query.getTitle(), query.getStatus(),
             dingProperties.getCode().getReceipt(), query.getBusinessId(), query.getNo(),
@@ -165,13 +165,13 @@ public class ApprovalService {
         String allExecutedUserIds = null, waitExecutorUserIds = null, executedUserIds = null, originatorUserId = null, ccUserId = null;
         if (!ServiceUtils.getCurrentUser().isAnonymous()) {
             CurrentUser currentUser = ServiceUtils.getCurrentUser();
-            DingUser dingUser = dingUserRepository.require(currentUser.getId());
+            User user = userRepository.require(currentUser.getId());
             DingApprovalQuery.DingApprovalScope scope = query.getScope();
-            if (DingApprovalQuery.DingApprovalScope.ALL == scope) allExecutedUserIds = dingUser.getUserId();
-            else if (DingApprovalQuery.DingApprovalScope.PENDING == scope) waitExecutorUserIds = dingUser.getUserId();
-            else if (DingApprovalQuery.DingApprovalScope.PROCESSED == scope) executedUserIds = dingUser.getUserId();
-            else if (DingApprovalQuery.DingApprovalScope.MY_INITIATED == scope) originatorUserId = dingUser.getUserId();
-            else if (DingApprovalQuery.DingApprovalScope.CC_TO_ME == scope) ccUserId = dingUser.getUserId();
+            if (DingApprovalQuery.DingApprovalScope.ALL == scope) allExecutedUserIds = user.getDingUserId();
+            else if (DingApprovalQuery.DingApprovalScope.PENDING == scope) waitExecutorUserIds = user.getDingUserId();
+            else if (DingApprovalQuery.DingApprovalScope.PROCESSED == scope) executedUserIds = user.getDingUserId();
+            else if (DingApprovalQuery.DingApprovalScope.MY_INITIATED == scope) originatorUserId = user.getDingUserId();
+            else if (DingApprovalQuery.DingApprovalScope.CC_TO_ME == scope) ccUserId = user.getDingUserId();
         }
         var spec = buildDingApprovalSpec(query.getProcessInstanceId(), query.getTitle(), query.getStatus(),
             dingProperties.getCode().getPayment(), query.getBusinessId(), query.getNo(),
@@ -185,13 +185,13 @@ public class ApprovalService {
         String allExecutedUserIds = null, waitExecutorUserIds = null, executedUserIds = null, originatorUserId = null, ccUserId = null;
         if (!ServiceUtils.getCurrentUser().isAnonymous()) {
             CurrentUser currentUser = ServiceUtils.getCurrentUser();
-            DingUser dingUser = dingUserRepository.require(currentUser.getId());
+            User user = userRepository.require(currentUser.getId());
             DingApprovalQuery.DingApprovalScope scope = query.getScope();
-            if (DingApprovalQuery.DingApprovalScope.ALL == scope) allExecutedUserIds = dingUser.getUserId();
-            else if (DingApprovalQuery.DingApprovalScope.PENDING == scope) waitExecutorUserIds = dingUser.getUserId();
-            else if (DingApprovalQuery.DingApprovalScope.PROCESSED == scope) executedUserIds = dingUser.getUserId();
-            else if (DingApprovalQuery.DingApprovalScope.MY_INITIATED == scope) originatorUserId = dingUser.getUserId();
-            else if (DingApprovalQuery.DingApprovalScope.CC_TO_ME == scope) ccUserId = dingUser.getUserId();
+            if (DingApprovalQuery.DingApprovalScope.ALL == scope) allExecutedUserIds = user.getDingUserId();
+            else if (DingApprovalQuery.DingApprovalScope.PENDING == scope) waitExecutorUserIds = user.getDingUserId();
+            else if (DingApprovalQuery.DingApprovalScope.PROCESSED == scope) executedUserIds = user.getDingUserId();
+            else if (DingApprovalQuery.DingApprovalScope.MY_INITIATED == scope) originatorUserId = user.getDingUserId();
+            else if (DingApprovalQuery.DingApprovalScope.CC_TO_ME == scope) ccUserId = user.getDingUserId();
         }
         var spec = buildDingApprovalSpec(query.getProcessInstanceId(), query.getTitle(), query.getStatus(),
             dingProperties.getCode().getCost(), query.getBusinessId(), query.getNo(),
@@ -229,13 +229,13 @@ public class ApprovalService {
                     dto.setFinishTime(Timestamp.valueOf(task.getFinishTime()).getTime());
                 }
                 if (StringUtils.isNotBlank(task.getUserId())) {
-                    dingUserRepository.findByUserId(task.getUserId())
+                    userRepository.findByDingUserId(task.getUserId())
                         .ifPresent(dingUser -> {
                             dto.setDingUserId(dingUser.getId());
                             dto.setUserName(dingUser.getName());
                             dto.setAvatar(dingUser.getAvatar());
-                            if (dingUser.getDeptId() > 0) {
-                                dingDeptRepository.findByDeptId(dingUser.getDeptId())
+                            if (dingUser.getDingDeptId() > 0) {
+                                dingDeptRepository.findByDeptId(dingUser.getDingDeptId())
                                     .ifPresent(dingDept -> dto.setDeptName(dingDept.getName()));
                             }
                         });
@@ -270,12 +270,12 @@ public class ApprovalService {
                         dto.setDate(Timestamp.valueOf(record.getOperationDate()).getTime());
                     }
                     if (StringUtils.isNotBlank(record.getUserId())) {
-                        dingUserRepository.findByUserId(record.getUserId())
+                        userRepository.findByDingUserId(record.getUserId())
                             .ifPresent(dingUser -> {
                                 dto.setUserName(dingUser.getName());
                                 dto.setAvatar(dingUser.getAvatar());
-                                if (dingUser.getDeptId() > 0) {
-                                    dingDeptRepository.findByDeptId(dingUser.getDeptId())
+                                if (dingUser.getDingDeptId() > 0) {
+                                    dingDeptRepository.findByDeptId(dingUser.getDingDeptId())
                                         .ifPresent(dingDept -> dto.setDeptName(dingDept.getName()));
                                 }
                             });
@@ -292,7 +292,7 @@ public class ApprovalService {
         if (approval.getCcUserIds() != null) {
             for (String userId : approval.getCcUserIds()) {
                 if (StringUtils.isNotBlank(userId)) {
-                    dingUserRepository.findByUserId(userId)
+                    userRepository.findByDingUserId(userId)
                         .ifPresent(dingUser -> {
                             DingApprovalDetailDto.CcUserDto ccUser = new DingApprovalDetailDto.CcUserDto()
                                 .setUserId(userId)
@@ -321,7 +321,7 @@ public class ApprovalService {
         }
         if (approval.getOriginatorUserId() != null) {
             dto.setOriginatorUserId(approval.getOriginatorUserId());
-            dingUserRepository.findByUserId(approval.getOriginatorUserId())
+            userRepository.findByDingUserId(approval.getOriginatorUserId())
                 .ifPresent(dingUser -> dto.setOriginatorUserName(dingUser.getName()));
         }
         if (approval.getOriginatorDeptName() != null) {
@@ -380,8 +380,8 @@ public class ApprovalService {
 
     @Transactional(rollbackFor = Exception.class)
     public void comment(DingApprovalCommentCommand command) {
-        DingUser dingUser = dingUserRepository.require(ServiceUtils.getCurrentUser().getId());
-        dingClient.addComment(command.getProcessInstanceId(), dingUser.getUserId(), command.getText());
+        User user = userRepository.require(ServiceUtils.getCurrentUser().getId());
+        dingClient.addComment(command.getProcessInstanceId(), user.getDingUserId(), command.getText());
         DingApproval approval = dingApprovalRepository.findByProcessInstanceId(command.getProcessInstanceId());
         refreshFromProcessInstance(approval);
     }
@@ -389,7 +389,7 @@ public class ApprovalService {
     @Transactional(rollbackFor = Exception.class)
     public void execute(DingApprovalExecuteCommand command) {
         Long taskId = getRunningTaskId(command.getProcessInstanceId());
-        dingClient.executeTask(command.getProcessInstanceId(), taskId, command.getResult().name(), ServiceUtils.getDingUser().getUserId(), command.getRemark());
+        dingClient.executeTask(command.getProcessInstanceId(), taskId, command.getResult().name(), ServiceUtils.getDingUser().getDingUserId(), command.getRemark());
         DingApproval approval = dingApprovalRepository.findByProcessInstanceId(command.getProcessInstanceId());
         refreshFromProcessInstance(approval);
     }
@@ -397,7 +397,7 @@ public class ApprovalService {
     @Transactional(rollbackFor = Exception.class)
     public void forward(DingApprovalForwardCommand command) {
         Long taskId = getRunningTaskId(command.getProcessInstanceId());
-        dingClient.forwardWorkflowTask(command.getProcessInstanceId(), taskId, command.getToUserId(), ServiceUtils.getDingUser().getUserId(), command.getRemark());
+        dingClient.forwardWorkflowTask(command.getProcessInstanceId(), taskId, command.getToUserId(), ServiceUtils.getDingUser().getDingUserId(), command.getRemark());
         DingApproval approval = dingApprovalRepository.findByProcessInstanceId(command.getProcessInstanceId());
         refreshFromProcessInstance(approval);
     }

@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.converter;
 
-import com.motiveschina.erp.application.model.dto.DingUserDto;
+import com.motiveschina.erp.application.model.dto.UserDto;
 import com.motiveschina.erp.application.model.vo.GroupVo;
 import com.motiveschina.erp.domain.sys.user.Group;
 import com.motiveschina.erp.domain.sys.user.GroupRepository;
@@ -8,8 +8,8 @@ import com.motiveschina.erp.domain.sys.user.UserGroup;
 import com.motiveschina.erp.domain.sys.user.UserGroupRepository;
 import com.motiveschina.erp.domain.sys.user.DingDept;
 import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
-import com.motiveschina.erp.domain.sys.user.DingUser;
-import com.motiveschina.erp.domain.sys.user.DingUserRepository;
+import com.motiveschina.erp.domain.sys.user.User;
+import com.motiveschina.erp.domain.sys.user.UserRepository;
 import com.motiveschina.erp.domain.sys.user.UserRole;
 import com.motiveschina.erp.domain.sys.user.UserRoleRepository;
 import com.motiveschina.erp.domain.sys.user.PurchaseResponsibility;
@@ -23,30 +23,30 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
- * 钉钉用户转换器。
- * 负责将 DingUser 实体转换为 DingUserDto。
+ * 用户转换器。
+ * 负责将 User 实体转换为 UserDto。
  */
 @Component
 @RequiredArgsConstructor
-public class DingUserConvertor {
+public class UserConvertor {
 
     private final DingDeptRepository dingDeptRepository;
-    private final DingUserRepository dingUserRepository;
+    private final UserRepository userRepository;
     private final UserRoleRepository userRoleRepository;
     private final PurchaseResponsibilityRepository purchaseResponsibilityRepository;
     private final UserGroupRepository userGroupRepository;
     private final GroupRepository groupRepository;
     private final ModelMapper modelMapper;
 
-    public Optional<DingUserDto> toDto(String userid) {
+    public Optional<UserDto> toDto(String userid) {
         if (StringUtils.isBlank(userid)) return Optional.empty();
-        return dingUserRepository.findByUserId(userid).map(this::toDto);
+        return userRepository.findByDingUserId(userid).map(this::toDto);
     }
 
-    public DingUserDto toDto(DingUser dingUser) {
-        if (dingUser == null) return null;
-        var dept = dingDeptRepository.findByDeptId(dingUser.getDeptId());
-        var userDepts = userGroupRepository.findByUserId(dingUser.getId());
+    public UserDto toDto(User user) {
+        if (user == null) return null;
+        var dept = dingDeptRepository.findByDeptId(user.getDingDeptId());
+        var userDepts = userGroupRepository.findByUserId(user.getId());
 
         var groups = userDepts.stream()
             .map(UserGroup::getGroupId)
@@ -64,21 +64,21 @@ public class DingUserConvertor {
             .map(GroupVo::getName)
             .collect(Collectors.joining(", "));
 
-        return new DingUserDto()
-            .setUserId(dingUser.getUserId())
-            .setUnionId(dingUser.getUnionId())
-            .setHiredDate(dingUser.getHiredDate())
-            .setAvatar(dingUser.getAvatar())
-            .setId(dingUser.getId())
-            .setJobNumber(dingUser.getJobNumber())
-            .setName(dingUser.getName())
-            .setEmail(dingUser.getEmail())
-            .setMobile(dingUser.getMobile())
+        return new UserDto()
+            .setUserId(user.getDingUserId())
+            .setUnionId(user.getDingUnionId())
+            .setHiredDate(user.getHiredDate())
+            .setAvatar(user.getAvatar())
+            .setId(user.getId())
+            .setJobNumber(user.getJobNumber())
+            .setName(user.getName())
+            .setEmail(user.getEmail())
+            .setMobile(user.getMobile())
             .setDepartmentName(dept.map(DingDept::getName).orElse(null))
-            .setActive(dingUser.getActive())
-            .setLastLoginTime(dingUser.getLastLoginTime())
-            .setRoleIds(userRoleRepository.findByUserId(dingUser.getId()).stream().map(UserRole::getRoleId).toList())
-            .setPurchasePositionIds(purchaseResponsibilityRepository.findByUserId(dingUser.getId()).stream().map(PurchaseResponsibility::getPositionId).toList())
+            .setActive(user.getActive())
+            .setLastLoginTime(user.getLastLoginTime())
+            .setRoleIds(userRoleRepository.findByUserId(user.getId()).stream().map(UserRole::getRoleId).toList())
+            .setPurchasePositionIds(purchaseResponsibilityRepository.findByUserId(user.getId()).stream().map(PurchaseResponsibility::getPositionId).toList())
             .setGroupIds(groupIds)
             .setGroups(groups)
             .setGroupNames(groupNames);

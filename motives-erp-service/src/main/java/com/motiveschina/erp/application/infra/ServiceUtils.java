@@ -2,7 +2,7 @@ package com.motiveschina.erp.application.infra;
 
 import cn.hutool.extra.spring.SpringUtil;
 import com.motiveschina.erp.domain.core.no.OrderNo;
-import com.motiveschina.erp.domain.sys.user.DingUser;
+import com.motiveschina.erp.domain.sys.user.User;
 import lombok.experimental.UtilityClass;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
@@ -22,8 +22,8 @@ public class ServiceUtils {
             .orElse(CurrentUser.anonymous());
     }
 
-    public static DingUser getDingUser() {
-        return getCurrentUser().getDingUser();
+    public static User getDingUser() {
+        return getCurrentUser().getUser();
     }
 
     public static OrderNo nextNo(String typeCode) {

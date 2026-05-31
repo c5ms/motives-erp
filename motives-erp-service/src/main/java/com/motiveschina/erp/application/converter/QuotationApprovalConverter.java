@@ -4,8 +4,8 @@ import com.motiveschina.erp.application.model.dto.DingApprovalDto;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.domain.approval.DingApproval;
 import com.motiveschina.erp.domain.bulk.quotation.BulkQuotationRepository;
-import com.motiveschina.erp.domain.sys.user.DingUser;
-import com.motiveschina.erp.domain.sys.user.DingUserRepository;
+import com.motiveschina.erp.domain.sys.user.User;
+import com.motiveschina.erp.domain.sys.user.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
@@ -20,7 +20,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class QuotationApprovalConverter {
 
-    private final DingUserRepository dingUserRepository;
+    private final UserRepository userRepository;
     private final BulkQuotationRepository quotationRepository;
     private final ModelMapper modelMapper;
 
@@ -38,8 +38,8 @@ public class QuotationApprovalConverter {
         }
         String originatorUserName = null;
         if (dingApproval.getOriginatorUserId() != null) {
-            originatorUserName = dingUserRepository.findByUserId(dingApproval.getOriginatorUserId())
-                .map(DingUser::getName)
+            originatorUserName = userRepository.findByDingUserId(dingApproval.getOriginatorUserId())
+                .map(User::getName)
                 .orElse(null);
         }
 
@@ -62,8 +62,8 @@ public class QuotationApprovalConverter {
             .setWaitExecutorUserIds(dingApproval.getWaitExecutorUserIds() != null ? new ArrayList<>(dingApproval.getWaitExecutorUserIds()) : null);
 
         if (dingApproval.getWaitExecutorUserIds() != null && !dingApproval.getWaitExecutorUserIds().isEmpty()) {
-            dto.setWaitExecutorUserNames(dingUserRepository.findByUserIdIn(dingApproval.getWaitExecutorUserIds())
-                .stream().map(DingUser::getName).collect(Collectors.toList()));
+            dto.setWaitExecutorUserNames(userRepository.findByDingUserIdIn(dingApproval.getWaitExecutorUserIds())
+                .stream().map(User::getName).collect(Collectors.toList()));
         }
 
         if (dingApproval.getBasicInfo() != null && dingApproval.getBasicInfo().getId() != null) {

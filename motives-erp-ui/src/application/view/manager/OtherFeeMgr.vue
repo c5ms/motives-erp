@@ -186,15 +186,15 @@ import OtherFeeStatus from "@/application/model/enums/OtherFeeStatus.ts";
 import PayeeType from "@/application/model/enums/PayeeType.ts";
 import OtherFeeEdit from "@/application/view/domain/financial/OtherFeeEdit.vue";
 import utils from "@/framework/util/Utils.ts";
-import dingUserApi from "@/application/api/dingUserApi.ts";
-import type { DingUserDto } from "@/application/model/dto/DingUserDto.ts";
+import userApi from "@/application/api/userApi.ts";
+import type { UserDto } from "@/application/model/dto/UserDto.ts";
 import type { OtherFeeDto } from "@/application/model/dto/OtherFeeDto.ts";
 import XEUtils from "xe-utils/ctor";
 
 const grid = useDataGrid<OtherFeeDto>();
 const params = useDataGridParams<OtherFeeQuery>({});
 const editor = useDataEditor<OtherFeeDto>();
-const userOptions = ref<DingUserDto[]>([]);
+const userOptions = ref<UserDto[]>([]);
 const userLoading = ref(false);
 
 const getPayeeName = (row: OtherFeeDto): string | undefined => {
@@ -211,7 +211,7 @@ const loadUsers = async () => {
   if (userOptions.value.length > 0 || userLoading.value) return;
   try {
     userLoading.value = true;
-    userOptions.value = await dingUserApi.searchUser({} as any);
+    userOptions.value = await userApi.searchUser({} as any);
   } finally {
     userLoading.value = false;
   }

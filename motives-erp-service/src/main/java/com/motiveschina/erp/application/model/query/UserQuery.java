@@ -5,7 +5,7 @@ import lombok.Data;
 
 @Data
 @Schema(description = "用户查询")
-public class DingUserQuery {
+public class UserQuery {
     private Long deptId;
     private String name;
     private String jobNumber;

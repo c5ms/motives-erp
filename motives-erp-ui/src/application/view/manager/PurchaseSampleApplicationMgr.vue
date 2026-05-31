@@ -83,7 +83,7 @@
             <app-dict-select v-model="creator.data.applicationCategory" :dictionary="SysDictionary.ApplicationCategory" placeholder="请选择申请类别" class="w-full" />
           </el-form-item>
           <el-form-item :rules="[{ required: true, message: '请选择采购担当' }]" label="采购担当" prop="purchaseManagerId">
-            <ding-user-select-v2 v-model="creator.data.purchaseManagerId" placeholder="请选择采购担当" @select="handleUserSelect" />
+            <user-select-v2 v-model="creator.data.purchaseManagerId" placeholder="请选择采购担当" @select="handleUserSelect" />
           </el-form-item>
           <el-form-item :rules="[{ required: true, message: '请选择客户' }]" label="客户名称" prop="customerId">
             <customer-select-v2 v-model="creator.data.customerId" placeholder="请选择客户" />
@@ -136,15 +136,15 @@ import SysDictionary from "@/application/dictionary/SysDictionary";
 import BizDictionary from "@/application/dictionary/BizDictionary";
 import { SystemConsts } from "@/application/common/SystemConsts";
 import purchaseSampleApplicationApi from "@/application/api/purchaseSampleApplicationApi";
-import dingUserApi from "@/application/api/dingUserApi";
+import userApi from "@/application/api/userApi";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
-import DingUserSelectV2 from "@/application/view/support/select/DingUserSelectV2.vue";
+import UserSelectV2 from "@/application/view/support/select/UserSelectV2.vue";
 import PurchaseSampleApplicationEdit from "@/application/view/domain/purchase/PurchaseSampleApplicationEdit.vue";
 import Notifier from "@/framework/util/Notifier";
 import type { PurchaseSampleApplicationDto } from "@/application/model/dto/PurchaseSampleApplicationDto";
 import type { PurchaseSampleApplicationQuery } from "@/application/model/query/PurchaseSampleApplicationQuery";
-import type { DingUserDto } from "@/application/model/dto/DingUserDto";
+import type { UserDto } from "@/application/model/dto/UserDto";
 import { useAuthentication } from "@/application/store/AuthStore.ts";
 
 const { id, backToList, openById } = useOpenById();
@@ -185,14 +185,14 @@ const handleCreate = () => {
     customerId: undefined,
     customerDesignated: undefined,
     supplierId: undefined,
-    department: auth.displayDeptName,
+    department: auth.displayName,
     currency: undefined,
     expectedDeliveryDate: undefined,
     bizRemark: undefined,
   });
 };
 
-const handleUserSelect = (user: DingUserDto | null) => {
+const handleUserSelect = (user: UserDto | null) => {
   if (user) {
     creator.data.purchaseManager = user.name;
   } else {

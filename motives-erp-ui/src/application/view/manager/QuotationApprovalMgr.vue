@@ -194,13 +194,13 @@ import type { DingApprovalCommentCommand } from '@/application/model/command/Din
 import type { DingApprovalExecuteCommand } from '@/application/model/command/DingApprovalExecuteCommand';
 import type { DingApprovalForwardCommand } from '@/application/model/command/DingApprovalForwardCommand';
 import type { DingApprovalDetailDto } from '@/application/model/dto/DingApprovalDetailDto';
-import type { DingUserDto } from '@/application/model/dto/DingUserDto.ts';
+import type { UserDto } from '@/application/model/dto/UserDto.ts';
 import { SystemConsts } from '@/application/common/SystemConsts';
 import { useLoading } from '@/framework/util/UseLoading.ts';
 import Notifier from '@/framework/util/Notifier.ts';
 import DingApprovalStatus from '@/application/model/enums/DingApprovalStatus.ts';
 import DingApprovalTaskStatus from '@/application/model/enums/DingApprovalTaskStatus.ts';
-import dingUserApi from '@/application/api/dingUserApi.ts';
+import userApi from '@/application/api/userApi.ts';
 import CustomerCell from '@/application/view/support/cell/CustomerCell.vue';
 import ApprovalDetailLayout from '@/application/view/domain/approval/ApprovalDetailLayout.vue';
 import { useAuthentication } from '@/application/store/AuthStore.ts';
@@ -220,7 +220,7 @@ const forwardFormRef = ref<FormInstance>();
 const forwardForm = ref({ toUserId: '', remark: '' });
 const forwardLoading = useLoading();
 const userSearchLoading = ref(false);
-const userList = ref<DingUserDto[]>([]);
+const userList = ref<UserDto[]>([]);
 const executeDialogVisible = ref(false);
 const executeFormRef = ref<FormInstance>();
 const executeForm = ref({ result: 'agree' as 'agree' | 'refuse', remark: '' });
@@ -324,7 +324,7 @@ const handleSubmitComment = async () => {
 const loadUserList = async () => {
   try {
     userSearchLoading.value = true;
-    const users = await dingUserApi.searchUser({});
+    const users = await userApi.searchUser({});
     userList.value = users;
   } catch (error) {
     console.error('加载用户列表失败:', error);

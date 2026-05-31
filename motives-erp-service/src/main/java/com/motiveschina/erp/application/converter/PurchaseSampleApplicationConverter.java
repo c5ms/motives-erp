@@ -7,7 +7,7 @@ import com.motiveschina.erp.application.model.dto.PurchaseSampleApplicationSimpl
 import com.motiveschina.erp.application.model.dto.PurchaseSampleDetailDto;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
-import com.motiveschina.erp.domain.sys.user.DingUserRepository;
+import com.motiveschina.erp.domain.sys.user.UserRepository;
 import com.motiveschina.erp.domain.purchase.PurchaseSampleApplication;
 import com.motiveschina.erp.domain.purchase.PurchaseSampleDetail;
 import com.motiveschina.erp.domain.financial.payment.PaymentRequestRepository;
@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
 public class PurchaseSampleApplicationConverter {
 
     private final ActionManager actionManager;
-    private final DingUserRepository dingUserRepository;
+    private final UserRepository userRepository;
     private final PaymentRequestRepository paymentRequestRepository;
 
     public PurchaseSampleApplicationDto toDto(PurchaseSampleApplication entity) {
@@ -44,7 +44,7 @@ public class PurchaseSampleApplicationConverter {
             : null);
 
         if (entity.getCreateBy() != null) {
-            dingUserRepository.findById(entity.getCreateBy())
+            userRepository.findById(entity.getCreateBy())
                 .ifPresent(user -> dto.setCreator(user.getName()));
         }
 

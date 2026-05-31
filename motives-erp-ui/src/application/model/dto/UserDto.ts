@@ -1,6 +1,6 @@
 import type { GroupVo } from '../vo/GroupVo';
 
-export interface DingUserDto {
+export interface UserDto {
   id?: number;
   userId?: string;
   unionId?: string;

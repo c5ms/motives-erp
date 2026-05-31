@@ -167,13 +167,13 @@ import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import OtherFeeStatus from '@/application/model/enums/OtherFeeStatus.ts';
 import PayeeType from '@/application/model/enums/PayeeType.ts';
 import { SystemConsts } from '@/application/common/SystemConsts';
-import dingUserApi from '@/application/api/dingUserApi.ts';
+import userApi from '@/application/api/userApi.ts';
 import bulkOrderApi from '@/application/api/bulkOrderApi.ts';
 import otherFeeApi from '@/application/api/otherFeeApi.ts';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import utils from '@/framework/util/Utils.ts';
 import Notifier from '@/framework/util/Notifier.ts';
-import type { DingUserDto } from '@/application/model/dto/DingUserDto.ts';
+import type { UserDto } from '@/application/model/dto/UserDto.ts';
 import type { UseDataEditor } from '@/framework/util/useDataEditor.ts';
 import type { OtherFeeDto } from '@/application/model/dto/OtherFeeDto.ts';
 import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
@@ -182,7 +182,7 @@ const props = defineProps<{ editor: UseDataEditor<OtherFeeDto> }>();
 const emits = defineEmits<{ (e: 'save'): void; (e: 'submitted'): void }>();
 
 const formRef = ref<FormInstance>();
-const userOptions = ref<DingUserDto[]>([]);
+const userOptions = ref<UserDto[]>([]);
 const userLoading = ref(false);
 const bulkOrder = ref<BulkOrderDto | null>(null);
 const bulkOrderLoading = ref(false);
@@ -235,7 +235,7 @@ const loadUsers = async () => {
   if (userOptions.value.length > 0 || userLoading.value) return;
   try {
     userLoading.value = true;
-    userOptions.value = await dingUserApi.searchUser({} as any);
+    userOptions.value = await userApi.searchUser({} as any);
   } finally {
     userLoading.value = false;
   }

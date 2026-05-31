@@ -18,7 +18,7 @@ import com.motiveschina.erp.domain.financial.cost.ShipmentCostLedger;
 import com.motiveschina.erp.domain.financial.cost.ShipmentCostLedgerRepository;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
-import com.motiveschina.erp.domain.sys.user.DingUserRepository;
+import com.motiveschina.erp.domain.sys.user.UserRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AmountUtil;
 import lombok.RequiredArgsConstructor;
@@ -50,7 +50,7 @@ public class FinancialCostReportService {
     private final BulkShipmentRepository shipmentRepository;
     private final ShipmentCostLedgerRepository costLedgerRepository;
     private final CompanyRepository companyRepository;
-    private final DingUserRepository dingUserRepository;
+    private final UserRepository userRepository;
     private final DingDeptRepository dingDeptRepository;
     private final ShipmentCostLedgerConverter converter;
     private final CompanyConverter companyConverter;
@@ -159,9 +159,9 @@ public class FinancialCostReportService {
             item.setCostNo(cost.getNo() != null ? cost.getNo().toString() : null);
             item.setCostCreateBy(cost.getCreateBy());
             if (cost.getCreateBy() != null) {
-                dingUserRepository.findById(cost.getCreateBy()).ifPresent(user -> {
+                userRepository.findById(cost.getCreateBy()).ifPresent(user -> {
                     item.setCostCreateByName(user.getName());
-                    dingDeptRepository.findByDeptId(user.getDeptId()).ifPresent(dept -> item.setCostCreateByDeptName(dept.getName()));
+                    dingDeptRepository.findByDeptId(user.getDingDeptId()).ifPresent(dept -> item.setCostCreateByDeptName(dept.getName()));
                 });
             }
             if (CollUtil.isNotEmpty(cost.getExchangeRates())) {

@@ -17,7 +17,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -98,7 +97,7 @@ public class DomesticShipmentCostReportService {
             if (cost.getCreateBy() != null) {
                 helper.getDingUser(cost.getCreateBy()).ifPresent(user -> {
                     item.setCostCreateByName(user.getName());
-                    helper.getDingDept(user.getDeptId()).ifPresent(dept -> item.setCostCreateByDeptName(dept.getName()));
+                    helper.getDingDept(user.getDingDeptId()).ifPresent(dept -> item.setCostCreateByDeptName(dept.getName()));
                 });
             }
         }

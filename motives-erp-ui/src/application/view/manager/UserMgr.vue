@@ -172,11 +172,11 @@ import useDataGridParams from "@/framework/util/useDataGridParams.ts";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import { SystemConsts } from "@/application/common/SystemConsts";
 import type {DingDeptDto} from "@/application/model/dto/DingDeptDto";
-import type {DingUserDto} from "@/application/model/dto/DingUserDto";
-import type {DingUserQuery} from "@/application/model/query/DingUserQuery";
+import type {UserDto} from "@/application/model/dto/UserDto";
+import type {UserQuery} from "@/application/model/query/UserQuery";
 import type {RoleDto} from "@/application/model/dto/RoleDto.ts";
 import dingDeptApi from "@/application/api/dingDeptApi.ts";
-import dingUserApi from "@/application/api/dingUserApi.ts";
+import userApi from "@/application/api/userApi.ts";
 import roleApi from "@/application/api/roleApi.ts";
 import Notifier from "@/framework/util/Notifier.ts";
 
@@ -194,9 +194,9 @@ const defaultExpandedKeys = ref<number[]>([]);
 const deptTreeRef = useTemplateRef<any>('deptTreeRef');
 const isSyncing = ref(false);
 const isSyncingUsers = ref(false);
-const userEditor = useDataEditor<DingUserDto>();
-const userGridQuery = useDataGridParams<DingUserQuery>({});
-const userGrid = useDataGrid<DingUserDto>();
+const userEditor = useDataEditor<UserDto>();
+const userGridQuery = useDataGridParams<UserQuery>({});
+const userGrid = useDataGrid<UserDto>();
 const roleList = ref<RoleDto[]>([]);
 const savingRoles = ref(false);
 const rolesEditing = ref(false);
@@ -287,17 +287,17 @@ const queryUser = async (reset: boolean = false) => {
       userGridQuery.query.deptId = undefined;
     }
     userGrid.startLoading();
-    const result = await dingUserApi.query(userGridQuery.query, userGrid.pagination);
+    const result = await userApi.query(userGridQuery.query, userGrid.pagination);
     userGrid.updatePage(result);
   } finally {
     userGrid.finishLoading();
   }
 };
 
-const handleEdit = async (user: DingUserDto) => {
+const handleEdit = async (user: UserDto) => {
   userEditor.open();
   try {
-    const detail = await dingUserApi.getById(user.id!);
+    const detail = await userApi.getById(user.id!);
     if (!detail) {
       userEditor.close();
       return;
@@ -316,9 +316,9 @@ const saveUserRoles = async () => {
   if (data.id == null) return;
   savingRoles.value = true;
   try {
-    await dingUserApi.saveUserRoles(data.id, data.roleIds ?? []);
+    await userApi.saveUserRoles(data.id, data.roleIds ?? []);
     Notifier.messageSuccess("角色已保存");
-    const detail = await dingUserApi.getById(data.id);
+    const detail = await userApi.getById(data.id);
     userEditor.merge({...detail, roleIds: detail.roleIds ?? []});
     roleIdsSnapshot.value = [...(detail.roleIds ?? [])];
     rolesEditing.value = false;
@@ -329,13 +329,13 @@ const saveUserRoles = async () => {
   }
 };
 
-const handleSync = async (user: DingUserDto) => {
+const handleSync = async (user: UserDto) => {
   if (!user.userId) {
     Notifier.messageError('用户ID不能为空');
     return;
   }
   try {
-    await dingUserApi.syncByUserId(user.userId);
+    await userApi.syncByUserId(user.userId);
     Notifier.messageSuccess('用户同步成功');
     await queryUser();
   } catch (error) {
@@ -350,12 +350,12 @@ const handleSyncUsersByDept = async () => {
   }
   try {
     isSyncingUsers.value = true;
-    await Notifier.messageConfirm('确定要按当前部门同步钉钉用户吗？');
-    await dingUserApi.syncByDeptId(selectedDept.value.deptId);
+    await Notifier.messageConfirm('确定要按当前部门同步用户吗？');
+    await userApi.syncByDeptId(selectedDept.value.deptId);
     Notifier.messageSuccess('用户同步成功');
     await queryUser();
   } catch (error) {
-    console.error('同步钉钉用户失败', error);
+    console.error('同步用户失败', error);
   } finally {
     isSyncingUsers.value = false;
   }

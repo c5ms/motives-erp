@@ -39,32 +39,32 @@ import AppGridParam from '@/framework/component/AppGridParam.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import useDataGrid from '@/framework/util/useDataGrid.ts';
 import useDataGridParams from '@/framework/util/useDataGridParams.ts';
-import dingUserApi from '@/application/api/dingUserApi.ts';
-import type { DingUserDto } from '@/application/model/dto/DingUserDto';
-import type { DingUserQuery } from '@/application/model/query/DingUserQuery';
+import userApi from '@/application/api/userApi.ts';
+import type { UserDto } from '@/application/model/dto/UserDto';
+import type { UserQuery } from '@/application/model/query/UserQuery';
 
 const emits = defineEmits<{
-  change: [user: DingUserDto | null];
+  change: [user: UserDto | null];
 }>();
 
 const visible = defineModel<boolean>();
 
-const userGrid = useDataGrid<DingUserDto>();
-const userGridParams = useDataGridParams<DingUserQuery>({});
+const userGrid = useDataGrid<UserDto>();
+const userGridParams = useDataGridParams<UserQuery>({});
 
 const queryUser = async (reset: boolean = false) => {
   try {
     reset && userGridParams.reset();
     userGridParams.query.active = true;
     userGrid.startLoading();
-    const result = await dingUserApi.query(userGridParams.query, userGrid.pagination);
+    const result = await userApi.query(userGridParams.query, userGrid.pagination);
     userGrid.updatePage(result);
   } finally {
     userGrid.finishLoading();
   }
 };
 
-const handleSelectUser = (row: DingUserDto) => {
+const handleSelectUser = (row: UserDto) => {
   emits('change', row);
   visible.value = false;
 };

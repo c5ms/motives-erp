@@ -7,10 +7,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
- * 认证用户转换器。
- * 负责将用户数据转换为 AuthedUserDto：
- * - DingUser → AuthedUserDto（基础信息转换）
- * - UserDetails → AuthedUserDto（包含权限信息）
+ * 认证转换器。
+ * 负责：
+ * - User → AuthedUserDto（基础信息转换）
+ * - 补充角色、权限、组信息
  */
 @Component
 @RequiredArgsConstructor
@@ -18,17 +18,17 @@ public class AuthConverter {
 
     private final DingDeptRepository dingDeptRepository;
     private final PurchaseResponsibilityRepository purchaseResponsibilityRepository;
-    private final DingUserRepository dingUserRepository;
+    private final UserRepository userRepository;
 
     /**
-     * DingUser 实体转 AuthedUserDto
+     * User 实体转 AuthedUserDto
      */
-    public AuthedUserDto toAuthedUserDto(DingUser user) {
+    public AuthedUserDto toAuthedUserDto(User user) {
         if (user == null) {
             return null;
         }
 
-        var dept = dingDeptRepository.findByDeptId(user.getDeptId());
+        var dept = dingDeptRepository.findByDeptId(user.getDingDeptId());
         var purchasePositions = purchaseResponsibilityRepository.findByUserId(user.getId())
             .stream()
             .map(PurchaseResponsibility::getPositionId)
@@ -59,7 +59,7 @@ public class AuthConverter {
                 .setAnonymous(true);
         }
 
-        var user = dingUserRepository.require(userDetails.getId());
+        var user = userRepository.require(userDetails.getId());
         var dto = this.toAuthedUserDto(user);
         dto.setPermissions(userDetails.getPermissions());
         dto.setDeptCode(userDetails.getDeptCode());

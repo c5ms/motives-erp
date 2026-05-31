@@ -107,16 +107,16 @@ import useDataGrid from '@/framework/util/useDataGrid.ts';
 import useDataEditor from '@/framework/util/useDataEditor.ts';
 import useDataGridParams from '@/framework/util/useDataGridParams.ts';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
-import type { DingUserDto } from '@/application/model/dto/DingUserDto';
-import type { DingUserQuery } from '@/application/model/query/DingUserQuery';
+import type { UserDto } from '@/application/model/dto/UserDto';
+import type { UserQuery } from '@/application/model/query/UserQuery';
 import type { PurchasePositionDto } from '@/application/model/dto/PurchasePositionDto';
-import dingUserApi from '@/application/api/dingUserApi.ts';
+import userApi from '@/application/api/userApi.ts';
 import purchasePositionApi from '@/application/api/purchasePositionApi.ts';
 import Notifier from '@/framework/util/Notifier.ts';
 
-const userGrid = useDataGrid<DingUserDto>();
-const userGridQuery = useDataGridParams<DingUserQuery>({});
-const userEditor = useDataEditor<DingUserDto>();
+const userGrid = useDataGrid<UserDto>();
+const userGridQuery = useDataGridParams<UserQuery>({});
+const userEditor = useDataEditor<UserDto>();
 const purchasePositionList = ref<PurchasePositionDto[]>([]);
 
 const enabledPurchasePositionList = computed(() => {
@@ -135,17 +135,17 @@ const queryUser = async (reset = false) => {
   try {
     if (reset) userGridQuery.reset();
     userGrid.startLoading();
-    const result = await dingUserApi.query(userGridQuery.query, userGrid.pagination);
+    const result = await userApi.query(userGridQuery.query, userGrid.pagination);
     userGrid.updatePage(result);
   } finally {
     userGrid.finishLoading();
   }
 };
 
-const handleEdit = async (user: DingUserDto) => {
+const handleEdit = async (user: UserDto) => {
   userEditor.open();
   try {
-    const detail = await dingUserApi.getById(user.id!);
+    const detail = await userApi.getById(user.id!);
     if (!detail) {
       userEditor.close();
       return;
@@ -162,9 +162,9 @@ const saveUserPurchasePositions = async () => {
   if (data.id == null) return;
   try {
     userEditor.startWriting();
-    await dingUserApi.saveUserPurchasePositions(data.id, data.purchasePositionIds ?? []);
+    await userApi.saveUserPurchasePositions(data.id, data.purchasePositionIds ?? []);
     Notifier.messageSuccess('采购岗位已保存');
-    const detail = await dingUserApi.getById(data.id);
+    const detail = await userApi.getById(data.id);
     userEditor.merge({ ...detail, purchasePositionIds: detail.purchasePositionIds ?? [] });
     await queryUser();
   } catch (e) {

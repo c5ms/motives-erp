@@ -3,7 +3,6 @@ package com.motiveschina.erp.application.converter;
 import com.motiveschina.erp.application.actions.TariffSettlementActionChecker;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.TariffSettlementDto;
-import com.motiveschina.erp.application.model.dto.TariffSettlementFeeDto;
 import com.motiveschina.erp.application.model.vo.BulkCostVo;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
@@ -13,7 +12,7 @@ import com.motiveschina.erp.domain.financial.tariff.TariffSettlement;
 import com.motiveschina.erp.domain.financial.tariff.TariffSettlementFee;
 import com.motiveschina.erp.domain.financial.tariff.TariffSettlementFeeRepository;
 import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
-import com.motiveschina.erp.domain.sys.user.DingUserRepository;
+import com.motiveschina.erp.domain.sys.user.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -26,7 +25,7 @@ public class TariffSettlementConverter {
     private final TariffSettlementActionChecker actionChecker;
     private final TariffSettlementFeeConverter feeConverter;
     private final TariffSettlementFeeRepository feeRepository;
-    private final DingUserRepository dingUserRepository;
+    private final UserRepository userRepository;
     private final DingDeptRepository dingDeptRepository;
 
     public TariffSettlementDto toDto(TariffSettlement settlement) {
@@ -48,10 +47,10 @@ dto.setIsPaid(settlement.getIsPaid());
 
         if (settlement.getCreateBy() != null) {
             dto.setCreateBy(settlement.getCreateBy());
-            dingUserRepository.findById(settlement.getCreateBy())
+            userRepository.findById(settlement.getCreateBy())
                 .ifPresent(user -> {
                     dto.setCreator(user.getName());
-                    dingDeptRepository.findByDeptId(user.getDeptId())
+                    dingDeptRepository.findByDeptId(user.getDingDeptId())
                         .ifPresent(dept -> dto.setDepartment(dept.getName()));
                 });
         }
@@ -116,10 +115,10 @@ dto.setIsPaid(settlement.getIsPaid());
 
         if (settlement.getCreateBy() != null) {
             dto.setCreateBy(settlement.getCreateBy());
-            dingUserRepository.findById(settlement.getCreateBy())
+            userRepository.findById(settlement.getCreateBy())
                 .ifPresent(user -> {
                     dto.setCreator(user.getName());
-                    dingDeptRepository.findByDeptId(user.getDeptId())
+                    dingDeptRepository.findByDeptId(user.getDingDeptId())
                         .ifPresent(dept -> dto.setDepartment(dept.getName()));
                 });
         }

@@ -77,7 +77,7 @@ public class ReviewManager {
     public void revokeReview(AbstractDomainRoot entity) {
         var approval = dingApprovalRepository.findByBasicInfoId(entity.getId()).orElseThrow(() -> BusinessException.of("审批实例不存在"));
 
-        dingClient.revokeProcessInstance(approval.getProcessInstanceId(), ServiceUtils.getDingUser().getUserId(), "发起人撤回");
+        dingClient.revokeProcessInstance(approval.getProcessInstanceId(), ServiceUtils.getDingUser().getDingUserId(), "发起人撤回");
 
         approval.setStatus(DingApprovalStatus.TERMINATED);
         dingApprovalRepository.save(approval);

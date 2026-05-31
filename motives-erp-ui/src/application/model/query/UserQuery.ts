@@ -1,4 +1,4 @@
-export interface DingUserQuery {
+export interface UserQuery {
   deptId?: number;
   name?: string;
   jobNumber?: string;

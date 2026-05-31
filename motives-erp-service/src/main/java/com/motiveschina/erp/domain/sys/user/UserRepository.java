@@ -6,12 +6,12 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * 钉钉用户仓库接口。
+ * 用户仓库接口。
  * 提供用户实体的持久化操作，包括按钉钉用户ID查询等。
  */
-public interface DingUserRepository extends DomainRepository<DingUser, Long> {
+public interface UserRepository extends DomainRepository<User, Long> {
 
-    Optional<DingUser> findByUserId(String userId);
+    Optional<User> findByDingUserId(String dingUserId);
 
-    List<DingUser> findByUserIdIn(List<String> userIds);
+    List<User> findByDingUserIdIn(List<String> dingUserIds);
 }

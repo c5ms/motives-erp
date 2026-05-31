@@ -13,16 +13,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 钉钉用户实体。
- * 存储从钉钉同步的用户身份信息，包括基本信息、联系方式、部门归属等。
+ * 用户实体。
+ * 存储用户身份信息，包括基本信息、联系方式、部门归属等。
  * 用于身份认证和用户管理。
  */
 @Entity
-@Table(name = "sys_ding_user")
+@Table(name = "sys_user")
 @Getter
 @Setter
 @FieldNameConstants
-public class DingUser {
+public class User {
 
     @Id
     @Column(name = "id", unique = true)
@@ -30,19 +30,19 @@ public class DingUser {
     private long id;
 
     /**
-     * 钉钉用户ID，用于身份认证的唯一标识
+     * 钉钉用户ID（用于钉钉认证和同步）
      */
-    @Column(name = "user_id")
-    private String userId;
+    @Column(name = "ding_user_id")
+    private String dingUserId;
 
     /**
-     * 钉钉Union ID，用于跨应用用户识别
+     * 钉钉Union ID（用于跨应用识别）
      */
-    @Column(name = "union_id")
-    private String unionId;
+    @Column(name = "ding_union_id")
+    private String dingUnionId;
 
     /**
-     * 钉钉用户工号
+     * 用户工号
      */
     @Column(name = "job_number")
     private String jobNumber;
@@ -83,10 +83,10 @@ public class DingUser {
     private String telephone;
 
     /**
-     * 主部门ID，关联钉钉部门
+     * 主部门ID（关联部门）
      */
-    @Column(name = "dept_id")
-    private long deptId;
+    @Column(name = "ding_dept_id")
+    private long dingDeptId;
 
     /**
      * 用户的所有钉钉部门ID（包括主部门+兼职部门）

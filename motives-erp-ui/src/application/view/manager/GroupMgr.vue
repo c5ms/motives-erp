@@ -91,7 +91,7 @@
     <el-dialog v-model="userManageVisible" title="管理组用户" width="700px">
       <div class="size-full flex flex-col" style="height: 400px">
         <div class="mb-4 flex gap-2">
-          <DingUserSelectV2
+          <UserSelectV2
             v-model="selectedUserId"
             placeholder="搜索用户"
             style="width: 300px"
@@ -133,9 +133,9 @@ import type { GroupDto } from '@/application/model/dto/GroupDto.ts';
 import type { GroupQuery } from '@/application/model/query/GroupQuery.ts';
 import type { GroupUserDto } from '@/application/model/dto/GroupUserDto.ts';
 import DingDeptSelect from '@/application/view/support/select/DingDeptSelect.vue';
-import DingUserSelectV2 from '@/application/view/support/select/DingUserSelectV2.vue';
+import UserSelectV2 from '@/application/view/support/select/UserSelectV2.vue';
 import type { DingDeptDto } from '@/application/model/dto/DingDeptDto.ts';
-import type { DingUserDto } from '@/application/model/dto/DingUserDto.ts';
+import type { UserDto } from '@/application/model/dto/UserDto.ts';
 
 const groupFormRef = useTemplateRef<FormInstance>('groupFormRef');
 const groupEditor = useDataEditor<GroupDto>();
@@ -213,7 +213,7 @@ const userManageVisible = ref(false);
 const userTableLoading = ref(false);
 const groupUsers = ref<(GroupUserDto & { removing?: boolean })[]>([]);
 const selectedUserId = ref<number | null>(null);
-const selectedUser = ref<DingUserDto | null>(null);
+const selectedUser = ref<UserDto | null>(null);
 const currentGroupId = ref<number | null>(null);
 const addingUser = ref(false);
 
@@ -233,7 +233,7 @@ const loadGroupUsers = async () => {
   }
 };
 
-const handleUserSelect = (user: DingUserDto | null) => {
+const handleUserSelect = (user: UserDto | null) => {
   selectedUser.value = user;
 };
 

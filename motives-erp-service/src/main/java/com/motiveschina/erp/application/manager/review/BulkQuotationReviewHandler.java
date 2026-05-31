@@ -14,7 +14,7 @@ import com.motiveschina.erp.domain.bulk.quotation.BulkQuotationRepository;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.sys.user.Group;
 import com.motiveschina.erp.domain.sys.user.GroupRepository;
-import com.motiveschina.erp.domain.sys.user.DingUser;
+import com.motiveschina.erp.domain.sys.user.User;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -50,16 +50,16 @@ public class BulkQuotationReviewHandler implements ReviewHandler<BulkQuotation> 
 
     @Override
     public DingApproval toDingApproval(BulkQuotation quotation) {
-        DingUser dingUser = ServiceUtils.getDingUser();
+        User user = ServiceUtils.getDingUser();
         String processCode = dingProperties.getCode().getQuotation();
         String title = buildTitle(quotation);
 
         DingApproval approval = new DingApproval();
         approval.setProcessCode(processCode);
         approval.setTitle(title);
-        approval.setOriginatorUserId(dingUser.getUserId());
-        approval.setOriginatorDeptId(dingUser.getDeptId());
-        approval.setAllExecutedUserIds(Lists.newArrayList(dingUser.getUserId()));
+        approval.setOriginatorUserId(user.getDingUserId());
+        approval.setOriginatorDeptId(user.getDingDeptId());
+        approval.setAllExecutedUserIds(Lists.newArrayList(user.getDingUserId()));
         approval.setStatus(DingApprovalStatus.RUNNING);
         approval.getBasicInfo().setId(quotation.getId());
         approval.getBasicInfo().setNo(quotation.getNo());

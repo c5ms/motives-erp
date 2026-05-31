@@ -22,15 +22,15 @@
     </template>
   </el-autocomplete>
 
-  <ding-user-select-window v-model="showSelectWindow" @change="select" />
+  <user-select-window v-model="showSelectWindow" @change="select" />
 </template>
 
 <script lang="ts" setup>
 import { ref, watch } from 'vue';
 import { Search } from '@element-plus/icons-vue';
-import DingUserSelectWindow from '@/application/view/support/select/DingUserSelectWindow.vue';
-import dingUserApi from '@/application/api/dingUserApi.ts';
-import type { DingUserDto } from '@/application/model/dto/DingUserDto';
+import UserSelectWindow from '@/application/view/support/select/UserSelectWindow.vue';
+import userApi from '@/application/api/userApi.ts';
+import type { UserDto } from '@/application/model/dto/UserDto';
 import { useDebounceFn } from '@vueuse/core';
 
 defineOptions({
@@ -44,13 +44,13 @@ defineProps<{
 const body = window.document.body;
 
 const emits = defineEmits<{
-  select: [user: DingUserDto | null];
+  select: [user: UserDto | null];
 }>();
 
 const display = ref('');
 const loading = ref(false);
 const showSelectWindow = ref(false);
-const selected = ref<DingUserDto | null>(null);
+const selected = ref<UserDto | null>(null);
 const modelValue = defineModel<number | null>();
 
 const load = async (id: number | null) => {
@@ -66,7 +66,7 @@ const load = async (id: number | null) => {
 
   loading.value = true;
   try {
-    const user = await dingUserApi.getById(id);
+    const user = await userApi.getById(id);
     if (user) {
       select(user);
     } else {
@@ -84,14 +84,14 @@ const clear = () => {
   emits('select', null);
 };
 
-const search = async (queryString: string, cb: (list: DingUserDto[]) => void) => {
+const search = async (queryString: string, cb: (list: UserDto[]) => void) => {
   if (!queryString?.trim()) {
     cb([]);
     return;
   }
   try {
     loading.value = true;
-    const list = await dingUserApi.searchUser({ name: queryString.trim() });
+    const list = await userApi.searchUser({ name: queryString.trim() });
     cb(list ?? []);
   } catch {
     cb([]);
@@ -100,7 +100,7 @@ const search = async (queryString: string, cb: (list: DingUserDto[]) => void) =>
   }
 };
 
-const select = (user: DingUserDto | null) => {
+const select = (user: UserDto | null) => {
   if (!user?.id) {
     clear();
     return;

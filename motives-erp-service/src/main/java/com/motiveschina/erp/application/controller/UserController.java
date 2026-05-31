@@ -1,9 +1,9 @@
 package com.motiveschina.erp.application.controller;
 
-import com.motiveschina.erp.application.model.dto.DingUserDto;
+import com.motiveschina.erp.application.model.dto.UserDto;
 import com.motiveschina.erp.application.model.dto.DingUserImportResult;
-import com.motiveschina.erp.application.model.query.DingUserQuery;
-import com.motiveschina.erp.application.service.DingUserService;
+import com.motiveschina.erp.application.model.query.UserQuery;
+import com.motiveschina.erp.application.service.UserService;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -32,52 +32,52 @@ import java.util.Optional;
 @RestController
 @Tag(name = "用户", description = "用户管理接口")
 @RequiredArgsConstructor
-public class DingUserController {
+public class UserController {
 
-    private final DingUserService dingUserService;
+    private final UserService userService;
 
     @Operation(summary = "查询用户")
     @GetMapping("user.search")
-    public List<DingUserDto> searchUser(@ParameterObject DingUserQuery qo) {
-        return dingUserService.search(qo);
+    public List<UserDto> searchUser(@ParameterObject UserQuery qo) {
+        return userService.search(qo);
     }
 
     @Operation(summary = "根据ID获取用户详情")
     @GetMapping("user.getById")
-    public Optional<DingUserDto> getById(@RequestParam Long id) {
-        return dingUserService.getById(id);
+    public Optional<UserDto> getById(@RequestParam Long id) {
+        return userService.getById(id);
     }
 
     @Operation(summary = "保存用户功能角色")
     @PostMapping("user.saveUserRoles")
     public void saveUserRoles(@RequestParam Long userId, @RequestBody List<Long> roleIds) {
-        dingUserService.saveUserRoles(userId, roleIds);
+        userService.saveUserRoles(userId, roleIds);
     }
 
     @Operation(summary = "保存用户采购职责")
     @PostMapping("user.saveUserPurchasePositions")
     public void saveUserPurchasePositions(@RequestParam Long userId, @RequestBody List<Long> positionIds) {
-        dingUserService.saveUserPurchasePositions(userId, positionIds);
+        userService.saveUserPurchasePositions(userId, positionIds);
     }
 
     @Operation(summary = "分页查询用户")
     @GetMapping("user.query")
-    public PageResult<DingUserDto> query(@ParameterObject DingUserQuery query,
-                                         @ParameterObject @PageableDefault(sort = "userId", direction = Sort.Direction.ASC) Pageable pageable) {
-        var result = dingUserService.query(query, pageable);
+    public PageResult<UserDto> query(@ParameterObject UserQuery query,
+                                     @ParameterObject @PageableDefault(sort = "dingUserId", direction = Sort.Direction.ASC) Pageable pageable) {
+        var result = userService.query(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements());
     }
 
     @Operation(summary = "根据用户id同步用户")
     @GetMapping("user.syncByUserId")
-    public Optional<DingUserDto> syncByUserId(@RequestParam("userId") String userId) {
-        return dingUserService.syncUserByUserId(userId);
+    public Optional<UserDto> syncByUserId(@RequestParam("userId") String userId) {
+        return userService.syncUserByUserId(userId);
     }
 
     @Operation(summary = "根据部门同步用户")
     @GetMapping("user.syncByDeptId")
-    public List<DingUserDto> syncByDeptId(@RequestParam("deptId") Long deptId) {
-        return dingUserService.syncUserByDept(deptId);
+    public List<UserDto> syncByDeptId(@RequestParam("deptId") Long deptId) {
+        return userService.syncUserByDept(deptId);
     }
 
     @Operation(summary = "导入用户Excel文件")
@@ -96,7 +96,7 @@ public class DingUserController {
             log.info("开始导入用户Excel文件: {}", originalFilename);
 
             InputStream inputStream = file.getInputStream();
-            List<DingUserDto> users = dingUserService.syncUserByExcel(inputStream);
+            List<UserDto> users = userService.syncUserByExcel(inputStream);
 
             log.info("Excel导入完成，共导入 {} 个用户", users.size());
 

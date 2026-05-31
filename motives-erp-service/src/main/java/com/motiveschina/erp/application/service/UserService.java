@@ -4,12 +4,12 @@ import cn.afterturn.easypoi.excel.ExcelImportUtil;
 import cn.afterturn.easypoi.excel.entity.ImportParams;
 import com.dingtalk.api.response.OapiV2UserGetResponse;
 import com.dingtalk.api.response.OapiV2UserListResponse;
-import com.motiveschina.erp.application.converter.DingUserConvertor;
+import com.motiveschina.erp.application.converter.UserConvertor;
 import com.motiveschina.erp.application.infra.DingClient;
-import com.motiveschina.erp.application.model.dto.DingUserDto;
+import com.motiveschina.erp.application.model.dto.UserDto;
 import com.motiveschina.erp.application.model.dto.DingUserImportDto;
-import com.motiveschina.erp.application.model.query.DingUserQuery;
-import com.motiveschina.erp.application.service.support.DingUserSyncer;
+import com.motiveschina.erp.application.model.query.UserQuery;
+import com.motiveschina.erp.application.service.support.UserSyncer;
 import com.motiveschina.erp.domain.sys.user.*;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -30,34 +30,34 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
- * 钉钉用户服务。
+ * 用户服务。
  * 提供用户同步、查询、授权等功能。
  */
 @Service
 @RequiredArgsConstructor
-public class DingUserService {
+public class UserService {
     private final DingClient dingClient;
-    private final DingUserRepository dingUserRepository;
+    private final UserRepository userRepository;
     private final DingDeptRepository dingDeptRepository;
     private final UserRoleRepository userRoleRepository;
     private final PurchaseResponsibilityRepository purchaseResponsibilityRepository;
     private final PurchasePositionRepository purchasePositionRepository;
-    private final DingUserConvertor dingUserConvertor;
-    private final DingUserSyncer dingUserSyncer;
+    private final UserConvertor userConvertor;
+    private final UserSyncer userSyncer;
 
     @Transactional(rollbackFor = Exception.class)
-    public Optional<DingUserDto> syncUserByUserId(String userid) {
+    public Optional<UserDto> syncUserByUserId(String userid) {
         var getUserResponse = dingClient.getUserByUserId(userid);
         if (null != getUserResponse) {
-            var dingUser = dingUserSyncer.syncUser(getUserResponse);
-            dingUserRepository.save(dingUser);
-            return Optional.ofNullable(dingUserConvertor.toDto(dingUser));
+            var dingUser = userSyncer.syncUser(getUserResponse);
+            userRepository.save(dingUser);
+            return Optional.ofNullable(userConvertor.toDto(dingUser));
         }
         return Optional.empty();
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public List<DingUserDto> syncUserByDept(Long deptId) {
+    public List<UserDto> syncUserByDept(Long deptId) {
         var users = new ArrayList<>(syncUsersByDeptId(deptId));
 
         var subDeptList = dingDeptRepository.findByParentId(deptId);
@@ -68,11 +68,11 @@ public class DingUserService {
                 }
             }
         }
-        dingUserRepository.saveAll(users);
-        return users.stream().map(dingUserConvertor::toDto).toList();
+        userRepository.saveAll(users);
+        return users.stream().map(userConvertor::toDto).toList();
     }
 
-    private List<DingUser> syncUserByDeptRaw(Long deptId) {
+    private List<User> syncUserByDeptRaw(Long deptId) {
         var users = new ArrayList<>(syncUsersByDeptId(deptId));
 
         var subDeptList = dingDeptRepository.findByParentId(deptId);
@@ -86,8 +86,8 @@ public class DingUserService {
         return users;
     }
 
-    private List<DingUser> syncUsersByDeptId(Long deptId) {
-        var users = new ArrayList<DingUser>();
+    private List<User> syncUsersByDeptId(Long deptId) {
+        var users = new ArrayList<User>();
         long cursor = 0;
         int pageSize = 100;
         OapiV2UserListResponse.PageResult resp;
@@ -101,40 +101,40 @@ public class DingUserService {
         return users;
     }
 
-    private List<DingUser> syncUsersFromResponse(OapiV2UserListResponse.PageResult resp) {
-        var users = new ArrayList<DingUser>();
+    private List<User> syncUsersFromResponse(OapiV2UserListResponse.PageResult resp) {
+        var users = new ArrayList<User>();
         for (OapiV2UserListResponse.ListUserResponse listUserResponse : resp.getList()) {
             var tplRsp = new OapiV2UserGetResponse.UserGetResponse();
             BeanUtils.copyProperties(listUserResponse, tplRsp);
-            users.add(dingUserSyncer.syncUser(tplRsp));
+            users.add(userSyncer.syncUser(tplRsp));
         }
         return users;
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public List<DingUserDto> syncUserByExcel(InputStream inputStream) throws Exception {
+    public List<UserDto> syncUserByExcel(InputStream inputStream) throws Exception {
         var params = new ImportParams();
         params.setHeadRows(1);
         List<DingUserImportDto> rcs = ExcelImportUtil.importExcel(inputStream, DingUserImportDto.class, params);
 
-        var users = new ArrayList<DingUser>();
+        var users = new ArrayList<User>();
         for (DingUserImportDto rc : rcs) {
             var dingUser = syncUser(rc);
             users.add(dingUser);
         }
-        dingUserRepository.saveAll(users);
+        userRepository.saveAll(users);
 
-        var userCompleted = new ArrayList<DingUser>();
-        for (DingUser user : users) {
-            var dingUser = dingUserRepository.findByUserId(user.getUserId());
+        var userCompleted = new ArrayList<User>();
+        for (User user : users) {
+            var dingUser = userRepository.findByDingUserId(user.getDingUserId());
             dingUser.ifPresentOrElse(userCompleted::add, () -> user.setActive(false));
         }
-        dingUserRepository.saveAll(userCompleted);
-        return users.stream().map(dingUserConvertor::toDto).toList();
+        userRepository.saveAll(userCompleted);
+        return users.stream().map(userConvertor::toDto).toList();
     }
 
     @Transactional(readOnly = true)
-    public Page<DingUserDto> query(DingUserQuery query, Pageable pageable) {
+    public Page<UserDto> query(UserQuery query, Pageable pageable) {
         final List<Long> deptIds = Objects.nonNull(query.getDeptId())
             ? getAllSubDeptIds(query.getDeptId(), dingDeptRepository.findAll())
             : null;
@@ -143,40 +143,40 @@ public class DingUserService {
             .map(PurchaseResponsibility::getUserId)
             .toList()
             : null;
-        var spec = Specifications.query(DingUser.class)
-            .and(Objects.nonNull(deptIds) && !deptIds.isEmpty(), (root, q, b) -> root.get("deptId").in(deptIds))
+        var spec = Specifications.query(User.class)
+            .and(Objects.nonNull(deptIds) && !deptIds.isEmpty(), (root, q, b) -> root.get("dingDeptId").in(deptIds))
             .and(StringUtils.isNotBlank(query.getName()), (root, q, b) -> b.like(root.get("name"), "%" + query.getName() + "%"))
             .and(StringUtils.isNotBlank(query.getJobNumber()), (root, q, b) -> b.equal(root.get("jobNumber"), query.getJobNumber()))
             .and(Objects.nonNull(query.getActive()), (root, q, b) -> b.equal(root.get("active"), query.getActive()))
             .and(Objects.nonNull(userIdsByPosition) && !userIdsByPosition.isEmpty(), (root, q, b) -> root.get("id").in(userIdsByPosition))
             .getSpec();
-        return dingUserRepository.findAll(spec, pageable).map(dingUserConvertor::toDto);
+        return userRepository.findAll(spec, pageable).map(userConvertor::toDto);
     }
 
-    public List<DingUserDto> search(DingUserQuery query) {
+    public List<UserDto> search(UserQuery query) {
         final List<Long> userIdsByPosition = Objects.nonNull(query.getPositionId())
             ? purchaseResponsibilityRepository.findByPositionId(query.getPositionId()).stream()
             .map(PurchaseResponsibility::getUserId)
             .toList()
             : null;
-        var spec = Specifications.query(DingUser.class)
+        var spec = Specifications.query(User.class)
             .and(StringUtils.isNotBlank(query.getName()), (root, q, b) -> b.like(root.get("name"), "%" + query.getName() + "%"))
             .and(StringUtils.isNotBlank(query.getJobNumber()), (root, q, b) -> b.equal(root.get("jobNumber"), query.getJobNumber()))
-            .and(Objects.nonNull(query.getDeptId()), (root, q, b) -> b.equal(root.get("deptId"), query.getDeptId()))
+            .and(Objects.nonNull(query.getDeptId()), (root, q, b) -> b.equal(root.get("dingDeptId"), query.getDeptId()))
             .and(Objects.nonNull(query.getActive()), (root, q, b) -> b.equal(root.get("active"), query.getActive()))
             .and(Objects.nonNull(userIdsByPosition) && !userIdsByPosition.isEmpty(), (root, q, b) -> root.get("id").in(userIdsByPosition))
             .getSpec();
-        return dingUserRepository.findAll(spec).stream().map(dingUserConvertor::toDto).toList();
+        return userRepository.findAll(spec).stream().map(userConvertor::toDto).toList();
     }
 
     @Transactional(readOnly = true)
-    public Optional<DingUserDto> getById(Long id) {
-        return dingUserRepository.findById(id).map(dingUserConvertor::toDto);
+    public Optional<UserDto> getById(Long id) {
+        return userRepository.findById(id).map(userConvertor::toDto);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public void saveUserRoles(Long userId, List<Long> roleIds) {
-        dingUserRepository.require(userId);
+        userRepository.require(userId);
         userRoleRepository.deleteByUserId(userId);
         for (Long roleId : roleIds != null ? roleIds : List.<Long>of()) {
             var ur = new UserRole();
@@ -188,7 +188,7 @@ public class DingUserService {
 
     @Transactional(rollbackFor = Exception.class)
     public void saveUserPurchasePositions(Long userId, List<Long> positionIds) {
-        dingUserRepository.require(userId);
+        userRepository.require(userId);
         purchaseResponsibilityRepository.deleteByUserId(userId);
         if (CollectionUtils.isEmpty(positionIds)) {
             return;
@@ -213,13 +213,13 @@ public class DingUserService {
         purchaseResponsibilityRepository.saveAll(responsibilities);
     }
 
-    private DingUser syncUser(DingUserImportDto rc) {
-        var dingUser = dingUserRepository.findByUserId(rc.getUserId()).orElseGet(DingUser::new);
+    private User syncUser(DingUserImportDto rc) {
+        var dingUser = userRepository.findByDingUserId(rc.getUserId()).orElseGet(User::new);
 
-        dingUser.setUserId(rc.getUserId());
+        dingUser.setDingUserId(rc.getUserId());
         dingUser.setName(rc.getName());
         dingUser.setHiredDate(rc.getEntryDate());
-        dingUser.setDeptId(rc.getMainDeptId());
+        dingUser.setDingDeptId(rc.getMainDeptId());
         dingUser.setActive(true);
         dingUser.setEmail(rc.getEmail());
         dingUser.setMobile(rc.getMobile());

@@ -101,13 +101,13 @@ import type { DingApprovalCommentCommand } from '@/application/model/command/Din
 import type { DingApprovalExecuteCommand } from '@/application/model/command/DingApprovalExecuteCommand';
 import type { DingApprovalForwardCommand } from '@/application/model/command/DingApprovalForwardCommand';
 import type { DingApprovalDetailDto } from '@/application/model/dto/DingApprovalDetailDto';
-import type { DingUserDto } from '@/application/model/dto/DingUserDto.ts';
+import type { UserDto } from '@/application/model/dto/UserDto.ts';
 import { SystemConsts } from '@/application/common/SystemConsts';
 import { useLoading } from '@/framework/util/UseLoading.ts';
 import Notifier from '@/framework/util/Notifier.ts';
 import DingApprovalStatus from '@/application/model/enums/DingApprovalStatus.ts';
 import DingApprovalTaskStatus from '@/application/model/enums/DingApprovalTaskStatus.ts';
-import dingUserApi from '@/application/api/dingUserApi.ts';
+import userApi from '@/application/api/userApi.ts';
 import CustomerCell from '@/application/view/support/cell/CustomerCell.vue';
 import SupplierCell from '@/application/view/support/cell/SupplierCell.vue';
 import ApprovalDetailLayout from '@/application/view/domain/approval/ApprovalDetailLayout.vue';
@@ -128,7 +128,7 @@ const forwardFormRef = ref<FormInstance>();
 const forwardForm = ref({ toUserId: '', remark: '' });
 const forwardLoading = useLoading();
 const userSearchLoading = ref(false);
-const userList = ref<DingUserDto[]>([]);
+const userList = ref<UserDto[]>([]);
 const executeDialogVisible = ref(false);
 const executeFormRef = ref<FormInstance>();
 const executeForm = ref({ result: 'agree' as 'agree' | 'refuse', remark: '' });
@@ -205,7 +205,7 @@ const handleSubmitComment = async () => {
 };
 
 const loadUserList = async () => {
-  try { userSearchLoading.value = true; userList.value = await dingUserApi.searchUser({}); } catch (error) { userList.value = []; } finally { userSearchLoading.value = false; }
+  try { userSearchLoading.value = true; userList.value = await userApi.searchUser({}); } catch (error) { userList.value = []; } finally { userSearchLoading.value = false; }
 };
 
 const handleForward = async () => {

@@ -1,67 +1,73 @@
 <template>
-  <app-page class="menu-mgr">
-    <div class="flex h-full space-x-2">
-      <app-panel :icon="Menu" class="w-80 menu-panel" title="菜单管理">
-        <template #buttons>
-          <el-button :icon="Plus" type="primary" @click="handleCreate">新建</el-button>
-          <el-button :icon="Refresh" @click="loadMenuTree">刷新</el-button>
-        </template>
-        <div class="menu-tree-container">
-          <el-tree
-            ref="menuTreeRef"
-            :data="menuTree"
-            :default-expanded-keys="defaultExpandedKeys"
-            :expand-on-click-node="false"
-            highlight-current
-            node-key="id"
-            @current-change="handleSelectMenu"
-          >
-            <template #default="{ node, data }">
-              <div class="flex items-center justify-between w-full pr-2">
-                <span class="menu-name" @click.stop="handleEdit(data)">{{ node.label }}</span>
-                <el-button :icon="Delete" link type="danger" @click.stop="handleDelete(data)" />
-              </div>
+  <app-page>
+    <app-grid-view :grid="menuGrid" @query="queryMenu">
+      <template #title>
+        <el-button :icon="Plus" type="primary" @click="handleCreate">新建</el-button>
+      </template>
+      <template #buttons></template>
+      <template #data>
+        <el-table
+          :data="menuGrid.rows"
+          :tree-props="{ children: 'children' }"
+          :default-expand-all="true"
+          border
+          height="100%"
+          highlight-current-row
+          row-key="id"
+          show-overflow-tooltip
+        >
+          <el-table-column label="菜单名称" min-width="180" prop="name">
+            <template #default="{ row }">
+              <el-link type="primary" @click="handleEdit(row)">{{ row.name }}</el-link>
             </template>
-          </el-tree>
-        </div>
-      </app-panel>
-
-      <div class="grow">
-        <el-empty v-if="!selectedMenu" description="请选择菜单以查看详情" />
-        <app-panel v-else title="菜单详情" :icon="Document">
-          <el-descriptions :column="2" border>
-            <el-descriptions-item label="ID" label-width="8em">{{ selectedMenu.id }}</el-descriptions-item>
-            <el-descriptions-item label="菜单名称" label-width="8em">{{ selectedMenu.name || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="父菜单ID" label-width="8em">{{ selectedMenu.parentId ?? '无' }}</el-descriptions-item>
-            <el-descriptions-item label="路径" label-width="8em">{{ selectedMenu.path || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="组件" label-width="8em">{{ selectedMenu.component || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="排序" label-width="8em">{{ selectedMenu.sortOrder ?? '-' }}</el-descriptions-item>
-            <el-descriptions-item label="类型" label-width="8em">
-              <app-tag v-if="selectedMenu.type === 'DIR'" type="primary">目录</app-tag>
-              <app-tag v-else-if="selectedMenu.type === 'MENU'" type="success">菜单</app-tag>
-              <app-tag v-else-if="selectedMenu.type === 'BUTTON'" type="warning">按钮</app-tag>
+          </el-table-column>
+          <el-table-column label="路径" min-width="150" prop="path">
+            <template #default="{ row }">
+              {{ row.path || '-' }}
+            </template>
+          </el-table-column>
+          <el-table-column label="类型" width="100" prop="type">
+            <template #default="{ row }">
+              <app-tag v-if="row.type === 'MENU' && !row.path" type="primary">目录</app-tag>
+              <app-tag v-else-if="row.type === 'MENU'" type="success">菜单</app-tag>
+              <app-tag v-else-if="row.type === 'BUTTON'" type="warning">按钮</app-tag>
               <span v-else>-</span>
-            </el-descriptions-item>
-            <el-descriptions-item label="状态" label-width="8em">
-              <app-tag v-if="selectedMenu.status === 'ENABLED'" type="success">启用</app-tag>
-              <app-tag v-else-if="selectedMenu.status === 'DISABLED'" type="info">禁用</app-tag>
+            </template>
+          </el-table-column>
+          <el-table-column label="状态" width="80" prop="status">
+            <template #default="{ row }">
+              <app-tag v-if="row.status === 'ACTIVE'" type="success">启用</app-tag>
+              <app-tag v-else-if="row.status === 'DISABLED'" type="info">禁用</app-tag>
               <span v-else>-</span>
-            </el-descriptions-item>
-            <el-descriptions-item label="权限标识" label-width="8em" :span="2">{{ selectedMenu.perms || '-' }}</el-descriptions-item>
-            <el-descriptions-item label="备注" label-width="8em" :span="2">{{ selectedMenu.remark || '-' }}</el-descriptions-item>
-          </el-descriptions>
-        </app-panel>
-      </div>
-    </div>
+            </template>
+          </el-table-column>
+          <el-table-column label="排序" width="80" prop="sortOrder" align="right" />
+          <el-table-column label="权限标识" min-width="150" prop="perms">
+            <template #default="{ row }">
+              {{ row.perms || '-' }}
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" width="140" fixed="right" align="center">
+            <template #default="{ row }">
+              <el-button-group>
+                <el-button :icon="Plus" @click="handleCreateChild(row)" />
+                <el-button :icon="Edit" @click="handleEdit(row)" />
+                <el-button :icon="Delete" @click="handleDelete(row)" />
+              </el-button-group>
+            </template>
+          </el-table-column>
+        </el-table>
+      </template>
+    </app-grid-view>
 
-    <app-editor-window :editor="menuEditor" height="500px" title="菜单编辑" width="600px">
+    <app-editor-window :editor="menuEditor" height="600px" title="菜单编辑" width="600px">
       <app-editor-view :editor="menuEditor" show-logs @save="saveMenu">
         <template #buttons>
           <el-button :icon="Check" :loading="menuEditor.isLoading" @click="saveMenu">保存</el-button>
           <el-button :disabled="!menuEditor.data?.id" :icon="Delete" :loading="menuEditor.isLoading" @click="handleDelete(menuEditor.data)">删除</el-button>
         </template>
         <template #default>
-          <div class="p-4 space-y-4">
+          <div class="p-4 space-y-4 pr-12">
             <el-form ref="menuFormRef" :model="menuEditor.data" label-width="8em" @submit.prevent>
               <el-form-item label="父菜单" prop="parentId">
                 <el-tree-select
@@ -87,14 +93,13 @@
               </el-form-item>
               <el-form-item label="类型" prop="type" :rules="[{ required: true, message: '菜单类型必填' }]">
                 <el-select v-model="menuEditor.data.type" placeholder="选择菜单类型">
-                  <el-option value="DIR" label="目录" />
                   <el-option value="MENU" label="菜单" />
                   <el-option value="BUTTON" label="按钮" />
                 </el-select>
               </el-form-item>
               <el-form-item label="状态" prop="status">
                 <el-select v-model="menuEditor.data.status" placeholder="选择状态">
-                  <el-option value="ENABLED" label="启用" />
+                  <el-option value="ACTIVE" label="启用" />
                   <el-option value="DISABLED" label="禁用" />
                 </el-select>
               </el-form-item>
@@ -113,125 +118,69 @@
 </template>
 
 <script lang="ts" setup>
-import { onMounted, ref, useTemplateRef, computed } from 'vue';
-import { Check, Delete, Document, Menu, Plus, Refresh } from '@element-plus/icons-vue';
+import { onMounted, useTemplateRef, computed } from 'vue';
+import { Check, Delete, Edit, Plus } from '@element-plus/icons-vue';
 import type { FormInstance } from 'element-plus';
 import AppPage from '@/framework/layout/AppPage.vue';
-import AppPanel from '@/framework/component/AppPanel.vue';
+import AppGridView from '@/framework/component/AppGridView.vue';
 import AppEditorWindow from '@/framework/component/AppEditorWindow.vue';
 import AppEditorView from '@/framework/component/AppEditorView.vue';
 import AppTag from '@/framework/component/AppTag.vue';
+import useDataGrid from '@/framework/util/useDataGrid.ts';
 import useDataEditor from '@/framework/util/useDataEditor.ts';
 import menuApi from '@/application/api/menuApi.ts';
 import type { MenuDto } from '@/application/model/dto/MenuDto.ts';
 import Notifier from '@/framework/util/Notifier.ts';
 
-declare interface MenuTreeNode {
-  id: number;
-  label: string;
-  parentId?: number;
-  name?: string;
-  path?: string;
-  component?: string;
-  sortOrder?: number;
-  type?: string;
-  perms?: string;
-  status?: string;
-  remark?: string;
-  children?: MenuTreeNode[];
-}
-
 const menuFormRef = useTemplateRef<FormInstance>('menuFormRef');
-const menuTreeRef = useTemplateRef<any>('menuTreeRef');
+const menuGrid = useDataGrid<MenuDto>();
 const menuEditor = useDataEditor<MenuDto>();
-const menuTree = ref<MenuTreeNode[]>([]);
-const defaultExpandedKeys = ref<number[]>([]);
-const selectedMenu = ref<MenuDto | null>(null);
 
 const parentMenuOptions = computed(() => {
-  const buildOptions = (nodes: MenuTreeNode[]): MenuTreeNode[] => {
-    return nodes.map(node => ({
-      ...node,
-      children: node.children && node.children.length > 0 ? buildOptions(node.children) : undefined
-    }));
-  };
-  return buildOptions(menuTree.value);
+  return menuGrid.rows;
 });
 
-const convertToTreeNode = (menu: MenuDto): MenuTreeNode => {
-  const node: MenuTreeNode = {
-    id: menu.id!,
-    label: menu.name || '',
-    parentId: menu.parentId,
-    name: menu.name,
-    path: menu.path,
-    component: menu.component,
-    sortOrder: menu.sortOrder,
-    type: menu.type,
-    perms: menu.perms,
-    status: menu.status,
-    remark: menu.remark,
-    children: menu.children && menu.children.length > 0
-      ? menu.children.map(child => convertToTreeNode(child))
-      : undefined
-  };
-  return node;
-};
-
-const collectAllIds = (nodes: MenuTreeNode[]): number[] => {
-  const ids: number[] = [];
-  for (const node of nodes) {
-    ids.push(node.id);
-    if (node.children) {
-      ids.push(...collectAllIds(node.children));
-    }
-  }
-  return ids;
-};
-
-const loadMenuTree = async () => {
+const queryMenu = async () => {
   try {
-    const menus = await menuApi.list();
-    menuTree.value = menus.map(menu => convertToTreeNode(menu));
-    defaultExpandedKeys.value = collectAllIds(menuTree.value);
-  } catch (e) {
-    console.error('加载菜单树失败', e);
-    Notifier.messageError('加载菜单树失败');
+    menuGrid.startLoading();
+    const result = await menuApi.tree();
+    menuGrid.updateRows(result);
+  } finally {
+    menuGrid.finishLoading();
   }
-};
-
-const handleSelectMenu = (node: MenuTreeNode) => {
-  selectedMenu.value = {
-    id: node.id,
-    parentId: node.parentId,
-    name: node.name,
-    path: node.path,
-    component: node.component,
-    sortOrder: node.sortOrder,
-    type: node.type,
-    perms: node.perms,
-    status: node.status,
-    remark: node.remark
-  };
 };
 
 const handleCreate = () => {
   menuEditor.edit({
-    parentId: selectedMenu.value?.id,
+    parentId: undefined,
     name: '',
     path: '',
     component: '',
     sortOrder: 0,
     type: 'MENU',
-    status: 'ENABLED',
+    status: 'ACTIVE',
     perms: '',
     remark: ''
   });
 };
 
-const handleEdit = async (node: MenuTreeNode) => {
+const handleCreateChild = (parent: MenuDto) => {
+  menuEditor.edit({
+    parentId: parent.id,
+    name: '',
+    path: '',
+    component: '',
+    sortOrder: 0,
+    type: 'MENU',
+    status: 'ACTIVE',
+    perms: '',
+    remark: ''
+  });
+};
+
+const handleEdit = async (row: MenuDto) => {
   try {
-    const detail = await menuApi.getById(node.id);
+    const detail = await menuApi.getById(row.id!);
     if (!detail) {
       menuEditor.addError(new Error('菜单不存在'));
       return;
@@ -249,10 +198,7 @@ const saveMenu = async () => {
     const resp = await menuApi.save(menuEditor.data);
     menuEditor.merge(resp);
     menuEditor.addSuccess('已保存');
-    await loadMenuTree();
-    if (resp.id) {
-      defaultExpandedKeys.value = [...defaultExpandedKeys.value, resp.id];
-    }
+    await queryMenu();
   } catch (e) {
     menuEditor.addError(e as Error);
   } finally {
@@ -268,44 +214,13 @@ const handleDelete = async (menu: MenuDto) => {
     await menuApi.delete(menu.id);
     menuEditor.addWarning('菜单已删除');
     menuEditor.close();
-    selectedMenu.value = null;
-    await loadMenuTree();
+    await queryMenu();
   } catch (e) {
     menuEditor.addError(e as Error);
   } finally {
     menuEditor.finishWriting();
   }
 };
+
+onMounted(queryMenu);
 </script>
-
-<style scoped>
-.menu-mgr {
-  height: 100%;
-}
-
-.menu-panel {
-  display: flex;
-  flex-direction: column;
-}
-
-.menu-panel :deep(.app-panel-content) {
-  flex: 1;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-
-.menu-tree-container {
-  flex: 1;
-  overflow: auto;
-}
-
-.menu-name {
-  cursor: pointer;
-  color: var(--el-color-primary);
-}
-
-.menu-name:hover {
-  text-decoration: underline;
-}
-</style>

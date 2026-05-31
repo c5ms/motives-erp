@@ -18,8 +18,8 @@ import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.domain.sys.partner.ForwarderRepository;
 import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
 import com.motiveschina.erp.domain.sys.partner.ThirdCompanyRepository;
-import com.motiveschina.erp.domain.sys.user.DingUser;
-import com.motiveschina.erp.domain.sys.user.DingUserRepository;
+import com.motiveschina.erp.domain.sys.user.User;
+import com.motiveschina.erp.domain.sys.user.UserRepository;
 import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -49,7 +49,7 @@ public class OtherFeeService {
     private final CustomerRepository customerRepository;
     private final ForwarderRepository forwarderRepository;
     private final ThirdCompanyRepository thirdPartyCompanyRepository;
-    private final DingUserRepository dingUserRepository;
+    private final UserRepository userRepository;
     private final DingDeptRepository dingDeptRepository;
     private final BulkOrderRepository bulkOrderRepository;
     private final OtherFeeConverter converter;
@@ -128,10 +128,10 @@ public class OtherFeeService {
         }
 
         if (dto.getUserId() != null) {
-            DingUser dingUser = dingUserRepository.require(dto.getUserId());
-            entity.setDeptId(dingUser.getDeptId());
+            User user = userRepository.require(dto.getUserId());
+            entity.setDeptId(user.getDingDeptId());
             // 设置部门名称
-            dingDeptRepository.findByDeptId(dingUser.getDeptId())
+            dingDeptRepository.findByDeptId(user.getDingDeptId())
                 .ifPresentOrElse(
                     dept -> entity.setDeptName(dept.getName()),
                     () -> entity.setDeptName(null)

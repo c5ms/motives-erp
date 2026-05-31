@@ -12,7 +12,7 @@ export default {
   'CompanyMgr': () => import("@/application/view/manager/CompanyMgr.vue"),
   'CostApprovalMgr': () => import("@/application/view/manager/CostApprovalMgr.vue"),
   'CustomerMgr': () => import("@/application/view/manager/CustomerMgr.vue"),
-  'DeptMgr': () => import("@/application/view/manager/DingUserMgr.vue"),
+  'DeptMgr': () => import("@/application/view/manager/UserMgr.vue"),
   'DomesticShipmentCostReport': () => import("@/application/view/manager/DomesticShipmentCostReport.vue"),
   'ExchangeRateMgr': () => import("@/application/view/manager/ExchangeRateMgr.vue"),
   'ExportOrderMgr': () => import("@/application/view/manager/ExportOrderMgr.vue"),

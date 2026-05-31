@@ -76,7 +76,7 @@
             <app-dict-render v-else :dictionary="SysDictionary.ApplicationCategory" :value="detail.data?.applicationCategory" />
           </el-form-item>
           <el-form-item :rules="[{ required: true, message: '请选择采购担当' }]" label="采购担当" prop="purchaseManagerId">
-            <ding-user-select-v2 v-if="detail.isEditing" v-model="detail.data.purchaseManagerId" placeholder="请选择采购担当" @select="handleUserSelect" />
+            <user-select-v2 v-if="detail.isEditing" v-model="detail.data.purchaseManagerId" placeholder="请选择采购担当" @select="handleUserSelect" />
             <span v-else>{{ detail.data?.purchaseManager ?? '-' }}</span>
           </el-form-item>
           <el-form-item :rules="[{ required: true, message: '请选择客户' }]" label="客户" prop="customerId">
@@ -131,7 +131,7 @@ import HeroHeader from "@/application/view/common/HeroHeader.vue";
 import HeroStat from "@/application/view/common/HeroStat.vue";
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
-import DingUserSelectV2 from "@/application/view/support/select/DingUserSelectV2.vue";
+import UserSelectV2 from "@/application/view/support/select/UserSelectV2.vue";
 import PurchaseSampleDetails from "@/application/view/domain/purchase/PurchaseSampleDetails.vue";
 import useDataDetail from "@/framework/util/useDataDetail";
 import Notifier from "@/framework/util/Notifier";
@@ -140,7 +140,7 @@ import SysDictionary from "@/application/dictionary/SysDictionary";
 import BizDictionary from "@/application/dictionary/BizDictionary";
 import purchaseSampleApplicationApi from "@/application/api/purchaseSampleApplicationApi";
 import type { PurchaseSampleApplicationDto } from "@/application/model/dto/PurchaseSampleApplicationDto";
-import type { DingUserDto } from "@/application/model/dto/DingUserDto";
+import type { UserDto } from "@/application/model/dto/UserDto";
 
 const props = defineProps<{ id: number }>();
 const emits = defineEmits(['deleted', 'saved']);
@@ -255,7 +255,7 @@ const handleDelete = async () => {
   }
 };
 
-const handleUserSelect = (user: DingUserDto | null) => {
+const handleUserSelect = (user: UserDto | null) => {
   if (user && detail.data) {
     detail.data.purchaseManager = user.name;
   }

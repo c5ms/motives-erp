@@ -1,9 +1,7 @@
 package com.motiveschina.erp.application.service;
 
-import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.application.manager.support.ShipmentCostReportHelper;
-import com.motiveschina.erp.application.model.dto.CompanyDto;
 import com.motiveschina.erp.application.model.dto.OverseasShipmentCostReportDto;
 import com.motiveschina.erp.application.model.dto.OverseasShipmentCostReportItemDto;
 import com.motiveschina.erp.application.model.query.FinancialCostReportQuery;
@@ -19,9 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -172,7 +168,7 @@ public class OverseasShipmentCostReportService {
             if (cost.getCreateBy() != null) {
                 helper.getDingUser(cost.getCreateBy()).ifPresent(user -> {
                     item.setCostCreateByName(user.getName());
-                    helper.getDingDept(user.getDeptId()).ifPresent(dept -> item.setCostCreateByDeptName(dept.getName()));
+                    helper.getDingDept(user.getDingDeptId()).ifPresent(dept -> item.setCostCreateByDeptName(dept.getName()));
                 });
             }
         }

@@ -14,7 +14,7 @@ import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderRepository;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderStatus;
-import com.motiveschina.erp.domain.sys.user.DingUser;
+import com.motiveschina.erp.domain.sys.user.User;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -70,16 +70,16 @@ public class PurchaseOrderReviewHandler implements ReviewHandler<PurchaseOrder> 
 
     @Override
     public DingApproval toDingApproval(PurchaseOrder purchaseOrder) {
-        DingUser dingUser = ServiceUtils.getDingUser();
+        User user = ServiceUtils.getDingUser();
         String processCode = dingProperties.getCode().getPurchase();
         String title = buildTitle(purchaseOrder);
 
         DingApproval approval = new DingApproval();
         approval.setProcessCode(processCode);
         approval.setTitle(title);
-        approval.setOriginatorUserId(dingUser.getUserId());
-        approval.setOriginatorDeptId(dingUser.getDeptId());
-        approval.setAllExecutedUserIds(Lists.newArrayList(dingUser.getUserId()));
+        approval.setOriginatorUserId(user.getDingUserId());
+        approval.setOriginatorDeptId(user.getDingDeptId());
+        approval.setAllExecutedUserIds(Lists.newArrayList(user.getDingUserId()));
         approval.setStatus(DingApprovalStatus.RUNNING);
         approval.getBasicInfo().setId(purchaseOrder.getId());
         approval.getBasicInfo().setNo(purchaseOrder.getNo());

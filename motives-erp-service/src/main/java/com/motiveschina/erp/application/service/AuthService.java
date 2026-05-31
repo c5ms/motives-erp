@@ -8,7 +8,7 @@ import com.motiveschina.erp.application.infra.CurrentUser;
 import com.motiveschina.erp.application.infra.DingClient;
 import com.motiveschina.erp.application.infra.ErpAuthentication;
 import com.motiveschina.erp.application.model.dto.GroupDto;
-import com.motiveschina.erp.application.service.support.DingUserSyncer;
+import com.motiveschina.erp.application.service.support.UserSyncer;
 import com.motiveschina.erp.domain.sys.user.*;
 import com.motiveschina.erp.framework.core.Permission;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -33,13 +33,13 @@ import java.util.stream.Collectors;
 public class AuthService {
 
     private final DingClient dingClient;
-    private final DingUserRepository dingUserRepository;
+    private final UserRepository userRepository;
     private final UserRoleRepository userRoleRepository;
     private final RoleRepository roleRepository;
     private final PurchasePositionRepository purchasePositionRepository;
     private final PurchaseResponsibilityRepository purchaseResponsibilityRepository;
     private final AppProperties appProperties;
-    private final DingUserSyncer dingUserSyncer;
+    private final UserSyncer userSyncer;
     private final UserGroupRepository userGroupRepository;
     private final GroupRepository groupRepository;
     private final GroupConverter groupConverter;
@@ -64,9 +64,9 @@ public class AuthService {
         var getUserResponse = dingClient.getUserByUserId(unionIdResponse.getUserid());
 
         // 2. 同步用户数据
-        var dingUser = dingUserSyncer.syncUser(getUserResponse);
+        var dingUser = userSyncer.syncUser(getUserResponse);
         dingUser.setLastLoginTime(LocalDateTimeUtil.now());
-        dingUserRepository.save(dingUser);
+        userRepository.save(dingUser);
 
         // 3. 建立默认身份上下文
         var defaultGroup = loadDefaultGroup(dingUser.getId());
@@ -90,7 +90,7 @@ public class AuthService {
             .filter(CurrentUser.class::isInstance)
             .map(CurrentUser.class::cast)
             .orElse(CurrentUser.anonymous());
-        var dingUser = currentUser.getDingUser();
+        var dingUser = currentUser.getUser();
 
         // 2. 加载目标组
         var targetGroup = groupRepository.findByDeptCode(deptCode)
@@ -132,29 +132,29 @@ public class AuthService {
      * 5. 构建身份上下文
      * 6. 设置安全上下文
      */
-    private void establishIdentityContext(DingUser dingUser, Group group) {
+    private void establishIdentityContext(User user, Group group) {
         // 1. 查询用户身份范围，验证目标组在范围内
-        var identityScope = loadIdentityScope(dingUser.getId());
+        var identityScope = loadIdentityScope(user.getId());
         AssertionUtils.must(identityScope.contains(group.getDeptCode()), "用户不属于该组");
 
         // 2. 校验用户状态
-        AssertionUtils.must(dingUser.getActive(), "用户已禁用，无法登录");
+        AssertionUtils.must(user.getActive(), "用户已禁用，无法登录");
 
         // 3. 判断管理员身份
-        var isAdmin = isAdmin(dingUser);
+        var isAdmin = isAdmin(user);
 
         // 4. 加载用户权限
-        var permissions = loadPermissions(dingUser.getId(), isAdmin);
+        var permissions = loadPermissions(user.getId(), isAdmin);
 
         // 5. 加载用户采购岗位
-        var purchasePositions = loadPurchasePositions(dingUser.getId(), isAdmin);
+        var purchasePositions = loadPurchasePositions(user.getId(), isAdmin);
 
         // 6. 计算数据权限范围
         var dataScope = loadDataScope(group);
 
         // 7. 构建身份上下文
         var currentUser = CurrentUser.builder()
-            .dingUser(dingUser)
+            .user(user)
             .isBizer(false)
             .deptCode(group.getDeptCode())
             .deptScope(dataScope)
@@ -207,8 +207,8 @@ public class AuthService {
      * <p>
      * 规则：配置文件指定或任意用户
      */
-    private boolean isAdmin(DingUser dingUser) {
-        return appProperties.getAdmin().containsUserId(dingUser.getUserId())
+    private boolean isAdmin(User user) {
+        return appProperties.getAdmin().containsUserId(user.getDingUserId())
             || appProperties.getAdmin().containsUserId("any");
     }
 

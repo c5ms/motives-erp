@@ -10,7 +10,7 @@ import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
-import com.motiveschina.erp.domain.sys.user.DingUserRepository;
+import com.motiveschina.erp.domain.sys.user.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -26,7 +26,7 @@ import java.math.BigDecimal;
 @RequiredArgsConstructor
 public class OtherFeeConverter {
 
-    private final DingUserRepository dingUserRepository;
+    private final UserRepository userRepository;
     private final BulkOrderRepository bulkOrderRepository;
     private final BulkCostRepository bulkCostRepository;
     private final CustomerRepository customerRepository;
@@ -120,7 +120,7 @@ public class OtherFeeConverter {
         }
 
         if (entity.getUserId() != null) {
-            dingUserRepository.findById(entity.getUserId())
+            userRepository.findById(entity.getUserId())
                 .ifPresent(user -> dto.setUserName(user.getName()));
         }
 

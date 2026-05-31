@@ -1,7 +1,7 @@
-import type { DingUserDto } from '@/application/model/dto/DingUserDto';
+import type { UserDto } from '@/application/model/dto/UserDto';
 import { isExisting } from '@/framework/util/Checks.ts';
 
-function canSetGroup(user: DingUserDto) {
+function canSetGroup(user: UserDto) {
   return isExisting(user.id);
 }
 

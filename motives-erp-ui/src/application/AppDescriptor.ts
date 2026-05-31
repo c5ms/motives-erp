@@ -33,7 +33,7 @@ import PurchaseScheduleMgr from "@/application/view/manager/PurchaseScheduleMgr.
 import MaterialTransferScheduleMgr from "@/application/view/manager/MaterialTransferScheduleMgr.vue";
 import MaterialRequestMgr from "@/application/view/manager/MaterialRequestMgr.vue";
 import PurchaseOrderMgr from "@/application/view/manager/PurchaseOrderMgr.vue";
-import DingUserMgr from "@/application/view/manager/DingUserMgr.vue";
+import UserMgr from "@/application/view/manager/UserMgr.vue";
 import GroupMgr from "@/application/view/manager/GroupMgr.vue";
 import RoleMgr from "@/application/view/manager/RoleMgr.vue";
 import PurchasePositionMgr from "@/application/view/manager/PurchasePositionMgr.vue";
@@ -98,8 +98,8 @@ export default createApplication({
       label: "基础",
       icon: markRaw(Setting),
       children: [
-        {label: "用户管理", name: SystemPages.DeptMgr, component: DingUserMgr, permission: permissions.Dept, isDeveloping: true},
-        {label: "菜单管理", name: SystemPages.MenuMgr, component: MenuMgr, isDeveloping: true},
+        {label: "用户管理", name: SystemPages.DeptMgr, component: UserMgr, permission: permissions.Dept},
+        {label: "菜单管理", name: SystemPages.MenuMgr, component: MenuMgr},
         {label: "用户组", name: SystemPages.GroupMgr, component: GroupMgr, permission: permissions.Group},
         {label: "角色", name: SystemPages.RoleMgr, component: RoleMgr, permission: permissions.Role},
         {label: "采购岗位", name: SystemPages.PurchasePositionMgr, component: PurchasePositionMgr, permission: permissions.PurchasePosition},
