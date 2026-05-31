@@ -8,7 +8,10 @@ import com.motiveschina.erp.application.infra.CurrentUser;
 import com.motiveschina.erp.application.infra.DingClient;
 import com.motiveschina.erp.application.infra.ErpAuthentication;
 import com.motiveschina.erp.application.model.dto.DeptDto;
+import com.motiveschina.erp.application.model.dto.MenuDto;
 import com.motiveschina.erp.application.service.support.UserSyncer;
+import com.motiveschina.erp.domain.sys.menu.Menu;
+import com.motiveschina.erp.domain.sys.menu.MenuRepository;
 import com.motiveschina.erp.domain.sys.user.*;
 import com.motiveschina.erp.framework.core.Permission;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -20,6 +23,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.reflect.Field;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -36,6 +40,8 @@ public class AuthService {
     private final UserRepository userRepository;
     private final UserRoleRepository userRoleRepository;
     private final RoleRepository roleRepository;
+    private final RoleMenuRepository roleMenuRepository;
+    private final MenuRepository menuRepository;
     private final PurchasePositionRepository purchasePositionRepository;
     private final PurchaseResponsibilityRepository purchaseResponsibilityRepository;
     private final AppProperties appProperties;
@@ -120,6 +126,44 @@ public class AuthService {
     }
 
     /**
+     * 获取当前用户授权的菜单列表
+     */
+    public List<MenuDto> getUserMenus() {
+        var currentUser = getCurrentUser();
+        var menuIds = currentUser.getMenuIds();
+        if (menuIds.isEmpty()) {
+            return List.of();
+        }
+        return menuRepository.findAllById(menuIds)
+            .stream()
+            .map(this::toMenuDto)
+            .toList();
+    }
+
+    private CurrentUser getCurrentUser() {
+        return Optional.ofNullable(SecurityContextHolder.getContext().getAuthentication())
+            .map(Authentication::getDetails)
+            .filter(CurrentUser.class::isInstance)
+            .map(CurrentUser.class::cast)
+            .orElse(CurrentUser.anonymous());
+    }
+
+    private MenuDto toMenuDto(Menu menu) {
+        var dto = new MenuDto();
+        dto.setId(menu.getId());
+        dto.setParentId(menu.getParentId());
+        dto.setName(menu.getName());
+        dto.setPath(menu.getPath());
+        dto.setComponent(menu.getComponent());
+        dto.setSortOrder(menu.getSortOrder());
+        dto.setType(menu.getType());
+        dto.setPerms(menu.getPerms());
+        dto.setStatus(menu.getStatus());
+        dto.setRemark(menu.getRemark());
+        return dto;
+    }
+
+    /**
      * 建立身份上下文
      * <p>
      * 业务含义：针对某一个钉钉用户，在 ERP 系统中的某个部门，进行认证授权
@@ -149,10 +193,13 @@ public class AuthService {
         // 5. 加载用户采购岗位
         var purchasePositions = loadPurchasePositions(user.getId(), isAdmin);
 
-        // 6. 计算数据权限范围
+        // 6. 加载用户菜单
+        var menuIds = loadUserMenuIds(user.getId(), isAdmin);
+
+        // 7. 计算数据权限范围
         var dataScope = loadDataScope(dept);
 
-        // 7. 构建身份上下文
+        // 8. 构建身份上下文
         var currentUser = CurrentUser.builder()
             .user(user)
             .isBizer(false)
@@ -170,7 +217,11 @@ public class AuthService {
             currentUser.addPermission(permission);
         }
 
-        // 8. 设置安全上下文
+        for (Long menuId : menuIds) {
+            currentUser.addMenuId(menuId);
+        }
+
+        // 9. 设置安全上下文
         var authentication = new ErpAuthentication(currentUser);
         var context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(authentication);
@@ -244,6 +295,27 @@ public class AuthService {
         }
         return purchaseResponsibilityRepository.findByUserId(userId).stream()
             .map(PurchaseResponsibility::getPositionId)
+            .collect(Collectors.toSet());
+    }
+
+    /**
+     * 加载用户菜单
+     * <p>
+     * 规则：管理员获得所有菜单，普通用户按角色分配获得菜单
+     */
+    private Set<Long> loadUserMenuIds(Long userId, boolean isAdmin) {
+        if (isAdmin) {
+            return menuRepository.findAll().stream()
+                .map(Menu::getId)
+                .collect(Collectors.toSet());
+        }
+        var roleIds = userRoleRepository.findByUserId(userId)
+            .stream().map(UserRole::getRoleId).toList();
+        if (roleIds.isEmpty()) {
+            return new HashSet<>();
+        }
+        return roleMenuRepository.findByRoleIdIn(roleIds)
+            .stream().map(RoleMenu::getMenuId)
             .collect(Collectors.toSet());
     }
 

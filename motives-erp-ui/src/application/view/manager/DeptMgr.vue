@@ -89,7 +89,7 @@
               <el-button :icon="Plus" type="primary" size="small" :disabled="!selectedDept?.id" @click="handleAddUser">添加用户</el-button>
             </template>
 
-<el-empty v-if="!selectedDept?.id && editingInfo" description="保存部门后可添加用户" />
+            <el-empty v-if="!selectedDept?.id && editingInfo" description="保存部门后可添加用户" />
             <el-table v-else v-loading="loadingUsers" :data="deptUsers" border height="100%">
               <el-table-column label="工号" prop="jobNumber" width="150" />
               <el-table-column label="姓名" prop="name" width="120" />
@@ -129,17 +129,20 @@
       </el-form>
 
       <el-table
+        ref="availableUserTableRef"
         v-loading="loadingAvailableUsers"
         :data="availableUsers"
         border
         height="300px"
-        highlight-current-row
-        @row-dblclick="handleSelectUser"
+        row-key="id"
+        @row-click="handleRowClick"
+        @selection-change="handleSelectionChange"
       >
+        <el-table-column type="selection" width="55" />
         <el-table-column label="工号" prop="jobNumber" width="150" />
         <el-table-column label="姓名" width="120">
           <template #default="{ row }">
-            <el-link type="primary" @click="handleSelectUser(row)">{{ row.name }}</el-link>
+            <span>{{ row.name }}</span>
           </template>
         </el-table-column>
         <el-table-column label="手机" prop="mobile" width="130" />
@@ -147,6 +150,8 @@
       </el-table>
 
       <template #footer>
+        <span class="text-gray-500 mr-4">已选择 {{ selectedUsers.length }} 人</span>
+        <el-button :disabled="selectedUsers.length === 0" :loading="addingUsers" type="primary" @click="handleBatchAddUsers">确定添加</el-button>
         <el-button @click="showAddUserDialog = false">取消</el-button>
       </template>
     </el-dialog>
@@ -156,7 +161,7 @@
 <script lang="ts" setup>
 import { onMounted, ref, useTemplateRef, watch } from 'vue';
 import { Check, Delete, Document, Edit, Plus, User, UserFilled } from '@element-plus/icons-vue';
-import type { FormInstance } from 'element-plus';
+import type { FormInstance, TableInstance } from 'element-plus';
 import AppPage from '@/framework/layout/AppPage.vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import AppTag from '@/framework/component/AppTag.vue';
@@ -190,6 +195,9 @@ const queryForm = ref({
 });
 const loadingAvailableUsers = ref(false);
 const availableUsers = ref<DeptUserDto[]>([]);
+const selectedUsers = ref<DeptUserDto[]>([]);
+const addingUsers = ref(false);
+const availableUserTableRef = useTemplateRef<TableInstance>('availableUserTableRef');
 
 const queryDepts = async () => {
   try {
@@ -309,6 +317,7 @@ const searchAvailableUsers = async () => {
       .filter(s => s.trim())
       .join(' ');
     availableUsers.value = await deptApi.listAvailableUsers(selectedDept.value.id, keyword);
+    selectedUsers.value = [];
   } finally {
     loadingAvailableUsers.value = false;
   }
@@ -327,25 +336,39 @@ const handleAddUser = () => {
   showAddUserDialog.value = true;
 };
 
-const handleSelectUser = async (user: DeptUserDto) => {
-  if (!selectedDept.value?.id || !user.id) return;
+const handleRowClick = (row: DeptUserDto) => {
+  availableUserTableRef.value?.toggleRowSelection(row);
+};
+
+const handleSelectionChange = (users: DeptUserDto[]) => {
+  selectedUsers.value = users;
+};
+
+const handleBatchAddUsers = async () => {
+  if (!selectedDept.value?.id || selectedUsers.value.length === 0) return;
   try {
-    await deptApi.addUser(selectedDept.value.id, user.id);
-    Notifier.messageSuccess(`已添加用户【${user.name}】`);
+    addingUsers.value = true;
+    const userIds = selectedUsers.value.map(u => u.id).filter((id): id is number => id !== undefined);
+    for (const userId of userIds) {
+      await deptApi.addUser(selectedDept.value.id, userId);
+    }
+    Notifier.messageSuccess(`已添加 ${selectedUsers.value.length} 个用户`);
     showAddUserDialog.value = false;
     await loadDeptUsers(selectedDept.value.id);
     deptUserCounts.value[selectedDept.value.id] = deptUsers.value.length;
   } catch (e) {
     Notifier.messageError((e as Error).message);
+  } finally {
+    addingUsers.value = false;
   }
 };
 
 const handleRemoveUser = async (row: DeptUserDto & { removing?: boolean }) => {
-  if (!selectedDept.value?.id || !row.userId) return;
+  if (!selectedDept.value?.id || !row.id) return;
   await Notifier.messageConfirm(`确定要移除用户【${row.name}】吗？`);
   try {
     row.removing = true;
-    await deptApi.removeUser(selectedDept.value.id, row.userId);
+    await deptApi.removeUser(selectedDept.value.id, row.id);
     Notifier.messageSuccess('移除成功');
     await loadDeptUsers(selectedDept.value.id);
     deptUserCounts.value[selectedDept.value.id] = deptUsers.value.length;

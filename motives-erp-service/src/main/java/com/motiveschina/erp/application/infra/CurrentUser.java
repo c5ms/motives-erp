@@ -28,6 +28,7 @@ public class CurrentUser implements TraceUser {
 
     private final Set<Long> purchasePositions = new HashSet<>();
     private final Set<String> permissions = new HashSet<>();
+    private final Set<Long> menuIds = new HashSet<>();
 
     public static CurrentUser anonymous() {
         var anonymous = CurrentUser.builder()
@@ -85,5 +86,9 @@ public class CurrentUser implements TraceUser {
 
     public void addPermission(String permission) {
         permissions.add(permission);
+    }
+
+    public void addMenuId(Long menuId) {
+        menuIds.add(menuId);
     }
 }

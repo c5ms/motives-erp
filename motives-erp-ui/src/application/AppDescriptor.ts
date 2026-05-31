@@ -98,8 +98,8 @@ export default createApplication({
       label: "基础",
       icon: markRaw(Setting),
       children: [
-        {label: "用户管理", name: SystemPages.UserMgr, component: UserMgr, permission: permissions.Dept},
-        {label: "菜单管理", name: SystemPages.MenuMgr, component: MenuMgr},
+        {label: "用户", name: SystemPages.UserMgr, component: UserMgr, permission: permissions.Dept},
+        {label: "菜单", name: SystemPages.MenuMgr, component: MenuMgr},
         {label: "部门", name: SystemPages.DeptMgr, component: DeptMgr, permission: permissions.Dept},
         {label: "角色", name: SystemPages.RoleMgr, component: RoleMgr, permission: permissions.Role},
         {label: "采购岗位", name: SystemPages.PurchasePositionMgr, component: PurchasePositionMgr, permission: permissions.PurchasePosition},
@@ -213,11 +213,8 @@ export default createApplication({
         {label: "发票登记", name: SystemPages.InvoiceMatchRequestMgr, component: InvoiceMatchRequestMgr, permission: permissions.InvoiceMatchRequest},
         {label: "付款申请", name: SystemPages.PaymentRequestMgr, component: PaymentRequestMgr, permission: permissions.PaymentRequest},
         {label: "成衣发票对开", name: SystemPages.GarmentInvoiceCounterpartMgr, component: GarmentInvoiceCounterpartMgr, permission: permissions.GarmentInvoiceCounterpart},
-
       ]
     },
-
-
     {
       label: "报表",
       icon: markRaw(DataAnalysis),
@@ -225,7 +222,6 @@ export default createApplication({
         {label: "采购检测费统计表", name: SystemPages.PurchaseTestingFeeReport, component: PurchaseTestingFeeReport, permission: permissions.PurchaseTestingFeeReport},
       ]
     },
-
     {
       label: "审批",
       icon: markRaw(Stamp),

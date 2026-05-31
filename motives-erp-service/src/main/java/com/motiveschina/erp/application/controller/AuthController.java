@@ -9,6 +9,7 @@ import com.motiveschina.erp.application.model.dto.AuthedUserDto;
 import com.motiveschina.erp.application.model.dto.DIngLoginSettingDto;
 import com.motiveschina.erp.application.model.dto.LoginResult;
 import com.motiveschina.erp.application.model.dto.DeptDto;
+import com.motiveschina.erp.application.model.dto.MenuDto;
 import com.motiveschina.erp.application.service.AuthService;
 import com.motiveschina.erp.framework.core.BusinessException;
 import io.swagger.v3.oas.annotations.Operation;
@@ -75,6 +76,12 @@ public class AuthController {
     @PostMapping("auth.switchDept")
     public DeptDto switchDept(@Parameter(description = "部门编号") @RequestParam String deptCode) {
         return authService.switchDept(deptCode);
+    }
+
+    @Operation(summary = "获取当前用户授权的菜单列表")
+    @GetMapping("auth.getMenus")
+    public List<MenuDto> getMenus() {
+        return authService.getUserMenus();
     }
 
 }

@@ -36,16 +36,19 @@
               <span v-else>-</span>
             </template>
           </el-table-column>
-          <el-table-column label="子菜单数" width="90" align="center">
-            <template #default="{ row }">
-              <span :class="row.children?.length ? 'text-blue-600 font-medium' : 'text-gray-400'">
-                {{ row.children?.length ?? 0 }}
-              </span>
-            </template>
-          </el-table-column>
-          <el-table-column label="路径" min-width="150" prop="path">
+          <el-table-column label="路径" min-width="120" prop="path">
             <template #default="{ row }">
               {{ row.path || '-' }}
+            </template>
+          </el-table-column>
+          <el-table-column label="组件" min-width="120" prop="component">
+            <template #default="{ row }">
+              {{ row.component || '-' }}
+            </template>
+          </el-table-column>
+          <el-table-column label="权限标识" min-width="120" prop="perms">
+            <template #default="{ row }">
+              {{ row.perms || '-' }}
             </template>
           </el-table-column>
           <el-table-column label="排序" width="80" prop="sortOrder" align="right">
@@ -53,11 +56,7 @@
               <span :class="row.sortOrder >= 100 ? 'text-red-500' : ''">{{ row.sortOrder }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="权限标识" min-width="150" prop="perms">
-            <template #default="{ row }">
-              {{ row.perms || '-' }}
-            </template>
-          </el-table-column>
+          <el-table-column label="菜单名称" width="180" prop="name"/>
           <el-table-column label="操作" width="140" fixed="right" align="center">
             <template #default="{ row }">
               <el-button-group>

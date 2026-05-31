@@ -3,6 +3,7 @@ package com.motiveschina.erp.domain.sys.user;
 import com.motiveschina.erp.framework.core.DomainRepository;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * 用户-角色授权仓库接口。
@@ -11,6 +12,10 @@ import java.util.List;
 public interface UserRoleRepository extends DomainRepository<UserRole, Long> {
 
     List<UserRole> findByUserId(Long userId);
+
+    List<UserRole> findByRoleId(Long roleId);
+
+    Optional<UserRole> findByRoleIdAndUserId(Long roleId, Long userId);
 
     void deleteByUserId(Long userId);
 
