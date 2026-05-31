@@ -17,9 +17,9 @@ import lombok.experimental.FieldNameConstants;
 @Getter
 @Setter
 @Entity
-@Table(name = "sys_user_purchase_responsibility")
+@Table(name = "sys_purchase_responsibility")
 @FieldNameConstants
-public class UserPurchaseResponsibility {
+public class PurchaseResponsibility {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

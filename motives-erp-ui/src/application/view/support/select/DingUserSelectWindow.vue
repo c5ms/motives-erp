@@ -22,7 +22,6 @@
             <el-table-column label="姓名" prop="name" width="120" :formatter="appGridFormatter.link(handleSelectUser)" />
             <el-table-column label="工号" prop="jobNumber" width="100" />
             <el-table-column label="部门" prop="departmentName" min-width="150" />
-            <el-table-column label="岗位" prop="position" width="120" />
             <el-table-column label="手机" prop="mobile" width="130" />
             <el-table-column label="邮箱" prop="email" min-width="150" />
           </el-table>

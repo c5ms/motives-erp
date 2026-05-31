@@ -35,7 +35,6 @@ public class DingUserSyncer {
         dingUser.setEmail(resp.getEmail());
         dingUser.setMobile(resp.getMobile());
         dingUser.setTelephone(resp.getTelephone());
-        dingUser.setPosition(resp.getTitle());
         dingUser.setDeptId(resp.getDeptIdList().get(0));
         var ext = JSONUtil.parseObj(resp.getExtension());
         dingUser.setMobile(StringUtils.firstNonBlank(resp.getMobile(), ext.get("小号", String.class)));

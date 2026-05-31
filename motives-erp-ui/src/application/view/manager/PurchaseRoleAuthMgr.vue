@@ -76,9 +76,6 @@
               <el-descriptions-item label="部门" label-width="6em">
                 {{ userEditor.data.departmentName || '-' }}
               </el-descriptions-item>
-              <el-descriptions-item label="职位" label-width="6em">
-                {{ userEditor.data.position || '-' }}
-              </el-descriptions-item>
             </el-descriptions>
 
             <el-form label-width="6em">

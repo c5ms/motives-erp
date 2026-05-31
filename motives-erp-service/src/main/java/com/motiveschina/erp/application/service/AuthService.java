@@ -37,7 +37,7 @@ public class AuthService {
     private final UserRoleRepository userRoleRepository;
     private final RoleRepository roleRepository;
     private final PurchasePositionRepository purchasePositionRepository;
-    private final UserPurchaseResponsibilityRepository userPurchaseResponsibilityRepository;
+    private final PurchaseResponsibilityRepository purchaseResponsibilityRepository;
     private final AppProperties appProperties;
     private final DingUserSyncer dingUserSyncer;
     private final UserGroupRepository userGroupRepository;
@@ -242,8 +242,8 @@ public class AuthService {
                 .map(PurchasePosition::getId)
                 .collect(Collectors.toSet());
         }
-        return userPurchaseResponsibilityRepository.findByUserId(userId).stream()
-            .map(UserPurchaseResponsibility::getPositionId)
+        return purchaseResponsibilityRepository.findByUserId(userId).stream()
+            .map(PurchaseResponsibility::getPositionId)
             .collect(Collectors.toSet());
     }
 

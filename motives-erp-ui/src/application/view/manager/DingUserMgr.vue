@@ -54,7 +54,6 @@
               <el-table-column align="left" label="邮箱" prop="email" width="180"/>
               <el-table-column align="left" label="手机" prop="mobile" width="130"/>
               <el-table-column align="left" label="部门" prop="departmentName" width="160"/>
-              <el-table-column align="left" label="职位" prop="position" width="140"/>
               <el-table-column v-slot="{row}" align="center" label="状态" width="80">
                 <app-tag v-if="row.active" type="success">启用</app-tag>
                 <app-tag v-else type="warning">禁用</app-tag>
@@ -112,9 +111,6 @@
             </el-descriptions-item>
             <el-descriptions-item label="部门" label-width="6em">
               {{ (userEditor.data as any).departmentName || '-' }}
-            </el-descriptions-item>
-            <el-descriptions-item label="职位" label-width="6em">
-              {{ (userEditor.data as any).position || '-' }}
             </el-descriptions-item>
           </el-descriptions>
 

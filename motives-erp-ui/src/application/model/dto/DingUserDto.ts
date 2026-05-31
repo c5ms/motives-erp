@@ -17,7 +17,6 @@ export interface DingUserDto {
   deptManager?: string;
   directSupervisor?: string;
   directSupervisorId?: string;
-  position?: string;
   officeLocation?: string;
   remark?: string;
   companyAge?: number;

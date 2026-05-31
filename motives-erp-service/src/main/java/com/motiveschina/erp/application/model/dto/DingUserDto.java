@@ -32,7 +32,6 @@ public class DingUserDto implements Serializable {
     private String deptManager;
     private String directSupervisor;
     private String directSupervisorId;
-    private String position;
     private String officeLocation;
     private String remark;
     private Integer companyAge;

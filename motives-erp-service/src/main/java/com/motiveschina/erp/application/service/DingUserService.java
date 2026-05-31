@@ -40,7 +40,7 @@ public class DingUserService {
     private final DingUserRepository dingUserRepository;
     private final DingDeptRepository dingDeptRepository;
     private final UserRoleRepository userRoleRepository;
-    private final UserPurchaseResponsibilityRepository userPurchaseResponsibilityRepository;
+    private final PurchaseResponsibilityRepository purchaseResponsibilityRepository;
     private final PurchasePositionRepository purchasePositionRepository;
     private final DingUserConvertor dingUserConvertor;
     private final DingUserSyncer dingUserSyncer;
@@ -139,8 +139,8 @@ public class DingUserService {
             ? getAllSubDeptIds(query.getDeptId(), dingDeptRepository.findAll())
             : null;
         final List<Long> userIdsByPosition = Objects.nonNull(query.getPositionId())
-            ? userPurchaseResponsibilityRepository.findByPositionId(query.getPositionId()).stream()
-            .map(UserPurchaseResponsibility::getUserId)
+            ? purchaseResponsibilityRepository.findByPositionId(query.getPositionId()).stream()
+            .map(PurchaseResponsibility::getUserId)
             .toList()
             : null;
         var spec = Specifications.query(DingUser.class)
@@ -155,8 +155,8 @@ public class DingUserService {
 
     public List<DingUserDto> search(DingUserQuery query) {
         final List<Long> userIdsByPosition = Objects.nonNull(query.getPositionId())
-            ? userPurchaseResponsibilityRepository.findByPositionId(query.getPositionId()).stream()
-            .map(UserPurchaseResponsibility::getUserId)
+            ? purchaseResponsibilityRepository.findByPositionId(query.getPositionId()).stream()
+            .map(PurchaseResponsibility::getUserId)
             .toList()
             : null;
         var spec = Specifications.query(DingUser.class)
@@ -189,7 +189,7 @@ public class DingUserService {
     @Transactional(rollbackFor = Exception.class)
     public void saveUserPurchasePositions(Long userId, List<Long> positionIds) {
         dingUserRepository.require(userId);
-        userPurchaseResponsibilityRepository.deleteByUserId(userId);
+        purchaseResponsibilityRepository.deleteByUserId(userId);
         if (CollectionUtils.isEmpty(positionIds)) {
             return;
         }
@@ -204,13 +204,13 @@ public class DingUserService {
                 .collect(Collectors.joining(",")) + "] 未启用，无法分配");
         var responsibilities = positions.stream()
             .map(position -> {
-                UserPurchaseResponsibility responsibility = new UserPurchaseResponsibility();
+                PurchaseResponsibility responsibility = new PurchaseResponsibility();
                 responsibility.setUserId(userId);
                 responsibility.setPositionId(position.getId());
                 return responsibility;
             })
             .collect(Collectors.toList());
-        userPurchaseResponsibilityRepository.saveAll(responsibilities);
+        purchaseResponsibilityRepository.saveAll(responsibilities);
     }
 
     private DingUser syncUser(DingUserImportDto rc) {

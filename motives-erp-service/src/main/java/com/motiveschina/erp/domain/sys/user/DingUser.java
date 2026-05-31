@@ -96,12 +96,6 @@ public class DingUser {
     private List<Long> dingDeptIds = new ArrayList<>();
 
     /**
-     * 用户职位名称
-     */
-    @Column(name = "position", length = 100)
-    private String position;
-
-    /**
      * 用户是否启用，禁用用户无法登录系统
      */
     @Column(name = "active")

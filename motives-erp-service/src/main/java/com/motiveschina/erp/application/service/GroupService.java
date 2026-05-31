@@ -2,9 +2,14 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.converter.GroupConverter;
 import com.motiveschina.erp.application.model.dto.GroupDto;
+import com.motiveschina.erp.application.model.dto.GroupUserDto;
+import com.motiveschina.erp.application.model.query.AvailableUserQuery;
 import com.motiveschina.erp.application.model.query.GroupQuery;
+import com.motiveschina.erp.domain.sys.user.DingUser;
+import com.motiveschina.erp.domain.sys.user.DingUserRepository;
 import com.motiveschina.erp.domain.sys.user.Group;
 import com.motiveschina.erp.domain.sys.user.GroupRepository;
+import com.motiveschina.erp.domain.sys.user.UserGroup;
 import com.motiveschina.erp.domain.sys.user.UserGroupRepository;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import com.motiveschina.erp.framework.core.Specifications;
@@ -15,6 +20,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -25,6 +31,7 @@ public class GroupService {
     private final GroupRepository groupRepository;
     private final GroupConverter groupConverter;
     private final UserGroupRepository userGroupRepository;
+    private final DingUserRepository dingUserRepository;
 
     @Transactional(rollbackFor = Exception.class)
     public GroupDto save(GroupDto dto) {
@@ -79,5 +86,66 @@ public class GroupService {
         return groupRepository.findByActiveTrue().stream()
             .map(groupConverter::toDto)
             .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<GroupUserDto> listUsers(Long groupId) {
+        groupRepository.require(groupId);
+        var userIds = userGroupRepository.findUserIdsByGroupId(groupId);
+        if (userIds.isEmpty()) {
+            return List.of();
+        }
+        return dingUserRepository.findAllById(userIds).stream()
+            .map(this::toGroupUserDto)
+            .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<GroupUserDto> listAvailableUsers(AvailableUserQuery query) {
+        groupRepository.require(query.getGroupId());
+        var excludeUserIds = userGroupRepository.findUserIdsByGroupId(query.getGroupId());
+        var spec = Specifications.query(DingUser.class)
+            .and(excludeUserIds.isEmpty() ? null : (r, q, b) -> b.not(r.get(DingUser.Fields.id).in(excludeUserIds)))
+            .and(StringUtils.isNotBlank(query.getKeyword()), (r, q, b) -> b.or(
+                b.like(r.get(DingUser.Fields.name), "%" + query.getKeyword() + "%"),
+                b.like(r.get(DingUser.Fields.jobNumber), "%" + query.getKeyword() + "%"),
+                b.like(r.get(DingUser.Fields.mobile), "%" + query.getKeyword() + "%")
+            ))
+            .getSpec();
+        return dingUserRepository.findAll(spec).stream()
+            .map(this::toGroupUserDto)
+            .toList();
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void addUser(Long groupId, Long userId) {
+        groupRepository.require(groupId);
+        dingUserRepository.require(userId);
+        AssertionUtils.must(
+            !userGroupRepository.existsByGroupIdAndUserId(groupId, userId),
+            "用户已在组中"
+        );
+        var userGroup = new UserGroup();
+        userGroup.setGroupId(groupId);
+        userGroup.setUserId(userId);
+        userGroupRepository.save(userGroup);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void removeUser(Long groupId, Long userId) {
+        groupRepository.require(groupId);
+        dingUserRepository.require(userId);
+        userGroupRepository.deleteByGroupIdAndUserId(groupId, userId);
+    }
+
+    private GroupUserDto toGroupUserDto(DingUser user) {
+        var dto = new GroupUserDto();
+        dto.setId(user.getId());
+        dto.setName(user.getName());
+        dto.setJobNumber(user.getJobNumber());
+        dto.setMobile(user.getMobile());
+        dto.setEmail(user.getEmail());
+        dto.setActive(user.getActive());
+        return dto;
     }
 }

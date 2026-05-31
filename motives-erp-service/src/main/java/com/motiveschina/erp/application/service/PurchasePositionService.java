@@ -6,7 +6,7 @@ import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterialRepository;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseSchedule;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleRepository;
-import com.motiveschina.erp.domain.sys.user.UserPurchaseResponsibilityRepository;
+import com.motiveschina.erp.domain.sys.user.PurchaseResponsibilityRepository;
 import com.motiveschina.erp.domain.sys.user.PurchasePosition;
 import com.motiveschina.erp.domain.sys.user.PurchasePositionRepository;
 import com.motiveschina.erp.domain.sys.user.PurchasePositionStatus;
@@ -32,7 +32,7 @@ import java.util.Optional;
 public class PurchasePositionService {
 
     private final PurchasePositionRepository purchasePositionRepository;
-    private final UserPurchaseResponsibilityRepository userPurchaseResponsibilityRepository;
+    private final PurchaseResponsibilityRepository purchaseResponsibilityRepository;
     private final BulkMaterialRepository bulkMaterialRepository;
     private final PurchaseScheduleRepository materialPurchaseScheduleRepository;
     private final ModelMapper modelMapper;
@@ -107,7 +107,7 @@ public class PurchasePositionService {
 
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
-        var userCount = userPurchaseResponsibilityRepository.findByPositionId(id).size();
+        var userCount = purchaseResponsibilityRepository.findByPositionId(id).size();
         AssertionUtils.must(userCount == 0, "该采购岗位已分配给 " + userCount + " 个用户，请先取消分配后再删除");
         purchasePositionRepository.delete(purchasePositionRepository.require(id));
     }

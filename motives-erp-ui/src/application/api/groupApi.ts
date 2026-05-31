@@ -1,5 +1,6 @@
 import client from '@/framework/util/apiClient';
 import type { GroupDto } from '@/application/model/dto/GroupDto';
+import type { GroupUserDto } from '@/application/model/dto/GroupUserDto';
 import type { GroupQuery } from '@/application/model/query/GroupQuery';
 import type { PageQuery, PageResult } from '@/framework/util/Query';
 
@@ -22,6 +23,22 @@ const groupApi = {
 
   listAllActive() {
     return client.get<GroupDto[]>('group.listAllActive');
+  },
+
+  listUsers(groupId: number) {
+    return client.get<GroupUserDto[]>(`group.listUsers?groupId=${groupId}`);
+  },
+
+  listAvailableUsers(groupId: number, keyword?: string) {
+    return client.get<GroupUserDto[]>('group.listAvailableUsers', { groupId, keyword });
+  },
+
+  addUser(groupId: number, userId: number) {
+    return client.post(`group.addUser?groupId=${groupId}&userId=${userId}`);
+  },
+
+  removeUser(groupId: number, userId: number) {
+    return client.post(`group.removeUser?groupId=${groupId}&userId=${userId}`);
   },
 };
 

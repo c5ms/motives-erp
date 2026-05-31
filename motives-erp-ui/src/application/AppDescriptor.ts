@@ -34,7 +34,6 @@ import MaterialTransferScheduleMgr from "@/application/view/manager/MaterialTran
 import MaterialRequestMgr from "@/application/view/manager/MaterialRequestMgr.vue";
 import PurchaseOrderMgr from "@/application/view/manager/PurchaseOrderMgr.vue";
 import DingUserMgr from "@/application/view/manager/DingUserMgr.vue";
-import UserDeptMgr from "@/application/view/manager/UserDeptMgr.vue";
 import GroupMgr from "@/application/view/manager/GroupMgr.vue";
 import RoleMgr from "@/application/view/manager/RoleMgr.vue";
 import PurchasePositionMgr from "@/application/view/manager/PurchasePositionMgr.vue";
@@ -86,6 +85,7 @@ import ProfitRateMgr from "@/application/view/manager/ProfitRateMgr.vue";
 import PurchaseTestingFeeReport from "@/application/view/manager/PurchaseTestingFeeReport.vue";
 import TariffRateMgr from "@/application/view/manager/TariffRateMgr.vue";
 import PurchaseSampleApplicationMgr from "@/application/view/manager/PurchaseSampleApplicationMgr.vue";
+import MenuMgr from "@/application/view/manager/MenuMgr.vue";
 import permissions from '@/application/common/permissions.ts';
 
 export default createApplication({
@@ -98,8 +98,8 @@ export default createApplication({
       label: "基础",
       icon: markRaw(Setting),
       children: [
-        {label: "用户管理", name: SystemPages.DeptMgr, component: DingUserMgr, permission: permissions.Dept},
-        {label: "用户组织架构授权", name: SystemPages.UserDeptMgr, component: UserDeptMgr, permission: permissions.UserDept},
+        {label: "用户管理", name: SystemPages.DeptMgr, component: DingUserMgr, permission: permissions.Dept, isDeveloping: true},
+        {label: "菜单管理", name: SystemPages.MenuMgr, component: MenuMgr, isDeveloping: true},
         {label: "用户组", name: SystemPages.GroupMgr, component: GroupMgr, permission: permissions.Group},
         {label: "角色", name: SystemPages.RoleMgr, component: RoleMgr, permission: permissions.Role},
         {label: "采购岗位", name: SystemPages.PurchasePositionMgr, component: PurchasePositionMgr, permission: permissions.PurchasePosition},

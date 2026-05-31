@@ -12,8 +12,8 @@ import com.motiveschina.erp.domain.sys.user.DingUser;
 import com.motiveschina.erp.domain.sys.user.DingUserRepository;
 import com.motiveschina.erp.domain.sys.user.UserRole;
 import com.motiveschina.erp.domain.sys.user.UserRoleRepository;
-import com.motiveschina.erp.domain.sys.user.UserPurchaseResponsibility;
-import com.motiveschina.erp.domain.sys.user.UserPurchaseResponsibilityRepository;
+import com.motiveschina.erp.domain.sys.user.PurchaseResponsibility;
+import com.motiveschina.erp.domain.sys.user.PurchaseResponsibilityRepository;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.modelmapper.ModelMapper;
@@ -33,7 +33,7 @@ public class DingUserConvertor {
     private final DingDeptRepository dingDeptRepository;
     private final DingUserRepository dingUserRepository;
     private final UserRoleRepository userRoleRepository;
-    private final UserPurchaseResponsibilityRepository userPurchaseResponsibilityRepository;
+    private final PurchaseResponsibilityRepository purchaseResponsibilityRepository;
     private final UserGroupRepository userGroupRepository;
     private final GroupRepository groupRepository;
     private final ModelMapper modelMapper;
@@ -75,11 +75,10 @@ public class DingUserConvertor {
             .setEmail(dingUser.getEmail())
             .setMobile(dingUser.getMobile())
             .setDepartmentName(dept.map(DingDept::getName).orElse(null))
-            .setPosition(dingUser.getPosition())
             .setActive(dingUser.getActive())
             .setLastLoginTime(dingUser.getLastLoginTime())
             .setRoleIds(userRoleRepository.findByUserId(dingUser.getId()).stream().map(UserRole::getRoleId).toList())
-            .setPurchasePositionIds(userPurchaseResponsibilityRepository.findByUserId(dingUser.getId()).stream().map(UserPurchaseResponsibility::getPositionId).toList())
+            .setPurchasePositionIds(purchaseResponsibilityRepository.findByUserId(dingUser.getId()).stream().map(PurchaseResponsibility::getPositionId).toList())
             .setGroupIds(groupIds)
             .setGroups(groups)
             .setGroupNames(groupNames);

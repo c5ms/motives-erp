@@ -1,6 +1,8 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.dto.GroupDto;
+import com.motiveschina.erp.application.model.dto.GroupUserDto;
+import com.motiveschina.erp.application.model.query.AvailableUserQuery;
 import com.motiveschina.erp.application.model.query.GroupQuery;
 import com.motiveschina.erp.application.service.GroupService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -14,6 +16,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @Tag(name = "组管理", description = "组的管理接口")
@@ -50,7 +54,33 @@ public class GroupController {
 
     @Operation(summary = "获取所有活跃组")
     @GetMapping("group.listAllActive")
-    public java.util.List<GroupDto> listAllActive() {
+    public List<GroupDto> listAllActive() {
         return groupService.listAllActive();
+    }
+
+    @Operation(summary = "查询组下所有用户")
+    @GetMapping("group.listUsers")
+    public List<GroupUserDto> listUsers(@Parameter(description = "组ID") @RequestParam Long groupId) {
+        return groupService.listUsers(groupId);
+    }
+
+    @Operation(summary = "查询可添加用户")
+    @GetMapping("group.listAvailableUsers")
+    public List<GroupUserDto> listAvailableUsers(@ParameterObject AvailableUserQuery query) {
+        return groupService.listAvailableUsers(query);
+    }
+
+    @Operation(summary = "添加用户到组")
+    @PostMapping("group.addUser")
+    public void addUser(@Parameter(description = "组ID") @RequestParam Long groupId,
+                        @Parameter(description = "用户ID") @RequestParam Long userId) {
+        groupService.addUser(groupId, userId);
+    }
+
+    @Operation(summary = "从组移除用户")
+    @PostMapping("group.removeUser")
+    public void removeUser(@Parameter(description = "组ID") @RequestParam Long groupId,
+                          @Parameter(description = "用户ID") @RequestParam Long userId) {
+        groupService.removeUser(groupId, userId);
     }
 }

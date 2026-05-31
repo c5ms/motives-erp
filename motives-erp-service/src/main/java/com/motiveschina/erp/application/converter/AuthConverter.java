@@ -17,7 +17,7 @@ import org.springframework.stereotype.Component;
 public class AuthConverter {
 
     private final DingDeptRepository dingDeptRepository;
-    private final UserPurchaseResponsibilityRepository userPurchaseResponsibilityRepository;
+    private final PurchaseResponsibilityRepository purchaseResponsibilityRepository;
     private final DingUserRepository dingUserRepository;
 
     /**
@@ -29,9 +29,9 @@ public class AuthConverter {
         }
 
         var dept = dingDeptRepository.findByDeptId(user.getDeptId());
-        var purchasePositions = userPurchaseResponsibilityRepository.findByUserId(user.getId())
+        var purchasePositions = purchaseResponsibilityRepository.findByUserId(user.getId())
             .stream()
-            .map(UserPurchaseResponsibility::getPositionId)
+            .map(PurchaseResponsibility::getPositionId)
             .toList();
 
         return new AuthedUserDto()
