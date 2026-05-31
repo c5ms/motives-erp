@@ -95,7 +95,7 @@ const filterMaterialKeyword = ref('');
 const filterSupplierId = ref<number | undefined>(undefined);
 const pickBuffer = ref<PurchaseSettlementPickReceiptItemDto[]>([]);
 const grid = useDataGrid<PurchaseSettlementPickReceiptItemDto>();
-const tableRef = ref<InstanceType<typeof ElTable>>();
+const tableRef = ref<any>();
 
 const loadPage = async (reset = false) => {
   try {

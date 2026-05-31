@@ -71,7 +71,7 @@ const invoiceFilterNo = ref('');
 const invoiceFilterSellName = ref('');
 const pickBuffer = ref<InvoiceDto[]>([]);
 const invoiceGrid = useDataGrid<InvoiceDto>();
-const tableRef = ref<InstanceType<typeof ElTable>>();
+const tableRef = ref<any>();
 
 const moneyCn = (n?: number) => utils.formatter.money(n ?? 0, SystemConsts.invoice_cny_money);
 

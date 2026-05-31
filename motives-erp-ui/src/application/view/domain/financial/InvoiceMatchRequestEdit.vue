@@ -271,7 +271,7 @@ const batchAllocateDialogVisible = ref(false);
 const batchAllocateSelectedRows = ref<PurchaseSettlementPickReceiptItemDto[]>([]);
 const matchProgress = ref<InvoiceMatchProgressDto | null>(null);
 const selectedReceiptItems = ref<PurchaseSettlementPickReceiptItemDto[]>([]);
-const receiptTableRef = ref<InstanceType<typeof ElTable>>();
+const receiptTableRef = ref<any>();
 
 const moneyCn = (n?: number) => utils.formatter.money(n ?? 0, SystemConsts.invoice_cny_money);
 

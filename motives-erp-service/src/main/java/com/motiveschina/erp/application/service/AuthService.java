@@ -9,12 +9,7 @@ import com.motiveschina.erp.application.infra.DingClient;
 import com.motiveschina.erp.application.infra.ErpAuthentication;
 import com.motiveschina.erp.application.model.dto.DeptDto;
 import com.motiveschina.erp.application.service.support.DingUserSyncer;
-import com.motiveschina.erp.domain.sys.user.Dept;
-import com.motiveschina.erp.domain.sys.user.DeptRepository;
-import com.motiveschina.erp.domain.sys.user.UserDept;
-import com.motiveschina.erp.domain.sys.user.UserDeptRepository;
-import com.motiveschina.erp.domain.sys.user.DingUser;
-import com.motiveschina.erp.domain.sys.user.DingUserRepository;
+import com.motiveschina.erp.domain.sys.user.*;
 import com.motiveschina.erp.domain.sys.permission.RoleRepository;
 import com.motiveschina.erp.domain.sys.permission.UserRole;
 import com.motiveschina.erp.domain.sys.permission.UserRoleRepository;
@@ -161,12 +156,15 @@ public class AuthService {
         // 5. 加载用户采购岗位
         var purchasePositions = loadPurchasePositions(dingUser.getId(), isAdmin);
 
-        // 6. 构建身份上下文
+        // 6. 计算数据权限范围
+        var dataScope = loadDataScope(dept);
+
+        // 7. 构建身份上下文
         var currentUser = CurrentUser.builder()
             .dingUser(dingUser)
             .isBizer(false)
             .deptCode(dept.getCode())
-            .deptScope(identityScope)
+            .deptScope(dataScope)
             .isAnonymous(false)
             .isAdmin(isAdmin)
             .build();
@@ -179,7 +177,7 @@ public class AuthService {
             currentUser.addPermission(permission);
         }
 
-        // 7. 设置安全上下文
+        // 8. 设置安全上下文
         var authentication = new ErpAuthentication(currentUser);
         var context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(authentication);
@@ -285,6 +283,23 @@ public class AuthService {
         return deptRepository.findAllById(deptIds).stream()
             .map(Dept::getCode)
             .collect(Collectors.toSet());
+    }
+
+    /**
+     * 加载数据权限范围
+     * <p>
+     * 规则：职能部门可看所有部门数据，业务部门只能看自己部门数据
+     */
+    private Set<String> loadDataScope(Dept dept) {
+        // 规则：职能部门能看到所有部门数据
+        if (dept.getType() == DeptType.FUNCTIONAL) {
+            return deptRepository.findAll().stream()
+                .map(Dept::getCode)
+                .collect(Collectors.toSet());
+        }
+
+        // 规则：业务部门只能看自己部门数据
+        return Collections.singleton(dept.getCode());
     }
 
 }

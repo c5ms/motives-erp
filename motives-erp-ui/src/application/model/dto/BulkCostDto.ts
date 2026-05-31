@@ -27,7 +27,7 @@ export interface BulkCostDto {
   coreCostUsd?: number;
   customsAcceptanceDate?: string;
   otherCost?: number;
-  materialShipmentCostUsd?: number;
+  materialExportCostUsd?: number;
   foreignExchangeAmount?: number;
   profit?: number;
   profitRate?: number;

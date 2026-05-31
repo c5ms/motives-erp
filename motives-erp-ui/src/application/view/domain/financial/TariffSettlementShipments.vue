@@ -20,14 +20,14 @@
     <el-table v-if="shipments.length > 0" :data="shipments" :row-class-name="getRowClass" border empty-text="暂无出货单" row-key="id" show-overflow-tooltip>
       <el-table-column label="出货单号" min-width="130">
         <template #default="{ row }">
-          <router-link :to="{ name: SystemPages.bulk_shipment_mgr, query: { id: row.id } }" class="text-blue-600 hover:underline">
+          <router-link :to="{ name: SystemPages.BulkShipmentMgr, query: { id: row.id } }" class="text-blue-600 hover:underline">
             {{ row.no }}
           </router-link>
         </template>
       </el-table-column>
       <el-table-column label="成本单号" min-width="130">
         <template #default="{ row }">
-          <router-link v-if="row.bulkCost?.id" :to="{ name: SystemPages.bulk_shipment_cost_mgr, query: { id: row.bulkCost.id } }" class="text-blue-600 hover:underline">
+          <router-link v-if="row.bulkCost?.id" :to="{ name: SystemPages.BulkCostMgr, query: { id: row.bulkCost.id } }" class="text-blue-600 hover:underline">
             {{ row.bulkCost?.no }}
           </router-link>
           <span v-else>-</span>

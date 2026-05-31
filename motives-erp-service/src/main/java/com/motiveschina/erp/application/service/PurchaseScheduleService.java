@@ -2,7 +2,6 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.converter.PurchaseScheduleConverter;
 import com.motiveschina.erp.application.infra.ServiceUtils;
-import com.motiveschina.erp.application.infra.UserPermissionChecker;
 import com.motiveschina.erp.application.model.dto.PurchaseScheduleDto;
 import com.motiveschina.erp.application.model.query.PurchaseScheduleQuery;
 import com.motiveschina.erp.application.manager.PurchaseManager;
@@ -40,7 +39,6 @@ public class PurchaseScheduleService {
     @Transactional(readOnly = true)
     public Page<PurchaseScheduleDto> query(PurchaseScheduleQuery query, Pageable pageable) {
         var currentUser = ServiceUtils.getCurrentUser();
-        var userPositionIds = currentUser.getPurchasePositions();
 
         var spec = Specifications.query(PurchaseSchedule.class)
             .and(Objects.nonNull(query.getSupplierId()), (root, q, b) -> b.equal(root.get(PurchaseSchedule.Fields.supplier).get("id"), query.getSupplierId()))
@@ -56,15 +54,10 @@ public class PurchaseScheduleService {
             .and(Objects.nonNull(query.getStyleId()), (root, q, b) -> b.equal(root.get("style").get("id"), query.getStyleId()))
             .and(Objects.nonNull(query.getPositionId()), (root, q, b) -> b.equal(root.get(PurchaseSchedule.Fields.purchasePosition).get("id"), query.getPositionId()))
             .and(query.getPositionIds() != null && !query.getPositionIds().isEmpty(), (root, q, b) -> root.get(PurchaseSchedule.Fields.purchasePosition).get("id").in(query.getPositionIds()))
-            .and(UserPermissionChecker.shouldFilterByPurchasePosition(currentUser), (root, q, b) -> {
-                if (userPositionIds == null || userPositionIds.isEmpty()) {
-                    return b.isNull(root.get(PurchaseSchedule.Fields.purchasePosition));
-                }
-                return b.or(
-                    b.isNull(root.get(PurchaseSchedule.Fields.purchasePosition)),
-                    root.get(PurchaseSchedule.Fields.purchasePosition).get("id").in(userPositionIds)
-                );
-            })
+            .and(currentUser.hasPurchasePositionRestriction(), (root, q, b) -> b.or(
+                b.isNull(root.get(PurchaseSchedule.Fields.purchasePosition)),
+                root.get(PurchaseSchedule.Fields.purchasePosition).get("id").in(currentUser.getPurchasePositions())
+            ))
             .getSpec();
         var page = materialPurchaseScheduleRepository.findAll(spec, pageable);
         return page.map(materialPurchaseScheduleConverter::toDto);

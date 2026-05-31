@@ -11,6 +11,7 @@ import type { LogisticsBillRequestDto } from '@/application/model/dto/LogisticsB
 import type { LogisticsBillRequestDeptDto } from '@/application/model/dto/LogisticsBillRequestDeptDto';
 import type { OtherFeeSimpleDto } from '@/application/model/dto/OtherFeeSimpleDto';
 import type { PurchaseSampleApplicationSimpleDto } from '@/application/model/dto/PurchaseSampleApplicationSimpleDto';
+import type { TariffSettlementDto } from '@/application/model/dto/TariffSettlementDto';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 const paymentRequestApi = {
@@ -179,6 +180,22 @@ create(biz: string, companyId: number, payeeId: number, currency: string, paymen
   removeSampleApplication(paymentRequestId: number, applicationId: number) {
     return client.post<PaymentRequestDto>(
       `paymentRequest.removeSampleApplication?paymentRequestId=${paymentRequestId}&applicationId=${applicationId}`
+    );
+  },
+
+  listAvailableTariffSettlements(paymentRequestId: number) {
+    return client.get<TariffSettlementDto[]>("paymentRequest.listAvailableTariffSettlements", { paymentRequestId });
+  },
+
+  addTariffSettlement(paymentRequestId: number, settlementId: number) {
+    return client.post<PaymentRequestDto>(
+      `paymentRequest.addTariffSettlement?paymentRequestId=${paymentRequestId}&settlementId=${settlementId}`
+    );
+  },
+
+  removeTariffSettlement(paymentRequestId: number, settlementId: number) {
+    return client.post<PaymentRequestDto>(
+      `paymentRequest.removeTariffSettlement?paymentRequestId=${paymentRequestId}&settlementId=${settlementId}`
     );
   },
 };

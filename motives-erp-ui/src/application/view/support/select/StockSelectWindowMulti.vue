@@ -82,7 +82,7 @@ const emits = defineEmits<{
 
 const visible = defineModel<boolean>();
 
-const tableRef = ref<InstanceType<typeof import('element-plus').ElTable> | null>(null);
+const tableRef = ref<any>(null);
 const stockGrid = useDataGrid<StockDto>();
 const stockGridParams = useDataGridParams<StockQuery>({});
 const selectedRows = ref<StockDto[]>([]);

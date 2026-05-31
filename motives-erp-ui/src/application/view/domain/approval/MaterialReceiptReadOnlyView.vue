@@ -5,7 +5,7 @@
         <span class="font-semibold text-lg">{{ receipt.no ?? '采购收料单' }}</span>
         <el-tag :type="statusTagType">{{ SysDictionary.MaterialReceiptStatus.findLabel(receipt.status) }}</el-tag>
       </div>
-      <div class="grid grid-cols-4 gap-4 text-sm">
+      <div class="grid grid-cols-3 gap-4 text-sm">
         <div>
           <span class="text-gray-500">供应商：</span>
           <span>{{ receipt.supplier?.shortName ?? '-' }}</span>
@@ -23,20 +23,12 @@
           <span>{{ SysDictionary.MaterialCategory.findLabel(receipt.materialCategory) ?? '-' }}</span>
         </div>
         <div>
-          <span class="text-gray-500">收料状态：</span>
-          <el-tag size="small" :type="receiveStatusTagType">{{ SysDictionary.MaterialReceiveStatus.findLabel(receipt.receiveStatus) ?? '-' }}</el-tag>
-        </div>
-        <div>
           <span class="text-gray-500">收料人：</span>
           <span>{{ receipt.receiver ?? '-' }}</span>
         </div>
         <div>
           <span class="text-gray-500">批次日期：</span>
           <span>{{ receipt.batchDate ?? '-' }}</span>
-        </div>
-        <div>
-          <span class="text-gray-500">用途：</span>
-          <span>{{ SysDictionary.PurchasePurpose.findLabel(receipt.purpose) ?? '-' }}</span>
         </div>
       </div>
     </div>
@@ -89,12 +81,6 @@
         <el-table-column :label="settlementLabel('结算金额')" min-width="110" align="right" v-slot="{ row }">
           <span>{{ row.settledAmount != null ? utils.formatter.money(row.settledAmount, { currency: receipt.purchaseOrder?.currency ?? 'CNY' }) : '-' }}</span>
         </el-table-column>
-        <el-table-column label="出运状态" min-width="90" align="center" v-slot="{ row }">
-          <span>{{ SysDictionary.ShipmentProgress.findLabel(row.shipmentProgress) ?? '-' }}</span>
-        </el-table-column>
-        <el-table-column label="报关状态" min-width="90" align="center" v-slot="{ row }">
-          <span>{{ SysDictionary.CustomsProgress.findLabel(row.customsProgress) ?? '-' }}</span>
-        </el-table-column>
         <el-table-column label="备注" min-width="150" v-slot="{ row }">
           <span>{{ row.remark ?? '-' }}</span>
         </el-table-column>
@@ -136,13 +122,6 @@ const statusTagType = computed(() => {
   if (status === MaterialReceiptStatus.REVIEW.name) return 'info';
   if (status === MaterialReceiptStatus.EFFECTIVE.name) return 'success';
   if (status === MaterialReceiptStatus.CANCELED.name || status === MaterialReceiptStatus.REFUSE.name) return 'danger';
-  return '';
-});
-
-const receiveStatusTagType = computed(() => {
-  const status = props.receipt.receiveStatus;
-  if (status === MaterialReceiveStatus.PENDING.name) return 'warning';
-  if (status === MaterialReceiveStatus.RECEIVED.name) return 'success';
   return '';
 });
 

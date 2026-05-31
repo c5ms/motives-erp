@@ -42,8 +42,8 @@ public class CurrentUser implements TraceUser {
             .isAdmin(false)
             .isAnonymous(true)
             .isBizer(false)
-            .deptScope(null)
-            .deptCode(null)
+            .deptScope(new HashSet<>())
+            .deptCode("")
             .build();
         anonymous.addPermission("ROLE_anonymous");
         return anonymous;
@@ -74,6 +74,10 @@ public class CurrentUser implements TraceUser {
         return this.isBizer;
     }
 
+
+    public  boolean hasPurchasePositionRestriction() {
+        return !isAdmin && !isAnonymous;
+    }
 
     public void addPurchasePosition(Long positionId) {
         purchasePositions.add(positionId);

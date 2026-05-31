@@ -5,7 +5,6 @@ import com.motiveschina.erp.application.converter.MaterialBatchConverter;
 import com.motiveschina.erp.application.converter.MaterialRequestConverter;
 import com.motiveschina.erp.application.converter.MaterialTransferScheduleConverter;
 import com.motiveschina.erp.application.infra.ServiceUtils;
-import com.motiveschina.erp.application.infra.UserPermissionChecker;
 import com.motiveschina.erp.application.model.dto.FactoryDto;
 import com.motiveschina.erp.application.model.dto.MaterialBatchDto;
 import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
@@ -68,7 +67,7 @@ public class MaterialRequestService {
             .and(Objects.nonNull(query.getStyleId()), (root, q, b) -> b.equal(root.get("style").get("id"), query.getStyleId()))
             .and(Objects.nonNull(query.getSupplierId()), (root, q, b) -> b.equal(root.get("supplier").get("id"), query.getSupplierId()))
             .and(query.getPositionIds() != null && !query.getPositionIds().isEmpty(), (root, q, b) -> root.get(MaterialRequest.Fields.bulkMaterial).get("purchasePosition").get("id").in(query.getPositionIds()))
-            .and(UserPermissionChecker.shouldFilterByPurchasePosition(currentUser), (root, q, b) -> {
+            .and(currentUser.hasPurchasePositionRestriction(), (root, q, b) -> {
                 if (purchasePositions == null || purchasePositions.isEmpty()) {
                     return b.isNull(root.get(MaterialRequest.Fields.bulkMaterial).get("purchasePosition"));
                 }

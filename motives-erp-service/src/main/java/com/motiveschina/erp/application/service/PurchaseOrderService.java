@@ -5,7 +5,6 @@ import com.motiveschina.erp.application.converter.PurchaseOrderConverter;
 import com.motiveschina.erp.application.converter.PurchaseOrderFeeConverter;
 import com.motiveschina.erp.application.converter.PurchaseScheduleConverter;
 import com.motiveschina.erp.application.infra.ServiceUtils;
-import com.motiveschina.erp.application.infra.UserPermissionChecker;
 import com.motiveschina.erp.application.manager.ReviewManager;
 import com.motiveschina.erp.application.manager.PurchaseManager;
 import com.motiveschina.erp.application.model.command.PurchaseOrderUpdateClauseCommand;
@@ -147,7 +146,7 @@ public class PurchaseOrderService {
         var matchedSchedules = filteredSchedules.stream().filter(contract::isMatch);
 
         var currentUser = ServiceUtils.getCurrentUser();
-        if (UserPermissionChecker.shouldFilterByPurchasePosition(currentUser)) {
+        if (currentUser.hasPurchasePositionRestriction()) {
             var userPositionIds = currentUser.getPurchasePositions();
             if (userPositionIds == null || userPositionIds.isEmpty()) {
                 matchedSchedules = matchedSchedules.filter(s -> s.getPurchasePosition() == null);
