@@ -14,7 +14,7 @@ import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.domain.sys.style.Style;
-import com.motiveschina.erp.domain.sys.position.PurchasePosition;
+import com.motiveschina.erp.domain.sys.user.PurchasePosition;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;

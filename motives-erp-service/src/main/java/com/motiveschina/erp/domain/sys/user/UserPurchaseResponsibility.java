@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.sys.position;
+package com.motiveschina.erp.domain.sys.user;
 
 import jakarta.persistence.*;
 import lombok.Getter;

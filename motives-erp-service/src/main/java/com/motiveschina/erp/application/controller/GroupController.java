@@ -1,8 +1,8 @@
 package com.motiveschina.erp.application.controller;
 
-import com.motiveschina.erp.application.model.dto.DeptDto;
-import com.motiveschina.erp.application.model.query.DeptQuery;
-import com.motiveschina.erp.application.service.DeptService;
+import com.motiveschina.erp.application.model.dto.GroupDto;
+import com.motiveschina.erp.application.model.query.GroupQuery;
+import com.motiveschina.erp.application.service.GroupService;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -16,41 +16,41 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@Tag(name = "部门管理", description = "部门的管理接口")
+@Tag(name = "组管理", description = "组的管理接口")
 @RequiredArgsConstructor
-public class DeptController {
+public class GroupController {
 
-    private final DeptService deptService;
+    private final GroupService groupService;
 
     @Operation(summary = "保存")
-    @PostMapping("dept.save")
-    public DeptDto save(@Valid @RequestBody DeptDto dto) {
-        return deptService.save(dto);
+    @PostMapping("group.save")
+    public GroupDto save(@Valid @RequestBody GroupDto dto) {
+        return groupService.save(dto);
     }
 
     @Operation(summary = "根据ID获取")
-    @GetMapping("dept.getById")
-    public DeptDto getById(@Parameter(description = "ID") @RequestParam Long id) {
-        return deptService.getById(id).orElse(null);
+    @GetMapping("group.getById")
+    public GroupDto getById(@Parameter(description = "ID") @RequestParam Long id) {
+        return groupService.getById(id).orElse(null);
     }
 
     @Operation(summary = "删除")
-    @PostMapping("dept.delete")
+    @PostMapping("group.delete")
     public void delete(@Parameter(description = "ID") @RequestParam Long id) {
-        deptService.delete(id);
+        groupService.delete(id);
     }
 
     @Operation(summary = "分页查询")
-    @GetMapping("dept.query")
-    public PageResult<DeptDto> query(@ParameterObject DeptQuery query,
+    @GetMapping("group.query")
+    public PageResult<GroupDto> query(@ParameterObject GroupQuery query,
                                             @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
-        var result = deptService.query(query, pageable);
+        var result = groupService.query(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements());
     }
 
-    @Operation(summary = "获取所有活跃部门")
-    @GetMapping("dept.listAllActive")
-    public java.util.List<DeptDto> listAllActive() {
-        return deptService.listAllActive();
+    @Operation(summary = "获取所有活跃组")
+    @GetMapping("group.listAllActive")
+    public java.util.List<GroupDto> listAllActive() {
+        return groupService.listAllActive();
     }
 }

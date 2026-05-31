@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.application.model.vo.DeptVo;
+import com.motiveschina.erp.application.model.vo.GroupVo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -46,12 +46,12 @@ public class DingUserDto implements Serializable {
     @Schema(description = "采购岗位 ID 列表")
     private List<Long> purchasePositionIds;
 
-    @Schema(description = "部门ID列表")
-    private List<Long> deptIds;
+    @Schema(description = "组ID列表")
+    private List<Long> groupIds;
 
-    @Schema(description = "部门信息列表")
-    private List<DeptVo> depts;
+    @Schema(description = "组信息列表")
+    private List<GroupVo> groups;
 
-    @Schema(description = "部门名称（多个用逗号分隔）")
-    private String deptNames;
+    @Schema(description = "组名称（多个用逗号分隔）")
+    private String groupNames;
 }

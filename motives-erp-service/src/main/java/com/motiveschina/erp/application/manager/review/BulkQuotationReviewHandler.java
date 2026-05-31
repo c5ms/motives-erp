@@ -12,8 +12,8 @@ import com.motiveschina.erp.domain.approval.DingApprovalStatus;
 import com.motiveschina.erp.domain.bulk.quotation.BulkQuotation;
 import com.motiveschina.erp.domain.bulk.quotation.BulkQuotationRepository;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
-import com.motiveschina.erp.domain.sys.user.Dept;
-import com.motiveschina.erp.domain.sys.user.DeptRepository;
+import com.motiveschina.erp.domain.sys.user.Group;
+import com.motiveschina.erp.domain.sys.user.GroupRepository;
 import com.motiveschina.erp.domain.sys.user.DingUser;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import lombok.RequiredArgsConstructor;
@@ -29,7 +29,7 @@ import java.util.List;
 public class BulkQuotationReviewHandler implements ReviewHandler<BulkQuotation> {
 
     private final BulkQuotationRepository quotationRepository;
-    private final DeptRepository deptRepository;
+    private final GroupRepository groupRepository;
     private final DingProperties dingProperties;
 
     @Override
@@ -71,8 +71,8 @@ public class BulkQuotationReviewHandler implements ReviewHandler<BulkQuotation> 
     public List<FormComponentValueVo> toDingForm(BulkQuotation quotation) {
         List<FormComponentValueVo> formValues = new ArrayList<>();
         formValues.add(DingClient.buildTextComponent(quotation.getNo() != null ? quotation.getNo().toString() : "", "系统报价编号"));
-        Long currentDeptId = deptRepository.findByCode(ServiceUtils.getCurrentUser().getDeptCode())
-            .map(Dept::getDeptId)
+        Long currentDeptId = groupRepository.findByDeptCode(ServiceUtils.getCurrentUser().getGroupCode())
+            .map(Group::getDingDeptId)
             .orElse(null);
         formValues.add(DingClient.buildMultiSelectComponent(List.of(String.valueOf(currentDeptId)), "审批部门"));
         formValues.add(DingClient.buildTextComponent(quotation.getCustomer() != null ? quotation.getCustomer().getShortName() : "", "客户"));

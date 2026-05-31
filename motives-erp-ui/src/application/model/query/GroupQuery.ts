@@ -1,4 +1,4 @@
-export interface DeptQuery {
+export interface GroupQuery {
   name?: string;
   active?: boolean;
 }

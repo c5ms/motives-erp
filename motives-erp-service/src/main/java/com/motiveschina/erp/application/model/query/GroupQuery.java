@@ -4,10 +4,10 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 @Data
-@Schema(description = "部门查询")
-public class DeptQuery {
+@Schema(description = "组查询")
+public class GroupQuery {
 
-    @Schema(description = "部门名称")
+    @Schema(description = "组名称")
     private String name;
 
     @Schema(description = "是否启用")

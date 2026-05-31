@@ -88,8 +88,8 @@ public class BulkQuotationDto {
     private String incoterms;
 
     @Schema(description = "所属系统组织架构编号")
-    private String deptCode;
+    private String groupCode;
 
     @Schema(description = "所属系统组织架构名称", accessMode = Schema.AccessMode.READ_ONLY)
-    private String deptName;
+    private String groupName;
 }

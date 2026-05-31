@@ -9,11 +9,11 @@ import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
 /**
- * 用户部门关联实体。
- * 用于关联用户和部门，控制用户可访问的部门数据范围。
+ * 用户组关联实体。
+ * 用于关联用户和组，控制用户可访问的组数据范围。
  */
 @Entity
-@Table(name = "sys_user_dept")
+@Table(name = "sys_user_group")
 @Getter
 @Setter
 @FieldNameConstants
@@ -26,8 +26,8 @@ public class UserDept extends AbstractDomainRoot {
     private Long userId;
 
     /**
-     * 部门ID
+     * 组ID
      */
-    @Column(name = "dept_id", nullable = false)
-    private Long deptId;
+    @Column(name = "group_id", nullable = false)
+    private Long groupId;
 }

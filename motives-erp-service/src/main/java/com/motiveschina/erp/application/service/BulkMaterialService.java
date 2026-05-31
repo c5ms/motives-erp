@@ -7,7 +7,7 @@ import com.motiveschina.erp.domain.bulk.bom.*;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseSchedule;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleRepository;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
-import com.motiveschina.erp.domain.sys.position.PurchasePositionRepository;
+import com.motiveschina.erp.domain.sys.user.PurchasePositionRepository;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;

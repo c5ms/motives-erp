@@ -1,12 +1,12 @@
 import type { DingDeptVo } from '../vo/DingDeptVo';
 
-export interface DeptDto {
+export interface GroupDto {
   id?: number;
   version?: number;
-  code?: string;
+  deptCode?: string;
   name?: string;
-  deptId?: number;
-  dept?: DingDeptVo;
+  dingDeptId?: number;
+  dingDept?: DingDeptVo;
   createdBy?: number;
   active?: boolean;
   type?: string;

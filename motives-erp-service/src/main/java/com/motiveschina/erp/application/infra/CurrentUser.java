@@ -23,8 +23,8 @@ public class CurrentUser implements TraceUser {
     private final boolean isAnonymous;
 
     private final boolean isBizer;
-    private final Set<String> deptScope;
-    private final String deptCode;
+    private final Set<String> groupScope;
+    private final String groupCode;
 
     private final Set<Long> purchasePositions = new HashSet<>();
     private final Set<String> permissions = new HashSet<>();
@@ -42,8 +42,8 @@ public class CurrentUser implements TraceUser {
             .isAdmin(false)
             .isAnonymous(true)
             .isBizer(false)
-            .deptScope(new HashSet<>())
-            .deptCode("")
+            .groupScope(new HashSet<>())
+            .groupCode("")
             .build();
         anonymous.addPermission("ROLE_anonymous");
         return anonymous;

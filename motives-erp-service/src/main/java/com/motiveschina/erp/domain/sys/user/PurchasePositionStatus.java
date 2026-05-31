@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.sys.position;
+package com.motiveschina.erp.domain.sys.user;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

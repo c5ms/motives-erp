@@ -1,9 +1,9 @@
-import type { DeptVo } from '../vo/DeptVo';
+import type { GroupVo } from '../vo/GroupVo';
 
 export interface UserDeptDto {
   id?: number;
   version?: number;
   userId?: number;
-  deptIds?: number[];
-  depts?: DeptVo[];
+  groupIds?: number[];
+  groups?: GroupVo[];
 }

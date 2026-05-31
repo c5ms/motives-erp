@@ -28,15 +28,15 @@
           <el-table-column label="职位" prop="position" width="150" />
           <el-table-column label="系统组织架构" min-width="200">
             <template #default="{ row }">
-              <span v-if="row.deptNames">
-                {{ row.deptNames }}
+              <span v-if="row.groupNames">
+                {{ row.groupNames }}
               </span>
               <el-tag v-else type="info" size="small">未授权</el-tag>
             </template>
           </el-table-column>
           <el-table-column label="是否启用" prop="active" align="center" width="80" :formatter="appGridFormatter.yesOrNo()" />
           <el-table-column label="操作" v-slot="{ row }" align="center" fixed="right" width="100">
-            <el-button :disabled="!UserDeptService.canSetDept(row)" :icon="Key" @click="handleSetDept(row)" />
+            <el-button :disabled="!UserDeptService.canSetGroup(row)" :icon="Key" @click="handleSetGroup(row)" />
           </el-table-column>
         </el-table>
       </template>
@@ -47,7 +47,7 @@
         <template #buttons>
           <el-button :loading="editor.isLoading" type="primary" @click="save">保存</el-button>
           <el-button :loading="editor.isLoading" @click="editor.close()">取消</el-button>
-          <el-button v-if="(editor.data?.deptIds?.length ?? 0) > 0" :loading="editor.isLoading" type="danger" @click="handleDeleteAuth">取消授权</el-button>
+          <el-button v-if="(editor.data?.groupIds?.length ?? 0) > 0" :loading="editor.isLoading" type="danger" @click="handleDeleteAuth">取消授权</el-button>
         </template>
         <template #default>
           <el-form ref="formRef" :model="editor.data" label-width="10em" @submit.prevent>
@@ -60,9 +60,9 @@
                 <el-input :value="editor.data?.departmentName" disabled />
               </el-form-item>
               <el-divider content-position="left">授权设置</el-divider>
-              <el-form-item :rules="[{ required: true, message: '请选择系统组织架构' }]" label="系统组织架构" prop="deptIds">
+              <el-form-item :rules="[{ required: true, message: '请选择系统组织架构' }]" label="系统组织架构" prop="groupIds">
                 <el-select
-                  v-model="editor.data.deptIds"
+                  v-model="editor.data.groupIds"
                   multiple
                   clearable
                   filterable
@@ -71,10 +71,10 @@
                   placeholder="请选择系统组织架构（可多选）"
                   style="width: 100%"
                 >
-                  <el-option v-for="dept in deptList" :key="dept.id" :label="dept.name" :value="dept.id">
-                    <span>[{{ dept.code }}] {{ dept.name }}</span>
+                  <el-option v-for="group in groupList" :key="group.id" :label="group.name" :value="group.id">
+                    <span>[{{ group.deptCode }}] {{ group.name }}</span>
                     <span style="color: #8492a6; font-size: 12px; margin-left: 8px">
-                      ({{ dept.dept?.name || '无部门' }})
+                      ({{ group.dingDept?.name || '无部门' }})
                     </span>
                   </el-option>
                 </el-select>
@@ -103,18 +103,18 @@ import Notifier from '@/framework/util/Notifier'
 import appGridFormatter from '@/framework/component/AppGridFormatter'
 import UserDeptService from '@/application/service/UserDeptService'
 import dingUserApi from '@/application/api/dingUserApi'
-import deptApi from '@/application/api/deptApi'
+import groupApi from '@/application/api/groupApi'
 import userDeptApi from '@/application/api/userDeptApi'
 import type { DingUserDto } from '@/application/model/dto/DingUserDto'
 import type { DingUserQuery } from '@/application/model/query/DingUserQuery'
-import type { DeptDto } from '@/application/model/dto/DeptDto'
+import type { GroupDto } from '@/application/model/dto/GroupDto'
 import type { UserDeptDto } from '@/application/model/dto/UserDeptDto'
 
 const formRef = useTemplateRef<FormInstance>('formRef')
 const grid = useDataGrid<DingUserDto>()
 const editor = useDataEditor<DingUserDto>()
 const params = useDataGridParams<DingUserQuery>({})
-const deptList = ref<DeptDto[]>([])
+const groupList = ref<GroupDto[]>([])
 
 const query = async (reset = false) => {
   try {
@@ -127,21 +127,21 @@ const query = async (reset = false) => {
   }
 }
 
-const loadDeptList = async () => {
+const loadGroupList = async () => {
   try {
-    deptList.value = await deptApi.listAllActive()
+    groupList.value = await groupApi.listAllActive()
   } catch (e) {
     console.error('加载系统组织架构列表失败', e)
   }
 }
 
-const handleSetDept = async (row: DingUserDto) => {
+const handleSetGroup = async (row: DingUserDto) => {
   editor.edit({
     id: row.id,
     name: row.name,
     departmentName: row.departmentName,
-    deptIds: row.deptIds || [],
-    deptNames: row.deptNames,
+    groupIds: row.groupIds || [],
+    groupNames: row.groupNames,
   })
 }
 
@@ -151,7 +151,7 @@ const save = async () => {
     editor.startWriting()
     const dto: UserDeptDto = {
       userId: editor.data!.id,
-      deptIds: editor.data!.deptIds,
+      groupIds: editor.data!.groupIds,
     }
     await userDeptApi.set(dto)
     editor.addSuccess('已保存')
@@ -176,7 +176,7 @@ const handleDeleteAuth = async () => {
 }
 
 onMounted(async () => {
-  await loadDeptList()
+  await loadGroupList()
   await query()
 })
 </script>

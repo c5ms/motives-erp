@@ -14,12 +14,12 @@ public interface UserDeptRepository extends DomainRepository<UserDept, Long> {
 
     void deleteByUserId(Long userId);
 
-    void deleteByDeptId(Long deptId);
+    void deleteByGroupId(Long groupId);
 
     /**
-     * 查询用户关联的所有部门
+     * 查询用户关联的所有组
      */
-    @Query("SELECT d FROM Dept d JOIN UserDept ud ON d.id = ud.deptId WHERE ud.userId = :userId AND d.active = true")
-    List<Dept> findDeptsByUserId(@Param("userId") Long userId);
+    @Query("SELECT g FROM Group g JOIN UserDept ug ON g.id = ug.groupId WHERE ug.userId = :userId AND g.active = true")
+    List<Group> findGroupsByUserId(@Param("userId") Long userId);
 
 }
