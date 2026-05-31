@@ -1,7 +1,7 @@
 import { reactive } from 'vue';
 import authApi from '@/application/api/authApi.ts';
 import type { AuthedUserDto } from '@/application/model/dto/AuthedUserDto.ts';
-import type { GroupDto } from '@/application/model/dto/GroupDto.ts';
+import type { DeptDto } from '@/application/model/dto/DeptDto.ts';
 import { Permission } from '@/framework/util/Security.ts';
 import { getMetaContent, setMetaContent } from '@/framework/util/MetaTag.ts';
 
@@ -26,7 +26,7 @@ export class AuthStore  {
   public user: AuthedUserDto = anonymousUser;
   public deptCode: string | null = null;
   public deptScope: string[] = [];
-  public groupList: GroupDto[] = [];
+  public deptList: DeptDto[] = [];
   public isLoading = false;
 
   startLoading() {
@@ -53,9 +53,9 @@ export class AuthStore  {
     return this.user.avatar;
   }
 
-  get displayGroupName() {
-    const currentGroup = this.groupList.find(g => g.deptCode === this.deptCode);
-    return currentGroup?.name || '未知组织';
+  get displayDeptName() {
+    const currentDept = this.deptList.find(d => d.deptCode === this.deptCode);
+    return currentDept?.name || '未知部门';
   }
 
   get userId(): number | null {
@@ -70,7 +70,7 @@ export class AuthStore  {
     try {
       this.startLoading();
       this.user = await authApi.current();
-      await this.loadGroupList();
+      await this.loadDeptList();
       this.initDeptCode();
     } finally {
       this.finishLoading();
@@ -96,18 +96,18 @@ export class AuthStore  {
     }
   }
 
-  async loadGroupList() {
+  async loadDeptList() {
     try {
-      this.groupList = await authApi.listGroups();
+      this.deptList = await authApi.listDepts();
     } catch (e) {
-      this.groupList = [];
+      this.deptList = [];
     }
   }
 
-  async switchGroup(deptCode: string) {
+  async switchDept(deptCode: string) {
     try {
       this.startLoading();
-      await authApi.switchGroup(deptCode);
+      await authApi.switchDept(deptCode);
       this.deptCode = deptCode;
       setDeptCode(deptCode);
     } finally {
@@ -131,7 +131,7 @@ export class AuthStore  {
       this.user = anonymousUser;
       this.deptCode = null;
       this.deptScope = [];
-      this.groupList = [];
+      this.deptList = [];
       setDeptCode('');
     } finally {
       this.finishLoading();

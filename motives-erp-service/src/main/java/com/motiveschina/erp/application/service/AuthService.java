@@ -3,11 +3,11 @@ package com.motiveschina.erp.application.service;
 import cn.hutool.core.date.LocalDateTimeUtil;
 import com.motiveschina.erp.application.common.AppProperties;
 import com.motiveschina.erp.application.common.Permissions;
-import com.motiveschina.erp.application.converter.GroupConverter;
+import com.motiveschina.erp.application.converter.DeptConverter;
 import com.motiveschina.erp.application.infra.CurrentUser;
 import com.motiveschina.erp.application.infra.DingClient;
 import com.motiveschina.erp.application.infra.ErpAuthentication;
-import com.motiveschina.erp.application.model.dto.GroupDto;
+import com.motiveschina.erp.application.model.dto.DeptDto;
 import com.motiveschina.erp.application.service.support.UserSyncer;
 import com.motiveschina.erp.domain.sys.user.*;
 import com.motiveschina.erp.framework.core.Permission;
@@ -40,9 +40,9 @@ public class AuthService {
     private final PurchaseResponsibilityRepository purchaseResponsibilityRepository;
     private final AppProperties appProperties;
     private final UserSyncer userSyncer;
-    private final UserGroupRepository userGroupRepository;
-    private final GroupRepository groupRepository;
-    private final GroupConverter groupConverter;
+    private final UserDeptRepository userDeptRepository;
+    private final DeptRepository deptRepository;
+    private final DeptConverter deptConverter;
 
     /**
      * 钉钉登录
@@ -69,21 +69,21 @@ public class AuthService {
         userRepository.save(dingUser);
 
         // 3. 建立默认身份上下文
-        var defaultGroup = loadDefaultGroup(dingUser.getId());
-        establishIdentityContext(dingUser, defaultGroup);
+        var defaultDept = loadDefaultDept(dingUser.getId());
+        establishIdentityContext(dingUser, defaultDept);
     }
 
     /**
      * 切换身份
      * <p>
-     * 业务含义：切换一个钉钉用户在 ERP 系统的组身份，系统重新定义他的身份上下文
+     * 业务含义：切换一个钉钉用户在 ERP 系统的部门身份，系统重新定义他的身份上下文
      * <p>
      * 业务流程：
      * 1. 加载当前钉钉用户
-     * 2. 加载目标组
+     * 2. 加载目标部门
      * 3. 重新定义身份上下文
      */
-    public GroupDto switchGroup(String deptCode) {
+    public DeptDto switchDept(String deptCode) {
         // 1. 加载当前钉钉用户
         var currentUser = Optional.ofNullable(SecurityContextHolder.getContext().getAuthentication())
             .map(Authentication::getDetails)
@@ -92,23 +92,23 @@ public class AuthService {
             .orElse(CurrentUser.anonymous());
         var dingUser = currentUser.getUser();
 
-        // 2. 加载目标组
-        var targetGroup = groupRepository.findByDeptCode(deptCode)
-            .orElseThrow(() -> new IllegalArgumentException("组不存在"));
+        // 2. 加载目标部门
+        var targetDept = deptRepository.findByDeptCode(deptCode)
+            .orElseThrow(() -> new IllegalArgumentException("部门不存在"));
 
         // 3. 重新定义身份上下文
-        establishIdentityContext(dingUser, targetGroup);
+        establishIdentityContext(dingUser, targetDept);
 
-        return groupConverter.toAuthDto(targetGroup);
+        return deptConverter.toAuthDto(targetDept);
     }
 
     /**
-     * 列出用户可选择的组
+     * 列出用户可选择的部门
      */
-    public List<GroupDto> listGroups(Long userId) {
-        return userGroupRepository.findGroupsByUserId(userId)
+    public List<DeptDto> listDepts(Long userId) {
+        return userDeptRepository.findDeptsByUserId(userId)
             .stream()
-            .map(groupConverter::toAuthDto)
+            .map(deptConverter::toAuthDto)
             .toList();
     }
 
@@ -122,20 +122,20 @@ public class AuthService {
     /**
      * 建立身份上下文
      * <p>
-     * 业务含义：针对某一个钉钉用户，在 ERP 系统中的某个组，进行认证授权
+     * 业务含义：针对某一个钉钉用户，在 ERP 系统中的某个部门，进行认证授权
      * <p>
      * 业务流程：
-     * 1. 查询用户身份范围，验证目标组在范围内
+     * 1. 查询用户身份范围，验证目标部门在范围内
      * 2. 校验用户状态
      * 3. 加载用户权限
      * 4. 加载用户采购岗位
      * 5. 构建身份上下文
      * 6. 设置安全上下文
      */
-    private void establishIdentityContext(User user, Group group) {
-        // 1. 查询用户身份范围，验证目标组在范围内
+    private void establishIdentityContext(User user, Dept dept) {
+        // 1. 查询用户身份范围，验证目标部门在范围内
         var identityScope = loadIdentityScope(user.getId());
-        AssertionUtils.must(identityScope.contains(group.getDeptCode()), "用户不属于该组");
+        AssertionUtils.must(identityScope.contains(dept.getDeptCode()), "用户不属于该部门");
 
         // 2. 校验用户状态
         AssertionUtils.must(user.getActive(), "用户已禁用，无法登录");
@@ -150,13 +150,13 @@ public class AuthService {
         var purchasePositions = loadPurchasePositions(user.getId(), isAdmin);
 
         // 6. 计算数据权限范围
-        var dataScope = loadDataScope(group);
+        var dataScope = loadDataScope(dept);
 
         // 7. 构建身份上下文
         var currentUser = CurrentUser.builder()
             .user(user)
             .isBizer(false)
-            .deptCode(group.getDeptCode())
+            .deptCode(dept.getDeptCode())
             .deptScope(dataScope)
             .isAnonymous(false)
             .isAdmin(isAdmin)
@@ -248,51 +248,51 @@ public class AuthService {
     }
 
     /**
-     * 加载用户默认组
+     * 加载用户默认部门
      * <p>
-     * 规则：按照授权顺序（ID排序），取第一个有效的组
+     * 规则：按照授权顺序（ID排序），取第一个有效的部门
      */
-    private Group loadDefaultGroup(Long userId) {
-        var userDepts = userGroupRepository.findByUserId(userId);
-        AssertionUtils.must(!userDepts.isEmpty(), "用户未分配组，请联系管理员");
+    private Dept loadDefaultDept(Long userId) {
+        var userDepts = userDeptRepository.findByUserId(userId);
+        AssertionUtils.must(!userDepts.isEmpty(), "用户未分配部门，请联系管理员");
 
-        var groupId = userDepts.get(0).getGroupId();
-        return groupRepository.require(groupId, "组不存在");
+        var deptId = userDepts.get(0).getDeptId();
+        return deptRepository.require(deptId, "部门不存在");
     }
 
     /**
      * 加载用户身份范围（批量查询）
      */
     private Set<String> loadIdentityScope(Long userId) {
-        var userDepts = userGroupRepository.findByUserId(userId);
+        var userDepts = userDeptRepository.findByUserId(userId);
         if (userDepts.isEmpty()) {
             return Collections.emptySet();
         }
 
-        var groupIds = userDepts.stream()
-            .map(UserGroup::getGroupId)
+        var deptIds = userDepts.stream()
+            .map(UserDept::getDeptId)
             .toList();
 
-        return groupRepository.findAllById(groupIds).stream()
-            .map(Group::getDeptCode)
+        return deptRepository.findAllById(deptIds).stream()
+            .map(Dept::getDeptCode)
             .collect(Collectors.toSet());
     }
 
     /**
      * 加载数据权限范围
      * <p>
-     * 规则：职能组可看所有组数据，业务组只能看自己组数据
+     * 规则：职能部门可看所有部门数据，业务部门只能看自己部门数据
      */
-    private Set<String> loadDataScope(Group group) {
-        // 规则：职能组能看到所有组数据
-        if (group.getType() == GroupType.FUNCTIONAL) {
-            return groupRepository.findAll().stream()
-                .map(Group::getDeptCode)
+    private Set<String> loadDataScope(Dept dept) {
+        // 规则：职能部门能看到所有部门数据
+        if (dept.getType() == DeptType.FUNCTIONAL) {
+            return deptRepository.findAll().stream()
+                .map(Dept::getDeptCode)
                 .collect(Collectors.toSet());
         }
 
-        // 规则：业务组只能看自己组数据
-        return Collections.singleton(group.getDeptCode());
+        // 规则：业务部门只能看自己部门数据
+        return Collections.singleton(dept.getDeptCode());
     }
 
 }

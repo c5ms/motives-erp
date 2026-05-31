@@ -4,8 +4,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 @Data
-@Schema(description = "组用户信息")
-public class GroupUserDto {
+@Schema(description = "部门用户信息")
+public class DeptUserDto {
 
     @Schema(description = "用户ID")
     private Long id;

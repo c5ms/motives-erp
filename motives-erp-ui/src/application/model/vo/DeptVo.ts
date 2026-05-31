@@ -1,4 +1,4 @@
-export interface GroupVo {
+export interface DeptVo {
   id?: number;
   deptCode?: string;
   name?: string;

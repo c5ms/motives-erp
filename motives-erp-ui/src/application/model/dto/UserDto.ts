@@ -1,4 +1,4 @@
-import type { GroupVo } from '../vo/GroupVo';
+import type { DeptVo } from '../vo/DeptVo';
 
 export interface UserDto {
   id?: number;
@@ -25,7 +25,7 @@ export interface UserDto {
   lastLoginTime?: string;
   roleIds?: Array<number>;
   purchasePositionIds?: Array<number>;
-  groupIds?: number[];
-  groups?: GroupVo[];
-  groupNames?: string;
+  deptIds?: number[];
+  depts?: DeptVo[];
+  deptNames?: string;
 }

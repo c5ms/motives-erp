@@ -2,8 +2,8 @@ package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.BulkQuotationDto;
 import com.motiveschina.erp.domain.bulk.quotation.BulkQuotation;
-import com.motiveschina.erp.domain.sys.user.Group;
-import com.motiveschina.erp.domain.sys.user.GroupRepository;
+import com.motiveschina.erp.domain.sys.user.Dept;
+import com.motiveschina.erp.domain.sys.user.DeptRepository;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 public class BulkQuotationConverter {
 
     private final ModelMapper modelMapper;
-    private final GroupRepository groupRepository;
+    private final DeptRepository deptRepository;
 
     public BulkQuotationDto toDto(BulkQuotation entity) {
         if (entity == null) return null;
@@ -25,8 +25,8 @@ public class BulkQuotationConverter {
 
     private String getGroupName(String groupCode) {
         if (groupCode == null) return null;
-        return groupRepository.findByDeptCode(groupCode)
-            .map(Group::getName)
+        return deptRepository.findByDeptCode(groupCode)
+            .map(Dept::getName)
             .orElse(null);
     }
 }

@@ -1,4 +1,4 @@
-export interface GroupUserDto {
+export interface DeptUserDto {
   id?: number;
   userId?: number;
   name?: string;

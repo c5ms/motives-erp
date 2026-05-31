@@ -1,16 +1,16 @@
 package com.motiveschina.erp.application.service;
 
-import com.motiveschina.erp.application.converter.GroupConverter;
-import com.motiveschina.erp.application.model.dto.GroupDto;
-import com.motiveschina.erp.application.model.dto.GroupUserDto;
+import com.motiveschina.erp.application.converter.DeptConverter;
+import com.motiveschina.erp.application.model.dto.DeptDto;
+import com.motiveschina.erp.application.model.dto.DeptUserDto;
 import com.motiveschina.erp.application.model.query.AvailableUserQuery;
-import com.motiveschina.erp.application.model.query.GroupQuery;
+import com.motiveschina.erp.application.model.query.DeptQuery;
 import com.motiveschina.erp.domain.sys.user.User;
 import com.motiveschina.erp.domain.sys.user.UserRepository;
-import com.motiveschina.erp.domain.sys.user.Group;
-import com.motiveschina.erp.domain.sys.user.GroupRepository;
-import com.motiveschina.erp.domain.sys.user.UserGroup;
-import com.motiveschina.erp.domain.sys.user.UserGroupRepository;
+import com.motiveschina.erp.domain.sys.user.Dept;
+import com.motiveschina.erp.domain.sys.user.DeptRepository;
+import com.motiveschina.erp.domain.sys.user.UserDept;
+import com.motiveschina.erp.domain.sys.user.UserDeptRepository;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import com.motiveschina.erp.framework.core.Specifications;
 import lombok.RequiredArgsConstructor;
@@ -26,18 +26,18 @@ import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
-public class GroupService {
+public class DeptService {
 
-    private final GroupRepository groupRepository;
-    private final GroupConverter groupConverter;
-    private final UserGroupRepository userGroupRepository;
+    private final DeptRepository deptRepository;
+    private final DeptConverter deptConverter;
+    private final UserDeptRepository userDeptRepository;
     private final UserRepository userRepository;
 
     @Transactional(rollbackFor = Exception.class)
-    public GroupDto save(GroupDto dto) {
+    public DeptDto save(DeptDto dto) {
         var entity = Optional.ofNullable(dto.getId())
-            .map(groupRepository::require)
-            .orElseGet(Group::new);
+            .map(deptRepository::require)
+            .orElseGet(Dept::new);
 
         validateCodeUnique(dto.getDeptCode(), entity.getId());
 
@@ -47,64 +47,64 @@ public class GroupService {
         entity.setActive(dto.getActive() != null ? dto.getActive() : true);
         entity.setType(dto.getType());
 
-        groupRepository.save(entity);
-        return groupConverter.toDto(entity);
+        deptRepository.save(entity);
+        return deptConverter.toDto(entity);
     }
 
     private void validateCodeUnique(String deptCode, Long excludeId) {
         if (StringUtils.isBlank(deptCode)) return;
-        var existing = groupRepository.findByDeptCode(deptCode);
+        var existing = deptRepository.findByDeptCode(deptCode);
         AssertionUtils.must(
             existing.isEmpty() || Objects.equals(existing.get().getId(), excludeId),
-            "组编号已存在：" + deptCode
+            "部门编号已存在：" + deptCode
         );
     }
 
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
-        var entity = groupRepository.require(id);
-        userGroupRepository.deleteByGroupId(id);
-        groupRepository.delete(entity);
+        var entity = deptRepository.require(id);
+        userDeptRepository.deleteByDeptId(id);
+        deptRepository.delete(entity);
     }
 
     @Transactional(readOnly = true)
-    public Optional<GroupDto> getById(Long id) {
-        return groupRepository.findById(id).map(groupConverter::toDto);
+    public Optional<DeptDto> getById(Long id) {
+        return deptRepository.findById(id).map(deptConverter::toDto);
     }
 
     @Transactional(readOnly = true)
-    public Page<GroupDto> query(GroupQuery query, Pageable pageable) {
-        var spec = Specifications.query(Group.class)
-            .and(StringUtils.isNotBlank(query.getName()), (r, q, b) -> b.like(r.get(Group.Fields.name), "%" + query.getName() + "%"))
-            .and(Objects.nonNull(query.getActive()), (r, q, b) -> b.equal(r.get(Group.Fields.active), query.getActive()))
+    public Page<DeptDto> query(DeptQuery query, Pageable pageable) {
+        var spec = Specifications.query(Dept.class)
+            .and(StringUtils.isNotBlank(query.getName()), (r, q, b) -> b.like(r.get(Dept.Fields.name), "%" + query.getName() + "%"))
+            .and(Objects.nonNull(query.getActive()), (r, q, b) -> b.equal(r.get(Dept.Fields.active), query.getActive()))
             .getSpec();
 
-        return groupRepository.findAll(spec, pageable).map(groupConverter::toDto);
+        return deptRepository.findAll(spec, pageable).map(deptConverter::toDto);
     }
 
     @Transactional(readOnly = true)
-    public java.util.List<GroupDto> listAllActive() {
-        return groupRepository.findByActiveTrue().stream()
-            .map(groupConverter::toDto)
+    public java.util.List<DeptDto> listAllActive() {
+        return deptRepository.findByActiveTrue().stream()
+            .map(deptConverter::toDto)
             .toList();
     }
 
     @Transactional(readOnly = true)
-    public List<GroupUserDto> listUsers(Long groupId) {
-        groupRepository.require(groupId);
-        var userIds = userGroupRepository.findUserIdsByGroupId(groupId);
+    public List<DeptUserDto> listUsers(Long deptId) {
+        deptRepository.require(deptId);
+        var userIds = userDeptRepository.findUserIdsByDeptId(deptId);
         if (userIds.isEmpty()) {
             return List.of();
         }
         return userRepository.findAllById(userIds).stream()
-            .map(this::toGroupUserDto)
+            .map(this::toDeptUserDto)
             .toList();
     }
 
     @Transactional(readOnly = true)
-    public List<GroupUserDto> listAvailableUsers(AvailableUserQuery query) {
-        groupRepository.require(query.getGroupId());
-        var excludeUserIds = userGroupRepository.findUserIdsByGroupId(query.getGroupId());
+    public List<DeptUserDto> listAvailableUsers(AvailableUserQuery query) {
+        deptRepository.require(query.getDeptId());
+        var excludeUserIds = userDeptRepository.findUserIdsByDeptId(query.getDeptId());
         var spec = Specifications.query(User.class)
             .and(excludeUserIds.isEmpty() ? null : (r, q, b) -> b.not(r.get(User.Fields.id).in(excludeUserIds)))
             .and(StringUtils.isNotBlank(query.getKeyword()), (r, q, b) -> b.or(
@@ -114,33 +114,33 @@ public class GroupService {
             ))
             .getSpec();
         return userRepository.findAll(spec).stream()
-            .map(this::toGroupUserDto)
+            .map(this::toDeptUserDto)
             .toList();
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public void addUser(Long groupId, Long userId) {
-        groupRepository.require(groupId);
+    public void addUser(Long deptId, Long userId) {
+        deptRepository.require(deptId);
         userRepository.require(userId);
         AssertionUtils.must(
-            !userGroupRepository.existsByGroupIdAndUserId(groupId, userId),
-            "用户已在组中"
+            !userDeptRepository.existsByDeptIdAndUserId(deptId, userId),
+            "用户已在部门中"
         );
-        var userGroup = new UserGroup();
-        userGroup.setGroupId(groupId);
-        userGroup.setUserId(userId);
-        userGroupRepository.save(userGroup);
+        var userDept = new UserDept();
+        userDept.setDeptId(deptId);
+        userDept.setUserId(userId);
+        userDeptRepository.save(userDept);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public void removeUser(Long groupId, Long userId) {
-        groupRepository.require(groupId);
+    public void removeUser(Long deptId, Long userId) {
+        deptRepository.require(deptId);
         userRepository.require(userId);
-        userGroupRepository.deleteByGroupIdAndUserId(groupId, userId);
+        userDeptRepository.deleteByDeptIdAndUserId(deptId, userId);
     }
 
-    private GroupUserDto toGroupUserDto(User user) {
-        var dto = new GroupUserDto();
+    private DeptUserDto toDeptUserDto(User user) {
+        var dto = new DeptUserDto();
         dto.setId(user.getId());
         dto.setName(user.getName());
         dto.setJobNumber(user.getJobNumber());

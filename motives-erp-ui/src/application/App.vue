@@ -31,25 +31,25 @@
               <el-avatar :src="auth.displayAvatar" shape="square" :size="24"/>
               <div class="text-center">
                 <p class="text-xs">{{ auth.displayName }}</p>
-                <el-dropdown v-if="auth.groupList.length > 1" trigger="click" @command="handleSwitchGroup">
+                <el-dropdown v-if="auth.deptList.length > 1" trigger="click" @command="handleSwitchDept">
                   <span class="text-xs text-gray-400 cursor-pointer hover:text-white">
-                    {{ auth.displayGroupName }} <el-icon class="el-icon--right"><ArrowDown /></el-icon>
+                    {{ auth.displayDeptName }} <el-icon class="el-icon--right"><ArrowDown /></el-icon>
                   </span>
                   <template #dropdown>
                     <el-dropdown-menu>
                       <el-dropdown-item
-                        v-for="group in auth.groupList"
-                        :key="group.deptCode"
-                        :command="group.deptCode"
-                        :disabled="group.deptCode === auth.deptCode"
+                        v-for="dept in auth.deptList"
+                        :key="dept.deptCode"
+                        :command="dept.deptCode"
+                        :disabled="dept.deptCode === auth.deptCode"
                       >
-                        {{ group.name }}
-                        <el-tag v-if="group.deptCode === auth.deptCode" size="small" type="success" class="ml-1">当前</el-tag>
+                        {{ dept.name }}
+                        <el-tag v-if="dept.deptCode === auth.deptCode" size="small" type="success" class="ml-1">当前</el-tag>
                       </el-dropdown-item>
                     </el-dropdown-menu>
                   </template>
                 </el-dropdown>
-                <p class="text-xs text-gray-400" v-else>{{ auth.displayGroupName }}</p>
+                <p class="text-xs text-gray-400" v-else>{{ auth.displayDeptName }}</p>
               </div>
             </div>
             <div v-if="!auth.isAnonymous">
@@ -105,9 +105,9 @@ const handleLogout = async () => {
   window.location.reload();
 };
 
-const handleSwitchGroup = async (deptCode: string) => {
-  await auth.switchGroup(deptCode);
-  notifier.messageSuccess('系统组织架构已切换');
+const handleSwitchDept = async (deptCode: string) => {
+  await auth.switchDept(deptCode);
+  notifier.messageSuccess('系统部门已切换');
 };
 
 const handleOpenLogin = () => {

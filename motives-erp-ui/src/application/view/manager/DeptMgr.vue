@@ -1,17 +1,17 @@
 <template>
   <app-page>
     <div class="flex h-full gap-2">
-      <app-panel :icon="UserFilled" class="w-[420px]" title="用户组列表">
+      <app-panel :icon="UserFilled" class="w-[420px]" title="部门列表">
         <template #buttons>
           <el-button :icon="Plus" type="primary" size="small" @click="handleCreate">新建</el-button>
         </template>
         <el-table
-          :data="groupGrid.rows"
+          :data="deptGrid.rows"
           border
           height="100%"
           highlight-current-row
           row-key="id"
-          @current-change="handleSelectGroup"
+          @current-change="handleSelectDept"
         >
           <el-table-column label="状态" width="70" align="center">
             <template #default="{ row }">
@@ -19,9 +19,9 @@
               <app-tag v-else type="danger">禁用</app-tag>
             </template>
           </el-table-column>
-          <el-table-column label="组名称" min-width="120">
+          <el-table-column label="部门名称" min-width="120">
             <template #default="{ row }">
-              <el-link type="primary" @click="handleSelectGroup(row)">{{ row.name }}</el-link>
+              <el-link type="primary" @click="handleSelectDept(row)">{{ row.name }}</el-link>
             </template>
           </el-table-column>
           <el-table-column label="类型" width="70" align="center">
@@ -40,28 +40,28 @@
       </app-panel>
 
       <div class="grow flex flex-col gap-2">
-        <el-empty v-if="!selectedGroup && !editingInfo" description="请选择用户组以查看详情" />
+        <el-empty v-if="!selectedDept && !editingInfo" description="请选择部门以查看详情" />
 
-        <template v-if="selectedGroup || editingInfo">
-          <app-panel :icon="Document" title="组基本信息">
+        <template v-if="selectedDept || editingInfo">
+          <app-panel :icon="Document" title="部门基本信息">
             <template #buttons>
               <template v-if="!editingInfo">
                 <el-button :icon="Edit" type="primary" size="small" @click="startEditInfo">编辑</el-button>
                 <el-button :icon="Delete" type="danger" size="small" @click="handleDelete">删除</el-button>
               </template>
               <template v-else>
-                <el-button :icon="Check" :loading="savingInfo" type="primary" size="small" @click="saveGroupInfo">保存</el-button>
+                <el-button :icon="Check" :loading="savingInfo" type="primary" size="small" @click="saveDeptInfo">保存</el-button>
                 <el-button size="small" @click="cancelEditInfo">取消</el-button>
               </template>
             </template>
 
-            <el-form ref="groupFormRef" :model="editingData" label-width="6em" :disabled="!editingInfo" @submit.prevent>
+            <el-form ref="deptFormRef" :model="editingData" label-width="6em" :disabled="!editingInfo" @submit.prevent>
               <div class="grid grid-cols-4 gap-x-4">
-                <el-form-item label="组编号" prop="deptCode" :rules="[{ required: true, message: '组编号必填' }]">
-                  <el-input v-model.trim="editingData.deptCode" clearable maxlength="50" placeholder="组编号" />
+                <el-form-item label="部门编号" prop="deptCode" :rules="[{ required: true, message: '部门编号必填' }]">
+                  <el-input v-model.trim="editingData.deptCode" clearable maxlength="50" placeholder="部门编号" />
                 </el-form-item>
-                <el-form-item label="组名称" prop="name" :rules="[{ required: true, message: '组名称必填' }]">
-                  <el-input v-model.trim="editingData.name" clearable maxlength="100" placeholder="组名称" />
+                <el-form-item label="部门名称" prop="name" :rules="[{ required: true, message: '部门名称必填' }]">
+                  <el-input v-model.trim="editingData.name" clearable maxlength="100" placeholder="部门名称" />
                 </el-form-item>
                 <el-form-item label="钉钉部门" prop="dingDeptId">
                   <DingDeptSelect
@@ -71,8 +71,8 @@
                     @select="handleDingDeptSelect"
                   />
                 </el-form-item>
-                <el-form-item label="组类型" prop="type" :rules="[{ required: true, message: '组类型必填' }]">
-                  <app-dict-select v-model="editingData.type" :dictionary="SysDictionary.GroupType" placeholder="选择组类型" />
+                <el-form-item label="部门类型" prop="type" :rules="[{ required: true, message: '部门类型必填' }]">
+                  <app-dict-select v-model="editingData.type" :dictionary="SysDictionary.DeptType" placeholder="选择部门类型" />
                 </el-form-item>
                 <el-form-item label="状态" prop="active">
                   <el-select v-model="editingData.active" placeholder="选择状态">
@@ -84,13 +84,13 @@
             </el-form>
           </app-panel>
 
-          <app-panel :icon="User" class="grow" title="组内用户">
+          <app-panel :icon="User" class="grow" title="部门内用户">
             <template #buttons>
-              <el-button :icon="Plus" type="primary" size="small" :disabled="!selectedGroup?.id" @click="handleAddUser">添加用户</el-button>
+              <el-button :icon="Plus" type="primary" size="small" :disabled="!selectedDept?.id" @click="handleAddUser">添加用户</el-button>
             </template>
 
-<el-empty v-if="!selectedGroup?.id && editingInfo" description="保存组后可添加用户" />
-            <el-table v-else v-loading="loadingUsers" :data="groupUsers" border height="100%">
+<el-empty v-if="!selectedDept?.id && editingInfo" description="保存部门后可添加用户" />
+            <el-table v-else v-loading="loadingUsers" :data="deptUsers" border height="100%">
               <el-table-column label="工号" prop="jobNumber" width="150" />
               <el-table-column label="姓名" prop="name" width="120" />
               <el-table-column label="手机" prop="mobile" width="130" />
@@ -163,24 +163,24 @@ import AppTag from '@/framework/component/AppTag.vue';
 import AppDictSelect from '@/framework/component/AppDictSelect.vue';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import useDataGrid from '@/framework/util/useDataGrid.ts';
-import groupApi from '@/application/api/groupApi.ts';
-import type { GroupDto } from '@/application/model/dto/GroupDto.ts';
-import type { GroupUserDto } from '@/application/model/dto/GroupUserDto.ts';
+import deptApi from '@/application/api/deptApi.ts';
+import type { DeptDto } from '@/application/model/dto/DeptDto.ts';
+import type { DeptUserDto } from '@/application/model/dto/DeptUserDto.ts';
 import DingDeptSelect from '@/application/view/support/select/DingDeptSelect.vue';
 import type { DingDeptDto } from '@/application/model/dto/DingDeptDto.ts';
 import Notifier from '@/framework/util/Notifier.ts';
 
-const groupGrid = useDataGrid<GroupDto>();
-const selectedGroup = ref<GroupDto | null>(null);
-const groupUserCounts = ref<Record<number, number>>({});
-const groupUsers = ref<(GroupUserDto & { removing?: boolean })[]>([]);
+const deptGrid = useDataGrid<DeptDto>();
+const selectedDept = ref<DeptDto | null>(null);
+const deptUserCounts = ref<Record<number, number>>({});
+const deptUsers = ref<(DeptUserDto & { removing?: boolean })[]>([]);
 const loadingUsers = ref(false);
 
 const editingInfo = ref(false);
 const savingInfo = ref(false);
-const editingData = ref<GroupDto>({});
-const groupFormRef = useTemplateRef<FormInstance>('groupFormRef');
-const infoSnapshot = ref<GroupDto>({});
+const editingData = ref<DeptDto>({});
+const deptFormRef = useTemplateRef<FormInstance>('deptFormRef');
+const infoSnapshot = ref<DeptDto>({});
 
 const showAddUserDialog = ref(false);
 const queryForm = ref({
@@ -189,69 +189,69 @@ const queryForm = ref({
   mobile: ''
 });
 const loadingAvailableUsers = ref(false);
-const availableUsers = ref<GroupUserDto[]>([]);
+const availableUsers = ref<DeptUserDto[]>([]);
 
-const queryGroups = async () => {
+const queryDepts = async () => {
   try {
-    groupGrid.startLoading();
-    const result = await groupApi.query({}, { page: 0, size: 100 });
-    groupGrid.updatePage(result);
+    deptGrid.startLoading();
+    const result = await deptApi.query({}, { page: 0, size: 100 });
+    deptGrid.updatePage(result);
     await loadUserCounts(result.items);
   } finally {
-    groupGrid.finishLoading();
+    deptGrid.finishLoading();
   }
 };
 
-const loadUserCounts = async (groups: GroupDto[]) => {
+const loadUserCounts = async (depts: DeptDto[]) => {
   const counts: Record<number, number> = {};
-  for (const g of groups) {
-    if (g.id) {
-      const users = await groupApi.listUsers(g.id);
-      counts[g.id] = users.length;
+  for (const d of depts) {
+    if (d.id) {
+      const users = await deptApi.listUsers(d.id);
+      counts[d.id] = users.length;
     }
   }
-  groupUserCounts.value = counts;
+  deptUserCounts.value = counts;
 };
 
-const handleSelectGroup = async (group: GroupDto | null) => {
-  selectedGroup.value = group;
+const handleSelectDept = async (dept: DeptDto | null) => {
+  selectedDept.value = dept;
   editingInfo.value = false;
-  if (group) {
-    editingData.value = { ...group };
+  if (dept) {
+    editingData.value = { ...dept };
   }
-  if (group?.id) {
-    await loadGroupUsers(group.id);
+  if (dept?.id) {
+    await loadDeptUsers(dept.id);
   } else {
-    groupUsers.value = [];
+    deptUsers.value = [];
   }
 };
 
-const loadGroupUsers = async (groupId: number) => {
+const loadDeptUsers = async (deptId: number) => {
   try {
     loadingUsers.value = true;
-    groupUsers.value = await groupApi.listUsers(groupId);
+    deptUsers.value = await deptApi.listUsers(deptId);
   } finally {
     loadingUsers.value = false;
   }
 };
 
 const handleCreate = () => {
-  selectedGroup.value = null;
+  selectedDept.value = null;
   editingInfo.value = true;
   editingData.value = { deptCode: '', name: '', active: true, type: 'FUNCTIONAL' };
-  groupUsers.value = [];
+  deptUsers.value = [];
 };
 
 const startEditInfo = () => {
-  if (!selectedGroup.value) return;
-  infoSnapshot.value = { ...selectedGroup.value };
-  editingData.value = { ...selectedGroup.value };
+  if (!selectedDept.value) return;
+  infoSnapshot.value = { ...selectedDept.value };
+  editingData.value = { ...selectedDept.value };
   editingInfo.value = true;
 };
 
 const cancelEditInfo = () => {
-  if (selectedGroup.value) {
-    editingData.value = { ...selectedGroup.value };
+  if (selectedDept.value) {
+    editingData.value = { ...selectedDept.value };
   }
   editingInfo.value = false;
 };
@@ -262,18 +262,18 @@ const handleDingDeptSelect = (dept: DingDeptDto | undefined) => {
   }
 };
 
-const saveGroupInfo = async () => {
-  await groupFormRef.value?.validate();
+const saveDeptInfo = async () => {
+  await deptFormRef.value?.validate();
   try {
     savingInfo.value = true;
-    const resp = await groupApi.save(editingData.value);
+    const resp = await deptApi.save(editingData.value);
     editingInfo.value = false;
-    selectedGroup.value = resp;
+    selectedDept.value = resp;
     editingData.value = { ...resp };
     Notifier.messageSuccess('已保存');
-    await queryGroups();
+    await queryDepts();
     if (resp.id) {
-      await loadGroupUsers(resp.id);
+      await loadDeptUsers(resp.id);
     }
   } catch (e) {
     Notifier.messageError((e as Error).message);
@@ -283,32 +283,32 @@ const saveGroupInfo = async () => {
 };
 
 const handleDelete = async () => {
-  if (!selectedGroup.value?.id) return;
-  const userCount = groupUserCounts.value[selectedGroup.value.id] ?? 0;
+  if (!selectedDept.value?.id) return;
+  const userCount = deptUserCounts.value[selectedDept.value.id] ?? 0;
   const msg = userCount > 0
-    ? `确定要删除用户组【${selectedGroup.value.name}】吗？将同时移除 ${userCount} 个用户。`
-    : `确定要删除用户组【${selectedGroup.value.name}】吗？`;
+    ? `确定要删除部门【${selectedDept.value.name}】吗？将同时移除 ${userCount} 个用户。`
+    : `确定要删除部门【${selectedDept.value.name}】吗？`;
   await Notifier.messageConfirm(msg);
   try {
-    await groupApi.delete(selectedGroup.value.id);
-    Notifier.messageSuccess('用户组已删除');
-    selectedGroup.value = null;
+    await deptApi.delete(selectedDept.value.id);
+    Notifier.messageSuccess('部门已删除');
+    selectedDept.value = null;
     editingData.value = {};
-    groupUsers.value = [];
-    await queryGroups();
+    deptUsers.value = [];
+    await queryDepts();
   } catch (e) {
     Notifier.messageError((e as Error).message);
   }
 };
 
 const searchAvailableUsers = async () => {
-  if (!selectedGroup.value?.id) return;
+  if (!selectedDept.value?.id) return;
   try {
     loadingAvailableUsers.value = true;
     const keyword = [queryForm.value.name, queryForm.value.jobNumber, queryForm.value.mobile]
       .filter(s => s.trim())
       .join(' ');
-    availableUsers.value = await groupApi.listAvailableUsers(selectedGroup.value.id, keyword);
+    availableUsers.value = await deptApi.listAvailableUsers(selectedDept.value.id, keyword);
   } finally {
     loadingAvailableUsers.value = false;
   }
@@ -320,35 +320,35 @@ const resetQuery = () => {
 };
 
 const handleAddUser = () => {
-  if (!selectedGroup.value?.id) {
-    Notifier.messageError('请先保存用户组');
+  if (!selectedDept.value?.id) {
+    Notifier.messageError('请先保存部门');
     return;
   }
   showAddUserDialog.value = true;
 };
 
-const handleSelectUser = async (user: GroupUserDto) => {
-  if (!selectedGroup.value?.id || !user.id) return;
+const handleSelectUser = async (user: DeptUserDto) => {
+  if (!selectedDept.value?.id || !user.id) return;
   try {
-    await groupApi.addUser(selectedGroup.value.id, user.id);
+    await deptApi.addUser(selectedDept.value.id, user.id);
     Notifier.messageSuccess(`已添加用户【${user.name}】`);
     showAddUserDialog.value = false;
-    await loadGroupUsers(selectedGroup.value.id);
-    groupUserCounts.value[selectedGroup.value.id] = groupUsers.value.length;
+    await loadDeptUsers(selectedDept.value.id);
+    deptUserCounts.value[selectedDept.value.id] = deptUsers.value.length;
   } catch (e) {
     Notifier.messageError((e as Error).message);
   }
 };
 
-const handleRemoveUser = async (row: GroupUserDto & { removing?: boolean }) => {
-  if (!selectedGroup.value?.id || !row.userId) return;
+const handleRemoveUser = async (row: DeptUserDto & { removing?: boolean }) => {
+  if (!selectedDept.value?.id || !row.userId) return;
   await Notifier.messageConfirm(`确定要移除用户【${row.name}】吗？`);
   try {
     row.removing = true;
-    await groupApi.removeUser(selectedGroup.value.id, row.userId);
+    await deptApi.removeUser(selectedDept.value.id, row.userId);
     Notifier.messageSuccess('移除成功');
-    await loadGroupUsers(selectedGroup.value.id);
-    groupUserCounts.value[selectedGroup.value.id] = groupUsers.value.length;
+    await loadDeptUsers(selectedDept.value.id);
+    deptUserCounts.value[selectedDept.value.id] = deptUsers.value.length;
   } catch (e) {
     Notifier.messageError((e as Error).message);
   } finally {
@@ -362,5 +362,5 @@ watch(showAddUserDialog, (val) => {
   }
 });
 
-onMounted(queryGroups);
+onMounted(queryDepts);
 </script>

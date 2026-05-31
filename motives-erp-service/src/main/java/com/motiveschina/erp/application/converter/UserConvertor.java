@@ -1,11 +1,11 @@
 package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.UserDto;
-import com.motiveschina.erp.application.model.vo.GroupVo;
-import com.motiveschina.erp.domain.sys.user.Group;
-import com.motiveschina.erp.domain.sys.user.GroupRepository;
-import com.motiveschina.erp.domain.sys.user.UserGroup;
-import com.motiveschina.erp.domain.sys.user.UserGroupRepository;
+import com.motiveschina.erp.application.model.vo.DeptVo;
+import com.motiveschina.erp.domain.sys.user.Dept;
+import com.motiveschina.erp.domain.sys.user.DeptRepository;
+import com.motiveschina.erp.domain.sys.user.UserDept;
+import com.motiveschina.erp.domain.sys.user.UserDeptRepository;
 import com.motiveschina.erp.domain.sys.user.DingDept;
 import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
 import com.motiveschina.erp.domain.sys.user.User;
@@ -34,8 +34,8 @@ public class UserConvertor {
     private final UserRepository userRepository;
     private final UserRoleRepository userRoleRepository;
     private final PurchaseResponsibilityRepository purchaseResponsibilityRepository;
-    private final UserGroupRepository userGroupRepository;
-    private final GroupRepository groupRepository;
+    private final UserDeptRepository userDeptRepository;
+    private final DeptRepository deptRepository;
     private final ModelMapper modelMapper;
 
     public Optional<UserDto> toDto(String userid) {
@@ -46,22 +46,22 @@ public class UserConvertor {
     public UserDto toDto(User user) {
         if (user == null) return null;
         var dept = dingDeptRepository.findByDeptId(user.getDingDeptId());
-        var userDepts = userGroupRepository.findByUserId(user.getId());
+        var userDepts = userDeptRepository.findByUserId(user.getId());
 
-        var groups = userDepts.stream()
-            .map(UserGroup::getGroupId)
-            .map(groupRepository::findById)
+        var depts = userDepts.stream()
+            .map(UserDept::getDeptId)
+            .map(deptRepository::findById)
             .filter(Optional::isPresent)
             .map(Optional::get)
-            .map(this::toGroupVo)
+            .map(this::toDeptVo)
             .collect(Collectors.toList());
 
-        var groupIds = userDepts.stream()
-            .map(UserGroup::getGroupId)
+        var deptIds = userDepts.stream()
+            .map(UserDept::getDeptId)
             .collect(Collectors.toList());
 
-        var groupNames = groups.stream()
-            .map(GroupVo::getName)
+        var deptNames = depts.stream()
+            .map(DeptVo::getName)
             .collect(Collectors.joining(", "));
 
         return new UserDto()
@@ -79,12 +79,12 @@ public class UserConvertor {
             .setLastLoginTime(user.getLastLoginTime())
             .setRoleIds(userRoleRepository.findByUserId(user.getId()).stream().map(UserRole::getRoleId).toList())
             .setPurchasePositionIds(purchaseResponsibilityRepository.findByUserId(user.getId()).stream().map(PurchaseResponsibility::getPositionId).toList())
-            .setGroupIds(groupIds)
-            .setGroups(groups)
-            .setGroupNames(groupNames);
+            .setDeptIds(deptIds)
+            .setDepts(depts)
+            .setDeptNames(deptNames);
     }
 
-    private GroupVo toGroupVo(Group entity) {
-        return modelMapper.map(entity, GroupVo.class);
+    private DeptVo toDeptVo(Dept entity) {
+        return modelMapper.map(entity, DeptVo.class);
     }
 }

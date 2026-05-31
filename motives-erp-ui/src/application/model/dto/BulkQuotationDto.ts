@@ -23,6 +23,6 @@ export interface BulkQuotationDto {
   currency?: string;
   isReturn?: boolean;
   incoterms?: string;
-  groupCode?: string;
-  groupName?: string;
+  deptCode?: string;
+  deptName?: string;
 }

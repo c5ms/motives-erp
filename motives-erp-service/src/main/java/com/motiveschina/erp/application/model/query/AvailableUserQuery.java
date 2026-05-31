@@ -8,9 +8,9 @@ import lombok.Data;
 @Schema(description = "可添加用户查询")
 public class AvailableUserQuery {
 
-    @NotNull(message = "组ID不能为空")
-    @Schema(description = "组ID")
-    private Long groupId;
+    @NotNull(message = "部门ID不能为空")
+    @Schema(description = "部门ID")
+    private Long deptId;
 
     @Schema(description = "搜索关键词（姓名/工号/手机号）")
     private String keyword;

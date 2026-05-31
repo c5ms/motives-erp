@@ -25,7 +25,7 @@ export const SystemPages = {
   ForwarderMgr: 'ForwarderMgr',
   GarmentInvoiceCounterpartMgr: 'GarmentInvoiceCounterpartMgr',
   GarmentStockMgr: 'GarmentStockMgr',
-  GroupMgr: 'GroupMgr',
+  DeptMgr: 'DeptMgr',
   InvoiceMatchRequestMgr: 'InvoiceMatchRequestMgr',
   InvoiceMgr: 'InvoiceMgr',
   LogisticsAcceptanceMgr: 'LogisticsAcceptanceMgr',

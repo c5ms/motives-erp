@@ -114,24 +114,6 @@
             </el-descriptions-item>
           </el-descriptions>
 
-          <el-descriptions :column="2" border title="部门层级信息">
-            <el-descriptions-item label="1级部门" label-width="8em">
-              {{ (userEditor.data as any).level1Dept || '-' }}
-            </el-descriptions-item>
-            <el-descriptions-item label="2级部门" label-width="8em">
-              {{ (userEditor.data as any).level2Dept || '-' }}
-            </el-descriptions-item>
-            <el-descriptions-item label="3级部门" label-width="8em">
-              {{ (userEditor.data as any).level3Dept || '-' }}
-            </el-descriptions-item>
-            <el-descriptions-item label="部门主管" label-width="8em">
-              {{ (userEditor.data as any).deptManager || '-' }}
-            </el-descriptions-item>
-            <el-descriptions-item label="直属主管" label-width="8em">
-              {{ (userEditor.data as any).directSupervisor || '-' }}
-            </el-descriptions-item>
-          </el-descriptions>
-
           <app-panel title="角色授权" :icon="Document">
             <template #buttons>
               <template v-if="!rolesEditing">
