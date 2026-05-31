@@ -5,7 +5,7 @@ import type { GroupDto } from '@/application/model/dto/GroupDto.ts';
 import { Permission } from '@/framework/util/Security.ts';
 import { getMetaContent, setMetaContent } from '@/framework/util/MetaTag.ts';
 
-const APP_GROUP_CODE_META_NAME = 'app-group-code';
+const APP_DEPT_CODE_META_NAME = 'app-dept-code';
 const anonymousUser: AuthedUserDto = {
   id: -1,
   nick: '匿名用户',
@@ -14,18 +14,18 @@ const anonymousUser: AuthedUserDto = {
   anonymous: true,
 };
 
-function getGroupCode(): string | null {
-  return getMetaContent(APP_GROUP_CODE_META_NAME);
+function getDeptCode(): string | null {
+  return getMetaContent(APP_DEPT_CODE_META_NAME);
 }
 
-function setGroupCode(code: string): void {
-  setMetaContent(APP_GROUP_CODE_META_NAME, code);
+function setDeptCode(code: string): void {
+  setMetaContent(APP_DEPT_CODE_META_NAME, code);
 }
 
 export class AuthStore  {
   public user: AuthedUserDto = anonymousUser;
-  public groupCode: string | null = null;
-  public groupScope: string[] = [];
+  public deptCode: string | null = null;
+  public deptScope: string[] = [];
   public groupList: GroupDto[] = [];
   public isLoading = false;
 
@@ -54,7 +54,7 @@ export class AuthStore  {
   }
 
   get displayGroupName() {
-    const currentGroup = this.groupList.find(g => g.deptCode === this.groupCode);
+    const currentGroup = this.groupList.find(g => g.deptCode === this.deptCode);
     return currentGroup?.name || '未知组织';
   }
 
@@ -71,27 +71,27 @@ export class AuthStore  {
       this.startLoading();
       this.user = await authApi.current();
       await this.loadGroupList();
-      this.initGroupCode();
+      this.initDeptCode();
     } finally {
       this.finishLoading();
     }
   }
 
-  initGroupCode() {
-    const storedGroupCode = getGroupCode();
-    const backendGroupCode = this.user.groupCode ?? null;
+  initDeptCode() {
+    const storedDeptCode = getDeptCode();
+    const backendDeptCode = this.user.deptCode ?? null;
 
-    this.groupScope = this.user.groupScope ?? [];
+    this.deptScope = this.user.deptScope ?? [];
 
-    if (backendGroupCode && this.groupScope.includes(backendGroupCode)) {
-      this.groupCode = backendGroupCode;
-      setGroupCode(backendGroupCode);
-    } else if (storedGroupCode && this.groupScope.includes(storedGroupCode)) {
-      this.groupCode = storedGroupCode;
+    if (backendDeptCode && this.deptScope.includes(backendDeptCode)) {
+      this.deptCode = backendDeptCode;
+      setDeptCode(backendDeptCode);
+    } else if (storedDeptCode && this.deptScope.includes(storedDeptCode)) {
+      this.deptCode = storedDeptCode;
     } else {
-      this.groupCode = this.groupScope.length > 0 ? this.groupScope[0] : null;
-      if (this.groupCode !== null) {
-        setGroupCode(this.groupCode);
+      this.deptCode = this.deptScope.length > 0 ? this.deptScope[0] : null;
+      if (this.deptCode !== null) {
+        setDeptCode(this.deptCode);
       }
     }
   }
@@ -104,12 +104,12 @@ export class AuthStore  {
     }
   }
 
-  async switchGroup(groupCode: string) {
+  async switchGroup(deptCode: string) {
     try {
       this.startLoading();
-      await authApi.switchGroup(groupCode);
-      this.groupCode = groupCode;
-      setGroupCode(groupCode);
+      await authApi.switchGroup(deptCode);
+      this.deptCode = deptCode;
+      setDeptCode(deptCode);
     } finally {
       this.finishLoading();
     }
@@ -129,10 +129,10 @@ export class AuthStore  {
       this.startLoading();
       await authApi.logout();
       this.user = anonymousUser;
-      this.groupCode = null;
-      this.groupScope = [];
+      this.deptCode = null;
+      this.deptScope = [];
       this.groupList = [];
-      setGroupCode('');
+      setDeptCode('');
     } finally {
       this.finishLoading();
     }

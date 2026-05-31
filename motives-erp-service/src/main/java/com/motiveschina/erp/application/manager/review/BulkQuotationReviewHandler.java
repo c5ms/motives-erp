@@ -71,7 +71,7 @@ public class BulkQuotationReviewHandler implements ReviewHandler<BulkQuotation> 
     public List<FormComponentValueVo> toDingForm(BulkQuotation quotation) {
         List<FormComponentValueVo> formValues = new ArrayList<>();
         formValues.add(DingClient.buildTextComponent(quotation.getNo() != null ? quotation.getNo().toString() : "", "系统报价编号"));
-        Long currentDeptId = groupRepository.findByDeptCode(ServiceUtils.getCurrentUser().getGroupCode())
+        Long currentDeptId = groupRepository.findByDeptCode(ServiceUtils.getCurrentUser().getDeptCode())
             .map(Group::getDingDeptId)
             .orElse(null);
         formValues.add(DingClient.buildMultiSelectComponent(List.of(String.valueOf(currentDeptId)), "审批部门"));

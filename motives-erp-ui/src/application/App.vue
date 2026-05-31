@@ -41,10 +41,10 @@
                         v-for="group in auth.groupList"
                         :key="group.deptCode"
                         :command="group.deptCode"
-                        :disabled="group.deptCode === auth.groupCode"
+                        :disabled="group.deptCode === auth.deptCode"
                       >
                         {{ group.name }}
-                        <el-tag v-if="group.deptCode === auth.groupCode" size="small" type="success" class="ml-1">当前</el-tag>
+                        <el-tag v-if="group.deptCode === auth.deptCode" size="small" type="success" class="ml-1">当前</el-tag>
                       </el-dropdown-item>
                     </el-dropdown-menu>
                   </template>
@@ -105,8 +105,8 @@ const handleLogout = async () => {
   window.location.reload();
 };
 
-const handleSwitchGroup = async (groupCode: string) => {
-  await auth.switchGroup(groupCode);
+const handleSwitchGroup = async (deptCode: string) => {
+  await auth.switchGroup(deptCode);
   notifier.messageSuccess('系统组织架构已切换');
 };
 

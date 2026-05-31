@@ -6,8 +6,8 @@ import com.motiveschina.erp.domain.sys.user.DingDept;
 import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
 import com.motiveschina.erp.domain.sys.user.DingUser;
 import com.motiveschina.erp.domain.sys.user.DingUserRepository;
-import com.motiveschina.erp.domain.sys.user.UserPurchaseResponsibility;
-import com.motiveschina.erp.domain.sys.user.UserPurchaseResponsibilityRepository;
+import com.motiveschina.erp.domain.sys.position.UserPurchaseResponsibility;
+import com.motiveschina.erp.domain.sys.position.UserPurchaseResponsibilityRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -59,16 +59,16 @@ public class AuthConverter {
                 .setId(-1L)
                 .setNick("匿名用户")
                 .setPermissions(userDetails.getPermissions())
-                .setGroupCode(userDetails.getGroupCode())
-                .setGroupScope(userDetails.getGroupScope())
+                .setDeptCode(userDetails.getDeptCode())
+                .setDeptScope(userDetails.getDeptScope())
                 .setAnonymous(true);
         }
 
         var user = dingUserRepository.require(userDetails.getId());
         var dto = this.toAuthedUserDto(user);
         dto.setPermissions(userDetails.getPermissions());
-        dto.setGroupCode(userDetails.getGroupCode());
-        dto.setGroupScope(userDetails.getGroupScope());
+        dto.setDeptCode(userDetails.getDeptCode());
+        dto.setDeptScope(userDetails.getDeptScope());
         dto.setAnonymous(false);
         return dto;
     }

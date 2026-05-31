@@ -10,13 +10,13 @@ import com.motiveschina.erp.application.infra.ErpAuthentication;
 import com.motiveschina.erp.application.model.dto.GroupDto;
 import com.motiveschina.erp.application.service.support.DingUserSyncer;
 import com.motiveschina.erp.domain.sys.user.*;
-import com.motiveschina.erp.domain.sys.user.RoleRepository;
-import com.motiveschina.erp.domain.sys.user.UserRole;
-import com.motiveschina.erp.domain.sys.user.UserRoleRepository;
-import com.motiveschina.erp.domain.sys.user.PurchasePosition;
-import com.motiveschina.erp.domain.sys.user.PurchasePositionRepository;
-import com.motiveschina.erp.domain.sys.user.UserPurchaseResponsibility;
-import com.motiveschina.erp.domain.sys.user.UserPurchaseResponsibilityRepository;
+import com.motiveschina.erp.domain.sys.permission.RoleRepository;
+import com.motiveschina.erp.domain.sys.permission.UserRole;
+import com.motiveschina.erp.domain.sys.permission.UserRoleRepository;
+import com.motiveschina.erp.domain.sys.position.PurchasePosition;
+import com.motiveschina.erp.domain.sys.position.PurchasePositionRepository;
+import com.motiveschina.erp.domain.sys.position.UserPurchaseResponsibility;
+import com.motiveschina.erp.domain.sys.position.UserPurchaseResponsibilityRepository;
 import com.motiveschina.erp.framework.core.Permission;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -90,7 +90,7 @@ public class AuthService {
      * 2. 加载目标组
      * 3. 重新定义身份上下文
      */
-    public GroupDto switchGroup(String groupCode) {
+    public GroupDto switchGroup(String deptCode) {
         // 1. 加载当前钉钉用户
         var currentUser = Optional.ofNullable(SecurityContextHolder.getContext().getAuthentication())
             .map(Authentication::getDetails)
@@ -100,7 +100,7 @@ public class AuthService {
         var dingUser = currentUser.getDingUser();
 
         // 2. 加载目标组
-        var targetGroup = groupRepository.findByDeptCode(groupCode)
+        var targetGroup = groupRepository.findByDeptCode(deptCode)
             .orElseThrow(() -> new IllegalArgumentException("组不存在"));
 
         // 3. 重新定义身份上下文
@@ -163,8 +163,8 @@ public class AuthService {
         var currentUser = CurrentUser.builder()
             .dingUser(dingUser)
             .isBizer(false)
-            .groupCode(group.getDeptCode())
-            .groupScope(dataScope)
+            .deptCode(group.getDeptCode())
+            .deptScope(dataScope)
             .isAnonymous(false)
             .isAdmin(isAdmin)
             .build();
