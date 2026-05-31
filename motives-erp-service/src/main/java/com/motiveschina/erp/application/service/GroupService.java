@@ -5,7 +5,7 @@ import com.motiveschina.erp.application.model.dto.GroupDto;
 import com.motiveschina.erp.application.model.query.GroupQuery;
 import com.motiveschina.erp.domain.sys.user.Group;
 import com.motiveschina.erp.domain.sys.user.GroupRepository;
-import com.motiveschina.erp.domain.sys.user.UserDeptRepository;
+import com.motiveschina.erp.domain.sys.user.UserGroupRepository;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import com.motiveschina.erp.framework.core.Specifications;
 import lombok.RequiredArgsConstructor;
@@ -24,7 +24,7 @@ public class GroupService {
 
     private final GroupRepository groupRepository;
     private final GroupConverter groupConverter;
-    private final UserDeptRepository userDeptRepository;
+    private final UserGroupRepository userGroupRepository;
 
     @Transactional(rollbackFor = Exception.class)
     public GroupDto save(GroupDto dto) {
@@ -55,7 +55,7 @@ public class GroupService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var entity = groupRepository.require(id);
-        userDeptRepository.deleteByGroupId(id);
+        userGroupRepository.deleteByGroupId(id);
         groupRepository.delete(entity);
     }
 

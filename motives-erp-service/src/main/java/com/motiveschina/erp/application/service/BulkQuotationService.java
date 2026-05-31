@@ -55,7 +55,7 @@ public class BulkQuotationService {
         if (entity.isNew()) {
             entity.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_BULK_QUOTATION));
             entity.setStatus(BulkQuotationStatus.DRAFT);
-            entity.setDeptCode(currentUser.getDeptCode());
+            entity.setGroupCode(currentUser.getDeptCode());
         }
         entity.calculateGp();
         quotationRepository.save(entity);
@@ -111,7 +111,7 @@ public class BulkQuotationService {
             .and(StringUtils.isNotBlank(query.getSeason()), (r, q, b) -> b.like(r.get(BulkQuotation.Fields.season), "%" + query.getSeason() + "%"))
             .and(StringUtils.isNotBlank(query.getProductName()), (r, q, b) -> b.like(r.get(BulkQuotation.Fields.productName), "%" + query.getProductName() + "%"))
             .and(Objects.nonNull(query.getStatus()), (r, q, b) -> b.equal(r.get(BulkQuotation.Fields.status), query.getStatus()))
-            .and(!deptScope.isEmpty(), (r, q, b) -> r.get(BulkQuotation.Fields.deptCode).in(deptScope))
+            .and(!deptScope.isEmpty(), (r, q, b) -> r.get(BulkQuotation.Fields.groupCode).in(deptScope))
             .getSpec();
 
         return quotationRepository.findAll(spec, pageable).map(quotationConverter::toDto);

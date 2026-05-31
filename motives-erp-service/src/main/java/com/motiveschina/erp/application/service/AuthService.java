@@ -10,13 +10,6 @@ import com.motiveschina.erp.application.infra.ErpAuthentication;
 import com.motiveschina.erp.application.model.dto.GroupDto;
 import com.motiveschina.erp.application.service.support.DingUserSyncer;
 import com.motiveschina.erp.domain.sys.user.*;
-import com.motiveschina.erp.domain.sys.permission.RoleRepository;
-import com.motiveschina.erp.domain.sys.permission.UserRole;
-import com.motiveschina.erp.domain.sys.permission.UserRoleRepository;
-import com.motiveschina.erp.domain.sys.position.PurchasePosition;
-import com.motiveschina.erp.domain.sys.position.PurchasePositionRepository;
-import com.motiveschina.erp.domain.sys.position.UserPurchaseResponsibility;
-import com.motiveschina.erp.domain.sys.position.UserPurchaseResponsibilityRepository;
 import com.motiveschina.erp.framework.core.Permission;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -47,7 +40,7 @@ public class AuthService {
     private final UserPurchaseResponsibilityRepository userPurchaseResponsibilityRepository;
     private final AppProperties appProperties;
     private final DingUserSyncer dingUserSyncer;
-    private final UserDeptRepository userDeptRepository;
+    private final UserGroupRepository userGroupRepository;
     private final GroupRepository groupRepository;
     private final GroupConverter groupConverter;
 
@@ -113,7 +106,7 @@ public class AuthService {
      * 列出用户可选择的组
      */
     public List<GroupDto> listGroups(Long userId) {
-        return userDeptRepository.findGroupsByUserId(userId)
+        return userGroupRepository.findGroupsByUserId(userId)
             .stream()
             .map(groupConverter::toAuthDto)
             .toList();
@@ -260,7 +253,7 @@ public class AuthService {
      * 规则：按照授权顺序（ID排序），取第一个有效的组
      */
     private Group loadDefaultGroup(Long userId) {
-        var userDepts = userDeptRepository.findByUserId(userId);
+        var userDepts = userGroupRepository.findByUserId(userId);
         AssertionUtils.must(!userDepts.isEmpty(), "用户未分配组，请联系管理员");
 
         var groupId = userDepts.get(0).getGroupId();
@@ -271,13 +264,13 @@ public class AuthService {
      * 加载用户身份范围（批量查询）
      */
     private Set<String> loadIdentityScope(Long userId) {
-        var userDepts = userDeptRepository.findByUserId(userId);
+        var userDepts = userGroupRepository.findByUserId(userId);
         if (userDepts.isEmpty()) {
             return Collections.emptySet();
         }
 
         var groupIds = userDepts.stream()
-            .map(UserDept::getGroupId)
+            .map(UserGroup::getGroupId)
             .toList();
 
         return groupRepository.findAllById(groupIds).stream()

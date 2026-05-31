@@ -124,7 +124,7 @@ import ConsigneeType from '@/application/model/enums/ConsigneeType.ts';
 import BookingProgress from '@/application/model/enums/BookingProgress.ts';
 import ContainerMode from '@/application/model/enums/ContainerMode.ts';
 import CollaboratorAccountStatus from '@/application/model/enums/CollaboratorAccountStatus.ts';
-import DeptType from '@/application/model/enums/DeptType.ts';
+import GroupType from '@/application/model/enums/GroupType.ts';
 
 export default {
   MaterialStockType: Dictionary.fromObject(MaterialStockType),
@@ -251,5 +251,5 @@ export default {
   BuyerType: Dictionary.fromObject(BuyerType),
   ConsigneeType: Dictionary.fromObject(ConsigneeType),
   CollaboratorAccountStatus: Dictionary.fromObject(CollaboratorAccountStatus),
-  DeptType: Dictionary.fromObject(DeptType),
+  GroupType: Dictionary.fromObject(GroupType),
 };

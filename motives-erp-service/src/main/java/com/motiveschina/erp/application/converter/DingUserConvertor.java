@@ -4,8 +4,8 @@ import com.motiveschina.erp.application.model.dto.DingUserDto;
 import com.motiveschina.erp.application.model.vo.GroupVo;
 import com.motiveschina.erp.domain.sys.user.Group;
 import com.motiveschina.erp.domain.sys.user.GroupRepository;
-import com.motiveschina.erp.domain.sys.user.UserDept;
-import com.motiveschina.erp.domain.sys.user.UserDeptRepository;
+import com.motiveschina.erp.domain.sys.user.UserGroup;
+import com.motiveschina.erp.domain.sys.user.UserGroupRepository;
 import com.motiveschina.erp.domain.sys.user.DingDept;
 import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
 import com.motiveschina.erp.domain.sys.user.DingUser;
@@ -34,7 +34,7 @@ public class DingUserConvertor {
     private final DingUserRepository dingUserRepository;
     private final UserRoleRepository userRoleRepository;
     private final UserPurchaseResponsibilityRepository userPurchaseResponsibilityRepository;
-    private final UserDeptRepository userDeptRepository;
+    private final UserGroupRepository userGroupRepository;
     private final GroupRepository groupRepository;
     private final ModelMapper modelMapper;
 
@@ -46,10 +46,10 @@ public class DingUserConvertor {
     public DingUserDto toDto(DingUser dingUser) {
         if (dingUser == null) return null;
         var dept = dingDeptRepository.findByDeptId(dingUser.getDeptId());
-        var userDepts = userDeptRepository.findByUserId(dingUser.getId());
+        var userDepts = userGroupRepository.findByUserId(dingUser.getId());
 
         var groups = userDepts.stream()
-            .map(UserDept::getGroupId)
+            .map(UserGroup::getGroupId)
             .map(groupRepository::findById)
             .filter(Optional::isPresent)
             .map(Optional::get)
@@ -57,7 +57,7 @@ public class DingUserConvertor {
             .collect(Collectors.toList());
 
         var groupIds = userDepts.stream()
-            .map(UserDept::getGroupId)
+            .map(UserGroup::getGroupId)
             .collect(Collectors.toList());
 
         var groupNames = groups.stream()

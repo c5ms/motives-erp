@@ -35,6 +35,7 @@ import MaterialRequestMgr from "@/application/view/manager/MaterialRequestMgr.vu
 import PurchaseOrderMgr from "@/application/view/manager/PurchaseOrderMgr.vue";
 import DingUserMgr from "@/application/view/manager/DingUserMgr.vue";
 import UserDeptMgr from "@/application/view/manager/UserDeptMgr.vue";
+import GroupMgr from "@/application/view/manager/GroupMgr.vue";
 import RoleMgr from "@/application/view/manager/RoleMgr.vue";
 import PurchasePositionMgr from "@/application/view/manager/PurchasePositionMgr.vue";
 import PurchaseRoleAuthMgr from "@/application/view/manager/PurchaseRoleAuthMgr.vue";
@@ -99,6 +100,7 @@ export default createApplication({
       children: [
         {label: "用户管理", name: SystemPages.DeptMgr, component: DingUserMgr, permission: permissions.Dept},
         {label: "用户组织架构授权", name: SystemPages.UserDeptMgr, component: UserDeptMgr, permission: permissions.UserDept},
+        {label: "用户组", name: SystemPages.GroupMgr, component: GroupMgr, permission: permissions.Group},
         {label: "角色", name: SystemPages.RoleMgr, component: RoleMgr, permission: permissions.Role},
         {label: "采购岗位", name: SystemPages.PurchasePositionMgr, component: PurchasePositionMgr, permission: permissions.PurchasePosition},
         {label: "采购岗位授权", name: SystemPages.PurchaseRoleAuthMgr, component: PurchaseRoleAuthMgr, permission: permissions.PurchaseRoleAuth},

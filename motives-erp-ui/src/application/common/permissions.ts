@@ -6,6 +6,7 @@ export default {
   Dept: Permission.of('组织架构', 'Dept', '查询'),
   SystemDept: Permission.of('系统内组织架构', 'SystemDept', '查询'),
   UserDept: Permission.of('用户组织架构授权', 'UserDept', '查询'),
+  Group: Permission.of('用户组', 'Group', '查询'),
   Role: Permission.of('角色', 'Role', '查询'),
   PurchasePosition: Permission.of('采购岗位', 'PurchasePosition', '查询'),
   PurchaseRoleAuth: Permission.of('采购岗位授权', 'PurchaseRoleAuth', '查询'),

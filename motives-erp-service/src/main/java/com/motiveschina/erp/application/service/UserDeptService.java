@@ -2,8 +2,8 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.converter.UserDeptConverter;
 import com.motiveschina.erp.application.model.dto.UserDeptDto;
-import com.motiveschina.erp.domain.sys.user.UserDept;
-import com.motiveschina.erp.domain.sys.user.UserDeptRepository;
+import com.motiveschina.erp.domain.sys.user.UserGroup;
+import com.motiveschina.erp.domain.sys.user.UserGroupRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,7 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class UserDeptService {
 
-    private final UserDeptRepository userDeptRepository;
+    private final UserGroupRepository userGroupRepository;
     private final UserDeptConverter userDeptConverter;
 
     @Transactional(rollbackFor = Exception.class)
@@ -30,31 +30,31 @@ public class UserDeptService {
         var userId = dto.getUserId();
         var groupIds = dto.getGroupIds();
 
-        userDeptRepository.deleteByUserId(userId);
+        userGroupRepository.deleteByUserId(userId);
 
         if (groupIds == null || groupIds.isEmpty()) {
             return null;
         }
 
         for (var groupId : groupIds) {
-            var entity = new UserDept();
+            var entity = new UserGroup();
             entity.setUserId(userId);
             entity.setGroupId(groupId);
-            userDeptRepository.save(entity);
+            userGroupRepository.save(entity);
         }
 
-        var entities = userDeptRepository.findByUserId(userId);
+        var entities = userGroupRepository.findByUserId(userId);
         return userDeptConverter.toDto(entities);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long userId) {
-        userDeptRepository.deleteByUserId(userId);
+        userGroupRepository.deleteByUserId(userId);
     }
 
     @Transactional(readOnly = true)
     public UserDeptDto getByUserId(Long userId) {
-        var entities = userDeptRepository.findByUserId(userId);
+        var entities = userGroupRepository.findByUserId(userId);
         if (entities.isEmpty()) return null;
         return userDeptConverter.toDto(entities);
     }

@@ -4,7 +4,7 @@ import com.motiveschina.erp.application.model.dto.UserDeptDto;
 import com.motiveschina.erp.application.model.vo.GroupVo;
 import com.motiveschina.erp.domain.sys.user.Group;
 import com.motiveschina.erp.domain.sys.user.GroupRepository;
-import com.motiveschina.erp.domain.sys.user.UserDept;
+import com.motiveschina.erp.domain.sys.user.UserGroup;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
@@ -19,16 +19,16 @@ public class UserDeptConverter {
     private final ModelMapper modelMapper;
     private final GroupRepository groupRepository;
 
-    public UserDeptDto toDto(List<UserDept> entities) {
+    public UserDeptDto toDto(List<UserGroup> entities) {
         if (entities == null || entities.isEmpty()) return null;
 
         var dto = new UserDeptDto();
         dto.setUserId(entities.get(0).getUserId());
         dto.setGroupIds(entities.stream()
-            .map(UserDept::getGroupId)
+            .map(UserGroup::getGroupId)
             .toList());
         dto.setGroups(entities.stream()
-            .map(UserDept::getGroupId)
+            .map(UserGroup::getGroupId)
             .map(this::toGroupVo)
             .filter(java.util.Objects::nonNull)
             .toList());

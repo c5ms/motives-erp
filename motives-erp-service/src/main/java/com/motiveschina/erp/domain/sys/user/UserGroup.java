@@ -17,7 +17,7 @@ import lombok.experimental.FieldNameConstants;
 @Getter
 @Setter
 @FieldNameConstants
-public class UserDept extends AbstractDomainRoot {
+public class UserGroup extends AbstractDomainRoot {
 
     /**
      * 用户ID（DingUser.id）
