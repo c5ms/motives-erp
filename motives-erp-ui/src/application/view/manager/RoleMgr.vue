@@ -32,11 +32,11 @@
         </el-table>
       </app-panel>
 
-      <div class="grow flex flex-col gap-2">
+      <div class="grow flex flex-col gap-2 sticky top-0">
         <el-empty v-if="!selectedRole && !editingInfo" description="请选择角色以查看详情" />
 
         <template v-if="selectedRole || editingInfo">
-          <app-panel :icon="Document" title="角色基本信息">
+          <app-panel :icon="Document" title="角色基本信息"  >
             <template #buttons>
               <template v-if="!editingInfo">
                 <el-button :icon="Edit" type="primary" size="small" @click="startEditInfo">编辑</el-button>
@@ -79,6 +79,7 @@
                 :data="menuTree"
                 :tree-props="{ children: 'children' }"
                 :default-expand-all="true"
+                :row-class-name="getMenuRowClass"
                 border
                 height="100%"
                 row-key="id"
@@ -93,6 +94,12 @@
                     <app-tag v-else-if="row.type === 'MENU'" type="success">菜单</app-tag>
                     <app-tag v-else-if="row.type === 'BUTTON'" type="warning">按钮</app-tag>
                     <span v-else>-</span>
+                  </template>
+                </el-table-column>
+                <el-table-column label="已授权" width="80" align="center">
+                  <template #default="{ row }">
+                    <app-tag v-if="isMenuAuthorized(row.id)" type="success">已授权</app-tag>
+                    <span v-else class="text-gray-400">未授权</span>
                   </template>
                 </el-table-column>
                 <el-table-column label="状态" width="70" prop="status" align="center">
@@ -321,6 +328,15 @@ const setMenuSelection = () => {
   });
 };
 
+const isMenuAuthorized = (menuId: number | undefined) => {
+  if (!menuId) return false;
+  return roleMenus.value.some(m => m.id === menuId);
+};
+
+const getMenuRowClass = ({ row }: { row: MenuDto }) => {
+  return isMenuAuthorized(row.id) ? '' : 'row-unauthorized';
+};
+
 const loadRoleUsers = async (roleId: number) => {
   try {
     loadingUsers.value = true;
@@ -495,3 +511,10 @@ const saveMenus = async () => {
 
 onMounted(queryRoles);
 </script>
+
+<style scoped>
+.row-unauthorized {
+  color: #9ca3af;
+  opacity: 0.6;
+}
+</style>
