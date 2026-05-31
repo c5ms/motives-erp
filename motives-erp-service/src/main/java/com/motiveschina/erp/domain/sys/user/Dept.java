@@ -11,14 +11,14 @@ import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
 /**
- * 用户组。
+ * 部门。
  */
 @Entity
-@Table(name = "sys_group")
+@Table(name = "sys_dept")
 @Getter
 @Setter
 @FieldNameConstants
-public class Group extends AbstractDomainRoot {
+public class Dept extends AbstractDomainRoot {
 
     /**
      * 部门编号
@@ -27,7 +27,7 @@ public class Group extends AbstractDomainRoot {
     private String deptCode;
 
     /**
-     * 组名称
+     * 部门名称
      */
     @Column(name = "name", length = 100, nullable = false)
     private String name;
@@ -51,9 +51,9 @@ public class Group extends AbstractDomainRoot {
     private Boolean active = true;
 
     /**
-     * 组类型
+     * 部门类型
      */
     @Column(name = "type", length = 20)
     @Enumerated(EnumType.STRING)
-    private GroupType type;
+    private DeptType type;
 }
