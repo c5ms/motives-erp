@@ -4,7 +4,6 @@ import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
 import type { BulkShipmentItemDto } from '@/application/model/dto/BulkShipmentItemDto.ts';
 import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
-import type { LogisticsAcceptanceDto } from '@/application/model/dto/LogisticsAcceptanceDto.ts';
 import type { ExportOrderDto } from '@/application/model/dto/ExportOrderDto.ts';
 import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
 import type { ProductionScheduleDto } from '@/application/model/dto/ProductionScheduleDto.ts';
@@ -43,8 +42,6 @@ export interface BulkShipmentDto {
   productionScheduleId?: number;
   exportOrderId?: number;
   exportOrder?: Partial<ExportOrderDto>;
-  logisticsAcceptanceId?: number;
-  logisticsAcceptance?: Partial<LogisticsAcceptanceDto>;
   deliveryOrderId?: number;
   productionSchedule?: Partial<ProductionScheduleDto>;
   shipQuantity?: number;

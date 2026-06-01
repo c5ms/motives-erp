@@ -43,7 +43,7 @@
           <el-table-column label="客户" prop="customerVo.shortName" width="95" />
           <el-table-column label="买方" prop="buyer.shortName" width="95" :formatter="appGridFormatter.onEmpty('-')" />
           <el-table-column label="卖方" prop="seller.shortName" width="95" :formatter="appGridFormatter.onEmpty('-')" />
-          <el-table-column label="订舱编号" prop="logisticsAcceptanceVo.no" width="120" />
+          <el-table-column label="订舱编号" prop="shipmentOrderVo.bookingVo.no" width="120" />
           <el-table-column label="报关编号" prop="customsAcceptanceNo" width="120" :formatter="appGridFormatter.onEmpty('-')" />
           <el-table-column label="业务模式" prop="businessMode" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.BusinessMode)" />
           <el-table-column label="货物类型" prop="deliveryType" width="85" align="center" :formatter="appGridFormatter.dict(SysDictionary.DeliveryType)" />

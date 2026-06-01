@@ -109,7 +109,6 @@ import logisticsSettlementApi from "@/application/api/logisticsSettlementApi"
 import type { LogisticsSettlementDto } from "@/application/model/dto/LogisticsSettlementDto"
 import type { LogisticsSettlementQuery } from "@/application/model/query/LogisticsSettlementQuery"
 import LogisticsSettlementEdit from '@/application/view/domain/settlement/LogisticsSettlementEdit.vue'
-import LogisticsAcceptanceSelectWindow from '@/application/view/support/select/LogisticsAcceptanceSelectWindow.vue'
 import CompanySelect from '@/application/view/support/select/CompanySelect.vue'
 import ForwarderSelectV2 from '@/application/view/support/select/ForwarderSelectV2.vue'
 import AppDictSelect from '@/framework/component/AppDictSelect.vue';

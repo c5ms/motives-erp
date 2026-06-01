@@ -388,57 +388,61 @@ const handleCreatePaymentRequest = async () => {
             <div class="text-gray-500 text-sm">基本信息</div>
             <div class="text-sm">
               <span class="text-gray-400">订舱编号：</span>
-              {{ detail.data?.logisticsAcceptance?.no ?? '-' }}
+              {{ detail.data?.shipmentOrder?.bookingVo?.no ?? '-' }}
             </div>
             <div class="text-sm">
               <span class="text-gray-400">货物类型：</span>
-              {{ detail.data?.logisticsAcceptance?.goodType === 'BULK' ? '大货' : detail.data?.logisticsAcceptance?.goodType === 'MATERIAL' ? '物料' : '-' }}
-            </div>
-            <div class="text-sm">
-              <span class="text-gray-400">报关模式：</span>
-              <app-dict-render :dictionary="SysDictionary.CustomsType" :value="detail.data?.logisticsAcceptance?.customsType" />
+              <app-dict-render :dictionary="SysDictionary.DeliveryType" :value="detail.data?.shipmentOrder?.bookingVo?.goodType" />
             </div>
             <div class="text-sm">
               <span class="text-gray-400">状态：</span>
-              <app-dict-render :dictionary="SysDictionary.LogisticsAcceptanceStatus" :value="detail.data?.logisticsAcceptance?.status" />
-            </div>
-          </div>
-          <div class="space-y-2">
-            <div class="text-gray-500 text-sm">业务方信息</div>
-            <div class="text-sm">
-              <span class="text-gray-400">买方：</span>
-              {{ detail.data?.logisticsAcceptance?.buyer?.shortName }}
-            </div>
-            <div class="text-sm">
-              <span class="text-gray-400">卖方：</span>
-              {{ detail.data?.logisticsAcceptance?.seller?.shortName }}
-            </div>
-          </div>
-          <div class="space-y-2">
-            <div class="text-gray-500 text-sm">货物汇总</div>
-            <div class="text-sm">
-              <span class="text-gray-400">总毛重：</span>
-              {{ detail.data?.logisticsAcceptance?.totalGrossWeight ? detail.data.logisticsAcceptance.totalGrossWeight + ' KG' : '-' }}
-            </div>
-            <div class="text-sm">
-              <span class="text-gray-400">总净重：</span>
-              {{ detail.data?.logisticsAcceptance?.totalNetWeight ? detail.data.logisticsAcceptance.totalNetWeight + ' KG' : '-' }}
-            </div>
-            <div class="text-sm">
-              <span class="text-gray-400">总箱数：</span>
-              {{ detail.data?.logisticsAcceptance?.totalCarton ?? '-' }}
-            </div>
-            <div class="text-sm">
-              <span class="text-gray-400">总体积：</span>
-              {{ detail.data?.logisticsAcceptance?.totalVolume ? detail.data.logisticsAcceptance.totalVolume + ' CBM' : '-' }}
-            </div>
-            <div class="text-sm">
-              <span class="text-gray-400">总价值：</span>
-              {{ utils.formatter.money(detail.data?.logisticsAcceptance?.totalValue) }}
+              <app-dict-render :dictionary="SysDictionary.ShipmentBookingStatus" :value="detail.data?.shipmentOrder?.bookingVo?.status" />
             </div>
           </div>
           <div class="space-y-2">
             <div class="text-gray-500 text-sm">运输信息</div>
+            <div class="text-sm">
+              <span class="text-gray-400">装运港：</span>
+              {{ detail.data?.shipmentOrder?.bookingVo?.portOfLoading ?? '-' }}
+            </div>
+            <div class="text-sm">
+              <span class="text-gray-400">目的港：</span>
+              {{ detail.data?.shipmentOrder?.bookingVo?.portOfDestination ?? '-' }}
+            </div>
+            <div class="text-sm">
+              <span class="text-gray-400">运输方式：</span>
+              <app-dict-render :dictionary="SysDictionary.TransportType" :value="detail.data?.shipmentOrder?.bookingVo?.transportType" />
+            </div>
+            <div class="text-sm">
+              <span class="text-gray-400">箱型：</span>
+              {{ detail.data?.shipmentOrder?.bookingVo?.containerType ?? '-' }}
+            </div>
+            <div class="text-sm">
+              <span class="text-gray-400">箱量：</span>
+              {{ detail.data?.shipmentOrder?.bookingVo?.containerQuantity ?? '-' }}
+            </div>
+          </div>
+          <div class="space-y-2">
+            <div class="text-gray-500 text-sm">进仓信息</div>
+            <div class="text-sm">
+              <span class="text-gray-400">到仓日期：</span>
+              {{ detail.data?.shipmentOrder?.bookingVo?.warehouseDate ?? '-' }}
+            </div>
+            <div class="text-sm">
+              <span class="text-gray-400">进仓编号：</span>
+              {{ detail.data?.shipmentOrder?.bookingVo?.warehouseNo ?? '-' }}
+            </div>
+            <div class="text-sm">
+              <span class="text-gray-400">进仓地址：</span>
+              {{ detail.data?.shipmentOrder?.bookingVo?.warehouseAddress ?? '-' }}
+            </div>
+          </div>
+          <div class="space-y-2">
+            <div class="text-gray-500 text-sm">客户信息</div>
+            <div class="text-sm">
+              <span class="text-gray-400">客户：</span>
+              {{ detail.data?.shipmentOrder?.bookingVo?.customerShortName ?? '-' }}
+            </div>
           </div>
         </div>
       </app-panel>

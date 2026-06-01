@@ -1,6 +1,5 @@
 import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
-import type { LogisticsAcceptanceDto } from '@/application/model/dto/LogisticsAcceptanceDto.ts';
 import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto.ts';
 
 export interface ExportOrderDto {
@@ -36,7 +35,6 @@ export interface ExportOrderDto {
   remark?: string;
   invoiceNo?: string;
   deliveryOrderId?: number;
-  logisticsAcceptanceVo?: Partial<LogisticsAcceptanceDto>;
   customsAcceptanceId?: number;
   customsAcceptanceNo?: string;
   status?: string;

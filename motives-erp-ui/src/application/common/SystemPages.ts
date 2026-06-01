@@ -29,7 +29,7 @@ export const SystemPages = {
   DeptMgr: 'DeptMgr',
   InvoiceMatchRequestMgr: 'InvoiceMatchRequestMgr',
   InvoiceMgr: 'InvoiceMgr',
-  LogisticsAcceptanceMgr: 'LogisticsAcceptanceMgr',
+  
   LogisticsBillRequestMgr: 'LogisticsBillRequestMgr',
   LogisticsSettlementMgr: 'LogisticsSettlementMgr',
   MaterialBatchMgr: 'MaterialBatchMgr',

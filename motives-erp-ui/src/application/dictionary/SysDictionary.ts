@@ -24,7 +24,7 @@ import BulkMaterialProgress from '@/application/model/enums/BulkMaterialProgress
 import ProductionContractStatus from '@/application/model/enums/ProductionContractStatus.ts';
 import BulkShipmentStatus from '@/application/model/enums/BulkShipmentStatus.ts';
 import BulkShipmentMaterialRemainStatus from '@/application/model/enums/BulkShipmentMaterialRemainStatus.ts';
-import LogisticsAcceptanceStatus from '@/application/model/enums/LogisticsAcceptanceStatus.ts';
+
 import ExportOrderStatus from '@/application/model/enums/ExportOrderStatus.ts';
 import ShipmentOrderStatus from '@/application/model/enums/ShipmentOrderStatus.ts';
 import ShipmentBookingStatus from '@/application/model/enums/ShipmentBookingStatus.ts';
@@ -157,7 +157,7 @@ export default {
   ProductionContractStatus: Dictionary.fromObject(ProductionContractStatus),
   BulkShipmentStatus: Dictionary.fromObject(BulkShipmentStatus),
   BulkShipmentMaterialRemainStatus: Dictionary.fromObject(BulkShipmentMaterialRemainStatus),
-  LogisticsAcceptanceStatus: Dictionary.fromObject(LogisticsAcceptanceStatus),
+  
   ExportOrderStatus: Dictionary.fromObject(ExportOrderStatus),
   ShipmentOrderStatus: Dictionary.fromObject(ShipmentOrderStatus),
   ShipmentBookingStatus: Dictionary.fromObject(ShipmentBookingStatus),

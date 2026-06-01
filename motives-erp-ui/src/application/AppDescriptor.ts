@@ -56,7 +56,7 @@ import ReceiptApprovalMgr from "@/application/view/manager/ReceiptApprovalMgr.vu
 import PaymentApprovalMgr from "@/application/view/manager/PaymentApprovalMgr.vue";
 import CostApprovalMgr from "@/application/view/manager/CostApprovalMgr.vue";
 import BulkShipmentMgr from "@/application/view/manager/BulkShipmentMgr.vue";
-import LogisticsAcceptanceMgr from "@/application/view/manager/LogisticsAcceptanceMgr.vue";
+
 import ExportOrderMgr from "@/application/view/manager/ExportOrderMgr.vue";
 import ShipmentOrderMgr from "@/application/view/manager/ShipmentOrderMgr.vue";
 import ShipmentBookingMgr from "@/application/view/manager/ShipmentBookingMgr.vue";
@@ -175,7 +175,6 @@ export default createApplication({
       children: [
         {label: "订舱委托", name: SystemPages.ShipmentBookingMgr, component: ShipmentBookingMgr},
         {label: "出口委托", name: SystemPages.ExportOrderMgr, component: ExportOrderMgr},
-        {label: "物流受理", name: SystemPages.LogisticsAcceptanceMgr, component: LogisticsAcceptanceMgr},
         {label: "加贸手册", name: SystemPages.SasNptsEmlMgr, component: SasNptsEmlMgr},
         {label: "核注清单", name: SystemPages.SasInvtHeadMgr, component: SasInvtHeadMgr},
       ]

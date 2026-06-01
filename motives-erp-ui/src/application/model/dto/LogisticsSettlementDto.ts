@@ -2,8 +2,6 @@ import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
 import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto.ts';
 import type { LogisticsSettlementFeeDto } from '@/application/model/dto/LogisticsSettlementFeeDto.ts';
 import type { ForwarderDto } from '@/application/model/dto/ForwarderDto.ts';
-import type { LogisticsAcceptanceDto } from '@/application/model/dto/LogisticsAcceptanceDto.ts';
-
 export interface LogisticsSettlementDto {
   id?: number;
   version?: number;
@@ -12,7 +10,6 @@ export interface LogisticsSettlementDto {
   no?: string;
   shipmentOrderId?: number;
   shipmentOrder?: Partial<ShipmentOrderDto>;
-  logisticsAcceptance?: Partial<LogisticsAcceptanceDto>;
   payerId?: number;
   payer?: Partial<CompanyDto>;
   payeeId?: number;

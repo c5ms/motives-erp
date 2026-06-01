@@ -3,7 +3,7 @@ import type { LogisticsSettlementDto } from '@/application/model/dto/LogisticsSe
 import type { LogisticsSettlementQuery } from '@/application/model/query/LogisticsSettlementQuery';
 import type { LogisticsSettlementFeeDto } from '@/application/model/dto/LogisticsSettlementFeeDto';
 import type { PageQuery, PageResult } from '@/framework/util/Query';
-import type { LogisticsFeeDto } from '@/application/model/dto/LogisticsFeeDto';
+import type { ShipmentFeeDto } from '@/application/model/dto/ShipmentFeeDto';
 import type { BulkCostDto } from '@/application/model/dto/BulkCostDto.ts';
 
 const logisticsSettlementApi = {
@@ -36,7 +36,7 @@ const logisticsSettlementApi = {
   },
 
   availableFees(settlementId: number) {
-    return client.get<LogisticsFeeDto[]>('logisticsSettlement.availableFees', { settlementId });
+    return client.get<ShipmentFeeDto[]>('logisticsSettlement.availableFees', { settlementId });
   },
 
   addFees(settlementId: number, feeIds: number[]) {

@@ -23,7 +23,7 @@ export default {
   'GarmentStockMgr': () => import("@/application/view/manager/GarmentStockMgr.vue"),
   'InvoiceMatchRequestMgr': () => import("@/application/view/manager/InvoiceMatchRequestMgr.vue"),
   'InvoiceMgr': () => import("@/application/view/manager/InvoiceMgr.vue"),
-  'LogisticsAcceptanceMgr': () => import("@/application/view/manager/LogisticsAcceptanceMgr.vue"),
+  
   'LogisticsBillRequestMgr': () => import("@/application/view/manager/LogisticsBillRequestMgr.vue"),
   'LogisticsSettlementMgr': () => import("@/application/view/manager/LogisticsSettlementMgr.vue"),
   'MaterialBatchMgr': () => import("@/application/view/manager/MaterialBatchMgr.vue"),

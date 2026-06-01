@@ -48,7 +48,7 @@ import logisticsSettlementApi from '@/application/api/logisticsSettlementApi';
 import BizDictionary from '@/application/dictionary/BizDictionary';
 import appGridFormatter from '@/framework/component/AppGridFormatter';
 import Notifier from '@/framework/util/Notifier';
-import type { LogisticsFeeDto } from '@/application/model/dto/LogisticsFeeDto';
+import type { ShipmentFeeDto } from '@/application/model/dto/ShipmentFeeDto';
 
 const props = defineProps<{
   settlementId?: number;
@@ -61,22 +61,22 @@ const emit = defineEmits<{
 }>();
 
 const visible = ref(false);
-const allFees = ref<LogisticsFeeDto[]>([]);
-const displayedFees = ref<LogisticsFeeDto[]>([]);
-const selectedFees = ref<LogisticsFeeDto[]>([]);
+const allFees = ref<ShipmentFeeDto[]>([]);
+const displayedFees = ref<ShipmentFeeDto[]>([]);
+const selectedFees = ref<ShipmentFeeDto[]>([]);
 const tableRef = ref<TableInstance>();
 
 const filterForm = reactive({
   feeType: '' as string,
 });
 
-const sameCurrencyRows = (rows: LogisticsFeeDto[]) => {
+const sameCurrencyRows = (rows: ShipmentFeeDto[]) => {
   const c = props.settlementCurrency;
   if (!c) return rows;
   return rows.filter(row => row.currency === c);
 };
 
-const applyFilter = (rows: LogisticsFeeDto[]) =>
+const applyFilter = (rows: ShipmentFeeDto[]) =>
   rows.filter(row => {
     if (filterForm.feeType && row.feeType !== filterForm.feeType) return false;
     return true;
@@ -121,11 +121,11 @@ const handleOpen = () => {
   loadFees();
 };
 
-const handleSelectionChange = (selection: LogisticsFeeDto[]) => {
+const handleSelectionChange = (selection: ShipmentFeeDto[]) => {
   selectedFees.value = selection;
 };
 
-const handleRowClick = (row: LogisticsFeeDto, _column: unknown, event: MouseEvent) => {
+const handleRowClick = (row: ShipmentFeeDto, _column: unknown, event: MouseEvent) => {
   const el = event.target as HTMLElement | null;
   if (el?.closest('.el-checkbox') || el?.closest('.el-table-column--selection')) return;
   tableRef.value?.toggleRowSelection(row);
