@@ -23,6 +23,9 @@ public class CollaboratorAccountDto {
     @Schema(description = "合作方类型")
     private PartnerType partnerType;
 
+    @Schema(description = "合作方名称")
+    private String partnerName;
+
     @NotBlank(message = "用户名不能为空")
     @Size(max = 100, message = "用户名长度不能超过100个字符")
     @Schema(description = "用户名")

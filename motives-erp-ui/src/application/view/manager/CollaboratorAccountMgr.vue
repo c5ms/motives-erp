@@ -16,7 +16,7 @@
           <app-dict-select v-model="accountGridParams.query.partnerType" :dictionary="SysDictionary.PartnerType" placeholder="全部" clearable />
         </app-grid-param>
         <app-grid-param label="状态">
-          <app-dict-select v-model="accountGridParams.query.status" :dictionary="SysDictionary.CollaboratorAccountStatus" placeholder="全部" />
+          <app-dict-select v-model="accountGridParams.query.status" :dictionary="SysDictionary.CollaboratorAccountStatus" placeholder="全部" clearable />
         </app-grid-param>
       </template>
       <template #title>
@@ -28,16 +28,21 @@
       </template>
       <template #data>
         <el-table :data="accountGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
-          <el-table-column label="用户名" prop="username" width="150" :formatter="appGridFormatter.link(handleEditAccount)" />
           <el-table-column label="合作方名称" prop="partnerName" width="200" />
+          <el-table-column label="状态" prop="status" align="center" width="100">
+            <template #default="{ row }">
+              <app-tag v-if="row.status === CollaboratorAccountStatus.ENABLED.name" type="success">启用</app-tag>
+              <app-tag v-else type="danger">禁用</app-tag>
+            </template>
+          </el-table-column>
           <el-table-column label="合作方类型" prop="partnerType" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.PartnerType)" />
-          <el-table-column label="状态" prop="status" align="center" width="90" :formatter="appGridFormatter.dict(SysDictionary.CollaboratorAccountStatus)" />
+          <el-table-column label="用户名" prop="username" width="150" :formatter="appGridFormatter.link(handleEditAccount)" />
           <el-table-column label="创建时间" prop="createdAt" width="180" />
           <el-table-column label="操作" v-slot="{ row }" align="center" fixed="right" width="130">
             <el-button-group>
-              <el-button v-if="CollaboratorAccountService.canEnable(row)" :icon="CircleCheck" @click="handleEnable(row)"></el-button>
-              <el-button v-if="CollaboratorAccountService.canDisable(row)" :icon="CircleClose" @click="handleDisable(row)"></el-button>
-              <el-button :disabled="!CollaboratorAccountService.canDelete(row)" :icon="Delete" @click="deleteAccount(row)"></el-button>
+              <el-button v-if="CollaboratorAccountService.canEnable(row)" :icon="CircleCheck" title="启用" @click="handleEnable(row)"></el-button>
+              <el-button v-if="CollaboratorAccountService.canDisable(row)" :icon="CircleClose" title="禁用" @click="handleDisable(row)"></el-button>
+              <el-button :disabled="!CollaboratorAccountService.canDelete(row)" :icon="Delete" title="删除" @click="deleteAccount(row)"></el-button>
             </el-button-group>
           </el-table-column>
         </el-table>
@@ -69,11 +74,11 @@
                   <el-form-item :rules="[{ required: true, message: '用户名必填' }]" label="用户名" prop="username">
                     <el-input v-model.trim="accountEditor.data.username" clearable maxlength="50" />
                   </el-form-item>
-                  <el-form-item :rules="[{ required: true, message: '密码必填' }, { min: 6, message: '密码至少6位' }]" label="密码" prop="password">
-                    <el-input v-model="createPassword" clearable maxlength="50" show-password type="password" />
+                  <el-form-item label="密码">
+                    <el-input v-model="createPassword" clearable maxlength="50" placeholder="至少6位" show-password type="password" />
                   </el-form-item>
-                  <el-form-item :rules="[{ required: true, message: '确认密码必填' }, { validator: validateConfirmPassword }]" label="确认密码" prop="confirmPassword">
-                    <el-input v-model="confirmPassword" clearable maxlength="50" show-password type="password" />
+                  <el-form-item label="确认密码">
+                    <el-input v-model="confirmPassword" clearable maxlength="50" placeholder="与密码一致" show-password type="password" />
                   </el-form-item>
                 </template>
                 <template v-else>
@@ -87,7 +92,8 @@
                     <app-dict-select :model-value="accountEditor.data.partnerType" :dictionary="SysDictionary.PartnerType" disabled />
                   </el-form-item>
                   <el-form-item label="状态">
-                    <app-dict-select :model-value="accountEditor.data.status" :dictionary="SysDictionary.CollaboratorAccountStatus" disabled />
+                    <app-tag v-if="accountEditor.data.status === CollaboratorAccountStatus.ENABLED.name" type="success">启用</app-tag>
+                    <app-tag v-else type="danger">禁用</app-tag>
                   </el-form-item>
                   <el-form-item label="重置密码">
                     <el-input v-model="resetPassword" clearable maxlength="50" placeholder="填写则重置密码" show-password type="password" />
@@ -118,6 +124,7 @@ import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import AppGridParam from '@/framework/component/AppGridParam.vue';
 import AppEditorWindow from '@/framework/component/AppEditorWindow.vue';
 import AppEditorView from '@/framework/component/AppEditorView.vue';
+import AppTag from '@/framework/component/AppTag.vue';
 import useDataGridParams from '@/framework/util/useDataGridParams.ts';
 import CollaboratorAccountService from '@/application/service/CollaboratorAccountService.ts';
 import AppDictSelect from '@/framework/component/AppDictSelect.vue';
@@ -132,19 +139,11 @@ import type { SupplierDto } from '@/application/model/dto/SupplierDto';
 const accountForm = useTemplateRef<FormInstance>('accountForm');
 const accountEditor = useDataEditor<CollaboratorAccountDto>();
 const accountGrid = useDataGrid<CollaboratorAccountDto>();
-const accountGridParams = useDataGridParams<CollaboratorAccountQuery>({});
+const accountGridParams = useDataGridParams<CollaboratorAccountQuery>({ status: CollaboratorAccountStatus.ENABLED.name });
 
 const createPassword = ref('');
 const confirmPassword = ref('');
 const resetPassword = ref('');
-
-const validateConfirmPassword = (rule: unknown, value: string, callback: (error?: Error) => void) => {
-  if (value !== createPassword.value) {
-    callback(new Error('两次输入的密码不一致'));
-  } else {
-    callback();
-  }
-};
 
 const queryAccount = async (reset: boolean = false) => {
   try {
@@ -254,6 +253,24 @@ const handleSupplierSelect = (supplier: SupplierDto | null) => {
 
 const saveAccount = async () => {
   await accountForm.value?.validate();
+  if (!accountEditor.data.id) {
+    if (!createPassword.value) {
+      Notifier.messageError('密码必填');
+      return;
+    }
+    if (createPassword.value.length < 6) {
+      Notifier.messageError('密码至少6位');
+      return;
+    }
+    if (!confirmPassword.value) {
+      Notifier.messageError('确认密码必填');
+      return;
+    }
+    if (createPassword.value !== confirmPassword.value) {
+      Notifier.messageError('两次输入的密码不一致');
+      return;
+    }
+  }
   try {
     accountEditor.startWriting();
     if (!accountEditor.data.id) {

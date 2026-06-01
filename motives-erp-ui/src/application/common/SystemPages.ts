@@ -1,6 +1,7 @@
 export const SystemPages = {
   AmoebaConsolidatedCostReport: 'AmoebaConsolidatedCostReport',
   BizDictMgr: 'BizDictMgr',
+  CollaboratorAccountMgr: 'CollaboratorAccountMgr',
   BudgetApprovalMgr: 'BudgetApprovalMgr',
   BulkBomMgr: 'BulkBomMgr',
   BulkBudgetMgr: 'BulkBudgetMgr',

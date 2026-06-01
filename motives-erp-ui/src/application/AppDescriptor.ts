@@ -86,6 +86,7 @@ import PurchaseTestingFeeReport from "@/application/view/manager/PurchaseTesting
 import TariffRateMgr from "@/application/view/manager/TariffRateMgr.vue";
 import PurchaseSampleApplicationMgr from "@/application/view/manager/PurchaseSampleApplicationMgr.vue";
 import MenuMgr from "@/application/view/manager/MenuMgr.vue";
+import CollaboratorAccountMgr from "@/application/view/manager/CollaboratorAccountMgr.vue";
 import permissions from '@/application/common/permissions.ts';
 
 export default createApplication({
@@ -116,6 +117,7 @@ export default createApplication({
         {label: "汇率", name: SystemPages.ExchangeRateMgr, component: ExchangeRateMgr, permission: permissions.ExchangeRate},
         {label: "利润率", name: SystemPages.ProfitRateMgr, component: ProfitRateMgr, permission: permissions.ProfitRate},
         {label: "业务字典", name: SystemPages.BizDictMgr, component: BizDictMgr, permission: permissions.BizDict},
+        {label: "协同账号", name: SystemPages.CollaboratorAccountMgr, component: CollaboratorAccountMgr},
         {label: "系统文件", name: SystemPages.SysFileMgr, component: SysFileMgr, permission: permissions.SysFile},
       ]
     },
