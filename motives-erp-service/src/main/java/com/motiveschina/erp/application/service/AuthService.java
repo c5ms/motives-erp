@@ -24,7 +24,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.context.request.RequestContextHolder;
 
 import java.lang.reflect.Field;
 import java.util.*;
@@ -123,8 +122,9 @@ public class AuthService {
     /**
      * 登出：清除身份上下文
      */
-    public void logout() {
+    public void logout(HttpServletRequest request, HttpServletResponse response) {
         SecurityContextHolder.clearContext();
+        securityContextRepository.saveContext(SecurityContextHolder.getContext(), request,response);
     }
 
     /**
