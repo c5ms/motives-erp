@@ -139,7 +139,7 @@ public class ExportOrder extends AbstractDomainRoot {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
-    private ExportOrderStatus status = ExportOrderStatus.DRAFT;
+    private ExportOrderStatus status = ExportOrderStatus.PENDING;
 
 
 
@@ -211,21 +211,15 @@ public class ExportOrder extends AbstractDomainRoot {
     }
 
     public boolean canDelete() {
-        return this.status == ExportOrderStatus.DRAFT;
+        return !this.status.isCompleted();
     }
 
-    public void submit() {
-        AssertionUtils.must(this.status == ExportOrderStatus.DRAFT, "仅草稿可提交");
-        this.status = ExportOrderStatus.SUBMITTED;
-    }
-
-    public void revoke() {
-        AssertionUtils.must(this.status == ExportOrderStatus.SUBMITTED, "仅已提交可撤销");
-        this.status = ExportOrderStatus.DRAFT;
+    public boolean canEditWarehouseFields() {
+        return this.status.isPending();
     }
 
     public void complete() {
-        AssertionUtils.must(this.status == ExportOrderStatus.SUBMITTED, "仅已提交可完成");
+        AssertionUtils.must(this.status.isPending(), "仅待处理可完成");
         this.status = ExportOrderStatus.COMPLETED;
     }
 
@@ -255,5 +249,13 @@ public class ExportOrder extends AbstractDomainRoot {
 
         // 其他场景不设置业务模式（无法归类）
         this.businessMode = null;
+    }
+
+    public boolean isPending() {
+        return this.status.isPending();
+    }
+
+    public boolean isCompleted() {
+        return this.status.isCompleted();
     }
 }

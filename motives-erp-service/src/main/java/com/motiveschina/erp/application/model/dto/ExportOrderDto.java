@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.ShipmentOrderVo;
@@ -123,4 +124,8 @@ public class ExportOrderDto {
 
     @Schema(description = "状态")
     private ExportOrderStatus status;
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY, value = "$action")
+    @Schema(description = "操作权限", accessMode = Schema.AccessMode.READ_ONLY)
+    private Object action;
 }

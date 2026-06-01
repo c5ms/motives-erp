@@ -131,7 +131,7 @@ public class LedgerManager {
     private boolean isExportOrderSubmitted(Long exportOrderId) {
         if (exportOrderId == null) return false;
         var exportOrder = shipmentOrderRepository.findById(exportOrderId);
-        return exportOrder.isPresent() && exportOrder.get().getStatus() == ExportOrderStatus.SUBMITTED;
+        return exportOrder.isPresent() && exportOrder.get().getStatus() == ExportOrderStatus.PENDING;
     }
 
     /**
@@ -170,7 +170,7 @@ public class LedgerManager {
      */
     public void createIntercompanyLedgerForExportOrder(ExportOrder exportOrder) {
         AssertionUtils.mustNotNull(exportOrder, "出口单不能为空");
-        AssertionUtils.must(exportOrder.getStatus() == ExportOrderStatus.SUBMITTED, "出口单状态必须为已提交");
+        AssertionUtils.must(exportOrder.getStatus() == ExportOrderStatus.PENDING, "出口单状态必须为待处理");
         AssertionUtils.must(exportOrder.getGoodType() == GoodType.MATERIAL, "货物类型必须为物料");
         AssertionUtils.must(exportOrder.getBusinessMode() == BusinessMode.MATERIAL_EXPORT_FOR_PRODUCTION, "业务模式必须为国外生产物料出口");
 

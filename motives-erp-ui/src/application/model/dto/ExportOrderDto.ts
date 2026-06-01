@@ -40,4 +40,9 @@ export interface ExportOrderDto {
   status?: string;
   shipmentOrderId?: number;
   shipmentOrderVo?: Partial<ShipmentOrderDto>;
+  $action?: {
+    delete?: boolean;
+    complete?: boolean;
+    editWarehouseFields?: boolean;
+  };
 }

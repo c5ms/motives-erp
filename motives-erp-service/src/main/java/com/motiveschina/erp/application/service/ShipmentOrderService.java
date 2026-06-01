@@ -419,7 +419,7 @@ public class ShipmentOrderService {
         var exportOrder = new ExportOrder();
         exportOrder.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_SHIPMENT_ORDER));
         exportOrder.setGoodType(shipmentOrder.getGoodType());
-        exportOrder.setStatus(ExportOrderStatus.SUBMITTED);
+        exportOrder.setStatus(ExportOrderStatus.PENDING);
         exportOrder.setShipmentOrder(shipmentOrder);
         exportOrder.setCustomer(shipmentOrder.getBuyerCustomer());
         exportOrder.setSeller(shipmentOrder.getCompany());

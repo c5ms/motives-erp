@@ -59,16 +59,8 @@ const exportOrderApi = {
     return client.post<ExportOrderDto>(`exportOrder.removeMaterial?orderId=${orderId}&materialShipmentId=${materialShipmentId}`);
   },
 
-  submit(orderId: number) {
-    return client.post<ExportOrderDto>(`exportOrder.submit?orderId=${orderId}`);
-  },
-
   delete(orderId: number) {
     return client.post<void>(`exportOrder.delete?orderId=${orderId}`);
-  },
-
-  revoke(orderId: number) {
-    return client.post<ExportOrderDto>(`exportOrder.revoke?orderId=${orderId}`);
   },
 
   updateActualPackingNo(orderId: number, actualPackingNo?: string) {

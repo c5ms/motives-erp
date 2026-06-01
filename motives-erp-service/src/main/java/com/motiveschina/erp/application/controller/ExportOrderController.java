@@ -62,29 +62,17 @@ public class ExportOrderController {
         return exportOrderService.addBulks(orderId, bulkShipmentIds);
     }
 
-    @Operation(summary = "从出口单移除走货计划")
+@Operation(summary = "从出口单移除走货计划")
     @PostMapping("exportOrder.removeBulk")
     public ExportOrderDto removeBulk(@Parameter(description = "出口单ID") @RequestParam Long orderId,
-                                         @Parameter(description = "走货计划ID") @RequestParam Long bulkShipmentId) {
+                                          @Parameter(description = "走货计划ID") @RequestParam Long bulkShipmentId) {
         return exportOrderService.removeBulk(orderId, bulkShipmentId);
     }
 
-    @Operation(summary = "提交出口单（草稿→待受理）")
-    @PostMapping("exportOrder.submit")
-    public ExportOrderDto submit(@Parameter(description = "出口单ID") @RequestParam Long orderId) {
-        return exportOrderService.submit(orderId);
-    }
-
-    @Operation(summary = "删除出口单（仅草稿可删）")
+    @Operation(summary = "删除出口单（已完成不可删除）")
     @PostMapping("exportOrder.delete")
     public void delete(@Parameter(description = "出口单ID") @RequestParam Long orderId) {
         exportOrderService.delete(orderId);
-    }
-
-    @Operation(summary = "撤销出口单（待受理→草稿）")
-    @PostMapping("exportOrder.revoke")
-    public ExportOrderDto revoke(@Parameter(description = "出口单ID") @RequestParam Long orderId) {
-        return exportOrderService.revoke(orderId);
     }
 
     @Operation(summary = "出口单下的大货列表（走货计划明细）")

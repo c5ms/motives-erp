@@ -104,57 +104,23 @@ public class ExportOrderService {
     @Transactional(rollbackFor = Exception.class)
     public ExportOrderDto save(ExportOrderDto dto) {
         var order = shipmentOrderRepository.require(dto.getId());
-        AssertionUtils.must(order.getStatus() == ExportOrderStatus.DRAFT, "仅草稿可修改");
+        AssertionUtils.must(order.canEditWarehouseFields(), "只有待处理可编辑受理信息");
 
         order.setCustomsDate(dto.getCustomsDate());
         order.setCustomMaster(dto.getCustomMaster());
         order.setIeCustom(dto.getIeCustom());
         order.setDepartureCountry(dto.getDepartureCountry());
         order.setDestinationCountry(dto.getDestinationCountry());
-        order.setTotalGrossWeight(dto.getTotalGrossWeight());
-        order.setTotalNetWeight(dto.getTotalNetWeight());
-        order.setTotalCarton(dto.getTotalCarton());
-        order.setTotalVolume(dto.getTotalVolume());
         order.setRemark(dto.getRemark());
-        order.setIncoterms(dto.getIncoterms());
-        order.setSeller(dto.getSellerId() != null ? companyRepository.require(dto.getSellerId()) : null);
-        order.setBuyer(dto.getBuyerId() != null ? companyRepository.require(dto.getBuyerId()) : null);
-        order.determineBusinessMode();
 
         var saved = shipmentOrderRepository.save(order);
         return shipmentOrderConverter.toDto(saved);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ExportOrderDto submit(Long orderId) {
-        var order = shipmentOrderRepository.require(orderId);
-        AssertionUtils.must(order.getStatus() == ExportOrderStatus.DRAFT, "仅草稿可提交");
-
-        validateRequiredFieldsBeforeSubmit(order);
-        validateSellerConsistencyBeforeSubmit(order);
-
-        order.submit();
-
-        var bulkShipments = bulkShipmentRepository.findByExportOrderId(order.getId());
-        var materialShipments = materialShipmentRepository.findByExportOrderId(order.getId());
-        priceCalculator.recalculateAllPricesForExportOrder(order, bulkShipments, materialShipments);
-        bulkShipmentRepository.saveAll(bulkShipments);
-        materialShipmentRepository.saveAll(materialShipments);
-
-        // 同步更新出货单的出口进展
-        var shipmentOrder = order.getShipmentOrder();
-        if (shipmentOrder != null) {
-            shipmentOrder.updateExportProgress(ExportProgress.PROCESSING);
-            exportShipmentOrderRepository.save(shipmentOrder);
-        }
-
-        return shipmentOrderConverter.toDto(shipmentOrderRepository.save(order));
-    }
-
-    @Transactional(rollbackFor = Exception.class)
     public void delete(Long orderId) {
         var order = shipmentOrderRepository.require(orderId);
-        AssertionUtils.must(order.canDelete(), "仅草稿可删除");
+        AssertionUtils.must(order.canDelete(), "已完成不可删除");
 
         // 同步更新出货单的出口进展
         var shipmentOrder = order.getShipmentOrder();
@@ -185,33 +151,9 @@ public class ExportOrderService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ExportOrderDto revoke(Long orderId) {
-        var order = shipmentOrderRepository.require(orderId);
-        AssertionUtils.must(order.getStatus() == ExportOrderStatus.SUBMITTED, "仅已提交状态可撤销");
-
-        // 1. 撤销利润账
-        profitManager.revokeProfitLedgers(order);
-
-        // 2. 撤销内部交易台账（物料出口场景）
-        if (order.getGoodType() == GoodType.MATERIAL) {
-            ledgerManager.deleteIntercompanyLedgerForExportOrder(order);
-        }
-
-        order.revoke();
-
-        // 同步更新出货单的出口进展
-        var shipmentOrder = order.getShipmentOrder();
-        if (shipmentOrder != null) {
-            shipmentOrder.updateExportProgress(ExportProgress.PROCESSING);
-            exportShipmentOrderRepository.save(shipmentOrder);
-        }
-
-        return shipmentOrderConverter.toDto(shipmentOrderRepository.save(order));
-    }
-
-    @Transactional(rollbackFor = Exception.class)
     public ExportOrderDto addBulks(Long orderId, List<Long> bulkShipmentIds) {
         var order = shipmentOrderRepository.require(orderId);
+        AssertionUtils.must(order.isPending(), "只有待处理可添加走货计划");
         var requiredIncoterms = getRequiredIncotermsForOrder(orderId);
         var requiredCompanyId = getRequiredCompanyIdForOrder(orderId);
         var bulkShipments = bulkShipmentRepository.findAllById(bulkShipmentIds);
@@ -373,7 +315,7 @@ public class ExportOrderService {
     @Transactional(rollbackFor = Exception.class)
     public ExportOrderDto addMaterials(Long orderId, List<Long> materialBatchIds) {
         var order = shipmentOrderRepository.require(orderId);
-        AssertionUtils.must(order.getStatus() == ExportOrderStatus.DRAFT, "仅草稿可添加物料");
+        AssertionUtils.must(order.isPending(), "只有待处理可添加物料");
         AssertionUtils.must(order.getGoodType() == GoodType.MATERIAL, "仅物料类型委托可添加采购物料");
         var requiredCompanyId = getRequiredCompanyIdForOrder(orderId);
         var materialBatches = materialBatchRepository.findAllById(materialBatchIds);
@@ -497,42 +439,7 @@ public class ExportOrderService {
         return shipmentOrderConverter.toDto(order);
     }
 
-    private void validateRequiredFieldsBeforeSubmit(ExportOrder exportOrder) {
-        // 规则：提交时必须关联出货单
-        AssertionUtils.must(exportOrder.getShipmentOrder() != null, "提交时必须关联出货单");
-    }
-
-    private void validateSellerConsistencyBeforeSubmit(ExportOrder exportOrder) {
-        var seller = exportOrder.getSeller();
-
-        if (exportOrder.getGoodType() == GoodType.BULK) {
-            var bulkShipments = bulkShipmentRepository.findByExportOrderId(exportOrder.getId());
-            for (var ship : bulkShipments) {
-                var contract = ship.getProductionSchedule().getContract();
-                var contractCompany = contract.getCompany();
-                if (!Objects.equals(seller.getId(), contractCompany.getId())) {
-                    AssertionUtils.must(false,
-                        "卖方必须与加工合同往来账户一致。卖方：" + seller.getName() +
-                            "，走货计划[" + ship.getNo() + "]加工合同往来账户：" + contractCompany.getName());
-                }
-            }
-        }
-
-        if (exportOrder.getGoodType() == GoodType.MATERIAL) {
-            var materialShipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId());
-            for (var shipment : materialShipments) {
-                var purchaseOrder = shipment.getPurchaseOrder();
-                var contractCompany = purchaseOrder.getCompany();
-                if (!Objects.equals(seller.getId(), contractCompany.getId())) {
-                    AssertionUtils.must(false,
-                        "卖方必须与物料采购单往来账户一致。卖方：" + seller.getName() +
-                            "，物料出运[" + shipment.getId() + "]采购单往来账户：" + contractCompany.getName());
-                }
-            }
-        }
-    }
-
-    @Transactional(readOnly = true)
+@Transactional(readOnly = true)
     public List<MaterialDto> listCustomsMaterials(Long exportOrderId) {
         var materialShipments = materialShipmentRepository.findByExportOrderId(exportOrderId);
         var materialIds = materialShipments.stream()
@@ -627,7 +534,7 @@ public class ExportOrderService {
     @Transactional(rollbackFor = Exception.class)
     public ExportOrderDto complete(Long orderId) {
         var order = shipmentOrderRepository.require(orderId);
-        AssertionUtils.must(order.getStatus() == ExportOrderStatus.SUBMITTED, "仅已提交状态可完成");
+        AssertionUtils.must(order.isPending(), "只有待处理可完成");
 
         // 1. 创建内部交易台账（国外生产物料出口场景）
         if (order.getGoodType() == GoodType.MATERIAL && order.getBusinessMode() == BusinessMode.MATERIAL_EXPORT_FOR_PRODUCTION) {

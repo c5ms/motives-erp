@@ -3,19 +3,14 @@ package com.motiveschina.erp.domain.shipment.exp;
 import com.motiveschina.erp.framework.core.DomainEnum;
 
 public enum ExportOrderStatus implements DomainEnum {
-    DRAFT,
-    SUBMITTED,
+    PENDING,
     COMPLETED;
 
-    public Boolean isDraft() {
-        return this == DRAFT;
+    public boolean isPending() {
+        return this == PENDING;
     }
 
-    public Boolean isSubmitted() {
-        return this == SUBMITTED;
-    }
-
-    public Boolean isCompleted() {
+    public boolean isCompleted() {
         return this == COMPLETED;
     }
 }

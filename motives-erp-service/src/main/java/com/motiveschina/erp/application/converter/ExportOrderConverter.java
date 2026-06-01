@@ -1,11 +1,13 @@
 package com.motiveschina.erp.application.converter;
 
+import com.motiveschina.erp.application.actions.ExportOrderAction;
 import com.motiveschina.erp.application.model.dto.ExportOrderDto;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.ShipmentOrderVo;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrder;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentBooking;
+import com.motiveschina.erp.framework.core.action.ActionManager;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
@@ -17,6 +19,7 @@ import java.util.Optional;
 public class ExportOrderConverter {
 
     private final ModelMapper modelMapper;
+    private final ActionManager actionManager;
 
     public ExportOrderDto toDto(ExportOrder exportOrder) {
         if (exportOrder == null) return null;
@@ -42,7 +45,8 @@ public class ExportOrderConverter {
             .setSeller(Optional.ofNullable(exportOrder.getSeller()).map(s -> modelMapper.map(s, CompanyVo.class)).orElse(null))
             .setBusinessMode(exportOrder.getBusinessMode())
             .setCustomMaster(exportOrder.getCustomMaster())
-            .setIeCustom(exportOrder.getIeCustom());
+            .setIeCustom(exportOrder.getIeCustom())
+            .setAction(actionManager.getPermission(exportOrder, ExportOrderAction.class));
     }
 
     private ShipmentOrderVo buildShipmentOrderVo(com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder shipmentOrder, ShipmentBooking booking) {

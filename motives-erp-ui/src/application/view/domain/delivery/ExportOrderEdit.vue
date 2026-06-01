@@ -22,85 +22,92 @@
 
     <template #buttons>
       <el-button-group>
-        <el-button :disabled="detail.isEditing || !canSubmit" :icon="Upload" :loading="isSubmitting" type="primary" @click="handleSubmit">提交</el-button>
-        <el-button :disabled="detail.isEditing || !canRevoke" :icon="RefreshLeft" :loading="isRevoking" type="warning" @click="handleRevoke">撤销</el-button>
-        <el-button v-if="canCompleteCustoms" :icon="CircleCheck" :loading="isCompleting" type="success" @click="handleCompleteCustoms">完成报关</el-button>
         <el-button :disabled="!canDelete" :icon="Delete" :loading="isDeleting" type="danger" @click="handleDelete">删除</el-button>
+        <el-button :disabled="!canComplete" :icon="Check" :loading="isCompleting" type="success" @click="handleComplete">完成</el-button>
       </el-button-group>
     </template>
 
     <div class="space-y-1">
-      <app-panel :icon="Document" title="出货单信息">
-        <el-descriptions v-if="detail.data?.shipmentOrderVo" :column="4" border label-width="8em">
-          <el-descriptions-item label="出货单号">{{ detail.data.shipmentOrderVo.no }}</el-descriptions-item>
-          <el-descriptions-item label="状态">
-            <app-dict-render v-if="detail.data.shipmentOrderVo.status" :dictionary="SysDictionary.ShipmentOrderStatus" :value="detail.data.shipmentOrderVo.status" />
-            <span v-else>-</span>
-          </el-descriptions-item>
-          <el-descriptions-item label="发票号">{{ detail.data.shipmentOrderVo.invoiceNo || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="走货船期">{{ detail.data.shipmentOrderVo.deliveryDate || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="卖方">{{ detail.data.shipmentOrderVo.companyShortName || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="买方">{{ getBuyerName(detail.data.shipmentOrderVo) || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="收货方">{{ getConsigneeName(detail.data.shipmentOrderVo) || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="启运港">
-            <app-dict-render v-if="detail.data.shipmentOrderVo.portOfLoading" :dictionary="BizDictionary.Port" :value="detail.data.shipmentOrderVo.portOfLoading" />
-            <span v-else>-</span>
-          </el-descriptions-item>
-          <el-descriptions-item label="目的港">
-            <app-dict-render v-if="detail.data.shipmentOrderVo.portOfDestination" :dictionary="BizDictionary.Port" :value="detail.data.shipmentOrderVo.portOfDestination" />
-            <span v-else>-</span>
-          </el-descriptions-item>
-          <el-descriptions-item label="运输方式">
-            <app-dict-render v-if="detail.data.shipmentOrderVo.transportType" :dictionary="SysDictionary.TransportType" :value="detail.data.shipmentOrderVo.transportType" />
-            <span v-else>-</span>
-          </el-descriptions-item>
-          <el-descriptions-item label="箱型">{{ detail.data.shipmentOrderVo.containerType || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="箱量">{{ detail.data.shipmentOrderVo.containerQuantity ?? '-' }}</el-descriptions-item>
-        </el-descriptions>
-        <div v-else class="text-gray-400 py-4 text-center">未关联出货单</div>
-      </app-panel>
-
-      <app-panel :icon="Document" title="出口信息">
-        <template #buttons>
-          <el-button-group>
-            <el-button v-if="detail.isEditing" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSaveOrder">保存</el-button>
-            <el-button v-if="!detail.isEditing || !canEdit" :icon="Edit" :loading="detail.isWriting" type="primary" @click="detail.startEdit()">编辑</el-button>
-            <el-button v-if="detail.isEditing" :icon="Back" :loading="detail.isWriting" type="primary" @click="handleCancelEdit">取消</el-button>
-          </el-button-group>
-        </template>
-        <el-form ref="requestFormRef" :disabled="formDisabled" :model="detail.data" class="grid grid-cols-4 pr-24" label-width="8em">
-          <el-form-item label="往来账户" prop="sellerId">
-            <company-select v-model="detail.data!.sellerId" />
-          </el-form-item>
-          <el-form-item label="买方" prop="buyerId">
-            <company-select v-model="detail.data!.buyerId" />
-          </el-form-item>
-          <el-form-item label="价格条款" prop="incoterms">
-            <app-dict-select v-model="detail.data!.incoterms" :dictionary="SysDictionary.Incoterms" clearable />
-          </el-form-item>
-          <el-form-item label="申报地海关" prop="customMaster">
-            <app-dict-select v-model="detail.data!.customMaster" :dictionary="BizDictionary.Customs" clearable />
-          </el-form-item>
-          <el-form-item label="进出境海关" prop="ieCustom">
-            <app-dict-select v-model="detail.data!.ieCustom" :dictionary="BizDictionary.Customs" clearable />
-          </el-form-item>
-          <el-form-item label="启运国" prop="departureCountry">
-            <app-dict-select v-model="detail.data!.departureCountry" :dictionary="BizDictionary.Country" clearable />
-          </el-form-item>
-          <el-form-item label="目的国" prop="destinationCountry">
-            <app-dict-select v-model="detail.data!.destinationCountry" :dictionary="BizDictionary.Country" clearable />
-          </el-form-item>
-          <el-form-item label="报关日期" prop="customsDate">
-            <el-date-picker v-model="detail.data!.customsDate" format="YYYY-MM-DD" type="date" value-format="YYYY-MM-DD" />
-          </el-form-item>
-          <el-form-item class="col-span-4" label="备注" prop="remark">
-            <el-input v-model="detail.data!.remark" :rows="2" type="textarea" />
-          </el-form-item>
+      <app-panel :icon="Document" title="出口需求">
+        <el-form class="pr-24" label-width="8em">
+          <div class="grid grid-cols-4">
+            <el-form-item label="货物类型">
+              <app-dict-render :dictionary="SysDictionary.DeliveryType" :value="detail.data?.deliveryType" text />
+            </el-form-item>
+            <el-form-item label="客户">
+              <span>{{ detail.data?.customerVo?.shortName ?? detail.data?.customerVo?.name ?? '-' }}</span>
+            </el-form-item>
+            <el-form-item label="买方">
+              <span>{{ detail.data?.buyer?.shortName ?? '-' }}</span>
+            </el-form-item>
+            <el-form-item label="卖方">
+              <span>{{ detail.data?.seller?.shortName ?? '-' }}</span>
+            </el-form-item>
+          </div>
+          <div class="grid grid-cols-4">
+            <el-form-item label="发票号">
+              <span>{{ detail.data?.invoiceNo ?? '-' }}</span>
+            </el-form-item>
+            <el-form-item label="启运港">
+              <app-dict-render v-if="detail.data?.portOfLoading" :dictionary="BizDictionary.Port" :value="detail.data?.portOfLoading" text />
+              <span v-else>-</span>
+            </el-form-item>
+            <el-form-item label="目的港">
+              <app-dict-render v-if="detail.data?.portOfDestination" :dictionary="BizDictionary.Port" :value="detail.data?.portOfDestination" text />
+              <span v-else>-</span>
+            </el-form-item>
+            <el-form-item label="交付日期">
+              <span>{{ detail.data?.deliveryDate ?? '-' }}</span>
+            </el-form-item>
+          </div>
+          <div class="grid grid-cols-4">
+            <el-form-item label="价格条款">
+              <app-dict-render :dictionary="SysDictionary.Incoterms" :value="detail.data?.incoterms" text />
+            </el-form-item>
+            <el-form-item label="箱型">
+              <span>{{ detail.data?.shipmentOrderVo?.containerType ?? '-' }}</span>
+            </el-form-item>
+            <el-form-item label="箱量">
+              <span>{{ detail.data?.shipmentOrderVo?.containerQuantity ?? '-' }}</span>
+            </el-form-item>
+          </div>
         </el-form>
       </app-panel>
 
-      <export-order-bulks v-if="detail.data?.id && detail.data?.deliveryType === 'BULK'" :can-edit="canEdit" :order="detail.data" :order-id="detail.data.id" @updated="(dto: ExportOrderDto) => detail.merge(dto)" />
-      <export-order-materials v-if="detail.data?.id && detail.data?.deliveryType === 'MATERIAL'" :can-edit="canEdit" :order="detail.data" :order-id="detail.data.id" @updated="(dto: ExportOrderDto) => detail.merge(dto)" />
+      <app-panel :icon="Document" title="受理信息">
+        <template #buttons>
+          <el-button v-if="canEditWarehouseFields && !isEditingWarehouseFields" :icon="Edit" @click="startEditWarehouseFields()">编辑</el-button>
+          <el-button v-if="isEditingWarehouseFields" :icon="Check" :loading="detail.isWriting" type="primary" @click="handleSaveWarehouseFields">保存</el-button>
+          <el-button v-if="isEditingWarehouseFields" :icon="Close" @click="cancelEditWarehouseFields()">取消</el-button>
+        </template>
+        <el-form :model="detail.data" class="pr-24" label-width="8em">
+          <div class="grid grid-cols-4">
+            <el-form-item label="报关日期" prop="customsDate">
+              <el-date-picker v-model="detail.data!.customsDate" type="date" value-format="YYYY-MM-DD" :disabled="!isEditingWarehouseFields" />
+            </el-form-item>
+            <el-form-item label="申报海关" prop="customMaster">
+              <app-dict-select v-model="detail.data!.customMaster" :dictionary="BizDictionary.Customs" clearable :disabled="!isEditingWarehouseFields" />
+            </el-form-item>
+            <el-form-item label="进出境海关" prop="ieCustom">
+              <app-dict-select v-model="detail.data!.ieCustom" :dictionary="BizDictionary.Customs" clearable :disabled="!isEditingWarehouseFields" />
+            </el-form-item>
+            <el-form-item label="启运国" prop="departureCountry">
+              <app-dict-select v-model="detail.data!.departureCountry" :dictionary="BizDictionary.Country" clearable :disabled="!isEditingWarehouseFields" />
+            </el-form-item>
+          </div>
+          <div class="grid grid-cols-4">
+            <el-form-item label="目的国" prop="destinationCountry">
+              <app-dict-select v-model="detail.data!.destinationCountry" :dictionary="BizDictionary.Country" clearable :disabled="!isEditingWarehouseFields" />
+            </el-form-item>
+            <el-form-item class="col-span-3" label="备注" prop="remark">
+              <el-input v-model="detail.data!.remark" :rows="2" type="textarea" :disabled="!isEditingWarehouseFields" />
+            </el-form-item>
+          </div>
+        </el-form>
+      </app-panel>
+
+      <export-order-bulks v-if="detail.data?.id && detail.data?.deliveryType === 'BULK'" :can-edit="canEditWarehouseFields" :order="detail.data" :order-id="detail.data.id" @updated="(dto: ExportOrderDto) => detail.merge(dto)" />
+      <export-order-materials v-if="detail.data?.id && detail.data?.deliveryType === 'MATERIAL'" :can-edit="canEditWarehouseFields" :order="detail.data" :order-id="detail.data.id" @updated="(dto: ExportOrderDto) => detail.merge(dto)" />
 
       <export-order-material-elements v-if="detail.data?.id && detail.data?.deliveryType === 'MATERIAL'" :order="detail.data" @saved="load" />
       <export-order-bulk-customs-info v-if="detail.data?.id && detail.data?.deliveryType === 'BULK'" :order="detail.data" @saved="load" />
@@ -111,16 +118,14 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, onMounted, ref, useTemplateRef } from 'vue';
-import { Back, Check, CircleCheck, Delete, Document, Edit, RefreshLeft, Upload } from '@element-plus/icons-vue';
-import { get } from '@vueuse/core';
-import type { FormInstance } from 'element-plus';
+import { computed, onMounted, ref } from 'vue';
+import { Check, Close, Delete, Document, Edit } from '@element-plus/icons-vue';
 import HeroStat from '@/application/view/common/HeroStat.vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import AppDictSelect from '@/framework/component/AppDictSelect.vue';
+import AppDictRender from '@/framework/component/AppDictRender.vue';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import BizDictionary from '@/application/dictionary/BizDictionary.ts';
-import ExportOrderStatus from '@/application/model/enums/ExportOrderStatus';
 import exportOrderApi from '@/application/api/exportOrderApi.ts';
 import type { ExportOrderDto } from '@/application/model/dto/ExportOrderDto';
 import useDataDetail from '@/framework/util/useDataDetail.ts';
@@ -135,41 +140,18 @@ import ExportOrderDocuments from '@/application/view/domain/delivery/ExportOrder
 import utils from '@/framework/util/Utils.ts';
 import AppPage from '@/framework/layout/AppPage.vue';
 import HeroHeader from '@/application/view/common/HeroHeader.vue';
-import CompanySelect from '@/application/view/support/select/CompanySelect.vue';
-import AppDictRender from '@/framework/component/AppDictRender.vue';
 
 const props = defineProps<{ id: number }>();
 const emits = defineEmits<{ (e: 'deleted'): void; (e: 'back'): void }>();
 
 const detail = useDataDetail<ExportOrderDto>();
-const requestFormRef = useTemplateRef<FormInstance>('requestFormRef');
-const isSubmitting = ref(false);
-const isRevoking = ref(false);
 const isDeleting = ref(false);
 const isCompleting = ref(false);
+const isEditingWarehouseFields = ref(false);
 
-const formDisabled = computed(() => !detail.isEditing);
-
-const canEdit = computed(() => ExportOrderService.canEdit(detail.data));
-const canDelete = computed(() => ExportOrderService.canDelete(detail.data));
-const canSubmit = computed(() => ExportOrderService.canSubmit(detail.data));
-const canRevoke = computed(() => ExportOrderService.canRevoke(detail.data));
-const canCompleteCustoms = computed(() => detail.data?.status === ExportOrderStatus.SUBMITTED.name);
-
-function getBuyerName(vo: any): string {
-  if (!vo) return '';
-  if (vo.buyerType === 'CUSTOMER') return vo.buyerCustomerShortName || '';
-  if (vo.buyerType === 'COMPANY') return vo.buyerCompanyShortName || '';
-  if (vo.buyerType === 'FACTORY') return vo.buyerFactoryName || '';
-  return '';
-}
-
-function getConsigneeName(vo: any): string {
-  if (!vo) return '';
-  if (vo.consigneeType === 'CUSTOMER') return vo.consigneeCustomerShortName || '';
-  if (vo.consigneeType === 'FACTORY') return vo.consigneeFactoryName || '';
-  return '';
-}
+const canDelete = computed(() => !!detail.data?.$action?.delete);
+const canComplete = computed(() => !!detail.data?.$action?.complete);
+const canEditWarehouseFields = computed(() => !!detail.data?.$action?.editWarehouseFields);
 
 async function load() {
   if (!props.id) return;
@@ -186,59 +168,31 @@ function handleBack() {
   emits('back');
 }
 
-function handleCancelEdit() {
-  detail.cancelEdit();
-  get(requestFormRef)?.clearValidate();
+function startEditWarehouseFields() {
+  isEditingWarehouseFields.value = true;
 }
 
-async function handleSaveOrder() {
+function cancelEditWarehouseFields() {
+  isEditingWarehouseFields.value = false;
+  load();
+}
+
+async function handleSaveWarehouseFields() {
   try {
-    await get(requestFormRef)?.validate();
     detail.startWriting();
     const dto = { ...detail.data };
     delete (dto as Record<string, unknown>).bulks;
     const saved = await exportOrderApi.save(dto);
     detail.merge(saved);
-    detail.endEdit();
-    get(requestFormRef)?.clearValidate();
-    notifier.messageSuccess('已保存');
+    isEditingWarehouseFields.value = false;
+    notifier.messageSuccess('保存成功');
   } finally {
     detail.finishWriting();
   }
 }
 
-async function handleSubmit() {
-  if (!props.id || !ExportOrderService.canSubmit(detail.data)) return;
-  try {
-    await notifier.messageConfirm('确认提交该出口单？提交后将变为待受理状态。');
-    isSubmitting.value = true;
-    const saved = await exportOrderApi.submit(props.id);
-    detail.merge(saved);
-    notifier.messageSuccess('已提交');
-  } catch (e) {
-    notifier.messageError((e as Error)?.message || '提交失败');
-  } finally {
-    isSubmitting.value = false;
-  }
-}
-
-async function handleRevoke() {
-  if (!props.id || !ExportOrderService.canRevoke(detail.data)) return;
-  try {
-    await notifier.messageConfirm('确认撤销该出口单？撤销后变为草稿可继续编辑。');
-    isRevoking.value = true;
-    const saved = await exportOrderApi.revoke(props.id);
-    detail.merge(saved);
-    notifier.messageSuccess('已撤销');
-  } catch (e) {
-    notifier.messageError((e as Error)?.message || '撤销失败');
-  } finally {
-    isRevoking.value = false;
-  }
-}
-
 async function handleDelete() {
-  if (!props.id || !ExportOrderService.canDelete(detail.data)) return;
+  if (!props.id || !canDelete.value) return;
   try {
     await notifier.messageConfirm('确认删除该出口单？删除后不可恢复。');
     isDeleting.value = true;
@@ -252,16 +206,16 @@ async function handleDelete() {
   }
 }
 
-async function handleCompleteCustoms() {
-  if (!props.id || !canCompleteCustoms.value) return;
+async function handleComplete() {
+  if (!props.id || !canComplete.value) return;
   try {
-    await notifier.messageConfirm('确认完成报关？完成后将更新报关状态。');
+    await notifier.messageConfirm('确认完成该出口单？完成后将不可编辑。');
     isCompleting.value = true;
     const saved = await exportOrderApi.completeCustoms(props.id);
     detail.merge(saved);
-    notifier.messageSuccess('已完成报关');
+    notifier.messageSuccess('已完成');
   } catch (e) {
-    notifier.messageError((e as Error)?.message || '完成报关失败');
+    notifier.messageError((e as Error)?.message || '完成失败');
   } finally {
     isCompleting.value = false;
   }
