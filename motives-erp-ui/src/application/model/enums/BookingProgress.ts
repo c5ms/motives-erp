@@ -1,6 +1,7 @@
 export default {
   NONE: { name: 'NONE', label: '未订舱', type: 'warning' },
   PENDING: { name: 'PENDING', label: '待订舱', type: 'warning' },
-  BOOKING: { name: 'BOOKING', label: '订舱中', type: 'warning' },
-  BOOKED: { name: 'BOOKED', label: '已订舱', type: 'success' },
+  WAREHOUSE_ARRANGING: { name: 'WAREHOUSE_ARRANGING', label: '待进仓', type: 'warning' },
+  WAREHOUSED: { name: 'WAREHOUSED', label: '已进仓', type: 'success' },
+  COMPLETED: { name: 'COMPLETED', label: '已完成', type: 'success' },
 };

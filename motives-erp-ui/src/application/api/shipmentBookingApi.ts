@@ -28,10 +28,6 @@ const shipmentBookingApi = {
     return client.post<void>(`shipmentBooking.delete?bookingId=${id}`);
   },
 
-  submit(id: number) {
-    return client.post<ShipmentBookingDto>(`shipmentBooking.submit?id=${id}`);
-  },
-
   confirmWarehoused(id: number) {
     return client.post<ShipmentBookingDto>(`shipmentBooking.confirmWarehoused?id=${id}`);
   },
@@ -88,8 +84,8 @@ const shipmentBookingApi = {
     return client.post<MaterialPackingDto>('shipmentBooking.updateMaterialPacking', dto);
   },
 
-  batchUpdateMaterialPackings(dtos: MaterialPackingDto[]) {
-    return client.post<MaterialPackingDto[]>('shipmentBooking.batchUpdateMaterialPackings', dtos);
+  batchUpdateMaterialPackings(bookingId: number, dtos: MaterialPackingDto[]) {
+    return client.post<MaterialPackingDto[]>(`shipmentBooking.batchUpdateMaterialPackings?bookingId=${bookingId}`, dtos);
   },
 
   createFromShipmentOrder(command: {

@@ -10,24 +10,24 @@ import org.springframework.stereotype.Component;
 public class ShipmentBookingActionChecker extends AbstractActionChecker<ShipmentBooking, ShipmentBookingAction> {
 
     @Override
-    protected ShipmentBookingAction doAuthorize(ShipmentBooking booking) {
+    public ShipmentBookingAction doAuthorize(ShipmentBooking booking) {
         ShipmentBookingStatus status = booking.getStatus();
-        boolean isDraft = status.isDraft();
         boolean isPending = status.isPending();
-        boolean isWarehouseArranging = status.isWarehouseArranging();
+        boolean isWarehousing = status.isWarehousing();
         boolean isWarehoused = status.isWarehoused();
         boolean isCompleted = status.isCompleted();
-        boolean canRevoke = isWarehouseArranging || isWarehoused || isCompleted;
+        boolean canRevoke = isWarehousing || isWarehoused || isCompleted;
+        boolean canEditWarehouseFields = isWarehousing || isWarehoused || isCompleted;
 
         return new ShipmentBookingAction()
-            .setEdit(Allow.allowWhen(isDraft, "只有草稿状态可编辑"))
-            .setSubmit(Allow.allowWhen(isDraft, "只有草稿状态可提交"))
-            .setArrangeWarehouse(Allow.allowWhen(isPending, "只有待订舱状态可安排进仓"))
-            .setConfirmWarehoused(Allow.allowWhen(isWarehouseArranging, "只有待进仓状态可确认进仓"))
-            .setComplete(Allow.allowWhen(isWarehoused, "只有已进仓状态可完成"))
-            .setDelete(Allow.allowWhen(isDraft, "只有草稿状态可删除"))
-            .setRevoke(Allow.allowWhen(canRevoke, "只有待进仓/已进仓/已完成状态可撤销"))
-            .setEditFees(Allow.allowWhen(isWarehouseArranging || isWarehoused || isCompleted, "只有待进仓/已进仓/已完成状态可编辑费用"))
-            .setLinkShipmentOrders(Allow.allowWhen(isDraft, "只有草稿状态可关联出运单"));
+            .setEdit(Allow.deny())
+            .setArrangeWarehouse(Allow.allowWhen(isPending, "只有待订舱可安排进仓"))
+            .setConfirmWarehoused(Allow.allowWhen(isWarehousing, "只有待进仓可确认进仓"))
+            .setComplete(Allow.allowWhen(isWarehoused, "只有已进仓可完成"))
+            .setDelete(Allow.allowWhen(!isCompleted, "已完成不可删除"))
+            .setRevoke(Allow.allowWhen(canRevoke, "只有待进仓/已进仓/已完成可撤销"))
+            .setEditFees(Allow.allowWhen(canEditWarehouseFields, "只有待进仓/已进仓/已完成可编辑费用"))
+            .setEditWarehouseFields(Allow.allowWhen(canEditWarehouseFields, "只有待进仓/已进仓/已完成可编辑船务字段"))
+            .setLinkShipmentOrders(Allow.allowWhen(isPending, "只有待订舱可关联出运单"));
     }
 }

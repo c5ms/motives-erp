@@ -26,8 +26,7 @@
     <template #buttons>
       <el-button-group>
         <el-button :disabled="!canDelete" :icon="Delete" :loading="isDeleting" type="danger" @click="handleDelete">删除</el-button>
-        <el-button :disabled="!canApplyDeclare" :icon="Check" :loading="isApplyingDeclare" type="primary" @click="handleApplyDeclare">申请报关</el-button>
-        <el-button :disabled="!canCompleteDeclare" :icon="Check" :loading="isCompletingDeclare" type="success" @click="handleCompleteDeclare">完成报关</el-button>
+        <el-button :disabled="!canComplete" :icon="Check" :loading="isCompleting" type="success" @click="handleComplete">完成</el-button>
         <el-button :disabled="!canRevoke" :icon="RefreshLeft" :loading="isRevoking" type="warning" @click="handleRevoke">撤销</el-button>
       </el-button-group>
       <el-button-group>
@@ -39,7 +38,7 @@
     <div class="space-y-2">
       <app-panel title="基本信息">
         <template #buttons>
-          <el-button v-if="!detail.isEditing && (detail.data?.$action?.edit || detail.data?.$action?.editStockInfo)" :icon="Edit" @click="detail.startEdit()">编辑</el-button>
+          <el-button v-if="!detail.isEditing && detail.data?.$action?.edit" :icon="Edit" @click="detail.startEdit()">编辑</el-button>
           <el-button v-if="detail.isEditing" :icon="Check" :loading="detail.isWriting" type="primary" @click="handleSave">保存</el-button>
           <el-button v-if="detail.isEditing" :icon="Close" @click="handleCancelEdit">取消</el-button>
         </template>
@@ -107,7 +106,7 @@
       </app-panel>
 
       <app-panel v-if="detail.data?.bookingVo" title="关联订舱单信息">
-        <el-descriptions :column="4" border label-width="8em">
+        <el-descriptions :column="8" border label-width="8em" direction="vertical">
           <el-descriptions-item label="订舱委托号">
             {{ detail.data.bookingVo.no }}
           </el-descriptions-item>
@@ -129,10 +128,12 @@
           <el-descriptions-item label="箱型">{{ detail.data.bookingVo.containerType ?? '-' }}</el-descriptions-item>
           <el-descriptions-item label="箱量">{{ detail.data.bookingVo.containerQuantity ?? '-' }}</el-descriptions-item>
           <el-descriptions-item label="到仓日期">{{ detail.data.bookingVo.warehouseDate ?? '-' }}</el-descriptions-item>
+          <el-descriptions-item label="进仓编号">{{ detail.data.bookingVo.warehouseNo ?? '-' }}</el-descriptions-item>
+          <el-descriptions-item label="进仓地址" :span="2">{{ detail.data.bookingVo.warehouseAddress ?? '-' }}</el-descriptions-item>
         </el-descriptions>
       </app-panel>
 
-      <shipment-order-goods v-if="detail.data?.id" :can-edit-estimated="canEditEstimatedGoods" :can-edit-actual="canEditActualGoods" :can-edit-stock-info="canEditStockInfo" :order="detail.data" :order-id="detail.data.id" @updated="(dto: ShipmentOrderDto) => detail.merge(dto)" />
+      <shipment-order-goods v-if="detail.data?.id" :can-edit="canEditGoods" :order="detail.data" :order-id="detail.data.id" @updated="(dto: ShipmentOrderDto) => detail.merge(dto)" />
 
       <shipment-order-materials v-if="detail.data?.id && detail.data?.goodType === 'MATERIAL'" :order="detail.data" :order-id="detail.data.id" @updated="(dto: ShipmentOrderDto) => detail.merge(dto)" />
     </div>
@@ -174,18 +175,14 @@ const createBookingDialogRef = useTemplateRef<InstanceType<typeof CreateBookingD
 const createExportOrderDialogRef = useTemplateRef<InstanceType<typeof CreateExportOrderDialog>>('createExportOrderDialogRef');
 const detail = useDataDetail<ShipmentOrderDto>();
 const isDeleting = ref(false);
-const isApplyingDeclare = ref(false);
-const isCompletingDeclare = ref(false);
+const isCompleting = ref(false);
 const isRevoking = ref(false);
 
 const canEdit = computed(() => !!detail.data?.$action?.edit);
 const canDelete = computed(() => !!detail.data?.$action?.delete);
-const canApplyDeclare = computed(() => !!detail.data?.$action?.applyDeclare);
 const canRevoke = computed(() => !!detail.data?.$action?.revoke);
-const canEditEstimatedGoods = computed(() => !!detail.data?.$action?.editEstimatedGoods);
-const canEditActualGoods = computed(() => !!detail.data?.$action?.editActualGoods);
-const canEditStockInfo = computed(() => !!detail.data?.$action?.editStockInfo);
-const canCompleteDeclare = computed(() => !!detail.data?.$action?.completeDeclare);
+const canEditGoods = computed(() => !!detail.data?.$action?.editGoods);
+const canComplete = computed(() => !!detail.data?.$action?.complete);
 const canCreateBooking = computed(() => !!detail.data?.$action?.createBooking);
 const canCreateExportOrder = computed(() => !!detail.data?.$action?.createExportOrder);
 
@@ -228,27 +225,15 @@ const handleDelete = async () => {
   }
 };
 
-const handleApplyDeclare = async () => {
-  await notifier.messageConfirm('确定申请报关？');
+const handleComplete = async () => {
+  await notifier.messageConfirm('确定完成？');
   try {
-    isApplyingDeclare.value = true;
-    const result = await shipmentOrderApi.applyDeclare(props.id);
+    isCompleting.value = true;
+    const result = await shipmentOrderApi.complete(props.id);
     detail.merge(result);
-    notifier.messageSuccess('申请报关成功');
+    notifier.messageSuccess('完成成功');
   } finally {
-    isApplyingDeclare.value = false;
-  }
-};
-
-const handleCompleteDeclare = async () => {
-  await notifier.messageConfirm('确定完成报关？');
-  try {
-    isCompletingDeclare.value = true;
-    const result = await shipmentOrderApi.completeDeclare(props.id);
-    detail.merge(result);
-    notifier.messageSuccess('完成报关成功');
-  } finally {
-    isCompletingDeclare.value = false;
+    isCompleting.value = false;
   }
 };
 

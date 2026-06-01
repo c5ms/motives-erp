@@ -13,23 +13,22 @@ public class ShipmentOrderActionChecker extends AbstractActionChecker<ShipmentOr
     @Override
     protected ShipmentOrderAction doAuthorize(ShipmentOrder shipmentOrder) {
         ShipmentOrderStatus status = shipmentOrder.getStatus();
-        boolean isDraft = status == ShipmentOrderStatus.DRAFT;
-        boolean isPending = status == ShipmentOrderStatus.PENDING;
-        boolean isDeclared = status == ShipmentOrderStatus.DECLARED;
-        boolean canRevoke = isPending || isDeclared;
+        boolean isProcessing = status == ShipmentOrderStatus.PROCESSING;
+        boolean isCompleted = status == ShipmentOrderStatus.COMPLETED;
+        boolean canRevoke = isCompleted;
+        boolean canDelete = shipmentOrder.canDelete();
         boolean hasBooking = shipmentOrder.getBooking() != null;
-        boolean canCreateExportOrder = isPending && shipmentOrder.getExportProgress() == ExportProgress.NONE;
+        boolean canCreateExportOrder = isProcessing && shipmentOrder.getExportProgress() == ExportProgress.NONE;
+        boolean canEditGoods = shipmentOrder.canEditGoods();
 
         return new ShipmentOrderAction()
-            .setEdit(Allow.allowWhen(isDraft, "只有草稿状态可编辑"))
-            .setDelete(Allow.allowWhen(isDraft, "只有草稿状态可删除"))
-            .setApplyDeclare(Allow.allowWhen(isDraft, "只有草稿状态可申请报关"))
-            .setCompleteDeclare(Allow.allowWhen(isPending, "只有待报关状态可完成报关"))
-            .setRevoke(Allow.allowWhen(canRevoke, "只有待报关或已报关状态可撤销"))
-            .setEditEstimatedGoods(Allow.allowWhen(isDraft, "只有草稿状态可编辑预计数据"))
-            .setEditActualGoods(Allow.allowWhen(isPending, "只有待报关状态可编辑实际数据"))
-            .setEditStockInfo(Allow.allowWhen(isPending, "只有待报关状态可编辑库存信息"))
-            .setCreateBooking(Allow.allowWhen(isPending && !hasBooking, "只有待报关状态且未关联订舱单可创建订舱委托"))
-            .setCreateExportOrder(Allow.allowWhen(canCreateExportOrder, "只有待报关状态且出口进展为未出口可创建出口单"));
+            .setEdit(Allow.allowWhen(isProcessing, "只有出货中可编辑"))
+            .setDelete(Allow.allowWhen(canDelete, "已完成或已关联出口单/订舱单不可删除"))
+            .setComplete(Allow.allowWhen(isProcessing, "只有出货中可完成"))
+            .setRevoke(Allow.allowWhen(canRevoke, "只有已完成可撤销"))
+            .setEditGoods(Allow.allowWhen(canEditGoods, "只有出货中且订舱未完成可编辑货物明细"))
+            .setEditFees(Allow.allowWhen(isProcessing, "只有出货中可编辑费用"))
+            .setCreateBooking(Allow.allowWhen(isProcessing && !hasBooking, "只有出货中且未关联订舱单可创建订舱委托"))
+            .setCreateExportOrder(Allow.allowWhen(canCreateExportOrder, "只有出货中且未报关可创建出口单"));
     }
 }

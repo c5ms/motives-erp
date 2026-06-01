@@ -24,7 +24,6 @@
     <template #buttons>
       <el-button-group>
         <el-button :disabled="!canDelete" :icon="Delete" :loading="isDeleting" type="danger" @click="handleDelete">删除</el-button>
-        <el-button :disabled="!canSubmit" :icon="Check" :loading="isSubmitting" type="primary" @click="handleSubmit">提交</el-button>
         <el-button :disabled="!canArrangeWarehouse" :icon="Location" :loading="isArrangingWarehouse" type="primary" @click="handleArrangeWarehouse">安排进仓</el-button>
         <el-button :disabled="!canConfirmWarehoused" :icon="Check" :loading="isConfirmingWarehoused" type="primary" @click="handleConfirmWarehoused">已进仓</el-button>
         <el-button :disabled="!canComplete" :icon="Check" :loading="isCompleting" type="success" @click="handleComplete">完成</el-button>
@@ -34,102 +33,116 @@
     </template>
 
     <div class="space-y-2">
-      <app-panel title="订舱信息">
-        <template #buttons>
-          <el-button v-if="!detail.isEditing && detail.data?.$action?.edit" :icon="Edit" @click="detail.startEdit()">编辑</el-button>
-          <el-button v-if="detail.isEditing" :icon="Check" :loading="detail.isWriting" type="primary" @click="handleSave">保存</el-button>
-          <el-button v-if="detail.isEditing" :icon="Close" @click="handleCancelEdit">取消</el-button>
-        </template>
-
+<app-panel title="订舱需求">
         <el-form ref="formRef" :model="detail.data" class="pr-24" label-width="8em">
-            <div class="grid grid-cols-4 gap-x-2">
-              <el-form-item label="出货类型" prop="businessMode">
-                <app-dict-select v-model="detail.data!.businessMode" :dictionary="SysDictionary.BusinessMode" :disabled="!detail.isEditing || !canEdit" @change="handleBusinessModeChange" />
-              </el-form-item>
-              <el-form-item label="出货账户" prop="companyId">
-                <company-select v-model="detail.data!.companyId" :disabled="!detail.isEditing || !canEdit" />
-              </el-form-item>
-              <el-form-item label="货物类型" prop="goodType">
-                <app-dict-select v-model="detail.data!.goodType" :dictionary="SysDictionary.DeliveryType" :disabled="!detail.isEditing || !canEdit" />
-              </el-form-item>
-              <el-form-item label="价格条款" prop="incoterms">
-                <app-dict-render :dictionary="SysDictionary.Incoterms" :value="detail.data?.incoterms" text />
-              </el-form-item>
-            </div>
-
-              <div class="grid grid-cols-4 ">
-                <el-form-item label="起运港" prop="portOfLoading">
-                  <app-dict-select v-model="detail.data!.portOfLoading" :dictionary="BizDictionary.Port" clearable :disabled="!detail.isEditing || !canEdit" />
-                </el-form-item>
-                <el-form-item label="目的港" prop="portOfDestination">
-                  <app-dict-select v-model="detail.data!.portOfDestination" :dictionary="BizDictionary.Port" clearable :disabled="!detail.isEditing || !canEdit" />
-                </el-form-item>
-
-                <el-form-item label="付款方式" prop="paymentMethod">
-                  <el-input v-model="detail.data!.paymentMethod" disabled />
-                </el-form-item>
-                <el-form-item label="运输方式" prop="transportType">
-                  <app-dict-select v-model="detail.data!.transportType" :dictionary="SysDictionary.TransportType" clearable :disabled="!detail.isEditing || !canEdit" />
-                </el-form-item>
-                <el-form-item label="箱型" prop="containerType">
-                  <el-input v-model="detail.data!.containerType" :disabled="!detail.isEditing || !canEdit" />
-                </el-form-item>
-                <el-form-item label="箱量" prop="containerQuantity">
-                  <el-input-number v-model="detail.data!.containerQuantity" :min="0" :disabled="!detail.isEditing || !canEdit" />
-                </el-form-item>
-                <el-form-item label="箱装" prop="containerMode">
-                  <app-dict-select v-model="detail.data!.containerMode" :dictionary="SysDictionary.ContainerMode" clearable :disabled="!detail.isEditing || !canEdit" />
-                </el-form-item>
-
-                <el-form-item label="发票号列表" prop="invoiceNos" class="col-span-4">
-                  <el-input v-model="invoiceNosDisplay" :disabled="!detail.isEditing || !canEdit" />
-                </el-form-item>
-              </div>
-
-              <div class="grid grid-cols-4 ">
-                <el-form-item label="收货方类型" prop="consigneeType">
-                  <app-dict-select v-model="detail.data!.consigneeType" :dictionary="SysDictionary.ConsigneeType" clearable :disabled="!detail.isEditing || !canEdit" @change="handleConsigneeTypeChange" />
-                </el-form-item>
-                <el-form-item v-if="detail.data?.consigneeType === 'CUSTOMER'" label="收货客户" prop="consigneeCustomerId">
-                  <customer-select-v2 v-model="detail.data!.consigneeCustomerId" :disabled="!detail.isEditing || !canEdit" @select="handleConsigneeCustomerSelect" />
-                </el-form-item>
-                <el-form-item v-if="detail.data?.consigneeType === 'FACTORY'" label="收货工厂" prop="consigneeFactoryId">
-                  <factory-select-v2 v-model="detail.data!.consigneeFactoryId" :disabled="!detail.isEditing || !canEdit" @select="handleConsigneeFactorySelect" />
-                </el-form-item>
-                <el-form-item label="收货方" prop="consignee">
-                  <el-input v-model="detail.data!.consignee" :disabled="!detail.isEditing || !canEdit" />
-                </el-form-item>
-                <el-form-item label="收货方英文" prop="consigneeEn">
-                  <el-input v-model="detail.data!.consigneeEn" :disabled="!detail.isEditing || !canEdit" />
-                </el-form-item>
-              </div>
-          <div class="grid grid-cols-4 ">
-            <el-form-item label="收货方地址" prop="consigneeAddress"  class="col-span-2">
-              <el-input v-model="detail.data!.consigneeAddress"  type="textarea" :rows="3" :disabled="!detail.isEditing || !canEdit" />
+          <div class="grid grid-cols-6">
+            <el-form-item label="出货类型" prop="businessMode">
+              <app-dict-render :dictionary="SysDictionary.BusinessMode" :value="detail.data?.businessMode" text />
             </el-form-item>
-            <el-form-item label="通知方" prop="notifier" class="col-span-2">
-              <el-input v-model="detail.data!.notifier" type="textarea" :rows="3" :disabled="!detail.isEditing || !canEdit" />
+            <el-form-item label="出货账户" prop="companyId">
+              <span>{{ detail.data?.companyVo?.shortName ?? detail.data?.companyVo?.name ?? '-' }}</span>
+            </el-form-item>
+            <el-form-item label="货物类型" prop="goodType">
+              <app-dict-render :dictionary="SysDictionary.DeliveryType" :value="detail.data?.goodType" text />
+            </el-form-item>
+            <el-form-item label="价格条款" prop="incoterms">
+              <app-dict-render :dictionary="SysDictionary.Incoterms" :value="detail.data?.incoterms" text />
+            </el-form-item>
+            <el-form-item label="付款方式" prop="paymentMethod">
+              <span>{{ detail.data?.paymentMethod ?? '-' }}</span>
+            </el-form-item>
+            <el-form-item label="运输方式" prop="transportType">
+              <app-dict-render :dictionary="SysDictionary.TransportType" :value="detail.data?.transportType" text />
             </el-form-item>
           </div>
 
-            <div class="grid grid-cols-4 ">
-              <el-form-item label="装箱日期" prop="packingDate">
-                <el-date-picker v-model="detail.data!.packingDate" type="date" value-format="YYYY-MM-DD" :disabled="!detail.isEditing || !canEdit" />
-              </el-form-item>
-              <el-form-item label="到仓日期" prop="warehouseDate">
-                <el-date-picker v-model="detail.data!.warehouseDate" type="date" value-format="YYYY-MM-DD" :disabled="!detail.isEditing || !canEdit" />
-              </el-form-item>
-              <el-form-item label="费用分摊" prop="feeAllocationMethod">
-                <app-dict-select v-model="detail.data!.feeAllocationMethod" :dictionary="SysDictionary.FeeAllocationMethod" clearable :disabled="!detail.isEditing || !canEdit" />
-              </el-form-item>
-              <el-form-item label="订舱说明" prop="bookingInstruction" class="col-span-4">
-                <el-input v-model="detail.data!.bookingInstruction" type="textarea" :rows="2" :disabled="!detail.isEditing || !canEdit" />
-              </el-form-item>
-              <el-form-item label="备注" prop="remark" class="col-span-4">
-                <el-input v-model="detail.data!.remark" type="textarea" :rows="2" :disabled="!detail.isEditing || !canEdit" />
-              </el-form-item>
-            </div>
+          <!-- 特例：起运港、目的港双方都能填写 - 业务申请时可预填，船务受理时可修改 -->
+          <div class="grid grid-cols-6">
+            <el-form-item label="发票号列表" prop="invoiceNos" class="col-span-3">
+              <span>{{ invoiceNosDisplay }}</span>
+            </el-form-item>
+            <el-form-item label="箱型" prop="containerType">
+              <span>{{ detail.data?.containerType ?? '-' }}</span>
+            </el-form-item>
+            <el-form-item label="箱量" prop="containerQuantity">
+              <span>{{ detail.data?.containerQuantity ?? '-' }}</span>
+            </el-form-item>
+            <el-form-item label="箱装" prop="containerMode">
+              <app-dict-render :dictionary="SysDictionary.ContainerMode" :value="detail.data?.containerMode" text />
+            </el-form-item>
+          </div>
+
+          <div class="grid grid-cols-6">
+            <el-form-item label="收货方类型" prop="consigneeType">
+              <app-dict-render :dictionary="SysDictionary.ConsigneeType" :value="detail.data?.consigneeType" text />
+            </el-form-item>
+            <el-form-item v-if="detail.data?.consigneeType === 'CUSTOMER'" label="收货客户" prop="consigneeCustomerId">
+              <span>{{ detail.data?.consigneeCustomerVo?.shortName ?? detail.data?.consigneeCustomerVo?.name ?? '-' }}</span>
+            </el-form-item>
+            <el-form-item v-if="detail.data?.consigneeType === 'FACTORY'" label="收货工厂" prop="consigneeFactoryId">
+              <span>{{ detail.data?.consigneeFactoryVo?.shortName ?? detail.data?.consigneeFactoryVo?.name ?? '-' }}</span>
+            </el-form-item>
+            <el-form-item label="收货方" prop="consignee">
+              <span>{{ detail.data?.consignee ?? '-' }}</span>
+            </el-form-item>
+            <el-form-item label="收货方英文" prop="consigneeEn">
+              <span>{{ detail.data?.consigneeEn ?? '-' }}</span>
+            </el-form-item>
+          </div>
+
+          <div class="grid grid-cols-6">
+            <el-form-item label="收货方地址" prop="consigneeAddress" class="col-span-2">
+              <span>{{ detail.data?.consigneeAddress ?? '-' }}</span>
+            </el-form-item>
+            <el-form-item label="通知方" prop="notifier" class="col-span-2">
+              <span>{{ detail.data?.notifier ?? '-' }}</span>
+            </el-form-item>
+            <el-form-item label="订舱说明" prop="bookingInstruction" class="col-span-4">
+              <span>{{ detail.data?.bookingInstruction ?? '-' }}</span>
+            </el-form-item>
+          </div>
         </el-form>
+      </app-panel>
+
+      <app-panel title="受理情况">
+        <template #buttons>
+          <el-button v-if="canEditWarehouseFields" :icon="Edit" @click="startEditWarehouseFields()">编辑</el-button>
+          <el-button v-if="isEditingWarehouseFields" :icon="Check" :loading="detail.isWriting" type="primary" @click="handleSaveWarehouseFields">保存</el-button>
+          <el-button v-if="isEditingWarehouseFields" :icon="Close" @click="cancelEditWarehouseFields()">取消</el-button>
+        </template>
+        <el-form :model="detail.data" class="pr-24" label-width="8em">
+          <!-- 特例：起运港、目的港双方都能填写 - 业务申请时可预填，船务受理时可修改 -->
+          <div class="grid grid-cols-4">
+            <el-form-item label="起运港" prop="portOfLoading">
+              <app-dict-select v-model="detail.data!.portOfLoading" :dictionary="BizDictionary.Port" clearable :disabled="!isEditingWarehouseFields" />
+            </el-form-item>
+            <el-form-item label="目的港" prop="portOfDestination">
+              <app-dict-select v-model="detail.data!.portOfDestination" :dictionary="BizDictionary.Port" clearable :disabled="!isEditingWarehouseFields" />
+            </el-form-item>
+            <el-form-item label="装箱日期" prop="packingDate">
+              <el-date-picker v-model="detail.data!.packingDate" type="date" value-format="YYYY-MM-DD" :disabled="!isEditingWarehouseFields" />
+            </el-form-item>
+            <el-form-item label="到仓日期" prop="warehouseDate">
+              <el-date-picker v-model="detail.data!.warehouseDate" type="date" value-format="YYYY-MM-DD" :disabled="!isEditingWarehouseFields" />
+            </el-form-item>
+          </div>
+
+          <div class="grid grid-cols-4">
+
+            <el-form-item label="进仓编号" prop="warehouseNo">
+              <el-input v-model="detail.data!.warehouseNo" :disabled="!isEditingWarehouseFields" />
+            </el-form-item>
+            <el-form-item label="费用分摊" prop="feeAllocationMethod">
+              <app-dict-select v-model="detail.data!.feeAllocationMethod" :dictionary="SysDictionary.FeeAllocationMethod" clearable :disabled="!isEditingWarehouseFields" />
+            </el-form-item>
+            <el-form-item label="进仓地址" prop="warehouseAddress" class="col-span-4">
+              <el-input v-model="detail.data!.warehouseAddress" type="textarea" :rows="2" :disabled="!isEditingWarehouseFields" />
+            </el-form-item>
+            <el-form-item label="备注" prop="remark" class="col-span-4">
+              <el-input v-model="detail.data!.remark" type="textarea" :rows="2" :disabled="!isEditingWarehouseFields" />
+            </el-form-item>
+          </div>
+</el-form>
       </app-panel>
 
       <shipment-booking-orders v-if="detail.data?.id" :booking="detail.data" :can-edit="canLinkShipmentOrders" @changed="load" />
@@ -168,9 +181,6 @@ import AppDictSelect from '@/framework/component/AppDictSelect.vue';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
 import HeroHeader from '@/application/view/common/HeroHeader.vue';
 import HeroStat from '@/application/view/common/HeroStat.vue';
-import CompanySelect from '@/application/view/support/select/CompanySelect.vue';
-import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
-import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.vue';
 import ShipmentBookingFees from '@/application/view/domain/delivery/ShipmentBookingFees.vue';
 import ShipmentBookingOrders from '@/application/view/domain/delivery/ShipmentBookingOrders.vue';
 import ShipmentBookingMaterialPacking from '@/application/view/domain/delivery/ShipmentBookingMaterialPacking.vue';
@@ -190,11 +200,11 @@ const printContentRef = ref<InstanceType<typeof ShipmentBookingPrintContent> | n
 const arrangeWarehouseFormRef = useTemplateRef<FormInstance>('arrangeWarehouseFormRef');
 const detail = useDataDetail<ShipmentBookingDto>();
 const isDeleting = ref(false);
-const isSubmitting = ref(false);
 const isConfirmingWarehoused = ref(false);
 const isCompleting = ref(false);
 const isRevoking = ref(false);
 const isArrangingWarehouse = ref(false);
+const isEditingWarehouseFields = ref(false);
 const arrangeWarehouseDialogVisible = ref(false);
 const arrangeWarehouseForm = ref({
   warehouseNo: '',
@@ -204,17 +214,16 @@ const arrangeWarehouseRules: FormRules = {
   warehouseNo: [{ required: true, message: '请输入进仓编号', trigger: 'blur' }],
 };
 
-const canEdit = computed(() => !!detail.data?.$action?.edit);
 const canDelete = computed(() => !!detail.data?.$action?.delete);
-const canSubmit = computed(() => !!detail.data?.$action?.submit);
 const canConfirmWarehoused = computed(() => !!detail.data?.$action?.confirmWarehoused);
 const canComplete = computed(() => !!detail.data?.$action?.complete);
 const canRevoke = computed(() => !!detail.data?.$action?.revoke);
 const canArrangeWarehouse = computed(() => !!detail.data?.$action?.arrangeWarehouse);
 const canLinkShipmentOrders = computed(() => !!detail.data?.$action?.linkShipmentOrders);
+const canEditWarehouseFields = computed(() => !!detail.data?.$action?.editWarehouseFields);
 const canEditMaterialPacking = computed(() => {
   const status = detail.data?.status;
-  return status === 'DRAFT' || status === 'SUBMITTED' || status === 'BOOKING';
+  return status === 'WAREHOUSING' || status === 'WAREHOUSED' || status === 'COMPLETED';
 });
 
 const invoiceNosDisplay = computed({
@@ -236,25 +245,29 @@ const load = async () => {
   }
 };
 
-const handleSave = async () => {
-  await formRef.value?.validate();
+const startEditWarehouseFields = () => {
+  isEditingWarehouseFields.value = true;
+};
+
+const cancelEditWarehouseFields = () => {
+  isEditingWarehouseFields.value = false;
+  load();
+};
+
+const handleSaveWarehouseFields = async () => {
   try {
     detail.startWriting();
     const saved = await shipmentBookingApi.save(detail.data!);
     detail.merge(saved);
-    detail.endEdit();
+    isEditingWarehouseFields.value = false;
     notifier.messageSuccess('保存成功');
   } finally {
     detail.finishWriting();
   }
 };
 
-const handleCancelEdit = () => {
-  detail.cancelEdit();
-};
-
 const handleDelete = async () => {
-  await notifier.messageConfirm('确定删除？');
+  await notifier.messageConfirm('确定删除？删除后将自动撤销关联的出运单');
   try {
     isDeleting.value = true;
     await shipmentBookingApi.delete(props.id);
@@ -262,18 +275,6 @@ const handleDelete = async () => {
     emit('deleted');
   } finally {
     isDeleting.value = false;
-  }
-};
-
-const handleSubmit = async () => {
-  await notifier.messageConfirm('确定提交？');
-  try {
-    isSubmitting.value = true;
-    const result = await shipmentBookingApi.submit(props.id);
-    detail.merge(result);
-    notifier.messageSuccess('提交成功');
-  } finally {
-    isSubmitting.value = false;
   }
 };
 
@@ -343,41 +344,6 @@ const handleArrangeWarehouseSubmit = async () => {
 
 const handlePrint = () => {
   printContentRef.value?.handlePrint();
-};
-
-const handleBusinessModeChange = (value: string | undefined) => {
-  if (!detail.data || !value) return;
-  if (value === 'SELF') {
-    detail.data.goodType = 'PRODUCT';
-  } else if (value === 'TRADE') {
-    detail.data.goodType = 'MATERIAL';
-  }
-};
-
-const handleConsigneeTypeChange = (value: string | undefined) => {
-  if (!detail.data) return;
-  detail.data.consigneeCustomerId = undefined;
-  detail.data.consigneeCustomerVo = undefined;
-  detail.data.consigneeFactoryId = undefined;
-  detail.data.consigneeFactoryVo = undefined;
-};
-
-const handleConsigneeCustomerSelect = (customer: any) => {
-  if (!detail.data) return;
-  if (customer) {
-    detail.data.consigneeCustomerVo = customer;
-  } else {
-    detail.data.consigneeCustomerVo = undefined;
-  }
-};
-
-const handleConsigneeFactorySelect = (factory: any) => {
-  if (!detail.data) return;
-  if (factory) {
-    detail.data.consigneeFactoryVo = factory;
-  } else {
-    detail.data.consigneeFactoryVo = undefined;
-  }
 };
 
 onMounted(load);

@@ -6,6 +6,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
+import java.io.Serializable;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -16,7 +17,7 @@ import java.util.Set;
 @Getter
 @Builder
 @RequiredArgsConstructor
-public class CurrentUser implements TraceUser {
+public class CurrentUser implements TraceUser, Serializable {
 
     private final User user;
     private final boolean isAdmin;

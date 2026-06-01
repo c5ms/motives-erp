@@ -56,16 +56,10 @@ public class ShipmentOrderController {
         return shipmentOrderService.save(dto);
     }
 
-    @Operation(summary = "删除出货单（仅草稿可删）")
+    @Operation(summary = "删除出货单")
     @PostMapping("shipmentOrder.delete")
     public void delete(@Parameter(description = "出货单ID") @RequestParam Long orderId) {
         shipmentOrderService.delete(orderId);
-    }
-
-    @Operation(summary = "申请报关（草稿→待报关）")
-    @PostMapping("shipmentOrder.applyDeclare")
-    public ShipmentOrderDto applyDeclare(@Parameter(description = "出货单ID") @RequestParam Long id) {
-        return shipmentOrderService.applyDeclare(id);
     }
 
     @Operation(summary = "批量保存物料装箱明细")
@@ -75,20 +69,20 @@ public class ShipmentOrderController {
         return shipmentOrderService.saveGoods(orderId, goods);
     }
 
-    @Operation(summary = "批量删除商品明细")
+    @Operation(summary = "批量删除货物明细")
     @PostMapping("shipmentOrder.deleteGoods")
     public void deleteGoods(@Parameter(description = "出货单ID") @RequestParam Long orderId,
                               @RequestBody List<Long> goodIds) {
         shipmentOrderService.deleteGoods(orderId, goodIds);
     }
 
-    @Operation(summary = "完成报关（待报关→已报关）")
-    @PostMapping("shipmentOrder.completeDeclare")
-    public ShipmentOrderDto completeDeclare(@Parameter(description = "出货单ID") @RequestParam Long id) {
-        return shipmentOrderService.completeDeclare(id);
+    @Operation(summary = "完成出货单（出货中→已完成）")
+    @PostMapping("shipmentOrder.complete")
+    public ShipmentOrderDto complete(@Parameter(description = "出货单ID") @RequestParam Long id) {
+        return shipmentOrderService.complete(id);
     }
 
-    @Operation(summary = "撤销（按状态逆向处理）")
+    @Operation(summary = "撤销出货单（已完成→出货中）")
     @PostMapping("shipmentOrder.revoke")
     public ShipmentOrderDto revoke(@Parameter(description = "出货单ID") @RequestParam Long orderId) {
         return shipmentOrderService.revoke(orderId);

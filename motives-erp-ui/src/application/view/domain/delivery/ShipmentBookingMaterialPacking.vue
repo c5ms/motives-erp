@@ -6,6 +6,11 @@
     </template>
 
     <el-table :data="editableItems" border  row-key="id" :row-class-name="getRowClass" @row-dblclick="handleRowDblClick">
+      <el-table-column label="进仓编号" prop="warehouseNo" width="140">
+        <template #default="{ row }">
+          <span>{{ row.item.warehouseNo || '-' }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="出运单编号" prop="shipmentOrderNo" width="140">
         <template #default="{ row }">
           {{ row.item.shipmentOrderNo  }}
@@ -147,7 +152,7 @@ const handleSaveAll = async () => {
     const itemsToSave = editableItems
       .filter(item => !item.isDeleted && item.isChanged)
       .map(item => item.item);
-    await shipmentBookingApi.batchUpdateMaterialPackings(itemsToSave);
+    await shipmentBookingApi.batchUpdateMaterialPackings(props.bookingId, itemsToSave);
     merge();
     emits('updated');
     notifier.messageSuccess('保存成功');

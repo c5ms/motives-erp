@@ -7,11 +7,9 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum ExportProgress implements DomainEnum {
-    NA("不出口"),
-    NONE("未出口"),
-    PENDING("待出口"),
-    ONGOING("出口中"),
-    COMPLETED("已出口");
+    NONE("未报关"),
+    PROCESSING("报关中"),
+    COMPLETED("已报关");
 
     private final String label;
 

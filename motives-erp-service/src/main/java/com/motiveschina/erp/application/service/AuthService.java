@@ -15,20 +15,19 @@ import com.motiveschina.erp.domain.sys.menu.MenuRepository;
 import com.motiveschina.erp.domain.sys.user.*;
 import com.motiveschina.erp.framework.core.Permission;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.context.request.RequestContextHolder;
 
 import java.lang.reflect.Field;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -50,6 +49,9 @@ public class AuthService {
     private final DeptRepository deptRepository;
     private final DeptConverter deptConverter;
 
+    private final HttpSessionSecurityContextRepository securityContextRepository;
+
+
     /**
      * 钉钉登录
      * <p>
@@ -62,7 +64,7 @@ public class AuthService {
      * 4. 建立默认身份上下文
      */
     @Transactional(rollbackFor = Exception.class)
-    public void login(String authCode) throws Exception {
+    public void login(String authCode, HttpServletRequest request, HttpServletResponse response) throws Exception {
         // 1. 钉钉认证获取用户信息
         var token = dingClient.getUserTokenForSso(authCode);
         var ssoUserInfo = dingClient.getUserForSso(token.getAccessToken());
@@ -76,7 +78,7 @@ public class AuthService {
 
         // 3. 建立默认身份上下文
         var defaultDept = loadDefaultDept(dingUser.getId());
-        establishIdentityContext(dingUser, defaultDept);
+        establishIdentityContext(dingUser, defaultDept, request, response);
     }
 
     /**
@@ -89,7 +91,7 @@ public class AuthService {
      * 2. 加载目标部门
      * 3. 重新定义身份上下文
      */
-    public DeptDto switchDept(String deptCode) {
+    public DeptDto switchDept(String deptCode, HttpServletRequest request, HttpServletResponse response) {
         // 1. 加载当前钉钉用户
         var currentUser = Optional.ofNullable(SecurityContextHolder.getContext().getAuthentication())
             .map(Authentication::getDetails)
@@ -103,7 +105,7 @@ public class AuthService {
             .orElseThrow(() -> new IllegalArgumentException("部门不存在"));
 
         // 3. 重新定义身份上下文
-        establishIdentityContext(dingUser, targetDept);
+        establishIdentityContext(dingUser, targetDept, request, response);
 
         return deptConverter.toAuthDto(targetDept);
     }
@@ -176,7 +178,7 @@ public class AuthService {
      * 5. 构建身份上下文
      * 6. 设置安全上下文
      */
-    private void establishIdentityContext(User user, Dept dept) {
+    private void establishIdentityContext(User user, Dept dept, HttpServletRequest request, HttpServletResponse response) {
         // 1. 查询用户身份范围，验证目标部门在范围内
         var identityScope = loadIdentityScope(user.getId());
         AssertionUtils.must(identityScope.contains(dept.getDeptCode()), "用户不属于该部门");
@@ -222,10 +224,12 @@ public class AuthService {
         }
 
         // 9. 设置安全上下文
+
         var authentication = new ErpAuthentication(currentUser);
         var context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(authentication);
         SecurityContextHolder.setContext(context);
+        securityContextRepository.saveContext(context, request, response);
     }
 
     /**

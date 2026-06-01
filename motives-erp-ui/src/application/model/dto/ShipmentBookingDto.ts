@@ -54,6 +54,7 @@ export interface ShipmentBookingDto {
     complete?: boolean;
     revoke?: boolean;
     editFees?: boolean;
+    editWarehouseFields?: boolean;
     linkShipmentOrders?: boolean;
     arrangeWarehouse?: boolean;
   };

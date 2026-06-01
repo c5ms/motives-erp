@@ -7,6 +7,11 @@
     </template>
 
     <el-table :data="editableItems" border  row-key="id" :row-class-name="getRowClass" @row-dblclick="handleRowDblClick">
+      <el-table-column label="进仓编号" prop="warehouseNo" width="140">
+        <template #default="{ row }">
+          <span>{{ row.item.warehouseNo || '-' }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="状态" width="60" align="center">
         <template #default="{ row }">
           <app-array-editor-state :item="row" />

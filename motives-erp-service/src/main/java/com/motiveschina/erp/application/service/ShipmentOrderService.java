@@ -132,43 +132,41 @@ public class ShipmentOrderService {
             order.setGoodType(businessModeConfig.goodType);
             order.setBuyerType(businessModeConfig.buyerType);
             order.setConsigneeType(businessModeConfig.consigneeType);
-            order.setStatus(ShipmentOrderStatus.DRAFT);
+            order.setStatus(ShipmentOrderStatus.PROCESSING);
         } else {
-            AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.DRAFT, "仅草稿可编辑");
+            AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.PROCESSING, "只有出货中可编辑");
             AssertionUtils.must(Objects.equals(order.getBusinessMode(), dto.getBusinessMode()), "出货类型不可修改");
         }
 
-        if (order.getStatus() == ShipmentOrderStatus.DRAFT) {
-            order.setBuyerType(dto.getBuyerType());
-            if (dto.getBuyerType() == BuyerType.CUSTOMER) {
-                order.setBuyerCustomer(dto.getBuyerCustomerId() != null ? customerRepository.require(dto.getBuyerCustomerId()) : null);
-                order.setBuyerCompany(null);
-                order.setBuyerFactory(null);
-            } else if (dto.getBuyerType() == BuyerType.COMPANY) {
-                order.setBuyerCompany(dto.getBuyerCompanyId() != null ? companyRepository.require(dto.getBuyerCompanyId()) : null);
-                order.setBuyerCustomer(null);
-                order.setBuyerFactory(null);
-            } else if (dto.getBuyerType() == BuyerType.FACTORY) {
-                order.setBuyerFactory(dto.getBuyerFactoryId() != null ? factoryRepository.require(dto.getBuyerFactoryId()) : null);
-                order.setBuyerCustomer(null);
-                order.setBuyerCompany(null);
-            }
-            order.setConsigneeType(dto.getConsigneeType());
-            if (dto.getConsigneeType() == ConsigneeType.CUSTOMER) {
-                order.setConsigneeCustomer(dto.getConsigneeCustomerId() != null ? customerRepository.require(dto.getConsigneeCustomerId()) : null);
-                order.setConsigneeFactory(null);
-            } else if (dto.getConsigneeType() == ConsigneeType.FACTORY) {
-                order.setConsigneeFactory(dto.getConsigneeFactoryId() != null ? factoryRepository.require(dto.getConsigneeFactoryId()) : null);
-                order.setConsigneeCustomer(null);
-            }
-            order.setInvoiceNo(dto.getInvoiceNo());
-            order.setLoadingNo(dto.getLoadingNo());
-            order.setPaymentMethod(dto.getPaymentMethod());
-            order.setIncoterms(dto.getIncoterms());
-            order.setTransportType(dto.getTransportType());
-            order.setDeliveryDate(dto.getDeliveryDate());
-            order.setRemark(dto.getRemark());
+        order.setBuyerType(dto.getBuyerType());
+        if (dto.getBuyerType() == BuyerType.CUSTOMER) {
+            order.setBuyerCustomer(dto.getBuyerCustomerId() != null ? customerRepository.require(dto.getBuyerCustomerId()) : null);
+            order.setBuyerCompany(null);
+            order.setBuyerFactory(null);
+        } else if (dto.getBuyerType() == BuyerType.COMPANY) {
+            order.setBuyerCompany(dto.getBuyerCompanyId() != null ? companyRepository.require(dto.getBuyerCompanyId()) : null);
+            order.setBuyerCustomer(null);
+            order.setBuyerFactory(null);
+        } else if (dto.getBuyerType() == BuyerType.FACTORY) {
+            order.setBuyerFactory(dto.getBuyerFactoryId() != null ? factoryRepository.require(dto.getBuyerFactoryId()) : null);
+            order.setBuyerCustomer(null);
+            order.setBuyerCompany(null);
         }
+        order.setConsigneeType(dto.getConsigneeType());
+        if (dto.getConsigneeType() == ConsigneeType.CUSTOMER) {
+            order.setConsigneeCustomer(dto.getConsigneeCustomerId() != null ? customerRepository.require(dto.getConsigneeCustomerId()) : null);
+            order.setConsigneeFactory(null);
+        } else if (dto.getConsigneeType() == ConsigneeType.FACTORY) {
+            order.setConsigneeFactory(dto.getConsigneeFactoryId() != null ? factoryRepository.require(dto.getConsigneeFactoryId()) : null);
+            order.setConsigneeCustomer(null);
+        }
+        order.setInvoiceNo(dto.getInvoiceNo());
+        order.setLoadingNo(dto.getLoadingNo());
+        order.setPaymentMethod(dto.getPaymentMethod());
+        order.setIncoterms(dto.getIncoterms());
+        order.setTransportType(dto.getTransportType());
+        order.setDeliveryDate(dto.getDeliveryDate());
+        order.setRemark(dto.getRemark());
 
         order.validateBuyer();
         order.validateConsignee();
@@ -197,23 +195,20 @@ public class ShipmentOrderService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var order = shipmentOrderRepository.require(id);
-        AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.DRAFT, "仅草稿可删除");
+        AssertionUtils.must(order.canDelete(), "已完成或已关联出口单/订舱单不可删除");
         shipmentOrderRepository.delete(order);
     }
 
     @Transactional(rollbackFor = Exception.class)
     public List<MaterialPackingDto> saveGoods(Long orderId, List<MaterialPackingDto> goods) {
         var order = shipmentOrderRepository.require(orderId);
-        AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.DRAFT, "仅草稿可编辑商品明细");
+        AssertionUtils.must(order.canEditGoods(), "只有出货中且订舱未完成可编辑货物明细");
 
         var savedGoods = CollectionUtil.emptyIfNull(goods).stream()
             .map(dto -> {
                 var good = Optional.ofNullable(dto.getId())
                     .map(materialPackingRepository::require)
                     .orElseGet(MaterialPacking::new);
-                if (good.isNew()) {
-                    AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.DRAFT, "非草稿状态不能新增货物明细");
-                }
                 good.setShipmentOrder(order);
                 good.setGoodType(dto.getGoodType() != null ? dto.getGoodType() : order.getGoodType());
                 good.setPackingUnit(dto.getPackingUnit());
@@ -238,30 +233,20 @@ public class ShipmentOrderService {
     @Transactional(rollbackFor = Exception.class)
     public void deleteGoods(Long orderId, List<Long> goodIds) {
         var order = shipmentOrderRepository.require(orderId);
-        AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.DRAFT, "仅草稿可删除商品明细");
+        AssertionUtils.must(order.canEditGoods(), "只有出货中且订舱未完成可删除货物明细");
         CollectionUtil.emptyIfNull(goodIds).forEach(goodId -> {
             var good = materialPackingRepository.require(goodId);
-            AssertionUtils.must(good.getShipmentOrder().getId().equals(orderId), "商品明细不属于当前出货单");
+            AssertionUtils.must(good.getShipmentOrder().getId().equals(orderId), "货物明细不属于当前出货单");
             materialPackingRepository.delete(good);
         });
     }
 
+    // 规则：完成出货单（出货中→已完成）
     @Transactional(rollbackFor = Exception.class)
-    public ShipmentOrderDto applyDeclare(Long id) {
+    public ShipmentOrderDto complete(Long id) {
         var order = shipmentOrderRepository.require(id);
-        AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.DRAFT, "仅草稿可申请报关");
-        var goods = materialPackingRepository.findByShipmentOrderId(id);
-        AssertionUtils.must(!goods.isEmpty(), "请添加货物明细");
-        order.applyDeclare();
-        var saved = shipmentOrderRepository.save(order);
-        return shipmentOrderConverter.toDto(saved);
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public ShipmentOrderDto completeDeclare(Long id) {
-        var order = shipmentOrderRepository.require(id);
-        AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.PENDING, "仅待报关状态可完成报关");
-        order.completeDeclare();
+        AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.PROCESSING, "仅出货中可完成");
+        order.complete();
 
         var exportOrders = exportOrderRepository.findByShipmentOrderId(id);
         for (var exportOrder : exportOrders) {
@@ -276,21 +261,12 @@ public class ShipmentOrderService {
         return shipmentOrderConverter.toDto(saved);
     }
 
+    // 规则：撤销出货单（已完成→出货中）
     @Transactional(rollbackFor = Exception.class)
     public ShipmentOrderDto revoke(Long id) {
         var order = shipmentOrderRepository.require(id);
+        AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.COMPLETED, "只有已完成可撤销");
         order.revoke();
-
-        if (order.getStatus() == ShipmentOrderStatus.PENDING) {
-            var exportOrders = exportOrderRepository.findByShipmentOrderId(id);
-            for (var exportOrder : exportOrders) {
-                var materialShipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId());
-                materialBatchRepository.saveAll(materialShipments.stream()
-                    .map(ms -> ms.getMaterialBatch())
-                    .filter(Objects::nonNull)
-                    .toList());
-            }
-        }
 
         var saved = shipmentOrderRepository.save(order);
         return shipmentOrderConverter.toDto(saved);
@@ -433,7 +409,7 @@ public class ShipmentOrderService {
     public ExportOrderDto createExportOrder(Long shipmentOrderId, CreateExportOrderFromShipmentOrderCommand command) {
         // 1. 校验出货单状态
         var shipmentOrder = shipmentOrderRepository.require(shipmentOrderId);
-        AssertionUtils.must(shipmentOrder.getStatus() == ShipmentOrderStatus.PENDING, "只有待报关状态的出货单才能创建出口单");
+        AssertionUtils.must(shipmentOrder.getStatus() == ShipmentOrderStatus.PROCESSING, "只有出货中状态的出货单才能创建出口单");
 
         // 2. 校验出货单未关联出口单
         var existingExportOrders = exportOrderRepository.findByShipmentOrderId(shipmentOrderId);
@@ -452,7 +428,7 @@ public class ShipmentOrderService {
         exportOrder.determineBusinessMode();
 
         // 4. 同步更新出货单的出口进展
-        shipmentOrder.updateExportProgress(ExportProgress.ONGOING);
+        shipmentOrder.updateExportProgress(ExportProgress.PROCESSING);
         shipmentOrderRepository.save(shipmentOrder);
 
         // 5. 关联物料出运到出口单

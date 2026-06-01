@@ -2,21 +2,17 @@ package com.motiveschina.erp.application.controller;
 
 import cn.hutool.core.util.IdUtil;
 import com.aliyun.tea.TeaException;
-import com.motiveschina.erp.application.common.Permissions;
 import com.motiveschina.erp.application.converter.AuthConverter;
 import com.motiveschina.erp.application.infra.DingClient;
 import com.motiveschina.erp.application.infra.ServiceUtils;
-import com.motiveschina.erp.application.model.dto.AuthedUserDto;
-import com.motiveschina.erp.application.model.dto.DIngLoginSettingDto;
-import com.motiveschina.erp.application.model.dto.LoginResult;
-import com.motiveschina.erp.application.model.dto.DeptDto;
-import com.motiveschina.erp.application.model.dto.MenuDto;
+import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.service.AuthService;
 import com.motiveschina.erp.framework.core.BusinessException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -43,9 +39,11 @@ public class AuthController {
     }
 
     @GetMapping("auth.loginByDingDing")
-    public LoginResult loginByDingDing(@RequestParam String authCode) throws Exception {
+    public LoginResult loginByDingDing(@RequestParam String authCode,
+                                       HttpServletRequest request,
+                                       HttpServletResponse response) throws Exception {
         try {
-            authService.login(authCode);
+            authService.login(authCode, request, response);
             return LoginResult.ok();
         } catch (TeaException e) {
             throw BusinessException.of(e.getMessage());
@@ -76,8 +74,10 @@ public class AuthController {
 
     @Operation(summary = "切换用户部门")
     @PostMapping("auth.switchDept")
-    public DeptDto switchDept(@Parameter(description = "部门编号") @RequestParam String deptCode) {
-        return authService.switchDept(deptCode);
+    public DeptDto switchDept(@Parameter(description = "部门编号") @RequestParam String deptCode,
+                              HttpServletRequest request,
+                              HttpServletResponse response) {
+        return authService.switchDept(deptCode, request, response);
     }
 
     @Operation(summary = "获取当前用户授权的菜单列表")

@@ -41,13 +41,10 @@ export interface ShipmentOrderDto {
   status?: string;
   $action?: {
     edit?: boolean;
-    applyDeclare?: boolean;
     delete?: boolean;
+    complete?: boolean;
     revoke?: boolean;
-    editEstimatedGoods?: boolean;
-    editActualGoods?: boolean;
-    completeDeclare?: boolean;
-    editStockInfo?: boolean;
+    editGoods?: boolean;
     editFees?: boolean;
     createBooking?: boolean;
     createExportOrder?: boolean;

@@ -123,7 +123,7 @@ public class ShipmentOrder extends AbstractDomainRoot {
     // 状态机控制 只能通过方法修改
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
-    private ShipmentOrderStatus status = ShipmentOrderStatus.DRAFT;
+    private ShipmentOrderStatus status = ShipmentOrderStatus.PROCESSING;
 
     // 订舱进展 由订舱单状态同步
     @Enumerated(EnumType.STRING)
@@ -135,32 +135,41 @@ public class ShipmentOrder extends AbstractDomainRoot {
     @Column(name = "export_progress", length = 20)
     private ExportProgress exportProgress = ExportProgress.NONE;
 
-    // 规则：只有草稿可删除
+    // 规则：只有草稿或出货中且未关联出口单和订舱单可删除
     public boolean canDelete() {
-        return this.status == ShipmentOrderStatus.DRAFT;
-    }
-
-    // 规则：只有草稿可申请报关
-    public void applyDeclare() {
-        AssertionUtils.must(this.status == ShipmentOrderStatus.DRAFT, "只有草稿可申请报关");
-        AssertionUtils.must(this.businessMode != null, "出货线路必填");
-        this.status = ShipmentOrderStatus.PENDING;
-    }
-
-    // 规则：只有待报关可完成报关
-    public void completeDeclare() {
-        AssertionUtils.must(this.status == ShipmentOrderStatus.PENDING, "只有待报关可完成报关");
-        this.status = ShipmentOrderStatus.DECLARED;
-    }
-
-    // 规则：撤销按步骤回退
-    public void revoke() {
-        AssertionUtils.must(this.status != ShipmentOrderStatus.DRAFT, "草稿不可撤销");
-        if (this.status == ShipmentOrderStatus.DECLARED) {
-            this.status = ShipmentOrderStatus.PENDING;
-        } else if (this.status == ShipmentOrderStatus.PENDING) {
-            this.status = ShipmentOrderStatus.DRAFT;
+        if (this.status == ShipmentOrderStatus.COMPLETED) {
+            return false;
         }
+        if (this.booking != null) {
+            return false;
+        }
+        if (this.exportProgress != ExportProgress.NONE) {
+            return false;
+        }
+        return true;
+    }
+
+    // 规则：只有出货中可完成
+    public void complete() {
+        AssertionUtils.must(this.status == ShipmentOrderStatus.PROCESSING, "只有出货中可完成");
+        this.status = ShipmentOrderStatus.COMPLETED;
+    }
+
+    // 规则：只有已完成可撤销
+    public void revoke() {
+        AssertionUtils.must(this.status == ShipmentOrderStatus.COMPLETED, "只有已完成可撤销");
+        this.status = ShipmentOrderStatus.PROCESSING;
+    }
+
+    // 规则：出货中且订舱未完成可编辑货物明细
+    public boolean canEditGoods() {
+        if (this.status != ShipmentOrderStatus.PROCESSING) {
+            return false;
+        }
+        if (this.bookingProgress == BookingProgress.COMPLETED) {
+            return false;
+        }
+        return true;
     }
 
     // 规则：买方类型校验
@@ -204,8 +213,8 @@ public class ShipmentOrder extends AbstractDomainRoot {
             return BookingProgress.NONE;
         }
         return switch (this.booking.getStatus()) {
-            case DRAFT, PENDING -> BookingProgress.PENDING;
-            case WAREHOUSE_ARRANGING -> BookingProgress.WAREHOUSE_ARRANGING;
+            case PENDING -> BookingProgress.PENDING;
+            case WAREHOUSING -> BookingProgress.WAREHOUSE_ARRANGING;
             case WAREHOUSED -> BookingProgress.WAREHOUSED;
             case COMPLETED -> BookingProgress.COMPLETED;
         };
@@ -223,7 +232,7 @@ public class ShipmentOrder extends AbstractDomainRoot {
             this.goodType = GoodType.BULK;
         }
         if (this.status == null) {
-            this.status = ShipmentOrderStatus.DRAFT;
+            this.status = ShipmentOrderStatus.PROCESSING;
         }
     }
 }

@@ -12,6 +12,8 @@ export interface ShipmentBookingVo {
   containerQuantity?: number;
   consignee?: string;
   warehouseDate?: string;
+  warehouseNo?: string;
+  warehouseAddress?: string;
   deliveryDate?: string;
   status?: string;
 }

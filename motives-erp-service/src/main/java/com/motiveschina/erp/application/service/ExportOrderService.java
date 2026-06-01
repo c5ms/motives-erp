@@ -144,7 +144,7 @@ public class ExportOrderService {
         // 同步更新出货单的出口进展
         var shipmentOrder = order.getShipmentOrder();
         if (shipmentOrder != null) {
-            shipmentOrder.updateExportProgress(ExportProgress.ONGOING);
+            shipmentOrder.updateExportProgress(ExportProgress.PROCESSING);
             exportShipmentOrderRepository.save(shipmentOrder);
         }
 
@@ -202,7 +202,7 @@ public class ExportOrderService {
         // 同步更新出货单的出口进展
         var shipmentOrder = order.getShipmentOrder();
         if (shipmentOrder != null) {
-            shipmentOrder.updateExportProgress(ExportProgress.PENDING);
+            shipmentOrder.updateExportProgress(ExportProgress.PROCESSING);
             exportShipmentOrderRepository.save(shipmentOrder);
         }
 

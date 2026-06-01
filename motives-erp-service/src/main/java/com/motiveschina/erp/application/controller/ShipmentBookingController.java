@@ -56,22 +56,16 @@ public class ShipmentBookingController {
         return shipmentBookingService.save(dto);
     }
 
-    @Operation(summary = "删除订舱单（仅草稿可删）")
+    @Operation(summary = "删除订舱单")
     @PostMapping("shipmentBooking.delete")
     public void delete(@Parameter(description = "订舱单ID") @RequestParam Long bookingId) {
         shipmentBookingService.delete(bookingId);
     }
 
-    @Operation(summary = "提交订舱单（草稿→待订舱）")
-    @PostMapping("shipmentBooking.submit")
-    public ShipmentBookingDto submit(@Parameter(description = "订舱单ID") @RequestParam Long id) {
-        return shipmentBookingService.submit(id);
-    }
-
     @Operation(summary = "安排进仓（待订舱→待进仓）")
     @PostMapping("shipmentBooking.arrangeWarehouse")
-    public ShipmentBookingDto arrangeWarehouse(@Parameter(description = "订舱单ID") @RequestParam Long id) {
-        return shipmentBookingService.arrangeWarehouse(id);
+    public ShipmentBookingDto arrangeWarehouse(@Parameter(description = "订舱单ID") @RequestParam Long bookingId) {
+        return shipmentBookingService.arrangeWarehouse(bookingId);
     }
 
     @Operation(summary = "确认进仓（待进仓→已进仓）")

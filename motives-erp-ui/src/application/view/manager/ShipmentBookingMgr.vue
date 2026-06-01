@@ -54,21 +54,20 @@
               <app-dict-render :dictionary="SysDictionary.ShipmentBookingStatus" :value="row.status" text />
             </template>
           </el-table-column>
-          <el-table-column label="入仓日期" prop="warehouseDate" width="105" align="center" />
-          <el-table-column label="进仓编号" prop="warehouseNo" width="120" align="center">
+          <el-table-column label="出货账户" prop="companyVo.shortName" width="120" />
+          <el-table-column label="货物类型" prop="goodType" width="90" align="center">
             <template #default="{ row }">
-              <span>{{ row.warehouseNo || '-' }}</span>
+              <app-dict-render :dictionary="SysDictionary.DeliveryType" :value="row.goodType" text />
             </template>
           </el-table-column>
-          <el-table-column label="出货账户" prop="companyVo.shortName" width="150" />
-          <el-table-column label="出货类型" prop="businessMode" width="120" align="center">
+          <el-table-column label="出货类型" prop="businessMode" width="110" align="center">
             <template #default="{ row }">
               <app-dict-render :dictionary="SysDictionary.BusinessMode" :value="row.businessMode" text />
             </template>
           </el-table-column>
           <el-table-column label="起运港" prop="portOfLoading" width="90">
             <template #default="{ row }">
-              <span class="font-bold">{{ BizDictionary.Port.findLabel(row.portOfLoading) || '-' }}</span>
+              <span>{{ BizDictionary.Port.findLabel(row.portOfLoading) || '-' }}</span>
             </template>
           </el-table-column>
           <el-table-column label="目的港" prop="portOfDestination" width="90">
@@ -76,9 +75,27 @@
               <span class="font-bold text-blue-600">{{ BizDictionary.Port.findLabel(row.portOfDestination) || '-' }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="箱型" prop="containerType" width="80" />
-          <el-table-column label="箱量" prop="containerQuantity" width="70" align="right" />
-          <el-table-column label="运输方式" prop="transportType" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.TransportType)" />
+          <el-table-column label="箱型箱量" width="120" align="center">
+            <template #default="{ row }">
+              <span>{{ row.containerType && row.containerQuantity ? `${row.containerType} × ${row.containerQuantity}` : '-' }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="预估数量" prop="totalEstimatedQty" width="90" align="right">
+            <template #default="{ row }">
+              <span>{{ row.totalEstimatedQty ?? '-' }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="实际数量" prop="totalActualQty" width="90" align="right">
+            <template #default="{ row }">
+              <span>{{ row.totalActualQty ?? '-' }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="入仓日期" prop="warehouseDate" width="105" align="center" />
+          <el-table-column label="进仓编号" prop="warehouseNo" width="120" align="center">
+            <template #default="{ row }">
+              <span>{{ row.warehouseNo || '-' }}</span>
+            </template>
+          </el-table-column>
           <el-table-column label="发票号" prop="invoiceNos" min-width="150">
             <template #default="{ row }">
               <span>{{ row.invoiceNos?.join(', ') || '-' }}</span>

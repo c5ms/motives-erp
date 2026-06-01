@@ -12,12 +12,12 @@ import com.motiveschina.erp.framework.core.DomainEnum;
 public enum BusinessMode implements DomainEnum {
 
     /**
-     * 国外生产物料出口：国内主体采购出口到国外主体供大货生产
+     * 生产用料出口：国内主体采购物料出口到国外主体供大货生产
      */
     MATERIAL_EXPORT_FOR_PRODUCTION,
 
     /**
-     * 国内物料外销：国内主体采购物料直接销售给国外客户/工厂
+     * 外销物料：国内主体采购物料直接销售给国外客户/工厂
      */
     MATERIAL_EXPORT_FOR_SALE,
 

@@ -1,5 +1,4 @@
 export default {
-  DRAFT: { name: 'DRAFT', label: '草稿', type: 'warning' },
-  PENDING: { name: 'PENDING', label: '待报关', type: 'primary' },
-  DECLARED: { name: 'DECLARED', label: '已报关', type: 'success' },
+  PROCESSING: { name: 'PROCESSING', label: '出货中', type: 'primary' },
+  COMPLETED: { name: 'COMPLETED', label: '已完成', type: 'success' },
 };
