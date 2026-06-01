@@ -27,7 +27,6 @@ public class ExportOrderConverter {
         var shipmentOrder = exportOrder.getShipmentOrder();
         var booking = shipmentOrder != null ? shipmentOrder.getBooking() : null;
         var invoiceNo = shipmentOrder != null ? shipmentOrder.getInvoiceNo() : null;
-        var exportDate = shipmentOrder != null ? shipmentOrder.getExportDate() : null;
         var portOfLoading = booking != null ? booking.getPortOfLoading() : null;
         var portOfDestination = booking != null ? booking.getPortOfDestination() : null;
         return modelMapper.map(exportOrder, ExportOrderDto.class)
@@ -36,7 +35,7 @@ public class ExportOrderConverter {
             .setShipmentOrderVo(buildShipmentOrderVo(shipmentOrder, booking))
             .setNo(exportOrder.getNo() != null ? exportOrder.getNo().toString() : null)
             .setInvoiceNo(invoiceNo)
-            .setExportDate(exportDate)
+            .setExportDate(exportOrder.getExportDate())
             .setPortOfLoading(portOfLoading)
             .setPortOfDestination(portOfDestination)
             .setBuyerType(exportOrder.getBuyerType())

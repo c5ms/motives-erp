@@ -26,7 +26,7 @@
       </el-button-group>
     </template>
 
-    <div class="space-y-1">
+<div class="space-y-1">
       <app-panel :icon="Document" title="出口需求">
         <el-form class="pr-24" label-width="8em">
           <div class="grid grid-cols-4">
@@ -63,9 +63,6 @@
               <app-dict-render v-if="detail.data?.portOfDestination" :dictionary="BizDictionary.Port" :value="detail.data?.portOfDestination" text />
               <span v-else>-</span>
             </el-form-item>
-            <el-form-item label="出口日期">
-              <span>{{ detail.data?.exportDate ?? '-' }}</span>
-            </el-form-item>
           </div>
           <div class="grid grid-cols-4">
             <el-form-item label="价格条款">
@@ -83,6 +80,9 @@
         </template>
         <el-form :model="detail.data" class="pr-24" label-width="8em">
           <div class="grid grid-cols-4">
+            <el-form-item label="出口日期" prop="exportDate">
+              <el-date-picker v-model="detail.data!.exportDate" type="date" value-format="YYYY-MM-DD" :disabled="!isEditingWarehouseFields" />
+            </el-form-item>
             <el-form-item label="申报海关" prop="customMaster">
               <app-dict-select v-model="detail.data!.customMaster" :dictionary="BizDictionary.Customs" clearable :disabled="!isEditingWarehouseFields" />
             </el-form-item>

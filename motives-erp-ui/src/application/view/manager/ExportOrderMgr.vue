@@ -40,13 +40,19 @@
           <el-table-column label="出货单号" prop="shipmentOrderVo.no" width="130" :formatter="appGridFormatter.onEmpty('-')" />
           <el-table-column label="状态" prop="status" width="85" align="center" :formatter="appGridFormatter.dict(SysDictionary.ExportOrderStatus)" />
           <el-table-column label="出口日期" prop="exportDate" width="105" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
-          <el-table-column label="买方客户" prop="buyerCustomerVo.shortName" width="95" :formatter="appGridFormatter.onEmpty('-')" />
-          <el-table-column label="买方" prop="buyer.shortName" width="95" :formatter="appGridFormatter.onEmpty('-')" />
+          <el-table-column label="买方" width="100">
+            <template #default="{ row }">
+              <span v-if="row.buyerType === 'CUSTOMER'">{{ row.buyerCustomerVo?.shortName || '-' }}</span>
+              <span v-else-if="row.buyerType === 'COMPANY'">{{ row.buyerCompanyVo?.shortName || '-' }}</span>
+              <span v-else-if="row.buyerType === 'FACTORY'">{{ row.buyerFactoryVo?.name || '-' }}</span>
+              <span v-else>-</span>
+            </template>
+          </el-table-column>
           <el-table-column label="卖方" prop="seller.shortName" width="95" :formatter="appGridFormatter.onEmpty('-')" />
-          <el-table-column label="订舱编号" prop="shipmentOrderVo.bookingVo.no" width="120" />
-          <el-table-column label="报关编号" prop="customsAcceptanceNo" width="120" :formatter="appGridFormatter.onEmpty('-')" />
+          
           <el-table-column label="业务模式" prop="businessMode" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.BusinessMode)" />
           <el-table-column label="货物类型" prop="deliveryType" width="85" align="center" :formatter="appGridFormatter.dict(SysDictionary.DeliveryType)" />
+          <el-table-column label="价格条款" prop="incoterms" width="85" align="center" :formatter="appGridFormatter.dict(SysDictionary.Incoterms)" />
           <el-table-column label="启运港" prop="portOfLoading" width="90" :formatter="appGridFormatter.dict(bizDictionary.Port)" />
           <el-table-column label="目的港" prop="portOfDestination" width="90" :formatter="appGridFormatter.dict(bizDictionary.Port)" />
           <el-table-column label="发票号" prop="invoiceNo" min-width="140" :formatter="appGridFormatter.onEmpty('-')" />

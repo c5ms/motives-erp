@@ -86,7 +86,7 @@ public class PriceCalculator {
         if (order == null) return;
 
         // 规则：出口日期为空时不计算（等待后续填写）
-        if (order.getShipmentOrder() == null || order.getShipmentOrder().getExportDate() == null) return;
+        if (order.getExportDate() == null) return;
 
         // 1. 获取汇率列表（物料币种 + 加工费币种）
         var exchangeRateList = findExchangeRate(order, bulkShipments, materialShipments);
@@ -122,7 +122,7 @@ public class PriceCalculator {
                                               List<BulkShipment> bulkShipments,
                                               List<MaterialShipment> materialShipments) {
 
-        if (order == null || order.getShipmentOrder() == null || order.getShipmentOrder().getExportDate() == null) return ExchangeRateList.empty();
+        if (order == null || order.getExportDate() == null) return ExchangeRateList.empty();
 
         Set<String> currencies = new HashSet<>();
 
@@ -149,7 +149,7 @@ public class PriceCalculator {
             .filter(Objects::nonNull)
             .forEach(currencies::add);
 
-        return exchangeRateProvider.get(order.getShipmentOrder().getExportDate(), currencies);
+        return exchangeRateProvider.get(order.getExportDate(), currencies);
     }
 
     /**
@@ -162,13 +162,13 @@ public class PriceCalculator {
      */
     private ProfitRate findProfitRate(ExportOrder order) {
         if (order == null) return null;
-        if (order.getShipmentOrder() == null || order.getShipmentOrder().getExportDate() == null) return null;
+        if (order.getExportDate() == null) return null;
         var buyerCustomer = order.getBuyerCustomer();
         if (buyerCustomer == null) return null;
         if (order.getGoodType() == null) return null;
 
         return profitRateRepository
-            .findByCustomerIdAndEffectiveDateAndGoodType(buyerCustomer.getId(), order.getShipmentOrder().getExportDate(), order.getGoodType())
+            .findByCustomerIdAndEffectiveDateAndGoodType(buyerCustomer.getId(), order.getExportDate(), order.getGoodType())
             .orElse(null);
     }
 
@@ -182,7 +182,7 @@ public class PriceCalculator {
      */
     private TariffRateList findTariffRateList(ExportOrder order) {
         if (order == null || StringUtils.isBlank(order.getDestinationCountry())) return null;
-        var businessDate = order.getShipmentOrder() != null && order.getShipmentOrder().getExportDate() != null ? order.getShipmentOrder().getExportDate() : LocalDate.now();
+        var businessDate = order.getExportDate() != null ? order.getExportDate() : LocalDate.now();
         return tariffRateProvider.get(businessDate, order.getDestinationCountry());
     }
 

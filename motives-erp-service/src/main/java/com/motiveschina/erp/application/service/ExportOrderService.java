@@ -106,6 +106,7 @@ public class ExportOrderService {
         var order = shipmentOrderRepository.require(dto.getId());
         AssertionUtils.must(order.canEditWarehouseFields(), "只有待处理可编辑受理信息");
 
+        order.setExportDate(dto.getExportDate());
         order.setCustomMaster(dto.getCustomMaster());
         order.setIeCustom(dto.getIeCustom());
         order.setDepartureCountry(dto.getDepartureCountry());
@@ -440,7 +441,7 @@ public class ExportOrderService {
     @Transactional(rollbackFor = Exception.class)
     public ExportOrderDto recalculatePrices(Long orderId) {
         var order = shipmentOrderRepository.require(orderId);
-        AssertionUtils.mustNotNull(order.getShipmentOrder() != null ? order.getShipmentOrder().getExportDate() : null, "出口日期为空，无法计算价格");
+        AssertionUtils.mustNotNull(order.getExportDate(), "出口日期为空，无法计算价格");
         var bulkShipments = bulkShipmentRepository.findByExportOrderId(orderId);
         var materialShipments = materialShipmentRepository.findByExportOrderId(orderId);
         priceCalculator.recalculateAllPricesForExportOrder(order, bulkShipments, materialShipments);

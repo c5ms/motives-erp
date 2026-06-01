@@ -126,6 +126,10 @@ public class ExportOrder extends AbstractDomainRoot {
     @Column(name = "exemption_nature", length = 3)
     private String exemptionNature;
 
+    // 出口日期（货物报关出运的日期）
+    @Column(name = "export_date")
+    private LocalDate exportDate;
+
     // 总毛重
     @Column(name = "total_gross_weight", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalGrossWeight;
