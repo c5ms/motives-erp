@@ -7,6 +7,7 @@ import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Customer;
+import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import com.motiveschina.erp.framework.utils.AmountUtil;
@@ -72,10 +73,25 @@ public class ExportOrder extends AbstractDomainRoot {
 
     // ====== 报关补充信息 ======
 
-    // 买方
+    // 买方类型
+    @Enumerated(EnumType.STRING)
+    @Column(name = "buyer_type", length = 20)
+    private BuyerType buyerType;
+
+    // 买方客户（当 buyerType=CUSTOMER）
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "buyer_id")
-    private Company buyer;
+    @JoinColumn(name = "buyer_customer_id")
+    private Customer buyerCustomer;
+
+    // 买方主体（当 buyerType=COMPANY）
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "buyer_company_id")
+    private Company buyerCompany;
+
+    // 买方工厂（当 buyerType=FACTORY）
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "buyer_factory_id")
+    private Factory buyerFactory;
 
     // 卖方
     @ManyToOne(fetch = FetchType.LAZY)
@@ -223,14 +239,23 @@ public class ExportOrder extends AbstractDomainRoot {
         this.status = ExportOrderStatus.COMPLETED;
     }
 
+    public void revoke() {
+        AssertionUtils.must(this.status.isCompleted(), "只有已完成可撤销");
+        this.status = ExportOrderStatus.PENDING;
+    }
+
+    public boolean canRevoke() {
+        return this.status.isCompleted();
+    }
+
     public void determineBusinessMode() {
         var seller = this.seller;
-        var buyer = this.buyer;
         var shipmentOrder = this.shipmentOrder;
 
         if (this.goodType == GoodType.MATERIAL) {
             // 物料类型：国内卖方 + 国外买方
-            if (seller != null && seller.isDomestic() && buyer != null && buyer.isOverseas()) {
+            var buyerCompany = this.buyerCompany;
+            if (seller != null && seller.isDomestic() && buyerCompany != null && buyerCompany.isOverseas()) {
                 // 根据收货方类型区分：工厂收货=生产用途，客户收货=销售用途
                 var consigneeType = shipmentOrder != null ? shipmentOrder.getConsigneeType() : null;
                 if (consigneeType == ConsigneeType.FACTORY) {

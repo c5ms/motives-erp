@@ -556,6 +556,32 @@ public class ExportOrderService {
         return shipmentOrderConverter.toDto(shipmentOrderRepository.save(order));
     }
 
+    @Transactional(rollbackFor = Exception.class)
+    public ExportOrderDto revoke(Long orderId) {
+        var order = shipmentOrderRepository.require(orderId);
+        AssertionUtils.must(order.canRevoke(), "只有已完成可撤销");
+
+        // 1. 删除利润账
+        profitManager.revokeProfitLedgers(order);
+
+        // 2. 删除内部交易台账（特定业务模式）
+        if (order.getGoodType() == GoodType.MATERIAL && order.getBusinessMode() == BusinessMode.MATERIAL_EXPORT_FOR_PRODUCTION) {
+            ledgerManager.deleteIntercompanyLedgerForExportOrder(order);
+        }
+
+        // 3. 撤销状态
+        order.revoke();
+
+        // 4. 同步更新出货单的出口进展
+        var shipmentOrder = order.getShipmentOrder();
+        if (shipmentOrder != null) {
+            shipmentOrder.updateExportProgress(ExportProgress.PROCESSING);
+            exportShipmentOrderRepository.save(shipmentOrder);
+        }
+
+        return shipmentOrderConverter.toDto(shipmentOrderRepository.save(order));
+    }
+
     @Transactional(readOnly = true)
     public ExportDocumentsDto generateDocuments(Long orderId) {
         var exportOrder = shipmentOrderRepository.require(orderId);

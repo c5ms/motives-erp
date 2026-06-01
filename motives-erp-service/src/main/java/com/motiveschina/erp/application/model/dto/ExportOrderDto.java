@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.model.dto;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
+import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.ShipmentOrderVo;
 import com.motiveschina.erp.domain.core.model.*;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrderStatus;
@@ -62,11 +63,26 @@ public class ExportOrderDto {
     @Schema(description = "出货单", accessMode = Schema.AccessMode.READ_ONLY)
     private ShipmentOrderVo shipmentOrderVo;
 
-    @Schema(description = "买方ID")
-    private Long buyerId;
+    @Schema(description = "买方类型")
+    private BuyerType buyerType;
 
-    @Schema(description = "买方", accessMode = Schema.AccessMode.READ_ONLY)
-    private CompanyVo buyer;
+    @Schema(description = "买方客户ID")
+    private Long buyerCustomerId;
+
+    @Schema(description = "买方客户", accessMode = Schema.AccessMode.READ_ONLY)
+    private CustomerVo buyerCustomerVo;
+
+    @Schema(description = "买方主体ID")
+    private Long buyerCompanyId;
+
+    @Schema(description = "买方主体", accessMode = Schema.AccessMode.READ_ONLY)
+    private CompanyVo buyerCompanyVo;
+
+    @Schema(description = "买方工厂ID")
+    private Long buyerFactoryId;
+
+    @Schema(description = "买方工厂", accessMode = Schema.AccessMode.READ_ONLY)
+    private FactoryVo buyerFactoryVo;
 
     @Schema(description = "卖方ID")
     private Long sellerId;

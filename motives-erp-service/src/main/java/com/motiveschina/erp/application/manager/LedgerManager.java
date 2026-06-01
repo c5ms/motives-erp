@@ -13,6 +13,7 @@ import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
 import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.BusinessMode;
+import com.motiveschina.erp.domain.core.model.BuyerType;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -238,7 +239,10 @@ public class LedgerManager {
     private void buildIntercompanyLedgerForExportOrder(MaterialShipment shipment, ExportOrder exportOrder, LocalDate businessDate) {
         var ledger = new MaterialIntercompanyLedger();
         ledger.setSeller(exportOrder.getSeller());
-        ledger.setBuyer(exportOrder.getBuyer());
+        // 规则：只有 buyerType=COMPANY 时设置 ledger.setBuyer()
+        if (exportOrder.getBuyerType() == BuyerType.COMPANY) {
+            ledger.setBuyer(exportOrder.getBuyerCompany());
+        }
         ledger.setMaterial(shipment.getMaterial());
         ledger.setSupplier(shipment.getSupplier());
         ledger.setCustomer(shipment.getCustomer());

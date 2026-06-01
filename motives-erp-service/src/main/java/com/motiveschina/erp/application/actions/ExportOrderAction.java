@@ -16,4 +16,6 @@ public class ExportOrderAction implements Action {
     private Allow complete = Allow.deny();
 
     private Allow editWarehouseFields = Allow.deny();
+
+    private Allow revoke = Allow.deny();
 }

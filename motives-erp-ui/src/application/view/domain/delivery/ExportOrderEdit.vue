@@ -23,6 +23,7 @@
     <template #buttons>
       <el-button-group>
         <el-button :disabled="!canDelete" :icon="Delete" :loading="isDeleting" type="danger" @click="handleDelete">删除</el-button>
+        <el-button :disabled="!canRevoke" :icon="RefreshLeft" :loading="isRevoking" type="warning" @click="handleRevoke">撤销</el-button>
         <el-button :disabled="!canComplete" :icon="Check" :loading="isCompleting" type="success" @click="handleComplete">完成</el-button>
       </el-button-group>
     </template>
@@ -37,11 +38,22 @@
             <el-form-item label="客户">
               <span>{{ detail.data?.customerVo?.shortName ?? detail.data?.customerVo?.name ?? '-' }}</span>
             </el-form-item>
-            <el-form-item label="买方">
-              <span>{{ detail.data?.buyer?.shortName ?? '-' }}</span>
-            </el-form-item>
             <el-form-item label="卖方">
               <span>{{ detail.data?.seller?.shortName ?? '-' }}</span>
+            </el-form-item>
+          </div>
+          <div class="grid grid-cols-4">
+            <el-form-item label="买方类型">
+              <app-dict-render :dictionary="SysDictionary.BuyerType" :value="detail.data?.buyerType" text />
+            </el-form-item>
+            <el-form-item label="买方客户">
+              <span>{{ detail.data?.buyerCustomerVo?.shortName ?? detail.data?.buyerCustomerVo?.name ?? '-' }}</span>
+            </el-form-item>
+            <el-form-item label="买方主体">
+              <span>{{ detail.data?.buyerCompanyVo?.shortName ?? '-' }}</span>
+            </el-form-item>
+            <el-form-item label="买方工厂">
+              <span>{{ detail.data?.buyerFactoryVo?.name ?? '-' }}</span>
             </el-form-item>
           </div>
           <div class="grid grid-cols-4">
@@ -63,12 +75,6 @@
           <div class="grid grid-cols-4">
             <el-form-item label="价格条款">
               <app-dict-render :dictionary="SysDictionary.Incoterms" :value="detail.data?.incoterms" text />
-            </el-form-item>
-            <el-form-item label="箱型">
-              <span>{{ detail.data?.shipmentOrderVo?.containerType ?? '-' }}</span>
-            </el-form-item>
-            <el-form-item label="箱量">
-              <span>{{ detail.data?.shipmentOrderVo?.containerQuantity ?? '-' }}</span>
             </el-form-item>
           </div>
         </el-form>
@@ -119,7 +125,7 @@
 
 <script lang="ts" setup>
 import { computed, onMounted, ref } from 'vue';
-import { Check, Close, Delete, Document, Edit } from '@element-plus/icons-vue';
+import { Check, Close, Delete, Document, Edit, RefreshLeft } from '@element-plus/icons-vue';
 import HeroStat from '@/application/view/common/HeroStat.vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import AppDictSelect from '@/framework/component/AppDictSelect.vue';
@@ -147,10 +153,12 @@ const emits = defineEmits<{ (e: 'deleted'): void; (e: 'back'): void }>();
 const detail = useDataDetail<ExportOrderDto>();
 const isDeleting = ref(false);
 const isCompleting = ref(false);
+const isRevoking = ref(false);
 const isEditingWarehouseFields = ref(false);
 
 const canDelete = computed(() => !!detail.data?.$action?.delete);
 const canComplete = computed(() => !!detail.data?.$action?.complete);
+const canRevoke = computed(() => !!detail.data?.$action?.revoke);
 const canEditWarehouseFields = computed(() => !!detail.data?.$action?.editWarehouseFields);
 
 async function load() {
@@ -218,6 +226,21 @@ async function handleComplete() {
     notifier.messageError((e as Error)?.message || '完成失败');
   } finally {
     isCompleting.value = false;
+  }
+}
+
+async function handleRevoke() {
+  if (!props.id || !canRevoke.value) return;
+  try {
+    await notifier.messageConfirm('确认撤销该出口单？撤销后将回退到待处理状态。');
+    isRevoking.value = true;
+    const saved = await exportOrderApi.revoke(props.id);
+    detail.merge(saved);
+    notifier.messageSuccess('已撤销');
+  } catch (e) {
+    notifier.messageError((e as Error)?.message || '撤销失败');
+  } finally {
+    isRevoking.value = false;
   }
 }
 

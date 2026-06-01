@@ -106,7 +106,7 @@
       </app-panel>
 
       <app-panel v-if="detail.data?.bookingVo" title="关联订舱单信息">
-        <el-descriptions :column="8" border label-width="8em" direction="vertical">
+        <el-descriptions :column="12" border label-width="8em" direction="vertical">
           <el-descriptions-item label="订舱委托号">
             {{ detail.data.bookingVo.no }}
           </el-descriptions-item>

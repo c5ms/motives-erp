@@ -51,17 +51,17 @@
         </tr>
         <tr>
           <td class="label">买方名称</td>
-          <td class="value" colspan="3">{{ exportOrder?.buyer?.shortName || exportOrder?.buyer?.name || '-' }}</td>
+          <td class="value" colspan="3">{{ buyerInfo?.shortName || buyerInfo?.name || '-' }}</td>
         </tr>
         <tr>
           <td class="label">买方地址</td>
-          <td class="value" colspan="3">{{ exportOrder?.buyer?.address || '-' }}</td>
+          <td class="value" colspan="3">{{ buyerInfo?.address || '-' }}</td>
         </tr>
         <tr>
           <td class="label">联系人</td>
-          <td class="value">{{ exportOrder?.buyer?.contactPerson || '-' }}</td>
+          <td class="value">{{ (buyerInfo as any)?.contactPerson || '-' }}</td>
           <td class="label">联系电话</td>
-          <td class="value">{{ exportOrder?.buyer?.phone || '-' }}</td>
+          <td class="value">{{ (buyerInfo as any)?.phone || '-' }}</td>
         </tr>
 
         <tr class="section-header">
@@ -206,7 +206,7 @@
       <div class="signature-section">
         <div class="party-info">
           <div class="party-name">买方 Buyer:</div>
-          <div class="party-company">{{ exportOrder?.buyer?.shortName || exportOrder?.buyer?.name || '-' }}</div>
+          <div class="party-company">{{ buyerInfo?.shortName || buyerInfo?.name || '-' }}</div>
         </div>
         <div class="signature-area">
           <div class="signature-label">签字 Signature:</div>
@@ -277,6 +277,14 @@ const transportTypeLabel = computed(() => {
 const incotermsLabel = computed(() => {
   if (!props.exportOrder?.incoterms) return '-';
   return SysDictionary.Incoterms.findLabel(props.exportOrder.incoterms) || props.exportOrder.incoterms;
+});
+
+const buyerInfo = computed(() => {
+  if (!props.exportOrder) return null;
+  if (props.exportOrder.buyerType === 'COMPANY') return props.exportOrder.buyerCompanyVo;
+  if (props.exportOrder.buyerType === 'CUSTOMER') return props.exportOrder.buyerCustomerVo;
+  if (props.exportOrder.buyerType === 'FACTORY') return props.exportOrder.buyerFactoryVo;
+  return null;
 });
 
 const paymentMethodLabel = computed(() => {

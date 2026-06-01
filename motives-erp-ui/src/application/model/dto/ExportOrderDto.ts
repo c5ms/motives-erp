@@ -1,5 +1,6 @@
 import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
+import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
 import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto.ts';
 
 export interface ExportOrderDto {
@@ -11,8 +12,13 @@ export interface ExportOrderDto {
   incoterms?: string;
   customerId?: number;
   customerVo?: Partial<CustomerDto>;
-  buyerId?: number;
-  buyer?: Partial<CompanyDto>;
+  buyerType?: string;
+  buyerCustomerId?: number;
+  buyerCustomerVo?: Partial<CustomerDto>;
+  buyerCompanyId?: number;
+  buyerCompanyVo?: Partial<CompanyDto>;
+  buyerFactoryId?: number;
+  buyerFactoryVo?: Partial<FactoryDto>;
   sellerId?: number;
   seller?: Partial<CompanyDto>;
   businessMode?: string;
@@ -44,5 +50,6 @@ export interface ExportOrderDto {
     delete?: boolean;
     complete?: boolean;
     editWarehouseFields?: boolean;
+    revoke?: boolean;
   };
 }

@@ -82,12 +82,6 @@ public class ShipmentOrderVo {
     @Schema(description = "运输方式")
     private String transportType;
 
-    @Schema(description = "箱型")
-    private String containerType;
-
-    @Schema(description = "箱量")
-    private Integer containerQuantity;
-
     @Schema(description = "状态")
     private ShipmentOrderStatus status;
 }

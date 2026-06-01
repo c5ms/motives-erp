@@ -13,6 +13,8 @@ import com.motiveschina.erp.domain.core.model.ProfitType;
 import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
 import com.motiveschina.erp.domain.core.model.BusinessMode;
+import com.motiveschina.erp.domain.core.model.BuyerType;
+import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.core.model.CounterpartyType;
 import com.motiveschina.erp.domain.core.model.OwnerType;
 import com.motiveschina.erp.domain.core.model.Region;
@@ -185,14 +187,14 @@ public class ProfitManager {
         AssertionUtils.mustNotNull(exportOrder, "出口单不能为空");
 
         var seller = exportOrder.getSeller();
-        var buyer = exportOrder.getBuyer();
+        var buyerType = exportOrder.getBuyerType();
         var businessMode = exportOrder.getBusinessMode();
 
         // 规则：无业务模式不生成利润账
         if (businessMode == null) return;
 
         // 规则：必须有 seller 和 buyer 才生成利润账
-        if (seller == null && buyer == null) return;
+        if (seller == null && buyerType == null) return;
 
         List<ShipmentProfitLedger> ledgers = new ArrayList<>();
         var exportOrderId = exportOrder.getId();
@@ -204,8 +206,8 @@ public class ProfitManager {
                 // 规则：入账前校验 canProfit()，防止重复入账
                 if (!shipment.canProfit()) continue;
 
-                // 规则：生成成衣利润账（使用出口单的 seller/buyer/businessMode）
-                ledgers.addAll(generateBulkProfitLedgersForExportOrder(shipment, exportOrder, seller, buyer));
+                // 规则：生成成衣利润账（使用出口单的 seller/buyerType/buyerXxx/businessMode）
+                ledgers.addAll(generateBulkProfitLedgersForExportOrder(shipment, exportOrder, seller, buyerType, exportOrder.getBuyerCustomer(), exportOrder.getBuyerCompany(), exportOrder.getBuyerFactory()));
 
                 // 规则：入账后标记 isProfitLedgered = true
                 shipment.markProfitLedgered();
@@ -221,7 +223,7 @@ public class ProfitManager {
                 if (!materialShipment.canProfit()) continue;
 
                 // 规则：生成物料利润账（使用出口单的 seller/buyer）
-                var ledger = buildMaterialProfitLedgerForExportOrder(materialShipment, exportOrder, seller, buyer);
+                var ledger = buildMaterialProfitLedgerForExportOrder(materialShipment, exportOrder, seller, buyerType, exportOrder.getBuyerCustomer(), exportOrder.getBuyerCompany(), exportOrder.getBuyerFactory());
                 if (ledger != null) {
                     ledgers.add(ledger);
                     materialShipment.markProfitLedgered();
@@ -309,7 +311,7 @@ public class ProfitManager {
      * 公式：B段利润 = 成衣出口单价 × 出运数量 − 国外成本
      * </p>
      */
-    private List<ShipmentProfitLedger> generateBulkProfitLedgersForExportOrder(BulkShipment shipment, ExportOrder exportOrder, Company seller, Company buyer) {
+    private List<ShipmentProfitLedger> generateBulkProfitLedgersForExportOrder(BulkShipment shipment, ExportOrder exportOrder, Company seller, BuyerType buyerType, Customer buyerCustomer, Company buyerCompany, Factory buyerFactory) {
         List<ShipmentProfitLedger> ledgers = new ArrayList<>();
 
         var profitDate = shipment.getShipDate();
@@ -330,20 +332,20 @@ public class ProfitManager {
         // 公式：全部成本 = Σ(costLedgers)
         var allCostUsd = sumAllCosts(costLedgers);
 
-        // 规则：生成 A段利润账（EXPORT）- 仅国外成衣走货
-        // seller=出口单卖方，buyer=出口单买方
-        if (businessMode == BusinessMode.OVERSEAS_BULK_DELIVERY && seller != null && buyer != null) {
-            var exportLedger = buildBulkExportLedgerForExportOrder(shipment, exportOrderId, seller, buyer, businessMode, profitDate, quantity, domesticCostUsd);
+        // 规则：生成 A段利润账（EXPORT）- 仅国外成衣走货，且 buyerType=COMPANY
+        // seller=出口单卖方，buyer=出口单买方主体
+        if (businessMode == BusinessMode.OVERSEAS_BULK_DELIVERY && seller != null && buyerType == BuyerType.COMPANY && buyerCompany != null) {
+            var exportLedger = buildBulkExportLedgerForExportOrder(shipment, exportOrderId, seller, buyerCompany, businessMode, profitDate, quantity, domesticCostUsd);
             if (exportLedger != null) {
                 ledgers.add(exportLedger);
             }
         }
 
         // 规则：生成 B段利润账（SALES）
-        // owner=出口单买方（国外成衣走货）或出口单卖方（国内成衣出口）
+        // owner=出口单买方主体（国外成衣走货）或出口单卖方（国内成衣出口）
         // customer=出货单客户
         if (shipmentCustomer != null) {
-            var owner = businessMode == BusinessMode.OVERSEAS_BULK_DELIVERY ? buyer : seller;
+            var owner = businessMode == BusinessMode.OVERSEAS_BULK_DELIVERY ? buyerCompany : seller;
             if (owner != null) {
                 var salesLedger = buildBulkSalesLedgerForExportOrder(shipment, exportOrderId, owner, shipmentCustomer, businessMode, profitDate, quantity, overseasCostUsd);
                 if (salesLedger != null) {
@@ -493,8 +495,8 @@ public class ProfitManager {
      * 规则：关联到 exportOrderId
      * </p>
      */
-    private ShipmentProfitLedger buildMaterialProfitLedgerForExportOrder(MaterialShipment materialShipment, ExportOrder exportOrder, Company seller, Company buyer) {
-        if (seller == null || buyer == null) return null;
+    private ShipmentProfitLedger buildMaterialProfitLedgerForExportOrder(MaterialShipment materialShipment, ExportOrder exportOrder, Company seller, BuyerType buyerType, Customer buyerCustomer, Company buyerCompany, Factory buyerFactory) {
+        if (seller == null || buyerType == null) return null;
 
         // 公式：收入 = 出口物料报关总价
         var incomeUsd = materialShipment.getTotalAmount();
@@ -523,9 +525,22 @@ public class ProfitManager {
         ledger.setOwnerCompany(seller);
         ledger.setOwnerType(OwnerType.COMPANY);
         ledger.setOwnerName(seller.getShortName() != null ? seller.getShortName() : seller.getName());
-        ledger.setCounterpartyCompany(buyer);
-        ledger.setCounterpartyType(CounterpartyType.COMPANY);
-        ledger.setCounterpartyName(buyer.getShortName() != null ? buyer.getShortName() : buyer.getName());
+
+        // 规则：根据 buyerType 设置对应的 counterpartyXxx
+        if (buyerType == BuyerType.COMPANY && buyerCompany != null) {
+            ledger.setCounterpartyCompany(buyerCompany);
+            ledger.setCounterpartyType(CounterpartyType.COMPANY);
+            ledger.setCounterpartyName(buyerCompany.getShortName() != null ? buyerCompany.getShortName() : buyerCompany.getName());
+        } else if (buyerType == BuyerType.CUSTOMER && buyerCustomer != null) {
+            ledger.setCounterpartyCustomer(buyerCustomer);
+            ledger.setCounterpartyType(CounterpartyType.CUSTOMER);
+            ledger.setCounterpartyName(buyerCustomer.getShortName() != null ? buyerCustomer.getShortName() : buyerCustomer.getName());
+        } else if (buyerType == BuyerType.FACTORY && buyerFactory != null) {
+            ledger.setCounterpartyFactory(buyerFactory);
+            ledger.setCounterpartyType(CounterpartyType.FACTORY);
+            ledger.setCounterpartyName(buyerFactory.getName());
+        }
+
         ledger.setProfitType(ProfitType.MATERIAL_EXPORT);
         ledger.setGoodType(GoodType.MATERIAL);
         ledger.setIncomeUsd(incomeUsd);
@@ -558,7 +573,8 @@ public class ProfitManager {
 
         // 规则：seller/buyer 从出口单获取
         var seller = shipmentOrder.getSeller();
-        var buyer = shipmentOrder.getBuyer();
+        var buyerType = shipmentOrder.getBuyerType();
+        var buyerCompany = shipmentOrder.getBuyerCompany();
         var customer = shipment.getCustomer();
 
         // 规则：businessMode 从出口单获取
@@ -585,9 +601,9 @@ public class ProfitManager {
         // 公式：全部成本 = Σ(costLedgers)
         var allCostUsd = sumAllCosts(costLedgers);
 
-        // 规则：生成 A段利润账（EXPORT）- 仅国外成衣走货
-        if (businessMode == BusinessMode.OVERSEAS_BULK_DELIVERY && buyer != null) {
-            var exportLedger = buildBulkExportLedger(shipment, seller, buyer, businessMode, profitDate, quantity, domesticCostUsd);
+        // 规则：生成 A段利润账（EXPORT）- 仅国外成衣走货，且 buyerType=COMPANY
+        if (businessMode == BusinessMode.OVERSEAS_BULK_DELIVERY && buyerType == BuyerType.COMPANY && buyerCompany != null) {
+            var exportLedger = buildBulkExportLedger(shipment, seller, buyerCompany, businessMode, profitDate, quantity, domesticCostUsd);
             if (exportLedger != null) {
                 ledgers.add(exportLedger);
             }
@@ -595,7 +611,7 @@ public class ProfitManager {
 
         // 规则：生成 B段利润账（SALES）
         if (customer != null) {
-            var owner = businessMode == BusinessMode.OVERSEAS_BULK_DELIVERY ? buyer : seller;
+            var owner = businessMode == BusinessMode.OVERSEAS_BULK_DELIVERY ? buyerCompany : seller;
             if (owner != null) {
                 var salesLedger = buildBulkSalesLedger(shipment, owner, customer, businessMode, profitDate, quantity, overseasCostUsd);
                 if (salesLedger != null) {
@@ -781,8 +797,9 @@ public class ProfitManager {
     private ShipmentProfitLedger buildMaterialProfitLedger(MaterialShipment materialShipment, MaterialBatch receiptItem, ExportOrder exportOrder, LocalDate profitDate) {
         // 规则：seller/buyer 从出口单获取
         var seller = exportOrder.getSeller();
-        var buyer = exportOrder.getBuyer();
-        if (seller == null || buyer == null) return null;
+        var buyerType = exportOrder.getBuyerType();
+        var buyerCompany = exportOrder.getBuyerCompany();
+        if (seller == null || buyerType != BuyerType.COMPANY || buyerCompany == null) return null;
 
         // 公式：收入 = 出口物料报关总价
         var incomeUsd = materialShipment.getTotalAmount();
@@ -810,9 +827,9 @@ public class ProfitManager {
         ledger.setOwnerCompany(seller);
         ledger.setOwnerType(OwnerType.COMPANY);
         ledger.setOwnerName(seller.getShortName() != null ? seller.getShortName() : seller.getName());
-        ledger.setCounterpartyCompany(buyer);
+        ledger.setCounterpartyCompany(buyerCompany);
         ledger.setCounterpartyType(CounterpartyType.COMPANY);
-        ledger.setCounterpartyName(buyer.getShortName() != null ? buyer.getShortName() : buyer.getName());
+        ledger.setCounterpartyName(buyerCompany.getShortName() != null ? buyerCompany.getShortName() : buyerCompany.getName());
         ledger.setProfitType(ProfitType.MATERIAL_EXPORT);
         ledger.setGoodType(GoodType.MATERIAL);
         ledger.setIncomeUsd(incomeUsd);

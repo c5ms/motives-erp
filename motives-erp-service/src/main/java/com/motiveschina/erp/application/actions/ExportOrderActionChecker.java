@@ -18,6 +18,7 @@ public class ExportOrderActionChecker extends AbstractActionChecker<ExportOrder,
         return new ExportOrderAction()
             .setDelete(Allow.allowWhen(!isCompleted, "已完成不可删除"))
             .setComplete(Allow.allowWhen(isPending, "只有待处理可完成"))
-            .setEditWarehouseFields(Allow.allowWhen(isPending, "只有待处理可编辑受理信息"));
+            .setEditWarehouseFields(Allow.allowWhen(isPending, "只有待处理可编辑受理信息"))
+            .setRevoke(Allow.allowWhen(isCompleted, "只有已完成可撤销"));
     }
 }

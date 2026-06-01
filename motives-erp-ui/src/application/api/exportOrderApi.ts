@@ -99,6 +99,10 @@ const exportOrderApi = {
     return client.post<ExportOrderDto>(`exportOrder.completeCustoms?orderId=${orderId}`);
   },
 
+  revoke(orderId: number) {
+    return client.post<ExportOrderDto>(`exportOrder.revoke?orderId=${orderId}`);
+  },
+
   generateDocuments(orderId: number) {
     return client.get<ExportDocumentsDto>(`exportOrder.generateDocuments?orderId=${orderId}`);
   },

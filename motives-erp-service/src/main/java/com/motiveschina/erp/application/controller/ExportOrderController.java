@@ -150,6 +150,12 @@ public class ExportOrderController {
         return exportOrderService.complete(orderId);
     }
 
+    @Operation(summary = "撤销完成")
+    @PostMapping("exportOrder.revoke")
+    public ExportOrderDto revoke(@Parameter(description = "出口单ID") @RequestParam Long orderId) {
+        return exportOrderService.revoke(orderId);
+    }
+
     @Operation(summary = "更新物料出运信息")
     @PostMapping("exportOrder.updateMaterialShipments")
     public void updateMaterialShipments(@Parameter(description = "出口单ID") @RequestParam Long orderId, @RequestBody List<UpdateMaterialShipmentCommand> commands) {

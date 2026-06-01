@@ -423,6 +423,10 @@ public class ShipmentOrderService {
         exportOrder.setShipmentOrder(shipmentOrder);
         exportOrder.setCustomer(shipmentOrder.getBuyerCustomer());
         exportOrder.setSeller(shipmentOrder.getCompany());
+        exportOrder.setBuyerType(shipmentOrder.getBuyerType());
+        exportOrder.setBuyerCustomer(shipmentOrder.getBuyerCustomer());
+        exportOrder.setBuyerCompany(shipmentOrder.getBuyerCompany());
+        exportOrder.setBuyerFactory(shipmentOrder.getBuyerFactory());
         exportOrder.setIncoterms(shipmentOrder.getIncoterms() != null ? shipmentOrder.getIncoterms().name() : null);
         exportOrder.setRemark(command.getRemark());
         exportOrder.determineBusinessMode();

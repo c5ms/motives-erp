@@ -4,6 +4,7 @@ import com.motiveschina.erp.application.actions.ExportOrderAction;
 import com.motiveschina.erp.application.model.dto.ExportOrderDto;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
+import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.ShipmentOrderVo;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrder;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentBooking;
@@ -39,8 +40,13 @@ public class ExportOrderConverter {
             .setDeliveryDate(deliveryDate)
             .setPortOfLoading(portOfLoading)
             .setPortOfDestination(portOfDestination)
-            .setBuyerId(exportOrder.getBuyer() != null ? exportOrder.getBuyer().getId() : null)
-            .setBuyer(Optional.ofNullable(exportOrder.getBuyer()).map(b -> modelMapper.map(b, CompanyVo.class)).orElse(null))
+            .setBuyerType(exportOrder.getBuyerType())
+            .setBuyerCustomerId(exportOrder.getBuyerCustomer() != null ? exportOrder.getBuyerCustomer().getId() : null)
+            .setBuyerCustomerVo(Optional.ofNullable(exportOrder.getBuyerCustomer()).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null))
+            .setBuyerCompanyId(exportOrder.getBuyerCompany() != null ? exportOrder.getBuyerCompany().getId() : null)
+            .setBuyerCompanyVo(Optional.ofNullable(exportOrder.getBuyerCompany()).map(c -> modelMapper.map(c, CompanyVo.class)).orElse(null))
+            .setBuyerFactoryId(exportOrder.getBuyerFactory() != null ? exportOrder.getBuyerFactory().getId() : null)
+            .setBuyerFactoryVo(Optional.ofNullable(exportOrder.getBuyerFactory()).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null))
             .setSellerId(exportOrder.getSeller() != null ? exportOrder.getSeller().getId() : null)
             .setSeller(Optional.ofNullable(exportOrder.getSeller()).map(s -> modelMapper.map(s, CompanyVo.class)).orElse(null))
             .setBusinessMode(exportOrder.getBusinessMode())
@@ -77,8 +83,6 @@ public class ExportOrderConverter {
             vo.setPortOfLoading(booking.getPortOfLoading());
             vo.setPortOfDestination(booking.getPortOfDestination());
             vo.setTransportType(booking.getTransportType());
-            vo.setContainerType(booking.getContainerType());
-            vo.setContainerQuantity(booking.getContainerQuantity());
         }
         return vo;
     }
