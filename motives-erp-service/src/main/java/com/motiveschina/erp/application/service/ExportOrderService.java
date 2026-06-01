@@ -86,7 +86,7 @@ public class ExportOrderService {
                     b.like(bsRoot.get(BulkShipment.Fields.invoiceNo), "%" + query.getInvoiceNo() + "%"));
                 return b.exists(sq);
             })
-            .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(ExportOrder.Fields.customer).get("id"), query.getCustomerId()))
+            .and(Objects.nonNull(query.getBuyerCustomerId()), (root, q, b) -> b.equal(root.get(ExportOrder.Fields.buyerCustomer).get("id"), query.getBuyerCustomerId()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(ExportOrder.Fields.status), query.getStatus()))
             .and(StringUtils.isNotBlank(query.getBulkOrderNo()), (root, q, b) -> {
                 var subBulk = q.subquery(Long.class);
@@ -106,11 +106,13 @@ public class ExportOrderService {
         var order = shipmentOrderRepository.require(dto.getId());
         AssertionUtils.must(order.canEditWarehouseFields(), "只有待处理可编辑受理信息");
 
-        order.setCustomsDate(dto.getCustomsDate());
         order.setCustomMaster(dto.getCustomMaster());
         order.setIeCustom(dto.getIeCustom());
         order.setDepartureCountry(dto.getDepartureCountry());
         order.setDestinationCountry(dto.getDestinationCountry());
+        order.setTradeCountry(dto.getTradeCountry());
+        order.setTradeMode(dto.getTradeMode());
+        order.setExemptionNature(dto.getExemptionNature());
         order.setRemark(dto.getRemark());
 
         var saved = shipmentOrderRepository.save(order);
@@ -207,7 +209,11 @@ public class ExportOrderService {
     @Transactional(readOnly = true)
     public List<BulkShipmentDto> listAvailableBulkShipments(Long orderId) {
         var order = shipmentOrderRepository.require(orderId);
-        return bulkShipmentRepository.findAvailableBulkShipmentsForExportOrder(order.getCustomer().getId()).stream()
+        var buyerCustomer = order.getBuyerCustomer();
+        if (buyerCustomer == null) {
+            return List.of();
+        }
+        return bulkShipmentRepository.findAvailableBulkShipmentsForExportOrder(buyerCustomer.getId()).stream()
             .map(bulkShipmentConverter::toDto)
             .toList();
     }
@@ -413,9 +419,13 @@ public class ExportOrderService {
     @Transactional(readOnly = true)
     public List<MaterialBatchDto> listAvailableReceiptItems(Long orderId) {
         var order = shipmentOrderRepository.require(orderId);
+        var buyerCustomer = order.getBuyerCustomer();
+        if (buyerCustomer == null) {
+            return List.of();
+        }
         var availableItems = materialBatchRepository.findItemsForShipment(
             order.getSeller().getId(),
-            order.getCustomer().getId()
+            buyerCustomer.getId()
         );
         var alreadyAddedIds = materialShipmentRepository.findByExportOrderId(orderId).stream()
             .map(s -> s.getMaterialBatch() != null ? s.getMaterialBatch().getId() : null)
@@ -430,7 +440,7 @@ public class ExportOrderService {
     @Transactional(rollbackFor = Exception.class)
     public ExportOrderDto recalculatePrices(Long orderId) {
         var order = shipmentOrderRepository.require(orderId);
-        AssertionUtils.mustNotNull(order.getCustomsDate(), "报关日期为空，无法计算价格");
+        AssertionUtils.mustNotNull(order.getShipmentOrder() != null ? order.getShipmentOrder().getExportDate() : null, "出口日期为空，无法计算价格");
         var bulkShipments = bulkShipmentRepository.findByExportOrderId(orderId);
         var materialShipments = materialShipmentRepository.findByExportOrderId(orderId);
         priceCalculator.recalculateAllPricesForExportOrder(order, bulkShipments, materialShipments);

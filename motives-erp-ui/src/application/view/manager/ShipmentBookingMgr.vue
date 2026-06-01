@@ -28,7 +28,7 @@
         </app-grid-param>
         <app-grid-param label="计划交货日期" label-width="6em">
           <el-date-picker
-            v-model="deliveryDateRange"
+            v-model="exportDateRange"
             end-placeholder="结束日期"
             range-separator="至"
             start-placeholder="开始日期"
@@ -134,7 +134,7 @@ const params = useDataGridParams<ShipmentBookingQuery>({});
 const { id, backToList, openById, onBackToList } = useOpenById();
 
 const warehouseDateRange = ref<[string, string] | null>(null);
-const deliveryDateRange = ref<[string, string] | null>(null);
+const exportDateRange = ref<[string, string] | null>(null);
 
 const handleWarehouseDateRangeChange = (val: [string, string] | null) => {
   if (val) {
@@ -148,11 +148,11 @@ const handleWarehouseDateRangeChange = (val: [string, string] | null) => {
 
 const handleDeliveryDateRangeChange = (val: [string, string] | null) => {
   if (val) {
-    params.query.deliveryDateFrom = val[0];
-    params.query.deliveryDateTo = val[1];
+    params.query.exportDateFrom = val[0];
+    params.query.exportDateTo = val[1];
   } else {
-    params.query.deliveryDateFrom = undefined;
-    params.query.deliveryDateTo = undefined;
+    params.query.exportDateFrom = undefined;
+    params.query.exportDateTo = undefined;
   }
 };
 
@@ -161,7 +161,7 @@ const query = async (reset: boolean = false) => {
     if (reset) {
       params.reset();
       warehouseDateRange.value = null;
-      deliveryDateRange.value = null;
+      exportDateRange.value = null;
     }
     grid.startLoading();
     const result = await shipmentBookingApi.query(params.query, grid.pagination);

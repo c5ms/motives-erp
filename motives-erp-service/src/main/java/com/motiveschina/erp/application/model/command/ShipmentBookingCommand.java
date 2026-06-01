@@ -67,8 +67,8 @@ public class ShipmentBookingCommand {
     @Schema(description = "到仓日期")
     private LocalDate warehouseDate;
 
-    @Schema(description = "交货日期")
-    private LocalDate deliveryDate;
+    @Schema(description = "出口日期")
+    private LocalDate exportDate;
 
     @Size(max = 50, message = "箱型长度不能超过50个字符")
     @Schema(description = "箱型")

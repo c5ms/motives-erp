@@ -54,8 +54,8 @@
               <el-form-item label="付款方式" prop="paymentMethod">
                 <app-dict-select v-model="detail.data!.paymentMethod" :dictionary="BizDictionary.PaymentMethod" clearable :disabled="!detail.isEditing || !canEdit" />
               </el-form-item>
-              <el-form-item label="走货船期" prop="deliveryDate">
-                <el-date-picker v-model="detail.data!.deliveryDate" type="date" value-format="YYYY-MM-DD" :disabled="!detail.isEditing || !canEdit" />
+              <el-form-item label="出口日期" prop="exportDate">
+                <el-date-picker v-model="detail.data!.exportDate" type="date" value-format="YYYY-MM-DD" :disabled="!detail.isEditing || !canEdit" />
               </el-form-item>
             </div>
 

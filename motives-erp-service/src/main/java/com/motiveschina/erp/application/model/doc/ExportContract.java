@@ -35,8 +35,8 @@ public class ExportContract {
     // 销售确认号 / Sales Confirmation Number
     private String salesConfirmationNo;
 
-    // 交货日期 / Delivery Date
-    private LocalDate deliveryDate;
+    // 出口日期 / Export Date
+    private LocalDate exportDate;
 
     // 装货港 / Loading Port
     private String loadingPort;

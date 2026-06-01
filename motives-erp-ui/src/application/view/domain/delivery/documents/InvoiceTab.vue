@@ -21,7 +21,7 @@
           <td class="label">发票编号</td>
           <td class="value">{{ exportOrder?.invoiceNo || '-' }}</td>
           <td class="label">发票日期</td>
-          <td class="value">{{ formatDate(exportOrder?.customsDate) }}</td>
+          <td class="value">{{ formatDate(exportOrder?.exportDate) }}</td>
         </tr>
 
         <tr class="section-header">
@@ -141,7 +141,7 @@
       </div>
       <div class="date-area">
         <div class="date-label">日期 Date:</div>
-        <div class="date-value">{{ formatDate(exportOrder?.customsDate) }}</div>
+        <div class="date-value">{{ formatDate(exportOrder?.exportDate) }}</div>
       </div>
     </div>
   </div>

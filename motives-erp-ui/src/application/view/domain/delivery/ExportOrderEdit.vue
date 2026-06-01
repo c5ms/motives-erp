@@ -5,8 +5,6 @@
         <div class="space-x-1">
           <span>{{ SysDictionary.DeliveryType.findLabel(detail.data?.deliveryType) }}</span>
           <span>·</span>
-          <span>{{ detail.data?.customerVo?.shortName ?? detail.data?.customerVo?.name ?? '-' }}</span>
-          <span>·</span>
           <span>{{ detail.data.seller?.shortName }}</span>
         </div>
       </template>
@@ -35,9 +33,6 @@
             <el-form-item label="货物类型">
               <app-dict-render :dictionary="SysDictionary.DeliveryType" :value="detail.data?.deliveryType" text />
             </el-form-item>
-            <el-form-item label="客户">
-              <span>{{ detail.data?.customerVo?.shortName ?? detail.data?.customerVo?.name ?? '-' }}</span>
-            </el-form-item>
             <el-form-item label="卖方">
               <span>{{ detail.data?.seller?.shortName ?? '-' }}</span>
             </el-form-item>
@@ -46,13 +41,13 @@
             <el-form-item label="买方类型">
               <app-dict-render :dictionary="SysDictionary.BuyerType" :value="detail.data?.buyerType" text />
             </el-form-item>
-            <el-form-item label="买方客户">
+            <el-form-item v-if="detail.data?.buyerType === 'CUSTOMER'" label="买方客户">
               <span>{{ detail.data?.buyerCustomerVo?.shortName ?? detail.data?.buyerCustomerVo?.name ?? '-' }}</span>
             </el-form-item>
-            <el-form-item label="买方主体">
+            <el-form-item v-if="detail.data?.buyerType === 'COMPANY'" label="买方主体">
               <span>{{ detail.data?.buyerCompanyVo?.shortName ?? '-' }}</span>
             </el-form-item>
-            <el-form-item label="买方工厂">
+            <el-form-item v-if="detail.data?.buyerType === 'FACTORY'" label="买方工厂">
               <span>{{ detail.data?.buyerFactoryVo?.name ?? '-' }}</span>
             </el-form-item>
           </div>
@@ -68,8 +63,8 @@
               <app-dict-render v-if="detail.data?.portOfDestination" :dictionary="BizDictionary.Port" :value="detail.data?.portOfDestination" text />
               <span v-else>-</span>
             </el-form-item>
-            <el-form-item label="交付日期">
-              <span>{{ detail.data?.deliveryDate ?? '-' }}</span>
+            <el-form-item label="出口日期">
+              <span>{{ detail.data?.exportDate ?? '-' }}</span>
             </el-form-item>
           </div>
           <div class="grid grid-cols-4">
@@ -88,9 +83,6 @@
         </template>
         <el-form :model="detail.data" class="pr-24" label-width="8em">
           <div class="grid grid-cols-4">
-            <el-form-item label="报关日期" prop="customsDate">
-              <el-date-picker v-model="detail.data!.customsDate" type="date" value-format="YYYY-MM-DD" :disabled="!isEditingWarehouseFields" />
-            </el-form-item>
             <el-form-item label="申报海关" prop="customMaster">
               <app-dict-select v-model="detail.data!.customMaster" :dictionary="BizDictionary.Customs" clearable :disabled="!isEditingWarehouseFields" />
             </el-form-item>
@@ -105,7 +97,18 @@
             <el-form-item label="目的国" prop="destinationCountry">
               <app-dict-select v-model="detail.data!.destinationCountry" :dictionary="BizDictionary.Country" clearable :disabled="!isEditingWarehouseFields" />
             </el-form-item>
-            <el-form-item class="col-span-3" label="备注" prop="remark">
+            <el-form-item label="贸易国" prop="tradeCountry">
+              <app-dict-select v-model="detail.data!.tradeCountry" :dictionary="BizDictionary.Country" clearable :disabled="!isEditingWarehouseFields" />
+            </el-form-item>
+            <el-form-item label="监管方式" prop="tradeMode">
+              <el-input v-model="detail.data!.tradeMode" :disabled="!isEditingWarehouseFields" placeholder="如0110" />
+            </el-form-item>
+            <el-form-item label="征免性质" prop="exemptionNature">
+              <el-input v-model="detail.data!.exemptionNature" :disabled="!isEditingWarehouseFields" placeholder="如101" />
+            </el-form-item>
+          </div>
+          <div class="grid grid-cols-4">
+            <el-form-item class="col-span-4" label="备注" prop="remark">
               <el-input v-model="detail.data!.remark" :rows="2" type="textarea" :disabled="!isEditingWarehouseFields" />
             </el-form-item>
           </div>

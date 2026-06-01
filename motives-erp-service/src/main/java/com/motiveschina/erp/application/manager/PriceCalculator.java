@@ -85,8 +85,8 @@ public class PriceCalculator {
     public void recalculateAllPricesForExportOrder(ExportOrder order, List<BulkShipment> bulkShipments, List<MaterialShipment> materialShipments) {
         if (order == null) return;
 
-        // 规则：报关日期为空时不计算（等待后续填写）
-        if (order.getCustomsDate() == null) return;
+        // 规则：出口日期为空时不计算（等待后续填写）
+        if (order.getShipmentOrder() == null || order.getShipmentOrder().getExportDate() == null) return;
 
         // 1. 获取汇率列表（物料币种 + 加工费币种）
         var exchangeRateList = findExchangeRate(order, bulkShipments, materialShipments);
@@ -111,9 +111,9 @@ public class PriceCalculator {
     /**
      * 查找汇率列表
      * <p>
-     * 公式：根据报关日期和物料采购合同币种 + 加工费币种查找汇率
+     * 公式：根据出口日期和物料采购合同币种 + 加工费币种查找汇率
      * <br>
-     * 规则：报关日期为空时返回空列表
+     * 规则：出口日期为空时返回空列表
      * <br>
      * 规则：USD 币种自动返回汇率 1（在 ExchangeRateList.get() 中处理）
      * </p>
@@ -122,7 +122,7 @@ public class PriceCalculator {
                                               List<BulkShipment> bulkShipments,
                                               List<MaterialShipment> materialShipments) {
 
-        if (order == null || order.getCustomsDate() == null) return ExchangeRateList.empty();
+        if (order == null || order.getShipmentOrder() == null || order.getShipmentOrder().getExportDate() == null) return ExchangeRateList.empty();
 
         Set<String> currencies = new HashSet<>();
 
@@ -149,39 +149,40 @@ public class PriceCalculator {
             .filter(Objects::nonNull)
             .forEach(currencies::add);
 
-        return exchangeRateProvider.get(order.getCustomsDate(), currencies);
+        return exchangeRateProvider.get(order.getShipmentOrder().getExportDate(), currencies);
     }
 
     /**
      * 查找利润率配置
      * <p>
-     * 公式：根据客户、报关日期、货物类型查找利润率
+     * 公式：根据客户、出口日期、货物类型查找利润率
      * <br>
-     * 规则：报关日期为空时返回 null
+     * 规则：出口日期为空时返回 null
      * </p>
      */
     private ProfitRate findProfitRate(ExportOrder order) {
         if (order == null) return null;
-        if (order.getCustomsDate() == null) return null;
-        if (order.getCustomer() == null) return null;
+        if (order.getShipmentOrder() == null || order.getShipmentOrder().getExportDate() == null) return null;
+        var buyerCustomer = order.getBuyerCustomer();
+        if (buyerCustomer == null) return null;
         if (order.getGoodType() == null) return null;
 
         return profitRateRepository
-            .findByCustomerIdAndEffectiveDateAndGoodType(order.getCustomer().getId(), order.getCustomsDate(), order.getGoodType())
+            .findByCustomerIdAndEffectiveDateAndGoodType(buyerCustomer.getId(), order.getShipmentOrder().getExportDate(), order.getGoodType())
             .orElse(null);
     }
 
     /**
      * 查找关税税率表
      * <p>
-     * 公式：根据报关日期和目的港查找关税税率
+     * 公式：根据出口日期和目的港查找关税税率
      * <br>
      * 规则：目的港为空时返回 null
      * </p>
      */
     private TariffRateList findTariffRateList(ExportOrder order) {
         if (order == null || StringUtils.isBlank(order.getDestinationCountry())) return null;
-        var businessDate = order.getCustomsDate() != null ? order.getCustomsDate() : LocalDate.now();
+        var businessDate = order.getShipmentOrder() != null && order.getShipmentOrder().getExportDate() != null ? order.getShipmentOrder().getExportDate() : LocalDate.now();
         return tariffRateProvider.get(businessDate, order.getDestinationCountry());
     }
 

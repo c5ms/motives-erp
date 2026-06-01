@@ -14,5 +14,4 @@ public interface ExportOrderRepository extends DomainRepository<ExportOrder, Lon
 
     List<ExportOrder> findByShipmentOrderId(Long shipmentOrderId);
 
-    List<ExportOrder> findByCustomerIdAndStatusAndGoodType(Long customerId, ExportOrderStatus status, GoodType goodType);
 }

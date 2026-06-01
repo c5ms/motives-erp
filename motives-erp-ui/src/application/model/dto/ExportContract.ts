@@ -8,7 +8,7 @@ export interface ExportContract {
   seller?: string;
   buyer?: string;
   salesConfirmationNo?: string;
-  deliveryDate?: string;
+  exportDate?: string;
   loadingPort?: string;
   destination?: string;
   paymentTerms?: string;

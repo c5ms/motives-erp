@@ -15,8 +15,11 @@
       <el-table-column label="类型" width="70" align="center">
         <template #default>物料</template>
       </el-table-column>
-      <el-table-column label="编号" prop="item.code" width="120" show-overflow-tooltip />
-      <el-table-column label="名称" prop="item.invoiceName" min-width="120" show-overflow-tooltip />
+      <el-table-column label="供应商品号" prop="item.supplierArticle" width="100" show-overflow-tooltip />
+      <el-table-column label="我司品号" prop="item.internalArticle" width="100" show-overflow-tooltip />
+      <el-table-column label="开票品名" prop="item.invoiceName" min-width="120" show-overflow-tooltip />
+      <el-table-column label="成分" prop="item.composition" width="120" show-overflow-tooltip />
+      <el-table-column label="规格" prop="item.specification" width="100" show-overflow-tooltip />
       <el-table-column label="HS编码" width="130">
         <template #default="{ row }">
           <rich-cell-editor v-model="row.item.hsCode" :is-editing="row.isEditing" maxlength="10" @change="markChanged(row)" />

@@ -19,8 +19,8 @@ public class ExportOrderQuery {
     @Schema(description = "发票号（模糊，匹配关联走货计划）")
     private String invoiceNo;
 
-    @Schema(description = "客户ID")
-    private Long customerId;
+    @Schema(description = "买方客户ID")
+    private Long buyerCustomerId;
 
     @Schema(description = "启运港")
     private String portOfLoading;
@@ -29,10 +29,10 @@ public class ExportOrderQuery {
     private String portOfDestination;
 
     @Schema(description = "交付日期起")
-    private LocalDate deliveryDateFrom;
+private LocalDate exportDateFrom;
 
-    @Schema(description = "交付日期止")
-    private LocalDate deliveryDateTo;
+    @Schema(description = "出口日期-结束日期")
+    private LocalDate exportDateTo;
 
     @Schema(description = "状态")
     private ExportOrderStatus status;

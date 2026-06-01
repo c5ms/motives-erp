@@ -10,8 +10,6 @@ export interface ExportOrderDto {
   updateAt?: string;
   deliveryType?: string;
   incoterms?: string;
-  customerId?: number;
-  customerVo?: Partial<CustomerDto>;
   buyerType?: string;
   buyerCustomerId?: number;
   buyerCustomerVo?: Partial<CustomerDto>;
@@ -26,8 +24,10 @@ export interface ExportOrderDto {
   ieCustom?: string;
   departureCountry?: string;
   destinationCountry?: string;
-  customsDate?: string;
-  deliveryDate?: string;
+  tradeCountry?: string;
+  tradeMode?: string;
+  exemptionNature?: string;
+  exportDate?: string;
   portOfLoading?: string;
   portOfDestination?: string;
   no?: string;

@@ -23,7 +23,7 @@ export interface ShipmentOrderDto {
   goodType?: string;
   businessMode?: string;
   invoiceNo?: string;
-  deliveryDate?: string;
+  exportDate?: string;
   portOfLoading?: string;
   portOfDestination?: string;
   transportType?: string;

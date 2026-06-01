@@ -53,8 +53,8 @@ public class AuthController {
 
     @Operation(summary = "登出")
     @PostMapping("auth.logout")
-    public void logout() {
-        authService.logout();
+    public void logout(HttpServletRequest request,HttpServletResponse response) {
+        authService.logout(request,response);
     }
 
 

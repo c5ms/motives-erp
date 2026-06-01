@@ -6,6 +6,6 @@ export interface ShipmentBookingQuery {
   statuses?: string[];
   warehouseDateFrom?: string;
   warehouseDateTo?: string;
-  deliveryDateFrom?: string;
-  deliveryDateTo?: string;
+  exportDateFrom?: string;
+  exportDateTo?: string;
 }

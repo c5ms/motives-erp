@@ -2,11 +2,11 @@ export interface ExportOrderQuery {
   no?: string;
   bulkOrderNo?: string;
   invoiceNo?: string;
-  customerId?: number;
+  buyerCustomerId?: number;
   portOfLoading?: string;
   portOfDestination?: string;
-  deliveryDateFrom?: string;
-  deliveryDateTo?: string;
+  exportDateFrom?: string;
+  exportDateTo?: string;
   status?: string;
   exportProgress?: string;
 }

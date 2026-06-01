@@ -29,14 +29,24 @@ public class ShipmentOrderConverter {
 
     public ShipmentOrderDto toQueryResult(ShipmentOrder entity) {
         if (entity == null) return null;
-        var dto = BeanUtil.copyProperties(entity, ShipmentOrderDto.class,
-            ShipmentOrder.Fields.company,
-            ShipmentOrder.Fields.buyerCustomer,
-            ShipmentOrder.Fields.buyerCompany,
-            ShipmentOrder.Fields.buyerFactory,
-            ShipmentOrder.Fields.consigneeCustomer,
-            ShipmentOrder.Fields.consigneeFactory,
-            ShipmentOrder.Fields.booking);
+        var dto = new ShipmentOrderDto();
+        dto.setId(entity.getId());
+        dto.setVersion(entity.getVersion());
+        dto.setCreateAt(entity.getCreateAt());
+        dto.setUpdateAt(entity.getUpdateAt());
+        dto.setNo(entity.getNo());
+        dto.setInvoiceNo(entity.getInvoiceNo());
+        dto.setLoadingNo(entity.getLoadingNo());
+        dto.setGoodType(entity.getGoodType());
+        dto.setBusinessMode(entity.getBusinessMode());
+        dto.setPaymentMethod(entity.getPaymentMethod());
+        dto.setIncoterms(entity.getIncoterms());
+        dto.setTransportType(entity.getTransportType());
+        dto.setExportDate(entity.getExportDate());
+        dto.setRemark(entity.getRemark());
+        dto.setStatus(entity.getStatus());
+        dto.setBookingProgress(entity.getBookingProgress());
+        dto.setExportProgress(entity.getExportProgress());
 
         dto.setCompanyId(Optional.ofNullable(entity.getCompany())
             .map(DomainRoot::getId).orElse(null));
@@ -98,7 +108,7 @@ public class ShipmentOrderConverter {
         dto.setPaymentMethod(order.getPaymentMethod());
         dto.setIncoterms(order.getIncoterms());
         dto.setTransportType(order.getTransportType());
-        dto.setDeliveryDate(order.getDeliveryDate());
+        dto.setExportDate(order.getExportDate());
         dto.setRemark(order.getRemark());
         dto.setStatus(order.getStatus());
         dto.setBookingProgress(order.getBookingProgress());

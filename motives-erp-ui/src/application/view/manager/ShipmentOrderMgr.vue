@@ -25,7 +25,7 @@
         </app-grid-param>
         <app-grid-param label="船期" label-width="4em"> 
           <el-date-picker
-            v-model="deliveryDateRange"
+            v-model="exportDateRange"
             end-placeholder="结束日期"
             range-separator="至"
             start-placeholder="开始日期"
@@ -47,10 +47,10 @@
           <el-table-column type="selection" width="55" align="center" />
           <el-table-column label="编号" prop="no" width="130" fixed="left" :formatter="appGridFormatter.link(handleOpen)" />
           <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.ShipmentOrderStatus)" />
-          <el-table-column label="走货船期" prop="deliveryDate" width="110" align="center">
+          <el-table-column label="出口日期" prop="exportDate" width="110" align="center">
             <template #default="{ row }">
-              <span :class="getDeliveryDateClass(row.deliveryDate)">
-                {{ row.deliveryDate }}
+              <span :class="getExportDateClass(row.exportDate)">
+                {{ row.exportDate }}
               </span>
             </template>
           </el-table-column>
@@ -240,25 +240,27 @@ const onBusinessModeChange = (mode: string) => {
     creator.data.consigneeFactoryId = undefined;
   }
 };
-const deliveryDateRange = ref<[string, string] | null>(null);
+const exportDateRange = ref<[string, string] | null>(null);
 
 const handleDeliveryDateRangeChange = (val: [string, string] | null) => {
   if (val) {
-    params.query.deliveryDateFrom = val[0];
-    params.query.deliveryDateTo = val[1];
+    params.query.exportDateFrom = val[0];
+    params.query.exportDateTo = val[1];
   } else {
-    params.query.deliveryDateFrom = undefined;
-    params.query.deliveryDateTo = undefined;
+    params.query.exportDateFrom = undefined;
+    params.query.exportDateTo = undefined;
   }
 };
 
-const getDeliveryDateClass = (deliveryDate: string): string => {
-  if (!deliveryDate) return '';
+const getExportDateClass = (exportDate: string): string => {
+  if (!exportDate) return '';
+
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  const delivery = new Date(deliveryDate);
-  delivery.setHours(0, 0, 0, 0);
-  const diffDays = Math.floor((delivery.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+
+const exportD = new Date(exportDate);
+  exportD.setHours(0, 0, 0, 0);
+  const diffDays = Math.floor((exportD.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
   if (diffDays < 0) return 'text-red-600 font-bold';
   if (diffDays <= 3) return 'text-orange-500 font-bold';
   return '';
@@ -283,7 +285,7 @@ const query = async (reset: boolean = false) => {
   try {
     if (reset) {
       params.reset();
-      deliveryDateRange.value = null;
+      exportDateRange.value = null;
     }
     grid.startLoading();
     const result = await shipmentOrderApi.query(params.query, grid.pagination);

@@ -27,17 +27,16 @@ public class ExportOrderConverter {
         var shipmentOrder = exportOrder.getShipmentOrder();
         var booking = shipmentOrder != null ? shipmentOrder.getBooking() : null;
         var invoiceNo = shipmentOrder != null ? shipmentOrder.getInvoiceNo() : null;
-        var deliveryDate = shipmentOrder != null ? shipmentOrder.getDeliveryDate() : null;
+        var exportDate = shipmentOrder != null ? shipmentOrder.getExportDate() : null;
         var portOfLoading = booking != null ? booking.getPortOfLoading() : null;
         var portOfDestination = booking != null ? booking.getPortOfDestination() : null;
         return modelMapper.map(exportOrder, ExportOrderDto.class)
             .setDeliveryType(exportOrder.getGoodType())
-            .setCustomerVo(Optional.ofNullable(exportOrder.getCustomer()).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null))
             .setShipmentOrderId(shipmentOrder != null ? shipmentOrder.getId() : null)
             .setShipmentOrderVo(buildShipmentOrderVo(shipmentOrder, booking))
             .setNo(exportOrder.getNo() != null ? exportOrder.getNo().toString() : null)
             .setInvoiceNo(invoiceNo)
-            .setDeliveryDate(deliveryDate)
+            .setExportDate(exportDate)
             .setPortOfLoading(portOfLoading)
             .setPortOfDestination(portOfDestination)
             .setBuyerType(exportOrder.getBuyerType())
@@ -77,7 +76,7 @@ public class ExportOrderConverter {
         vo.setConsigneeFactoryName(shipmentOrder.getConsigneeFactory() != null ? shipmentOrder.getConsigneeFactory().getName() : null);
         vo.setGoodType(shipmentOrder.getGoodType());
         vo.setInvoiceNo(shipmentOrder.getInvoiceNo());
-        vo.setDeliveryDate(shipmentOrder.getDeliveryDate());
+        vo.setExportDate(shipmentOrder.getExportDate());
         vo.setStatus(shipmentOrder.getStatus());
         if (booking != null) {
             vo.setPortOfLoading(booking.getPortOfLoading());

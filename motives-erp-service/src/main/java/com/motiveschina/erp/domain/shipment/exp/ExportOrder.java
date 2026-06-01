@@ -52,11 +52,6 @@ public class ExportOrder extends AbstractDomainRoot {
     @Column(name = "incoterms", length = 50)
     private String incoterms;
 
-    // 关联客户
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "customer_id")
-    private Customer customer;
-
     // 关联出货单
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "shipment_order_id")
@@ -119,9 +114,17 @@ public class ExportOrder extends AbstractDomainRoot {
     @Column(name = "destination_country", length = 6)
     private String destinationCountry;
 
-    // 报关日期（报关补充信息）
-    @Column(name = "customs_date")
-    private LocalDate customsDate;
+    // 贸易国（贸易发生地，6位国家代码）
+    @Column(name = "trade_country", length = 6)
+    private String tradeCountry;
+
+    // 监管方式（海关监管方式代码，如0110一般贸易）
+    @Column(name = "trade_mode", length = 4)
+    private String tradeMode;
+
+    // 征免性质（征免性质代码，如101一般征税）
+    @Column(name = "exemption_nature", length = 3)
+    private String exemptionNature;
 
     // 总毛重
     @Column(name = "total_gross_weight", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)

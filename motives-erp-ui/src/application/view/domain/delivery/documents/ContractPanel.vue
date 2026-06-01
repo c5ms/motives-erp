@@ -4,7 +4,7 @@
       <el-descriptions :column="3" border>
         <el-descriptions-item label="合同号">{{ contract.contractNo || '-' }}</el-descriptions-item>
         <el-descriptions-item label="合同日期">{{ contract.contractDate || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="交货日期">{{ contract.deliveryDate || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="出口日期">{{ contract.exportDate || '-' }}</el-descriptions-item>
         <el-descriptions-item label="卖方">{{ contract.seller || '-' }}</el-descriptions-item>
         <el-descriptions-item label="买方">{{ contract.buyer || '-' }}</el-descriptions-item>
         <el-descriptions-item label="销售确认号">{{ contract.salesConfirmationNo || '-' }}</el-descriptions-item>

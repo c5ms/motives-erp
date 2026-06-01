@@ -11,8 +11,8 @@
         <app-grid-param label="大货单号">
           <el-input v-model="requestGridParams.query.bulkOrderNo" clearable placeholder="大货单号" />
         </app-grid-param>
-        <app-grid-param label="客户">
-          <customer-select-v2 v-model="requestGridParams.query.customerId" clearable placeholder="客户" />
+        <app-grid-param label="买方客户">
+          <customer-select-v2 v-model="requestGridParams.query.buyerCustomerId" clearable placeholder="买方客户" />
         </app-grid-param>
         <app-grid-param label="启运港">
           <app-dict-select v-model="requestGridParams.query.portOfLoading" :dictionary="bizDictionary.Port" clearable placeholder="启运港" />
@@ -20,8 +20,8 @@
         <app-grid-param label="目的港">
           <app-dict-select v-model="requestGridParams.query.portOfDestination" :dictionary="bizDictionary.Port" clearable placeholder="目的港" />
         </app-grid-param>
-        <app-grid-param label="交付日期" label-width="5em">
-          <app-date-range v-model:end="requestGridParams.query.deliveryDateTo" v-model:start="requestGridParams.query.deliveryDateFrom" picker-type="daterange" />
+        <app-grid-param label="出口日期" label-width="5em">
+          <app-date-range v-model:end="requestGridParams.query.exportDateTo" v-model:start="requestGridParams.query.exportDateFrom" picker-type="daterange" />
         </app-grid-param>
         <app-grid-param label="状态">
           <app-dict-select v-model="requestGridParams.query.status" :dictionary="SysDictionary.ExportOrderStatus" clearable placeholder="全部" />
@@ -39,8 +39,8 @@
           <el-table-column label="出口单号" prop="no" width="130" fixed="left" :formatter="appGridFormatter.link(handleOpenDetail)" />
           <el-table-column label="出货单号" prop="shipmentOrderVo.no" width="130" :formatter="appGridFormatter.onEmpty('-')" />
           <el-table-column label="状态" prop="status" width="85" align="center" :formatter="appGridFormatter.dict(SysDictionary.ExportOrderStatus)" />
-          <el-table-column label="交付日期" prop="deliveryDate" width="105" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
-          <el-table-column label="客户" prop="customerVo.shortName" width="95" />
+          <el-table-column label="出口日期" prop="exportDate" width="105" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
+          <el-table-column label="买方客户" prop="buyerCustomerVo.shortName" width="95" :formatter="appGridFormatter.onEmpty('-')" />
           <el-table-column label="买方" prop="buyer.shortName" width="95" :formatter="appGridFormatter.onEmpty('-')" />
           <el-table-column label="卖方" prop="seller.shortName" width="95" :formatter="appGridFormatter.onEmpty('-')" />
           <el-table-column label="订舱编号" prop="shipmentOrderVo.bookingVo.no" width="120" />

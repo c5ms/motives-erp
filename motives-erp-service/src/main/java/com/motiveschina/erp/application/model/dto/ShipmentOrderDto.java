@@ -47,8 +47,8 @@ public class ShipmentOrderDto {
     @Schema(description = "发票号")
     private String invoiceNo;
 
-    @Schema(description = "交货日期")
-    private LocalDate deliveryDate;
+    @Schema(description = "出口日期")
+    private LocalDate exportDate;
 
     @Schema(description = "卖方ID")
     private Long companyId;

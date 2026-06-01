@@ -54,7 +54,7 @@ public class ShipmentBookingVo {
     private String warehouseAddress;
 
     @Schema(description = "交货日期")
-    private LocalDate deliveryDate;
+    private LocalDate exportDate;
 
     @Schema(description = "状态")
     private ShipmentBookingStatus status;

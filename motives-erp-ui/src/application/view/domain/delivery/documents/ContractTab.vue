@@ -25,7 +25,7 @@
           <td class="label">合同编号</td>
           <td class="value">{{ declaration?.contractNo || '-' }}</td>
           <td class="label">签订日期</td>
-          <td class="value">{{ formatDate(exportOrder?.customsDate) }}</td>
+          <td class="value">{{ formatDate(exportOrder?.exportDate) }}</td>
         </tr>
 
         <tr class="section-header">
@@ -81,7 +81,7 @@
         </tr>
         <tr>
           <td class="label">装运期限</td>
-          <td class="value">{{ formatDate(exportOrder?.deliveryDate) }}</td>
+          <td class="value">{{ formatDate(exportOrder?.exportDate) }}</td>
           <td class="label"></td>
           <td class="value"></td>
         </tr>
@@ -199,7 +199,7 @@
         </div>
         <div class="date-area">
           <div class="date-label">日期 Date:</div>
-          <div class="date-value">{{ formatDate(exportOrder?.customsDate) }}</div>
+          <div class="date-value">{{ formatDate(exportOrder?.exportDate) }}</div>
         </div>
       </div>
 
@@ -214,7 +214,7 @@
         </div>
         <div class="date-area">
           <div class="date-label">日期 Date:</div>
-          <div class="date-value">{{ formatDate(exportOrder?.customsDate) }}</div>
+          <div class="date-value">{{ formatDate(exportOrder?.exportDate) }}</div>
         </div>
       </div>
     </div>

@@ -33,7 +33,7 @@
             </tr>
             <tr>
               <td class="border border-black px-2 py-1.5 bg-gray-50">装货时间</td>
-              <td class="border border-black px-2 py-1.5">{{ formatDate(request.deliveryDate) }}</td>
+              <td class="border border-black px-2 py-1.5">{{ formatDate(request.exportDate) }}</td>
               <td class="border border-black px-2 py-1.5 bg-gray-50">联系电话</td>
               <td class="border border-black px-2 py-1.5">-</td>
               <td class="border border-black px-2 py-1.5 bg-gray-50"></td>
@@ -68,8 +68,8 @@
               <td class="border border-black px-2 py-1.5"></td>
             </tr>
             <tr>
-              <td class="border border-black px-2 py-1.5 bg-gray-50">客户</td>
-              <td class="border border-black px-2 py-1.5" colspan="5">{{ request.customerVo?.shortName || request.customerVo?.name || '-' }}</td>
+              <td class="border border-black px-2 py-1.5 bg-gray-50">买方客户</td>
+              <td class="border border-black px-2 py-1.5" colspan="5">{{ request.buyerCustomerVo?.shortName || request.buyerCustomerVo?.name || '-' }}</td>
             </tr>
             <tr>
               <td class="border border-black px-2 py-1.5 bg-gray-50">发票号</td>

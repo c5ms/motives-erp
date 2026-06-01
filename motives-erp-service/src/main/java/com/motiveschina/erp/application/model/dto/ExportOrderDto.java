@@ -48,14 +48,14 @@ public class ExportOrderDto {
     @Schema(description = "目的国（出口场景：货物运抵国，6位国家代码）")
     private String destinationCountry;
 
-    @Schema(description = "报关日期")
-    private LocalDate customsDate;
+    @Schema(description = "贸易国（贸易发生地，6位国家代码）")
+    private String tradeCountry;
 
-    @Schema(description = "客户ID")
-    private Long customerId;
+    @Schema(description = "监管方式（海关监管方式代码，如0110一般贸易）")
+    private String tradeMode;
 
-    @Schema(description = "客户", accessMode = Schema.AccessMode.READ_ONLY)
-    private CustomerVo customerVo;
+    @Schema(description = "征免性质（征免性质代码，如101一般征税）")
+    private String exemptionNature;
 
     @Schema(description = "出货单ID")
     private Long shipmentOrderId;
@@ -93,8 +93,8 @@ public class ExportOrderDto {
     @Schema(description = "业务模式", accessMode = Schema.AccessMode.READ_ONLY)
     private BusinessMode businessMode;
 
-    @Schema(description = "交付日期")
-    private LocalDate deliveryDate;
+    @Schema(description = "出口日期")
+    private LocalDate exportDate;
 
     @Schema(description = "启运港（口岸编码）")
     private String portOfLoading;

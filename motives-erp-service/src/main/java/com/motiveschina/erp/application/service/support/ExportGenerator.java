@@ -41,7 +41,7 @@ public class ExportGenerator {
         ExportInvoice invoice = new ExportInvoice();
         invoice.setShipmentOrderId(shipmentOrder.getId());
         invoice.setInvoiceNo(shipmentOrder.getInvoiceNo());
-        invoice.setInvoiceDate(shipmentOrder.getDeliveryDate() != null ? shipmentOrder.getDeliveryDate() : LocalDate.now());
+        invoice.setInvoiceDate(shipmentOrder.getExportDate() != null ? shipmentOrder.getExportDate() : LocalDate.now());
 
         if (shipmentOrder.getCompany() != null) {
             invoice.setSellerName(shipmentOrder.getCompany().getName());
@@ -131,7 +131,7 @@ public class ExportGenerator {
         packingList.setShipmentOrderId(shipmentOrder.getId());
         packingList.setPackingListNo(shipmentOrder.getInvoiceNo());
         packingList.setInvoiceNo(shipmentOrder.getInvoiceNo());
-        packingList.setInvoiceDate(shipmentOrder.getDeliveryDate() != null ? shipmentOrder.getDeliveryDate() : LocalDate.now());
+        packingList.setInvoiceDate(shipmentOrder.getExportDate() != null ? shipmentOrder.getExportDate() : LocalDate.now());
         packingList.setInvoiceCurrency("USD");
 
         if (shipmentOrder.getCompany() != null) {
@@ -206,14 +206,14 @@ public class ExportGenerator {
         ExportContract contract = new ExportContract();
         contract.setShipmentOrderId(shipmentOrder.getId());
         contract.setContractNo(shipmentOrder.getInvoiceNo());
-        contract.setContractDate(shipmentOrder.getDeliveryDate() != null ? shipmentOrder.getDeliveryDate() : LocalDate.now());
+        contract.setContractDate(shipmentOrder.getExportDate() != null ? shipmentOrder.getExportDate() : LocalDate.now());
 
         if (shipmentOrder.getCompany() != null) {
             contract.setSeller(shipmentOrder.getCompany().getName());
         }
 
         contract.setBuyer(getBuyerName(shipmentOrder));
-        contract.setDeliveryDate(shipmentOrder.getDeliveryDate());
+        contract.setExportDate(shipmentOrder.getExportDate());
         contract.setPaymentTerms(shipmentOrder.getPaymentMethod());
         contract.setTotalAmount(calculateTotalAmount(shipments));
         contract.setRemark(shipmentOrder.getRemark());
@@ -273,7 +273,7 @@ public class ExportGenerator {
 
         declaration.setOverseasReceiver(getConsigneeName(shipmentOrder));
 
-        declaration.setExportDate(shipmentOrder.getDeliveryDate());
+        declaration.setExportDate(shipmentOrder.getExportDate());
         declaration.setContractNo(shipmentOrder.getInvoiceNo());
         declaration.setTransportMode(shipmentOrder.getTransportType());
 
@@ -450,7 +450,7 @@ public class ExportGenerator {
         data.put("contractDate", contract.getContractDate());
         data.put("seller", contract.getSeller());
         data.put("buyer", contract.getBuyer());
-        data.put("deliveryDate", contract.getDeliveryDate());
+        data.put("exportDate", contract.getExportDate());
         data.put("contractTotalAmount", contract.getTotalAmount());
         data.put("contractItems", contract.getItems());
 

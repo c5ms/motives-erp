@@ -165,7 +165,7 @@ public class ShipmentOrderService {
         order.setPaymentMethod(dto.getPaymentMethod());
         order.setIncoterms(dto.getIncoterms());
         order.setTransportType(dto.getTransportType());
-        order.setDeliveryDate(dto.getDeliveryDate());
+        order.setExportDate(dto.getExportDate());
         order.setRemark(dto.getRemark());
 
         order.validateBuyer();
@@ -415,13 +415,12 @@ public class ShipmentOrderService {
         var existingExportOrders = exportOrderRepository.findByShipmentOrderId(shipmentOrderId);
         AssertionUtils.must(existingExportOrders.isEmpty(), "该出货单已存在出口单，不能重复创建");
 
-        // 3. 创建出口单实体
+        // 3. 创建出口单实体并立即保存（获得 ID）
         var exportOrder = new ExportOrder();
         exportOrder.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_SHIPMENT_ORDER));
         exportOrder.setGoodType(shipmentOrder.getGoodType());
         exportOrder.setStatus(ExportOrderStatus.PENDING);
         exportOrder.setShipmentOrder(shipmentOrder);
-        exportOrder.setCustomer(shipmentOrder.getBuyerCustomer());
         exportOrder.setSeller(shipmentOrder.getCompany());
         exportOrder.setBuyerType(shipmentOrder.getBuyerType());
         exportOrder.setBuyerCustomer(shipmentOrder.getBuyerCustomer());
@@ -430,20 +429,19 @@ public class ShipmentOrderService {
         exportOrder.setIncoterms(shipmentOrder.getIncoterms() != null ? shipmentOrder.getIncoterms().name() : null);
         exportOrder.setRemark(command.getRemark());
         exportOrder.determineBusinessMode();
+        var saved = exportOrderRepository.save(exportOrder);
 
-        // 4. 同步更新出货单的出口进展
-        shipmentOrder.updateExportProgress(ExportProgress.PROCESSING);
-        shipmentOrderRepository.save(shipmentOrder);
-
-        // 5. 关联物料出运到出口单
+        // 4. 关联物料出运到出口单（此时 ID 已生成）
         var materialShipments = materialShipmentRepository.findByShipmentOrderId(shipmentOrderId);
         for (var shipment : materialShipments) {
-            shipment.setExportOrderId(exportOrder.getId());
+            shipment.setExportOrderId(saved.getId());
         }
         materialShipmentRepository.saveAll(materialShipments);
 
-        // 6. 保存并返回
-        var saved = exportOrderRepository.save(exportOrder);
+        // 5. 同步更新出货单的出口进展
+        shipmentOrder.updateExportProgress(ExportProgress.PROCESSING);
+        shipmentOrderRepository.save(shipmentOrder);
+
         return exportOrderConverter.toDto(saved);
     }
 }
