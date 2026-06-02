@@ -4,6 +4,8 @@ import com.motiveschina.erp.domain.financial.otherfee.OtherFeeCostStatus;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeStatus;
 import com.motiveschina.erp.domain.financial.otherfee.FeeRelationType;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeAllocationStatus;
+import com.motiveschina.erp.domain.financial.otherfee.OtherFeeSettlementFeeStatus;
+import com.motiveschina.erp.domain.financial.otherfee.SettlementType;
 import com.motiveschina.erp.domain.core.model.PayeeType;
 import com.motiveschina.erp.domain.core.model.FeeType;
 
@@ -140,6 +142,24 @@ public class OtherFeeDto {
 
     @Schema(description = "部门名称", accessMode = Schema.AccessMode.READ_ONLY)
     private String deptName;
+
+    @Schema(description = "采购结算单ID", accessMode = Schema.AccessMode.READ_ONLY)
+    private Long purchaseSettlementId;
+
+    @Schema(description = "采购结算单编号", accessMode = Schema.AccessMode.READ_ONLY)
+    private String purchaseSettlementNo;
+
+    @Schema(description = "加工费结算单ID", accessMode = Schema.AccessMode.READ_ONLY)
+    private Long productionSettlementId;
+
+    @Schema(description = "加工费结算单编号", accessMode = Schema.AccessMode.READ_ONLY)
+    private String productionSettlementNo;
+
+    @Schema(description = "结算类型", accessMode = Schema.AccessMode.READ_ONLY)
+    private SettlementType settlementType;
+
+    @Schema(description = "结算关联状态", accessMode = Schema.AccessMode.READ_ONLY)
+    private OtherFeeSettlementFeeStatus settlementFeeStatus;
 
     @Schema(description = "已付款费用关联扣除金额", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal settlementPaidOffsetAmount;

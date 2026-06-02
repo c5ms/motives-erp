@@ -48,6 +48,11 @@
               <span v-else>-</span>
             </template>
           </el-table-column>
+          <el-table-column label="最终客户" prop="finalCustomerVo.shortName" width="150">
+            <template #default="{ row }">
+              <span>{{ row.finalCustomerVo?.shortName ?? '-' }}</span>
+            </template>
+          </el-table-column>
           <el-table-column label="卖方" prop="seller.shortName" width="95" :formatter="appGridFormatter.onEmpty('-')" />
           
           <el-table-column label="业务模式" prop="businessMode" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.BusinessMode)" />

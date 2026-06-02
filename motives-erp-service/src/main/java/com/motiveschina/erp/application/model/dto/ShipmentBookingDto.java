@@ -85,6 +85,12 @@ public class ShipmentBookingDto {
     @Schema(description = "收货方工厂")
     private FactoryVo consigneeFactoryVo;
 
+    @Schema(description = "最终客户ID")
+    private Long finalCustomerId;
+
+    @Schema(description = "最终客户信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private CustomerVo finalCustomerVo;
+
     @Schema(description = "通知人")
     private String notifier;
 
@@ -117,6 +123,12 @@ public class ShipmentBookingDto {
 
     @Schema(description = "装箱时间")
     private LocalDate packingDate;
+
+    @Schema(description = "提单号")
+    private String billOfLadingNo;
+
+    @Schema(description = "离装运港时间")
+    private LocalDate departureDate;
 
     @Schema(description = "费用分摊方式")
     private FeeAllocationMethod feeAllocationMethod;

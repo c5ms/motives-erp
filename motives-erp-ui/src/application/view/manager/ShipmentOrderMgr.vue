@@ -8,7 +8,7 @@
         <app-grid-param label="编号">
           <el-input v-model="params.query.no" clearable />
         </app-grid-param>
-        <app-grid-param label="卖方">
+        <app-grid-param label="出货账户">
           <company-select v-model="params.query.companyId" clearable />
         </app-grid-param>
         <app-grid-param label="买方类型">
@@ -25,14 +25,14 @@
         </app-grid-param>
         <app-grid-param label="船期" label-width="4em"> 
           <el-date-picker
-            v-model="exportDateRange"
+            v-model="shipmentDateRange"
             end-placeholder="结束日期"
             range-separator="至"
             start-placeholder="开始日期"
             type="daterange"
             value-format="YYYY-MM-DD"
             single-panel
-            @change="handleDeliveryDateRangeChange"
+            @change="handleShipmentDateRangeChange"
           />
         </app-grid-param>
       </template>
@@ -47,16 +47,16 @@
           <el-table-column type="selection" width="55" align="center" />
           <el-table-column label="编号" prop="no" width="130" fixed="left" :formatter="appGridFormatter.link(handleOpen)" />
           <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.ShipmentOrderStatus)" />
-          <el-table-column label="出口日期" prop="exportDate" width="110" align="center">
+          <el-table-column label="出货日期" prop="shipmentDate" width="110" align="center">
             <template #default="{ row }">
-              <span :class="getExportDateClass(row.exportDate)">
-                {{ row.exportDate }}
+              <span :class="getShipmentDateClass(row.shipmentDate)">
+                {{ row.shipmentDate }}
               </span>
             </template>
           </el-table-column>
-          <el-table-column label="卖方" prop="companyVo.name" width="150" />
+          <el-table-column label="出货账户" prop="companyVo.shortName" width="100" />
           <el-table-column label="买方类型" prop="buyerType" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.BuyerType)" />
-          <el-table-column label="买方" width="150">
+          <el-table-column label="买方" width="100">
             <template #default="{ row }">
               <span>{{ getBuyerName(row) }}</span>
             </template>
@@ -65,6 +65,11 @@
           <el-table-column label="收货方" width="150">
             <template #default="{ row }">
               <span>{{ getConsigneeName(row) }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="最终客户" prop="finalCustomerVo.shortName" width="150">
+            <template #default="{ row }">
+              <span>{{ row.finalCustomerVo?.shortName ?? '-' }}</span>
             </template>
           </el-table-column>
           <el-table-column label="出货类型" prop="businessMode" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.BusinessMode)" />
@@ -77,6 +82,11 @@
           <el-table-column label="关联订舱单" prop="bookingVo.no" width="130">
             <template #default="{ row }">
               {{ row.bookingVo?.no ?? '-' }}
+            </template>
+          </el-table-column>
+          <el-table-column label="关联出口单" prop="exportOrderVo.no" width="130">
+            <template #default="{ row }">
+              {{ row.exportOrderVo?.no ?? '-' }}
             </template>
           </el-table-column>
           <el-table-column label="备注" prop="remark" width="200" />
@@ -112,7 +122,7 @@
                   <span class="font-medium text-gray-700">填写交易主体</span>
                 </div>
                 <div class="space-y-4">
-                  <el-form-item v-if="creator.data.businessMode" :rules="[{ required: true, message: '请选择卖方' }]" label="卖方" prop="companyId">
+                  <el-form-item  :rules="[{ required: true, message: '请选择卖方' }]" label="出货账户" prop="companyId">
                     <company-select v-model="creator.data.companyId" />
                   </el-form-item>
 
@@ -145,6 +155,15 @@
                       </el-form-item>
                       <el-form-item :rules="[{ required: derivedConsigneeType === 'FACTORY', message: '请选择收货工厂' }]" label="收货工厂" prop="consigneeFactoryId">
                         <factory-select-v2 v-model="creator.data.consigneeFactoryId" :disabled="!creator.data.businessMode || derivedConsigneeType !== 'FACTORY'" />
+                      </el-form-item>
+                    </div>
+                  </div>
+
+                  <div  class="border-t pt-4">
+                    <div class="text-sm text-gray-500 mb-2">最终客户信息</div>
+                    <div class="grid grid-cols-4 ">
+                      <el-form-item :rules="[{ required: true, message: '请选择最终客户' }]" label="最终客户" prop="finalCustomerId">
+                        <customer-select-v2 v-model="creator.data.finalCustomerId" />
                       </el-form-item>
                     </div>
                   </div>
@@ -240,27 +259,27 @@ const onBusinessModeChange = (mode: string) => {
     creator.data.consigneeFactoryId = undefined;
   }
 };
-const exportDateRange = ref<[string, string] | null>(null);
+const shipmentDateRange = ref<[string, string] | null>(null);
 
-const handleDeliveryDateRangeChange = (val: [string, string] | null) => {
+const handleShipmentDateRangeChange = (val: [string, string] | null) => {
   if (val) {
-    params.query.exportDateFrom = val[0];
-    params.query.exportDateTo = val[1];
+    params.query.shipmentDateFrom = val[0];
+    params.query.shipmentDateTo = val[1];
   } else {
-    params.query.exportDateFrom = undefined;
-    params.query.exportDateTo = undefined;
+    params.query.shipmentDateFrom = undefined;
+    params.query.shipmentDateTo = undefined;
   }
 };
 
-const getExportDateClass = (exportDate: string): string => {
-  if (!exportDate) return '';
+const getShipmentDateClass = (shipmentDate: string): string => {
+  if (!shipmentDate) return '';
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-const exportD = new Date(exportDate);
-  exportD.setHours(0, 0, 0, 0);
-  const diffDays = Math.floor((exportD.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+const shipmentD = new Date(shipmentDate);
+  shipmentD.setHours(0, 0, 0, 0);
+  const diffDays = Math.floor((shipmentD.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
   if (diffDays < 0) return 'text-red-600 font-bold';
   if (diffDays <= 3) return 'text-orange-500 font-bold';
   return '';
@@ -268,16 +287,16 @@ const exportD = new Date(exportDate);
 
 const getBuyerName = (row: ShipmentOrderDto): string => {
   if (!row.buyerType) return '-';
-  if (row.buyerType === 'CUSTOMER') return row.buyerCustomerShortName || '-';
-  if (row.buyerType === 'COMPANY') return row.buyerCompanyShortName || '-';
-  if (row.buyerType === 'FACTORY') return row.buyerFactoryName || '-';
+  if (row.buyerType === 'CUSTOMER') return row.buyerCustomerVo?.shortName || '-';
+  if (row.buyerType === 'COMPANY') return row.buyerCompanyVo?.shortName || '-';
+  if (row.buyerType === 'FACTORY') return row.buyerFactoryVo?.shortName || '-';
   return '-';
 };
 
 const getConsigneeName = (row: ShipmentOrderDto): string => {
   if (!row.consigneeType) return '-';
-  if (row.consigneeType === 'CUSTOMER') return row.consigneeCustomerShortName || '-';
-  if (row.consigneeType === 'FACTORY') return row.consigneeFactoryName || '-';
+  if (row.consigneeType === 'CUSTOMER') return row.consigneeCustomerVo?.shortName || '-';
+  if (row.consigneeType === 'FACTORY') return row.consigneeFactoryVo?.shortName || '-';
   return '-';
 };
 
@@ -285,7 +304,7 @@ const query = async (reset: boolean = false) => {
   try {
     if (reset) {
       params.reset();
-      exportDateRange.value = null;
+      shipmentDateRange.value = null;
     }
     grid.startLoading();
     const result = await shipmentOrderApi.query(params.query, grid.pagination);
@@ -309,6 +328,7 @@ function handleCreate() {
     consigneeType: undefined,
     consigneeCustomerId: undefined,
     consigneeFactoryId: undefined,
+    finalCustomerId: undefined,
     goodType: undefined,
   });
 }

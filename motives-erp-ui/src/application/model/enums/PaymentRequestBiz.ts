@@ -7,6 +7,7 @@ const PaymentRequestBiz = {
   LOGISTICS_ACCEPTANCE_SETTLEMENT: { name: 'LOGISTICS_ACCEPTANCE_SETTLEMENT', label: '船务费结算付款', type: 'success' },
   OTHER_FEE: { name: 'OTHER_FEE', label: '费用登记付款', type: 'success' },
   SAMPLE_FEE: { name: 'SAMPLE_FEE', label: '调放样付款', type: 'success' },
+  TARIFF_SETTLEMENT: { name: 'TARIFF_SETTLEMENT', label: '关税结算付款', type: 'success' },
 } as const;
 
 export default PaymentRequestBiz;

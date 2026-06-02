@@ -10,6 +10,7 @@ import com.motiveschina.erp.application.model.doc.ExportInvoice;
 import com.motiveschina.erp.application.model.doc.ExportInvoiceItem;
 import com.motiveschina.erp.application.model.doc.ExportPackingList;
 import com.motiveschina.erp.application.model.doc.ExportPackingListItem;
+import com.motiveschina.erp.domain.shipment.exp.ExportOrder;
 import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
 import com.motiveschina.erp.domain.shipment.exp.MaterialShipmentRepository;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
@@ -34,32 +35,33 @@ public class ExportGenerator {
 
     private final MaterialShipmentRepository materialShipmentRepository;
 
-    public ExportInvoice generateExportInvoice(ShipmentOrder shipmentOrder) {
-        List<MaterialShipment> shipments = materialShipmentRepository.findByShipmentOrderId(shipmentOrder.getId());
+    public ExportInvoice generateExportInvoice(ExportOrder exportOrder) {
+        ShipmentOrder shipmentOrder = exportOrder.getShipmentOrder();
+        List<MaterialShipment> shipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId());
         shipments.sort(Comparator.comparing(MaterialShipment::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())));
 
         ExportInvoice invoice = new ExportInvoice();
-        invoice.setShipmentOrderId(shipmentOrder.getId());
-        invoice.setInvoiceNo(shipmentOrder.getInvoiceNo());
-        invoice.setInvoiceDate(shipmentOrder.getExportDate() != null ? shipmentOrder.getExportDate() : LocalDate.now());
+        invoice.setShipmentOrderId(shipmentOrder != null ? shipmentOrder.getId() : null);
+        invoice.setInvoiceNo(getInvoiceNo(exportOrder));
+        invoice.setInvoiceDate(shipmentOrder != null && shipmentOrder.getShipmentDate() != null ? shipmentOrder.getShipmentDate() : LocalDate.now());
 
-        if (shipmentOrder.getCompany() != null) {
-            invoice.setSellerName(shipmentOrder.getCompany().getName());
-            invoice.setSellerAddress(shipmentOrder.getCompany().getAddress());
-            invoice.setBankerName(shipmentOrder.getCompany().getBankName());
-            invoice.setBankerAddress(shipmentOrder.getCompany().getBankAddress());
+        if (exportOrder.getSeller() != null) {
+            invoice.setSellerName(exportOrder.getSeller().getName());
+            invoice.setSellerAddress(exportOrder.getSeller().getAddress());
+            invoice.setBankerName(exportOrder.getSeller().getBankName());
+            invoice.setBankerAddress(exportOrder.getSeller().getBankAddress());
         }
 
-        invoice.setImporterName(getBuyerName(shipmentOrder));
-        invoice.setImporterAddress(getBuyerAddress(shipmentOrder));
-        invoice.setImporterTin(getBuyerTin(shipmentOrder));
+        invoice.setImporterName(getBuyerName(exportOrder));
+        invoice.setImporterAddress(getBuyerAddress(exportOrder));
+        invoice.setImporterTin(getBuyerTin(exportOrder));
 
-        if (shipmentOrder.getIncoterms() != null) {
-            invoice.setIncoterms(shipmentOrder.getIncoterms().name());
+        if (exportOrder.getIncoterms() != null) {
+            invoice.setIncoterms(exportOrder.getIncoterms());
         }
-        invoice.setPaymentTerms(shipmentOrder.getPaymentMethod());
+        invoice.setPaymentTerms(shipmentOrder != null ? shipmentOrder.getPaymentMethod() : null);
         invoice.setCurrency("USD");
-        invoice.setRemark(shipmentOrder.getRemark());
+        invoice.setRemark(exportOrder.getRemark());
 
         invoice.setTotalAmount(calculateTotalAmount(shipments));
         invoice.setItems(generateInvoiceItems(shipments));
@@ -78,7 +80,6 @@ public class ExportGenerator {
             String goodsNameCn = null;
             String unitCn = null;
             String unitEn = null;
-            String domesticSource = null;
             String composition = null;
             String width = null;
 
@@ -89,7 +90,6 @@ public class ExportGenerator {
                 goodsNameCn = material.getInvoiceName();
                 unitCn = material.getCustomsUnit();
                 unitEn = material.getBaseUnit();
-                domesticSource = material.getDomesticSource();
                 composition = material.getComposition();
                 width = material.getSpecification();
             }
@@ -101,16 +101,13 @@ public class ExportGenerator {
             if (shipment.getHsCode() != null) {
                 hsCode = shipment.getHsCode();
             }
-            if (shipment.getInlandOrigin() != null) {
-                domesticSource = shipment.getInlandOrigin();
-            }
 
             item.setDescriptionEn(descriptionEn);
             item.setHsCode(hsCode);
             item.setGoodsNameCn(goodsNameCn);
             item.setUnitCn(unitCn);
             item.setUnitEn(unitEn);
-            item.setDomesticSource(domesticSource);
+            item.setDomesticSource(shipment.getInlandOrigin());
             item.setComposition(composition);
             item.setWidth(width);
             item.setOriginCountry("CHINA");
@@ -123,39 +120,40 @@ public class ExportGenerator {
         }).toList();
     }
 
-    public ExportPackingList generateExportPackingList(ShipmentOrder shipmentOrder) {
-        List<MaterialShipment> shipments = materialShipmentRepository.findByShipmentOrderId(shipmentOrder.getId());
+    public ExportPackingList generateExportPackingList(ExportOrder exportOrder) {
+        ShipmentOrder shipmentOrder = exportOrder.getShipmentOrder();
+        List<MaterialShipment> shipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId());
         shipments.sort(Comparator.comparing(MaterialShipment::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())));
 
         ExportPackingList packingList = new ExportPackingList();
-        packingList.setShipmentOrderId(shipmentOrder.getId());
-        packingList.setPackingListNo(shipmentOrder.getInvoiceNo());
-        packingList.setInvoiceNo(shipmentOrder.getInvoiceNo());
-        packingList.setInvoiceDate(shipmentOrder.getExportDate() != null ? shipmentOrder.getExportDate() : LocalDate.now());
+        packingList.setShipmentOrderId(shipmentOrder != null ? shipmentOrder.getId() : null);
+        packingList.setPackingListNo(getInvoiceNo(exportOrder));
+        packingList.setInvoiceNo(getInvoiceNo(exportOrder));
+        packingList.setInvoiceDate(shipmentOrder != null && shipmentOrder.getShipmentDate() != null ? shipmentOrder.getShipmentDate() : LocalDate.now());
         packingList.setInvoiceCurrency("USD");
 
-        if (shipmentOrder.getCompany() != null) {
-            packingList.setSellerName(shipmentOrder.getCompany().getName());
-            packingList.setSellerAddress(shipmentOrder.getCompany().getAddress());
+        if (exportOrder.getSeller() != null) {
+            packingList.setSellerName(exportOrder.getSeller().getName());
+            packingList.setSellerAddress(exportOrder.getSeller().getAddress());
         }
 
-        packingList.setImporterName(getBuyerName(shipmentOrder));
-        packingList.setImporterAddress(getBuyerAddress(shipmentOrder));
-        packingList.setImporterTin(getBuyerTin(shipmentOrder));
+        packingList.setImporterName(getBuyerName(exportOrder));
+        packingList.setImporterAddress(getBuyerAddress(exportOrder));
+        packingList.setImporterTin(getBuyerTin(exportOrder));
 
-        if (shipmentOrder.getIncoterms() != null) {
-            packingList.setIncoterms(shipmentOrder.getIncoterms().name());
+        if (exportOrder.getIncoterms() != null) {
+            packingList.setIncoterms(exportOrder.getIncoterms());
         }
-        packingList.setPaymentTerms(shipmentOrder.getPaymentMethod());
+        packingList.setPaymentTerms(shipmentOrder != null ? shipmentOrder.getPaymentMethod() : null);
 
-        packingList.setConsignee(getConsigneeName(shipmentOrder));
+        packingList.setConsignee(getConsigneeName(exportOrder));
 
         packingList.setTotalNetWeight(calculateTotalNetWeight(shipments));
         packingList.setTotalGrossWeight(calculateTotalGrossWeight(shipments));
         packingList.setTotalPackages(calculateTotalPackages(shipments));
         packingList.setTotalMeasurement(calculateTotalVolume(shipments));
 
-        packingList.setRemark(shipmentOrder.getRemark());
+        packingList.setRemark(exportOrder.getRemark());
         packingList.setItems(generatePackingListItems(shipments));
 
         return packingList;
@@ -199,24 +197,25 @@ public class ExportGenerator {
         }).toList();
     }
 
-    public ExportContract generateExportContract(ShipmentOrder shipmentOrder) {
-        List<MaterialShipment> shipments = materialShipmentRepository.findByShipmentOrderId(shipmentOrder.getId());
+    public ExportContract generateExportContract(ExportOrder exportOrder) {
+        ShipmentOrder shipmentOrder = exportOrder.getShipmentOrder();
+        List<MaterialShipment> shipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId());
         shipments.sort(Comparator.comparing(MaterialShipment::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())));
 
         ExportContract contract = new ExportContract();
-        contract.setShipmentOrderId(shipmentOrder.getId());
-        contract.setContractNo(shipmentOrder.getInvoiceNo());
-        contract.setContractDate(shipmentOrder.getExportDate() != null ? shipmentOrder.getExportDate() : LocalDate.now());
+        contract.setShipmentOrderId(shipmentOrder != null ? shipmentOrder.getId() : null);
+        contract.setContractNo(getInvoiceNo(exportOrder));
+        contract.setContractDate(shipmentOrder != null && shipmentOrder.getShipmentDate() != null ? shipmentOrder.getShipmentDate() : LocalDate.now());
 
-        if (shipmentOrder.getCompany() != null) {
-            contract.setSeller(shipmentOrder.getCompany().getName());
+        if (exportOrder.getSeller() != null) {
+            contract.setSeller(exportOrder.getSeller().getName());
         }
 
-        contract.setBuyer(getBuyerName(shipmentOrder));
-        contract.setExportDate(shipmentOrder.getExportDate());
-        contract.setPaymentTerms(shipmentOrder.getPaymentMethod());
+        contract.setBuyer(getBuyerName(exportOrder));
+        contract.setExportDate(exportOrder.getExportDate());
+        contract.setPaymentTerms(shipmentOrder != null ? shipmentOrder.getPaymentMethod() : null);
         contract.setTotalAmount(calculateTotalAmount(shipments));
-        contract.setRemark(shipmentOrder.getRemark());
+        contract.setRemark(exportOrder.getRemark());
         contract.setItems(generateContractItems(shipments));
 
         return contract;
@@ -252,40 +251,41 @@ public class ExportGenerator {
         }).toList();
     }
 
-    public ExportDeclaration generateExportDeclaration(ShipmentOrder shipmentOrder) {
-        List<MaterialShipment> shipments = materialShipmentRepository.findByShipmentOrderId(shipmentOrder.getId());
+    public ExportDeclaration generateExportDeclaration(ExportOrder exportOrder) {
+        ShipmentOrder shipmentOrder = exportOrder.getShipmentOrder();
+        List<MaterialShipment> shipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId());
         shipments.sort(Comparator.comparing(MaterialShipment::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())));
 
         ExportDeclaration declaration = new ExportDeclaration();
-        declaration.setShipmentOrderId(shipmentOrder.getId());
+        declaration.setShipmentOrderId(shipmentOrder != null ? shipmentOrder.getId() : null);
 
-        if (shipmentOrder.getNo() != null) {
+        if (shipmentOrder != null && shipmentOrder.getNo() != null) {
             declaration.setNo(shipmentOrder.getNo().toString());
             declaration.setCustomsNo(shipmentOrder.getNo().toString());
         }
 
-        if (shipmentOrder.getCompany() != null) {
-            declaration.setDomesticSender(shipmentOrder.getCompany().getName());
-            declaration.setDomesticSenderCode(shipmentOrder.getCompany().getUnifiedCode());
-            declaration.setProductionUnit(shipmentOrder.getCompany().getName());
-            declaration.setProductionUnitCode(shipmentOrder.getCompany().getUnifiedCode());
+        if (exportOrder.getSeller() != null) {
+            declaration.setDomesticSender(exportOrder.getSeller().getName());
+            declaration.setDomesticSenderCode(exportOrder.getSeller().getUnifiedCode());
+            declaration.setProductionUnit(exportOrder.getSeller().getName());
+            declaration.setProductionUnitCode(exportOrder.getSeller().getUnifiedCode());
         }
 
-        declaration.setOverseasReceiver(getConsigneeName(shipmentOrder));
+        declaration.setOverseasReceiver(getConsigneeName(exportOrder));
 
-        declaration.setExportDate(shipmentOrder.getExportDate());
-        declaration.setContractNo(shipmentOrder.getInvoiceNo());
-        declaration.setTransportMode(shipmentOrder.getTransportType());
+        declaration.setExportDate(exportOrder.getExportDate());
+        declaration.setContractNo(getInvoiceNo(exportOrder));
+        declaration.setTransportMode(shipmentOrder != null ? shipmentOrder.getTransportType() : null);
 
-        if (shipmentOrder.getIncoterms() != null) {
-            declaration.setDealMode(shipmentOrder.getIncoterms().name());
+        if (exportOrder.getIncoterms() != null) {
+            declaration.setDealMode(exportOrder.getIncoterms());
         }
 
         declaration.setGrossWeight(calculateTotalGrossWeight(shipments));
         declaration.setNetWeight(calculateTotalNetWeight(shipments));
         declaration.setPackageCount(calculateTotalPackages(shipments));
 
-        declaration.setRemark(shipmentOrder.getRemark());
+        declaration.setRemark(exportOrder.getRemark());
         declaration.setItems(generateDeclarationItems(shipments));
 
         return declaration;
@@ -302,7 +302,6 @@ public class ExportGenerator {
             String goodsNameEn = null;
             String goodsSpec = null;
             String declareUnit = null;
-            String domesticSource = null;
             String composition = null;
 
             if (shipment.getMaterial() != null) {
@@ -312,15 +311,11 @@ public class ExportGenerator {
                 goodsNameEn = material.getInvoiceNameEn();
                 goodsSpec = material.getGdsModelDesc();
                 declareUnit = material.getCustomsUnit();
-                domesticSource = material.getDomesticSource();
                 composition = material.getComposition();
             }
 
             if (shipment.getHsCode() != null) {
                 hsCode = shipment.getHsCode();
-            }
-            if (shipment.getInlandOrigin() != null) {
-                domesticSource = shipment.getInlandOrigin();
             }
 
             item.setHsCode(hsCode);
@@ -328,7 +323,7 @@ public class ExportGenerator {
             item.setGoodsNameEn(goodsNameEn);
             item.setGoodsSpec(goodsSpec);
             item.setDeclareUnit(declareUnit);
-            item.setDomesticSource(domesticSource);
+            item.setDomesticSource(shipment.getInlandOrigin());
             item.setComposition(composition);
 
             item.setDeclareQty(shipment.getExportQuantity());
@@ -342,39 +337,48 @@ public class ExportGenerator {
         }).toList();
     }
 
-    private String getBuyerName(ShipmentOrder shipmentOrder) {
-        if (shipmentOrder.getBuyerType() == null) return null;
-        return switch (shipmentOrder.getBuyerType()) {
-            case CUSTOMER -> shipmentOrder.getBuyerCustomer() != null ? shipmentOrder.getBuyerCustomer().getName() : null;
-            case COMPANY -> shipmentOrder.getBuyerCompany() != null ? shipmentOrder.getBuyerCompany().getName() : null;
-            case FACTORY -> shipmentOrder.getBuyerFactory() != null ? shipmentOrder.getBuyerFactory().getName() : null;
+    private String getBuyerName(ExportOrder exportOrder) {
+        if (exportOrder.getBuyerType() == null) return null;
+        return switch (exportOrder.getBuyerType()) {
+            case CUSTOMER -> exportOrder.getBuyerCustomer() != null ? exportOrder.getBuyerCustomer().getName() : null;
+            case COMPANY -> exportOrder.getBuyerCompany() != null ? exportOrder.getBuyerCompany().getName() : null;
+            case FACTORY -> exportOrder.getBuyerFactory() != null ? exportOrder.getBuyerFactory().getName() : null;
         };
     }
 
-    private String getBuyerAddress(ShipmentOrder shipmentOrder) {
-        if (shipmentOrder.getBuyerType() == null) return null;
-        return switch (shipmentOrder.getBuyerType()) {
-            case CUSTOMER -> shipmentOrder.getBuyerCustomer() != null ? shipmentOrder.getBuyerCustomer().getAddress() : null;
-            case COMPANY -> shipmentOrder.getBuyerCompany() != null ? shipmentOrder.getBuyerCompany().getAddress() : null;
-            case FACTORY -> shipmentOrder.getBuyerFactory() != null ? shipmentOrder.getBuyerFactory().getAddress() : null;
+    private String getBuyerAddress(ExportOrder exportOrder) {
+        if (exportOrder.getBuyerType() == null) return null;
+        return switch (exportOrder.getBuyerType()) {
+            case CUSTOMER -> exportOrder.getBuyerCustomer() != null ? exportOrder.getBuyerCustomer().getAddress() : null;
+            case COMPANY -> exportOrder.getBuyerCompany() != null ? exportOrder.getBuyerCompany().getAddress() : null;
+            case FACTORY -> exportOrder.getBuyerFactory() != null ? exportOrder.getBuyerFactory().getAddress() : null;
         };
     }
 
-    private String getBuyerTin(ShipmentOrder shipmentOrder) {
-        if (shipmentOrder.getBuyerType() == null) return null;
-        return switch (shipmentOrder.getBuyerType()) {
+    private String getBuyerTin(ExportOrder exportOrder) {
+        if (exportOrder.getBuyerType() == null) return null;
+        return switch (exportOrder.getBuyerType()) {
             case CUSTOMER -> null;
-            case COMPANY -> shipmentOrder.getBuyerCompany() != null ? shipmentOrder.getBuyerCompany().getUnifiedCode() : null;
-            case FACTORY -> shipmentOrder.getBuyerFactory() != null ? shipmentOrder.getBuyerFactory().getTaxNumber() : null;
+            case COMPANY -> exportOrder.getBuyerCompany() != null ? exportOrder.getBuyerCompany().getUnifiedCode() : null;
+            case FACTORY -> exportOrder.getBuyerFactory() != null ? exportOrder.getBuyerFactory().getTaxNumber() : null;
         };
     }
 
-    private String getConsigneeName(ShipmentOrder shipmentOrder) {
-        if (shipmentOrder.getConsigneeType() == null) return null;
+    private String getConsigneeName(ExportOrder exportOrder) {
+        ShipmentOrder shipmentOrder = exportOrder.getShipmentOrder();
+        if (shipmentOrder == null || shipmentOrder.getConsigneeType() == null) return null;
         return switch (shipmentOrder.getConsigneeType()) {
             case CUSTOMER -> shipmentOrder.getConsigneeCustomer() != null ? shipmentOrder.getConsigneeCustomer().getName() : null;
             case FACTORY -> shipmentOrder.getConsigneeFactory() != null ? shipmentOrder.getConsigneeFactory().getName() : null;
         };
+    }
+
+    private String getInvoiceNo(ExportOrder exportOrder) {
+        List<String> invoiceNos = exportOrder.getInvoiceNos();
+        if (invoiceNos != null && !invoiceNos.isEmpty()) {
+            return invoiceNos.get(0);
+        }
+        return null;
     }
 
     private BigDecimal calculateTotalNetWeight(List<MaterialShipment> shipments) {
@@ -412,14 +416,14 @@ public class ExportGenerator {
             .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
-    public Workbook generateExportExcel(ShipmentOrder shipmentOrder) throws IOException {
+    public Workbook generateExportExcel(ExportOrder exportOrder) throws IOException {
         ClassPathResource templateResource = new ClassPathResource("templates/shipment/MaterialExport.tpl.xlsx");
         InputStream templateStream = templateResource.getInputStream();
         TemplateExportParams params = new TemplateExportParams(templateStream);
 
         Map<String, Object> data = new HashMap<>();
 
-        ExportInvoice invoice = generateExportInvoice(shipmentOrder);
+        ExportInvoice invoice = generateExportInvoice(exportOrder);
         data.put("invoiceNo", invoice.getInvoiceNo());
         data.put("invoiceDate", invoice.getInvoiceDate());
         data.put("sellerName", invoice.getSellerName());
@@ -436,7 +440,7 @@ public class ExportGenerator {
         data.put("remark", invoice.getRemark());
         data.put("items", invoice.getItems());
 
-        ExportPackingList packingList = generateExportPackingList(shipmentOrder);
+        ExportPackingList packingList = generateExportPackingList(exportOrder);
         data.put("packingListNo", packingList.getPackingListNo());
         data.put("totalNetWeight", packingList.getTotalNetWeight());
         data.put("totalGrossWeight", packingList.getTotalGrossWeight());
@@ -445,7 +449,7 @@ public class ExportGenerator {
         data.put("consignee", packingList.getConsignee());
         data.put("packingItems", packingList.getItems());
 
-        ExportContract contract = generateExportContract(shipmentOrder);
+        ExportContract contract = generateExportContract(exportOrder);
         data.put("contractNo", contract.getContractNo());
         data.put("contractDate", contract.getContractDate());
         data.put("seller", contract.getSeller());
@@ -454,7 +458,7 @@ public class ExportGenerator {
         data.put("contractTotalAmount", contract.getTotalAmount());
         data.put("contractItems", contract.getItems());
 
-        ExportDeclaration declaration = generateExportDeclaration(shipmentOrder);
+        ExportDeclaration declaration = generateExportDeclaration(exportOrder);
         data.put("preEntryNo", declaration.getPreEntryNo());
         data.put("customsNo", declaration.getCustomsNo());
         data.put("domesticSender", declaration.getDomesticSender());

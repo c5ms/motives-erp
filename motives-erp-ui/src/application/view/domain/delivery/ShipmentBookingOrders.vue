@@ -9,9 +9,7 @@
       <el-table-column label="出运单号" width="140" prop="no"/>
       <el-table-column label="状态" prop="status" width="100" align="center">
         <template #default="{ row }">
-          <el-tag :type="getStatusTagType(row.status)" size="small">
-            {{ getStatusLabel(row.status) }}
-          </el-tag>
+          <app-dict-render :dictionary="SysDictionary.ShipmentOrderStatus" :value="row.status" />
         </template>
       </el-table-column>
       <el-table-column label="买方" width="180">
@@ -51,9 +49,7 @@
         <el-table-column label="出运单号" prop="no" width="140" />
         <el-table-column label="状态" prop="status" width="100" align="center">
           <template #default="{ row }">
-            <el-tag :type="getStatusTagType(row.status)" size="small">
-              {{ getStatusLabel(row.status) }}
-            </el-tag>
+            <app-dict-render :dictionary="SysDictionary.ShipmentOrderStatus" :value="row.status" />
           </template>
         </el-table-column>
         <el-table-column label="买方" width="180">
@@ -171,24 +167,6 @@ watch(
 watch(showSelector, val => {
   if (val) loadAvailable();
 });
-
-const getStatusTagType = (status: string) => {
-  const statusMap: Record<string, string> = {
-    DRAFT: 'warning',
-    EFFECTIVE: 'primary',
-    COMPLETED: 'success',
-  };
-  return statusMap[status] || 'info';
-};
-
-const getStatusLabel = (status: string) => {
-  const statusMap: Record<string, string> = {
-    DRAFT: '草稿',
-    EFFECTIVE: '生效',
-    COMPLETED: '已完成',
-  };
-  return statusMap[status] || status;
-};
 
 defineExpose({ loadShipmentOrders });
 </script>

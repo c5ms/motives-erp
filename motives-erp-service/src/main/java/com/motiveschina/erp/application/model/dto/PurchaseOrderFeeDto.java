@@ -25,9 +25,6 @@ public class PurchaseOrderFeeDto {
     @NotNull
     private BigDecimal amount;
 
-    @Schema(description = "是否已结算")
-    private Boolean isSettled;
-
     @Schema(description = "备注")
     private String remark;
 }

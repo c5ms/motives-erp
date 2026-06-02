@@ -84,6 +84,12 @@ public class ExportOrderDto {
     @Schema(description = "买方工厂", accessMode = Schema.AccessMode.READ_ONLY)
     private FactoryVo buyerFactoryVo;
 
+    @Schema(description = "最终客户ID")
+    private Long finalCustomerId;
+
+    @Schema(description = "最终客户信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private CustomerVo finalCustomerVo;
+
     @Schema(description = "卖方ID")
     private Long sellerId;
 

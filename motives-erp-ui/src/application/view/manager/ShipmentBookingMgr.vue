@@ -28,14 +28,14 @@
         </app-grid-param>
         <app-grid-param label="计划交货日期" label-width="6em">
           <el-date-picker
-            v-model="exportDateRange"
+            v-model="shipmentDateRange"
             end-placeholder="结束日期"
             range-separator="至"
             start-placeholder="开始日期"
             type="daterange"
             value-format="YYYY-MM-DD"
             single-panel
-            @change="handleDeliveryDateRangeChange"
+            @change="handleShipmentDateRangeChange"
           />
         </app-grid-param>
       </template>
@@ -65,6 +65,11 @@
               <app-dict-render :dictionary="SysDictionary.BusinessMode" :value="row.businessMode" text />
             </template>
           </el-table-column>
+          <el-table-column label="最终客户" prop="finalCustomerVo.shortName" width="150">
+            <template #default="{ row }">
+              <span>{{ row.finalCustomerVo?.shortName ?? '-' }}</span>
+            </template>
+          </el-table-column>
           <el-table-column label="起运港" prop="portOfLoading" width="90">
             <template #default="{ row }">
               <span>{{ BizDictionary.Port.findLabel(row.portOfLoading) || '-' }}</span>
@@ -91,6 +96,16 @@
             </template>
           </el-table-column>
           <el-table-column label="入仓日期" prop="warehouseDate" width="105" align="center" />
+          <el-table-column label="提单号" prop="billOfLadingNo" width="120" align="center">
+            <template #default="{ row }">
+              <span>{{ row.billOfLadingNo || '-' }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="离港时间" prop="departureDate" width="110" align="center">
+            <template #default="{ row }">
+              <span>{{ row.departureDate || '-' }}</span>
+            </template>
+          </el-table-column>
           <el-table-column label="进仓编号" prop="warehouseNo" width="120" align="center">
             <template #default="{ row }">
               <span>{{ row.warehouseNo || '-' }}</span>
@@ -134,7 +149,7 @@ const params = useDataGridParams<ShipmentBookingQuery>({});
 const { id, backToList, openById, onBackToList } = useOpenById();
 
 const warehouseDateRange = ref<[string, string] | null>(null);
-const exportDateRange = ref<[string, string] | null>(null);
+const shipmentDateRange = ref<[string, string] | null>(null);
 
 const handleWarehouseDateRangeChange = (val: [string, string] | null) => {
   if (val) {
@@ -146,13 +161,13 @@ const handleWarehouseDateRangeChange = (val: [string, string] | null) => {
   }
 };
 
-const handleDeliveryDateRangeChange = (val: [string, string] | null) => {
+const handleShipmentDateRangeChange = (val: [string, string] | null) => {
   if (val) {
-    params.query.exportDateFrom = val[0];
-    params.query.exportDateTo = val[1];
+    params.query.shipmentDateFrom = val[0];
+    params.query.shipmentDateTo = val[1];
   } else {
-    params.query.exportDateFrom = undefined;
-    params.query.exportDateTo = undefined;
+    params.query.shipmentDateFrom = undefined;
+    params.query.shipmentDateTo = undefined;
   }
 };
 
@@ -161,7 +176,7 @@ const query = async (reset: boolean = false) => {
     if (reset) {
       params.reset();
       warehouseDateRange.value = null;
-      exportDateRange.value = null;
+      shipmentDateRange.value = null;
     }
     grid.startLoading();
     const result = await shipmentBookingApi.query(params.query, grid.pagination);

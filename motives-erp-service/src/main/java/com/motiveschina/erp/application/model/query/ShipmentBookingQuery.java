@@ -29,4 +29,7 @@ public class ShipmentBookingQuery {
 
     @Schema(description = "状态列表")
     private List<ShipmentBookingStatus> statuses;
+
+    @Schema(description = "最终客户ID")
+    private Long finalCustomerId;
 }

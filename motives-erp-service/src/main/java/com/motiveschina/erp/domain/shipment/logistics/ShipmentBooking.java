@@ -83,6 +83,11 @@ public class ShipmentBooking extends AbstractDomainRoot {
     @JoinColumn(name = "consignee_factory_id")
     private Factory consigneeFactory;
 
+    // 用户输入 最终客户
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "final_customer_id")
+    private Customer finalCustomer;
+
     @Column(name = "notifier", length = 1000)
     private String notifier;
 
@@ -117,6 +122,12 @@ public class ShipmentBooking extends AbstractDomainRoot {
 
     @Column(name = "packing_date")
     private LocalDate packingDate;
+
+    @Column(name = "bill_of_lading_no", length = 50)
+    private String billOfLadingNo;
+
+    @Column(name = "departure_date")
+    private LocalDate departureDate;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "fee_allocation_method", length = 30)

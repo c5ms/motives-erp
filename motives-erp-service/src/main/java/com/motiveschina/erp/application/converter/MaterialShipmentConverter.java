@@ -31,6 +31,7 @@ public class MaterialShipmentConverter {
                 .map(PurchaseOrderEntry::getPurchaseOrder))
             .orElse(null);
         var dto = modelMapper.map(shipment, MaterialShipmentDto.class)
+            .setPurchaseScheduleId(shipment.getPurchaseScheduleId())
             .setMaterialBatchId(receiptItem != null ? receiptItem.getId() : null)
             .setMaterialBatch(Optional.ofNullable(receiptItem).map(d -> {
                 var vo = modelMapper.map(d, MaterialBatchVo.class);
@@ -102,12 +103,9 @@ public class MaterialShipmentConverter {
             materialVo.setGdsModelDesc(material.getGdsModelDesc());
             materialVo.setCustomsUnit(material.getCustomsUnit());
             dto.setMaterial(materialVo);
-            dto.setBrand(material.getGdsModelDesc());
-            dto.setInlandOrigin(material.getDomesticSource());
-        } else {
-            dto.setBrand(shipment.getBrand());
-            dto.setInlandOrigin(shipment.getInlandOrigin());
         }
+        dto.setBrand(shipment.getBrand());
+        dto.setInlandOrigin(shipment.getInlandOrigin());
 
         return dto;
     }

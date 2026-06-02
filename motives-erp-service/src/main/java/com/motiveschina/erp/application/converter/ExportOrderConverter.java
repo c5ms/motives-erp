@@ -41,6 +41,8 @@ public class ExportOrderConverter {
             .setBuyerType(exportOrder.getBuyerType())
             .setBuyerCustomerId(exportOrder.getBuyerCustomer() != null ? exportOrder.getBuyerCustomer().getId() : null)
             .setBuyerCustomerVo(Optional.ofNullable(exportOrder.getBuyerCustomer()).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null))
+            .setFinalCustomerId(exportOrder.getFinalCustomer() != null ? exportOrder.getFinalCustomer().getId() : null)
+            .setFinalCustomerVo(Optional.ofNullable(exportOrder.getFinalCustomer()).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null))
             .setBuyerCompanyId(exportOrder.getBuyerCompany() != null ? exportOrder.getBuyerCompany().getId() : null)
             .setBuyerCompanyVo(Optional.ofNullable(exportOrder.getBuyerCompany()).map(c -> modelMapper.map(c, CompanyVo.class)).orElse(null))
             .setBuyerFactoryId(exportOrder.getBuyerFactory() != null ? exportOrder.getBuyerFactory().getId() : null)
@@ -75,7 +77,7 @@ public class ExportOrderConverter {
         vo.setConsigneeFactoryName(shipmentOrder.getConsigneeFactory() != null ? shipmentOrder.getConsigneeFactory().getName() : null);
         vo.setGoodType(shipmentOrder.getGoodType());
         vo.setInvoiceNo(shipmentOrder.getInvoiceNo());
-        vo.setExportDate(shipmentOrder.getExportDate());
+        vo.setExportDate(shipmentOrder.getShipmentDate());
         vo.setStatus(shipmentOrder.getStatus());
         if (booking != null) {
             vo.setPortOfLoading(booking.getPortOfLoading());

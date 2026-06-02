@@ -1,5 +1,9 @@
+import type { CompanyVo } from '@/application/model/vo/CompanyVo';
+import type { CustomerVo } from '@/application/model/vo/CustomerVo';
+import type { FactoryVo } from '@/application/model/vo/FactoryVo';
 import type { MaterialPackingDto } from '@/application/model/dto/MaterialPackingDto.ts';
 import type { ShipmentBookingVo } from '@/application/model/vo/ShipmentBookingVo.ts';
+import type { ExportOrderVo } from '@/application/model/vo/ExportOrderVo.ts';
 
 export interface ShipmentOrderDto {
   id?: number;
@@ -7,23 +11,25 @@ export interface ShipmentOrderDto {
   no?: string;
   loadingNo?: string;
   companyId?: number;
-  companyShortName?: string;
+  companyVo?: Partial<CompanyVo>;
   buyerType?: string;
   buyerCustomerId?: number;
-  buyerCustomerShortName?: string;
+  buyerCustomerVo?: Partial<CustomerVo>;
   buyerCompanyId?: number;
-  buyerCompanyShortName?: string;
+  buyerCompanyVo?: Partial<CompanyVo>;
   buyerFactoryId?: number;
-  buyerFactoryName?: string;
+  buyerFactoryVo?: Partial<FactoryVo>;
   consigneeType?: string;
   consigneeCustomerId?: number;
-  consigneeCustomerShortName?: string;
+  consigneeCustomerVo?: Partial<CustomerVo>;
   consigneeFactoryId?: number;
-  consigneeFactoryName?: string;
+  consigneeFactoryVo?: Partial<FactoryVo>;
+  finalCustomerId?: number | null;
+  finalCustomerVo?: CustomerVo | null;
   goodType?: string;
   businessMode?: string;
   invoiceNo?: string;
-  exportDate?: string;
+  shipmentDate?: string;
   portOfLoading?: string;
   portOfDestination?: string;
   transportType?: string;
@@ -38,6 +44,8 @@ export interface ShipmentOrderDto {
   bookingProgress?: string;
   exportProgress?: string;
   bookingVo?: Partial<ShipmentBookingVo>;
+  exportOrderVo?: Partial<ExportOrderVo>;
+  goods?: MaterialPackingDto[];
   status?: string;
   $action?: {
     edit?: boolean;
@@ -48,7 +56,5 @@ export interface ShipmentOrderDto {
     editFees?: boolean;
     createBooking?: boolean;
     createExportOrder?: boolean;
-  };
-  goods?: Array<MaterialPackingDto>;
-  hasExportOrder?: boolean;
+};
 }

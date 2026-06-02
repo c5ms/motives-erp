@@ -193,13 +193,10 @@ public class PurchaseSettlementService {
         materialBatchRepository.saveAll(receipts.stream().flatMap(r -> r.getItems().stream()).toList());
 
         var allReceipts = receiptRepository.findByPurchaseSettlement_Id(settlementId);
-        var contractFees = settlement.getPurchaseOrder() != null
-            ? settlement.getPurchaseOrder().getFees()
-            : Collections.<PurchaseOrderFee>emptyList();
-        settlement.calculateTotalAmount(allReceipts, contractFees);
+        settlement.calculateTotalAmount(allReceipts);
         settlementRepository.save(settlement);
 
-        return converter.toDtoWithReceipts(settlement, allReceipts, contractFees);
+        return converter.toDtoWithReceipts(settlement, allReceipts, Collections.emptyList());
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -222,13 +219,10 @@ public class PurchaseSettlementService {
         materialBatchRepository.saveAll(receipt.getItems());
 
         var allReceipts = receiptRepository.findByPurchaseSettlement_Id(settlementId);
-        var contractFees = settlement.getPurchaseOrder() != null
-            ? settlement.getPurchaseOrder().getFees()
-            : Collections.<PurchaseOrderFee>emptyList();
-        settlement.calculateTotalAmount(allReceipts, contractFees);
+        settlement.calculateTotalAmount(allReceipts);
         settlementRepository.save(settlement);
 
-        return converter.toDtoWithReceipts(settlement, allReceipts, contractFees);
+        return converter.toDtoWithReceipts(settlement, allReceipts, Collections.emptyList());
     }
 
 
@@ -348,38 +342,13 @@ public class PurchaseSettlementService {
 
         receiptRepository.saveAll(receipts);
 
-        var contractFees = settlement.getPurchaseOrder() != null
-            ? settlement.getPurchaseOrder().getFees()
-            : Collections.<PurchaseOrderFee>emptyList();
-        settlement.calculateTotalAmount(receipts, contractFees);
+        settlement.calculateTotalAmount(receipts);
         settlementRepository.save(settlement);
         purchaseManager.refreshContractReceiptTotals(settlement.getPurchaseOrder());
-        return converter.toDtoWithReceipts(settlement, receipts, contractFees);
+        return converter.toDtoWithReceipts(settlement, receipts, Collections.emptyList());
     }
 
-    @Transactional(rollbackFor = Exception.class)
-    public PurchaseSettlementDto selectContractFees(Long id, List<Long> contractFeeIds) {
-        var settlement = settlementRepository.require(id);
-        AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可编辑");
-
-        if (CollUtil.isNotEmpty(contractFeeIds)) {
-            var fees = contractFeeRepository.findAllById(contractFeeIds);
-            for (var fee : fees) {
-                AssertionUtils.must(!Boolean.TRUE.equals(fee.getIsSettled()), "费用[" + fee.getFeeType() + "]已被其他结算单结算");
-            }
-            settlement.setContractFeeIds(contractFeeIds);
-        } else {
-            settlement.setContractFeeIds(new ArrayList<>());
-        }
-
-        var receipts = receiptRepository.findByPurchaseSettlement_Id(id);
-        var contractFees = settlement.getPurchaseOrder() != null
-            ? settlement.getPurchaseOrder().getFees()
-            : Collections.<PurchaseOrderFee>emptyList();
-        settlement.calculateTotalAmount(receipts, contractFees);
-        settlementRepository.save(settlement);
-        return getById(id).orElse(null);
-    }
+    
 
     @Transactional(rollbackFor = Exception.class)
     public PurchaseSettlementDto addFee(Long id, PurchaseSettlementFeeDto feeDto) {
@@ -390,10 +359,7 @@ public class PurchaseSettlementService {
         settlement.addSettlementFee(fee);
 
         var receipts = receiptRepository.findByPurchaseSettlement_Id(id);
-        var contractFees = settlement.getPurchaseOrder() != null
-            ? settlement.getPurchaseOrder().getFees()
-            : Collections.<PurchaseOrderFee>emptyList();
-        settlement.calculateTotalAmount(receipts, contractFees);
+        settlement.calculateTotalAmount(receipts);
         settlementRepository.save(settlement);
         return getById(id).orElse(null);
     }
@@ -413,10 +379,7 @@ public class PurchaseSettlementService {
             });
 
         var receipts = receiptRepository.findByPurchaseSettlement_Id(id);
-        var contractFees = settlement.getPurchaseOrder() != null
-            ? settlement.getPurchaseOrder().getFees()
-            : Collections.<PurchaseOrderFee>emptyList();
-        settlement.calculateTotalAmount(receipts, contractFees);
+        settlement.calculateTotalAmount(receipts);
         settlementRepository.save(settlement);
         return getById(id).orElse(null);
     }
@@ -429,10 +392,7 @@ public class PurchaseSettlementService {
         settlement.removeSettlementFee(feeId);
 
         var receipts = receiptRepository.findByPurchaseSettlement_Id(id);
-        var contractFees = settlement.getPurchaseOrder() != null
-            ? settlement.getPurchaseOrder().getFees()
-            : Collections.<PurchaseOrderFee>emptyList();
-        settlement.calculateTotalAmount(receipts, contractFees);
+        settlement.calculateTotalAmount(receipts);
         settlementRepository.save(settlement);
         return getById(id).orElse(null);
     }
@@ -466,10 +426,7 @@ public class PurchaseSettlementService {
         materialBatchRepository.save(item);
 
         var receipts = receiptRepository.findByPurchaseSettlement_Id(settlementId);
-        var contractFees = settlement.getPurchaseOrder() != null
-            ? settlement.getPurchaseOrder().getFees()
-            : Collections.<PurchaseOrderFee>emptyList();
-        settlement.calculateTotalAmount(receipts, contractFees);
+        settlement.calculateTotalAmount(receipts);
         settlementRepository.save(settlement);
 
         return getById(settlementId).orElse(null);
@@ -486,16 +443,6 @@ public class PurchaseSettlementService {
 
         settlement.setStatus(PurchaseSettlementStatus.EFFECTIVE);
         settlementRepository.save(settlement);
-
-        if (CollUtil.isNotEmpty(settlement.getContractFeeIds())) {
-            var fees = contractFeeRepository.findAllById(settlement.getContractFeeIds());
-            for (var fee : fees) {
-                fee.setIsSettled(true);
-            }
-            contractFeeRepository.saveAll(fees);
-        }
-
-
 
         for (var receipt : receipts) {
             for (MaterialBatch item : receipt.getItems()) {
@@ -542,14 +489,6 @@ public class PurchaseSettlementService {
                 otherFee.resetSettlementStatus();
             }
             otherFeeRepository.saveAll(otherFees);
-        }
-
-        if (CollUtil.isNotEmpty(settlement.getContractFeeIds())) {
-            var fees = contractFeeRepository.findAllById(settlement.getContractFeeIds());
-            for (var fee : fees) {
-                fee.setIsSettled(false);
-            }
-            contractFeeRepository.saveAll(fees);
         }
 
         for (var receipt : receipts) {
@@ -781,10 +720,7 @@ public class PurchaseSettlementService {
 
         // 5. 重新计算结算单总金额
         var receipts = receiptRepository.findByPurchaseSettlement_Id(command.getSettlementId());
-        var contractFees = settlement.getPurchaseOrder() != null
-            ? settlement.getPurchaseOrder().getFees()
-            : Collections.<PurchaseOrderFee>emptyList();
-        settlement.calculateTotalAmount(receipts, contractFees);
+        settlement.calculateTotalAmount(receipts);
         settlementRepository.save(settlement);
 
         return getById(command.getSettlementId()).orElse(null);

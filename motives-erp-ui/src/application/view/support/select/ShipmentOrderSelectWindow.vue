@@ -25,7 +25,7 @@
             <el-table-column label="卖方" prop="companyVo.name" width="150" />
             <el-table-column label="货物类型" prop="goodType" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.DeliveryType)" />
             <el-table-column label="状态" prop="status" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.ShipmentOrderStatus)" />
-            <el-table-column label="出口日期" prop="exportDate" width="110" align="center" :formatter="appGridFormatter.date('YYYY-MM-DD')" />
+            <el-table-column label="出货日期" prop="shipmentDate" width="110" align="center" :formatter="appGridFormatter.date('YYYY-MM-DD')" />
           </el-table>
         </template>
       </app-grid-view>

@@ -65,6 +65,11 @@ public class ShipmentOrder extends AbstractDomainRoot {
     @JoinColumn(name = "buyer_factory_id")
     private Factory buyerFactory;
 
+    // 用户输入 最终客户
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "final_customer_id")
+    private Customer finalCustomer;
+
     // 用户输入 收货方类型
     @Enumerated(EnumType.STRING)
     @Column(name = "consignee_type", length = 20)
@@ -107,9 +112,9 @@ public class ShipmentOrder extends AbstractDomainRoot {
     @Column(name = "transport_type", length = 50)
     private String transportType;
 
-    // 用户输入 出口日期（货物报关出运的日期）
+    // 用户输入 出货日期（货物从工厂/仓库发出的日期）
     @Column(name = "export_date")
-    private LocalDate exportDate;
+    private LocalDate shipmentDate;
 
     // 用户输入 备注
     @Column(name = "remark", length = 1000)
@@ -200,7 +205,14 @@ public class ShipmentOrder extends AbstractDomainRoot {
         }
     }
 
-
+    // 规则：最终客户校验
+    public void validateFinalCustomer() {
+        if (this.businessMode == BusinessMode.MATERIAL_EXPORT_FOR_SALE) {
+            AssertionUtils.must(this.finalCustomer == null, "物料外销时最终客户应为空");
+        } else {
+            AssertionUtils.must(this.finalCustomer != null, "最终客户必填");
+        }
+    }
 
     // 规则：更新订舱进展
     public void updateBookingProgress() {

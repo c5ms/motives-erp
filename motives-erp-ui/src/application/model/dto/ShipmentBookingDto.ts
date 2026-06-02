@@ -21,6 +21,8 @@ export interface ShipmentBookingDto {
   consigneeCustomerVo?: Partial<CustomerDto>;
   consigneeFactoryId?: number;
   consigneeFactoryVo?: Partial<FactoryDto>;
+  finalCustomerId?: number | null;
+  finalCustomerVo?: CustomerDto | null;
   consignee?: string;
   consigneeEn?: string;
   consigneeAddress?: string;
@@ -35,6 +37,8 @@ export interface ShipmentBookingDto {
   containerMode?: string;
   transportType?: string;
   packingDate?: string;
+  billOfLadingNo?: string;
+  departureDate?: string;
   feeAllocationMethod?: string;
   bookingInstruction?: string;
   remark?: string;

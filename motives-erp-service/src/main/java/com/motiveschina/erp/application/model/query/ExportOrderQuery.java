@@ -22,6 +22,9 @@ public class ExportOrderQuery {
     @Schema(description = "买方客户ID")
     private Long buyerCustomerId;
 
+    @Schema(description = "最终客户ID")
+    private Long finalCustomerId;
+
     @Schema(description = "启运港")
     private String portOfLoading;
 

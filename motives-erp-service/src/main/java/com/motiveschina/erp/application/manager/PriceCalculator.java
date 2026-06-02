@@ -163,12 +163,12 @@ public class PriceCalculator {
     private ProfitRate findProfitRate(ExportOrder order) {
         if (order == null) return null;
         if (order.getExportDate() == null) return null;
-        var buyerCustomer = order.getBuyerCustomer();
-        if (buyerCustomer == null) return null;
         if (order.getGoodType() == null) return null;
+        if (order.getFinalCustomer() == null) return null;
 
+        var finalCustomer = order.getFinalCustomer();
         return profitRateRepository
-            .findByCustomerIdAndEffectiveDateAndGoodType(buyerCustomer.getId(), order.getExportDate(), order.getGoodType())
+            .findByCustomerIdAndEffectiveDateAndGoodType(finalCustomer.getId(), order.getExportDate(), order.getGoodType())
             .orElse(null);
     }
 

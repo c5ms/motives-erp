@@ -26,9 +26,6 @@ public class PurchaseOrderFee extends AbstractDomainRoot {
     @Column(name = "amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal amount = BigDecimal.ZERO;
 
-    @Column(name = "is_settled", columnDefinition = "boolean default false")
-    private Boolean isSettled = false;
-
     @Column(name = "remark", length = 500)
     private String remark;
 }

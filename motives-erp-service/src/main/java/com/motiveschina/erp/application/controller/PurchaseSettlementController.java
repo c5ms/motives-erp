@@ -132,14 +132,6 @@ public class PurchaseSettlementController {
         return service.listInvoiceMatchBatches(id);
     }
 
-    @Operation(summary = "选择合同附加费用")
-    @PostMapping("purchaseSettlement.selectContractFees")
-    public PurchaseSettlementDto selectContractFees(
-        @Parameter(description = "结算单ID") @RequestParam Long id,
-        @RequestBody List<Long> contractFeeIds) {
-        return service.selectContractFees(id, contractFeeIds);
-    }
-
     @Operation(summary = "添加结算附加费用")
     @PostMapping("purchaseSettlement.addFee")
     public PurchaseSettlementDto addFee(

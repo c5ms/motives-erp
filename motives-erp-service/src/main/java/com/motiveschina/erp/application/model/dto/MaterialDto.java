@@ -128,10 +128,6 @@ public class MaterialDto {
     @Schema(description = "海关单位")
     private String customsUnit;
 
-    @Size(max = 50, message = "境内货源地长度不能超过50个字符")
-    @Schema(description = "境内货源地")
-    private String domesticSource;
-
     @Schema(description = "报关信息更新时间")
     private java.time.LocalDateTime customsAt;
 

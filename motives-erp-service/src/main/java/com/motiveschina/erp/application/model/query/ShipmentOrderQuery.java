@@ -32,11 +32,11 @@ public class ShipmentOrderQuery {
     @Schema(description = "状态列表")
     private List<ShipmentOrderStatus> statuses;
 
-    @Schema(description = "走货船期起")
-private LocalDate exportDateFrom;
+    @Schema(description = "出货日期-开始日期")
+    private LocalDate shipmentDateFrom;
 
-    @Schema(description = "出口日期-结束日期")
-    private LocalDate exportDateTo;
+    @Schema(description = "出货日期-结束日期")
+    private LocalDate shipmentDateTo;
 
     @Schema(description = "买方类型")
     private BuyerType buyerType;
@@ -46,4 +46,7 @@ private LocalDate exportDateFrom;
 
     @Schema(description = "卖方ID")
     private Long companyId;
+
+    @Schema(description = "最终客户ID")
+    private Long finalCustomerId;
 }

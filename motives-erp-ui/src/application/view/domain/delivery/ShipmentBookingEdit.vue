@@ -58,9 +58,12 @@
 
           <!-- 特例：起运港、目的港双方都能填写 - 业务申请时可预填，船务受理时可修改 -->
           <div class="grid grid-cols-6">
-            <el-form-item label="发票号列表" prop="invoiceNos" class="col-span-3">
+            <el-form-item label="发票号列表" prop="invoiceNos" class="col-span-2">
               <span>{{ invoiceNosDisplay }}</span>
             </el-form-item>
+              <el-form-item label="最终客户" prop="finalCustomerId">
+                <span>{{ detail.data?.finalCustomerVo?.shortName ?? detail.data?.finalCustomerVo?.name ?? '-' }}</span>
+              </el-form-item>
             <el-form-item label="箱型" prop="containerType">
               <span>{{ detail.data?.containerType ?? '-' }}</span>
             </el-form-item>
@@ -89,6 +92,8 @@
               <span>{{ detail.data?.consigneeEn ?? '-' }}</span>
             </el-form-item>
           </div>
+
+
 
           <div class="grid grid-cols-6">
             <el-form-item label="收货方地址" prop="consigneeAddress" class="col-span-2">
@@ -119,22 +124,31 @@
             <el-form-item label="目的港" prop="portOfDestination">
               <app-dict-select v-model="detail.data!.portOfDestination" :dictionary="BizDictionary.Port" clearable :disabled="!isEditingWarehouseFields" />
             </el-form-item>
+            <el-form-item label="费用分摊" prop="feeAllocationMethod">
+              <app-dict-select v-model="detail.data!.feeAllocationMethod" :dictionary="SysDictionary.FeeAllocationMethod" clearable :disabled="!isEditingWarehouseFields" />
+            </el-form-item>
+            <el-form-item label="提单号" prop="billOfLadingNo">
+              <el-input v-model="detail.data!.billOfLadingNo" :disabled="!isEditingWarehouseFields" />
+            </el-form-item>
+          </div>
+
+          <div class="grid grid-cols-4">
+            <el-form-item label="进仓编号" prop="warehouseNo">
+              <el-input v-model="detail.data!.warehouseNo" :disabled="!isEditingWarehouseFields" />
+            </el-form-item>
             <el-form-item label="装箱日期" prop="packingDate">
               <el-date-picker v-model="detail.data!.packingDate" type="date" value-format="YYYY-MM-DD" :disabled="!isEditingWarehouseFields" />
             </el-form-item>
             <el-form-item label="到仓日期" prop="warehouseDate">
               <el-date-picker v-model="detail.data!.warehouseDate" type="date" value-format="YYYY-MM-DD" :disabled="!isEditingWarehouseFields" />
             </el-form-item>
+            <el-form-item label="离港时间" prop="departureDate">
+              <el-date-picker v-model="detail.data!.departureDate" type="date" value-format="YYYY-MM-DD" :disabled="!isEditingWarehouseFields" />
+            </el-form-item>
+
           </div>
 
           <div class="grid grid-cols-4">
-
-            <el-form-item label="进仓编号" prop="warehouseNo">
-              <el-input v-model="detail.data!.warehouseNo" :disabled="!isEditingWarehouseFields" />
-            </el-form-item>
-            <el-form-item label="费用分摊" prop="feeAllocationMethod">
-              <app-dict-select v-model="detail.data!.feeAllocationMethod" :dictionary="SysDictionary.FeeAllocationMethod" clearable :disabled="!isEditingWarehouseFields" />
-            </el-form-item>
             <el-form-item label="进仓地址" prop="warehouseAddress" class="col-span-4">
               <el-input v-model="detail.data!.warehouseAddress" type="textarea" :rows="2" :disabled="!isEditingWarehouseFields" />
             </el-form-item>

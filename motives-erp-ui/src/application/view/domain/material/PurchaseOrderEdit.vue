@@ -72,9 +72,9 @@
         <el-tab-pane label="采购汇总">
           <purchase-order-entries v-if="orderDetail.data" :purchase-order="orderDetail.data" />
         </el-tab-pane>
-<!--        <el-tab-pane label="附加费用">-->
-<!--          <purchase-order-fees v-if="orderDetail.data" :purchaseOrder="orderDetail.data" @saved="loadContract" />-->
-<!--        </el-tab-pane>-->
+        <el-tab-pane label="附加费用">
+          <purchase-order-fees v-if="orderDetail.data" :purchaseOrder="orderDetail.data" @saved="loadContract" />
+        </el-tab-pane>
       </el-tabs>
       <purchase-order-file v-if="orderDetail.data" :purchaseOrder="orderDetail.data" @saved="loadContract" />
     </div>

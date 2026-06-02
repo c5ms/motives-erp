@@ -165,8 +165,9 @@ public class ShipmentOrderService {
         order.setPaymentMethod(dto.getPaymentMethod());
         order.setIncoterms(dto.getIncoterms());
         order.setTransportType(dto.getTransportType());
-        order.setExportDate(dto.getExportDate());
+        order.setShipmentDate(dto.getShipmentDate());
         order.setRemark(dto.getRemark());
+        order.setFinalCustomer(dto.getFinalCustomerId() != null ? customerRepository.require(dto.getFinalCustomerId()) : null);
 
         order.validateBuyer();
         order.validateConsignee();
@@ -283,40 +284,33 @@ public class ShipmentOrderService {
     public List<MaterialShipmentDto> addMaterialsFromContract(AddMaterialFromContractCommand command) {
         var shipmentOrder = shipmentOrderRepository.require(command.getShipmentOrderId());
 
-        var existingExportOrder = exportOrderRepository.findByShipmentOrderId(shipmentOrder.getId());
-        AssertionUtils.must(existingExportOrder.isEmpty(), "已存在出口单，禁止添加物料出货，请联系关务退单");
+        // 规则：检查出口单状态，已完成则拒绝添加；待处理则继承关联
+        var existingExportOrders = exportOrderRepository.findByShipmentOrderId(shipmentOrder.getId());
+        final Long exportOrderIdToInherit;
+        if (!existingExportOrders.isEmpty()) {
+            var exportOrder = existingExportOrders.get(0);
+            AssertionUtils.must(exportOrder.getStatus() == ExportOrderStatus.PENDING, "出口单已完成，禁止添加物料出货，请联系关务退单");
+            exportOrderIdToInherit = exportOrder.getId();
+        } else {
+            exportOrderIdToInherit = null;
+        }
+
+        // 规则：继承出货单已关联的订舱单（不检查状态）
+        final Long bookingIdToInherit = shipmentOrder.getBooking() != null ? shipmentOrder.getBooking().getId() : null;
 
         return CollectionUtil.emptyIfNull(command.getItems()).stream()
             .map(item -> {
                 var schedule = purchaseScheduleRepository.require(item.getPurchaseScheduleId());
-                var entry = schedule.getPurchaseOrderEntry();
                 var purchaseOrder = schedule.getPurchaseOrder();
                 var materialRequest = schedule.getRequest();
 
                 AssertionUtils.must(purchaseOrder != null && purchaseOrder.getStatus() == PurchaseOrderStatus.EFFECTIVE, "合同未生效");
 
-                var batch = new MaterialBatch();
-                batch.setPurchaseOrderEntry(entry);
-                batch.setMaterialRequest(materialRequest);
-                batch.setMaterial(schedule.getMaterial());
-                batch.setSupplier(schedule.getSupplier());
-                batch.setCustomer(schedule.getCustomer());
-                batch.setStyle(schedule.getStyle());
-                batch.setBulkOrder(schedule.getBulkOrder());
-                batch.setBulkMaterial(schedule.getBulkMaterial());
-                batch.setCompany(purchaseOrder.getCompany());
-                batch.setExpectedQty(item.getExportQuantity());
-                batch.setContractUnitPrice(schedule.getUnitPrice());
-                batch.setPurchaseCurrency(schedule.getCurrency());
-                if (materialRequest != null) {
-                    batch.setReceiveFactory(materialRequest.getFactory());
-                    batch.setProductionSchedule(materialRequest.getProductionSchedule());
-                }
-                var savedBatch = materialBatchRepository.save(batch);
-
                 var shipment = new MaterialShipment();
                 shipment.setShipmentOrderId(shipmentOrder.getId());
-                shipment.setMaterialBatch(savedBatch);
+                shipment.setExportOrderId(exportOrderIdToInherit);
+                shipment.setBookingId(bookingIdToInherit);
+                shipment.setPurchaseScheduleId(item.getPurchaseScheduleId());
                 shipment.setPurchaseOrder(purchaseOrder);
                 shipment.setBulkOrder(schedule.getBulkOrder());
                 shipment.setCustomer(schedule.getCustomer());
@@ -334,9 +328,6 @@ public class ShipmentOrderService {
                 shipment.setContractUnitPrice(schedule.getUnitPrice());
                 shipment.setPurchaseCurrency(schedule.getCurrency());
                 var savedShipment = materialShipmentRepository.save(shipment);
-
-                savedBatch.setMaterialShipment(savedShipment);
-                materialBatchRepository.save(savedBatch);
 
                 return materialShipmentConverter.toDto(savedShipment);
             })
@@ -371,8 +362,8 @@ public class ShipmentOrderService {
         if (command.getExportQuantity() != null) {
             var entry = shipment.getMaterialBatch() != null ? shipment.getMaterialBatch().getPurchaseOrderEntry() : null;
             if (entry != null) {
-                var availableQty = entry.getPurchaseQty().subtract(entry.getSettledQty() != null ? entry.getSettledQty() : BigDecimal.ZERO);
-                AssertionUtils.must(command.getExportQuantity().compareTo(availableQty) <= 0, "出货数量超过可用数量");
+//                var availableQty = entry.getPurchaseQty().subtract(entry.getSettledQty() != null ? entry.getSettledQty() : BigDecimal.ZERO);
+//                AssertionUtils.must(command.getExportQuantity().compareTo(availableQty) <= 0, "出货数量超过可用数量");
             }
             shipment.setExportQuantity(command.getExportQuantity());
         }
@@ -426,6 +417,7 @@ public class ShipmentOrderService {
         exportOrder.setBuyerCustomer(shipmentOrder.getBuyerCustomer());
         exportOrder.setBuyerCompany(shipmentOrder.getBuyerCompany());
         exportOrder.setBuyerFactory(shipmentOrder.getBuyerFactory());
+        exportOrder.setFinalCustomer(shipmentOrder.getFinalCustomer());
         exportOrder.setIncoterms(shipmentOrder.getIncoterms() != null ? shipmentOrder.getIncoterms().name() : null);
         exportOrder.setRemark(command.getRemark());
         exportOrder.determineBusinessMode();

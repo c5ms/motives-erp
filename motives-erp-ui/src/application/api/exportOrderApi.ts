@@ -47,18 +47,6 @@ const exportOrderApi = {
     return client.get<MaterialDto[]>(`exportOrder.listCustomsMaterials?orderId=${orderId}`);
   },
 
-  listAvailableReceiptItems(orderId: number) {
-    return client.get<MaterialBatchDto[]>(`exportOrder.listAvailableReceiptItems?orderId=${orderId}`);
-  },
-
-  addMaterials(orderId: number, materialBatchIds: number[]) {
-    return client.post<ExportOrderDto>(`exportOrder.addMaterials?orderId=${orderId}`, materialBatchIds);
-  },
-
-  removeMaterial(orderId: number, materialShipmentId: number) {
-    return client.post<ExportOrderDto>(`exportOrder.removeMaterial?orderId=${orderId}&materialShipmentId=${materialShipmentId}`);
-  },
-
   delete(orderId: number) {
     return client.post<void>(`exportOrder.delete?orderId=${orderId}`);
   },
