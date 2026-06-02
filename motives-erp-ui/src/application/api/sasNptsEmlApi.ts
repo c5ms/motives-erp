@@ -4,6 +4,7 @@ import type { SasNptsEmlHeadDto } from '@/application/model/dto/SasNptsEmlHeadDt
 import type { SasNptsEmlImportResult } from '@/application/model/dto/SasNptsEmlImportResult.ts';
 import type { SysFileDto } from '@/application/model/dto/SysFileDto.ts';
 import type { SasNptsEmlQuery } from '@/application/model/query/SasNptsEmlQuery.ts';
+import type { ProductionScheduleDto } from '@/application/model/dto/ProductionScheduleDto.ts';
 
 const sasNptsEmlApi = {
   query(params: SasNptsEmlQuery, page: PageQuery) {
@@ -43,6 +44,10 @@ const sasNptsEmlApi = {
 
   search(keyword: string, page: PageQuery) {
     return client.get<PageResult<SasNptsEmlHeadDto>>('sasNptsEml.search', { keyword, ...page });
+  },
+
+  listSchedulesByEmlHeadId(headId: number) {
+    return client.get<ProductionScheduleDto[]>(`sasNptsEml.listSchedulesByEmlHeadId?headId=${headId}`);
   },
 };
 

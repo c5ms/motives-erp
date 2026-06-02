@@ -27,4 +27,6 @@ public interface ProductionScheduleRepository extends DomainRepository<Productio
     @Query("SELECT COUNT(s) FROM ProductionSchedule s WHERE s.emlHead.id = :emlHeadId")
     long countByEmlHeadId(@Param("emlHeadId") Long emlHeadId);
 
+    List<ProductionSchedule> findByEmlHeadId(@Param("emlHeadId") Long emlHeadId);
+
 }

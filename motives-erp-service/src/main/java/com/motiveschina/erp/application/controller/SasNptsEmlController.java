@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.controller;
 
+import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.dto.SasNptsEmlHeadDto;
 import com.motiveschina.erp.application.model.dto.SasNptsEmlImportResult;
 import com.motiveschina.erp.application.model.dto.SysFileDto;
@@ -95,5 +96,11 @@ public class SasNptsEmlController {
     @PostMapping("sasNptsEml.submit")
     public SasNptsEmlHeadDto submit(@Parameter(description = "ID") @RequestParam Long id) {
         return sasNptsEmlService.submit(id);
+    }
+
+    @Operation(summary = "查询加贸手册关联的排产列表")
+    @GetMapping("sasNptsEml.listSchedulesByEmlHeadId")
+    public List<ProductionScheduleDto> listSchedulesByEmlHeadId(@Parameter(description = "加贸手册ID") @RequestParam Long headId) {
+        return sasNptsEmlService.listSchedulesByEmlHeadId(headId);
     }
 }

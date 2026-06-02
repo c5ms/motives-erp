@@ -1,9 +1,11 @@
 package com.motiveschina.erp.application.service;
 
 import cn.hutool.core.collection.CollUtil;
+import com.motiveschina.erp.application.converter.ProductionScheduleConverter;
 import com.motiveschina.erp.application.converter.SasNptsEmlConverter;
 import com.motiveschina.erp.application.converter.SysFileConverter;
 import com.motiveschina.erp.application.manager.CustomsManager;
+import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.dto.SasNptsEmlHeadDto;
 import com.motiveschina.erp.application.model.dto.SasNptsEmlImportResult;
 import com.motiveschina.erp.application.model.dto.SysFileDto;
@@ -43,6 +45,7 @@ public class SasNptsEmlService {
 
     private final SasNptsEmlHeadRepository sasNptsEmlHeadRepository;
     private final SasNptsEmlConverter sasNptsEmlConverter;
+    private final ProductionScheduleConverter productionScheduleConverter;
     private final ProductionScheduleRepository productionScheduleRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
     private final CustomsManager customsManager;
@@ -211,6 +214,15 @@ public class SasNptsEmlService {
         }
         result.sort(Comparator.comparing(SysFileDto::getCreateAt, Comparator.nullsLast(Comparator.reverseOrder())));
         return result;
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProductionScheduleDto> listSchedulesByEmlHeadId(Long emlHeadId) {
+        if (emlHeadId == null) return List.of();
+        return productionScheduleRepository.findByEmlHeadId(emlHeadId)
+            .stream()
+            .map(productionScheduleConverter::toDto)
+            .toList();
     }
 
 }

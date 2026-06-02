@@ -109,6 +109,36 @@
           <el-table-column label="单耗" prop="mtpckUcnsQty" width="100" align="right" :formatter="appGridFormatter.number(9)" />
         </el-table>
       </app-panel>
+      <app-panel title="关联排产">
+        <el-table :data="scheduleList" border empty-text="暂无关联排产" row-key="id" show-overflow-tooltip>
+          <el-table-column label="大货订单" v-slot="{ row }" width="130">
+            <bulk-order-link v-if="row.bulkOrder?.id" :id="row.bulkOrder.id" :display="row.bulkOrder.no" />
+          </el-table-column>
+          <el-table-column label="客户" v-slot="{ row }" width="120">
+            <customer-cell :customer="row.customer" />
+          </el-table-column>
+          <el-table-column label="款式" v-slot="{ row }" width="160">
+            <style-cell :style="row.style" />
+          </el-table-column>
+          <el-table-column label="排产工厂" v-slot="{ row }" width="180">
+            <factory-cell v-if="row.factory" :factory="row.factory" show-region />
+            <span v-else class="text-gray-500">尚未排产</span>
+          </el-table-column>
+          <el-table-column label="排产数量" prop="scheduleQty" width="100" align="right" :formatter="appGridFormatter.number()" />
+          <el-table-column label="生产进度" v-slot="{ row }" width="120">
+            <progress-line :total="row.scheduleQty || 0" :value="row.producedQty || 0" />
+          </el-table-column>
+          <el-table-column label="走货进度" v-slot="{ row }" width="120">
+            <progress-line :total="row.scheduleQty || 0" :value="row.deliveredQty || 0" />
+          </el-table-column>
+          <el-table-column label="排产状态" prop="status" width="100">
+            <template #default="{ row }">
+              <app-dict-render :dictionary="SysDictionary.ProductionScheduleStatus" :value="row.status" />
+            </template>
+          </el-table-column>
+          <el-table-column label="交期" prop="deliveryDate" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
+        </el-table>
+      </app-panel>
       <app-panel title="文件记录">
         <el-table :data="fileList" border empty-text="暂无上传文件（导入 Excel 后将在此展示）" row-key="id" show-overflow-tooltip>
           <el-table-column label="上传时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemConsts.format_datetime)" />
@@ -133,6 +163,7 @@
 import { computed, ref, watch } from 'vue';
 import sasNptsEmlApi from '@/application/api/sasNptsEmlApi.ts';
 import type { SasNptsEmlHeadDto } from '@/application/model/dto/SasNptsEmlHeadDto.ts';
+import type { ProductionScheduleDto } from '@/application/model/dto/ProductionScheduleDto.ts';
 import useDataDetail from '@/framework/util/useDataDetail.ts';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import AppPage from '@/framework/layout/AppPage.vue';
@@ -146,6 +177,11 @@ import sysFileApi from '@/application/api/sysFileApi.ts';
 import type { SysFileDto } from '@/application/model/dto/SysFileDto.ts';
 import utils from '@/framework/util/Utils.ts';
 import { SystemConsts } from '@/application/common/SystemConsts';
+import BulkOrderLink from '@/application/view/support/link/BulkOrderLink.vue';
+import CustomerCell from '@/application/view/support/cell/CustomerCell.vue';
+import StyleCell from '@/application/view/support/cell/StyleCell.vue';
+import FactoryCell from '@/application/view/support/cell/FactoryCell.vue';
+import ProgressLine from '@/application/view/common/ProgressLine.vue';
 
 const props = defineProps<{ id: number }>();
 const emit = defineEmits<{ (e: 'back'): void }>();
@@ -154,6 +190,7 @@ const detail = useDataDetail<SasNptsEmlHeadDto>();
 const importInputRef = ref<HTMLInputElement | null>(null);
 const hasImportedSinceLoad = ref(false);
 const fileList = ref<SysFileDto[]>([]);
+const scheduleList = ref<ProductionScheduleDto[]>([]);
 
 const canSubmit = computed(() => {
   const status = detail.data?.status;
@@ -175,6 +212,18 @@ const loadFileList = async () => {
   }
 };
 
+const loadScheduleList = async () => {
+  if (!props.id) {
+    scheduleList.value = [];
+    return;
+  }
+  try {
+    scheduleList.value = (await sasNptsEmlApi.listSchedulesByEmlHeadId(props.id)) ?? [];
+  } catch {
+    scheduleList.value = [];
+  }
+};
+
 const loadDetail = async () => {
   if (!props.id) return;
   detail.startLoading();
@@ -188,6 +237,7 @@ const loadDetail = async () => {
     detail.load(data);
     hasImportedSinceLoad.value = false;
     await loadFileList();
+    await loadScheduleList();
   } catch {
     Notifier.messageWarning('手册不存在或加载失败');
     emit('back');
