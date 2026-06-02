@@ -40,6 +40,21 @@
               {{ row.supplier?.shortName ?? row.factory?.shortName ?? row.forwarder?.shortName ?? row.payeeName ?? '' }}
             </template>
           </el-table-column>
+          <el-table-column label="收款银行" min-width="120">
+            <template #default="{ row }">
+              {{ row.supplier?.bank ?? row.factory?.bank ?? row.forwarder?.bank ?? '' }}
+            </template>
+          </el-table-column>
+          <el-table-column label="银行账号" min-width="120">
+            <template #default="{ row }">
+              {{ row.supplier?.bankAccount ?? row.factory?.bankAccount ?? row.forwarder?.bankAccount ?? '' }}
+            </template>
+          </el-table-column>
+          <el-table-column label="Swift Code" min-width="100">
+            <template #default="{ row }">
+              {{ row.supplier?.swiftCode ?? row.factory?.swiftCode ?? row.forwarder?.swiftCode ?? '' }}
+            </template>
+          </el-table-column>
           <el-table-column align="right" label="付款金额" min-width="120" prop="totalAmount" :formatter="appGridFormatter.moneyFromRow(r => r.currency)" />
           <el-table-column label="预付款比例" align="center" width="100">
             <template #default="{ row }">
@@ -89,7 +104,7 @@
           <el-form-item v-if="createEditor.data.biz === PaymentRequestBiz.SAMPLE_FEE.name" :rules="[{ required: true, message: '请选择收款方' }]" label="收款方" prop="payeeId">
             <supplier-select-v2 v-model="createEditor.data.payeeId" placeholder="请选择供应商" />
           </el-form-item>
-          <el-form-item v-if="createEditor.data.biz === PaymentRequestBiz.LOGISTICS.name || createEditor.data.biz === PaymentRequestBiz.LOGISTICS_ACCEPTANCE_SETTLEMENT.name" :rules="[{ required: true, message: '请选择收款方' }]" label="收款方" prop="payeeId">
+          <el-form-item v-if="createEditor.data.biz === PaymentRequestBiz.LOGISTICS.name || createEditor.data.biz === PaymentRequestBiz.LOGISTICS_ACCEPTANCE_SETTLEMENT.name || createEditor.data.biz === PaymentRequestBiz.TARIFF_SETTLEMENT.name" :rules="[{ required: true, message: '请选择收款方' }]" label="收款方" prop="payeeId">
             <forwarder-select-v2 v-model="createEditor.data.payeeId" placeholder="请选择货代" />
           </el-form-item>
           

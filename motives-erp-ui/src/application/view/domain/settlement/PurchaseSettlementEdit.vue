@@ -42,8 +42,6 @@
 
       <PurchaseSettlementReceiptItems ref="receiptItemsRef" :can-edit="canEdit" :settlement="detail.data" @changed="load" />
 
-      <PurchaseSettlementContractFees :can-edit="canEdit" :contract-fees="detail.data?.contractFees" :settlement="detail.data" @changed="load" />
-
       <PurchaseSettlementOtherFees :can-edit="canEdit" :settlement="detail.data" @changed="load" />
 
       <MaterialPurchaseInvoiceNotice :settlement="detail.data" />
@@ -69,7 +67,6 @@ import PurchaseSettlementContractInfo from './PurchaseSettlementContractInfo.vue
 import PurchaseSettlementInfo from './PurchaseSettlementInfo.vue';
 import PurchaseSettlementReceipts from './PurchaseSettlementReceipts.vue';
 import PurchaseSettlementReceiptItems from './PurchaseSettlementReceiptItems.vue';
-import PurchaseSettlementContractFees from './PurchaseSettlementContractFees.vue';
 import PurchaseSettlementOtherFees from './PurchaseSettlementOtherFees.vue';
 import MaterialPurchaseInvoiceNotice from './MaterialPurchaseInvoiceNotice.vue';
 import AppTag from '@/framework/component/AppTag.vue';

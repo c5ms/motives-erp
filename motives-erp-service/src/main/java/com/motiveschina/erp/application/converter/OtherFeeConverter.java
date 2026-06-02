@@ -3,6 +3,11 @@ package com.motiveschina.erp.application.converter;
 import com.motiveschina.erp.application.model.dto.OtherFeeDto;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFee;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeAllocationStatus;
+import com.motiveschina.erp.domain.financial.otherfee.OtherFeeSettlementFeeStatus;
+import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlement;
+import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlementRepository;
+import com.motiveschina.erp.domain.financial.settlement.ProductionSettlement;
+import com.motiveschina.erp.domain.financial.settlement.ProductionSettlementRepository;
 import com.motiveschina.erp.domain.bulk.cost.BulkCostRepository;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
@@ -30,6 +35,8 @@ public class OtherFeeConverter {
     private final BulkOrderRepository bulkOrderRepository;
     private final BulkCostRepository bulkCostRepository;
     private final CustomerRepository customerRepository;
+    private final PurchaseSettlementRepository purchaseSettlementRepository;
+    private final ProductionSettlementRepository productionSettlementRepository;
 
     public OtherFeeDto toDto(OtherFee entity) {
         if (entity == null) {
@@ -119,12 +126,36 @@ public class OtherFeeConverter {
             dto.setThirdPartyCompanyName(entity.getThirdPartyCompany().getShortName() != null ? entity.getThirdPartyCompany().getShortName() : entity.getThirdPartyCompany().getName());
         }
 
-        if (entity.getUserId() != null) {
+if (entity.getUserId() != null) {
             userRepository.findById(entity.getUserId())
                 .ifPresent(user -> dto.setUserName(user.getName()));
         }
 
-dto.setSettlementPaidOffsetAmount(entity.getSettlementPaidOffsetAmount());
+        // 设置结算关联信息
+        dto.setPurchaseSettlementId(entity.getPurchaseSettlementId());
+        dto.setProductionSettlementId(entity.getProductionSettlementId());
+        dto.setSettlementType(entity.getSettlementType());
+        dto.setSettlementFeeStatus(entity.getSettlementFeeStatus() != null 
+            ? entity.getSettlementFeeStatus() 
+            : OtherFeeSettlementFeeStatus.NOT_ASSOCIATED);
+
+        // 查询并设置采购结算单编号
+        if (entity.getPurchaseSettlementId() != null) {
+            PurchaseSettlement settlement = purchaseSettlementRepository.findById(entity.getPurchaseSettlementId()).orElse(null);
+            if (settlement != null && settlement.getNo() != null) {
+                dto.setPurchaseSettlementNo(settlement.getNo().toString());
+            }
+        }
+
+        // 查询并设置加工费结算单编号
+        if (entity.getProductionSettlementId() != null) {
+            ProductionSettlement settlement = productionSettlementRepository.findById(entity.getProductionSettlementId()).orElse(null);
+            if (settlement != null && settlement.getNo() != null) {
+                dto.setProductionSettlementNo(settlement.getNo().toString());
+            }
+        }
+
+        dto.setSettlementPaidOffsetAmount(entity.getSettlementPaidOffsetAmount());
 
 dto.setAllocatedAmount(entity.getAllocatedAmount() != null ? entity.getAllocatedAmount() : BigDecimal.ZERO);
 

@@ -52,7 +52,7 @@ public class PurchaseSettlementDto {
     @Schema(description = "结算总金额")
     private BigDecimal totalSettledAmount;
 
-    @Schema(description = "合同附加费用合计")
+    @Schema(description = "合同附加费用合计（仅供参考，不参与结算金额计算）", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal totalContractFeeAmount;
 
     @Schema(description = "结算附加费用合计")
@@ -67,7 +67,7 @@ public class PurchaseSettlementDto {
     @Schema(description = "抵扣后应付金额（嵌套在付款申请详情时按本合同抵扣额比例分摊，只读）", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal netPayableAfterAdvanceOffset;
 
-    @Schema(description = "已选择的合同附加费用ID列表")
+    @Schema(description = "已选择的合同附加费用ID列表（仅供参考，不参与结算）", accessMode = Schema.AccessMode.READ_ONLY)
     private List<Long> contractFeeIds;
 
     @Schema(description = "关联的费用登记ID列表")
@@ -85,7 +85,7 @@ public class PurchaseSettlementDto {
     @Schema(description = "结算附加费用列表")
     private List<PurchaseSettlementFeeDto> settlementFees;
 
-    @Schema(description = "合同附加费用列表（供选择）", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "合同附加费用列表（仅供参考，可在合同信息中查看）", accessMode = Schema.AccessMode.READ_ONLY)
     private List<PurchaseOrderFeeDto> contractFees;
 
     @Schema(description = "备注")

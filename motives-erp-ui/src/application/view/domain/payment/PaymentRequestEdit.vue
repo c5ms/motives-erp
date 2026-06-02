@@ -82,6 +82,15 @@
           <el-form-item label="收款方" prop="payee">
             <span>{{ payeeDisplayName }}</span>
           </el-form-item>
+          <el-form-item label="收款银行">
+            <span>{{ detail.data?.supplier?.bank ?? detail.data?.factory?.bank ?? detail.data?.forwarder?.bank ?? '-' }}</span>
+          </el-form-item>
+          <el-form-item label="银行账号">
+            <span>{{ detail.data?.supplier?.bankAccount ?? detail.data?.factory?.bankAccount ?? detail.data?.forwarder?.bankAccount ?? '-' }}</span>
+          </el-form-item>
+          <el-form-item label="Swift Code">
+            <span>{{ detail.data?.supplier?.swiftCode ?? detail.data?.factory?.swiftCode ?? detail.data?.forwarder?.swiftCode ?? '-' }}</span>
+          </el-form-item>
           <el-form-item v-if="contractNo" label="合同编号" prop="contractNo">
             <span>{{ contractNo }}</span>
           </el-form-item>

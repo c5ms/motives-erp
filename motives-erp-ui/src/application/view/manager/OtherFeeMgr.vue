@@ -75,6 +75,36 @@
               <el-tag v-else type="info" size="small">未付款</el-tag>
             </template>
           </el-table-column>
+          <el-table-column label="结算关联" width="140" align="center">
+            <template #default="{ row }">
+              <div class="flex flex-col gap-1">
+                <!-- 未关联 -->
+                <el-tag v-if="!row.purchaseSettlementId && !row.productionSettlementId" type="info" size="small">
+                  未关联
+                </el-tag>
+                
+<!-- 已关联采购结算 -->
+<template v-else-if="row.purchaseSettlementId">
+  <purchase-settlement-link 
+    v-if="row.purchaseSettlementNo" 
+    :settlement-no="row.purchaseSettlementNo"
+    :settlement-id="row.purchaseSettlementId"
+  />
+  <el-tag type="success" size="small">采购</el-tag>
+</template>
+
+<!-- 已关联加工费结算 -->
+<template v-else-if="row.productionSettlementId">
+  <production-settlement-link 
+    v-if="row.productionSettlementNo" 
+    :settlement-no="row.productionSettlementNo"
+    :settlement-id="row.productionSettlementId"
+  />
+  <el-tag type="success" size="small">加工</el-tag>
+</template>
+              </div>
+            </template>
+          </el-table-column>
           <el-table-column
             label="成本状态"
             prop="costStatus"
@@ -165,6 +195,8 @@ import AppEditorWindow from "@/framework/component/AppEditorWindow.vue";
 import AppEditorView from "@/framework/component/AppEditorView.vue";
 import AppDictSelect from "@/framework/component/AppDictSelect.vue";
 import BulkOrderLink from "@/application/view/support/link/BulkOrderLink.vue";
+import PurchaseSettlementLink from "@/application/view/support/link/PurchaseSettlementLink.vue";
+import ProductionSettlementLink from "@/application/view/support/link/ProductionSettlementLink.vue";
 import CompanySelect from "@/application/view/support/select/CompanySelect.vue";
 import SupplierSelectV2 from "@/application/view/support/select/SupplierSelectV2.vue";
 import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.vue";

@@ -1,4 +1,4 @@
-export interface OtherFeeDto {
+﻿export interface OtherFeeDto {
   id?: number;
   version?: number;
   createAt?: string;
@@ -39,6 +39,12 @@ export interface OtherFeeDto {
   costNo?: string;
   userName?: string;
   deptName?: string;
+  purchaseSettlementId?: number;
+  purchaseSettlementNo?: string;
+  productionSettlementId?: number;
+  productionSettlementNo?: string;
+  settlementType?: string;
+  settlementFeeStatus?: string;
   settlementPaidOffsetAmount?: number;
   allocatedAmount?: number;
   allocationStatus?: string;

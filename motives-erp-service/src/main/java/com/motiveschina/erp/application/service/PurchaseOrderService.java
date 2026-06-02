@@ -288,7 +288,6 @@ public class PurchaseOrderService {
             .filter(f -> f.hasTheSameId(feeId))
             .findFirst()
             .orElseThrow(() -> BusinessException.of("费用不存在"));
-        AssertionUtils.must(!Boolean.TRUE.equals(fee.getIsSettled()), "已结算的附加费用不能删除");
         contract.removeFee(feeId);
         materialPurchaseContractRepository.save(contract);
         purchaseManager.generateContractIfPossible(contract);

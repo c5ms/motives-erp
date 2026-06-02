@@ -151,7 +151,7 @@
         <tr>
             <td>供方：<span th:text="${model.contract.supplier != null ? model.contract.supplier.name : ''}">-</span></td>
             <td>合同账期：<span th:text="${model.contract.paymentTerm != null and !#strings.isEmpty(model.contract.paymentTerm) ? model.contract.paymentTerm : '-'}">-</span></td>
-            <td>增值税率（一般纳税人）：<span th:text="${model.contract.taxRate != null ? #numbers.formatDecimal(model.contract.taxRate, 0, 2) : ''}">-</span>%</td>
+            <td>增值税率（一般纳税人）：<span th:text="${model.contract.taxRate != null && model.contract.taxRate > 0 ? #numbers.formatDecimal(model.contract.taxRate, 0, 2) + '%' : ''}">-</span></td>
             <td>签订日期：<span th:text="${model.contract.signingDate != null ? #temporals.format(model.contract.signingDate, 'yyyy-MM-dd') : ''}">-</span></td>
         </tr>
         <tr>
@@ -214,12 +214,36 @@
         </table>
     </div>
 
-    <div class="section">
-        <div class="section-title"><span>二、合同其他费用</span></div>
+    <div class="section" th:if="${!#lists.isEmpty(model.factoryDeliveryDetails)}">
+        <div class="section-title"><span>二、工厂送货明细</span></div>
         <table class="detail-table">
             <thead>
             <tr>
-                <th style="width: 33%;">其他费用</th>
+                <th style="width: 20%;">工厂</th>
+                <th style="width: 35%;">物料</th>
+                <th style="width: 15%;">颜色</th>
+                <th style="width: 30%;">数量</th>
+            </tr>
+            </thead>
+            <tbody>
+            <th:block th:with="deliveryDetails=${model.factoryDeliveryDetails}">
+                <tr th:each="detail : ${deliveryDetails}">
+                    <td th:text="${detail.factoryName}">-</td>
+                    <td th:text="${detail.materialName}">-</td>
+                    <td th:text="${detail.materialColor}">-</td>
+                    <td class="amount" th:text="${detail.quantity != null ? #numbers.formatDecimal(detail.quantity, 1, 2) : '0.00'}">0.00</td>
+                </tr>
+            </th:block>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section">
+        <div class="section-title"><span>三、合同附加费用</span></div>
+        <table class="detail-table">
+            <thead>
+            <tr>
+                <th style="width: 33%;">费用类型</th>
                 <th style="width: 33%;">含税金额</th>
                 <th style="width: 34%;">说明</th>
             </tr>
@@ -232,7 +256,7 @@
                     <td th:text="${fee.otherFeeDesc != null ? fee.otherFeeDesc : '-'}">-</td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(itemFees)}">
-                    <td colspan="3" style="text-align: center;">暂无其他费用</td>
+                    <td colspan="3" style="text-align: center;">暂无附加费用</td>
                 </tr>
                 <tr th:if="${!#lists.isEmpty(itemFees)}" style="font-weight: bold;">
                     <td colspan="2" style="text-align: right;">费用合计（含税）：</td>
@@ -263,7 +287,7 @@
     </div>
 
     <div class="section">
-        <div class="section-title"><span>三、合同条款</span></div>
+        <div class="section-title"><span>四、合同条款</span></div>
         <div class="clause-box"
              th:if="${model.contract.clauseContent != null and !#strings.isEmpty(model.contract.clauseContent)}"
              th:utext="${model.contract.clauseContent}">
@@ -275,7 +299,7 @@
     </div>
 
     <div class="section">
-        <div class="section-title"><span>四、业务约定</span></div>
+        <div class="section-title"><span>五、业务约定</span></div>
         <p>1. 交货方式：<span th:text="${model.incotermsLabel != null ? model.incotermsLabel : '-'}">-</span></p>
         <p>2. 支付方式：<span th:text="${model.paymentMethodLabel != null ? model.paymentMethodLabel : '-'}">-</span></p>
         <p>3. 账期：<span th:text="${model.contract.paymentTerm != null ? model.contract.paymentTerm : '-'}">-</span></p>
