@@ -8,7 +8,7 @@
         <app-grid-param label="编号">
           <el-input v-model="params.query.no" clearable />
         </app-grid-param>
-        <app-grid-param label="卖方">
+        <app-grid-param label="出货账户">
           <company-select v-model="params.query.companyId" clearable />
         </app-grid-param>
         <app-grid-param label="买方类型">
@@ -54,7 +54,7 @@
               </span>
             </template>
           </el-table-column>
-          <el-table-column label="卖方" prop="companyVo.name" width="150" />
+          <el-table-column label="出货账户" prop="companyVo.name" width="150" />
           <el-table-column label="买方类型" prop="buyerType" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.BuyerType)" />
           <el-table-column label="买方" width="150">
             <template #default="{ row }">
@@ -65,6 +65,11 @@
           <el-table-column label="收货方" width="150">
             <template #default="{ row }">
               <span>{{ getConsigneeName(row) }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="最终客户" prop="finalCustomerVo.shortName" width="150">
+            <template #default="{ row }">
+              <span>{{ row.finalCustomerVo?.shortName ?? '-' }}</span>
             </template>
           </el-table-column>
           <el-table-column label="出货类型" prop="businessMode" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.BusinessMode)" />
@@ -117,7 +122,7 @@
                   <span class="font-medium text-gray-700">填写交易主体</span>
                 </div>
                 <div class="space-y-4">
-                  <el-form-item v-if="creator.data.businessMode" :rules="[{ required: true, message: '请选择卖方' }]" label="卖方" prop="companyId">
+                  <el-form-item  :rules="[{ required: true, message: '请选择卖方' }]" label="出货账户" prop="companyId">
                     <company-select v-model="creator.data.companyId" />
                   </el-form-item>
 
@@ -150,6 +155,15 @@
                       </el-form-item>
                       <el-form-item :rules="[{ required: derivedConsigneeType === 'FACTORY', message: '请选择收货工厂' }]" label="收货工厂" prop="consigneeFactoryId">
                         <factory-select-v2 v-model="creator.data.consigneeFactoryId" :disabled="!creator.data.businessMode || derivedConsigneeType !== 'FACTORY'" />
+                      </el-form-item>
+                    </div>
+                  </div>
+
+                  <div  class="border-t pt-4">
+                    <div class="text-sm text-gray-500 mb-2">最终客户信息</div>
+                    <div class="grid grid-cols-4 ">
+                      <el-form-item :rules="[{ required: true, message: '请选择最终客户' }]" label="最终客户" prop="finalCustomerId">
+                        <customer-select-v2 v-model="creator.data.finalCustomerId" />
                       </el-form-item>
                     </div>
                   </div>
@@ -314,6 +328,7 @@ function handleCreate() {
     consigneeType: undefined,
     consigneeCustomerId: undefined,
     consigneeFactoryId: undefined,
+    finalCustomerId: undefined,
     goodType: undefined,
   });
 }

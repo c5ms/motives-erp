@@ -7,7 +7,6 @@
     <template #buttons>
       <el-button-group>
         <template v-if="!isAnyEditing">
-          <el-button v-if="canEdit" :icon="Plus" :loading="loading.isLoading" type="primary" @click="showReceiptItemSelector = true">添加物料</el-button>
           <el-button v-if="canEdit" :icon="Edit" :loading="loading.isLoading" type="success" @click="startEditAll()">编辑</el-button>
           <el-button :icon="Operation" :loading="loading.isLoading" type="warning" @click="handleRecalculatePrices">价格计算</el-button>
           <el-button :icon="Refresh" :loading="loading.isLoading" @click="loadMaterials">刷新</el-button>

@@ -26,34 +26,15 @@
       </el-button-group>
     </template>
 
-<div class="space-y-1">
+    <div class="space-y-1">
       <app-panel :icon="Document" title="出口需求">
         <el-form class="pr-24" label-width="8em">
           <div class="grid grid-cols-4">
             <el-form-item label="货物类型">
               <app-dict-render :dictionary="SysDictionary.DeliveryType" :value="detail.data?.deliveryType" text />
             </el-form-item>
-            <el-form-item label="卖方">
+            <el-form-item label="卖方账户">
               <span>{{ detail.data?.seller?.shortName ?? '-' }}</span>
-            </el-form-item>
-          </div>
-          <div class="grid grid-cols-4">
-            <el-form-item label="买方类型">
-              <app-dict-render :dictionary="SysDictionary.BuyerType" :value="detail.data?.buyerType" text />
-            </el-form-item>
-            <el-form-item v-if="detail.data?.buyerType === 'CUSTOMER'" label="买方客户">
-              <span>{{ detail.data?.buyerCustomerVo?.shortName ?? detail.data?.buyerCustomerVo?.name ?? '-' }}</span>
-            </el-form-item>
-            <el-form-item v-if="detail.data?.buyerType === 'COMPANY'" label="买方主体">
-              <span>{{ detail.data?.buyerCompanyVo?.shortName ?? '-' }}</span>
-            </el-form-item>
-            <el-form-item v-if="detail.data?.buyerType === 'FACTORY'" label="买方工厂">
-              <span>{{ detail.data?.buyerFactoryVo?.name ?? '-' }}</span>
-            </el-form-item>
-          </div>
-          <div class="grid grid-cols-4">
-            <el-form-item label="发票号">
-              <span>{{ detail.data?.invoiceNo ?? '-' }}</span>
             </el-form-item>
             <el-form-item label="启运港">
               <app-dict-render v-if="detail.data?.portOfLoading" :dictionary="BizDictionary.Port" :value="detail.data?.portOfLoading" text />
@@ -65,8 +46,28 @@
             </el-form-item>
           </div>
           <div class="grid grid-cols-4">
+            <el-form-item label="买方类型">
+              <app-dict-render :dictionary="SysDictionary.BuyerType" :value="detail.data?.buyerType" text />
+            </el-form-item>
+            <el-form-item v-if="detail.data?.buyerType === 'CUSTOMER'" label="买方客户">
+              <span>{{ detail.data?.buyerCustomerVo?.shortName ?? detail.data?.buyerCustomerVo?.name ?? '-' }}</span>
+            </el-form-item>
+            <el-form-item v-if="detail.data?.buyerType === 'COMPANY'" label="买方账户">
+              <span>{{ detail.data?.buyerCompanyVo?.shortName ?? '-' }}</span>
+            </el-form-item>
+            <el-form-item v-if="detail.data?.buyerType === 'FACTORY'" label="买方工厂">
+              <span>{{ detail.data?.buyerFactoryVo?.name ?? '-' }}</span>
+            </el-form-item>
+            <el-form-item label="最终客户">
+              <span>{{ detail.data?.finalCustomerVo?.shortName ?? detail.data?.finalCustomerVo?.name ?? '-' }}</span>
+            </el-form-item>
             <el-form-item label="价格条款">
               <app-dict-render :dictionary="SysDictionary.Incoterms" :value="detail.data?.incoterms" text />
+            </el-form-item>
+          </div>
+          <div class="grid grid-cols-4">
+            <el-form-item label="发票号">
+              <span>{{ detail.data?.invoiceNo ?? '-' }}</span>
             </el-form-item>
           </div>
         </el-form>
@@ -139,7 +140,6 @@ import exportOrderApi from '@/application/api/exportOrderApi.ts';
 import type { ExportOrderDto } from '@/application/model/dto/ExportOrderDto';
 import useDataDetail from '@/framework/util/useDataDetail.ts';
 import notifier from '@/framework/util/Notifier.ts';
-import ExportOrderService from '@/application/service/ExportOrderService.ts';
 import ExportOrderBulks from '@/application/view/domain/delivery/ExportOrderBulks.vue';
 import ExportOrderMaterials from '@/application/view/domain/delivery/ExportOrderMaterials.vue';
 import ExportOrderMaterialElements from '@/application/view/domain/delivery/ExportOrderMaterialElements.vue';

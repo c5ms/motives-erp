@@ -93,6 +93,12 @@ public class ShipmentOrderDto {
     @Schema(description = "收货方工厂信息", accessMode = Schema.AccessMode.READ_ONLY)
     private FactoryVo consigneeFactoryVo;
 
+    @Schema(description = "最终客户ID")
+    private Long finalCustomerId;
+
+    @Schema(description = "最终客户信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private CustomerVo finalCustomerVo;
+
     @Schema(description = "装柜号")
     private String loadingNo;
 

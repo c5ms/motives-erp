@@ -20,6 +20,12 @@ public class ExportOrderVo {
     @Schema(description = "委托编号")
     private OrderNo no;
 
+    @Schema(description = "最终客户ID")
+    private Long finalCustomerId;
+
+    @Schema(description = "最终客户简称")
+    private String finalCustomerShortName;
+
     @Schema(description = "货物类型")
     private GoodType goodType;
 

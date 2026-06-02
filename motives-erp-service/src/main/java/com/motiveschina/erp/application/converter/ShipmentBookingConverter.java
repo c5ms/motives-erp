@@ -37,6 +37,11 @@ public class ShipmentBookingConverter {
         dto.setCompanyVo(Optional.ofNullable(entity.getCompany())
             .map(c -> BeanUtil.copyProperties(c, CompanyVo.class)).orElse(null));
 
+        dto.setFinalCustomerId(Optional.ofNullable(entity.getFinalCustomer())
+            .map(DomainRoot::getId).orElse(null));
+        dto.setFinalCustomerVo(Optional.ofNullable(entity.getFinalCustomer())
+            .map(c -> BeanUtil.copyProperties(c, CustomerVo.class)).orElse(null));
+
         dto.setAction(actionManager.getPermission(entity, ShipmentBookingAction.class));
 
         return dto;
@@ -61,6 +66,11 @@ public class ShipmentBookingConverter {
             .map(DomainRoot::getId).orElse(null));
         dto.setConsigneeFactoryVo(Optional.ofNullable(booking.getConsigneeFactory())
             .map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null));
+
+        dto.setFinalCustomerId(Optional.ofNullable(booking.getFinalCustomer())
+            .map(DomainRoot::getId).orElse(null));
+        dto.setFinalCustomerVo(Optional.ofNullable(booking.getFinalCustomer())
+            .map(c -> BeanUtil.copyProperties(c, CustomerVo.class)).orElse(null));
 
         dto.setTotalEstimatedQty(booking.getTotalEstimatedQty());
         dto.setTotalEstimatedWeight(booking.getTotalEstimatedWeight());

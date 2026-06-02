@@ -91,6 +91,12 @@
           </div>
 
           <div class="grid grid-cols-6">
+            <el-form-item label="最终客户" prop="finalCustomerId">
+              <span>{{ detail.data?.finalCustomerVo?.shortName ?? detail.data?.finalCustomerVo?.name ?? '-' }}</span>
+            </el-form-item>
+          </div>
+
+          <div class="grid grid-cols-6">
             <el-form-item label="收货方地址" prop="consigneeAddress" class="col-span-2">
               <span>{{ detail.data?.consigneeAddress ?? '-' }}</span>
             </el-form-item>

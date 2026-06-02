@@ -61,6 +61,11 @@ public class ShipmentOrderConverter {
         dto.setBuyerCustomerVo(Optional.ofNullable(entity.getBuyerCustomer())
             .map(c -> BeanUtil.copyProperties(c, CustomerVo.class)).orElse(null));
 
+        dto.setFinalCustomerId(Optional.ofNullable(entity.getFinalCustomer())
+            .map(DomainRoot::getId).orElse(null));
+        dto.setFinalCustomerVo(Optional.ofNullable(entity.getFinalCustomer())
+            .map(c -> BeanUtil.copyProperties(c, CustomerVo.class)).orElse(null));
+
         dto.setBuyerCompanyId(Optional.ofNullable(entity.getBuyerCompany())
             .map(DomainRoot::getId).orElse(null));
         dto.setBuyerCompanyVo(Optional.ofNullable(entity.getBuyerCompany())
@@ -128,6 +133,11 @@ public class ShipmentOrderConverter {
         dto.setBuyerCustomerId(Optional.ofNullable(order.getBuyerCustomer())
             .map(DomainRoot::getId).orElse(null));
         dto.setBuyerCustomerVo(Optional.ofNullable(order.getBuyerCustomer())
+            .map(c -> BeanUtil.copyProperties(c, CustomerVo.class)).orElse(null));
+
+        dto.setFinalCustomerId(Optional.ofNullable(order.getFinalCustomer())
+            .map(DomainRoot::getId).orElse(null));
+        dto.setFinalCustomerVo(Optional.ofNullable(order.getFinalCustomer())
             .map(c -> BeanUtil.copyProperties(c, CustomerVo.class)).orElse(null));
 
         dto.setBuyerCompanyId(Optional.ofNullable(order.getBuyerCompany())

@@ -17,6 +17,8 @@ export interface ExportOrderDto {
   buyerCompanyVo?: Partial<CompanyDto>;
   buyerFactoryId?: number;
   buyerFactoryVo?: Partial<FactoryDto>;
+  finalCustomerId?: number | null;
+  finalCustomerVo?: CustomerDto | null;
   sellerId?: number;
   seller?: Partial<CompanyDto>;
   businessMode?: string;

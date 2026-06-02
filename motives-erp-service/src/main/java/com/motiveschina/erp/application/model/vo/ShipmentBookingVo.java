@@ -26,6 +26,12 @@ public class ShipmentBookingVo {
     @Schema(description = "客户全称")
     private String customerName;
 
+    @Schema(description = "最终客户ID")
+    private Long finalCustomerId;
+
+    @Schema(description = "最终客户简称")
+    private String finalCustomerShortName;
+
     @Schema(description = "货物类型")
     private GoodType goodType;
 

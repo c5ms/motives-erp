@@ -36,6 +36,10 @@ public class MaterialShipment extends AbstractDomainRoot {
     @Column(name = "shipment_order_id", nullable = false)
     private Long shipmentOrderId;
 
+    // 订舱单ID，从出货单继承
+    @Column(name = "booking_id")
+    private Long bookingId;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_batch_id")
     private MaterialBatch materialBatch;

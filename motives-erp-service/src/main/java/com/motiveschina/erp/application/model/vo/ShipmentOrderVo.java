@@ -64,6 +64,12 @@ public class ShipmentOrderVo {
     @Schema(description = "收货方工厂名称")
     private String consigneeFactoryName;
 
+    @Schema(description = "最终客户ID")
+    private Long finalCustomerId;
+
+    @Schema(description = "最终客户简称")
+    private String finalCustomerShortName;
+
     @Schema(description = "货物类型")
     private GoodType goodType;
 

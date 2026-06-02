@@ -45,8 +45,26 @@
 
         <el-form ref="formRef" :model="detail.data" class="pr-24" label-width="8em">
             <div class="grid grid-cols-4 ">
-              <el-form-item label="卖方" prop="companyId">
+              <el-form-item label="出货账户" prop="companyId">
                 <company-select v-model="detail.data!.companyId" :disabled="!detail.isEditing || !canEdit" />
+              </el-form-item>
+              <el-form-item v-if="detail.data?.buyerType === 'CUSTOMER'" label="买方客户" prop="buyerCustomerId">
+                <customer-select-v2 v-model="detail.data!.buyerCustomerId" :disabled="!detail.isEditing || !canEdit" />
+              </el-form-item>
+              <el-form-item v-if="detail.data?.buyerType === 'COMPANY'" label="买方主体" prop="buyerCompanyId">
+                <company-select v-model="detail.data!.buyerCompanyId" :disabled="!detail.isEditing || !canEdit" />
+              </el-form-item>
+              <el-form-item v-if="detail.data?.buyerType === 'FACTORY'" label="买方工厂" prop="buyerFactoryId">
+                <factory-select-v2 v-model="detail.data!.buyerFactoryId" :disabled="!detail.isEditing || !canEdit" />
+              </el-form-item>
+              <el-form-item v-if="detail.data?.consigneeType === 'CUSTOMER'" label="收货客户" prop="consigneeCustomerId">
+                <customer-select-v2 v-model="detail.data!.consigneeCustomerId" :disabled="!detail.isEditing || !canEdit" />
+              </el-form-item>
+              <el-form-item v-if="detail.data?.consigneeType === 'FACTORY'" label="收货工厂" prop="consigneeFactoryId">
+                <factory-select-v2 v-model="detail.data!.consigneeFactoryId" :disabled="!detail.isEditing || !canEdit" />
+              </el-form-item>
+              <el-form-item label="最终客户" prop="finalCustomerId">
+                <customer-select-v2 v-model="detail.data!.finalCustomerId" :disabled="!detail.isEditing || !canEdit" />
               </el-form-item>
               <el-form-item label="贸易条款" prop="incoterms">
                 <app-dict-select v-model="detail.data!.incoterms" :dictionary="SysDictionary.Incoterms" clearable :disabled="!detail.isEditing || !canEdit" />
@@ -57,45 +75,14 @@
               <el-form-item label="出货日期" prop="shipmentDate">
                 <el-date-picker v-model="detail.data!.shipmentDate" type="date" value-format="YYYY-MM-DD" :disabled="!detail.isEditing || !canEdit" />
               </el-form-item>
+              <el-form-item label="运输方式" prop="transportType">
+                <app-dict-select v-model="detail.data!.transportType" :dictionary="SysDictionary.TransportType" clearable :disabled="!detail.isEditing || !canEdit" />
+              </el-form-item>
+
             </div>
-
-
               <div class="grid grid-cols-4 ">
-                <el-form-item label="买方类型" prop="buyerType">
-                  <app-dict-select v-model="detail.data!.buyerType" :dictionary="SysDictionary.BuyerType" disabled />
-                </el-form-item>
-                <el-form-item label="买方客户" prop="buyerCustomerId">
-                  <customer-select-v2 v-model="detail.data!.buyerCustomerId" :disabled="!detail.isEditing || !canEdit || detail.data?.buyerType !== 'CUSTOMER'" />
-                </el-form-item>
-                <el-form-item label="买方主体" prop="buyerCompanyId">
-                  <company-select v-model="detail.data!.buyerCompanyId" :disabled="!detail.isEditing || !canEdit || detail.data?.buyerType !== 'COMPANY'" />
-                </el-form-item>
-                <el-form-item label="买方工厂" prop="buyerFactoryId">
-                  <factory-select-v2 v-model="detail.data!.buyerFactoryId" :disabled="!detail.isEditing || !canEdit || detail.data?.buyerType !== 'FACTORY'" />
-                </el-form-item>
-              </div>
-
-              <div class="grid grid-cols-4 ">
-                <el-form-item label="收货方类型" prop="consigneeType">
-                  <app-dict-select v-model="detail.data!.consigneeType" :dictionary="SysDictionary.ConsigneeType" disabled />
-                </el-form-item>
-                <el-form-item label="收货客户" prop="consigneeCustomerId">
-                  <customer-select-v2 v-model="detail.data!.consigneeCustomerId" :disabled="!detail.isEditing || !canEdit || detail.data?.consigneeType !== 'CUSTOMER'" />
-                </el-form-item>
-                <el-form-item label="收货工厂" prop="consigneeFactoryId">
-                  <factory-select-v2 v-model="detail.data!.consigneeFactoryId" :disabled="!detail.isEditing || !canEdit || detail.data?.consigneeType !== 'FACTORY'" />
-                </el-form-item>
-              </div>
-
-              <div class="grid grid-cols-4 ">
-                <el-form-item label="货物类型" prop="goodType">
-                  <app-dict-select v-model="detail.data!.goodType" :dictionary="SysDictionary.DeliveryType" disabled />
-                </el-form-item>
-                <el-form-item label="走货发票号" prop="invoiceNo">
+                <el-form-item label="走货发票号" prop="invoiceNo" class="col-span-3">
                   <el-input v-model="detail.data!.invoiceNo" :disabled="!detail.isEditing || !canEdit" />
-                </el-form-item>
-                <el-form-item label="运输方式" prop="transportType">
-                  <app-dict-select v-model="detail.data!.transportType" :dictionary="SysDictionary.TransportType" clearable :disabled="!detail.isEditing || !canEdit" />
                 </el-form-item>
 
                 <el-form-item label="备注" prop="remark" class="col-span-3">

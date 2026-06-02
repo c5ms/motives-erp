@@ -88,6 +88,11 @@ public class ExportOrder extends AbstractDomainRoot {
     @JoinColumn(name = "buyer_factory_id")
     private Factory buyerFactory;
 
+    // 最终客户
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "final_customer_id")
+    private Customer finalCustomer;
+
     // 卖方
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "seller_id")

@@ -65,6 +65,11 @@
               <app-dict-render :dictionary="SysDictionary.BusinessMode" :value="row.businessMode" text />
             </template>
           </el-table-column>
+          <el-table-column label="最终客户" prop="finalCustomerVo.shortName" width="150">
+            <template #default="{ row }">
+              <span>{{ row.finalCustomerVo?.shortName ?? '-' }}</span>
+            </template>
+          </el-table-column>
           <el-table-column label="起运港" prop="portOfLoading" width="90">
             <template #default="{ row }">
               <span>{{ BizDictionary.Port.findLabel(row.portOfLoading) || '-' }}</span>

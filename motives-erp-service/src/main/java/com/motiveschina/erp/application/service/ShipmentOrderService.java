@@ -167,6 +167,7 @@ public class ShipmentOrderService {
         order.setTransportType(dto.getTransportType());
         order.setShipmentDate(dto.getShipmentDate());
         order.setRemark(dto.getRemark());
+        order.setFinalCustomer(dto.getFinalCustomerId() != null ? customerRepository.require(dto.getFinalCustomerId()) : null);
 
         order.validateBuyer();
         order.validateConsignee();
@@ -283,8 +284,19 @@ public class ShipmentOrderService {
     public List<MaterialShipmentDto> addMaterialsFromContract(AddMaterialFromContractCommand command) {
         var shipmentOrder = shipmentOrderRepository.require(command.getShipmentOrderId());
 
-        var existingExportOrder = exportOrderRepository.findByShipmentOrderId(shipmentOrder.getId());
-        AssertionUtils.must(existingExportOrder.isEmpty(), "已存在出口单，禁止添加物料出货，请联系关务退单");
+        // 规则：检查出口单状态，已完成则拒绝添加；待处理则继承关联
+        var existingExportOrders = exportOrderRepository.findByShipmentOrderId(shipmentOrder.getId());
+        final Long exportOrderIdToInherit;
+        if (!existingExportOrders.isEmpty()) {
+            var exportOrder = existingExportOrders.get(0);
+            AssertionUtils.must(exportOrder.getStatus() == ExportOrderStatus.PENDING, "出口单已完成，禁止添加物料出货，请联系关务退单");
+            exportOrderIdToInherit = exportOrder.getId();
+        } else {
+            exportOrderIdToInherit = null;
+        }
+
+        // 规则：继承出货单已关联的订舱单（不检查状态）
+        final Long bookingIdToInherit = shipmentOrder.getBooking() != null ? shipmentOrder.getBooking().getId() : null;
 
         return CollectionUtil.emptyIfNull(command.getItems()).stream()
             .map(item -> {
@@ -316,6 +328,8 @@ public class ShipmentOrderService {
 
                 var shipment = new MaterialShipment();
                 shipment.setShipmentOrderId(shipmentOrder.getId());
+                shipment.setExportOrderId(exportOrderIdToInherit);
+                shipment.setBookingId(bookingIdToInherit);
                 shipment.setMaterialBatch(savedBatch);
                 shipment.setPurchaseOrder(purchaseOrder);
                 shipment.setBulkOrder(schedule.getBulkOrder());
@@ -426,6 +440,7 @@ public class ShipmentOrderService {
         exportOrder.setBuyerCustomer(shipmentOrder.getBuyerCustomer());
         exportOrder.setBuyerCompany(shipmentOrder.getBuyerCompany());
         exportOrder.setBuyerFactory(shipmentOrder.getBuyerFactory());
+        exportOrder.setFinalCustomer(shipmentOrder.getFinalCustomer());
         exportOrder.setIncoterms(shipmentOrder.getIncoterms() != null ? shipmentOrder.getIncoterms().name() : null);
         exportOrder.setRemark(command.getRemark());
         exportOrder.determineBusinessMode();

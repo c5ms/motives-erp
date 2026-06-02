@@ -83,6 +83,11 @@ public class ShipmentBooking extends AbstractDomainRoot {
     @JoinColumn(name = "consignee_factory_id")
     private Factory consigneeFactory;
 
+    // 用户输入 最终客户
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "final_customer_id")
+    private Customer finalCustomer;
+
     @Column(name = "notifier", length = 1000)
     private String notifier;
 

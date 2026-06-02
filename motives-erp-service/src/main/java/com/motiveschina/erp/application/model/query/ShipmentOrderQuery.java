@@ -46,4 +46,7 @@ public class ShipmentOrderQuery {
 
     @Schema(description = "卖方ID")
     private Long companyId;
+
+    @Schema(description = "最终客户ID")
+    private Long finalCustomerId;
 }

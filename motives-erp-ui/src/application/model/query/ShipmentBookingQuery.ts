@@ -1,6 +1,7 @@
 export interface ShipmentBookingQuery {
   no?: string;
   companyId?: number;
+  finalCustomerId?: number;
   goodType?: string;
   status?: string;
   statuses?: string[];

@@ -582,6 +582,7 @@ public class ShipmentBookingService {
         } else if (order.getConsigneeType() == com.motiveschina.erp.domain.core.model.ConsigneeType.FACTORY) {
             booking.setConsigneeFactory(order.getConsigneeFactory());
         }
+        booking.setFinalCustomer(order.getFinalCustomer());
         booking.setConsignee(command.getConsignee());
         booking.setConsigneeEn(command.getConsigneeEn());
         booking.setConsigneeAddress(command.getConsigneeAddress());

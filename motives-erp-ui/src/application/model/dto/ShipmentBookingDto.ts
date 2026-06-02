@@ -21,6 +21,8 @@ export interface ShipmentBookingDto {
   consigneeCustomerVo?: Partial<CustomerDto>;
   consigneeFactoryId?: number;
   consigneeFactoryVo?: Partial<FactoryDto>;
+  finalCustomerId?: number | null;
+  finalCustomerVo?: CustomerDto | null;
   consignee?: string;
   consigneeEn?: string;
   consigneeAddress?: string;
