@@ -45,6 +45,7 @@ export interface ShipmentOrderDto {
   exportProgress?: string;
   bookingVo?: Partial<ShipmentBookingVo>;
   exportOrderVo?: Partial<ExportOrderVo>;
+  goods?: MaterialPackingDto[];
   status?: string;
   $action?: {
     edit?: boolean;

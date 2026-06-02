@@ -87,20 +87,6 @@ public class ExportOrderController {
         return exportOrderService.listAvailableBulkShipments(orderId);
     }
 
-    @Operation(summary = "添加采购物料到出口单（物料类型出口单）")
-    @PostMapping("exportOrder.addMaterials")
-    public ExportOrderDto addMaterials(@Parameter(description = "出口单ID") @RequestParam Long orderId,
-                                          @RequestBody List<Long> purchaseScheduleIds) {
-        return exportOrderService.addMaterials(orderId, purchaseScheduleIds);
-    }
-
-    @Operation(summary = "从出口单移除物料出运")
-    @PostMapping("exportOrder.removeMaterial")
-    public ExportOrderDto removeMaterial(@Parameter(description = "出口单ID") @RequestParam Long orderId,
-                                            @Parameter(description = "物料出运ID") @RequestParam Long materialShipmentId) {
-        return exportOrderService.removeMaterial(orderId, materialShipmentId);
-    }
-
     @Operation(summary = "出口单下的物料出运列表")
     @GetMapping("exportOrder.listMaterials")
     public List<MaterialShipmentDto> listMaterials(@Parameter(description = "出口单ID") @RequestParam Long orderId) {
@@ -111,12 +97,6 @@ public class ExportOrderController {
     @GetMapping("exportOrder.listCustomsMaterials")
     public List<MaterialDto> listCustomsMaterials(@Parameter(description = "出口单ID") @RequestParam Long orderId) {
         return exportOrderService.listCustomsMaterials(orderId);
-    }
-
-    @Operation(summary = "可添加的收料条目（已生效、未完成出运）")
-    @GetMapping("exportOrder.listAvailableReceiptItems")
-    public List<MaterialBatchDto> listAvailableReceiptItems(@Parameter(description = "出口单ID") @RequestParam Long orderId) {
-        return exportOrderService.listAvailableReceiptItems(orderId);
     }
 
     @Operation(summary = "重新计算物料价格（成本单价、报关单价、清关单价、税率、税金）")

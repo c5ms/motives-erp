@@ -109,62 +109,15 @@
       <el-table-column label="税金" prop="item.tariffAmount" width="95" align="right" :formatter="appGridFormatter.money(SystemConsts.currency_usd)" />
       <el-table-column label="报关总金额(USD)" prop="item.totalAmount" width="115" align="right" :formatter="appGridFormatter.money(SystemConsts.currency_usd)" />
       <el-table-column label="出运费用" prop="item.allocatedShippingCost" width="95" align="right" :formatter="appGridFormatter.moneyFromRow(row => row.item.purchaseOrder?.currency)" />
-      <el-table-column label="操作" width="100" align="center" fixed="right" v-if="canEdit && !isAnyEditing">
-        <template #default="{ row }">
-          <el-button :icon="Delete" link type="danger" @click="handleRemove(row)">移除</el-button>
-        </template>
-      </el-table-column>
     </el-table>
-
-    <el-dialog v-model="showReceiptItemSelector" :close-on-click-modal="false" title="选择可添加的收料条目" width="1360px">
-      <p class="mb-3 text-gray-600">仅展示<strong>已生效</strong>、出运或报关待处理、往来账户和客户与委托匹配的收料条目。</p>
-      <el-button :icon="Refresh" :loading="availableLoading" class="mb-2" @click="loadAvailableReceiptItems">刷新</el-button>
-      <el-table ref="receiptItemTable" :data="availableReceiptItems" border empty-text="暂无可添加的收料条目" row-key="id" native-scrollbar show-overflow-tooltip @row-click="handleReceiptItemRowClick" @selection-change="(rows: MaterialBatchDto[]) => selectedReceiptItems = rows">
-        <el-table-column type="selection" width="55" align="center" />
-        <el-table-column label="收料单号" width="120">
-          <template #default="{ row }">{{ row.materialReceiptNo ?? '-' }}</template>
-        </el-table-column>
-        <el-table-column label="物料" min-width="160" show-overflow-tooltip>
-          <template #default="{ row }">{{ materialDisplay(row.material) }}</template>
-        </el-table-column>
-        <el-table-column label="供应商品号" width="120" show-overflow-tooltip>
-          <template #default="{ row }">{{ row.material?.supplierArticle ?? '-' }}</template>
-        </el-table-column>
-        <el-table-column label="客户品号" width="120" show-overflow-tooltip>
-          <template #default="{ row }">{{ row.material?.customerArticle ?? '-' }}</template>
-        </el-table-column>
-        <el-table-column label="预计发料" prop="expectedQty" width="100" align="right" :formatter="appGridFormatter.number(2)" />
-        <el-table-column label="大货订单" width="100" show-overflow-tooltip>
-          <template #default="{ row }">{{ row.bulkOrder?.no ?? '-' }}</template>
-        </el-table-column>
-        <el-table-column label="款式编号" width="100" show-overflow-tooltip>
-          <template #default="{ row }">{{ row.style?.styleNo ?? '-' }}</template>
-        </el-table-column>
-        <el-table-column label="采购单号" width="120" show-overflow-tooltip>
-          <template #default="{ row }">{{ row.purchaseOrder?.no ?? '-' }}</template>
-        </el-table-column>
-        <el-table-column label="供应商" min-width="120" show-overflow-tooltip>
-          <template #default="{ row }">{{ row.supplier?.shortName }}</template>
-        </el-table-column>
-        <el-table-column label="收料工厂" min-width="120" show-overflow-tooltip>
-          <template #default="{ row }">{{ row.receiveFactory?.name ?? '-' }}</template>
-        </el-table-column>
-      </el-table>
-      <template #footer>
-        <div class="flex justify-end gap-2">
-          <el-button @click="showReceiptItemSelector = false">取消</el-button>
-          <el-button :disabled="selectedReceiptItems.length === 0" type="primary" @click="confirmAddMaterials">确定添加 ({{ selectedReceiptItems.length }})</el-button>
-        </div>
-      </template>
-    </el-dialog>
   </app-panel>
 </template>
 
 <script lang="ts" setup>
-import { ref, useTemplateRef, watch, computed } from 'vue';
+import { ref, watch } from 'vue';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 
-import { Check, Close, Delete, Edit, List, Operation, Plus, Refresh } from '@element-plus/icons-vue';
+import { Check, Close, Edit, List, Operation, Refresh } from '@element-plus/icons-vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
 import RichCellEditor from '@/application/view/common/RichCellEditor.vue';
@@ -173,13 +126,10 @@ import { useArrayEditor } from '@/framework/util/useArrayEditor.ts';
 import exportOrderApi from '@/application/api/exportOrderApi.ts';
 import type { ExportOrderDto } from '@/application/model/dto/ExportOrderDto';
 import type { MaterialShipmentDto } from '@/application/model/dto/MaterialShipmentDto.ts';
-import type { MaterialBatchDto } from '@/application/model/dto/MaterialBatchDto';
 import BizDictionary from '@/application/dictionary/BizDictionary.ts';
 import ExportOrderStatus from '@/application/model/enums/ExportOrderStatus.ts';
 import notifier from '@/framework/util/Notifier.ts';
 import { useLoading } from '@/framework/util/UseLoading.ts';
-import { get } from '@vueuse/core';
-import type { TableInstance } from 'element-plus';
 import { SystemConsts } from '@/application/common/SystemConsts.ts';
 
 const props = defineProps<{
@@ -193,17 +143,6 @@ const emit = defineEmits<{ (e: 'updated', dto: ExportOrderDto): void }>();
 const loading = useLoading();
 const materialsList = ref<MaterialShipmentDto[]>([]);
 const { editableItems, isAnyEditing, initial, startEditAll, markChanged, restore, merge } = useArrayEditor<MaterialShipmentDto>(materialsList);
-const showReceiptItemSelector = ref(false);
-const availableReceiptItems = ref<MaterialBatchDto[]>([]);
-const availableLoading = ref(false);
-const selectedReceiptItems = ref<MaterialBatchDto[]>([]);
-const receiptItemTable = useTemplateRef<TableInstance>('receiptItemTable');
-
-function materialDisplay(material: MaterialBatchDto['material']) {
-  if (!material) return '-';
-  const s = material.code || material.invoiceName || material.internalArticle || material.supplierArticle;
-  return (s && String(s).trim()) || '-';
-}
 
 async function loadMaterials() {
   if (!props.orderId) return;
@@ -215,54 +154,6 @@ async function loadMaterials() {
     loading.finishLoading();
   }
 }
-
-async function loadAvailableReceiptItems() {
-  if (!props.orderId) return;
-  availableLoading.value = true;
-  try {
-    availableReceiptItems.value = await exportOrderApi.listAvailableReceiptItems(props.orderId);
-  } finally {
-    availableLoading.value = false;
-  }
-}
-
-async function handleRemove(row: { item: MaterialShipmentDto }) {
-  const id = row.item.id;
-  if (id == null || !props.orderId) return;
-  try {
-    await notifier.messageConfirm('确认从本委托移除该物料出运？');
-    loading.startLoading();
-    const saved = await exportOrderApi.removeMaterial(props.orderId, id);
-    notifier.messageSuccess('已移除');
-    await loadMaterials();
-    emit('updated', saved);
-  } catch (e) {
-    notifier.messageError((e as Error)?.message ?? '移除失败');
-  } finally {
-    loading.finishLoading();
-  }
-}
-
-async function confirmAddMaterials() {
-  const ids = selectedReceiptItems.value.filter((s) => s.id != null).map((s) => s.id!);
-  if (!ids.length || !props.orderId) return;
-  try {
-    loading.startLoading();
-    const saved = await exportOrderApi.addMaterials(props.orderId, ids);
-    showReceiptItemSelector.value = false;
-    selectedReceiptItems.value = [];
-    notifier.messageSuccess('已添加');
-    await loadMaterials();
-    emit('updated', saved);
-  } catch (e) {
-  } finally {
-    loading.finishLoading();
-  }
-}
-
-const handleReceiptItemRowClick = (row: MaterialBatchDto) => {
-  get(receiptItemTable)?.toggleRowSelection(row);
-};
 
 async function handleRecalculatePrices() {
   if (!props.orderId) return;
@@ -316,9 +207,5 @@ function cancelEdit() {
 
 watch(() => props.order?.version, () => {
   if (props.orderId) loadMaterials();
-});
-
-watch(showReceiptItemSelector, (visible) => {
-  if (visible) loadAvailableReceiptItems();
 });
 </script>

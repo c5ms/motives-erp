@@ -182,14 +182,14 @@ const editingIds = ref<number[]>([]);
 const originalData = ref<Map<number, MaterialShipmentDto>>(new Map());
 
 const canAdd = computed(() => {
-  if (props.order?.hasExportOrder) {
+  if (props.order?.exportOrderVo?.id != null) {
     return false;
   }
   return props.order?.$action?.edit;
 });
 
 const hasExportOrder = computed(() => {
-  return props.order?.hasExportOrder === true;
+  return props.order?.exportOrderVo?.id != null;
 });
 
 const totalExportQuantity = computed(() => {
