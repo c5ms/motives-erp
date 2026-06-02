@@ -20,7 +20,7 @@
       <span class="text-blue-600 font-medium mx-1">{{ formatNumber(totalGrossWeight) }} KG</span>
     </div>
 
-    <el-table :data="materials" :row-class-name="getRowClassName" border  row-key="id" show-overflow-tooltip>
+    <el-table :data="materials" :row-class-name="getRowClassName" border  row-key="id" show-overflow-tooltip native-scrollbar>
       <el-table-column label="批次号" prop="materialBatch.id" width="100" align="center">
         <template #default="{ row }">
           <span>{{ row.materialBatch?.id || '-' }}</span>

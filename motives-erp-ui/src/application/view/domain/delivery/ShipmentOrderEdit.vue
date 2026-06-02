@@ -120,7 +120,7 @@
         </el-descriptions>
       </app-panel>
 
-      <shipment-order-goods v-if="detail.data?.id" :can-edit="canEditGoods" :order="detail.data" :order-id="detail.data.id" @updated="(dto: ShipmentOrderDto) => detail.merge(dto)" />
+      <shipment-order-goods v-if="detail.data?.id" :can-edit-estimated="canEditGoods" :order="detail.data" :order-id="detail.data.id" @updated="(dto: ShipmentOrderDto) => detail.merge(dto)" />
 
       <shipment-order-materials v-if="detail.data?.id && detail.data?.goodType === 'MATERIAL'" :order="detail.data" :order-id="detail.data.id" @updated="(dto: ShipmentOrderDto) => detail.merge(dto)" />
     </div>

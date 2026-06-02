@@ -385,8 +385,8 @@ public class ShipmentOrderService {
         if (command.getExportQuantity() != null) {
             var entry = shipment.getMaterialBatch() != null ? shipment.getMaterialBatch().getPurchaseOrderEntry() : null;
             if (entry != null) {
-                var availableQty = entry.getPurchaseQty().subtract(entry.getSettledQty() != null ? entry.getSettledQty() : BigDecimal.ZERO);
-                AssertionUtils.must(command.getExportQuantity().compareTo(availableQty) <= 0, "出货数量超过可用数量");
+//                var availableQty = entry.getPurchaseQty().subtract(entry.getSettledQty() != null ? entry.getSettledQty() : BigDecimal.ZERO);
+//                AssertionUtils.must(command.getExportQuantity().compareTo(availableQty) <= 0, "出货数量超过可用数量");
             }
             shipment.setExportQuantity(command.getExportQuantity());
         }

@@ -23,4 +23,6 @@ public interface MaterialShipmentRepository extends DomainRepository<MaterialShi
     boolean existsByPurchaseOrder_Id(Long contractId);
 
     List<MaterialShipment> findByShipmentOrderId(Long shipmentOrderId);
+
+    List<MaterialShipment> findByExportOrderIdAndMaterial_Id(Long exportOrderId, Long materialId);
 }
