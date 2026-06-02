@@ -70,6 +70,9 @@ public class BulkShipmentDto {
     @Schema(description = "发票号")
     private String invoiceNo;
 
+    @Schema(description = "成衣出场日")
+    private LocalDate exitDate;
+
     @Schema(description = "实际走货船期")
     private LocalDate shipDate;
 

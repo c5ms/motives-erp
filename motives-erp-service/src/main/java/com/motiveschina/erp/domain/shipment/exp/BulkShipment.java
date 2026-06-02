@@ -84,6 +84,10 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "invoice_no", length = 50)
     private String invoiceNo;
 
+    // 成衣出场日
+    @Column(name = "exit_date")
+    private LocalDate exitDate;
+
     // 走货日期
     @Column(name = "ship_date")
     private LocalDate shipDate;
@@ -390,6 +394,7 @@ public class BulkShipment extends AbstractDomainRoot {
     public void submit() {
         AssertionUtils.must(this.status == BulkShipmentStatus.DRAFT, "仅草稿可提交");
         AssertionUtils.must(StringUtils.isNotBlank(this.invoiceNo), "发票号不能为空");
+        AssertionUtils.must(this.exitDate != null, "成衣出场日不能为空");
         AssertionUtils.must(this.shipDate != null, "出货日期不能为空");
         AssertionUtils.must(StringUtils.isNotBlank(this.paymentMethod), "付款方式不能为空");
         AssertionUtils.must(this.transportType != null, "运输类型不能为空");

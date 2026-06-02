@@ -418,60 +418,94 @@ public class ExportGenerator {
 
     public Workbook generateExportExcel(ExportOrder exportOrder) throws IOException {
         ClassPathResource templateResource = new ClassPathResource("templates/shipment/MaterialExport.tpl.xlsx");
-        InputStream templateStream = templateResource.getInputStream();
-        TemplateExportParams params = new TemplateExportParams(templateStream);
+        TemplateExportParams params = new TemplateExportParams();
+        params.setSheetNum(new Integer[]{0, 1, 2,3});
+        params.setTemplateUrl(templateResource.getFile().getAbsolutePath());
 
-        Map<String, Object> data = new HashMap<>();
+        // 规则：多 sheet 导出必须按 sheet 索引组织数据
+        Map<Integer, Map<String, Object>> data = new HashMap<>();
 
+        // Sheet 0 - 发票
         ExportInvoice invoice = generateExportInvoice(exportOrder);
-        data.put("invoiceNo", invoice.getInvoiceNo());
-        data.put("invoiceDate", invoice.getInvoiceDate());
-        data.put("sellerName", invoice.getSellerName());
-        data.put("sellerAddress", invoice.getSellerAddress());
-        data.put("importerName", invoice.getImporterName());
-        data.put("importerAddress", invoice.getImporterAddress());
-        data.put("importerTin", invoice.getImporterTin());
-        data.put("incoterms", invoice.getIncoterms());
-        data.put("paymentTerms", invoice.getPaymentTerms());
-        data.put("currency", invoice.getCurrency());
-        data.put("bankerName", invoice.getBankerName());
-        data.put("bankerAddress", invoice.getBankerAddress());
-        data.put("totalAmount", invoice.getTotalAmount());
-        data.put("remark", invoice.getRemark());
-        data.put("items", invoice.getItems());
+        Map<String, Object> invoiceData = new HashMap<>();
+        invoiceData.put("invoiceNo", invoice.getInvoiceNo());
+        invoiceData.put("invoiceDate", invoice.getInvoiceDate());
+        invoiceData.put("sellerName", invoice.getSellerName());
+        invoiceData.put("sellerAddress", invoice.getSellerAddress());
+        invoiceData.put("importerName", invoice.getImporterName());
+        invoiceData.put("importerAddress", invoice.getImporterAddress());
+        invoiceData.put("importerTin", invoice.getImporterTin());
+        invoiceData.put("incoterms", invoice.getIncoterms());
+        invoiceData.put("paymentTerms", invoice.getPaymentTerms());
+        invoiceData.put("currency", invoice.getCurrency());
+        invoiceData.put("bankerName", invoice.getBankerName());
+        invoiceData.put("bankerAddress", invoice.getBankerAddress());
+        invoiceData.put("totalAmount", invoice.getTotalAmount());
+        invoiceData.put("remark", invoice.getRemark());
+        invoiceData.put("items", invoice.getItems());
+        data.put(0, invoiceData);
 
+        // Sheet 1 - 箱单
         ExportPackingList packingList = generateExportPackingList(exportOrder);
-        data.put("packingListNo", packingList.getPackingListNo());
-        data.put("totalNetWeight", packingList.getTotalNetWeight());
-        data.put("totalGrossWeight", packingList.getTotalGrossWeight());
-        data.put("totalPackages", packingList.getTotalPackages());
-        data.put("totalMeasurement", packingList.getTotalMeasurement());
-        data.put("consignee", packingList.getConsignee());
-        data.put("packingItems", packingList.getItems());
+        Map<String, Object> packingData = new HashMap<>();
+        packingData.put("packingListNo", packingList.getPackingListNo());
+        packingData.put("invoiceNo", packingList.getInvoiceNo());
+        packingData.put("invoiceDate", packingList.getInvoiceDate());
+        packingData.put("invoiceCurrency", packingList.getInvoiceCurrency());
+        packingData.put("sellerName", packingList.getSellerName());
+        packingData.put("sellerAddress", packingList.getSellerAddress());
+        packingData.put("importerName", packingList.getImporterName());
+        packingData.put("importerAddress", packingList.getImporterAddress());
+        packingData.put("importerTin", packingList.getImporterTin());
+        packingData.put("incoterms", packingList.getIncoterms());
+        packingData.put("paymentTerms", packingList.getPaymentTerms());
+        packingData.put("consignee", packingList.getConsignee());
+        packingData.put("totalNetWeight", packingList.getTotalNetWeight());
+        packingData.put("totalGrossWeight", packingList.getTotalGrossWeight());
+        packingData.put("totalPackages", packingList.getTotalPackages());
+        packingData.put("totalMeasurement", packingList.getTotalMeasurement());
+        packingData.put("remark", packingList.getRemark());
+        packingData.put("items", packingList.getItems());
+        data.put(1, packingData);
 
-        ExportContract contract = generateExportContract(exportOrder);
-        data.put("contractNo", contract.getContractNo());
-        data.put("contractDate", contract.getContractDate());
-        data.put("seller", contract.getSeller());
-        data.put("buyer", contract.getBuyer());
-        data.put("exportDate", contract.getExportDate());
-        data.put("contractTotalAmount", contract.getTotalAmount());
-        data.put("contractItems", contract.getItems());
-
+        // Sheet 2 - 报关单
         ExportDeclaration declaration = generateExportDeclaration(exportOrder);
-        data.put("preEntryNo", declaration.getPreEntryNo());
-        data.put("customsNo", declaration.getCustomsNo());
-        data.put("domesticSender", declaration.getDomesticSender());
-        data.put("domesticSenderCode", declaration.getDomesticSenderCode());
-        data.put("overseasReceiver", declaration.getOverseasReceiver());
-        data.put("exportDate", declaration.getExportDate());
-        data.put("transportMode", declaration.getTransportMode());
-        data.put("dealMode", declaration.getDealMode());
-        data.put("declarationGrossWeight", declaration.getGrossWeight());
-        data.put("declarationNetWeight", declaration.getNetWeight());
-        data.put("declarationPackageCount", declaration.getPackageCount());
-        data.put("declarationItems", declaration.getItems());
+        Map<String, Object> declarationData = new HashMap<>();
+        declarationData.put("preEntryNo", declaration.getPreEntryNo());
+        declarationData.put("customsNo", declaration.getCustomsNo());
+        declarationData.put("domesticSender", declaration.getDomesticSender());
+        declarationData.put("domesticSenderCode", declaration.getDomesticSenderCode());
+        declarationData.put("productionUnit", declaration.getProductionUnit());
+        declarationData.put("productionUnitCode", declaration.getProductionUnitCode());
+        declarationData.put("overseasReceiver", declaration.getOverseasReceiver());
+        declarationData.put("exportDate", declaration.getExportDate());
+        declarationData.put("contractNo", declaration.getContractNo());
+        declarationData.put("transportMode", declaration.getTransportMode());
+        declarationData.put("dealMode", declaration.getDealMode());
+        declarationData.put("grossWeight", declaration.getGrossWeight());
+        declarationData.put("netWeight", declaration.getNetWeight());
+        declarationData.put("packageCount", declaration.getPackageCount());
+        declarationData.put("remark", declaration.getRemark());
+        declarationData.put("items", declaration.getItems());
+        data.put(2, declarationData);
 
-        return ExcelExportUtil.exportExcel(params, data);
+        // Sheet 3 - 合同
+        ExportContract contract = generateExportContract(exportOrder);
+        Map<String, Object> contractData = new HashMap<>();
+        contractData.put("contractNo", contract.getContractNo());
+        contractData.put("contractDate", contract.getContractDate());
+        contractData.put("seller", contract.getSeller());
+        contractData.put("buyer", contract.getBuyer());
+        contractData.put("exportDate", contract.getExportDate());
+        contractData.put("paymentTerms", contract.getPaymentTerms());
+        contractData.put("totalAmount", contract.getTotalAmount());
+        contractData.put("remark", contract.getRemark());
+        contractData.put("items", contract.getItems());
+        data.put(3, contractData);
+
+        // Sheet 4 - 申报要素（暂无数据，预留）
+        data.put(4, new HashMap<>());
+
+        return ExcelExportUtil.exportExcel(data,params);
     }
 }

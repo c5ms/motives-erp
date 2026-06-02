@@ -32,6 +32,7 @@
       <el-button-group>
         <el-button :disabled="!canCreateBooking" :icon="DocumentAdd" type="primary" @click="handleCreateBooking">出运订舱</el-button>
         <el-button :disabled="!canCreateExportOrder" :icon="DocumentAdd" type="primary" @click="handleCreateExportOrder">出口报关</el-button>
+        <el-button :disabled="!canCreateReceipt" :icon="DocumentAdd" type="primary" @click="handleCreateReceipt">一键入库</el-button>
       </el-button-group>
     </template>
 
@@ -164,6 +165,7 @@ const detail = useDataDetail<ShipmentOrderDto>();
 const isDeleting = ref(false);
 const isCompleting = ref(false);
 const isRevoking = ref(false);
+const isCreatingReceipt = ref(false);
 
 const canEdit = computed(() => !!detail.data?.$action?.edit);
 const canDelete = computed(() => !!detail.data?.$action?.delete);
@@ -172,6 +174,7 @@ const canEditGoods = computed(() => !!detail.data?.$action?.editGoods);
 const canComplete = computed(() => !!detail.data?.$action?.complete);
 const canCreateBooking = computed(() => !!detail.data?.$action?.createBooking);
 const canCreateExportOrder = computed(() => !!detail.data?.$action?.createExportOrder);
+const canCreateReceipt = computed(() => !!detail.data?.$action?.createReceipt);
 
 const load = async () => {
   try {
@@ -250,6 +253,18 @@ const handleCreateExportOrder = () => {
 
 const handleCreateExportOrderSuccess = async () => {
   await load();
+};
+
+const handleCreateReceipt = async () => {
+  await notifier.messageConfirm('确定一键入库？');
+  try {
+    isCreatingReceipt.value = true;
+    const receipts = await shipmentOrderApi.createReceipts(props.id);
+    notifier.messageSuccess(`入库成功，创建了 ${receipts.length} 个收料单`);
+    await load();
+  } finally {
+    isCreatingReceipt.value = false;
+  }
 };
 
 onMounted(load);

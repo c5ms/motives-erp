@@ -52,6 +52,10 @@ public class MaterialBatchDto {
     private Long purchaseOrderEntryId;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    @Schema(description = "采购排产ID", accessMode = Schema.AccessMode.READ_ONLY)
+    private Long purchaseScheduleId;
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @Schema(description = "采购单信息", accessMode = Schema.AccessMode.READ_ONLY)
     private PurchaseOrderVo purchaseOrder;
 
@@ -225,4 +229,5 @@ public class MaterialBatchDto {
      @JsonProperty(access = JsonProperty.Access.READ_ONLY)
      @Schema(description = "往来账户（公司抬头）", accessMode = Schema.AccessMode.READ_ONLY)
      private CompanyVo company;
-}
+
+     }

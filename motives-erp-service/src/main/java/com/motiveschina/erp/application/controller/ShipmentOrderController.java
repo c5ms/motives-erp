@@ -7,6 +7,7 @@ import com.motiveschina.erp.application.model.dto.ExportOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialShipmentDto;
 import com.motiveschina.erp.application.model.dto.ShipmentOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialPackingDto;
+import com.motiveschina.erp.application.model.dto.MaterialReceiptDto;
 import com.motiveschina.erp.application.model.query.ShipmentOrderQuery;
 import com.motiveschina.erp.application.service.ShipmentOrderService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -126,5 +127,11 @@ public class ShipmentOrderController {
         var command = new CreateExportOrderFromShipmentOrderCommand();
         command.setRemark(remark);
         return shipmentOrderService.createExportOrder(id, command);
+    }
+
+    @Operation(summary = "一键入库 - 从出运单创建收料单")
+    @PostMapping("shipmentOrder.createReceipts")
+    public List<MaterialReceiptDto> createReceipts(@Parameter(description = "出货单ID") @RequestParam Long shipmentOrderId) {
+        return shipmentOrderService.createReceiptsFromShipment(shipmentOrderId);
     }
 }

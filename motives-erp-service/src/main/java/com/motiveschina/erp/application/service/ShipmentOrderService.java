@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.service;
 
 import cn.hutool.core.collection.CollectionUtil;
 import com.motiveschina.erp.application.converter.ExportOrderConverter;
+import com.motiveschina.erp.application.converter.MaterialReceiptConverter;
 import com.motiveschina.erp.application.converter.MaterialShipmentConverter;
 import com.motiveschina.erp.application.converter.ShipmentOrderConverter;
 import com.motiveschina.erp.application.infra.ServiceUtils;
@@ -12,6 +13,7 @@ import com.motiveschina.erp.application.model.dto.ExportOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialShipmentDto;
 import com.motiveschina.erp.application.model.dto.ShipmentOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialPackingDto;
+import com.motiveschina.erp.application.model.dto.MaterialReceiptDto;
 import com.motiveschina.erp.application.model.query.ShipmentOrderQuery;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
@@ -20,7 +22,11 @@ import com.motiveschina.erp.domain.core.model.BusinessMode;
 import com.motiveschina.erp.domain.core.model.ConsigneeType;
 import com.motiveschina.erp.domain.core.model.ExportProgress;
 import com.motiveschina.erp.domain.core.model.GoodType;
+import com.motiveschina.erp.domain.core.model.MaterialBatchStatus;
 import com.motiveschina.erp.domain.material.receive.MaterialBatch;
+import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
+import com.motiveschina.erp.domain.material.receive.MaterialReceiptRepository;
+import com.motiveschina.erp.domain.material.receive.MaterialReceiptStatus;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderEntry;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderEntryRepository;
@@ -71,11 +77,13 @@ public class ShipmentOrderService {
     private final ExportOrderRepository exportOrderRepository;
     private final MaterialShipmentRepository materialShipmentRepository;
     private final MaterialBatchRepository materialBatchRepository;
+    private final MaterialReceiptRepository materialReceiptRepository;
     private final PurchaseOrderEntryRepository purchaseOrderEntryRepository;
     private final PurchaseScheduleRepository purchaseScheduleRepository;
     private final ShipmentOrderConverter shipmentOrderConverter;
     private final MaterialShipmentConverter materialShipmentConverter;
     private final ExportOrderConverter exportOrderConverter;
+    private final MaterialReceiptConverter materialReceiptConverter;
     private final ExportOrderService exportOrderService;
 
     @Transactional(readOnly = true)
@@ -435,5 +443,90 @@ public class ShipmentOrderService {
         shipmentOrderRepository.save(shipmentOrder);
 
         return exportOrderConverter.toDto(saved);
+    }
+
+    // 规则：一键入库 - 从出运单创建收料单
+    @Transactional(rollbackFor = Exception.class)
+    public List<MaterialReceiptDto> createReceiptsFromShipment(Long shipmentOrderId) {
+        // 1. 校验出运单状态和业务模式
+        var shipmentOrder = shipmentOrderRepository.require(shipmentOrderId);
+        AssertionUtils.must(shipmentOrder.getStatus() == ShipmentOrderStatus.COMPLETED, "只有已完成的出运单可入库");
+        AssertionUtils.must(shipmentOrder.getBusinessMode() == BusinessMode.MATERIAL_EXPORT_FOR_PRODUCTION, "只有生产用料出口可入库");
+
+        // 2. 获取未入库的物料出货明细
+        var materialShipments = materialShipmentRepository.findByShipmentOrderId(shipmentOrderId);
+        var unreceivedShipments = materialShipments.stream()
+            .filter(ms -> ms.getMaterialBatch() == null)
+            .toList();
+
+        AssertionUtils.must(!unreceivedShipments.isEmpty(), "没有未入库的物料出货明细");
+
+        // 3. 按采购合同分组
+        var groupedByContract = unreceivedShipments.stream()
+            .collect(java.util.stream.Collectors.groupingBy(ms -> ms.getPurchaseOrder()));
+
+        // 4. 为每个合同创建一个收料单
+        var createdReceipts = new java.util.ArrayList<MaterialReceiptDto>();
+        for (var entry : groupedByContract.entrySet()) {
+            var purchaseOrder = entry.getKey();
+            var shipments = entry.getValue();
+
+            // 4.1 创建收料单
+            var receipt = new MaterialReceipt();
+            receipt.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_MATERIAL_PURCHASE_RECEIPT));
+            receipt.setPurchaseOrder(purchaseOrder);
+            receipt.setSupplier(purchaseOrder.getSupplier());
+            receipt.setCustomer(purchaseOrder.getCustomer());
+            receipt.setCompany(purchaseOrder.getCompany());
+            receipt.setMaterialCategory(purchaseOrder.getMaterialCategory());
+            receipt.setPurpose(purchaseOrder.getPurpose());
+            receipt.setStatus(MaterialReceiptStatus.DRAFT);
+            receipt.setBatchDate(java.time.LocalDate.now());
+            receipt.setShipmentOrderId(shipmentOrderId);
+
+            // 4.2 为每个 MaterialShipment 创建 MaterialBatch
+            for (var shipment : shipments) {
+                var schedule = purchaseScheduleRepository.require(shipment.getPurchaseScheduleId());
+                var materialRequest = schedule.getRequest();
+
+                var batch = new MaterialBatch();
+                batch.setMaterialShipment(shipment);
+                batch.setMaterialReceipt(receipt);
+                batch.setPurchaseSchedule(schedule);
+                batch.setPurchaseOrderEntry(schedule.getPurchaseOrderEntry());
+                batch.setMaterialRequest(materialRequest);
+                if (materialRequest != null) {
+                    batch.setVasBom(materialRequest.getVasBom());
+                    batch.setBulkBom(materialRequest.getBulkBom());
+                    batch.setBulkMaterial(materialRequest.getBulkMaterial());
+                }
+                batch.setMaterial(shipment.getMaterial());
+                batch.setSupplier(shipment.getSupplier());
+                batch.setCustomer(shipment.getCustomer());
+                batch.setStyle(shipment.getStyle());
+                batch.setCompany(shipment.getCompany());
+                batch.setReceiveFactory(shipment.getReceiveFactory());
+                batch.setBulkOrder(shipment.getBulkOrder());
+                batch.setExpectedQty(shipment.getExportQuantity());
+                batch.setReceiveQty(shipment.getExportQuantity());
+                batch.setContractUnitPrice(shipment.getContractUnitPrice());
+                batch.setPurchaseCurrency(shipment.getPurchaseCurrency());
+                batch.setPurchaseTaxRate(purchaseOrder.getTaxRate());
+                batch.setStatus(MaterialBatchStatus.PENDING);
+
+                receipt.getItems().add(batch);
+
+                // 4.3 更新 MaterialShipment 的反向关联
+                shipment.setMaterialBatch(batch);
+            }
+
+            // 4.4 保存收料单和物料批次
+            var savedReceipt = materialReceiptRepository.save(receipt);
+            materialShipmentRepository.saveAll(shipments);
+
+            createdReceipts.add(materialReceiptConverter.toDto(savedReceipt));
+        }
+
+        return createdReceipts;
     }
 }

@@ -141,7 +141,7 @@ export default createApplication({
         {label: "大货预算", name: SystemPages.BulkBudgetMgr, component: BulkBudgetMgr},
         {label: "物料清单", name: SystemPages.BulkBomMgr, component: BulkBomMgr},
         {label: "随单物料", name: SystemPages.VasBomMgr, component: VasBomMgr},
-        {label: "出货管理", name: SystemPages.BulkShipmentMgr, component: BulkShipmentMgr},
+        {label: "成衣走货计划", name: SystemPages.BulkShipmentMgr, component: BulkShipmentMgr},
         {label: "出货单", name: SystemPages.ShipmentOrderMgr, component: ShipmentOrderMgr},
       ]
     },
@@ -165,7 +165,7 @@ export default createApplication({
         {label: "采购规划", name: SystemPages.MaterialRequestMgr, component: MaterialRequestMgr},
         {label: "采购跟踪", name: SystemPages.PurchaseScheduleMgr, component: PurchaseScheduleMgr},
         {label: "采购下单", name: SystemPages.PurchaseOrderMgr, component: PurchaseOrderMgr},
-        {label: "采购收料", name: SystemPages.MaterialReceiptMgr, component: MaterialReceiptMgr},
+        {label: "收料单", name: SystemPages.MaterialReceiptMgr, component: MaterialReceiptMgr},
         {label: "收料跟踪", name: SystemPages.MaterialBatchMgr, component: MaterialBatchMgr},
       ]
     },

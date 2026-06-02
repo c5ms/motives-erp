@@ -20,6 +20,7 @@ public class MaterialBatchConverter {
                 dto.setPurchaseOrder(BeanUtil.copyProperties(item.getPurchaseOrderEntry().getPurchaseOrder(), PurchaseOrderVo.class));
             }
         }
+        dto.setPurchaseScheduleId(item.getPurchaseSchedule() != null ? item.getPurchaseSchedule().getId() : null);
         if (item.getMaterial() != null) {
             dto.setMaterialId(item.getMaterial().getId());
             dto.setMaterial(BeanUtil.copyProperties(item.getMaterial(), MaterialVo.class));

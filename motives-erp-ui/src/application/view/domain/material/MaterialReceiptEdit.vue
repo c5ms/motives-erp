@@ -17,6 +17,9 @@
         <hero-stat label="结算进度">
           <app-dict-render :dictionary="SysDictionary.SettlementProgress" :value="detail.data?.settlementProgress" />
         </hero-stat>
+        <hero-stat v-if="detail.data?.shipmentOrderNo" label="来源出运单">
+          {{ detail.data?.shipmentOrderNo }}
+        </hero-stat>
       </template>
     </hero-header>
 

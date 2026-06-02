@@ -135,10 +135,9 @@ public class MaterialReceiptService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var receipt = materialReceiptRepository.require(id);
-        AssertionUtils.must(receipt.getStatus() == MaterialReceiptStatus.DRAFT || receipt.getStatus() == MaterialReceiptStatus.CANCELED, "只有草稿或撤销状态的收料单可以删除");
 
-        // 规则：检查是否已结算
-        AssertionUtils.mustNull(receipt.getPurchaseSettlement(), "收料单已结算，不可删除");
+        // 规则：只有待结算状态的收料单可以删除
+        AssertionUtils.must(receipt.getSettlementProgress() == SettlementProgress.PENDING, "收料单已结算，不可删除");
 
         if (receipt.getItems() != null && !receipt.getItems().isEmpty()) {
             // 规则：检查是否已开票
@@ -147,10 +146,16 @@ public class MaterialReceiptService {
                 .findFirst();
             AssertionUtils.must(invoicedItem.isEmpty(), "物料批次已开票，不可删除");
 
-            // 规则：检查是否已出运
-            var usedItem = receipt.getItems().stream().filter(item -> item.getMaterialShipment() != null).findFirst();
-            AssertionUtils.must(usedItem.isEmpty(), "物料批次已关联出口单，不可删除");
+            // 1. 清理所有 MaterialShipment.materialBatch 关联
+            for (var item : receipt.getItems()) {
+                if (item.getMaterialShipment() != null) {
+                    item.getMaterialShipment().setMaterialBatch(null);
+                    materialShipmentRepository.save(item.getMaterialShipment());
+                }
+            }
         }
+
+        // 2. 删除收料单
         materialReceiptRepository.delete(receipt);
     }
 
@@ -315,12 +320,32 @@ public class MaterialReceiptService {
     @Transactional(rollbackFor = Exception.class)
     public MaterialReceiptDto removeBatch(Long receiptId, Long batchId) {
         var receipt = materialReceiptRepository.require(receiptId);
+        
+        // 1. 状态校验：只有草稿可删除
+        AssertionUtils.must(receipt.getStatus() == MaterialReceiptStatus.DRAFT, "只有草稿状态可移除条目");
+        
+        // 2. 结算校验：已结算不可删除
         AssertionUtils.must(receipt.getSettlementProgress() != SettlementProgress.COMPLETED, "收料单已结算，不可移除条目");
-        AssertionUtils.must(!materialShipmentRepository.existsByMaterialBatch_Id(batchId), "物料批次已关联出口单，不可移除");
+        
+        // 3. 查找批次
+        var batch = receipt.findItem(batchId).orElseThrow(() -> new IllegalArgumentException("批次不存在"));
+        
+        // 4. 清理 MaterialShipment 的反向关联（如果有）
+        if (batch.getMaterialShipment() != null) {
+            batch.getMaterialShipment().setMaterialBatch(null);
+            materialShipmentRepository.save(batch.getMaterialShipment());
+        }
+        
+        // 5. 清理费用分摊
         purchaseSettlementFeeRepository.deleteByMaterialBatch_Id(batchId);
+        
+        // 6. 移除批次
         receipt.removeItem(batchId);
         var saved = materialReceiptRepository.save(receipt);
+        
+        // 7. 刷新采购单收料汇总
         purchaseManager.refreshContractReceiptTotals(saved.getPurchaseOrder());
+        
         return materialReceiptConverter.toDto(saved);
     }
 

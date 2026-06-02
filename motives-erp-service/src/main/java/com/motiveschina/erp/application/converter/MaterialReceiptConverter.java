@@ -12,6 +12,7 @@ import com.motiveschina.erp.domain.purchase.order.PurchaseOrderEntry;
 import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
 import com.motiveschina.erp.domain.material.receive.MaterialReceiptDelivery;
+import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderRepository;
 import com.motiveschina.erp.framework.core.DomainRoot;
 import com.motiveschina.erp.framework.core.action.ActionManager;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +27,7 @@ import java.util.stream.Collectors;
 public class MaterialReceiptConverter {
 
     private final ActionManager actionManager;
+    private final ShipmentOrderRepository shipmentOrderRepository;
 
     public MaterialReceiptDto toDto(MaterialReceipt receipt) {
         if (receipt == null) return null;
@@ -49,6 +51,12 @@ public class MaterialReceiptConverter {
         }
         if (receipt.getPurchaseSettlement() != null) {
             dto.setPurchaseSettlement(BeanUtil.copyProperties(receipt.getPurchaseSettlement(), PurchaseSettlementVo.class));
+        }
+        dto.setShipmentOrderId(receipt.getShipmentOrderId());
+        if (receipt.getShipmentOrderId() != null) {
+            var shipmentOrder = shipmentOrderRepository.findById(receipt.getShipmentOrderId()).orElse(null);
+            dto.setShipmentOrderNo(shipmentOrder != null && shipmentOrder.getNo() != null 
+                ? shipmentOrder.getNo().toString() : null);
         }
         dto.setItems(CollectionUtil.emptyIfNull(receipt.getItems()).stream().map(this::toBatchDto).toList());
         dto.setDeliveryInfos(buildDeliveryInfos(receipt));

@@ -26,6 +26,7 @@ export interface MaterialBatchDto {
   materialReceiptStatus?: string;
   purchaseOrderEntryId?: number;
   purchaseOrder?: Partial<PurchaseOrderDto>;
+  purchaseScheduleId?: number;
   materialId?: number;
   material?: Partial<MaterialDto>;
   supplierId?: number;

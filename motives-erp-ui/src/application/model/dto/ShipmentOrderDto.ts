@@ -56,5 +56,6 @@ export interface ShipmentOrderDto {
     editFees?: boolean;
     createBooking?: boolean;
     createExportOrder?: boolean;
+    createReceipt?: boolean;
 };
 }
