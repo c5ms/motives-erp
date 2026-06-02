@@ -64,8 +64,9 @@ public class ShipmentBookingController {
 
     @Operation(summary = "安排进仓（待订舱→待进仓）")
     @PostMapping("shipmentBooking.arrangeWarehouse")
-    public ShipmentBookingDto arrangeWarehouse(@Parameter(description = "订舱单ID") @RequestParam Long bookingId) {
-        return shipmentBookingService.arrangeWarehouse(bookingId);
+    public ShipmentBookingDto arrangeWarehouse(@Parameter(description = "订舱单ID") @RequestParam Long bookingId,
+                                                @Valid @RequestBody ArrangeWarehouseCommand command) {
+        return shipmentBookingService.arrangeWarehouse(bookingId, command);
     }
 
     @Operation(summary = "确认进仓（待进仓→已进仓）")

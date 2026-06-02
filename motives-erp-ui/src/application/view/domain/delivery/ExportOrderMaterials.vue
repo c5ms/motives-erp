@@ -18,7 +18,6 @@
       </el-button-group>
     </template>
     <el-table :data="editableItems" border empty-text="暂无出口物料" row-key="item.id" show-overflow-tooltip native-scrollbar>
-      <el-table-column label="批次号" prop="item.materialBatch.id" width="60" />
       <el-table-column label="开票品名" min-width="140" show-overflow-tooltip>
         <template #default="{ row }">{{ row.item.material?.invoiceName ?? row.item.material?.code ?? '-' }}</template>
       </el-table-column>

@@ -193,9 +193,19 @@ public class ShipmentBookingService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ShipmentBookingDto arrangeWarehouse(Long id) {
+    public ShipmentBookingDto arrangeWarehouse(Long id, ArrangeWarehouseCommand command) {
         var booking = shipmentBookingRepository.require(id);
         AssertionUtils.must(booking.getStatus().isPending(), "仅待订舱可安排进仓");
+
+        booking.setWarehouseNo(command.getWarehouseNo());
+        booking.setWarehouseAddress(command.getWarehouseAddress());
+
+        var packings = materialPackingRepository.findByShipmentBookingId(id);
+        packings.forEach(packing -> {
+            packing.setWarehouseNo(command.getWarehouseNo() + "-" + packing.getId());
+            materialPackingRepository.save(packing);
+        });
+
         booking.arrangeWarehouse();
         var saved = shipmentBookingRepository.save(booking);
 

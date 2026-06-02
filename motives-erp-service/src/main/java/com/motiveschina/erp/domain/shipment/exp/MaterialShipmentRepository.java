@@ -25,4 +25,6 @@ public interface MaterialShipmentRepository extends DomainRepository<MaterialShi
     List<MaterialShipment> findByShipmentOrderId(Long shipmentOrderId);
 
     List<MaterialShipment> findByExportOrderIdAndMaterial_Id(Long exportOrderId, Long materialId);
+
+    MaterialShipment findByPurchaseScheduleId(Long purchaseScheduleId);
 }

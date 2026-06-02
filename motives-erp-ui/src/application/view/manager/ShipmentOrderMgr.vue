@@ -54,9 +54,9 @@
               </span>
             </template>
           </el-table-column>
-          <el-table-column label="出货账户" prop="companyVo.name" width="150" />
+          <el-table-column label="出货账户" prop="companyVo.shortName" width="100" />
           <el-table-column label="买方类型" prop="buyerType" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.BuyerType)" />
-          <el-table-column label="买方" width="150">
+          <el-table-column label="买方" width="100">
             <template #default="{ row }">
               <span>{{ getBuyerName(row) }}</span>
             </template>

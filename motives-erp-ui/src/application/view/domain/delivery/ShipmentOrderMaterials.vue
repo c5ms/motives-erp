@@ -21,11 +21,6 @@
     </div>
 
     <el-table :data="materials" :row-class-name="getRowClassName" border  row-key="id" show-overflow-tooltip native-scrollbar>
-      <el-table-column label="批次号" prop="materialBatch.id" width="100" align="center">
-        <template #default="{ row }">
-          <span>{{ row.materialBatch?.id || '-' }}</span>
-        </template>
-      </el-table-column>
       <el-table-column label="合同编号" width="100">
         <template #default="{ row }">
           <span>{{ row.purchaseOrder?.no || '-' }}</span>

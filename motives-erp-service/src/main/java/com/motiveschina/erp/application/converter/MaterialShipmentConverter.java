@@ -31,6 +31,7 @@ public class MaterialShipmentConverter {
                 .map(PurchaseOrderEntry::getPurchaseOrder))
             .orElse(null);
         var dto = modelMapper.map(shipment, MaterialShipmentDto.class)
+            .setPurchaseScheduleId(shipment.getPurchaseScheduleId())
             .setMaterialBatchId(receiptItem != null ? receiptItem.getId() : null)
             .setMaterialBatch(Optional.ofNullable(receiptItem).map(d -> {
                 var vo = modelMapper.map(d, MaterialBatchVo.class);

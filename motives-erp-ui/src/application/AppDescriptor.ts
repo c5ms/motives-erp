@@ -132,7 +132,7 @@ export default createApplication({
       ]
     },
     {
-      label: "业务部",
+      label: "业务",
       icon: markRaw(Tickets),
       children: [
         {label: "款式登记", name: SystemPages.StyleMgr, component: StyleMgr},

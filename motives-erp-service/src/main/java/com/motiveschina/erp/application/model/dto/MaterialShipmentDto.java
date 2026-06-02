@@ -29,6 +29,9 @@ public class MaterialShipmentDto {
     @Schema(description = "订舱单ID，从出货单继承")
     private Long bookingId;
 
+    @Schema(description = "采购排产ID")
+    private Long purchaseScheduleId;
+
     @Schema(description = "出运单ID")
     private Long shipmentOrderId;
 

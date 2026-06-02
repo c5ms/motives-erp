@@ -301,36 +301,16 @@ public class ShipmentOrderService {
         return CollectionUtil.emptyIfNull(command.getItems()).stream()
             .map(item -> {
                 var schedule = purchaseScheduleRepository.require(item.getPurchaseScheduleId());
-                var entry = schedule.getPurchaseOrderEntry();
                 var purchaseOrder = schedule.getPurchaseOrder();
                 var materialRequest = schedule.getRequest();
 
                 AssertionUtils.must(purchaseOrder != null && purchaseOrder.getStatus() == PurchaseOrderStatus.EFFECTIVE, "合同未生效");
 
-                var batch = new MaterialBatch();
-                batch.setPurchaseOrderEntry(entry);
-                batch.setMaterialRequest(materialRequest);
-                batch.setMaterial(schedule.getMaterial());
-                batch.setSupplier(schedule.getSupplier());
-                batch.setCustomer(schedule.getCustomer());
-                batch.setStyle(schedule.getStyle());
-                batch.setBulkOrder(schedule.getBulkOrder());
-                batch.setBulkMaterial(schedule.getBulkMaterial());
-                batch.setCompany(purchaseOrder.getCompany());
-                batch.setExpectedQty(item.getExportQuantity());
-                batch.setContractUnitPrice(schedule.getUnitPrice());
-                batch.setPurchaseCurrency(schedule.getCurrency());
-                if (materialRequest != null) {
-                    batch.setReceiveFactory(materialRequest.getFactory());
-                    batch.setProductionSchedule(materialRequest.getProductionSchedule());
-                }
-                var savedBatch = materialBatchRepository.save(batch);
-
                 var shipment = new MaterialShipment();
                 shipment.setShipmentOrderId(shipmentOrder.getId());
                 shipment.setExportOrderId(exportOrderIdToInherit);
                 shipment.setBookingId(bookingIdToInherit);
-                shipment.setMaterialBatch(savedBatch);
+                shipment.setPurchaseScheduleId(item.getPurchaseScheduleId());
                 shipment.setPurchaseOrder(purchaseOrder);
                 shipment.setBulkOrder(schedule.getBulkOrder());
                 shipment.setCustomer(schedule.getCustomer());
@@ -348,9 +328,6 @@ public class ShipmentOrderService {
                 shipment.setContractUnitPrice(schedule.getUnitPrice());
                 shipment.setPurchaseCurrency(schedule.getCurrency());
                 var savedShipment = materialShipmentRepository.save(shipment);
-
-                savedBatch.setMaterialShipment(savedShipment);
-                materialBatchRepository.save(savedBatch);
 
                 return materialShipmentConverter.toDto(savedShipment);
             })
