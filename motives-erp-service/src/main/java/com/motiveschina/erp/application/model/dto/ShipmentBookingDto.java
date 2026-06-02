@@ -124,6 +124,12 @@ public class ShipmentBookingDto {
     @Schema(description = "装箱时间")
     private LocalDate packingDate;
 
+    @Schema(description = "提单号")
+    private String billOfLadingNo;
+
+    @Schema(description = "离装运港时间")
+    private LocalDate departureDate;
+
     @Schema(description = "费用分摊方式")
     private FeeAllocationMethod feeAllocationMethod;
 

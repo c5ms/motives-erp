@@ -81,9 +81,19 @@
           <span>{{ row.supplier?.shortName || row.supplier?.name || '-' }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="款式" width="80">
+      <el-table-column label="款号" width="80">
         <template #default="{ row }">
-          <span>{{ row.style?.name || '-' }}</span>
+          <span>{{ row.style?.styleNo || '-' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="款名" width="120">
+        <template #default="{ row }">
+          <span>{{ row.style?.styleName || '-' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="客户订单号" width="150">
+        <template #default="{ row }">
+          <span>{{ row.bulkOrder?.po && row.bulkOrder?.poItem ? `${row.bulkOrder.po}-${row.bulkOrder.poItem}` : row.bulkOrder?.po || '-' }}</span>
         </template>
       </el-table-column>
       <el-table-column label="订单编号" width="100">
@@ -124,6 +134,18 @@
         <template #default="{ row }">
           <el-input v-if="editingIds.includes(row.id)" v-model="row.totalPackages" type="number" size="small" style="width: 100%" />
           <span v-else>{{ formatNumber(row.totalPackages) }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="品牌" prop="brand" width="100">
+        <template #default="{ row }">
+          <el-input v-if="editingIds.includes(row.id)" v-model="row.brand" size="small" style="width: 100%" />
+          <span v-else>{{ row.brand || '-' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="境内货源地" prop="inlandOrigin" width="120">
+        <template #default="{ row }">
+          <el-input v-if="editingIds.includes(row.id)" v-model="row.inlandOrigin" size="small" style="width: 100%" />
+          <span v-else>{{ row.inlandOrigin || '-' }}</span>
         </template>
       </el-table-column>
       <el-table-column label="包装方式" prop="packagingMethod" width="100">
@@ -267,6 +289,8 @@ const handleSave = async (material: MaterialShipmentDto) => {
   const command: UpdateMaterialShipmentCommand = {
     id: material.id,
     exportQuantity: material.exportQuantity,
+    brand: material.brand,
+    inlandOrigin: material.inlandOrigin,
     totalGrossWeight: material.totalGrossWeight,
     totalNetWeight: material.totalNetWeight,
     totalVolume: material.totalVolume,

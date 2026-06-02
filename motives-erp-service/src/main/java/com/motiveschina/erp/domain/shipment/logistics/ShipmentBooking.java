@@ -123,6 +123,12 @@ public class ShipmentBooking extends AbstractDomainRoot {
     @Column(name = "packing_date")
     private LocalDate packingDate;
 
+    @Column(name = "bill_of_lading_no", length = 50)
+    private String billOfLadingNo;
+
+    @Column(name = "departure_date")
+    private LocalDate departureDate;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "fee_allocation_method", length = 30)
     private FeeAllocationMethod feeAllocationMethod = FeeAllocationMethod.VOLUME;

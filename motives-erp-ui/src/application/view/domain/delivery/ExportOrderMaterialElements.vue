@@ -8,7 +8,7 @@
     </template>
 
     <el-alert type="info" :closable="false" class="mb-2">
-      修改的信息将保存到物料主数据，后续报关自动使用。
+      修改的信息将保存到物料主数据，并同步更新出口物料的海关编码，后续报关自动使用。
     </el-alert>
 
     <el-table :data="editableItems" border max-height="400" :row-class-name="getRowClass">
@@ -17,9 +17,42 @@
       </el-table-column>
       <el-table-column label="供应商品号" prop="item.supplierArticle" width="100" show-overflow-tooltip />
       <el-table-column label="我司品号" prop="item.internalArticle" width="100" show-overflow-tooltip />
+      <el-table-column label="客户品号" prop="item.customerArticle" width="100" show-overflow-tooltip>
+        <template #default="{ row }">{{ row.item.customerArticle ?? '-' }}</template>
+      </el-table-column>
       <el-table-column label="开票品名" prop="item.invoiceName" min-width="120" show-overflow-tooltip />
+      <el-table-column label="开票品名英文" width="150" show-overflow-tooltip>
+        <template #default="{ row }">{{ row.item.invoiceNameEn ?? '-' }}</template>
+      </el-table-column>
       <el-table-column label="成分" prop="item.composition" width="120" show-overflow-tooltip />
+      <el-table-column label="成分英文" width="150" show-overflow-tooltip>
+        <template #default="{ row }">{{ row.item.compositionEn ?? '-' }}</template>
+      </el-table-column>
+      <el-table-column label="加工方式" width="120" show-overflow-tooltip>
+        <template #default="{ row }">{{ row.item.technique ?? '-' }}</template>
+      </el-table-column>
+      <el-table-column label="纱织" width="100" show-overflow-tooltip>
+        <template #default="{ row }">{{ row.item.construction ?? '-' }}</template>
+      </el-table-column>
+      <el-table-column label="密度" width="100" show-overflow-tooltip>
+        <template #default="{ row }">{{ row.item.density ?? '-' }}</template>
+      </el-table-column>
+      <el-table-column label="克重" width="80" show-overflow-tooltip>
+        <template #default="{ row }">{{ row.item.weight ?? '-' }}</template>
+      </el-table-column>
+      <el-table-column label="颜色" width="100" show-overflow-tooltip>
+        <template #default="{ row }">{{ row.item.color ?? '-' }}</template>
+      </el-table-column>
+      <el-table-column label="颜色英文" width="100" show-overflow-tooltip>
+        <template #default="{ row }">{{ row.item.colorEn ?? '-' }}</template>
+      </el-table-column>
       <el-table-column label="规格" prop="item.specification" width="100" show-overflow-tooltip />
+      <el-table-column label="采购单位" width="80" show-overflow-tooltip>
+        <template #default="{ row }">{{ row.item.purchaseUnit ?? '-' }}</template>
+      </el-table-column>
+      <el-table-column label="基本单位" width="80" show-overflow-tooltip>
+        <template #default="{ row }">{{ row.item.baseUnit ?? '-' }}</template>
+      </el-table-column>
       <el-table-column label="HS编码" width="130">
         <template #default="{ row }">
           <rich-cell-editor v-model="row.item.hsCode" :is-editing="row.isEditing" maxlength="10" @change="markChanged(row)" />
@@ -113,7 +146,7 @@ const handleSave = async () => {
     }));
     await exportOrderApi.updateMaterialCustomsInfo(props.order.id, commands);
     merge();
-    Notifier.messageSuccess('保存成功');
+    Notifier.messageSuccess('保存成功，物料出货的海关编码已同步更新');
     emits('saved');
   } catch (e) {
     Notifier.messageError('保存失败');

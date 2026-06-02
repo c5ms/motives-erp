@@ -19,8 +19,23 @@
     </template>
     <el-table :data="editableItems" border empty-text="暂无出口物料" row-key="item.id" show-overflow-tooltip native-scrollbar>
       <el-table-column label="批次号" prop="item.materialBatch.id" width="60" />
-      <el-table-column label="物料" min-width="140" show-overflow-tooltip>
+      <el-table-column label="开票品名" min-width="140" show-overflow-tooltip>
         <template #default="{ row }">{{ row.item.material?.invoiceName ?? row.item.material?.code ?? '-' }}</template>
+      </el-table-column>
+      <el-table-column label="开票品名英文" width="150" show-overflow-tooltip>
+        <template #default="{ row }">{{ row.item.material?.invoiceNameEn ?? '-' }}</template>
+      </el-table-column>
+      <el-table-column label="规格" width="120" show-overflow-tooltip>
+        <template #default="{ row }">{{ row.item.material?.specification ?? '-' }}</template>
+      </el-table-column>
+      <el-table-column label="成分" width="120" show-overflow-tooltip>
+        <template #default="{ row }">{{ row.item.material?.composition ?? '-' }}</template>
+      </el-table-column>
+      <el-table-column label="成分英文" width="150" show-overflow-tooltip>
+        <template #default="{ row }">{{ row.item.material?.compositionEn ?? '-' }}</template>
+      </el-table-column>
+      <el-table-column label="加工方式" width="120" show-overflow-tooltip>
+        <template #default="{ row }">{{ row.item.material?.technique ?? '-' }}</template>
       </el-table-column>
       <el-table-column label="供应商品号" width="120" show-overflow-tooltip>
         <template #default="{ row }">{{ row.item.material?.supplierArticle ?? '-' }}</template>
@@ -37,12 +52,6 @@
       <el-table-column label="供应商" width="120" show-overflow-tooltip>
         <template #default="{ row }">{{ row.item.supplier?.shortName ?? '-' }}</template>
       </el-table-column>
-      <el-table-column label="往来账户" width="120" show-overflow-tooltip>
-        <template #default="{ row }">{{ row.item.company?.shortName ?? '-' }}</template>
-      </el-table-column>
-      <el-table-column label="客户" width="100" show-overflow-tooltip>
-        <template #default="{ row }">{{ row.item.customer?.shortName ?? '-' }}</template>
-      </el-table-column>
       <el-table-column label="收料工厂" width="120" show-overflow-tooltip>
         <template #default="{ row }">{{ row.item.receiveFactory?.shortName ?? '-' }}</template>
       </el-table-column>
@@ -51,7 +60,7 @@
       </el-table-column>
       <el-table-column label="出口数量" prop="item.exportQuantity" width="110" align="right">
         <template #default="{ row }">
-          <rich-cell-editor v-model="row.item.exportQuantity" :is-editing="row.isEditing && canEdit" :precision="3" type="number" @change="markChanged(row)" />
+          <span>{{ row.item.exportQuantity ?? '-' }}</span>
         </template>
       </el-table-column>
       <el-table-column label="品牌" prop="item.brand" width="120" show-overflow-tooltip>
@@ -71,27 +80,27 @@
       </el-table-column>
       <el-table-column label="总毛重" prop="item.totalGrossWeight" width="90" align="right">
         <template #default="{ row }">
-          <rich-cell-editor v-model="row.item.totalGrossWeight" :is-editing="row.isEditing && canEdit" :precision="3" type="number" @change="markChanged(row)" />
+          <span>{{ row.item.totalGrossWeight ?? '-' }}</span>
         </template>
       </el-table-column>
       <el-table-column label="总净重" prop="item.totalNetWeight" width="90" align="right">
         <template #default="{ row }">
-          <rich-cell-editor v-model="row.item.totalNetWeight" :is-editing="row.isEditing && canEdit" :precision="3" type="number" @change="markChanged(row)" />
+          <span>{{ row.item.totalNetWeight ?? '-' }}</span>
         </template>
       </el-table-column>
       <el-table-column label="总体积" prop="item.totalVolume" width="90" align="right">
         <template #default="{ row }">
-          <rich-cell-editor v-model="row.item.totalVolume" :is-editing="row.isEditing && canEdit" :precision="3" type="number" @change="markChanged(row)" />
+          <span>{{ row.item.totalVolume ?? '-' }}</span>
         </template>
       </el-table-column>
       <el-table-column label="总件数" prop="item.totalPackages" width="80" align="right">
         <template #default="{ row }">
-          <rich-cell-editor v-model="row.item.totalPackages" :is-editing="row.isEditing && canEdit" :precision="0" type="number" @change="markChanged(row)" />
+          <span>{{ row.item.totalPackages ?? '-' }}</span>
         </template>
       </el-table-column>
       <el-table-column label="包装方式" prop="item.packagingMethod" width="100" show-overflow-tooltip>
         <template #default="{ row }">
-          <rich-cell-editor v-model="row.item.packagingMethod" :is-editing="row.isEditing && canEdit" type="text" @change="markChanged(row)" />
+          <span>{{ row.item.packagingMethod ?? '-' }}</span>
         </template>
       </el-table-column>
       <el-table-column label="采购单位" prop="item.material.purchaseUnit" width="85" align="center" :formatter="appGridFormatter.dict(BizDictionary.MaterialUnit)" />
@@ -176,15 +185,9 @@ async function handleSave() {
     loading.startLoading();
     const commands = editableItems.map((row) => ({
       id: row.item.id!,
-      exportQuantity: row.item.exportQuantity,
       brand: row.item.brand,
       inlandOrigin: row.item.inlandOrigin,
       hsCode: row.item.hsCode,
-      totalGrossWeight: row.item.totalGrossWeight,
-      totalNetWeight: row.item.totalNetWeight,
-      totalVolume: row.item.totalVolume,
-      totalPackages: row.item.totalPackages,
-      packagingMethod: row.item.packagingMethod,
     }));
     await exportOrderApi.updateMaterialShipments(props.orderId, commands);
     merge();

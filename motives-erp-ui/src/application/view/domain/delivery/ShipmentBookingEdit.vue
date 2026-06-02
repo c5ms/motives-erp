@@ -125,22 +125,30 @@
             <el-form-item label="目的港" prop="portOfDestination">
               <app-dict-select v-model="detail.data!.portOfDestination" :dictionary="BizDictionary.Port" clearable :disabled="!isEditingWarehouseFields" />
             </el-form-item>
+            <el-form-item label="进仓编号" prop="warehouseNo">
+              <el-input v-model="detail.data!.warehouseNo" :disabled="!isEditingWarehouseFields" />
+            </el-form-item>
+            <el-form-item label="提单号" prop="billOfLadingNo">
+              <el-input v-model="detail.data!.billOfLadingNo" :disabled="!isEditingWarehouseFields" />
+            </el-form-item>
+          </div>
+
+          <div class="grid grid-cols-4">
             <el-form-item label="装箱日期" prop="packingDate">
               <el-date-picker v-model="detail.data!.packingDate" type="date" value-format="YYYY-MM-DD" :disabled="!isEditingWarehouseFields" />
             </el-form-item>
             <el-form-item label="到仓日期" prop="warehouseDate">
               <el-date-picker v-model="detail.data!.warehouseDate" type="date" value-format="YYYY-MM-DD" :disabled="!isEditingWarehouseFields" />
             </el-form-item>
-          </div>
-
-          <div class="grid grid-cols-4">
-
-            <el-form-item label="进仓编号" prop="warehouseNo">
-              <el-input v-model="detail.data!.warehouseNo" :disabled="!isEditingWarehouseFields" />
+            <el-form-item label="离港时间" prop="departureDate">
+              <el-date-picker v-model="detail.data!.departureDate" type="date" value-format="YYYY-MM-DD" :disabled="!isEditingWarehouseFields" />
             </el-form-item>
             <el-form-item label="费用分摊" prop="feeAllocationMethod">
               <app-dict-select v-model="detail.data!.feeAllocationMethod" :dictionary="SysDictionary.FeeAllocationMethod" clearable :disabled="!isEditingWarehouseFields" />
             </el-form-item>
+          </div>
+
+          <div class="grid grid-cols-4">
             <el-form-item label="进仓地址" prop="warehouseAddress" class="col-span-4">
               <el-input v-model="detail.data!.warehouseAddress" type="textarea" :rows="2" :disabled="!isEditingWarehouseFields" />
             </el-form-item>

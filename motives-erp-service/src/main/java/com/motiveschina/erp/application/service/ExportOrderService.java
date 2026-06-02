@@ -133,17 +133,11 @@ public class ExportOrderService {
         bulkShipmentRepository.saveAll(shipments);
 
         var materialShipments = materialShipmentRepository.findByExportOrderId(orderId);
-        List<MaterialBatch> updateList = new ArrayList<>();
         for (var shipment : materialShipments) {
-            var receiptItem = shipment.getMaterialBatch();
-            if (receiptItem != null && Objects.equals(receiptItem.getMaterialShipment() != null ? receiptItem.getMaterialShipment().getId() : null, shipment.getId())) {
-                receiptItem.setMaterialShipment(null);
-                updateList.add(receiptItem);
-            }
+            shipment.setExportOrderId(null);
         }
-        materialBatchRepository.saveAll(updateList);
+        materialShipmentRepository.saveAll(materialShipments);
 
-        materialShipmentRepository.deleteAll(materialShipments);
         shipmentOrderRepository.delete(order);
     }
 
@@ -340,6 +334,12 @@ public class ExportOrderService {
             material.setCustomsUnit(cmd.getCustomsUnit());
             material.setCustomsAt(now);
             materialRepository.save(material);
+
+            var shipments = materialShipmentRepository.findByExportOrderIdAndMaterial_Id(exportOrderId, cmd.getMaterialId());
+            for (var shipment : shipments) {
+                shipment.setHsCode(cmd.getHsCode());
+                materialShipmentRepository.save(shipment);
+            }
         }
     }
 

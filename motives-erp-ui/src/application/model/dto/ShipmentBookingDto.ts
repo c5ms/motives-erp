@@ -37,6 +37,8 @@ export interface ShipmentBookingDto {
   containerMode?: string;
   transportType?: string;
   packingDate?: string;
+  billOfLadingNo?: string;
+  departureDate?: string;
   feeAllocationMethod?: string;
   bookingInstruction?: string;
   remark?: string;

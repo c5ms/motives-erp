@@ -96,6 +96,16 @@
             </template>
           </el-table-column>
           <el-table-column label="入仓日期" prop="warehouseDate" width="105" align="center" />
+          <el-table-column label="提单号" prop="billOfLadingNo" width="120" align="center">
+            <template #default="{ row }">
+              <span>{{ row.billOfLadingNo || '-' }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="离港时间" prop="departureDate" width="110" align="center">
+            <template #default="{ row }">
+              <span>{{ row.departureDate || '-' }}</span>
+            </template>
+          </el-table-column>
           <el-table-column label="进仓编号" prop="warehouseNo" width="120" align="center">
             <template #default="{ row }">
               <span>{{ row.warehouseNo || '-' }}</span>
