@@ -143,7 +143,7 @@
         </tr>
         <tr>
             <td>签约地点：<span th:text="${model.contract.signingPlace != null ? model.contract.signingPlace : ''}">-</span></td>
-            <td>税率：<span th:text="${model.contract.taxRate != null ? #numbers.formatDecimal(model.contract.taxRate, 0, 2) : ''}">-</span>%</td>
+            <td>税率：<span th:text="${model.contract.taxRate != null && model.contract.taxRate > 0 ? #numbers.formatDecimal(model.contract.taxRate, 0, 2) + '%' : ''}">-</span></td>
         </tr>
     </table>
 

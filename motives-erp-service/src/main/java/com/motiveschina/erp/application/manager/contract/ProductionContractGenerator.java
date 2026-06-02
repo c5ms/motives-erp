@@ -91,8 +91,6 @@ public class ProductionContractGenerator {
 
             var schedules = productionScheduleRepository.findByContract_Id(contract.getId());
 
-            Map<Long, ProductionSchedule> scheduleMap = schedules.stream()
-                .collect(Collectors.toMap(ProductionSchedule::getId, s -> s));
 
             Map<Long, BulkOrder> bulkOrderMap = new HashMap<>();
             var bulkOrderIds = schedules.stream()

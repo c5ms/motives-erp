@@ -71,10 +71,6 @@ const purchaseSettlementApi = {
     return client.get<PurchaseSettlementInvoiceMatchReceiptItemDto[]>('purchaseSettlement.invoiceMatchBatches', { id });
   },
 
-  selectContractFees(id: number, contractFeeIds: number[]) {
-    return client.post<PurchaseSettlementDto>(`purchaseSettlement.selectContractFees?id=${id}`, contractFeeIds);
-  },
-
   addFee(id: number, fee: PurchaseSettlementFeeDto) {
     return client.post<PurchaseSettlementDto>(`purchaseSettlement.addFee?id=${id}`, fee);
   },

@@ -106,7 +106,7 @@ public class PurchaseSettlement extends AbstractDomainRoot {
         return settlement;
     }
 
-    public void calculateTotalAmount(List<MaterialReceipt> receipts, List<PurchaseOrderFee> contractFees) {
+    public void calculateTotalAmount(List<MaterialReceipt> receipts) {
         BigDecimal itemsAmount = BigDecimal.ZERO;
         if (CollUtil.isNotEmpty(receipts)) {
             // 公式：收料条目结算金额 = settledAmount + totalFeeAmount + allocatedFeeAmount
@@ -120,16 +120,6 @@ public class PurchaseSettlement extends AbstractDomainRoot {
             }
         }
 
-        BigDecimal contractFeeAmount = BigDecimal.ZERO;
-        if (CollUtil.isNotEmpty(this.contractFeeIds) && CollUtil.isNotEmpty(contractFees)) {
-            contractFeeAmount = contractFees.stream()
-                .filter(f -> this.contractFeeIds.contains(f.getId()))
-                .map(PurchaseOrderFee::getAmount)
-                .filter(Objects::nonNull)
-                .map(AmountUtil::roundMoney)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-        }
-
         BigDecimal settlementFeeAmount = BigDecimal.ZERO;
         if (CollUtil.isNotEmpty(this.settlementFees)) {
             settlementFeeAmount = this.settlementFees.stream()
@@ -140,9 +130,9 @@ public class PurchaseSettlement extends AbstractDomainRoot {
         }
 
         this.totalSettledAmount = itemsAmount;
-        this.totalContractFeeAmount = contractFeeAmount;
+        this.totalContractFeeAmount = BigDecimal.ZERO;
         this.totalSettlementFeeAmount = settlementFeeAmount;
-        this.totalAmount = NumberUtil.add(itemsAmount, contractFeeAmount, settlementFeeAmount);
+        this.totalAmount = NumberUtil.add(itemsAmount, settlementFeeAmount);
     }
 
     public void addSettlementFee(PurchaseSettlementFee fee) {

@@ -142,13 +142,13 @@
           </tbody>
         </table>
 
-        <div class="section-title mt-3">扣款明细</div>
+        <div class="section-title mt-3">扣补款明细</div>
         <table class="w-full border-collapse table-fixed text-xs text-black">
           <thead>
             <tr class="header-row">
-              <th class="border border-black px-1 py-1 font-semibold text-center">扣款费用</th>
+              <th class="border border-black px-1 py-1 font-semibold text-center">费用类型</th>
               <th class="border border-black px-1 py-1 font-semibold text-center">扣款说明</th>
-              <th class="border border-black px-1 py-1 font-semibold text-right">扣款金额</th>
+              <th class="border border-black px-1 py-1 font-semibold text-right">金额</th>
             </tr>
           </thead>
           <tbody>
@@ -162,7 +162,31 @@
               <td class="border border-black px-2 py-1.5 text-right font-bold">金额：{{ fmtMoney(notice.deductionTotal) }}</td>
             </tr>
             <tr v-if="!notice.deductionRows.length">
-              <td class="border border-black text-center text-gray-500 py-3" colspan="3">暂无扣款</td>
+              <td class="border border-black text-center text-gray-500 py-3" colspan="3">暂无扣补款</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div v-if="notice.otherFeeRows.length > 0" class="section-title mt-3">关联费用列表</div>
+        <table v-if="notice.otherFeeRows.length > 0" class="w-full border-collapse table-fixed text-xs text-black">
+          <thead>
+            <tr class="header-row">
+              <th class="border border-black px-1 py-1 font-semibold text-center">费用编号</th>
+              <th class="border border-black px-1 py-1 font-semibold text-center">费用类型</th>
+              <th class="border border-black px-1 py-1 font-semibold text-right">金额</th>
+              <th class="border border-black px-1 py-1 font-semibold text-center">备注</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(row, idx) in notice.otherFeeRows" :key="'of' + idx">
+              <td class="border border-black px-1 py-1 wrap-break-word">{{ row.no }}</td>
+              <td class="border border-black px-1 py-1 wrap-break-word">{{ feeLabel(row.feeType) }}</td>
+              <td class="border border-black px-1 py-1 text-right">{{ fmtMoney(row.amount) }}</td>
+              <td class="border border-black px-1 py-1 wrap-break-word">{{ row.remark || '-' }}</td>
+            </tr>
+            <tr class="summary-row">
+              <td class="border border-black px-2 py-1.5 font-bold text-center" colspan="3">合计 ({{ notice.otherFeeRows.length }} 条)</td>
+              <td class="border border-black px-2 py-1.5 text-right font-bold">金额：{{ fmtMoney(notice.otherFeeTotal) }}</td>
             </tr>
           </tbody>
         </table>
@@ -225,6 +249,7 @@ type ContractRow = {
   receivingFactory: string;
 };
 type DeductionRow = { feeType: string; description: string; amount: number };
+type OtherFeeRow = { no: string; feeType: string; amount: number; remark: string };
 type Notice = {
   currency?: string;
   header: NoticeHeader;
@@ -238,6 +263,8 @@ type Notice = {
   contractTotalAmount: number;
   deductionRows: DeductionRow[];
   deductionTotal: number;
+  otherFeeRows: OtherFeeRow[];
+  otherFeeTotal: number;
 };
 
 const n = (v: unknown): number => (typeof v === 'number' && !Number.isNaN(v) ? v : 0);
@@ -315,6 +342,14 @@ const buildNotice = (settlement: PurchaseSettlementDto, c: PurchaseOrderDto | nu
   );
   const deductionTotal = deductionRows.reduce((sum, r) => sum + roundMoney(n(r.amount)), 0);
 
+  const otherFeeRows: OtherFeeRow[] = (settlement.otherFees ?? []).map(f => ({
+    no: s(f.no),
+    feeType: s(f.feeType),
+    amount: n(f.amount),
+    remark: s(f.remark),
+  }));
+  const otherFeeTotal = otherFeeRows.reduce((sum, r) => sum + roundMoney(n(r.amount)), 0);
+
   return {
     currency: c?.currency,
     header: { buyerName, supplierName, invoiceRegisterNo: s(settlement.no) },
@@ -328,6 +363,8 @@ const buildNotice = (settlement: PurchaseSettlementDto, c: PurchaseOrderDto | nu
     contractTotalAmount,
     deductionRows,
     deductionTotal,
+    otherFeeRows,
+    otherFeeTotal,
   };
 };
 

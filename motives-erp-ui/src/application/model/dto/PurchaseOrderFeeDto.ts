@@ -3,6 +3,5 @@ export interface PurchaseOrderFeeDto {
   orderId?: number;
   feeType?: string;
   amount?: number;
-  isSettled?: boolean;
   remark?: string;
 }

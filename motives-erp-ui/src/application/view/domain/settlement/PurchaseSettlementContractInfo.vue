@@ -21,12 +21,43 @@
       <el-descriptions-item label="付款方式">{{ BizDictionary.PaymentMethod.findLabel(contract.paymentMethod) }}</el-descriptions-item>
       <el-descriptions-item label="税率">{{ contract.taxRate != null ? contract.taxRate + '%' : '' }}</el-descriptions-item>
     </el-descriptions>
+
+    <!-- 合同附加费用说明 -->
+    <div v-if="hasContractFees" class="mt-4 flex items-center">
+      <span class="text-red-600 font-bold">合同附加费用：</span>
+      <span class="text-red-500 font-bold ml-1">{{ contractFees.length }}项</span>
+      <el-button size="small" type="danger" link class="ml-2" @click="showFeeDialog = true">
+        <el-icon><View /></el-icon>
+        <span class="ml-1">查看</span>
+      </el-button>
+    </div>
+
+    <!-- 合同附加费用详情对话框 -->
+    <el-dialog v-model="showFeeDialog" title="合同附加费用明细" width="600px">
+      <el-table :data="contractFees" border size="small">
+        <el-table-column label="费用类型" prop="feeType" width="120">
+          <template #default="{ row }">
+            <app-dict-render :dictionary="SysDictionary.FeeType" :value="row.feeType" />
+          </template>
+        </el-table-column>
+        <el-table-column label="金额" prop="amount" width="120" align="right">
+          <template #default="{ row }">
+            {{ utils.formatter.money(row.amount, { currency: contract?.currency }) }}
+          </template>
+        </el-table-column>
+        <el-table-column label="备注" prop="remark" />
+      </el-table>
+      <div class="text-right mt-2">
+        <span class="text-gray-600">合计：</span>
+        <span class="font-bold">{{ utils.formatter.money(totalFeeAmount, { currency: contract?.currency }) }}</span>
+      </div>
+    </el-dialog>
   </app-panel>
 </template>
 
 <script lang="ts" setup>
-import { ref, watch } from 'vue';
-import { Document } from '@element-plus/icons-vue';
+import { computed, ref, watch } from 'vue';
+import { Document, View } from '@element-plus/icons-vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
 import SysDictionary from '@/application/dictionary/SysDictionary';
@@ -36,6 +67,7 @@ import utils from '@/framework/util/Utils';
 import purchaseOrderApi from '@/application/api/purchaseOrderApi';
 import type { PurchaseSettlementDto } from '@/application/model/dto/PurchaseSettlementDto';
 import type { PurchaseOrderDto } from '@/application/model/dto/PurchaseOrderDto';
+import type { PurchaseOrderFeeDto } from '@/application/model/dto/PurchaseOrderFeeDto';
 
 const props = defineProps<{
   settlement?: PurchaseSettlementDto | null;
@@ -43,19 +75,29 @@ const props = defineProps<{
 
 const loading = ref(false);
 const contract = ref<PurchaseOrderDto | null>(null);
+const contractFees = ref<PurchaseOrderFeeDto[]>([]);
+const showFeeDialog = ref(false);
+
+const hasContractFees = computed(() => contractFees.value.length > 0);
+const totalFeeAmount = computed(() => 
+  contractFees.value.reduce((sum, f) => sum + (f.amount ?? 0), 0)
+);
 
 watch(
   () => [props.settlement?.purchaseOrderId, props.settlement?.version] as const,
   async ([purchaseOrderId]) => {
     if (purchaseOrderId == null) {
       contract.value = null;
+      contractFees.value = [];
       return;
     }
     try {
       loading.value = true;
       contract.value = await purchaseOrderApi.getById(purchaseOrderId);
+      contractFees.value = await purchaseOrderApi.listFees(purchaseOrderId);
     } catch {
       contract.value = null;
+      contractFees.value = [];
     } finally {
       loading.value = false;
     }
