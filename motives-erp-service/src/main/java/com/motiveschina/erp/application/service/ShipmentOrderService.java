@@ -165,7 +165,7 @@ public class ShipmentOrderService {
         order.setPaymentMethod(dto.getPaymentMethod());
         order.setIncoterms(dto.getIncoterms());
         order.setTransportType(dto.getTransportType());
-        order.setExportDate(dto.getExportDate());
+        order.setShipmentDate(dto.getShipmentDate());
         order.setRemark(dto.getRemark());
 
         order.validateBuyer();

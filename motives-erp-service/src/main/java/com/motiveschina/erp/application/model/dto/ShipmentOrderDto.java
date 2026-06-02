@@ -5,6 +5,7 @@ import com.motiveschina.erp.application.actions.ShipmentOrderAction;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
+import com.motiveschina.erp.application.model.vo.ExportOrderVo;
 import com.motiveschina.erp.application.model.vo.ShipmentBookingVo;
 import com.motiveschina.erp.domain.core.model.BookingProgress;
 import com.motiveschina.erp.domain.core.model.BuyerType;
@@ -47,8 +48,8 @@ public class ShipmentOrderDto {
     @Schema(description = "发票号")
     private String invoiceNo;
 
-    @Schema(description = "出口日期")
-    private LocalDate exportDate;
+    @Schema(description = "出货日期")
+    private LocalDate shipmentDate;
 
     @Schema(description = "卖方ID")
     private Long companyId;
@@ -217,7 +218,7 @@ public class ShipmentOrderDto {
     @Schema(description = "操作权限", accessMode = Schema.AccessMode.READ_ONLY)
     private ShipmentOrderAction action;
 
-    @Schema(description = "是否存在出口单", accessMode = Schema.AccessMode.READ_ONLY)
-    private Boolean hasExportOrder;
+    @Schema(description = "关联出口单信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private ExportOrderVo exportOrderVo;
 
 }

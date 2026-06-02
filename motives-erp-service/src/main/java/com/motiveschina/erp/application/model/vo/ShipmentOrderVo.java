@@ -70,7 +70,7 @@ public class ShipmentOrderVo {
     @Schema(description = "发票号")
     private String invoiceNo;
 
-    @Schema(description = "走货船期")
+    @Schema(description = "出口日期")
     private LocalDate exportDate;
 
     @Schema(description = "启运港")

@@ -13,5 +13,4 @@ public class FillDeclarationElementCommand {
     private String hsCode;
     private String gdsModelDesc;
     private String customsUnit;
-    private String domesticSource;
 }

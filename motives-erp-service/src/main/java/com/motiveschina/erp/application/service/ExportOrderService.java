@@ -601,10 +601,10 @@ public class ExportOrderService {
         var shipmentOrder = exportOrder.getShipmentOrder();
 
         var documents = new ExportDocumentsDto();
-        documents.setInvoice(exportGenerator.generateExportInvoice(shipmentOrder));
-        documents.setPackingList(exportGenerator.generateExportPackingList(shipmentOrder));
-        documents.setContract(exportGenerator.generateExportContract(shipmentOrder));
-        documents.setDeclaration(exportGenerator.generateExportDeclaration(shipmentOrder));
+        documents.setInvoice(exportGenerator.generateExportInvoice(exportOrder));
+        documents.setPackingList(exportGenerator.generateExportPackingList(exportOrder));
+        documents.setContract(exportGenerator.generateExportContract(exportOrder));
+        documents.setDeclaration(exportGenerator.generateExportDeclaration(exportOrder));
 
         return documents;
     }
@@ -615,7 +615,7 @@ public class ExportOrderService {
         AssertionUtils.must(exportOrder.getShipmentOrder() != null, "未关联出货单，无法导出报关单据");
 
         var shipmentOrder = exportOrder.getShipmentOrder();
-        var workbook = exportGenerator.generateExportExcel(shipmentOrder);
+        var workbook = exportGenerator.generateExportExcel(exportOrder);
 
         var filename = "出口单据_" + (exportOrder.getNo() != null ? exportOrder.getNo().toString() : orderId) + ".xlsx";
 

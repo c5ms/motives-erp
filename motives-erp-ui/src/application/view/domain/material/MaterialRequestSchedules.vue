@@ -1,6 +1,8 @@
 <template>
   <app-panel :icon="List" :isLoading="panelLoading" title="已做计划">
     <template #buttons>
+      <el-button :icon="ShoppingCart" type="primary" @click="handleOpenPurchaseDialog">采购</el-button>
+      <el-button :icon="Operation" type="warning" @click="handleOpenTransferDialog">调拨</el-button>
       <el-button :icon="Refresh" :loading="panelLoading" type="primary" @click="handleRefresh" />
     </template>
 
@@ -78,17 +80,94 @@
         </template>
       </el-table-column>
       <el-table-column label="备注" prop="remark" show-overflow-tooltip width="120" />
+      <el-table-column label="操作" width="120" align="center" fixed="right">
+        <template #default="{ row }">
+          <template v-if="row.type === 'purchase'">
+            <el-button :disabled="isPurchaseLocked(row.originalData)" :icon="Edit" link size="small" type="primary" @click="handleEditPurchase(row.originalData)">编辑</el-button>
+            <el-button :disabled="isPurchaseLocked(row.originalData)" :icon="Delete" link size="small" type="danger" @click="handleDeletePurchase(row.originalData)">删除</el-button>
+          </template>
+          <template v-else>
+            <el-button :icon="Edit" link size="small" type="primary" @click="handleEditTransfer(row.originalData)">编辑</el-button>
+            <el-button :icon="Delete" link size="small" type="danger" @click="handleDeleteTransfer(row.originalData)">删除</el-button>
+          </template>
+        </template>
+      </el-table-column>
     </el-table>
+
+    <el-dialog v-model="purchaseDialogVisible" :title="purchaseFormData.id ? `编辑采购计划 #${purchaseFormData.id}` : '新增采购计划'" width="500px" destroy-on-close append-to-body>
+      <el-form :model="purchaseFormData" :disabled="isPurchaseLocked(purchaseFormData)" label-width="6em">
+        <el-form-item label="采购物料" required>
+          <div class="space-y-1 w-full">
+            <material-select-v2 v-model="purchaseFormData.materialId" @select="material => (selectedMaterial = material!)" />
+            <material-cell v-if="selectedMaterial" :material="selectedMaterial" :columns="1" border show-main />
+          </div>
+        </el-form-item>
+        <el-form-item label="采购数量" required>
+          <el-input v-model="purchaseFormData.purchaseQuantity" :min="0" :precision="2" placeholder="采购数量" type="number">
+            <template #suffix>
+              {{ BizDictionary.MaterialUnit.findLabel(selectedMaterial?.purchaseUnit!) }}
+            </template>
+            <template #append>
+              <el-button @click="handleAutoAdjustPurchaseQuantity">自动调整</el-button>
+            </template>
+          </el-input>
+        </el-form-item>
+        <el-form-item label="备注">
+          <el-input v-model.trim="purchaseFormData.remark" :rows="2" maxlength="200" placeholder="备注" type="textarea" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="purchaseDialogVisible = false">取消</el-button>
+        <el-button v-if="purchaseFormData.id" type="primary" @click="handleNewPurchase">新建</el-button>
+        <el-button v-if="purchaseFormData.id" type="danger" @click="handleDeletePurchase(purchaseFormData)">删除</el-button>
+        <el-button :disabled="isPurchaseLocked(purchaseFormData)" :loading="purchaseSaving" type="primary" @click="handleSavePurchase">保存</el-button>
+      </template>
+    </el-dialog>
+
+    <el-dialog v-model="transferDialogVisible" :title="transferFormData.id ? `编辑调拨计划 #${transferFormData.id}` : '新增调拨计划'" width="500px" destroy-on-close append-to-body>
+      <el-form :model="transferFormData" label-width="6em">
+        <el-form-item label="库存物料" required>
+          <div class="space-y-1 w-full">
+            <stock-select-v2 v-model="transferFormData.stockId" @select="stock => (selectedStock = stock)" />
+            <material-cell v-if="selectedStock?.material" :material="selectedStock.material" :columns="1" border show-main />
+          </div>
+        </el-form-item>
+        <el-form-item label="调拨数量" required>
+          <el-input v-model="transferFormData.transferQty" :min="0" :precision="2" placeholder="调拨数量" type="number">
+            <template #suffix>
+              {{ BizDictionary.MaterialUnit.findLabel(props.materialRequest.material?.purchaseUnit!) }}
+            </template>
+          </el-input>
+        </el-form-item>
+        <el-form-item label="收料工厂">
+          <el-select v-model="transferFormData.receiveFactoryId" placeholder="请选择收料工厂" clearable>
+            <el-option v-for="factory in receivableFactories" :key="factory.id" :label="factory.shortName" :value="factory.id" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="备注">
+          <el-input v-model.trim="transferFormData.remark" :rows="2" maxlength="200" placeholder="备注" type="textarea" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="transferDialogVisible = false">取消</el-button>
+        <el-button v-if="transferFormData.id" type="primary" @click="handleNewTransfer">新建</el-button>
+        <el-button v-if="transferFormData.id" type="danger" @click="handleDeleteTransfer(transferFormData)">删除</el-button>
+        <el-button :loading="transferSaving" type="primary" @click="handleSaveTransfer">保存</el-button>
+      </template>
+    </el-dialog>
   </app-panel>
 </template>
 
 <script lang="ts" setup>
-import { Document, List, Refresh } from '@element-plus/icons-vue';
+import { Delete, Document, Edit, List, Operation, Refresh, ShoppingCart } from '@element-plus/icons-vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import purchaseScheduleApi from '@/application/api/purchaseScheduleApi.ts';
 import type { PurchaseScheduleDto } from '@/application/model/dto/PurchaseScheduleDto';
 import type { MaterialRequestDto } from '@/application/model/dto/MaterialRequestDto';
 import type { MaterialTransferScheduleDto } from '@/application/model/dto/MaterialTransferScheduleDto';
+import type { MaterialDto } from '@/application/model/dto/MaterialDto.ts';
+import type { StockDto } from '@/application/model/dto/StockDto.ts';
+import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
 import { computed, onMounted, ref, watch } from 'vue';
 import BizDictionary from '@/application/dictionary/BizDictionary.ts';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
@@ -96,11 +175,19 @@ import utils from '@/framework/util/Utils.ts';
 import PurchaseOrderCell from '@/application/view/support/cell/PurchaseOrderCell.vue';
 import StockTransferOrderCell from '@/application/view/support/cell/StockTransferOrderCell.vue';
 import materialTransferScheduleApi from '@/application/api/materialTransferScheduleApi.ts';
+import materialRequestApi from '@/application/api/materialRequestApi.ts';
+import factoryApi from '@/application/api/factoryApi.ts';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
 import { useRouter } from 'vue-router';
 import { putQuickActions } from '@/framework/util/QuickActions.ts';
 import { SystemConsts } from '@/application/common/SystemConsts';
 import { SystemPages } from '@/application/common/SystemPages';
+import Notifier from '@/framework/util/Notifier.ts';
+import PurchaseOrderStatus from '@/application/model/enums/PurchaseOrderStatus.ts';
+import MaterialSelectV2 from '@/application/view/support/select/MaterialSelectV2.vue';
+import StockSelectV2 from '@/application/view/support/select/StockSelectV2.vue';
+import MaterialCell from '@/application/view/support/cell/MaterialCell.vue';
+import XEUtils from 'xe-utils/ctor';
 
 interface UnifiedScheduleRow {
   key: string;
@@ -134,6 +221,16 @@ const isLoading = ref(false);
 const transfers = ref<MaterialTransferScheduleDto[]>([]);
 const isTransferLoading = ref(false);
 const panelLoading = computed(() => isLoading.value || isTransferLoading.value);
+
+const receivableFactories = ref<FactoryDto[]>([]);
+const purchaseDialogVisible = ref(false);
+const purchaseSaving = ref(false);
+const purchaseFormData = ref<Partial<PurchaseScheduleDto>>({});
+const selectedMaterial = ref<MaterialDto | null>(null);
+const transferDialogVisible = ref(false);
+const transferSaving = ref(false);
+const transferFormData = ref<Partial<MaterialTransferScheduleDto>>({});
+const selectedStock = ref<StockDto | null>(null);
 
 const formatMoney = (amount: number, currency?: string) => {
   return utils.formatter.money(amount, { currency: currency || 'CNY' });
@@ -226,6 +323,217 @@ const handleCreateTransferOrder = (transferSchedule: MaterialTransferScheduleDto
     scheduleId: transferSchedule.id,
   });
   router.push({ name: SystemPages.StockTransferOrderMgr });
+};
+
+const isPurchaseLocked = (schedule: PurchaseScheduleDto) => {
+  return !!schedule.contract?.status && schedule.contract.status === PurchaseOrderStatus.EFFECTIVE.name;
+};
+
+const loadReceivableFactories = async () => {
+  receivableFactories.value = [];
+  if (!props.materialRequest.id) return;
+  try {
+    if (props.materialRequest.bulkOrder?.id) {
+      receivableFactories.value = await materialRequestApi.getReceiveFactories(props.materialRequest.id);
+    } else {
+      receivableFactories.value = await factoryApi.list({});
+    }
+  } catch (e) {
+    console.error('加载收料工厂失败:', e);
+  }
+};
+
+const handleOpenPurchaseDialog = () => {
+  purchaseFormData.value = {
+    materialId: props.materialRequest.material?.id,
+    material: props.materialRequest.material,
+    purchaseQuantity: XEUtils.divide(props.materialRequest.pendingQty || 0, props.materialRequest.material?.conversionRate || 1),
+    remark: undefined,
+  };
+  selectedMaterial.value = props.materialRequest.material || null;
+  purchaseDialogVisible.value = true;
+};
+
+const handleOpenTransferDialog = async () => {
+  await loadReceivableFactories();
+  transferFormData.value = {
+    stockId: undefined,
+    transferQty: undefined,
+    receiveFactoryId: receivableFactories.value.length === 1 ? receivableFactories.value[0].id : undefined,
+    remark: undefined,
+  };
+  selectedStock.value = null;
+  transferDialogVisible.value = true;
+};
+
+const handleEditPurchase = (schedule: PurchaseScheduleDto) => {
+  purchaseFormData.value = { ...schedule };
+  selectedMaterial.value = schedule.material || null;
+  purchaseDialogVisible.value = true;
+};
+
+const handleEditTransfer = (schedule: MaterialTransferScheduleDto) => {
+  transferFormData.value = { ...schedule };
+  selectedStock.value = schedule.stockId ? ({ id: schedule.stockId, material: schedule.material, availableQty: undefined, unitPrice: schedule.unitPrice } as StockDto) : null;
+  transferDialogVisible.value = true;
+};
+
+const handleNewPurchase = () => {
+  handleOpenPurchaseDialog();
+};
+
+const handleNewTransfer = () => {
+  handleOpenTransferDialog();
+};
+
+const handleSavePurchase = async () => {
+  if (!purchaseFormData.value.materialId) {
+    Notifier.messageWarning('请选择采购物料');
+    return;
+  }
+  if (isPurchaseLocked(purchaseFormData.value as PurchaseScheduleDto)) {
+    Notifier.messageWarning('该采购计划已关联生效合同，无法保存');
+    return;
+  }
+  if (!purchaseFormData.value.id && (!purchaseFormData.value.purchaseQuantity || purchaseFormData.value.purchaseQuantity <= 0)) {
+    Notifier.messageWarning('请填写采购数量');
+    return;
+  }
+
+  const conversionRate = selectedMaterial.value?.conversionRate || 1;
+  const newPurchaseQtyBasicUnit = (purchaseFormData.value.purchaseQuantity || 0) * conversionRate;
+  const totalTransferQty = transfers.value.reduce((sum, t) => sum + (t.transferQty || 0), 0);
+
+  let willExceed = false;
+  if (!purchaseFormData.value.id) {
+    const totalPurchaseQty = schedules.value.reduce((sum, s) => sum + (s.purchaseQuantity || 0), 0);
+    const totalAfterSave = totalPurchaseQty + totalTransferQty + newPurchaseQtyBasicUnit;
+    willExceed = totalAfterSave > props.materialRequest.demandQty!;
+  } else {
+    const currentSchedule = schedules.value.find(s => s.id === purchaseFormData.value.id);
+    if (currentSchedule) {
+      const oldPurchaseQtyBasicUnit = (currentSchedule.purchaseQuantity || 0) * conversionRate;
+      const totalPurchaseQty = schedules.value.reduce((sum, s) => sum + (s.purchaseQuantity || 0), 0);
+      const totalAfterSave = totalPurchaseQty - oldPurchaseQtyBasicUnit + totalTransferQty + newPurchaseQtyBasicUnit;
+      willExceed = totalAfterSave > props.materialRequest.demandQty! && newPurchaseQtyBasicUnit > oldPurchaseQtyBasicUnit;
+    }
+  }
+
+  if (willExceed) {
+    const totalPurchaseQty = schedules.value.reduce((sum, s) => sum + (s.purchaseQuantity || 0), 0);
+    const totalAfterSave = totalPurchaseQty + totalTransferQty + newPurchaseQtyBasicUnit;
+    const overPurchaseQty = totalAfterSave - props.materialRequest.demandQty!;
+    await Notifier.messageConfirm(
+      `当前处于超采状态：需求 ${props.materialRequest.demandQty}，已规划 ${utils.formatter.number(totalPurchaseQty + totalTransferQty, { digits: 2 })}，新采购 ${utils.formatter.number(newPurchaseQtyBasicUnit, { digits: 2 })}，超采 ${utils.formatter.number(overPurchaseQty, { digits: 2 })}。是否确认保存？`,
+    );
+  }
+
+  try {
+    purchaseSaving.value = true;
+    const updated = await purchaseScheduleApi.saveSchedule(props.materialRequest.id!, purchaseFormData.value);
+    Notifier.messageSuccess('保存成功');
+    purchaseDialogVisible.value = false;
+    await handleRefresh();
+    emits('changed');
+  } catch (error) {
+    Notifier.messageError((error as Error).message || '保存失败');
+  } finally {
+    purchaseSaving.value = false;
+  }
+};
+
+const handleAutoAdjustPurchaseQuantity = () => {
+  if (!purchaseFormData.value.materialId) {
+    Notifier.messageWarning('请先选择采购物料');
+    return;
+  }
+  const demandQty = props.materialRequest.demandQty || 0;
+  const conversionRate = selectedMaterial.value?.conversionRate || 1;
+  const otherPurchaseQty = schedules.value.filter(s => s.id !== purchaseFormData.value.id).reduce((sum, s) => sum + (s.purchaseQuantity || 0), 0);
+  const totalTransferQty = transfers.value.reduce((sum, t) => sum + (t.transferQty || 0), 0);
+  const totalPurchaseNeeded = demandQty - totalTransferQty;
+  const remainingQty = totalPurchaseNeeded - otherPurchaseQty * conversionRate;
+  if (remainingQty <= 0) {
+    Notifier.messageWarning('其他采购计划和调拨已满足需求，无需再采购');
+    purchaseFormData.value.purchaseQuantity = 0;
+    return;
+  }
+  const adjustedQuantity = XEUtils.divide(remainingQty, conversionRate);
+  purchaseFormData.value.purchaseQuantity = adjustedQuantity;
+  const action = purchaseFormData.value.id ? '调整' : '填充';
+  Notifier.messageSuccess(`已自动${action}为 ${utils.formatter.number(adjustedQuantity, { digits: 2 })} ${BizDictionary.MaterialUnit.findLabel(selectedMaterial.value?.purchaseUnit!)}`);
+};
+
+const handleDeletePurchase = async (schedule: PurchaseScheduleDto) => {
+  if (!schedule?.id) {
+    Notifier.messageWarning('请先选择要删除的采购计划');
+    return;
+  }
+  if (isPurchaseLocked(schedule)) {
+    Notifier.messageWarning('该采购计划已关联生效合同，不能删除');
+    return;
+  }
+  try {
+    await Notifier.messageConfirm('确认删除该采购计划吗？');
+    isLoading.value = true;
+    await purchaseScheduleApi.deleteSchedule(schedule.id);
+    Notifier.messageSuccess('删除成功');
+    purchaseDialogVisible.value = false;
+    await handleRefresh();
+    emits('changed');
+  } finally {
+    isLoading.value = false;
+  }
+};
+
+const handleSaveTransfer = async () => {
+  if (!transferFormData.value.stockId) {
+    Notifier.messageWarning('请选择库存物料');
+    return;
+  }
+  if (!transferFormData.value.transferQty || transferFormData.value.transferQty <= 0) {
+    Notifier.messageWarning('请输入调拨数量');
+    return;
+  }
+  try {
+    transferSaving.value = true;
+    const transferDto: MaterialTransferScheduleDto = {
+      id: transferFormData.value.id,
+      requestId: props.materialRequest.id,
+      materialId: selectedStock.value?.material?.id || undefined,
+      stockId: transferFormData.value.stockId || undefined,
+      transferQty: transferFormData.value.transferQty || undefined,
+      receiveFactoryId: transferFormData.value.receiveFactoryId || undefined,
+      remark: transferFormData.value.remark || undefined,
+    };
+    const updated = await materialTransferScheduleApi.saveSchedule(props.materialRequest.id!, transferDto);
+    Notifier.messageSuccess('调拨计划保存成功');
+    transferDialogVisible.value = false;
+    await handleRefresh();
+    emits('changed');
+  } catch (error) {
+    Notifier.messageError((error as Error).message || '保存失败');
+  } finally {
+    transferSaving.value = false;
+  }
+};
+
+const handleDeleteTransfer = async (schedule: MaterialTransferScheduleDto) => {
+  if (!schedule?.id) {
+    Notifier.messageWarning('请先选择要删除的调拨计划');
+    return;
+  }
+  try {
+    await Notifier.messageConfirm('确认删除该调拨计划吗？');
+    isTransferLoading.value = true;
+    await materialTransferScheduleApi.deleteSchedule(schedule.id);
+    Notifier.messageSuccess('删除成功');
+    transferDialogVisible.value = false;
+    await handleRefresh();
+    emits('changed');
+  } finally {
+    isTransferLoading.value = false;
+  }
 };
 
 onMounted(async () => {

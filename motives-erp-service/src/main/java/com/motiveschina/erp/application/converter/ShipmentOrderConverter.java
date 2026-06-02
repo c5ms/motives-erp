@@ -6,6 +6,7 @@ import com.motiveschina.erp.application.model.dto.MaterialPackingDto;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
+import com.motiveschina.erp.application.model.vo.ExportOrderVo;
 import com.motiveschina.erp.application.model.vo.ShipmentBookingVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
@@ -42,7 +43,7 @@ public class ShipmentOrderConverter {
         dto.setPaymentMethod(entity.getPaymentMethod());
         dto.setIncoterms(entity.getIncoterms());
         dto.setTransportType(entity.getTransportType());
-        dto.setExportDate(entity.getExportDate());
+        dto.setShipmentDate(entity.getShipmentDate());
         dto.setRemark(entity.getRemark());
         dto.setStatus(entity.getStatus());
         dto.setBookingProgress(entity.getBookingProgress());
@@ -87,8 +88,11 @@ public class ShipmentOrderConverter {
         dto.setBookingVo(Optional.ofNullable(entity.getBooking())
             .map(b -> BeanUtil.copyProperties(b, ShipmentBookingVo.class)).orElse(null));
 
+        var exportOrders = exportOrderRepository.findByShipmentOrderId(entity.getId());
+        dto.setExportOrderVo(exportOrders.isEmpty() ? null 
+            : BeanUtil.copyProperties(exportOrders.get(0), ExportOrderVo.class));
+
         dto.setAction(actionManager.getPermission(entity, ShipmentOrderAction.class));
-        dto.setHasExportOrder(!exportOrderRepository.findByShipmentOrderId(entity.getId()).isEmpty());
 
         return dto;
     }
@@ -108,7 +112,7 @@ public class ShipmentOrderConverter {
         dto.setPaymentMethod(order.getPaymentMethod());
         dto.setIncoterms(order.getIncoterms());
         dto.setTransportType(order.getTransportType());
-        dto.setExportDate(order.getExportDate());
+        dto.setShipmentDate(order.getShipmentDate());
         dto.setRemark(order.getRemark());
         dto.setStatus(order.getStatus());
         dto.setBookingProgress(order.getBookingProgress());
@@ -153,8 +157,11 @@ public class ShipmentOrderConverter {
         dto.setBookingVo(Optional.ofNullable(order.getBooking())
             .map(b -> BeanUtil.copyProperties(b, ShipmentBookingVo.class)).orElse(null));
 
+        var exportOrders = exportOrderRepository.findByShipmentOrderId(order.getId());
+        dto.setExportOrderVo(exportOrders.isEmpty() ? null 
+            : BeanUtil.copyProperties(exportOrders.get(0), ExportOrderVo.class));
+
         dto.setAction(actionManager.getPermission(order, ShipmentOrderAction.class));
-        dto.setHasExportOrder(!exportOrderRepository.findByShipmentOrderId(order.getId()).isEmpty());
         return dto;
     }
 

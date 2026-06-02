@@ -75,7 +75,7 @@ public class ExportOrderConverter {
         vo.setConsigneeFactoryName(shipmentOrder.getConsigneeFactory() != null ? shipmentOrder.getConsigneeFactory().getName() : null);
         vo.setGoodType(shipmentOrder.getGoodType());
         vo.setInvoiceNo(shipmentOrder.getInvoiceNo());
-        vo.setExportDate(shipmentOrder.getExportDate());
+        vo.setExportDate(shipmentOrder.getShipmentDate());
         vo.setStatus(shipmentOrder.getStatus());
         if (booking != null) {
             vo.setPortOfLoading(booking.getPortOfLoading());

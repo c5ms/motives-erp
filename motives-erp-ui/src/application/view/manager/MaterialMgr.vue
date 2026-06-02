@@ -151,9 +151,6 @@
                 <el-input v-model.trim="materialEditor.data.customsUnit" clearable maxlength="20" placeholder="报关单位" />
               </el-form-item>
             </div>
-            <el-form-item label="境内货源地" prop="domesticSource">
-              <el-input v-model.trim="materialEditor.data.domesticSource" clearable maxlength="200" placeholder="境内货源地" />
-            </el-form-item>
             <el-form-item label="申报要素" prop="gdsModelDesc">
               <el-input v-model.trim="materialEditor.data.gdsModelDesc" :rows="3" clearable maxlength="1000" show-word-limit type="textarea" placeholder="规格型号描述/申报要素" />
             </el-form-item>

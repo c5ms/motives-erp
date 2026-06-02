@@ -102,12 +102,9 @@ public class MaterialShipmentConverter {
             materialVo.setGdsModelDesc(material.getGdsModelDesc());
             materialVo.setCustomsUnit(material.getCustomsUnit());
             dto.setMaterial(materialVo);
-            dto.setBrand(material.getGdsModelDesc());
-            dto.setInlandOrigin(material.getDomesticSource());
-        } else {
-            dto.setBrand(shipment.getBrand());
-            dto.setInlandOrigin(shipment.getInlandOrigin());
         }
+        dto.setBrand(shipment.getBrand());
+        dto.setInlandOrigin(shipment.getInlandOrigin());
 
         return dto;
     }

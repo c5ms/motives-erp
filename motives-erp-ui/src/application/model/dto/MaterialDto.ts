@@ -34,7 +34,6 @@ export interface MaterialDto {
   hsCode?: string;
   gdsModelDesc?: string;
   customsUnit?: string;
-  domesticSource?: string;
   customsAt?: string;
   color?: string;
   colorEn?: string;

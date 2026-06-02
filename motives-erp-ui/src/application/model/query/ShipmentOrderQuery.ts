@@ -7,6 +7,6 @@ export interface ShipmentOrderQuery {
   goodType?: string;
   status?: string;
   statuses?: string[];
-  exportDateFrom?: string;
-  exportDateTo?: string;
+  shipmentDateFrom?: string;
+  shipmentDateTo?: string;
 }

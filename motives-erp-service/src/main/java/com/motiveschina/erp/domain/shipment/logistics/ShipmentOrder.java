@@ -107,9 +107,9 @@ public class ShipmentOrder extends AbstractDomainRoot {
     @Column(name = "transport_type", length = 50)
     private String transportType;
 
-    // 用户输入 出口日期（货物报关出运的日期）
+    // 用户输入 出货日期（货物从工厂/仓库发出的日期）
     @Column(name = "export_date")
-    private LocalDate exportDate;
+    private LocalDate shipmentDate;
 
     // 用户输入 备注
     @Column(name = "remark", length = 1000)

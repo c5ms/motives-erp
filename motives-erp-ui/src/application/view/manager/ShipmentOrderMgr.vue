@@ -25,14 +25,14 @@
         </app-grid-param>
         <app-grid-param label="船期" label-width="4em"> 
           <el-date-picker
-            v-model="exportDateRange"
+            v-model="shipmentDateRange"
             end-placeholder="结束日期"
             range-separator="至"
             start-placeholder="开始日期"
             type="daterange"
             value-format="YYYY-MM-DD"
             single-panel
-            @change="handleDeliveryDateRangeChange"
+            @change="handleShipmentDateRangeChange"
           />
         </app-grid-param>
       </template>
@@ -47,10 +47,10 @@
           <el-table-column type="selection" width="55" align="center" />
           <el-table-column label="编号" prop="no" width="130" fixed="left" :formatter="appGridFormatter.link(handleOpen)" />
           <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.ShipmentOrderStatus)" />
-          <el-table-column label="出口日期" prop="exportDate" width="110" align="center">
+          <el-table-column label="出货日期" prop="shipmentDate" width="110" align="center">
             <template #default="{ row }">
-              <span :class="getExportDateClass(row.exportDate)">
-                {{ row.exportDate }}
+              <span :class="getShipmentDateClass(row.shipmentDate)">
+                {{ row.shipmentDate }}
               </span>
             </template>
           </el-table-column>
@@ -77,6 +77,11 @@
           <el-table-column label="关联订舱单" prop="bookingVo.no" width="130">
             <template #default="{ row }">
               {{ row.bookingVo?.no ?? '-' }}
+            </template>
+          </el-table-column>
+          <el-table-column label="关联出口单" prop="exportOrderVo.no" width="130">
+            <template #default="{ row }">
+              {{ row.exportOrderVo?.no ?? '-' }}
             </template>
           </el-table-column>
           <el-table-column label="备注" prop="remark" width="200" />
@@ -240,27 +245,27 @@ const onBusinessModeChange = (mode: string) => {
     creator.data.consigneeFactoryId = undefined;
   }
 };
-const exportDateRange = ref<[string, string] | null>(null);
+const shipmentDateRange = ref<[string, string] | null>(null);
 
-const handleDeliveryDateRangeChange = (val: [string, string] | null) => {
+const handleShipmentDateRangeChange = (val: [string, string] | null) => {
   if (val) {
-    params.query.exportDateFrom = val[0];
-    params.query.exportDateTo = val[1];
+    params.query.shipmentDateFrom = val[0];
+    params.query.shipmentDateTo = val[1];
   } else {
-    params.query.exportDateFrom = undefined;
-    params.query.exportDateTo = undefined;
+    params.query.shipmentDateFrom = undefined;
+    params.query.shipmentDateTo = undefined;
   }
 };
 
-const getExportDateClass = (exportDate: string): string => {
-  if (!exportDate) return '';
+const getShipmentDateClass = (shipmentDate: string): string => {
+  if (!shipmentDate) return '';
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-const exportD = new Date(exportDate);
-  exportD.setHours(0, 0, 0, 0);
-  const diffDays = Math.floor((exportD.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+const shipmentD = new Date(shipmentDate);
+  shipmentD.setHours(0, 0, 0, 0);
+  const diffDays = Math.floor((shipmentD.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
   if (diffDays < 0) return 'text-red-600 font-bold';
   if (diffDays <= 3) return 'text-orange-500 font-bold';
   return '';
@@ -268,16 +273,16 @@ const exportD = new Date(exportDate);
 
 const getBuyerName = (row: ShipmentOrderDto): string => {
   if (!row.buyerType) return '-';
-  if (row.buyerType === 'CUSTOMER') return row.buyerCustomerShortName || '-';
-  if (row.buyerType === 'COMPANY') return row.buyerCompanyShortName || '-';
-  if (row.buyerType === 'FACTORY') return row.buyerFactoryName || '-';
+  if (row.buyerType === 'CUSTOMER') return row.buyerCustomerVo?.shortName || '-';
+  if (row.buyerType === 'COMPANY') return row.buyerCompanyVo?.shortName || '-';
+  if (row.buyerType === 'FACTORY') return row.buyerFactoryVo?.shortName || '-';
   return '-';
 };
 
 const getConsigneeName = (row: ShipmentOrderDto): string => {
   if (!row.consigneeType) return '-';
-  if (row.consigneeType === 'CUSTOMER') return row.consigneeCustomerShortName || '-';
-  if (row.consigneeType === 'FACTORY') return row.consigneeFactoryName || '-';
+  if (row.consigneeType === 'CUSTOMER') return row.consigneeCustomerVo?.shortName || '-';
+  if (row.consigneeType === 'FACTORY') return row.consigneeFactoryVo?.shortName || '-';
   return '-';
 };
 
@@ -285,7 +290,7 @@ const query = async (reset: boolean = false) => {
   try {
     if (reset) {
       params.reset();
-      exportDateRange.value = null;
+      shipmentDateRange.value = null;
     }
     grid.startLoading();
     const result = await shipmentOrderApi.query(params.query, grid.pagination);

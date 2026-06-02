@@ -44,7 +44,6 @@ public class MaterialConverter {
         dto.setHsCode(material.getHsCode());
         dto.setGdsModelDesc(material.getGdsModelDesc());
         dto.setCustomsUnit(material.getCustomsUnit());
-        dto.setDomesticSource(material.getDomesticSource());
         dto.setCustomsAt(material.getCustomsAt());
         return dto;
     }

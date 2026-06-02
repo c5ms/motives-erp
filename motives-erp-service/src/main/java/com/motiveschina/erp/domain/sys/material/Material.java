@@ -153,12 +153,6 @@ public class Material extends AbstractDomainRoot {
     private String customsUnit;
 
     /**
-     * 境内货源地
-     */
-    @Column(name = "domestic_source", length = 200)
-    private String domesticSource;
-
-    /**
      * 报关信息更新时间
      */
     @Column(name = "customs_at")
