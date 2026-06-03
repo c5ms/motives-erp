@@ -21,8 +21,6 @@ public class ShipmentOrderActionChecker extends AbstractActionChecker<ShipmentOr
         boolean hasBooking = shipmentOrder.getBooking() != null;
         boolean canCreateExportOrder = isProcessing && shipmentOrder.getExportProgress() == ExportProgress.NONE;
         boolean canEditGoods = shipmentOrder.canEditGoods();
-        boolean isMaterialExportForProduction = shipmentOrder.getBusinessMode() == BusinessMode.MATERIAL_EXPORT_FOR_PRODUCTION;
-        boolean canCreateReceipt = isCompleted && isMaterialExportForProduction;
 
         return new ShipmentOrderAction()
             .setEdit(Allow.allowWhen(isProcessing, "只有出货中可编辑"))
@@ -32,7 +30,6 @@ public class ShipmentOrderActionChecker extends AbstractActionChecker<ShipmentOr
             .setEditGoods(Allow.allowWhen(canEditGoods, "只有出货中且订舱未完成可编辑货物明细"))
             .setEditFees(Allow.allowWhen(isProcessing, "只有出货中可编辑费用"))
             .setCreateBooking(Allow.allowWhen(isProcessing && !hasBooking, "只有出货中且未关联订舱单可创建订舱委托"))
-            .setCreateExportOrder(Allow.allowWhen(canCreateExportOrder, "只有出货中且未报关可创建出口单"))
-            .setCreateReceipt(Allow.allowWhen(canCreateReceipt, "只有已完成的生产用料出口可入库"));
+            .setCreateExportOrder(Allow.allowWhen(canCreateExportOrder, "只有出货中且未报关可创建出口单"));
     }
 }

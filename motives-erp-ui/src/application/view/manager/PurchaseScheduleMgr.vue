@@ -71,17 +71,14 @@
             </div>
           </el-table-column>
           <el-table-column label="备注" prop="remark" min-width="120" show-overflow-tooltip />
-          <el-table-column label="操作" v-slot="{ row }" align="center" fixed="right" width="130">
-            <el-button-group>
-              <el-button :disabled="!PurchaseScheduleService.canEdit(row)" :icon="Edit" type="primary" @click="handleEdit(row)" />
-              <el-button :disabled="!PurchaseScheduleService.canDelete(row)" :icon="Delete" type="danger" @click="handleDelete(row)" />
-            </el-button-group>
+          <el-table-column label="操作" v-slot="{ row }" align="center" fixed="right" width="80">
+            <el-button :disabled="!PurchaseScheduleService.canDelete(row)" :icon="Delete" type="danger" @click="handleDelete(row)" />
           </el-table-column>
         </el-table>
       </template>
     </app-grid-view>
 
-    <material-scheduler v-if="currentPlan && scheduleEditor.isVisible" :material-request="currentPlan" @saved="handleEditSaved" />
+    
   </app-page>
 </template>
 
@@ -89,7 +86,6 @@
 import { Delete, Document, Edit, RefreshLeft, Search, ShoppingCart } from '@element-plus/icons-vue';
 import purchaseScheduleApi from '@/application/api/purchaseScheduleApi.ts';
 import type { PurchaseScheduleDto } from '@/application/model/dto/PurchaseScheduleDto';
-import type { MaterialRequestDto } from '@/application/model/dto/MaterialRequestDto';
 import type { PurchaseScheduleQuery } from '@/application/model/query/PurchaseScheduleQuery.ts';
 import useDataGrid from '@/framework/util/useDataGrid.ts';
 import AppGridView from '@/framework/component/AppGridView.vue';
@@ -103,8 +99,7 @@ import AppDictSelect from '@/framework/component/AppDictSelect.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter';
 import Notifier from '@/framework/util/Notifier.ts';
 import { onMounted, ref, watch } from 'vue';
-import useDataEditor from '@/framework/util/useDataEditor.ts';
-import MaterialScheduler from '@/application/view/domain/material/MaterialScheduler.vue';
+
 import PurchaseScheduleService from '@/application/service/PurchaseScheduleService.ts';
 import SupplierSelectV2 from '@/application/view/support/select/SupplierSelectV2.vue';
 import { useRouter } from 'vue-router';
@@ -126,8 +121,7 @@ const scheduleGrid = useDataGrid<PurchaseScheduleDto>();
 const scheduleGridParams = useDataGridParams<PurchaseScheduleQuery>({});
 const current = ref<PurchaseScheduleDto>();
 const router = useRouter();
-const scheduleEditor = useDataEditor<PurchaseScheduleDto>();
-const currentPlan = ref<MaterialRequestDto | null>(null);
+
 const purchasePositions = ref<PurchasePositionDto[]>([]);
 
 const loadPurchaseRoles = async () => {
@@ -191,24 +185,7 @@ const handleDelete = async (row: PurchaseScheduleDto) => {
   }
 };
 
-const handleEdit = async (row: PurchaseScheduleDto) => {
-  if (!row.requestId) {
-    Notifier.messageWarning('该采购计划无关联物料需求，无法编辑');
-    return;
-  }
-  try {
-    currentPlan.value = row;
-    scheduleEditor.edit(row);
-  } catch (e) {
-    Notifier.messageError((e as Error).message || '加载物料需求失败');
-  }
-};
 
-const handleEditSaved = () => {
-  currentPlan.value = null;
-  scheduleEditor.close();
-  querySchedule();
-};
 
 const handleCreateContract = (purchaseSchedule: PurchaseScheduleDto) => {
   putQuickActions(SystemConsts.quick_action_create_purchase_order, {

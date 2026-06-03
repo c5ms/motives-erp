@@ -80,9 +80,6 @@
             <el-form-item :rules="[{ required: true, message: '请输入发票号' }]" label="发票号" prop="invoiceNo">
               <el-input v-model.trim="detail.data!.invoiceNo" clearable maxlength="50" placeholder="出货发票号" />
             </el-form-item>
-            <el-form-item :rules="[{ required: true, message: '请选择成衣出场日' }]" label="成衣出场日" prop="exitDate">
-              <el-date-picker v-model="detail.data!.exitDate" type="date" value-format="YYYY-MM-DD" clearable />
-            </el-form-item>
             <el-form-item :rules="[{ required: true, message: '请选择出货日期' }]" label="出货日期" prop="shipDate">
               <el-date-picker v-model="detail.data!.shipDate" type="date" value-format="YYYY-MM-DD" clearable />
             </el-form-item>
@@ -96,7 +93,7 @@
               <app-dict-select v-model="detail.data!.incoterms" :dictionary="SysDictionary.Incoterms" clearable placeholder="请选择" />
             </el-form-item>
 
-            <el-form-item :rules="[{ required: true, message: '请输入出口单价' }]" label="出口单价" prop="shippingUnitPrice">
+            <el-form-item :rules="[{ required: true, message: '请输入出货价格' }]" label="出货价格" prop="shippingUnitPrice">
               <el-input type="number" v-model="detail.data!.shippingUnitPrice" :min="0" :precision="2" controls-position="right" :disabled="!detail.isEditing"/>
             </el-form-item>
             <el-form-item label="备注" prop="remark">

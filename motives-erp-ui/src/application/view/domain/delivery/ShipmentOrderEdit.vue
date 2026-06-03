@@ -32,7 +32,6 @@
       <el-button-group>
         <el-button :disabled="!canCreateBooking" :icon="DocumentAdd" type="primary" @click="handleCreateBooking">出运订舱</el-button>
         <el-button :disabled="!canCreateExportOrder" :icon="DocumentAdd" type="primary" @click="handleCreateExportOrder">出口报关</el-button>
-        <el-button :disabled="!canCreateReceipt" :icon="DocumentAdd" type="primary" @click="handleCreateReceipt">一键入库</el-button>
       </el-button-group>
     </template>
 
@@ -121,9 +120,11 @@
         </el-descriptions>
       </app-panel>
 
-      <shipment-order-goods v-if="detail.data?.id" :can-edit-estimated="canEditGoods" :order="detail.data" :order-id="detail.data.id" @updated="(dto: ShipmentOrderDto) => detail.merge(dto)" />
+      <shipment-order-goods v-if="detail.data?.id && detail.data?.goodType === 'MATERIAL'" :can-edit-estimated="canEditGoods" :order="detail.data" :order-id="detail.data.id" @updated="(dto: ShipmentOrderDto) => detail.merge(dto)" />
 
       <shipment-order-materials v-if="detail.data?.id && detail.data?.goodType === 'MATERIAL'" :order="detail.data" :order-id="detail.data.id" @updated="(dto: ShipmentOrderDto) => detail.merge(dto)" />
+
+      <shipment-order-bulks v-if="detail.data?.id && detail.data?.goodType === 'BULK'" :order-id="detail.data.id" />
     </div>
 
     <create-booking-dialog ref="createBookingDialogRef" :shipment-order-id="detail.data?.id" :shipment-order="detail.data" @success="handleCreateBookingSuccess" />
@@ -146,6 +147,7 @@ import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.v
 import CompanySelect from '@/application/view/support/select/CompanySelect.vue';
 import ShipmentOrderGoods from '@/application/view/domain/delivery/ShipmentOrderMaterialPacking.vue';
 import ShipmentOrderMaterials from '@/application/view/domain/delivery/ShipmentOrderMaterials.vue';
+import ShipmentOrderBulks from '@/application/view/domain/delivery/ShipmentOrderBulks.vue';
 import CreateBookingDialog from '@/application/view/domain/delivery/CreateBookingDialog.vue';
 import CreateExportOrderDialog from '@/application/view/domain/delivery/CreateExportOrderDialog.vue';
 import useDataDetail from '@/framework/util/useDataDetail.ts';
@@ -165,7 +167,6 @@ const detail = useDataDetail<ShipmentOrderDto>();
 const isDeleting = ref(false);
 const isCompleting = ref(false);
 const isRevoking = ref(false);
-const isCreatingReceipt = ref(false);
 
 const canEdit = computed(() => !!detail.data?.$action?.edit);
 const canDelete = computed(() => !!detail.data?.$action?.delete);
@@ -174,7 +175,6 @@ const canEditGoods = computed(() => !!detail.data?.$action?.editGoods);
 const canComplete = computed(() => !!detail.data?.$action?.complete);
 const canCreateBooking = computed(() => !!detail.data?.$action?.createBooking);
 const canCreateExportOrder = computed(() => !!detail.data?.$action?.createExportOrder);
-const canCreateReceipt = computed(() => !!detail.data?.$action?.createReceipt);
 
 const load = async () => {
   try {
@@ -228,7 +228,7 @@ const handleComplete = async () => {
 };
 
 const handleRevoke = async () => {
-  await notifier.messageConfirm('确定撤销？');
+  await notifier.messageConfirm('确定撤销？撤销后将删除关联的草稿收料单，已生效的收料单无法撤销。');
   try {
     isRevoking.value = true;
     const result = await shipmentOrderApi.revoke(props.id);
@@ -253,18 +253,6 @@ const handleCreateExportOrder = () => {
 
 const handleCreateExportOrderSuccess = async () => {
   await load();
-};
-
-const handleCreateReceipt = async () => {
-  await notifier.messageConfirm('确定一键入库？');
-  try {
-    isCreatingReceipt.value = true;
-    const receipts = await shipmentOrderApi.createReceipts(props.id);
-    notifier.messageSuccess(`入库成功，创建了 ${receipts.length} 个收料单`);
-    await load();
-  } finally {
-    isCreatingReceipt.value = false;
-  }
 };
 
 onMounted(load);

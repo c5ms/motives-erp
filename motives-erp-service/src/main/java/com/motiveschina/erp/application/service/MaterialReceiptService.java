@@ -139,6 +139,10 @@ public class MaterialReceiptService {
         // 规则：只有待结算状态的收料单可以删除
         AssertionUtils.must(receipt.getSettlementProgress() == SettlementProgress.PENDING, "收料单已结算，不可删除");
 
+        // 规则：从出运单创建的收料单禁止删除
+        AssertionUtils.mustNull(receipt.getShipmentOrderId(), 
+            "该收料单来源于出运单，不可删除。如需删除，请先撤销出运单完成状态。");
+
         if (receipt.getItems() != null && !receipt.getItems().isEmpty()) {
             // 规则：检查是否已开票
             var invoicedItem = receipt.getItems().stream()
@@ -210,8 +214,8 @@ public class MaterialReceiptService {
             AssertionUtils.must(invoicedItem.isEmpty(), "物料批次已开票，不可撤销");
         }
 
-        // 规则：出运中的批次禁止撤销
-        AssertionUtils.must(receipt.getItems().stream().noneMatch(item -> Objects.nonNull(item.getMaterialShipment())), "物料批次已出运，不可撤销");
+        // 规则：已结算的收料单禁止撤销
+        AssertionUtils.mustNull(receipt.getPurchaseSettlement(), "收料单已结算，不可撤销");
 
         stockManager.cancelMaterialReceipt(receipt);
         receipt.getItems().forEach(item -> {
@@ -330,20 +334,18 @@ public class MaterialReceiptService {
         // 3. 查找批次
         var batch = receipt.findItem(batchId).orElseThrow(() -> new IllegalArgumentException("批次不存在"));
         
-        // 4. 清理 MaterialShipment 的反向关联（如果有）
-        if (batch.getMaterialShipment() != null) {
-            batch.getMaterialShipment().setMaterialBatch(null);
-            materialShipmentRepository.save(batch.getMaterialShipment());
-        }
+        // 规则：从出运单创建的物料批次禁止删除
+        AssertionUtils.must(batch.getMaterialShipment() == null, 
+            "该物料批次来源于出运单，不可删除。如需删除，请先撤销出运单完成状态。");
         
-        // 5. 清理费用分摊
+        // 4. 清理费用分摊
         purchaseSettlementFeeRepository.deleteByMaterialBatch_Id(batchId);
         
-        // 6. 移除批次
+        // 5. 移除批次
         receipt.removeItem(batchId);
         var saved = materialReceiptRepository.save(receipt);
         
-        // 7. 刷新采购单收料汇总
+        // 6. 刷新采购单收料汇总
         purchaseManager.refreshContractReceiptTotals(saved.getPurchaseOrder());
         
         return materialReceiptConverter.toDto(saved);
