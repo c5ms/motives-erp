@@ -31,11 +31,17 @@ public class PurchaseScheduleDto {
     @Schema(description = "物料 ID")
     private Long materialId;
 
+    @Schema(description = "物料价格 ID")
+    private Long materialPriceId;
+
     @Schema(description = "供应商信息", accessMode = Schema.AccessMode.READ_ONLY)
     private SupplierVo supplier;
 
     @Schema(description = "物料信息", accessMode = Schema.AccessMode.READ_ONLY)
     private MaterialVo material;
+
+    @Schema(description = "物料价格信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private MaterialPriceVo materialPrice;
 
     @Schema(description = "物料类别", accessMode = Schema.AccessMode.READ_ONLY)
     private MaterialCategory materialCategory;

@@ -26,11 +26,13 @@ export default {
   
   'LogisticsBillRequestMgr': () => import("@/application/view/manager/LogisticsBillRequestMgr.vue"),
   'LogisticsSettlementMgr': () => import("@/application/view/manager/LogisticsSettlementMgr.vue"),
+  'TariffSettlementMgr': () => import("@/application/view/manager/TariffSettlementMgr.vue"),
   'MaterialBatchMgr': () => import("@/application/view/manager/MaterialBatchMgr.vue"),
   'MaterialDevOrderMgr': () => import("@/application/view/manager/MaterialDevOrderMgr.vue"),
   'MaterialInboundLedgerMgr': () => import("@/application/view/manager/MaterialInboundLedgerMgr.vue"),
   'MaterialIntercompanyLedgerMgr': () => import("@/application/view/manager/MaterialIntercompanyLedgerMgr.vue"),
   'MaterialMgr': () => import("@/application/view/manager/MaterialMgr.vue"),
+  'MaterialPriceMgr': () => import("@/application/view/manager/MaterialPriceMgr.vue"),
   'MaterialReceiptMgr': () => import("@/application/view/manager/MaterialReceiptMgr.vue"),
   'MaterialRegisterOrderMgr': () => import("@/application/view/manager/MaterialRegisterOrderMgr.vue"),
   'MaterialRequestMgr': () => import("@/application/view/manager/MaterialRequestMgr.vue"),

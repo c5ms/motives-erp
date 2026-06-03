@@ -128,12 +128,6 @@
             <span class="text-gray-800 font-semibold">{{ materialRequest.demandQty }} {{ bizDictionary.MaterialUnit.findLabel(materialRequest.material?.baseUnit!) }}</span>
           </div>
         </div>
-        <div class="bg-green-50 rounded p-2.5">
-          <div class="flex justify-between items-center">
-            <span class="text-gray-600 text-sm">参考单价</span>
-            <span class="text-green-600 font-semibold">{{ materialRequest.material?.price }} {{ bizDictionary.Currency.findLabel(materialRequest.material?.purchaseCurrency!) }}</span>
-          </div>
-        </div>
       </div>
     </div>
 
@@ -179,9 +173,17 @@
           <el-form :model="purchaseEditor.data" :disabled="!!purchaseEditor.data.contract?.status && purchaseEditor.data.contract?.status === PurchaseOrderStatus.EFFECTIVE.name" label-width="6em" class="pr-2">
             <el-form-item label="采购物料" required>
               <div class="space-y-1 w-full">
-                <material-select-v2 v-model="purchaseEditor.data.materialId" @select="material => (purchaseEditor.data.material = material!)" />
+                <material-select-v2 v-model="purchaseEditor.data.materialId" :require-enabled-price="true" @select="material => purchaseEditor.data.material = material as Partial<MaterialDto>" />
                 <material-cell v-if="purchaseEditor.data.material" :material="purchaseEditor.data.material" :columns="1" border show-main show-others />
               </div>
+            </el-form-item>
+            <el-form-item label="物料价格" required>
+              <material-price-select
+                v-model="purchaseEditor.data.materialPriceId"
+                :material-id="purchaseEditor.data.materialId"
+                :disabled="!purchaseEditor.data.materialId || !!purchaseEditor.data.contract?.status && purchaseEditor.data.contract?.status === PurchaseOrderStatus.EFFECTIVE.name"
+                @select="price => purchaseEditor.data.materialPrice = price"
+              />
             </el-form-item>
             <el-form-item label="采购数量" required>
               <el-input v-model="purchaseEditor.data.purchaseQuantity" :min="0" :precision="2" placeholder="采购数量" type="number">
@@ -309,6 +311,7 @@ import PurchaseOrderStatus from '@/application/model/enums/PurchaseOrderStatus.t
 import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
 import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
 import MaterialSelectV2 from '@/application/view/support/select/MaterialSelectV2.vue';
+import MaterialPriceSelect from '@/application/view/support/select/MaterialPriceSelect.vue';
 import { computed, onMounted, ref, watch } from 'vue';
 import XEUtils from 'xe-utils/ctor';
 import StockSelectV2 from '@/application/view/support/select/StockSelectV2.vue';
@@ -323,6 +326,7 @@ import AppDictRender from '@/framework/component/AppDictRender.vue';
 import FactoryCell from '@/application/view/support/cell/FactoryCell.vue';
 import factoryApi from '@/application/api/factoryApi.ts';
 import MaterialRequestCategory from '@/application/model/enums/MaterialRequestCategory.ts';
+import type { MaterialDto } from '@/application/model/dto/MaterialDto.ts';
 
 const props = defineProps<{
   materialRequest: MaterialRequestDto;
@@ -504,6 +508,10 @@ const handleSave = async () => {
     Notifier.messageWarning('请选择采购物料');
     return;
   }
+  if (!purchaseEditor.data.materialPriceId) {
+    Notifier.messageWarning('请选择物料价格');
+    return;
+  }
   if (purchaseEditor.data.contract?.status === PurchaseOrderStatus.EFFECTIVE.name) {
     Notifier.messageWarning('该采购计划已关联生效合同，无法保存');
     return;
@@ -571,6 +579,8 @@ const initializePurchaseEdit = () => {
   purchaseEditor.edit({
     materialId: props.materialRequest.material?.id,
     material: props.materialRequest.material,
+    materialPriceId: undefined,
+    materialPrice: undefined,
     purchaseQuantity: XEUtils.divide(props.materialRequest.pendingQty || 0, props.materialRequest.material?.conversionRate || 1),
     remark: undefined,
   });

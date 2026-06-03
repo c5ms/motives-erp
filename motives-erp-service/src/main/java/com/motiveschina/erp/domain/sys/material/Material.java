@@ -121,15 +121,6 @@ public class Material extends AbstractDomainRoot {
     @Column(name = "color_en", length = 100)
     private String colorEn;
 
-    @Column(name = "price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal price = BigDecimal.ZERO;
-
-    @Column(name = "special_price")
-    private Boolean specialPrice = false;
-
-    @Column(name = "exclusive_price")
-    private Boolean exclusivePrice = false;
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_dev_order_id")
     private MaterialDevOrder materialDevOrder;

@@ -37,5 +37,8 @@ public class MaterialQuery {
 
     @Schema(description = "是否未绑定开发单")
     private Boolean unboundOnly;
+
+    @Schema(description = "是否要求有启用的价格")
+    private Boolean requireEnabledPrice;
 }
 

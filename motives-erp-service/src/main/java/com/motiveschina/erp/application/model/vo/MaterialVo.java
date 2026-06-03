@@ -120,6 +120,9 @@ public class MaterialVo {
     @Schema(description = "供应商名称")
     private String supplierName;
 
+    @Schema(description = "供应商简称")
+    private String supplierShortName;
+
     @Schema(description = "供应商代码")
     private String supplierCode;
 
@@ -131,6 +134,21 @@ public class MaterialVo {
 
     @Schema(description = "报关单位")
     private String customsUnit;
+
+    @Schema(description = "物料分类ID")
+    private Long typeId;
+
+    @Schema(description = "物料分类名称")
+    private String typeName;
+
+    @Schema(description = "物料分类路径")
+    private String typePath;
+
+    @Schema(description = "客户ID")
+    private Long customerId;
+
+    @Schema(description = "客户简称")
+    private String customerShortName;
 
 }
 

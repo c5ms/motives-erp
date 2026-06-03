@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.converter;
 
+import com.motiveschina.erp.application.converter.MaterialPriceConverter;
 import com.motiveschina.erp.application.model.dto.AvailableScheduleDto;
 import com.motiveschina.erp.application.model.dto.PurchaseScheduleDto;
 import com.motiveschina.erp.application.model.dto.PurchasePositionDto;
@@ -18,8 +19,8 @@ import java.util.Optional;
 public class PurchaseScheduleConverter {
 
     private final ModelMapper modelMapper;
-
     private final PurchaseScheduleRepository materialPurchaseScheduleRepository;
+    private final MaterialPriceConverter materialPriceConverter;
 
     public Optional<PurchaseScheduleDto> toDto(Long id) {
         if (id == null) {
@@ -42,6 +43,8 @@ public class PurchaseScheduleConverter {
 
         return modelMapper.map(purchaseSchedule, PurchaseScheduleDto.class)
             .setMaterial(Optional.ofNullable(purchaseSchedule.getMaterial()).map(this::toMaterialVo).orElse(null))
+            .setMaterialPriceId(purchaseSchedule.getMaterialPrice() != null ? purchaseSchedule.getMaterialPrice().getId() : null)
+            .setMaterialPrice(Optional.ofNullable(purchaseSchedule.getMaterialPrice()).map(materialPriceConverter::toVo).orElse(null))
             .setSupplier(Optional.ofNullable(purchaseSchedule.getSupplier()).map(s -> modelMapper.map(s, SupplierVo.class)).orElse(null))
             .setCustomer(Optional.ofNullable(purchaseSchedule.getCustomer()).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null))
             .setBulkOrderId(purchaseSchedule.getBulkOrder() != null ? purchaseSchedule.getBulkOrder().getId() : null)

@@ -37,9 +37,6 @@ export interface MaterialDto {
   customsAt?: string;
   color?: string;
   colorEn?: string;
-  price?: number;
-  specialPrice?: boolean;
-  exclusivePrice?: boolean;
   status?: string;
   materialDevOrderId?: number;
   materialDevOrderNo?: string;

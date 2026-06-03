@@ -5,6 +5,7 @@ import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.ContractAmount;
+import com.motiveschina.erp.domain.material.price.MaterialPrice;
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderEntry;
@@ -71,6 +72,10 @@ public class PurchaseSchedule extends AbstractDomainRoot {
     @JoinColumn(name = "material_id")
     private Material material;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "material_price_id")
+    private MaterialPrice materialPrice;
+
     @Column(name = "is_customer_specified", columnDefinition = "boolean default false")
     private Boolean isCustomerSpecified = false;
 
@@ -125,9 +130,12 @@ public class PurchaseSchedule extends AbstractDomainRoot {
         if (this.material != null) {
             this.supplier = material.getSupplier();
             this.isCustomerSpecified = this.request != null ? this.request.getIsCustomerSpecified() : material.getIsCustomerSpecified();
-            this.unitPrice = material.getPrice();
-            this.currency = material.getPurchaseCurrency();
             this.effectiveQty = NumberUtil.mul(this.purchaseQuantity, this.material.getConversionRate());
+        }
+
+        if (this.materialPrice != null) {
+            this.unitPrice = this.materialPrice.getPrice();
+            this.currency = this.materialPrice.getCurrency();
         }
 
         this.purchaseAmount = NumberUtil.mul(this.unitPrice, this.purchaseQuantity).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);

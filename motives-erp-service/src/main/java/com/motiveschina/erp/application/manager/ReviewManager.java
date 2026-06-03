@@ -48,6 +48,7 @@ public class ReviewManager {
         var handler = getHandler(entity).orElseThrow(() -> BusinessException.of("触发审批失败"));
 
         if(dingProperties.isAutoApprovePass()){
+            handler.start(entity);
             handler.agree(entity);
             return;
         }

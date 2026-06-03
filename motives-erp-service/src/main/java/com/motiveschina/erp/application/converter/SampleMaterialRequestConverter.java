@@ -63,8 +63,8 @@ public class SampleMaterialRequestConverter {
 
         Optional.ofNullable(entity.getMaterial())
             .ifPresent(material -> {
-                dto.setUnitPrice(material.getPrice());
-                dto.setCurrency(material.getPurchaseCurrency());
+                dto.setUnitPrice(entity.getUnitPrice());
+                dto.setCurrency(entity.getCurrency());
             });
 
         if (dto.getPurchaseQty() != null && dto.getDemandQty() != null) {

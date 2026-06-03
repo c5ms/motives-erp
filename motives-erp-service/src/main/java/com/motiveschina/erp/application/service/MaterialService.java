@@ -6,6 +6,8 @@ import com.motiveschina.erp.application.model.dto.MaterialDto;
 import com.motiveschina.erp.application.model.query.MaterialQuery;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
+import com.motiveschina.erp.domain.material.price.MaterialPrice;
+import com.motiveschina.erp.domain.material.price.MaterialPriceStatus;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
 import com.motiveschina.erp.domain.sys.material.MaterialStatus;
@@ -92,9 +94,6 @@ public class MaterialService {
         material.setRemark(dto.getRemark());
         material.setColor(dto.getColor());
         material.setColorEn(dto.getColorEn());
-        material.setPrice(dto.getPrice());
-        material.setSpecialPrice(dto.getSpecialPrice());
-        material.setExclusivePrice(dto.getExclusivePrice());
 
         material.setStatus(dto.getStatus());
 
@@ -154,12 +153,23 @@ public class MaterialService {
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get("status"), query.getStatus()))
             .and(Boolean.TRUE.equals(query.getUnboundOnly()), (root, q, b) -> b.isNull(root.get("materialDevOrder")))
             .and(!Boolean.TRUE.equals(query.getUnboundOnly()) && Objects.nonNull(query.getMaterialDevOrderId()), (root, q, b) -> b.equal(root.get("materialDevOrder").get("id"), query.getMaterialDevOrderId()))
+            .and(Boolean.TRUE.equals(query.getRequireEnabledPrice()), (root, q, b) -> {
+                var subQuery = q.subquery(Long.class);
+                var subRoot = subQuery.from(MaterialPrice.class);
+                subQuery.select(b.literal(1L))
+                    .where(
+                        b.equal(subRoot.get("material").get("id"), root.get("id")),
+                        b.equal(subRoot.get("status"), MaterialPriceStatus.ENABLED),
+                        b.or(b.isFalse(subRoot.get("disabled")), b.isNull(subRoot.get("disabled")))
+                    );
+                return b.exists(subQuery);
+            })
             .getSpec();
         return materialRepository.findAll(spec, pageable).map(materialConverter::toDto);
     }
 
     @Transactional(readOnly = true)
-    public Page<MaterialDto> search(String keyword, String category, Long supplierId, Long customerId, MaterialStatus status, Long materialDevOrderId, Boolean unboundOnly, Pageable pageable) {
+    public Page<MaterialDto> search(String keyword, String category, Long supplierId, Long customerId, MaterialStatus status, Long materialDevOrderId, Boolean unboundOnly, Boolean requireEnabledPrice, Pageable pageable) {
         var spec = Specifications.query(Material.class)
             .and((root, q, b) -> b.or(
                 b.like(root.get("supplierArticle"), "%" + keyword + "%"),
@@ -174,6 +184,17 @@ public class MaterialService {
             .and(Objects.isNull(status), (root, q, b) -> b.equal(root.get("status"), MaterialStatus.ENABLED))
             .and(Boolean.TRUE.equals(unboundOnly), (root, q, b) -> b.isNull(root.get("materialDevOrder")))
             .and(!Boolean.TRUE.equals(unboundOnly) && Objects.nonNull(materialDevOrderId), (root, q, b) -> b.equal(root.get("materialDevOrder").get("id"), materialDevOrderId))
+            .and(Boolean.TRUE.equals(requireEnabledPrice), (root, q, b) -> {
+                var subQuery = q.subquery(Long.class);
+                var subRoot = subQuery.from(MaterialPrice.class);
+                subQuery.select(b.literal(1L))
+                    .where(
+                        b.equal(subRoot.get("material").get("id"), root.get("id")),
+                        b.equal(subRoot.get("status"), MaterialPriceStatus.ENABLED),
+                        b.or(b.isFalse(subRoot.get("disabled")), b.isNull(subRoot.get("disabled")))
+                    );
+                return b.exists(subQuery);
+            })
             .getSpec();
         return materialRepository.findAll(spec, pageable).map(materialConverter::toDto);
     }

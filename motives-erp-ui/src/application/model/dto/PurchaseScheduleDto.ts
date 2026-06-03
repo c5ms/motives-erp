@@ -1,6 +1,7 @@
 import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { MaterialDto } from '@/application/model/dto/MaterialDto.ts';
+import type { MaterialPriceVo } from '@/application/model/vo/MaterialPriceVo';
 import type { PurchaseOrderDto } from '@/application/model/dto/PurchaseOrderDto.ts';
 import type { PurchasePositionDto } from '@/application/model/dto/PurchasePositionDto.ts';
 import type { PurchaseRequestDto } from '@/application/model/dto/PurchaseRequestDto.ts';
@@ -13,8 +14,10 @@ export interface PurchaseScheduleDto {
   bulkOrderId?: number;
   supplierId?: number;
   materialId?: number;
+  materialPriceId?: number;
   supplier?: Partial<SupplierDto>;
   material?: Partial<MaterialDto>;
+  materialPrice?: MaterialPriceVo;
   materialCategory?: string;
   isCustomerSpecified?: boolean;
   bulkOrder?: Partial<BulkOrderDto>;

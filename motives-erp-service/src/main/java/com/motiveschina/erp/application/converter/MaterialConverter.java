@@ -29,7 +29,13 @@ public class MaterialConverter {
         if (supplier != null) {
             vo.setSupplierId(supplier.getId());
             vo.setSupplierName(supplier.getName());
+            vo.setSupplierShortName(supplier.getShortName());
             vo.setSupplierCode(supplier.getCode());
+        }
+        var customer = material.getCustomer();
+        if (customer != null) {
+            vo.setCustomerId(customer.getId());
+            vo.setCustomerShortName(customer.getShortName());
         }
         return vo;
     }

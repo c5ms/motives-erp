@@ -89,6 +89,7 @@ const props = defineProps<{
   status?: string;
   materialDevOrderId?: number;
   unboundOnly?: boolean;
+  requireEnabledPrice?: boolean;
 }>();
 
 const emits = defineEmits<{
@@ -153,6 +154,7 @@ const queryMaterial = async (reset: boolean = false) => {
     materialGridParams.query.status = props.status || MaterialStatus.ENABLED.name;
     materialGridParams.query.materialDevOrderId = props.materialDevOrderId;
     materialGridParams.query.unboundOnly = props.unboundOnly;
+    materialGridParams.query.requireEnabledPrice = props.requireEnabledPrice;
     materialGrid.startLoading();
     const result = await materialApi.query(materialGridParams.query, materialGrid.pagination);
     materialGrid.updatePage(result);

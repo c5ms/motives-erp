@@ -142,9 +142,6 @@ public class MaterialRegisterOrderService {
             material.setPurchaseUnit(order.getPurchaseUnit());
             material.setBaseUnit(order.getBaseUnit());
             material.setInternalArticle(item.getInternalArticle());
-            material.setPrice(item.getPrice());
-            material.setSpecialPrice(item.getSpecialPrice());
-            material.setExclusivePrice(item.getExclusivePrice());
             material.enable();
             materialRepository.save(material);
             item.setMaterialId(material.getId());

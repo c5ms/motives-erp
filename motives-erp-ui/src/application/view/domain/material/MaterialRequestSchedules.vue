@@ -98,8 +98,33 @@
       <el-form :model="purchaseFormData" :disabled="isPurchaseLocked(purchaseFormData)" label-width="6em">
         <el-form-item label="采购物料" required>
           <div class="space-y-1 w-full">
-            <material-select-v2 v-model="purchaseFormData.materialId" @select="material => (selectedMaterial = material!)" />
+            <material-select-v2 v-model="purchaseFormData.materialId" @select="handleMaterialSelect" />
             <material-cell v-if="selectedMaterial" :material="selectedMaterial" :columns="1" border show-main />
+          </div>
+        </el-form-item>
+        <el-form-item label="物料价格" required>
+          <material-price-select
+            v-model="purchaseFormData.materialPriceId"
+            :material-id="purchaseFormData.materialId"
+            :disabled="!purchaseFormData.materialId || isPurchaseLocked(purchaseFormData)"
+            @select="price => (selectedMaterialPrice = price || null)"
+          />
+        </el-form-item>
+        <el-form-item v-if="selectedMaterialPrice" label="价格详情">
+          <div class="bg-gray-50 rounded p-2 space-y-1">
+            <div v-if="selectedMaterialPrice?.disabled === true" class="text-xs text-orange-500 mb-1">
+              ⚠️ 当前价格已禁用，仅可修改数量。如需更换价格请选择启用的价格。
+            </div>
+            <div class="text-sm">
+              <span class="text-gray-500">类型：</span>
+              <span class="font-semibold">{{ getPriceTypeLabel(selectedMaterialPrice?.priceType!) }}</span>
+              <span v-if="selectedMaterialPrice?.priceType === 'EXCLUSIVE' && selectedMaterialPrice?.customer?.shortName" class="text-gray-500 ml-1">(客户: {{ selectedMaterialPrice?.customer?.shortName }})</span>
+              <el-tag v-if="selectedMaterialPrice?.disabled === true" type="warning" size="small" class="ml-1">已禁用</el-tag>
+            </div>
+            <div class="text-sm">
+              <span class="text-gray-500">金额：</span>
+              <span :class="selectedMaterialPrice?.disabled === true ? 'text-gray-400' : 'text-green-600'" class="font-semibold">{{ selectedMaterialPrice?.price }} {{ BizDictionary.Currency.findLabel(selectedMaterialPrice?.currency!) }}</span>
+            </div>
           </div>
         </el-form-item>
         <el-form-item label="采购数量" required>
@@ -185,9 +210,12 @@ import { SystemPages } from '@/application/common/SystemPages';
 import Notifier from '@/framework/util/Notifier.ts';
 import PurchaseOrderStatus from '@/application/model/enums/PurchaseOrderStatus.ts';
 import MaterialSelectV2 from '@/application/view/support/select/MaterialSelectV2.vue';
+import MaterialPriceSelect from '@/application/view/support/select/MaterialPriceSelect.vue';
 import StockSelectV2 from '@/application/view/support/select/StockSelectV2.vue';
 import MaterialCell from '@/application/view/support/cell/MaterialCell.vue';
 import XEUtils from 'xe-utils/ctor';
+import type { MaterialPriceDto } from '@/application/model/dto/MaterialPriceDto';
+import { MaterialPriceTypeLabels } from '@/application/model/enums/MaterialPriceType';
 
 interface UnifiedScheduleRow {
   key: string;
@@ -227,6 +255,7 @@ const purchaseDialogVisible = ref(false);
 const purchaseSaving = ref(false);
 const purchaseFormData = ref<Partial<PurchaseScheduleDto>>({});
 const selectedMaterial = ref<MaterialDto | null>(null);
+const selectedMaterialPrice = ref<MaterialPriceDto | null>(null);
 const transferDialogVisible = ref(false);
 const transferSaving = ref(false);
 const transferFormData = ref<Partial<MaterialTransferScheduleDto>>({});
@@ -234,6 +263,10 @@ const selectedStock = ref<StockDto | null>(null);
 
 const formatMoney = (amount: number, currency?: string) => {
   return utils.formatter.money(amount, { currency: currency || 'CNY' });
+};
+
+const getPriceTypeLabel = (type: string) => {
+  return MaterialPriceTypeLabels[type as keyof typeof MaterialPriceTypeLabels] || type;
 };
 
 const mergedRows = computed<UnifiedScheduleRow[]>(() => {
@@ -347,11 +380,20 @@ const handleOpenPurchaseDialog = () => {
   purchaseFormData.value = {
     materialId: props.materialRequest.material?.id,
     material: props.materialRequest.material,
+    materialPriceId: undefined,
     purchaseQuantity: XEUtils.divide(props.materialRequest.pendingQty || 0, props.materialRequest.material?.conversionRate || 1),
     remark: undefined,
   };
   selectedMaterial.value = props.materialRequest.material || null;
+  selectedMaterialPrice.value = null;
   purchaseDialogVisible.value = true;
+};
+
+const handleMaterialSelect = (material: MaterialDto | null) => {
+  selectedMaterial.value = material;
+  purchaseFormData.value.materialId = material?.id;
+  purchaseFormData.value.materialPriceId = undefined;
+  selectedMaterialPrice.value = null;
 };
 
 const handleOpenTransferDialog = async () => {
@@ -369,6 +411,7 @@ const handleOpenTransferDialog = async () => {
 const handleEditPurchase = (schedule: PurchaseScheduleDto) => {
   purchaseFormData.value = { ...schedule };
   selectedMaterial.value = schedule.material || null;
+  selectedMaterialPrice.value = schedule.materialPrice || null;
   purchaseDialogVisible.value = true;
 };
 
@@ -391,12 +434,28 @@ const handleSavePurchase = async () => {
     Notifier.messageWarning('请选择采购物料');
     return;
   }
+  if (!purchaseFormData.value.materialPriceId) {
+    Notifier.messageWarning('请选择物料价格');
+    return;
+  }
   if (isPurchaseLocked(purchaseFormData.value as PurchaseScheduleDto)) {
     Notifier.messageWarning('该采购计划已关联生效合同，无法保存');
     return;
   }
   if (!purchaseFormData.value.id && (!purchaseFormData.value.purchaseQuantity || purchaseFormData.value.purchaseQuantity <= 0)) {
     Notifier.messageWarning('请填写采购数量');
+    return;
+  }
+
+  if (purchaseFormData.value.id) {
+    const currentSchedule = schedules.value.find(s => s.id === purchaseFormData.value.id);
+    const originalPriceId = currentSchedule?.materialPriceId;
+    if (purchaseFormData.value.materialPriceId !== originalPriceId && selectedMaterialPrice.value?.disabled === true) {
+      Notifier.messageWarning('不能选择已禁用的价格，请选择其他启用的价格');
+      return;
+    }
+  } else if (selectedMaterialPrice.value?.disabled === true) {
+    Notifier.messageWarning('不能选择已禁用的价格，请选择其他启用的价格');
     return;
   }
 

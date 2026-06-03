@@ -8,6 +8,7 @@ import CompanyMgr from "@/application/view/manager/CompanyMgr.vue";
 import SupplierMgr from "@/application/view/manager/SupplierMgr.vue";
 import CustomerMgr from "@/application/view/manager/CustomerMgr.vue";
 import MaterialMgr from "@/application/view/manager/MaterialMgr.vue";
+import MaterialPriceMgr from "@/application/view/manager/MaterialPriceMgr.vue";
 import ClauseMgr from "@/application/view/manager/ClauseMgr.vue";
 import BizDictMgr from "@/application/view/manager/BizDictMgr.vue";
 import StyleMgr from "@/application/view/manager/StyleMgr.vue";
@@ -24,6 +25,7 @@ import ProductionScheduleMgr from "@/application/view/manager/ProductionSchedule
 import SysFileMgr from "@/application/view/manager/SysFileMgr.vue";
 import PurchaseSettlementMgr from "@/application/view/manager/PurchaseSettlementMgr.vue";
 import LogisticsSettlementMgr from "@/application/view/manager/LogisticsSettlementMgr.vue";
+import TariffSettlementMgr from "@/application/view/manager/TariffSettlementMgr.vue";
 import NotFound from "@/application/page/NotFound.vue";
 import ProductionContractMgr from "@/application/view/manager/ProductionContractMgr.vue";
 import ProductionReportMgr from "@/application/view/manager/ProductionReportMgr.vue";
@@ -127,6 +129,7 @@ export default createApplication({
       children: [
         {label: "物料分类", name: SystemPages.MaterialTypeMgr, component: MaterialTypeMgr},
         {label: "物料档案", name: SystemPages.MaterialMgr, component: MaterialMgr},
+        {label: "物料价格", name: SystemPages.MaterialPriceMgr, component: MaterialPriceMgr},
         {label: "物料登记", name: SystemPages.MaterialRegisterOrderMgr, component: MaterialRegisterOrderMgr},
         {label: "物料开发单", name: SystemPages.MaterialDevOrderMgr, component: MaterialDevOrderMgr}
       ]
@@ -201,6 +204,7 @@ export default createApplication({
         {label: "采购费结算", name: SystemPages.PurchaseSettlementMgr, component: PurchaseSettlementMgr},
         {label: "加工费结算", name: SystemPages.ProductionSettlementMgr, component: ProductionSettlementMgr},
         {label: "物流结算", name: SystemPages.LogisticsSettlementMgr, component: LogisticsSettlementMgr},
+        {label: "关税结算", name: SystemPages.TariffSettlementMgr, component: TariffSettlementMgr},
         {label: "物料台账", name: SystemPages.MaterialInboundLedgerMgr, component: MaterialInboundLedgerMgr},
         {label: "跨公司台账", name: SystemPages.MaterialIntercompanyLedgerMgr, component: MaterialIntercompanyLedgerMgr},
         {label: "走货成本单", name: SystemPages.BulkCostMgr, component: BulkCostMgr},
