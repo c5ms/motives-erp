@@ -85,6 +85,18 @@ const shipmentOrderApi = {
   listBulkShipments(shipmentOrderId: number) {
     return client.get<BulkShipmentDto[]>(`shipmentOrder.listBulkShipments?shipmentOrderId=${shipmentOrderId}`);
   },
+
+  listAvailableBulkShipments(shipmentOrderId: number) {
+    return client.get<BulkShipmentDto[]>(`shipmentOrder.listAvailableBulkShipments?shipmentOrderId=${shipmentOrderId}`);
+  },
+
+  addBulkShipments(shipmentOrderId: number, bulkIds: number[]) {
+    return client.post<ShipmentOrderDto>(`shipmentOrder.addBulkShipments?shipmentOrderId=${shipmentOrderId}`, bulkIds);
+  },
+
+  removeBulkShipment(shipmentOrderId: number, bulkId: number) {
+    return client.post<ShipmentOrderDto>(`shipmentOrder.removeBulkShipment?shipmentOrderId=${shipmentOrderId}&bulkId=${bulkId}`);
+  },
 };
 
 export default shipmentOrderApi;

@@ -17,6 +17,7 @@ public class ShipmentOrderAction implements Action {
     private Allow revoke = Allow.deny();
     private Allow editGoods = Allow.deny();
     private Allow editFees = Allow.deny();
+    private Allow editBulks = Allow.deny();
     private Allow createBooking = Allow.deny();
     private Allow createExportOrder = Allow.deny();
 

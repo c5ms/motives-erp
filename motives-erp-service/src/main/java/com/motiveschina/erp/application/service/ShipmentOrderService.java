@@ -37,6 +37,7 @@ import com.motiveschina.erp.domain.purchase.schedule.PurchaseSchedule;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleRepository;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipmentStatus;
 import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrder;
@@ -476,7 +477,14 @@ public class ShipmentOrderService {
         }
         materialShipmentRepository.saveAll(materialShipments);
 
-        // 5. 同步更新出货单的出口进展
+        // 5. 关联成衣走货计划到出口单
+        var bulkShipments = bulkShipmentRepository.findByShipmentOrderId(shipmentOrderId);
+        for (var bulk : bulkShipments) {
+            bulk.setExportOrderId(saved.getId());
+        }
+        bulkShipmentRepository.saveAll(bulkShipments);
+
+        // 6. 同步更新出货单的出口进展
         shipmentOrder.updateExportProgress(ExportProgress.PROCESSING);
         shipmentOrderRepository.save(shipmentOrder);
 
@@ -590,5 +598,46 @@ public class ShipmentOrderService {
     public List<BulkShipmentDto> listBulkShipments(Long shipmentOrderId) {
         var bulks = bulkShipmentRepository.findByShipmentOrderId(shipmentOrderId);
         return bulks.stream().map(bulkShipmentConverter::toDto).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<BulkShipmentDto> listAvailableBulkShipments(Long shipmentOrderId) {
+        var order = shipmentOrderRepository.require(shipmentOrderId);
+        AssertionUtils.must(order.getGoodType() == GoodType.BULK, "只有大货类型出货单可添加走货计划");
+        AssertionUtils.must(order.getFinalCustomer() != null, "出货单最终客户不能为空");
+        AssertionUtils.must(order.getShipmentDate() != null, "出货单出货日期不能为空");
+        var bulks = bulkShipmentRepository.findAvailableForShipmentOrder(order.getFinalCustomer().getId(), order.getShipmentDate());
+        return bulks.stream().map(bulkShipmentConverter::toDto).toList();
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public ShipmentOrderDto addBulkShipments(Long shipmentOrderId, List<Long> bulkIds) {
+        var order = shipmentOrderRepository.require(shipmentOrderId);
+        AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.PROCESSING, "只有出货中状态可添加走货计划");
+        AssertionUtils.must(order.getGoodType() == GoodType.BULK, "只有大货类型出货单可添加走货计划");
+        AssertionUtils.must(order.getFinalCustomer() != null, "出货单最终客户不能为空");
+        AssertionUtils.must(order.getShipmentDate() != null, "出货单出货日期不能为空");
+        var bulks = bulkShipmentRepository.findAllById(bulkIds);
+        for (var bulk : bulks) {
+            AssertionUtils.must(bulk.getStatus() == BulkShipmentStatus.EFFECTIVE, "只能选择已确认状态的走货计划");
+            AssertionUtils.must(bulk.getShipmentOrderId() == null, "只能选择未绑定出货单的走货计划");
+            AssertionUtils.must(bulk.getCustomer().getId().equals(order.getFinalCustomer().getId()), "走货计划客户与出货单最终客户不匹配");
+            AssertionUtils.must(bulk.getShipDate().equals(order.getShipmentDate()), "走货计划走货日期与出货单出货日期不匹配");
+            bulk.setShipmentOrderId(shipmentOrderId);
+        }
+        bulkShipmentRepository.saveAll(bulks);
+        return shipmentOrderConverter.toDto(order);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public ShipmentOrderDto removeBulkShipment(Long shipmentOrderId, Long bulkId) {
+        var order = shipmentOrderRepository.require(shipmentOrderId);
+        AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.PROCESSING, "只有出货中状态可移除走货计划");
+        var bulk = bulkShipmentRepository.require(bulkId);
+        AssertionUtils.must(bulk.getShipmentOrderId() != null && bulk.getShipmentOrderId().equals(shipmentOrderId), "走货计划不属于当前出货单");
+        AssertionUtils.must(bulk.getExportOrderId() == null, "已创建出口单的走货计划不能移除，请先在出口单中移除");
+        bulk.setShipmentOrderId(null);
+        bulkShipmentRepository.save(bulk);
+        return shipmentOrderConverter.toDto(order);
     }
 }

@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.actions;
 
 import com.motiveschina.erp.domain.core.model.BusinessMode;
 import com.motiveschina.erp.domain.core.model.ExportProgress;
+import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderStatus;
 import com.motiveschina.erp.framework.core.action.AbstractActionChecker;
@@ -21,6 +22,8 @@ public class ShipmentOrderActionChecker extends AbstractActionChecker<ShipmentOr
         boolean hasBooking = shipmentOrder.getBooking() != null;
         boolean canCreateExportOrder = isProcessing && shipmentOrder.getExportProgress() == ExportProgress.NONE;
         boolean canEditGoods = shipmentOrder.canEditGoods();
+        boolean isBulk = shipmentOrder.getGoodType() == GoodType.BULK;
+        boolean canEditBulks = isProcessing && isBulk;
 
         return new ShipmentOrderAction()
             .setEdit(Allow.allowWhen(isProcessing, "只有出货中可编辑"))
@@ -29,6 +32,7 @@ public class ShipmentOrderActionChecker extends AbstractActionChecker<ShipmentOr
             .setRevoke(Allow.allowWhen(canRevoke, "只有已完成可撤销"))
             .setEditGoods(Allow.allowWhen(canEditGoods, "只有出货中且订舱未完成可编辑货物明细"))
             .setEditFees(Allow.allowWhen(isProcessing, "只有出货中可编辑费用"))
+            .setEditBulks(Allow.allowWhen(canEditBulks, "只有出货中的大货类型出货单可编辑走货计划"))
             .setCreateBooking(Allow.allowWhen(isProcessing && !hasBooking, "只有出货中且未关联订舱单可创建订舱委托"))
             .setCreateExportOrder(Allow.allowWhen(canCreateExportOrder, "只有出货中且未报关可创建出口单"));
     }

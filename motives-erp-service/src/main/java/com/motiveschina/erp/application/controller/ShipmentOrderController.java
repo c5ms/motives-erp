@@ -135,4 +135,24 @@ public class ShipmentOrderController {
     public List<BulkShipmentDto> listBulkShipments(@Parameter(description = "出货单ID") @RequestParam Long shipmentOrderId) {
         return shipmentOrderService.listBulkShipments(shipmentOrderId);
     }
+
+    @Operation(summary = "查询可添加的走货计划列表")
+    @GetMapping("shipmentOrder.listAvailableBulkShipments")
+    public List<BulkShipmentDto> listAvailableBulkShipments(@Parameter(description = "出货单ID") @RequestParam Long shipmentOrderId) {
+        return shipmentOrderService.listAvailableBulkShipments(shipmentOrderId);
+    }
+
+    @Operation(summary = "批量添加走货计划")
+    @PostMapping("shipmentOrder.addBulkShipments")
+    public ShipmentOrderDto addBulkShipments(@Parameter(description = "出货单ID") @RequestParam Long shipmentOrderId,
+                                              @RequestBody List<Long> bulkIds) {
+        return shipmentOrderService.addBulkShipments(shipmentOrderId, bulkIds);
+    }
+
+    @Operation(summary = "移除走货计划")
+    @PostMapping("shipmentOrder.removeBulkShipment")
+    public ShipmentOrderDto removeBulkShipment(@Parameter(description = "出货单ID") @RequestParam Long shipmentOrderId,
+                                                @Parameter(description = "走货计划ID") @RequestParam Long bulkId) {
+        return shipmentOrderService.removeBulkShipment(shipmentOrderId, bulkId);
+    }
 }

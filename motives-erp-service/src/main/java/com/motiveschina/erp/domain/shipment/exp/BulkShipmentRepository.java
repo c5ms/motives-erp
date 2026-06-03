@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Repository
@@ -17,6 +18,14 @@ public interface BulkShipmentRepository extends DomainRepository<BulkShipment, L
     List<BulkShipment> findByLogisticsAcceptanceId(Long logisticsAcceptanceId);
 
     List<BulkShipment> findByShipmentOrderId(Long shipmentOrderId);
+
+    // 规则：可用于出货单的走货计划：同客户、同走货日期、已确认、未绑定出货单
+    @Query("SELECT s FROM BulkShipment s " +
+        "WHERE s.customer.id = :customerId " +
+        "AND s.shipDate = :shipDate " +
+        "AND s.status = 'EFFECTIVE' " +
+        "AND s.shipmentOrderId IS NULL")
+    List<BulkShipment> findAvailableForShipmentOrder(@Param("customerId") Long customerId, @Param("shipDate") LocalDate shipDate);
 
     // 找可用于出口单的走货计划：同客户、未提出口单、已确认
     @Query("SELECT s FROM BulkShipment s " +

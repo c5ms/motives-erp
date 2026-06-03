@@ -124,7 +124,7 @@
 
       <shipment-order-materials v-if="detail.data?.id && detail.data?.goodType === 'MATERIAL'" :order="detail.data" :order-id="detail.data.id" @updated="(dto: ShipmentOrderDto) => detail.merge(dto)" />
 
-      <shipment-order-bulks v-if="detail.data?.id && detail.data?.goodType === 'BULK'" :order-id="detail.data.id" />
+      <shipment-order-bulks v-if="detail.data?.id && detail.data?.goodType === 'BULK'" :order-id="detail.data.id" :order="detail.data" :can-edit="canEditBulks" @updated="(dto: ShipmentOrderDto) => detail.merge(dto)" />
     </div>
 
     <create-booking-dialog ref="createBookingDialogRef" :shipment-order-id="detail.data?.id" :shipment-order="detail.data" @success="handleCreateBookingSuccess" />
@@ -172,6 +172,7 @@ const canEdit = computed(() => !!detail.data?.$action?.edit);
 const canDelete = computed(() => !!detail.data?.$action?.delete);
 const canRevoke = computed(() => !!detail.data?.$action?.revoke);
 const canEditGoods = computed(() => !!detail.data?.$action?.editGoods);
+const canEditBulks = computed(() => !!detail.data?.$action?.editBulks);
 const canComplete = computed(() => !!detail.data?.$action?.complete);
 const canCreateBooking = computed(() => !!detail.data?.$action?.createBooking);
 const canCreateExportOrder = computed(() => !!detail.data?.$action?.createExportOrder);
