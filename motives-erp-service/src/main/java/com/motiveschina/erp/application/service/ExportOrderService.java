@@ -350,6 +350,7 @@ public class ExportOrderService {
             if (cmd.getId() == null) continue;
             var shipment = materialShipmentRepository.findById(cmd.getId()).orElse(null);
             if (shipment == null) continue;
+            shipment.setItemNo(cmd.getItemNo());
             shipment.setExportQuantity(cmd.getExportQuantity());
             shipment.setBrand(cmd.getBrand());
             shipment.setInlandOrigin(cmd.getInlandOrigin());
@@ -483,6 +484,6 @@ public class ExportOrderService {
 
         var filename = "出口单据_" + (exportOrder.getNo() != null ? exportOrder.getNo().toString() : orderId) + ".xlsx";
 
-        return Download.of(filename, os -> workbook.write(os));
+        return Download.of(filename, workbook::write);
     }
 }

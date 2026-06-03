@@ -62,6 +62,11 @@
           <span>{{ row.item.exportQuantity ?? '-' }}</span>
         </template>
       </el-table-column>
+      <el-table-column label="项号" prop="item.itemNo" width="80" align="center">
+        <template #default="{ row }">
+          <rich-cell-editor v-model="row.item.itemNo" :is-editing="row.isEditing && canEdit" type="number" @change="markChanged(row)" />
+        </template>
+      </el-table-column>
       <el-table-column label="品牌" prop="item.brand" width="120" show-overflow-tooltip>
         <template #default="{ row }">
           <rich-cell-editor v-model="row.item.brand" :is-editing="row.isEditing && canEdit" type="text" @change="markChanged(row)" />
@@ -184,6 +189,7 @@ async function handleSave() {
     loading.startLoading();
     const commands = editableItems.map((row) => ({
       id: row.item.id!,
+      itemNo: row.item.itemNo,
       brand: row.item.brand,
       inlandOrigin: row.item.inlandOrigin,
       hsCode: row.item.hsCode,
