@@ -14,7 +14,6 @@ import com.motiveschina.erp.application.service.support.ShipmentFeeAllocator;
 import com.motiveschina.erp.domain.core.model.BusinessMode;
 import com.motiveschina.erp.domain.core.model.ExportProgress;
 import com.motiveschina.erp.domain.core.model.GoodType;
-import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialReceiptRepository;
 import com.motiveschina.erp.domain.shipment.exp.*;
@@ -34,7 +33,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -350,16 +348,36 @@ public class ExportOrderService {
             if (cmd.getId() == null) continue;
             var shipment = materialShipmentRepository.findById(cmd.getId()).orElse(null);
             if (shipment == null) continue;
-            shipment.setItemNo(cmd.getItemNo());
-            shipment.setExportQuantity(cmd.getExportQuantity());
-            shipment.setBrand(cmd.getBrand());
-            shipment.setInlandOrigin(cmd.getInlandOrigin());
-            shipment.setHsCode(cmd.getHsCode());
-            shipment.setTotalGrossWeight(cmd.getTotalGrossWeight());
-            shipment.setTotalNetWeight(cmd.getTotalNetWeight());
-            shipment.setTotalVolume(cmd.getTotalVolume());
-            shipment.setTotalPackages(cmd.getTotalPackages());
-            shipment.setPackagingMethod(cmd.getPackagingMethod());
+            if (cmd.getItemNo() != null) {
+                shipment.setItemNo(cmd.getItemNo());
+            }
+            if (cmd.getExportQuantity() != null) {
+                shipment.setExportQuantity(cmd.getExportQuantity());
+            }
+            if (cmd.getBrand() != null) {
+                shipment.setBrand(cmd.getBrand());
+            }
+            if (cmd.getInlandOrigin() != null) {
+                shipment.setInlandOrigin(cmd.getInlandOrigin());
+            }
+            if (cmd.getHsCode() != null) {
+                shipment.setHsCode(cmd.getHsCode());
+            }
+            if (cmd.getTotalGrossWeight() != null) {
+                shipment.setTotalGrossWeight(cmd.getTotalGrossWeight());
+            }
+            if (cmd.getTotalNetWeight() != null) {
+                shipment.setTotalNetWeight(cmd.getTotalNetWeight());
+            }
+            if (cmd.getTotalVolume() != null) {
+                shipment.setTotalVolume(cmd.getTotalVolume());
+            }
+            if (cmd.getTotalPackages() != null) {
+                shipment.setTotalPackages(cmd.getTotalPackages());
+            }
+            if (cmd.getPackagingMethod() != null) {
+                shipment.setPackagingMethod(cmd.getPackagingMethod());
+            }
             materialShipmentRepository.save(shipment);
         }
     }

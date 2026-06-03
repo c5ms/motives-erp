@@ -9,45 +9,20 @@ import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.model.command.AddMaterialFromContractCommand;
 import com.motiveschina.erp.application.model.command.CreateExportOrderFromShipmentOrderCommand;
 import com.motiveschina.erp.application.model.command.UpdateMaterialShipmentCommand;
-import com.motiveschina.erp.application.model.dto.ExportOrderDto;
-import com.motiveschina.erp.application.model.dto.MaterialShipmentDto;
-import com.motiveschina.erp.application.model.dto.ShipmentOrderDto;
-import com.motiveschina.erp.application.model.dto.MaterialPackingDto;
-import com.motiveschina.erp.application.model.dto.MaterialReceiptDto;
+import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.ShipmentOrderQuery;
-import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
-import com.motiveschina.erp.domain.core.model.BuyerType;
-import com.motiveschina.erp.domain.core.model.BusinessMode;
-import com.motiveschina.erp.domain.core.model.ConsigneeType;
-import com.motiveschina.erp.domain.core.model.ExportProgress;
-import com.motiveschina.erp.domain.core.model.GoodType;
-import com.motiveschina.erp.domain.core.model.MaterialBatchStatus;
-import com.motiveschina.erp.domain.material.receive.MaterialBatch;
-import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
-import com.motiveschina.erp.domain.material.receive.MaterialReceiptRepository;
-import com.motiveschina.erp.domain.material.receive.MaterialReceiptStatus;
-import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
-import com.motiveschina.erp.domain.purchase.order.PurchaseOrderEntry;
+import com.motiveschina.erp.domain.core.model.*;
+import com.motiveschina.erp.domain.material.receive.*;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderEntryRepository;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderStatus;
-import com.motiveschina.erp.domain.purchase.schedule.PurchaseSchedule;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleRepository;
-import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
+import com.motiveschina.erp.domain.shipment.exp.*;
+import com.motiveschina.erp.domain.shipment.logistics.*;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
-import com.motiveschina.erp.domain.shipment.exp.ExportOrder;
-import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
-import com.motiveschina.erp.domain.shipment.exp.ExportOrderStatus;
-import com.motiveschina.erp.domain.shipment.exp.MaterialShipmentRepository;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
-import com.motiveschina.erp.domain.shipment.logistics.MaterialPacking;
-import com.motiveschina.erp.domain.shipment.logistics.MaterialPackingRepository;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderRepository;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderStatus;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
-import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -59,7 +34,6 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -185,18 +159,13 @@ public class ShipmentOrderService {
     }
 
     private BusinessModeConfig resolveBusinessModeConfig(BusinessMode businessMode) {
-        switch (businessMode) {
-            case MATERIAL_EXPORT_FOR_PRODUCTION:
-                return new BusinessModeConfig(GoodType.MATERIAL, BuyerType.COMPANY, ConsigneeType.FACTORY);
-            case MATERIAL_EXPORT_FOR_SALE:
-                return new BusinessModeConfig(GoodType.MATERIAL, BuyerType.CUSTOMER, ConsigneeType.CUSTOMER);
-            case OVERSEAS_BULK_DELIVERY:
-                return new BusinessModeConfig(GoodType.BULK, BuyerType.CUSTOMER, ConsigneeType.CUSTOMER);
-            case DOMESTIC_BULK_EXPORT:
-                return new BusinessModeConfig(GoodType.BULK, BuyerType.COMPANY, ConsigneeType.CUSTOMER);
-            default:
-                throw new IllegalArgumentException("未知的出货类型: " + businessMode);
-        }
+        return switch (businessMode) {
+            case MATERIAL_EXPORT_FOR_PRODUCTION -> new BusinessModeConfig(GoodType.MATERIAL, BuyerType.COMPANY, ConsigneeType.FACTORY);
+            case MATERIAL_EXPORT_FOR_SALE -> new BusinessModeConfig(GoodType.MATERIAL, BuyerType.CUSTOMER, ConsigneeType.CUSTOMER);
+            case OVERSEAS_BULK_DELIVERY -> new BusinessModeConfig(GoodType.BULK, BuyerType.CUSTOMER, ConsigneeType.CUSTOMER);
+            case DOMESTIC_BULK_EXPORT -> new BusinessModeConfig(GoodType.BULK, BuyerType.COMPANY, ConsigneeType.CUSTOMER);
+            default -> throw new IllegalArgumentException("未知的出货类型: " + businessMode);
+        };
     }
 
     private record BusinessModeConfig(GoodType goodType, BuyerType buyerType, ConsigneeType consigneeType) {}
@@ -261,7 +230,7 @@ public class ShipmentOrderService {
         for (var exportOrder : exportOrders) {
             var materialShipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId());
             materialBatchRepository.saveAll(materialShipments.stream()
-                .map(ms -> ms.getMaterialBatch())
+                .map(MaterialShipment::getMaterialBatch)
                 .filter(Objects::nonNull)
                 .toList());
         }
@@ -367,6 +336,9 @@ public class ShipmentOrderService {
     public MaterialShipmentDto updateMaterialExports(UpdateMaterialShipmentCommand command) {
         var shipment = materialShipmentRepository.require(command.getId());
 
+        if (command.getItemNo() != null) {
+            shipment.setItemNo(command.getItemNo());
+        }
         if (command.getExportQuantity() != null) {
             var entry = shipment.getMaterialBatch() != null ? shipment.getMaterialBatch().getPurchaseOrderEntry() : null;
             if (entry != null) {
@@ -463,7 +435,7 @@ public class ShipmentOrderService {
 
         // 3. 按采购合同分组
         var groupedByContract = unreceivedShipments.stream()
-            .collect(java.util.stream.Collectors.groupingBy(ms -> ms.getPurchaseOrder()));
+            .collect(java.util.stream.Collectors.groupingBy(MaterialShipment::getPurchaseOrder));
 
         // 4. 为每个合同创建一个收料单
         var createdReceipts = new java.util.ArrayList<MaterialReceiptDto>();
