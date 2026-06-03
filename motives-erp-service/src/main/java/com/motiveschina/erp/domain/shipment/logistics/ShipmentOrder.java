@@ -7,6 +7,7 @@ import com.motiveschina.erp.domain.core.model.ConsigneeType;
 import com.motiveschina.erp.domain.core.model.ExportProgress;
 import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.core.model.Incoterms;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.company.Company;
@@ -16,9 +17,12 @@ import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.stream.Collectors;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
+import org.apache.commons.lang3.StringUtils;
 
 /**
  * 出运单
@@ -235,6 +239,18 @@ public class ShipmentOrder extends AbstractDomainRoot {
     // 规则：更新出口进展
     public void updateExportProgress(ExportProgress exportProgress) {
         this.exportProgress = exportProgress;
+    }
+
+    // 规则：成衣出货时，从走货计划汇总发票号（用/分隔）
+    public void updateInvoiceNoFromBulkShipments(List<BulkShipment> bulkShipments) {
+        if (this.goodType != GoodType.BULK) {
+            return; // 物料出货保持手动输入
+        }
+        this.invoiceNo = bulkShipments.stream()
+            .map(BulkShipment::getInvoiceNo)
+            .filter(StringUtils::isNotBlank)
+            .distinct()
+            .collect(Collectors.joining("/"));
     }
 
     @PrePersist

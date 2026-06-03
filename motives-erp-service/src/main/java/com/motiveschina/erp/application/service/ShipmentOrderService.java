@@ -625,8 +625,14 @@ public class ShipmentOrderService {
             AssertionUtils.must(bulk.getShipDate().equals(order.getShipmentDate()), "走货计划走货日期与出货单出货日期不匹配");
             bulk.setShipmentOrderId(shipmentOrderId);
         }
-        bulkShipmentRepository.saveAll(bulks);
-        return shipmentOrderConverter.toDto(order);
+bulkShipmentRepository.saveAll(bulks);
+
+// 规则：添加走货计划后，汇总发票号
+var allBulks = bulkShipmentRepository.findByShipmentOrderId(shipmentOrderId);
+order.updateInvoiceNoFromBulkShipments(allBulks);
+shipmentOrderRepository.save(order);
+
+return shipmentOrderConverter.toDto(order);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -636,8 +642,14 @@ public class ShipmentOrderService {
         var bulk = bulkShipmentRepository.require(bulkId);
         AssertionUtils.must(bulk.getShipmentOrderId() != null && bulk.getShipmentOrderId().equals(shipmentOrderId), "走货计划不属于当前出货单");
         AssertionUtils.must(bulk.getExportOrderId() == null, "已创建出口单的走货计划不能移除，请先在出口单中移除");
-        bulk.setShipmentOrderId(null);
-        bulkShipmentRepository.save(bulk);
-        return shipmentOrderConverter.toDto(order);
+bulk.setShipmentOrderId(null);
+bulkShipmentRepository.save(bulk);
+
+// 规则：移除走货计划后，重新汇总发票号
+var allBulks = bulkShipmentRepository.findByShipmentOrderId(shipmentOrderId);
+order.updateInvoiceNoFromBulkShipments(allBulks);
+shipmentOrderRepository.save(order);
+
+return shipmentOrderConverter.toDto(order);
     }
 }

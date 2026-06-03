@@ -120,6 +120,41 @@
         </el-descriptions>
       </app-panel>
 
+      <app-panel v-if="detail.data?.exportOrderVo" title="关联出口单信息">
+        <el-descriptions :column="12" border label-width="8em" direction="vertical">
+          <el-descriptions-item label="委托编号">
+            {{ detail.data.exportOrderVo.no ?? '-' }}
+          </el-descriptions-item>
+          <el-descriptions-item label="出口状态">
+            <app-dict-render :dictionary="SysDictionary.ExportOrderStatus" :value="detail.data.exportOrderVo.status" />
+          </el-descriptions-item>
+          <el-descriptions-item label="货物类型">
+            <app-dict-render :dictionary="SysDictionary.DeliveryType" :value="detail.data.exportOrderVo.goodType" />
+          </el-descriptions-item>
+          <el-descriptions-item label="船期">
+            {{ detail.data.exportOrderVo.shipDate ?? '-' }}
+          </el-descriptions-item>
+          <el-descriptions-item label="相关发票" :span="2">
+            {{ detail.data.exportOrderVo.invoiceNos?.join('/') ?? '-' }}
+          </el-descriptions-item>
+          <el-descriptions-item label="总毛重">
+            {{ detail.data.exportOrderVo.totalGrossWeight ? utils.formatter.number(detail.data.exportOrderVo.totalGrossWeight, {digits: 3}) : '-' }}
+          </el-descriptions-item>
+          <el-descriptions-item label="总净重">
+            {{ detail.data.exportOrderVo.totalNetWeight ? utils.formatter.number(detail.data.exportOrderVo.totalNetWeight, {digits: 3}) : '-' }}
+          </el-descriptions-item>
+          <el-descriptions-item label="总箱数">
+            {{ detail.data.exportOrderVo.totalCarton ?? '-' }}
+          </el-descriptions-item>
+          <el-descriptions-item label="总体积">
+            {{ detail.data.exportOrderVo.totalVolume ? utils.formatter.number(detail.data.exportOrderVo.totalVolume, {digits: 3}) : '-' }}
+          </el-descriptions-item>
+          <el-descriptions-item label="总价值">
+            {{ detail.data.exportOrderVo.totalValue ? utils.formatter.number(detail.data.exportOrderVo.totalValue, {digits: 2}) : '-' }}
+          </el-descriptions-item>
+        </el-descriptions>
+      </app-panel>
+
       <shipment-order-goods v-if="detail.data?.id && detail.data?.goodType === 'MATERIAL'" :can-edit-estimated="canEditGoods" :order="detail.data" :order-id="detail.data.id" @updated="(dto: ShipmentOrderDto) => detail.merge(dto)" />
 
       <shipment-order-materials v-if="detail.data?.id && detail.data?.goodType === 'MATERIAL'" :order="detail.data" :order-id="detail.data.id" @updated="(dto: ShipmentOrderDto) => detail.merge(dto)" />
@@ -151,6 +186,7 @@ import ShipmentOrderBulks from '@/application/view/domain/delivery/ShipmentOrder
 import CreateBookingDialog from '@/application/view/domain/delivery/CreateBookingDialog.vue';
 import CreateExportOrderDialog from '@/application/view/domain/delivery/CreateExportOrderDialog.vue';
 import useDataDetail from '@/framework/util/useDataDetail.ts';
+import utils from '@/framework/util/Utils.ts';
 import notifier from '@/framework/util/Notifier.ts';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import BizDictionary from '@/application/dictionary/BizDictionary.ts';

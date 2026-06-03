@@ -1,12 +1,14 @@
 package com.motiveschina.erp.application.service;
 
 import cn.hutool.core.collection.CollectionUtil;
+import com.motiveschina.erp.application.converter.BulkShipmentConverter;
 import com.motiveschina.erp.application.converter.ShipmentBookingConverter;
 import com.motiveschina.erp.application.converter.ShipmentFeeConverter;
 import com.motiveschina.erp.application.converter.ShipmentOrderConverter;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.model.command.ArrangeWarehouseCommand;
 import com.motiveschina.erp.application.model.command.CreateBookingFromShipmentOrderCommand;
+import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.MaterialPackingDto;
 import com.motiveschina.erp.application.model.dto.ShipmentBookingDto;
 import com.motiveschina.erp.application.model.dto.ShipmentFeeDto;
@@ -21,6 +23,7 @@ import com.motiveschina.erp.domain.shipment.logistics.ShipmentBookingRepository;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentBookingStatus;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentFee;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentFeeRepository;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderRepository;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
@@ -51,6 +54,7 @@ public class ShipmentBookingService {
     private final ShipmentOrderRepository shipmentOrderRepository;
     private final MaterialPackingRepository materialPackingRepository;
     private final ShipmentFeeRepository shipmentFeeRepository;
+    private final BulkShipmentRepository bulkShipmentRepository;
     private final CompanyRepository companyRepository;
     private final CustomerRepository customerRepository;
     private final FactoryRepository factoryRepository;
@@ -58,6 +62,7 @@ public class ShipmentBookingService {
     private final ShipmentBookingConverter shipmentBookingConverter;
     private final ShipmentFeeConverter shipmentFeeConverter;
     private final ShipmentOrderConverter shipmentOrderConverter;
+    private final BulkShipmentConverter bulkShipmentConverter;
     private final ShipmentFeeAllocator shipmentFeeAllocator;
 
     @Transactional(readOnly = true)
@@ -100,6 +105,12 @@ public class ShipmentBookingService {
         return shipmentOrders.stream()
             .map(shipmentOrderConverter::toDto)
             .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<BulkShipmentDto> listBulkShipments(Long bookingId) {
+        var bulks = bulkShipmentRepository.findByShipmentBookingId(bookingId);
+        return bulks.stream().map(bulkShipmentConverter::toDto).toList();
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -290,6 +301,12 @@ public class ShipmentBookingService {
                 packing.setShipmentBooking(booking);
                 materialPackingRepository.save(packing);
             });
+
+            var bulkShipments = bulkShipmentRepository.findByShipmentOrderId(orderId);
+            bulkShipments.forEach(bulk -> {
+                bulk.setShipmentBookingId(bookingId);
+                bulkShipmentRepository.save(bulk);
+            });
         });
 
         summarizeFromShipmentOrders(bookingId);
@@ -311,6 +328,12 @@ public class ShipmentBookingService {
             packings.forEach(packing -> {
                 packing.setShipmentBooking(null);
                 materialPackingRepository.save(packing);
+            });
+
+            var bulkShipments = bulkShipmentRepository.findByShipmentOrderId(orderId);
+            bulkShipments.forEach(bulk -> {
+                bulk.setShipmentBookingId(null);
+                bulkShipmentRepository.save(bulk);
             });
         });
 
@@ -608,6 +631,12 @@ public class ShipmentBookingService {
         packings.forEach(packing -> {
             packing.setShipmentBooking(savedBooking);
             materialPackingRepository.save(packing);
+        });
+
+        var bulkShipments = bulkShipmentRepository.findByShipmentOrderId(command.getShipmentOrderId());
+        bulkShipments.forEach(bulk -> {
+            bulk.setShipmentBookingId(savedBooking.getId());
+            bulkShipmentRepository.save(bulk);
         });
 
         summarizeFromShipmentOrders(savedBooking.getId());

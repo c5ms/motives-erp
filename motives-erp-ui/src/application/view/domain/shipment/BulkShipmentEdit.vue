@@ -116,27 +116,17 @@
       <app-panel :icon="Box" title="包装信息">
         <el-form :disabled="!detail.isEditing" :model="detail.data" label-width="7em" @submit.prevent>
           <div class="grid grid-cols-4 gap-x-2">
-            <el-form-item label="单件毛重" prop="grossWeight">
-              <el-input type="number" v-model="detail.data!.grossWeight" :min="0" :precision="3" controls-position="right" />
+            <el-form-item label="总毛重(KG)" prop="totalGrossWeight">
+              <el-input-number v-model="detail.data!.totalGrossWeight" :min="0" :precision="3" controls-position="right" />
             </el-form-item>
-            <el-form-item label="单件净重" prop="netWeight">
-              <el-input type="number" v-model="detail.data!.netWeight" :min="0" :precision="3" controls-position="right">
-                <template #prepend>
-                  <span>含纸箱</span>
-                </template>
-              </el-input>
+            <el-form-item label="总净重(KG)" prop="totalNetWeight">
+              <el-input-number v-model="detail.data!.totalNetWeight" :min="0" :precision="3" controls-position="right" />
             </el-form-item>
-            <el-form-item label="挂法" prop="hangingMethod">
-              <el-input v-model.trim="detail.data!.hangingMethod" clearable maxlength="50" />
-            </el-form-item>
-            <el-form-item label="纸箱箱型" prop="cartonType">
-              <el-input v-model.trim="detail.data!.cartonType" clearable maxlength="50" />
+            <el-form-item label="体积(M³)" prop="totalVolume">
+              <el-input-number v-model="detail.data!.totalVolume" :min="0" :precision="3" controls-position="right" />
             </el-form-item>
             <el-form-item label="纸箱数量" prop="cartonQuantity">
-              <el-input type="number" v-model="detail.data!.cartonQuantity" :min="0" :precision="0" controls-position="right" />
-            </el-form-item>
-            <el-form-item label="总体积" prop="totalVolume">
-              <el-input type="number" v-model="detail.data!.totalVolume" :min="0" :precision="3" controls-position="right" />
+              <el-input-number v-model="detail.data!.cartonQuantity" :min="0" :precision="0" controls-position="right" />
             </el-form-item>
             <el-form-item label="包装方式" prop="packing" class="col-span-2">
               <el-input v-model.trim="detail.data!.packing" clearable maxlength="100" />
@@ -146,6 +136,12 @@
             </el-form-item>
             <el-form-item label="境内货源地" prop="inlandOrigin">
               <el-input v-model.trim="detail.data!.inlandOrigin" clearable maxlength="100" />
+            </el-form-item>
+            <el-form-item label="HS编码" prop="hsCode">
+              <el-input v-model.trim="detail.data!.hsCode" clearable maxlength="50" />
+            </el-form-item>
+            <el-form-item label="备注" prop="remark" class="col-span-2">
+              <el-input v-model.trim="detail.data!.remark" clearable maxlength="1000" />
             </el-form-item>
           </div>
         </el-form>

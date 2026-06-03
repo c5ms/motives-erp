@@ -15,7 +15,7 @@ public interface BulkShipmentRepository extends DomainRepository<BulkShipment, L
 
     List<BulkShipment> findByExportOrderIdIn(List<Long> exportOrderIds);
 
-    List<BulkShipment> findByLogisticsAcceptanceId(Long logisticsAcceptanceId);
+    List<BulkShipment> findByShipmentBookingId(Long shipmentBookingId);
 
     List<BulkShipment> findByShipmentOrderId(Long shipmentOrderId);
 

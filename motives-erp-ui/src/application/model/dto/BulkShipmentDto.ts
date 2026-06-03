@@ -38,6 +38,7 @@ export interface BulkShipmentDto {
   incoterms?: string;
   brand?: string;
   inlandOrigin?: string;
+  hsCode?: string;
   company?: Partial<CompanyDto>;
   productionScheduleId?: number;
   exportOrderId?: number;
@@ -46,13 +47,9 @@ export interface BulkShipmentDto {
   productionSchedule?: Partial<ProductionScheduleDto>;
   shipQuantity?: number;
   stockedQuantity?: number;
-  grossWeight?: number;
-  netWeight?: number;
   totalGrossWeight?: number;
   totalNetWeight?: number;
   totalVolume?: number;
-  hangingMethod?: string;
-  cartonType?: string;
   cartonQuantity?: number;
   unitPrice?: number;
   totalAmount?: number;

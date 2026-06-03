@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.controller;
 
+import com.motiveschina.erp.application.model.command.UpdateBulkShipmentCommand;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentItemDto;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
@@ -77,5 +78,11 @@ public class BulkShipmentController {
             @Parameter(description = "出货单ID") @RequestParam Long shipmentId,
             @RequestBody List<BulkShipmentItemDto> items) {
         return bulkShipmentService.saveItems(shipmentId, items);
+    }
+
+    @Operation(summary = "更新走货计划包装报关信息")
+    @PostMapping("bulkShipment.update")
+    public BulkShipmentDto update(@RequestBody @Valid UpdateBulkShipmentCommand command) {
+        return bulkShipmentService.update(command);
     }
 }

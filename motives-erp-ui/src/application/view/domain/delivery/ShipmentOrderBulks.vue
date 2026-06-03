@@ -59,14 +59,16 @@
       <el-table-column label="加贸手册号" prop="emlHead.emlNo" width="130" />
       <el-table-column label="手册项号" prop="emlItemNo" width="90" />
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="备注" min-width="100" prop="remark" show-overflow-tooltip />
-      <el-table-column v-if="canEdit" align="center" fixed="right" label="操作" width="80">
+      <el-table-column v-if="canEdit" align="center" fixed="right" label="操作" width="120">
         <template #default="{ row }">
-          <el-button :disabled="row.exportOrderId != null" :icon="Delete" link type="danger" @click="handleRemove(row)">移除</el-button>
+          <el-button :disabled="row.exportOrderId != null" link type="primary" @click="handleEdit(row)">编辑</el-button>
+          <el-button :disabled="row.exportOrderId != null" link type="danger" @click="handleRemove(row)">移除</el-button>
         </template>
       </el-table-column>
     </el-table>
 
     <add-bulk-shipment-dialog ref="addDialogRef" :shipment-order-id="orderId" :shipment-order="order" @success="handleAddSuccess" />
+    <edit-bulk-shipment-dialog ref="editDialogRef" :bulk-shipment="editingRow" @success="handleEditSuccess" />
   </app-panel>
 </template>
 
@@ -82,6 +84,7 @@ import shipmentOrderApi from '@/application/api/shipmentOrderApi.ts';
 import BulkShipmentLink from '@/application/view/support/link/BulkShipmentLink.vue';
 import BulkOrderLink from '@/application/view/support/link/BulkOrderLink.vue';
 import AddBulkShipmentDialog from '@/application/view/domain/delivery/AddBulkShipmentDialog.vue';
+import EditBulkShipmentDialog from '@/application/view/domain/shipment/EditBulkShipmentDialog.vue';
 import Notifier from '@/framework/util/Notifier.ts';
 import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto.ts';
 import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto.ts';
@@ -100,6 +103,8 @@ const emit = defineEmits<{
 const { isLoading, startLoading, finishLoading } = useLoading();
 const bulks = ref<BulkShipmentDto[]>([]);
 const addDialogRef = useTemplateRef<InstanceType<typeof AddBulkShipmentDialog>>('addDialogRef');
+const editDialogRef = useTemplateRef<InstanceType<typeof EditBulkShipmentDialog>>('editDialogRef');
+const editingRow = ref<BulkShipmentDto | null>(null);
 
 const canEdit = computed(() => props.canEdit ?? false);
 
@@ -119,6 +124,18 @@ const handleAdd = () => {
 const handleAddSuccess = async (order: ShipmentOrderDto) => {
   await loadBulks();
   emit('updated', order);
+};
+
+const handleEdit = (row: BulkShipmentDto) => {
+  editingRow.value = { ...row };
+  editDialogRef.value?.open();
+};
+
+const handleEditSuccess = async () => {
+  await loadBulks();
+  if (props.order) {
+    emit('updated', props.order);
+  }
 };
 
 const handleRemove = async (row: BulkShipmentDto) => {
