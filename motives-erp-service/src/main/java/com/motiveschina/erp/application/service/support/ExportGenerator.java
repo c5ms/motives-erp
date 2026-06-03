@@ -129,8 +129,8 @@ public class ExportGenerator {
         packingList.setInvoiceCurrency("USD");
 
         if (exportOrder.getSeller() != null) {
-            packingList.setSellerName(exportOrder.getSeller().getName());
-            packingList.setSellerAddress(exportOrder.getSeller().getAddress());
+            packingList.setSellerName(exportOrder.getSeller().getNameEn());
+            packingList.setSellerAddress(exportOrder.getSeller().getAddressEn());
         }
 
         packingList.setImporterName(getBuyerName(exportOrder));
@@ -143,6 +143,10 @@ public class ExportGenerator {
         packingList.setPaymentTerms(shipmentOrder != null ? shipmentOrder.getPaymentMethod() : null);
 
         packingList.setConsignee(getConsigneeName(exportOrder));
+        packingList.setConsignmentPlace(exportOrder.getDepartureCountry());
+        packingList.setFinalDestination(exportOrder.getDestinationCountry());
+        packingList.setShipmentMode(shipmentOrder != null ? shipmentOrder.getTransportType() : null);
+
 
         packingList.setTotalNetWeight(calculateTotalNetWeight(shipments));
         packingList.setTotalGrossWeight(calculateTotalGrossWeight(shipments));
@@ -567,6 +571,9 @@ public class ExportGenerator {
         packingData.put("totalMeasurement", packingList.getTotalMeasurement());
         packingData.put("remark", packingList.getRemark());
         packingData.put("items", packingList.getItems());
+        packingData.put("consignmentPlace", packingList.getConsignmentPlace());
+        packingData.put("finalDestination", packingList.getFinalDestination());
+        packingData.put("shipmentMode", packingList.getShipmentMode());
         data.put(1, packingData);
 
         // Sheet 2 - 报关单
@@ -602,6 +609,8 @@ public class ExportGenerator {
         contractData.put("totalAmount", contract.getTotalAmount());
         contractData.put("remark", contract.getRemark());
         contractData.put("items", contract.getItems());
+        contractData.put("consignmentPlace", packingList.getConsignmentPlace());
+        contractData.put("finalDestination", packingList.getFinalDestination());
         data.put(3, contractData);
 
         // Sheet 4 - 申报要素（暂无数据，预留）
