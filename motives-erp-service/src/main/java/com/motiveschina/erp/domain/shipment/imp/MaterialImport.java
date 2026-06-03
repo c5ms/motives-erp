@@ -3,6 +3,7 @@ package com.motiveschina.erp.domain.shipment.imp;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
+import com.motiveschina.erp.domain.purchase.schedule.PurchaseSchedule;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Customer;
@@ -34,13 +35,15 @@ public class MaterialImport extends AbstractDomainRoot {
 
     // ==================== 关联实体 ====================
 
-    // 上游关联 进口单ID
-    @Column(name = "import_order_id")
-    private Long importOrderId;
+    // 上游关联 进口单
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "import_order_id")
+    private ImportOrder importOrder;
 
-    // 上游关联 采购排产ID 来源
-    @Column(name = "purchase_schedule_id")
-    private Long purchaseScheduleId;
+    // 上游关联 采购排产 来源
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "purchase_schedule_id")
+    private PurchaseSchedule purchaseSchedule;
 
     // 上游关联 采购订单
     @ManyToOne(fetch = FetchType.LAZY)

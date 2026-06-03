@@ -127,6 +127,8 @@ import CollaboratorAccountStatus from '@/application/model/enums/CollaboratorAcc
 import DeptType from '@/application/model/enums/DeptType.ts';
 import MaterialPriceType from '@/application/model/enums/MaterialPriceType.ts';
 import MaterialPriceStatus from '@/application/model/enums/MaterialPriceStatus.ts';
+import ImportOrderStatus from '@/application/model/enums/ImportOrderStatus.ts';
+import GoodType from '@/application/model/enums/GoodType.ts';
 
 export default {
   MaterialStockType: Dictionary.fromObject(MaterialStockType),
@@ -256,4 +258,6 @@ export default {
   DeptType: Dictionary.fromObject(DeptType),
   MaterialPriceType: Dictionary.fromObject(MaterialPriceType),
   MaterialPriceStatus: Dictionary.fromObject(MaterialPriceStatus),
+  ImportOrderStatus: Dictionary.fromObject(ImportOrderStatus),
+  GoodType: Dictionary.fromObject(GoodType),
 };
