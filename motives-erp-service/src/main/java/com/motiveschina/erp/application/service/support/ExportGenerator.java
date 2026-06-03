@@ -2,14 +2,7 @@ package com.motiveschina.erp.application.service.support;
 
 import cn.afterturn.easypoi.excel.ExcelExportUtil;
 import cn.afterturn.easypoi.excel.entity.TemplateExportParams;
-import com.motiveschina.erp.application.model.doc.ExportContract;
-import com.motiveschina.erp.application.model.doc.ExportContractItem;
-import com.motiveschina.erp.application.model.doc.ExportDeclaration;
-import com.motiveschina.erp.application.model.doc.ExportDeclarationItem;
-import com.motiveschina.erp.application.model.doc.ExportInvoice;
-import com.motiveschina.erp.application.model.doc.ExportInvoiceItem;
-import com.motiveschina.erp.application.model.doc.ExportPackingList;
-import com.motiveschina.erp.application.model.doc.ExportPackingListItem;
+import com.motiveschina.erp.application.model.doc.*;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrder;
 import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
 import com.motiveschina.erp.domain.shipment.exp.MaterialShipmentRepository;
@@ -20,14 +13,9 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 
 @Component
 @RequiredArgsConstructor
@@ -46,8 +34,8 @@ public class ExportGenerator {
         invoice.setInvoiceDate(shipmentOrder != null && shipmentOrder.getShipmentDate() != null ? shipmentOrder.getShipmentDate() : LocalDate.now());
 
         if (exportOrder.getSeller() != null) {
-            invoice.setSellerName(exportOrder.getSeller().getName());
-            invoice.setSellerAddress(exportOrder.getSeller().getAddress());
+            invoice.setSellerName(exportOrder.getSeller().getNameEn());
+            invoice.setSellerAddress(exportOrder.getSeller().getAddressEn());
             invoice.setBankerName(exportOrder.getSeller().getBankName());
             invoice.setBankerAddress(exportOrder.getSeller().getBankAddress());
         }
@@ -80,7 +68,7 @@ public class ExportGenerator {
             String goodsNameCn = null;
             String unitCn = null;
             String unitEn = null;
-            String composition = null;
+            String compositionEn = null;
             String width = null;
 
             if (shipment.getMaterial() != null) {
@@ -90,7 +78,7 @@ public class ExportGenerator {
                 goodsNameCn = material.getInvoiceName();
                 unitCn = material.getCustomsUnit();
                 unitEn = material.getBaseUnit();
-                composition = material.getComposition();
+                compositionEn = material.getCompositionEn();
                 width = material.getSpecification();
             }
 
@@ -108,7 +96,7 @@ public class ExportGenerator {
             item.setUnitCn(unitCn);
             item.setUnitEn(unitEn);
             item.setDomesticSource(shipment.getInlandOrigin());
-            item.setComposition(composition);
+            item.setComposition(compositionEn);
             item.setWidth(width);
             item.setOriginCountry("CHINA");
 
@@ -340,18 +328,18 @@ public class ExportGenerator {
     private String getBuyerName(ExportOrder exportOrder) {
         if (exportOrder.getBuyerType() == null) return null;
         return switch (exportOrder.getBuyerType()) {
-            case CUSTOMER -> exportOrder.getBuyerCustomer() != null ? exportOrder.getBuyerCustomer().getName() : null;
-            case COMPANY -> exportOrder.getBuyerCompany() != null ? exportOrder.getBuyerCompany().getName() : null;
-            case FACTORY -> exportOrder.getBuyerFactory() != null ? exportOrder.getBuyerFactory().getName() : null;
+            case CUSTOMER -> exportOrder.getBuyerCustomer() != null ? exportOrder.getBuyerCustomer().getNameEn() : null;
+            case COMPANY -> exportOrder.getBuyerCompany() != null ? exportOrder.getBuyerCompany().getNameEn() : null;
+            case FACTORY -> exportOrder.getBuyerFactory() != null ? exportOrder.getBuyerFactory().getNameEn() : null;
         };
     }
 
     private String getBuyerAddress(ExportOrder exportOrder) {
         if (exportOrder.getBuyerType() == null) return null;
         return switch (exportOrder.getBuyerType()) {
-            case CUSTOMER -> exportOrder.getBuyerCustomer() != null ? exportOrder.getBuyerCustomer().getAddress() : null;
-            case COMPANY -> exportOrder.getBuyerCompany() != null ? exportOrder.getBuyerCompany().getAddress() : null;
-            case FACTORY -> exportOrder.getBuyerFactory() != null ? exportOrder.getBuyerFactory().getAddress() : null;
+            case CUSTOMER -> exportOrder.getBuyerCustomer() != null ? exportOrder.getBuyerCustomer().getAddressEn() : null;
+            case COMPANY -> exportOrder.getBuyerCompany() != null ? exportOrder.getBuyerCompany().getAddressEn() : null;
+            case FACTORY -> exportOrder.getBuyerFactory() != null ? exportOrder.getBuyerFactory().getAddressEn() : null;
         };
     }
 
@@ -399,7 +387,7 @@ public class ExportGenerator {
         return shipments.stream()
             .map(MaterialShipment::getTotalPackages)
             .filter(Objects::nonNull)
-            .reduce(0, (a, b) -> a + b);
+            .reduce(0, Integer::sum);
     }
 
     private BigDecimal calculateTotalVolume(List<MaterialShipment> shipments) {
