@@ -160,6 +160,8 @@ public class ShipmentBookingService {
             booking.setWarehouseDate(dto.getWarehouseDate());
             booking.setFeeAllocationMethod(dto.getFeeAllocationMethod());
             booking.setRemark(dto.getRemark());
+            booking.setBillOfLadingNo(dto.getBillOfLadingNo());
+            booking.setDepartureDate(dto.getDepartureDate());
 
             // 如果进仓编号有变化，自动为物料装箱明细生成进仓编号
             String oldWarehouseNo = booking.getWarehouseNo();

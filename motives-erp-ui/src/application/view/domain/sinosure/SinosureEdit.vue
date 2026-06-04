@@ -68,10 +68,16 @@
 <app-panel title="成衣走货计划列表">
         <template #buttons>
           <el-button v-if="canLinkBulkShipments" :icon="Plus" type="primary" @click="showLinkDialog">新增</el-button>
+          <el-button :icon="Download" :loading="isExporting" @click="handleExport">导出</el-button>
         </template>
 
         <el-table :data="detail.data?.bulkShipments ?? []" border height="300" row-key="id" show-overflow-tooltip>
-          <el-table-column label="出货单号" prop="no" width="150" />
+<el-table-column label="出货单号" prop="no" width="150">
+          <template #default="{ row }">
+            <bulk-shipment-link v-if="row.id" :id="row.id" :no="row.no" />
+            <span v-else>{{ row.no ?? '-' }}</span>
+          </template>
+        </el-table-column>
           <el-table-column label="客户名称" prop="customerVo.shortName" width="150">
             <template #default="{ row }">
               <span>{{ row.customerVo?.shortName ?? '-' }}</span>
@@ -99,7 +105,7 @@
           </el-table-column>
           <el-table-column label="运输方式" prop="transportType" width="100">
             <template #default="{ row }">
-              <span>{{ row.transportType ?? '-' }}</span>
+              <app-dict-render :dictionary="SysDictionary.TransportType" :value="row.transportType" text />
             </template>
           </el-table-column>
           <el-table-column label="发票号" prop="invoiceNo" width="150">
@@ -124,7 +130,7 @@
           </el-table-column>
           <el-table-column label="操作" width="80" align="center" fixed="right">
             <template #default="{ row }">
-              <el-button v-if="row.$action?.unlink" :icon="Delete" link type="danger" @click="handleUnlinkBulkShipment(row)">移除</el-button>
+              <el-button v-if="row.action?.unlink" :icon="Delete" link type="danger" @click="handleUnlinkBulkShipment(row)">移除</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -157,7 +163,12 @@
       
       <el-table :data="filteredBulkShipments" border height="400" row-key="id" show-overflow-tooltip @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="55" align="center" />
-        <el-table-column label="出货单号" prop="no" width="150" />
+        <el-table-column label="出货单号" prop="no" width="150">
+        <template #default="{ row }">
+          <bulk-shipment-link v-if="row.id" :id="row.id" :no="row.no" />
+          <span v-else>{{ row.no ?? '-' }}</span>
+        </template>
+      </el-table-column>
         <el-table-column label="客户名称" prop="customerVo.shortName" width="150">
           <template #default="{ row }">
             <span>{{ row.customerVo?.shortName ?? '-' }}</span>
@@ -185,7 +196,7 @@
         </el-table-column>
         <el-table-column label="运输方式" prop="transportType" width="100">
           <template #default="{ row }">
-            <span>{{ row.transportType ?? '-' }}</span>
+            <app-dict-render :dictionary="SysDictionary.TransportType" :value="row.transportType" text />
           </template>
         </el-table-column>
         <el-table-column label="发票号" prop="invoiceNo" width="150">
@@ -219,13 +230,14 @@
 
 <script lang="ts" setup>
 import { computed, onMounted, ref, useTemplateRef } from 'vue';
-import { Check, Close, Delete, Edit, Plus, RefreshLeft } from '@element-plus/icons-vue';
+import { Check, Close, Delete, Download, Edit, Plus, RefreshLeft } from '@element-plus/icons-vue';
 import type { FormInstance } from 'element-plus';
 import AppPage from '@/framework/layout/AppPage.vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
 import HeroHeader from '@/application/view/common/HeroHeader.vue';
 import HeroStat from '@/application/view/common/HeroStat.vue';
+import BulkShipmentLink from '@/application/view/support/link/BulkShipmentLink.vue';
 import useDataDetail from '@/framework/util/useDataDetail.ts';
 import notifier from '@/framework/util/Notifier.ts';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
@@ -244,6 +256,7 @@ const linkDialogVisible = ref(false);
 const availableBulkShipments = ref<SinosureBulkShipmentDto[]>([]);
 const selectedBulkShipments = ref<SinosureBulkShipmentDto[]>([]);
 const isLinking = ref(false);
+const isExporting = ref(false);
 const filterDepartureDateFrom = ref<string | undefined>(undefined);
 const filterDepartureDateTo = ref<string | undefined>(undefined);
 
@@ -384,6 +397,15 @@ const filteredBulkShipments = computed(() => {
   
   return shipments;
 });
+
+const handleExport = async () => {
+  try {
+    isExporting.value = true;
+    await sinosureApi.exportBulkShipments(props.id);
+  } finally {
+    isExporting.value = false;
+  }
+};
 
 onMounted(load);
 </script>

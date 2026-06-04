@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.SinosureBulkShipmentDto;
+import com.motiveschina.erp.application.model.vo.SinosureBulkShipmentExportVo;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentBooking;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentBookingRepository;
@@ -38,13 +39,14 @@ public class SinosureBulkShipmentConverter {
             dto.setPaymentMethod(shipment.getCustomer().getPaymentMethod());
             dto.setCreditDays(shipment.getCustomer().getCreditDays());
 
-            if (shipment.getCustomsUnitPrice() != null && shipment.getShipQuantity() != null) {
+            // 公式：投保金额 = 出口单价 × 走货数量 × (投保比例 / 100)
+            if (shipment.getShippingUnitPrice() != null && shipment.getShipQuantity() != null) {
                 var ratio = shipment.getCustomer().getInsuranceRatio();
                 if (ratio != null) {
-                    var insuredAmount = shipment.getCustomsUnitPrice()
+                    var insuredAmount = shipment.getShippingUnitPrice()
                         .multiply(BigDecimal.valueOf(shipment.getShipQuantity()))
                         .multiply(ratio)
-                        .setScale(2, RoundingMode.HALF_UP);
+                        .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
                     dto.setInsuredAmount(insuredAmount);
                 }
             }
@@ -59,5 +61,59 @@ public class SinosureBulkShipmentConverter {
         }
 
         return dto;
+    }
+
+    public SinosureBulkShipmentExportVo toExportVo(BulkShipment shipment, int seqNo) {
+        var vo = new SinosureBulkShipmentExportVo();
+        vo.setSeqNo(String.valueOf(seqNo));
+        vo.setInvoiceNo(shipment.getInvoiceNo());
+        vo.setCurrency(shipment.getCurrency());
+        vo.setHsCode(shipment.getHsCode());
+
+        if (shipment.getCustomer() != null) {
+            vo.setInsuranceBuyerCode(shipment.getCustomer().getInsuranceBuyerCode());
+            vo.setPaymentMethod(shipment.getCustomer().getPaymentMethod());
+            vo.setPaymentMethodForFee(shipment.getCustomer().getPaymentMethod());
+            if (shipment.getCustomer().getCreditDays() != null) {
+                vo.setCreditDays(String.valueOf(shipment.getCustomer().getCreditDays()));
+            }
+            vo.setCustomerShortName(shipment.getCustomer().getShortName());
+
+            // 公式：投保金额 = 出口单价 × 走货数量 × (投保比例 / 100)
+            if (shipment.getShippingUnitPrice() != null && shipment.getShipQuantity() != null) {
+                var ratio = shipment.getCustomer().getInsuranceRatio();
+                if (ratio != null) {
+                    var insuredAmount = shipment.getShippingUnitPrice()
+                        .multiply(BigDecimal.valueOf(shipment.getShipQuantity()))
+                        .multiply(ratio)
+                        .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+                    vo.setInsuredAmount(insuredAmount.toString());
+                }
+            }
+        }
+
+        if (shipment.getShipmentBookingId() != null) {
+            var booking = shipmentBookingRepository.findById(shipment.getShipmentBookingId());
+            if (booking.isPresent()) {
+                vo.setEffectiveDate(booking.get().getDepartureDate());
+                vo.setTransportTypeText(toTransportTypeText(booking.get().getTransportType()));
+            }
+        }
+
+        return vo;
+    }
+
+    private String toTransportTypeText(String transportType) {
+        if (transportType == null) {
+            return null;
+        }
+        return switch (transportType) {
+            case "EXPRESS" -> "国际快递";
+            case "LAND_DOMESTIC" -> "国内陆运";
+            case "LAND_INTERNATIONAL" -> "国际陆运";
+            case "AIR" -> "空运";
+            case "SEA" -> "海运";
+            default -> transportType;
+        };
     }
 }

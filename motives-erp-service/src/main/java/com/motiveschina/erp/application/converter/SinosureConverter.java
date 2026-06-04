@@ -7,6 +7,7 @@ import com.motiveschina.erp.application.model.dto.SinosureBulkShipmentDto;
 import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
 import com.motiveschina.erp.domain.sys.user.UserRepository;
 import com.motiveschina.erp.domain.shipment.sinosure.Sinosure;
+import com.motiveschina.erp.domain.shipment.sinosure.SinosureStatus;
 import com.motiveschina.erp.framework.core.action.ActionManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -67,7 +68,16 @@ public class SinosureConverter {
 
         if (entity.getBulkShipments() != null && !entity.getBulkShipments().isEmpty()) {
             var bulkShipments = entity.getBulkShipments().stream()
-                .map(sinosureBulkShipmentConverter::toDto)
+                .map(shipment -> {
+                    var shipmentDto = sinosureBulkShipmentConverter.toDto(shipment);
+                    // 规则：出口险为草稿时可移除
+                    if (entity.getStatus() == SinosureStatus.DRAFT) {
+                        var action = new SinosureBulkShipmentDto.ActionVo();
+                        action.setUnlink(true);
+                        shipmentDto.setAction(action);
+                    }
+                    return shipmentDto;
+                })
                 .toList();
             dto.setBulkShipments(bulkShipments);
         }

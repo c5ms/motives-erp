@@ -49,6 +49,9 @@ public class SinosureBulkShipmentDto {
     @Schema(description = "海关商品代码")
     private String hsCode;
 
+    @Schema(description = "操作权限")
+    private ActionVo action;
+
     @Data
     @Schema(description = "客户信息")
     public static class CustomerVo {
@@ -57,5 +60,12 @@ public class SinosureBulkShipmentDto {
 
         @Schema(description = "客户简称")
         private String shortName;
+    }
+
+    @Data
+    @Schema(description = "操作权限")
+    public static class ActionVo {
+        @Schema(description = "是否可移除")
+        private Boolean unlink;
     }
 }
