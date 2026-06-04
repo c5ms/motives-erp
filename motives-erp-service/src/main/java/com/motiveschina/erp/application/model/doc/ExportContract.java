@@ -29,6 +29,12 @@ public class ExportContract {
     // 卖方 / SELLERS
     private String seller;
 
+    // 卖方中文 / SELLERS CN
+    private String sellerCn;
+
+    // 卖方地址 / SELLERS ADDRESS
+    private String sellerAddress;
+
     // 买方 / BUYER
     private String buyer;
 

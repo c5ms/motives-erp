@@ -14,6 +14,7 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.*;
 
@@ -105,7 +106,8 @@ public class ExportGenerator {
 
         invoice.setTotalAmount(calculateBulkTotalAmount(shipments));
         invoice.setItems(generateBulkInvoiceItems(shipments));
-
+        invoice.setConsigneeCustomer(shipmentOrder != null ? shipmentOrder.getConsigneeCustomer() : null);
+        invoice.setShipDate(shipmentOrder != null ? shipmentOrder.getShipmentDate() : null);
         return invoice;
     }
 
@@ -402,7 +404,9 @@ public class ExportGenerator {
         contract.setContractDate(shipmentOrder != null && shipmentOrder.getShipmentDate() != null ? shipmentOrder.getShipmentDate() : LocalDate.now());
 
         if (exportOrder.getSeller() != null) {
-            contract.setSeller(exportOrder.getSeller().getName());
+            contract.setSeller(exportOrder.getSeller().getNameEn());
+            contract.setSellerCn(exportOrder.getSeller().getName());
+            contract.setSellerAddress(exportOrder.getSeller().getAddressEn());
         }
 
         contract.setBuyer(getBuyerName(exportOrder));
@@ -459,6 +463,7 @@ public class ExportGenerator {
             }
 
             item.setItemDescription(itemDescription);
+            item.setUnit("PCS");
 
             item.setQuantity(BigDecimal.valueOf(shipment.getShipQuantity()));
             item.setUnitPrice(shipment.getCustomsUnitPrice());
@@ -798,7 +803,7 @@ public class ExportGenerator {
                 }
             }
             if (totalQuantity.compareTo(BigDecimal.ZERO) > 0) {
-                mergedShipment.setCustomsUnitPrice(weightedPriceSum.divide(totalQuantity, 4, BigDecimal.ROUND_HALF_UP));
+                mergedShipment.setCustomsUnitPrice(weightedPriceSum.divide(totalQuantity, 4, RoundingMode.HALF_UP));
             }
 
             // 公式：金额求和 = Σ totalAmount
@@ -885,6 +890,9 @@ public class ExportGenerator {
         invoiceData.put("finalDestination", invoice.getFinalDestination());
         invoiceData.put("shipmentMode", invoice.getShipmentMode());
         invoiceData.put("items", invoice.getItems());
+        invoiceData.put("consigneeName", invoice.getConsigneeCustomer().getNameEn());
+        invoiceData.put("consigneeAddress", invoice.getConsigneeCustomer().getAddressEn());
+        invoiceData.put("shipDate", invoice.getShipDate());
         data.put(0, invoiceData);
 
         // Sheet 1 - 箱单
@@ -950,6 +958,8 @@ public class ExportGenerator {
         contractData.put("loadingPort", contract.getLoadingPort());
         contractData.put("destination", contract.getDestination());
         contractData.put("deliveryDate", contract.getDeliveryDate());
+        contractData.put("sellerCn", contract.getSellerCn());
+        contractData.put("sellerAddress", contract.getSellerAddress());
         data.put(3, contractData);
 
         // Sheet 4 - 申报要素
