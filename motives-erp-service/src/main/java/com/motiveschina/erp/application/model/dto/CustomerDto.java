@@ -76,6 +76,9 @@ public class CustomerDto {
     @Schema(description = "付款方式")
     private String paymentMethod;
 
+    @Schema(description = "账期天数")
+    private Integer creditDays;
+
     @Size(max = 50, message = "结算币种长度不能超过50个字符")
     @Schema(description = "结算币种")
     private String settlementCurrency;

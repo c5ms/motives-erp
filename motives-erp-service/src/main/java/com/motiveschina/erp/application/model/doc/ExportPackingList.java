@@ -74,6 +74,15 @@ public class ExportPackingList {
     // 发货地址 / Shipping Address
     private String shippingAddress;
 
+    // 发货地 / Place of Consignment
+    private String consignmentPlace;
+
+    // 最终目的地 / Final Destination
+    private String finalDestination;
+
+    // 运输方式 / Mode of Shipment
+    private String shipmentMode;
+
     // 总净重(KGS) / Net Weight (KGS)
     private BigDecimal totalNetWeight;
 

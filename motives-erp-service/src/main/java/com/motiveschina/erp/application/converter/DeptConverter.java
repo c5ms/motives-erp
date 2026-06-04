@@ -45,7 +45,7 @@ public class DeptConverter {
 
     private DingDeptVo toDingDeptVo(Long dingDeptId) {
         if (dingDeptId == null) return null;
-        return dingDeptRepository.findById(dingDeptId)
+        return dingDeptRepository.findByDeptId(dingDeptId)
             .map(this::toDingDeptVo)
             .orElse(null);
     }

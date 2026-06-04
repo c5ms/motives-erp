@@ -40,6 +40,7 @@
           <el-table-column label="公司类型" prop="companyType" width="100" />
           <el-table-column label="价格条款" prop="incoterms" width="100" :formatter="appGridFormatter.dict(SysDictionary.Incoterms)" />
           <el-table-column label="付款方式" prop="paymentMethod" width="100" :formatter="appGridFormatter.dict(bizDictionary.PaymentMethod)" />
+          <el-table-column label="账期天数" prop="creditDays" width="100" />
           <el-table-column label="结算币种" prop="settlementCurrency" width="100" :formatter="appGridFormatter.dict(bizDictionary.Currency)" />
           <el-table-column label="收款银行" prop="bank" width="150" show-overflow-tooltip />
           <el-table-column label="帐号" prop="bankAccount" width="130" show-overflow-tooltip />
@@ -150,6 +151,9 @@
                   </el-form-item>
                   <el-form-item label="付款方式" prop="paymentMethod">
                     <app-dict-select v-model="customerEditor.data.paymentMethod" :dictionary="bizDictionary.PaymentMethod" clearable placeholder="请选择" />
+                  </el-form-item>
+                  <el-form-item label="账期天数" prop="creditDays">
+                    <el-input-number v-model="customerEditor.data.creditDays" :min="0" :controls="false" />
                   </el-form-item>
                   <el-form-item label="结算币种" prop="settlementCurrency">
                     <app-dict-select v-model="customerEditor.data.settlementCurrency" :dictionary="bizDictionary.Currency" clearable placeholder="请选择" />

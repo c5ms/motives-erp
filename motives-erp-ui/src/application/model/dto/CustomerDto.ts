@@ -15,6 +15,7 @@ export interface CustomerDto {
   developmentChannelRemark?: string;
   incoterms?: string;
   paymentMethod?: string;
+  creditDays?: number;
   settlementCurrency?: string;
   bank?: string;
   bankAddress?: string;

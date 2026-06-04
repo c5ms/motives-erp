@@ -106,5 +106,7 @@ public class DomainConstants {
     public static final String BIZ_MATERIAL_PRICE = "WLJG";
     // 运输委托单
     public static final String BIZ_TRANSPORT_ORDER = "CY";
+    // 出口险单据
+    public static final String BIZ_SINOSURE = "SIN";
 
 }

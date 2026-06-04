@@ -64,6 +64,7 @@ import ExportOrderMgr from "@/application/view/manager/ExportOrderMgr.vue";
 import ShipmentOrderMgr from "@/application/view/manager/ShipmentOrderMgr.vue";
 import ShipmentBookingMgr from "@/application/view/manager/ShipmentBookingMgr.vue";
 import TransportOrderMgr from "@/application/view/manager/TransportOrderMgr.vue";
+import SinosureMgr from "@/application/view/manager/SinosureMgr.vue";
 import MaterialReceiptMgr from "@/application/view/manager/MaterialReceiptMgr.vue";
 import MaterialBatchMgr from "@/application/view/manager/MaterialBatchMgr.vue";
 import MaterialTypeMgr from "@/application/view/manager/MaterialTypeMgr.vue";
@@ -182,6 +183,7 @@ export default createApplication({
         {label: "订舱委托", name: SystemPages.ShipmentBookingMgr, component: ShipmentBookingMgr},
         {label: "运输委托单", name: SystemPages.TransportOrderMgr, component: TransportOrderMgr},
         {label: "出口委托", name: SystemPages.ExportOrderMgr, component: ExportOrderMgr},
+        {label: "出口险", name: SystemPages.SinosureMgr, component: SinosureMgr},
         {label: "加贸手册", name: SystemPages.SasNptsEmlMgr, component: SasNptsEmlMgr},
         {label: "核注清单", name: SystemPages.SasInvtHeadMgr, component: SasInvtHeadMgr},
       ]

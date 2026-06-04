@@ -45,6 +45,7 @@ public class CustomerService {
         customer.setDevelopmentChannelRemark(dto.getDevelopmentChannelRemark());
         customer.setIncoterms(dto.getIncoterms());
         customer.setPaymentMethod(dto.getPaymentMethod());
+        customer.setCreditDays(dto.getCreditDays());
         customer.setSettlementCurrency(dto.getSettlementCurrency());
         customer.setBank(dto.getBank());
         customer.setBankAddress(dto.getBankAddress());

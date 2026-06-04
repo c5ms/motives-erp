@@ -9,6 +9,7 @@ import java.math.BigDecimal;
 public class UpdateMaterialShipmentCommand {
     @NotNull
     private Long id;
+    private Integer itemNo;
     private BigDecimal exportQuantity;
     private String brand;
     private String inlandOrigin;

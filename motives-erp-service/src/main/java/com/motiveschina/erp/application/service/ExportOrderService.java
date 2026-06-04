@@ -348,15 +348,36 @@ public class ExportOrderService {
             if (cmd.getId() == null) continue;
             var shipment = materialShipmentRepository.findById(cmd.getId()).orElse(null);
             if (shipment == null) continue;
-            shipment.setExportQuantity(cmd.getExportQuantity());
-            shipment.setBrand(cmd.getBrand());
-            shipment.setInlandOrigin(cmd.getInlandOrigin());
-            shipment.setHsCode(cmd.getHsCode());
-            shipment.setTotalGrossWeight(cmd.getTotalGrossWeight());
-            shipment.setTotalNetWeight(cmd.getTotalNetWeight());
-            shipment.setTotalVolume(cmd.getTotalVolume());
-            shipment.setTotalPackages(cmd.getTotalPackages());
-            shipment.setPackagingMethod(cmd.getPackagingMethod());
+            if (cmd.getItemNo() != null) {
+                shipment.setItemNo(cmd.getItemNo());
+            }
+            if (cmd.getExportQuantity() != null) {
+                shipment.setExportQuantity(cmd.getExportQuantity());
+            }
+            if (cmd.getBrand() != null) {
+                shipment.setBrand(cmd.getBrand());
+            }
+            if (cmd.getInlandOrigin() != null) {
+                shipment.setInlandOrigin(cmd.getInlandOrigin());
+            }
+            if (cmd.getHsCode() != null) {
+                shipment.setHsCode(cmd.getHsCode());
+            }
+            if (cmd.getTotalGrossWeight() != null) {
+                shipment.setTotalGrossWeight(cmd.getTotalGrossWeight());
+            }
+            if (cmd.getTotalNetWeight() != null) {
+                shipment.setTotalNetWeight(cmd.getTotalNetWeight());
+            }
+            if (cmd.getTotalVolume() != null) {
+                shipment.setTotalVolume(cmd.getTotalVolume());
+            }
+            if (cmd.getTotalPackages() != null) {
+                shipment.setTotalPackages(cmd.getTotalPackages());
+            }
+            if (cmd.getPackagingMethod() != null) {
+                shipment.setPackagingMethod(cmd.getPackagingMethod());
+            }
             materialShipmentRepository.save(shipment);
         }
     }
@@ -481,6 +502,6 @@ public class ExportOrderService {
 
         var filename = "出口单据_" + (exportOrder.getNo() != null ? exportOrder.getNo().toString() : orderId) + ".xlsx";
 
-        return Download.of(filename, os -> workbook.write(os));
+        return Download.of(filename, workbook::write);
     }
 }

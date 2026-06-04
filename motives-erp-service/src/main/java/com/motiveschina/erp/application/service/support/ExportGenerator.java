@@ -2,20 +2,9 @@ package com.motiveschina.erp.application.service.support;
 
 import cn.afterturn.easypoi.excel.ExcelExportUtil;
 import cn.afterturn.easypoi.excel.entity.TemplateExportParams;
-import com.motiveschina.erp.application.model.doc.ExportContract;
-import com.motiveschina.erp.application.model.doc.ExportContractItem;
-import com.motiveschina.erp.application.model.doc.ExportDeclaration;
-import com.motiveschina.erp.application.model.doc.ExportDeclarationItem;
-import com.motiveschina.erp.application.model.doc.ExportInvoice;
-import com.motiveschina.erp.application.model.doc.ExportInvoiceItem;
-import com.motiveschina.erp.application.model.doc.ExportPackingList;
-import com.motiveschina.erp.application.model.doc.ExportPackingListItem;
+import com.motiveschina.erp.application.model.doc.*;
 import com.motiveschina.erp.domain.core.model.GoodType;
-import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
-import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
-import com.motiveschina.erp.domain.shipment.exp.ExportOrder;
-import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
-import com.motiveschina.erp.domain.shipment.exp.MaterialShipmentRepository;
+import com.motiveschina.erp.domain.shipment.exp.*;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
 import lombok.RequiredArgsConstructor;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -23,14 +12,9 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 
 @Component
 @RequiredArgsConstructor
@@ -53,14 +37,16 @@ public class ExportGenerator {
         List<MaterialShipment> shipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId());
         shipments.sort(Comparator.comparing(MaterialShipment::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())));
 
+        List<MaterialShipment> mergedShipments = mergeByItemNo(shipments);
+
         ExportInvoice invoice = new ExportInvoice();
         invoice.setShipmentOrderId(shipmentOrder != null ? shipmentOrder.getId() : null);
         invoice.setInvoiceNo(getInvoiceNo(exportOrder));
         invoice.setInvoiceDate(shipmentOrder != null && shipmentOrder.getShipmentDate() != null ? shipmentOrder.getShipmentDate() : LocalDate.now());
 
         if (exportOrder.getSeller() != null) {
-            invoice.setSellerName(exportOrder.getSeller().getName());
-            invoice.setSellerAddress(exportOrder.getSeller().getAddress());
+            invoice.setSellerName(exportOrder.getSeller().getNameEn());
+            invoice.setSellerAddress(exportOrder.getSeller().getAddressEn());
             invoice.setBankerName(exportOrder.getSeller().getBankName());
             invoice.setBankerAddress(exportOrder.getSeller().getBankAddress());
         }
@@ -77,7 +63,11 @@ public class ExportGenerator {
         invoice.setRemark(exportOrder.getRemark());
 
         invoice.setTotalAmount(calculateMaterialTotalAmount(shipments));
-        invoice.setItems(generateMaterialInvoiceItems(shipments));
+        invoice.setItems(generateMaterialInvoiceItems(mergedShipments));
+        invoice.setBuyer(getBuyerName(exportOrder));
+        invoice.setConsignmentPlace(exportOrder.getDepartureCountry());
+        invoice.setFinalDestination(exportOrder.getDestinationCountry());
+        invoice.setShipmentMode(shipmentOrder != null ? shipmentOrder.getTransportType() : null);
 
         return invoice;
     }
@@ -127,7 +117,7 @@ public class ExportGenerator {
             String goodsNameCn = null;
             String unitCn = null;
             String unitEn = null;
-            String composition = null;
+            String compositionEn = null;
             String width = null;
 
             if (shipment.getMaterial() != null) {
@@ -137,7 +127,7 @@ public class ExportGenerator {
                 goodsNameCn = material.getInvoiceName();
                 unitCn = material.getCustomsUnit();
                 unitEn = material.getBaseUnit();
-                composition = material.getComposition();
+                compositionEn = material.getCompositionEn();
                 width = material.getSpecification();
             }
 
@@ -155,7 +145,7 @@ public class ExportGenerator {
             item.setUnitCn(unitCn);
             item.setUnitEn(unitEn);
             item.setDomesticSource(shipment.getInlandOrigin());
-            item.setComposition(composition);
+            item.setComposition(compositionEn);
             item.setWidth(width);
             item.setOriginCountry("CHINA");
 
@@ -213,6 +203,8 @@ public class ExportGenerator {
         List<MaterialShipment> shipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId());
         shipments.sort(Comparator.comparing(MaterialShipment::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())));
 
+        List<MaterialShipment> mergedShipments = mergeByItemNo(shipments);
+
         ExportPackingList packingList = new ExportPackingList();
         packingList.setShipmentOrderId(shipmentOrder != null ? shipmentOrder.getId() : null);
         packingList.setPackingListNo(getInvoiceNo(exportOrder));
@@ -221,8 +213,8 @@ public class ExportGenerator {
         packingList.setInvoiceCurrency("USD");
 
         if (exportOrder.getSeller() != null) {
-            packingList.setSellerName(exportOrder.getSeller().getName());
-            packingList.setSellerAddress(exportOrder.getSeller().getAddress());
+            packingList.setSellerName(exportOrder.getSeller().getNameEn());
+            packingList.setSellerAddress(exportOrder.getSeller().getAddressEn());
         }
 
         packingList.setImporterName(getBuyerName(exportOrder));
@@ -235,6 +227,10 @@ public class ExportGenerator {
         packingList.setPaymentTerms(shipmentOrder != null ? shipmentOrder.getPaymentMethod() : null);
 
         packingList.setConsignee(getConsigneeName(exportOrder));
+        packingList.setConsignmentPlace(exportOrder.getDepartureCountry());
+        packingList.setFinalDestination(exportOrder.getDestinationCountry());
+        packingList.setShipmentMode(shipmentOrder != null ? shipmentOrder.getTransportType() : null);
+
 
         packingList.setTotalNetWeight(calculateMaterialTotalNetWeight(shipments));
         packingList.setTotalGrossWeight(calculateMaterialTotalGrossWeight(shipments));
@@ -242,7 +238,7 @@ public class ExportGenerator {
         packingList.setTotalMeasurement(calculateMaterialTotalVolume(shipments));
 
         packingList.setRemark(exportOrder.getRemark());
-        packingList.setItems(generateMaterialPackingListItems(shipments));
+        packingList.setItems(generateMaterialPackingListItems(mergedShipments));
 
         return packingList;
     }
@@ -363,6 +359,8 @@ public class ExportGenerator {
         List<MaterialShipment> shipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId());
         shipments.sort(Comparator.comparing(MaterialShipment::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())));
 
+        List<MaterialShipment> mergedShipments = mergeByItemNo(shipments);
+
         ExportContract contract = new ExportContract();
         contract.setShipmentOrderId(shipmentOrder != null ? shipmentOrder.getId() : null);
         contract.setContractNo(getInvoiceNo(exportOrder));
@@ -377,7 +375,7 @@ public class ExportGenerator {
         contract.setPaymentTerms(shipmentOrder != null ? shipmentOrder.getPaymentMethod() : null);
         contract.setTotalAmount(calculateMaterialTotalAmount(shipments));
         contract.setRemark(exportOrder.getRemark());
-        contract.setItems(generateMaterialContractItems(shipments));
+        contract.setItems(generateMaterialContractItems(mergedShipments));
 
         return contract;
     }
@@ -473,6 +471,8 @@ public class ExportGenerator {
         List<MaterialShipment> shipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId());
         shipments.sort(Comparator.comparing(MaterialShipment::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())));
 
+        List<MaterialShipment> mergedShipments = mergeByItemNo(shipments);
+
         ExportDeclaration declaration = new ExportDeclaration();
         declaration.setShipmentOrderId(shipmentOrder != null ? shipmentOrder.getId() : null);
 
@@ -503,7 +503,7 @@ public class ExportGenerator {
         declaration.setPackageCount(calculateMaterialTotalPackages(shipments));
 
         declaration.setRemark(exportOrder.getRemark());
-        declaration.setItems(generateMaterialDeclarationItems(shipments));
+        declaration.setItems(generateMaterialDeclarationItems(mergedShipments));
 
         return declaration;
     }
@@ -631,18 +631,18 @@ public class ExportGenerator {
     private String getBuyerName(ExportOrder exportOrder) {
         if (exportOrder.getBuyerType() == null) return null;
         return switch (exportOrder.getBuyerType()) {
-            case CUSTOMER -> exportOrder.getBuyerCustomer() != null ? exportOrder.getBuyerCustomer().getName() : null;
-            case COMPANY -> exportOrder.getBuyerCompany() != null ? exportOrder.getBuyerCompany().getName() : null;
-            case FACTORY -> exportOrder.getBuyerFactory() != null ? exportOrder.getBuyerFactory().getName() : null;
+            case CUSTOMER -> exportOrder.getBuyerCustomer() != null ? exportOrder.getBuyerCustomer().getNameEn() : null;
+            case COMPANY -> exportOrder.getBuyerCompany() != null ? exportOrder.getBuyerCompany().getNameEn() : null;
+            case FACTORY -> exportOrder.getBuyerFactory() != null ? exportOrder.getBuyerFactory().getNameEn() : null;
         };
     }
 
     private String getBuyerAddress(ExportOrder exportOrder) {
         if (exportOrder.getBuyerType() == null) return null;
         return switch (exportOrder.getBuyerType()) {
-            case CUSTOMER -> exportOrder.getBuyerCustomer() != null ? exportOrder.getBuyerCustomer().getAddress() : null;
-            case COMPANY -> exportOrder.getBuyerCompany() != null ? exportOrder.getBuyerCompany().getAddress() : null;
-            case FACTORY -> exportOrder.getBuyerFactory() != null ? exportOrder.getBuyerFactory().getAddress() : null;
+            case CUSTOMER -> exportOrder.getBuyerCustomer() != null ? exportOrder.getBuyerCustomer().getAddressEn() : null;
+            case COMPANY -> exportOrder.getBuyerCompany() != null ? exportOrder.getBuyerCompany().getAddressEn() : null;
+            case FACTORY -> exportOrder.getBuyerFactory() != null ? exportOrder.getBuyerFactory().getAddressEn() : null;
         };
     }
 
@@ -704,14 +704,14 @@ public class ExportGenerator {
         return shipments.stream()
             .map(MaterialShipment::getTotalPackages)
             .filter(Objects::nonNull)
-            .reduce(0, (a, b) -> a + b);
+            .reduce(0, Integer::sum);
     }
 
     private Integer calculateBulkTotalPackages(List<BulkShipment> shipments) {
         return shipments.stream()
             .map(BulkShipment::getCartonQuantity)
             .filter(Objects::nonNull)
-            .reduce(0, (a, b) -> a + b);
+            .reduce(0, Integer::sum);
     }
 
     private BigDecimal calculateMaterialTotalVolume(List<MaterialShipment> shipments) {
@@ -733,6 +733,104 @@ public class ExportGenerator {
             .map(MaterialShipment::getTotalAmount)
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    // 合并相同项号的物料
+    // 规则：null项号不合并，相同项号合并成一条
+    // 公式：数量求和、单价加权平均、金额求和、重量求和、体积求和、件数求和
+    private List<MaterialShipment> mergeByItemNo(List<MaterialShipment> shipments) {
+        Map<Integer, List<MaterialShipment>> grouped = new LinkedHashMap<>();
+
+        for (var shipment : shipments) {
+            Integer itemNo = shipment.getItemNo();
+            if (itemNo == null) {
+                continue;
+            }
+            grouped.computeIfAbsent(itemNo, k -> new ArrayList<>()).add(shipment);
+        }
+
+        List<MaterialShipment> merged = new ArrayList<>();
+
+        for (var entry : grouped.entrySet()) {
+            List<MaterialShipment> group = entry.getValue();
+            if (group.isEmpty()) continue;
+
+            MaterialShipment first = group.get(0);
+            MaterialShipment mergedShipment = new MaterialShipment();
+
+            mergedShipment.setId(first.getId());
+            mergedShipment.setItemNo(entry.getKey());
+            mergedShipment.setMaterial(first.getMaterial());
+            mergedShipment.setStyle(first.getStyle());
+            mergedShipment.setSupplier(first.getSupplier());
+            mergedShipment.setHsCode(first.getHsCode());
+            mergedShipment.setBrand(first.getBrand());
+            mergedShipment.setInlandOrigin(first.getInlandOrigin());
+            mergedShipment.setPackagingMethod(first.getPackagingMethod());
+
+            // 公式：数量求和 = Σ exportQuantity
+            BigDecimal totalQuantity = group.stream()
+                .map(MaterialShipment::getExportQuantity)
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+            mergedShipment.setExportQuantity(totalQuantity);
+
+            // 公式：单价加权平均 = Σ(单价×数量) / Σ数量
+            BigDecimal weightedPriceSum = BigDecimal.ZERO;
+            for (var s : group) {
+                if (s.getCustomsUnitPrice() != null && s.getExportQuantity() != null) {
+                    weightedPriceSum = weightedPriceSum.add(s.getCustomsUnitPrice().multiply(s.getExportQuantity()));
+                }
+            }
+            if (totalQuantity.compareTo(BigDecimal.ZERO) > 0) {
+                mergedShipment.setCustomsUnitPrice(weightedPriceSum.divide(totalQuantity, 4, BigDecimal.ROUND_HALF_UP));
+            }
+
+            // 公式：金额求和 = Σ totalAmount
+            BigDecimal totalAmount = group.stream()
+                .map(MaterialShipment::getTotalAmount)
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+            mergedShipment.setTotalAmount(totalAmount);
+
+            // 公式：重量求和 = Σ 毛重、Σ 净重
+            BigDecimal totalGrossWeight = group.stream()
+                .map(MaterialShipment::getTotalGrossWeight)
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+            mergedShipment.setTotalGrossWeight(totalGrossWeight);
+
+            BigDecimal totalNetWeight = group.stream()
+                .map(MaterialShipment::getTotalNetWeight)
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+            mergedShipment.setTotalNetWeight(totalNetWeight);
+
+            // 公式：体积求和 = Σ volume
+            BigDecimal totalVolume = group.stream()
+                .map(MaterialShipment::getTotalVolume)
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+            mergedShipment.setTotalVolume(totalVolume);
+
+            // 公式：件数求和 = Σ packages
+            Integer totalPackages = group.stream()
+                .map(MaterialShipment::getTotalPackages)
+                .filter(Objects::nonNull)
+                .reduce(0, Integer::sum);
+            mergedShipment.setTotalPackages(totalPackages);
+
+            merged.add(mergedShipment);
+        }
+
+        // 添加 null 项号的物料（不合并）
+        for (var shipment : shipments) {
+            if (shipment.getItemNo() == null) {
+                merged.add(shipment);
+            }
+        }
+
+        return merged;
     }
 
     private BigDecimal calculateBulkTotalAmount(List<BulkShipment> shipments) {
@@ -768,6 +866,9 @@ public class ExportGenerator {
         invoiceData.put("bankerAddress", invoice.getBankerAddress());
         invoiceData.put("totalAmount", invoice.getTotalAmount());
         invoiceData.put("remark", invoice.getRemark());
+        invoiceData.put("consignmentPlace", invoice.getConsignmentPlace());
+        invoiceData.put("finalDestination", invoice.getFinalDestination());
+        invoiceData.put("shipmentMode", invoice.getShipmentMode());
         invoiceData.put("items", invoice.getItems());
         data.put(0, invoiceData);
 
@@ -792,6 +893,9 @@ public class ExportGenerator {
         packingData.put("totalMeasurement", packingList.getTotalMeasurement());
         packingData.put("remark", packingList.getRemark());
         packingData.put("items", packingList.getItems());
+        packingData.put("consignmentPlace", packingList.getConsignmentPlace());
+        packingData.put("finalDestination", packingList.getFinalDestination());
+        packingData.put("shipmentMode", packingList.getShipmentMode());
         data.put(1, packingData);
 
         // Sheet 2 - 报关单
@@ -827,6 +931,8 @@ public class ExportGenerator {
         contractData.put("totalAmount", contract.getTotalAmount());
         contractData.put("remark", contract.getRemark());
         contractData.put("items", contract.getItems());
+        contractData.put("consignmentPlace", packingList.getConsignmentPlace());
+        contractData.put("finalDestination", packingList.getFinalDestination());
         data.put(3, contractData);
 
         // Sheet 4 - 申报要素（暂无数据，预留）
