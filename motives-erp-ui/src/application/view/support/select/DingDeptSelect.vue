@@ -9,9 +9,9 @@
   >
     <el-option
       v-for="dept in departments"
-      :key="dept.id"
+      :key="dept.deptId"
       :label="dept.name"
-      :value="dept.id"
+      :value="dept.deptId"
     />
   </el-select>
 </template>
@@ -42,7 +42,7 @@ watch(() => props.modelValue, (v) => {
 
 const handleChange = (value: number | undefined) => {
   emits('update:modelValue', value);
-  const dept = departments.value.find(d => d.id === value);
+  const dept = departments.value.find(d => d.deptId === value);
   emits('select', dept);
 };
 

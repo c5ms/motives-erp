@@ -76,6 +76,9 @@ public class CustomerVo {
     @Schema(description = "付款方式")
     private String paymentMethod;
 
+    @Schema(description = "账期天数")
+    private Integer creditDays;
+
     @Schema(description = "结算币种")
     private String settlementCurrency;
 

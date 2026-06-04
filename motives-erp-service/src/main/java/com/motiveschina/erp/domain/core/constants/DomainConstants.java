@@ -104,5 +104,7 @@ public class DomainConstants {
     public static final String BIZ_MATERIAL_INTERNAL_ARTICLE = "JTL";
     // 物料价格
     public static final String BIZ_MATERIAL_PRICE = "WLJG";
+    // 出口险单据
+    public static final String BIZ_SINOSURE = "SIN";
 
 }

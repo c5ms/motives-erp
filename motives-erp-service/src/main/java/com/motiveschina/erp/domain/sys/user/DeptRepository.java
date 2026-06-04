@@ -12,4 +12,6 @@ public interface DeptRepository extends DomainRepository<Dept, Long> {
     List<Dept> findByActiveTrue();
 
     Optional<Dept> findByDeptCode(String deptCode);
+
+    Optional<Dept> findByDingDeptId(Long dingDeptId);
 }

@@ -142,6 +142,12 @@ public class Customer extends AbstractDomainRoot {
     private String paymentMethod;
 
     /**
+     * 账期天数（审批流属性：账期天数，示例：45）
+     */
+    @Column(name = "credit_days")
+    private Integer creditDays;
+
+    /**
      * 结算币种（审批流属性：结算币种，示例：美元）
      */
     @Column(name = "settlement_currency", length = 50)

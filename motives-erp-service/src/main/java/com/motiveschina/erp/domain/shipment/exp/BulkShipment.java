@@ -8,6 +8,7 @@ import com.motiveschina.erp.domain.core.model.TransportType;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlHead;
+import com.motiveschina.erp.domain.shipment.sinosure.Sinosure;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Customer;
@@ -77,6 +78,11 @@ public class BulkShipment extends AbstractDomainRoot {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "eml_factory_id")
     private Factory emlFactory;
+
+    // 关联出口险单据
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "sinosure_id")
+    private Sinosure sinosure;
 
     // ====== 出运信息 ======
 

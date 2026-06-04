@@ -125,14 +125,14 @@ public class MaterialPriceService {
     @Transactional(rollbackFor = Exception.class)
     public MaterialPriceDto resubmit(Long id) {
         var materialPrice = materialPriceRepository.require(id);
-        
+
         validatePriceUniqueness(
-            materialPrice.getMaterial().getId(), 
-            materialPrice.getPriceType(), 
-            materialPrice.getCustomer() != null ? materialPrice.getCustomer().getId() : null, 
-            materialPrice.getPrice(), 
+            materialPrice.getMaterial().getId(),
+            materialPrice.getPriceType(),
+            materialPrice.getCustomer() != null ? materialPrice.getCustomer().getId() : null,
+            materialPrice.getPrice(),
             id);
-        
+
         materialPrice.resubmit();
         reviewManager.startReview(materialPrice);
         materialPriceRepository.save(materialPrice);
@@ -142,15 +142,14 @@ public class MaterialPriceService {
     @Transactional(rollbackFor = Exception.class)
     public MaterialPriceDto submit(Long id) {
         var materialPrice = materialPriceRepository.require(id);
-        
+
         validatePriceUniqueness(
-            materialPrice.getMaterial().getId(), 
-            materialPrice.getPriceType(), 
-            materialPrice.getCustomer() != null ? materialPrice.getCustomer().getId() : null, 
-            materialPrice.getPrice(), 
+            materialPrice.getMaterial().getId(),
+            materialPrice.getPriceType(),
+            materialPrice.getCustomer() != null ? materialPrice.getCustomer().getId() : null,
+            materialPrice.getPrice(),
             id);
-        
-        materialPrice.submitReview();
+
         reviewManager.startReview(materialPrice);
         materialPriceRepository.save(materialPrice);
         return materialPriceConverter.toDto(materialPrice);

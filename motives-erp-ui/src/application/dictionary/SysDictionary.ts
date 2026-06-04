@@ -28,6 +28,8 @@ import BulkShipmentMaterialRemainStatus from '@/application/model/enums/BulkShip
 import ExportOrderStatus from '@/application/model/enums/ExportOrderStatus.ts';
 import ShipmentOrderStatus from '@/application/model/enums/ShipmentOrderStatus.ts';
 import ShipmentBookingStatus from '@/application/model/enums/ShipmentBookingStatus.ts';
+import SinosureStatus from '@/application/model/enums/SinosureStatus.ts';
+import SinosurePolicyNo from '@/application/model/enums/SinosurePolicyNo.ts';
 import DeliveryType from '@/application/model/enums/DeliveryType.ts';
 import CustomsType from '@/application/model/enums/CustomsType.ts';
 import FeeAllocationMethod from '@/application/model/enums/FeeAllocationMethod.ts';
@@ -229,6 +231,8 @@ export default {
   ProductionSettlementStatus: Dictionary.fromObject(ProductionSettlementStatus),
   LogisticsSettlementStatus: Dictionary.fromObject(LogisticsSettlementStatus),
   TariffSettlementStatus: Dictionary.fromObject(TariffSettlementStatus),
+  SinosureStatus: Dictionary.fromObject(SinosureStatus),
+  SinosurePolicyNo: Dictionary.fromObject(SinosurePolicyNo),
   MaterialRequestCategory: Dictionary.fromObject(MaterialRequestCategory),
   SasInvtHeadListType: Dictionary.fromObject(SasInvtHeadListType),
   SasNptsEmlHeadStatus: Dictionary.fromObject(SasNptsEmlHeadStatus),

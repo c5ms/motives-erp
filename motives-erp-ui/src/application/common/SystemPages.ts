@@ -82,6 +82,7 @@ export const SystemPages = {
   SasNptsEmlMgr: 'SasNptsEmlMgr',
   ShipmentBookingMgr: 'ShipmentBookingMgr',
   ShipmentOrderMgr: 'ShipmentOrderMgr',
+  SinosureMgr: 'SinosureMgr',
   StockCollateOrderMgr: 'StockCollateOrderMgr',
   StockTransferOrderMgr: 'StockTransferOrderMgr',
   StyleMgr: 'StyleMgr',

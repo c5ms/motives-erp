@@ -10,6 +10,7 @@ import com.motiveschina.erp.domain.core.model.Incoterms;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
+import com.motiveschina.erp.domain.shipment.sinosure.Sinosure;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
@@ -128,6 +129,11 @@ public class ShipmentOrder extends AbstractDomainRoot {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "booking_id")
     private ShipmentBooking booking;
+
+    // 系统关联 关联的出口险单据
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "sinosure_id")
+    private Sinosure sinosure;
 
     // 状态机控制 只能通过方法修改
     @Enumerated(EnumType.STRING)
