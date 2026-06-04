@@ -4,11 +4,7 @@ import cn.afterturn.easypoi.excel.ExcelExportUtil;
 import cn.afterturn.easypoi.excel.entity.TemplateExportParams;
 import com.motiveschina.erp.application.model.doc.*;
 import com.motiveschina.erp.domain.core.model.GoodType;
-import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
-import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
-import com.motiveschina.erp.domain.shipment.exp.ExportOrder;
-import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
-import com.motiveschina.erp.domain.shipment.exp.MaterialShipmentRepository;
+import com.motiveschina.erp.domain.shipment.exp.*;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
 import lombok.RequiredArgsConstructor;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -379,7 +375,7 @@ public class ExportGenerator {
         contract.setPaymentTerms(shipmentOrder != null ? shipmentOrder.getPaymentMethod() : null);
         contract.setTotalAmount(calculateMaterialTotalAmount(shipments));
         contract.setRemark(exportOrder.getRemark());
-        contract.setItems(generateMaterialContractItems(shipments));
+        contract.setItems(generateMaterialContractItems(mergedShipments));
 
         return contract;
     }
@@ -403,7 +399,7 @@ public class ExportGenerator {
         contract.setPaymentTerms(shipmentOrder != null ? shipmentOrder.getPaymentMethod() : null);
         contract.setTotalAmount(calculateBulkTotalAmount(shipments));
         contract.setRemark(exportOrder.getRemark());
-        contract.setItems(generateBulkContractItems(mergedShipments));
+        contract.setItems(generateBulkContractItems(shipments));
 
         return contract;
     }
@@ -715,7 +711,7 @@ public class ExportGenerator {
         return shipments.stream()
             .map(BulkShipment::getCartonQuantity)
             .filter(Objects::nonNull)
-            .reduce(0, (a, b) -> a + b);
+            .reduce(0, Integer::sum);
     }
 
     private BigDecimal calculateMaterialTotalVolume(List<MaterialShipment> shipments) {
