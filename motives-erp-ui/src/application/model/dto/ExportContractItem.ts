@@ -8,4 +8,7 @@ export interface ExportContractItem {
   unitPrice?: number;
   totalPrice?: number;
   materialShipmentId?: number;
+  bulkShipmentId?: number;
+  po?: string;
+  poItem?: string;
 }

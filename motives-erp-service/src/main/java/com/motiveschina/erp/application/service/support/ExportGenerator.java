@@ -3,12 +3,14 @@ package com.motiveschina.erp.application.service.support;
 import cn.afterturn.easypoi.excel.ExcelExportUtil;
 import cn.afterturn.easypoi.excel.entity.TemplateExportParams;
 import com.motiveschina.erp.application.model.doc.*;
+import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.shipment.exp.*;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.poi.ss.usermodel.Workbook;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
@@ -87,8 +89,8 @@ public class ExportGenerator {
         invoice.setInvoiceDate(shipmentOrder != null && shipmentOrder.getShipmentDate() != null ? shipmentOrder.getShipmentDate() : LocalDate.now());
 
         if (exportOrder.getSeller() != null) {
-            invoice.setSellerName(exportOrder.getSeller().getName());
-            invoice.setSellerAddress(exportOrder.getSeller().getAddress());
+            invoice.setSellerName(exportOrder.getSeller().getNameEn());
+            invoice.setSellerAddress(exportOrder.getSeller().getAddressEn());
             invoice.setBankerName(exportOrder.getSeller().getBankName());
             invoice.setBankerAddress(exportOrder.getSeller().getBankAddress());
         }
@@ -108,6 +110,10 @@ public class ExportGenerator {
         invoice.setItems(generateBulkInvoiceItems(shipments));
         invoice.setConsigneeCustomer(shipmentOrder != null ? shipmentOrder.getConsigneeCustomer() : null);
         invoice.setShipDate(shipmentOrder != null ? shipmentOrder.getShipmentDate() : null);
+        invoice.setBuyer(getBuyerName(exportOrder));
+        invoice.setConsignmentPlace(exportOrder.getDepartureCountry());
+        invoice.setFinalDestination(exportOrder.getDestinationCountry());
+        invoice.setShipmentMode(shipmentOrder != null ? shipmentOrder.getTransportType() : null);
         return invoice;
     }
 
@@ -169,11 +175,14 @@ public class ExportGenerator {
             item.setItemNo(shipment.getItemNo());
 
             String descriptionEn = null;
+            String unitEn = null;
+
             String hsCode = null;
 
             // 规则：优先使用款式名称作为描述
             if (shipment.getStyle() != null) {
                 descriptionEn = shipment.getStyle().getStyleName();
+                unitEn = shipment.getStyle().getGarmentUnit();
             }
 
             // 规则：优先使用出货单上的 HS 编码
@@ -189,6 +198,13 @@ public class ExportGenerator {
             item.setQuantity(BigDecimal.valueOf(shipment.getShipQuantity()));
             item.setUnitPrice(shipment.getCustomsUnitPrice());
             item.setTotalPrice(shipment.getTotalAmount());
+            item.setUnitEn(unitEn);
+
+            BulkOrder bulkOrder = shipment.getBulkOrder();
+            if (bulkOrder != null) {
+                item.setPo(bulkOrder.getPo());
+                item.setPoItem(bulkOrder.getPoItem());
+            }
 
             return item;
         }).toList();
@@ -263,8 +279,8 @@ public class ExportGenerator {
         packingList.setInvoiceCurrency("USD");
 
         if (exportOrder.getSeller() != null) {
-            packingList.setSellerName(exportOrder.getSeller().getName());
-            packingList.setSellerAddress(exportOrder.getSeller().getAddress());
+            packingList.setSellerName(exportOrder.getSeller().getNameEn());
+            packingList.setSellerAddress(exportOrder.getSeller().getAddressEn());
         }
 
         packingList.setImporterName(getBuyerName(exportOrder));
@@ -277,6 +293,11 @@ public class ExportGenerator {
         packingList.setPaymentTerms(shipmentOrder != null ? shipmentOrder.getPaymentMethod() : null);
 
         packingList.setConsignee(getConsigneeName(exportOrder));
+        packingList.setConsignmentPlace(exportOrder.getDepartureCountry());
+        packingList.setFinalDestination(exportOrder.getDestinationCountry());
+        packingList.setShipmentMode(shipmentOrder != null ? shipmentOrder.getTransportType() : null);
+        packingList.setShipDate(shipmentOrder != null ? shipmentOrder.getShipmentDate() : null);
+        packingList.setConsigneeCustomer(shipmentOrder != null ? shipmentOrder.getConsigneeCustomer() : null);
 
         packingList.setTotalNetWeight(calculateBulkTotalNetWeight(shipments));
         packingList.setTotalGrossWeight(calculateBulkTotalGrossWeight(shipments));
@@ -334,19 +355,28 @@ public class ExportGenerator {
             item.setItemNo(shipment.getItemNo());
 
             String descriptionEn = null;
+            String unitEn = null;
 
             // 规则：优先使用款式名称作为描述
             if (shipment.getStyle() != null) {
                 descriptionEn = shipment.getStyle().getStyleName();
+                unitEn = shipment.getStyle().getGarmentUnit();
             }
 
             item.setDescriptionEn(descriptionEn);
+            item.setUnitEn(unitEn);
 
             item.setQuantity(BigDecimal.valueOf(shipment.getShipQuantity()));
             item.setNetWeight(shipment.getTotalNetWeight());
             item.setGrossWeight(shipment.getTotalGrossWeight());
             item.setMeasurement(shipment.getTotalVolume());
             item.setPackageCount(shipment.getCartonQuantity());
+
+            BulkOrder bulkOrder = shipment.getBulkOrder();
+            if (bulkOrder != null) {
+                item.setPo(bulkOrder.getPo());
+                item.setPoItem(bulkOrder.getPoItem());
+            }
 
             return item;
         }).toList();
@@ -449,7 +479,7 @@ public class ExportGenerator {
         }).toList();
     }
 
-    private List<ExportContractItem> generateBulkContractItems(List<BulkShipment> shipments) {
+private List<ExportContractItem> generateBulkContractItems(List<BulkShipment> shipments) {
         return shipments.stream().map(shipment -> {
             ExportContractItem item = new ExportContractItem();
             item.setBulkShipmentId(shipment.getId());
@@ -457,7 +487,7 @@ public class ExportGenerator {
 
             String itemDescription = null;
 
-            // 规则：优先使用款式名称作为描述
+            // 规则：优先使用款式名称作为商品名称
             if (shipment.getStyle() != null) {
                 itemDescription = shipment.getStyle().getStyleName();
             }
@@ -469,7 +499,13 @@ public class ExportGenerator {
             item.setUnitPrice(shipment.getCustomsUnitPrice());
             item.setTotalPrice(shipment.getTotalAmount());
 
-            return item;
+            BulkOrder bulkOrder = shipment.getBulkOrder();
+            if (bulkOrder != null) {
+                item.setPo(bulkOrder.getPo());
+                item.setPoItem(bulkOrder.getPoItem());
+            }
+
+return item;
         }).toList();
     }
 
@@ -641,6 +677,12 @@ public class ExportGenerator {
             item.setCurrency("USD");
             item.setOriginCountry("CHINA");
             item.setFinalCountry("CHINA");
+
+            BulkOrder bulkOrder = shipment.getBulkOrder();
+            if (bulkOrder != null) {
+                item.setPo(bulkOrder.getPo());
+                item.setPoItem(bulkOrder.getPoItem());
+            }
 
             return item;
         }).toList();
@@ -861,10 +903,7 @@ public class ExportGenerator {
     }
 
     public Workbook generateExportExcel(ExportOrder exportOrder) throws IOException {
-        ClassPathResource templateResource = new ClassPathResource("templates/shipment/MaterialExport.tpl.xlsx");
-        TemplateExportParams params = new TemplateExportParams();
-        params.setSheetNum(new Integer[]{0, 1, 2, 3, 4});
-        params.setTemplateUrl(templateResource.getFile().getAbsolutePath());
+        TemplateExportParams params = getTemplateExportParams(exportOrder);
 
         // 规则：多 sheet 导出必须按 sheet 索引组织数据
         Map<Integer, Map<String, Object>> data = new HashMap<>();
@@ -919,6 +958,9 @@ public class ExportGenerator {
         packingData.put("consignmentPlace", packingList.getConsignmentPlace());
         packingData.put("finalDestination", packingList.getFinalDestination());
         packingData.put("shipmentMode", packingList.getShipmentMode());
+        packingData.put("shipDate", packingList.getShipDate());
+        packingData.put("consigneeName", packingList.getConsigneeCustomer().getNameEn());
+        packingData.put("consigneeAddress", packingList.getConsigneeCustomer().getAddressEn());
         data.put(1, packingData);
 
         // Sheet 2 - 报关单
@@ -976,6 +1018,21 @@ public class ExportGenerator {
         data.put(4, elementData);
 
         return ExcelExportUtil.exportExcel(data,params);
+    }
+
+    @NotNull
+    private static TemplateExportParams getTemplateExportParams(ExportOrder exportOrder) throws IOException {
+        String templatePath;
+        if (exportOrder.getGoodType() == GoodType.MATERIAL){
+            templatePath = "templates/shipment/MaterialExport.tpl.xlsx";
+        }else{
+            templatePath = "templates/shipment/BulkExport.tpl.xlsx";
+        }
+        ClassPathResource templateResource = new ClassPathResource(templatePath);
+        TemplateExportParams params = new TemplateExportParams();
+        params.setSheetNum(new Integer[]{0, 1, 2, 3, 4});
+        params.setTemplateUrl(templateResource.getFile().getAbsolutePath());
+        return params;
     }
 
     public ExportDeclarationElement generateDeclarationElement(ExportOrder exportOrder) {

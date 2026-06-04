@@ -17,4 +17,7 @@ export interface ExportDeclarationItem {
   exemptionMode?: string;
   composition?: string;
   materialShipmentId?: number;
+  bulkShipmentId?: number;
+  po?: string;
+  poItem?: string;
 }

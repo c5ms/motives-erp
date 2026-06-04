@@ -17,6 +17,8 @@
     <div class="document-items">
       <el-table :data="contract.items || []" border empty-text="暂无明细" show-overflow-tooltip native-scrollbar>
         <el-table-column label="项号" prop="itemNo" width="60" align="center" />
+        <el-table-column label="PO号" prop="po" width="120" />
+        <el-table-column label="PO子单号" prop="poItem" width="120" />
         <el-table-column label="描述" prop="itemDescription" min-width="180" show-overflow-tooltip />
         <el-table-column label="数量" prop="quantity" width="80" align="right" :formatter="appGridFormatter.number(2)" />
         <el-table-column label="单位" prop="unit" width="80" />

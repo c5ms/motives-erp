@@ -16,4 +16,7 @@ export interface ExportInvoiceItem {
   unitCn?: string;
   domesticSource?: string;
   materialShipmentId?: number;
+  bulkShipmentId?: number;
+  po?: string;
+  poItem?: string;
 }

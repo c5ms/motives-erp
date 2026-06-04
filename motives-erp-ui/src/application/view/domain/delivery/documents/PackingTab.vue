@@ -72,6 +72,8 @@
         <thead>
           <tr>
             <th class="w-8">序号</th>
+            <th>PO号</th>
+            <th>PO子单号</th>
             <th>商品描述 Description</th>
             <th class="w-12">箱号 Carton No.</th>
             <th class="w-16">数量 Quantity</th>
@@ -84,6 +86,8 @@
         <tbody>
           <tr v-for="(item, index) in declaration.items" :key="item.id">
             <td class="text-center">{{ index + 1 }}</td>
+            <td class="text-center">{{ item.po || '-' }}</td>
+            <td class="text-center">{{ item.poItem || '-' }}</td>
             <td>
               <div class="goods-name">{{ item.goodsName || '-' }}</div>
               <div v-if="item.goodsNameEn" class="goods-name-en">{{ item.goodsNameEn }}</div>
