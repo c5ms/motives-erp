@@ -59,9 +59,11 @@ import PaymentApprovalMgr from "@/application/view/manager/PaymentApprovalMgr.vu
 import CostApprovalMgr from "@/application/view/manager/CostApprovalMgr.vue";
 import BulkShipmentMgr from "@/application/view/manager/BulkShipmentMgr.vue";
 
+import ImportOrderMgr from "@/application/view/manager/ImportOrderMgr.vue";
 import ExportOrderMgr from "@/application/view/manager/ExportOrderMgr.vue";
 import ShipmentOrderMgr from "@/application/view/manager/ShipmentOrderMgr.vue";
 import ShipmentBookingMgr from "@/application/view/manager/ShipmentBookingMgr.vue";
+import TransportOrderMgr from "@/application/view/manager/TransportOrderMgr.vue";
 import MaterialReceiptMgr from "@/application/view/manager/MaterialReceiptMgr.vue";
 import MaterialBatchMgr from "@/application/view/manager/MaterialBatchMgr.vue";
 import MaterialTypeMgr from "@/application/view/manager/MaterialTypeMgr.vue";
@@ -170,6 +172,7 @@ export default createApplication({
         {label: "采购下单", name: SystemPages.PurchaseOrderMgr, component: PurchaseOrderMgr},
         {label: "收料单", name: SystemPages.MaterialReceiptMgr, component: MaterialReceiptMgr},
         {label: "收料跟踪", name: SystemPages.MaterialBatchMgr, component: MaterialBatchMgr},
+        {label: "进口单", name: SystemPages.ImportOrderMgr, component: ImportOrderMgr},
       ]
     },
     {
@@ -177,6 +180,7 @@ export default createApplication({
       icon: markRaw(Ship),
       children: [
         {label: "订舱委托", name: SystemPages.ShipmentBookingMgr, component: ShipmentBookingMgr},
+        {label: "运输委托单", name: SystemPages.TransportOrderMgr, component: TransportOrderMgr},
         {label: "出口委托", name: SystemPages.ExportOrderMgr, component: ExportOrderMgr},
         {label: "加贸手册", name: SystemPages.SasNptsEmlMgr, component: SasNptsEmlMgr},
         {label: "核注清单", name: SystemPages.SasInvtHeadMgr, component: SasInvtHeadMgr},

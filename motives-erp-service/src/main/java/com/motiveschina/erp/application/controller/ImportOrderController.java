@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.controller;
 
+import com.motiveschina.erp.application.model.command.AddMaterialImportCommand;
 import com.motiveschina.erp.application.model.dto.ImportOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialBondedDto;
 import com.motiveschina.erp.application.model.dto.MaterialImportDto;
@@ -15,6 +16,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @Tag(name = "进口单", description = "进口单查询、创建、保存、提交、完成、撤销接口")
@@ -119,5 +122,19 @@ public class ImportOrderController {
                                      @Parameter(description = "物料进口ID") @RequestParam Long materialImportId,
                                      @Parameter(description = "保税物料ID") @RequestParam Long bondedId) {
         importOrderService.deleteMaterialBonded(importOrderId, materialImportId, bondedId);
+    }
+
+    @Operation(summary = "批量新增物料进口明细")
+    @PostMapping("importOrder.addMaterialImports")
+    public ImportOrderDto addMaterialImports(
+        @Parameter(description = "进口单ID") @RequestParam Long importOrderId,
+        @RequestBody AddMaterialImportCommand command) {
+        return importOrderService.addMaterialImports(importOrderId, command);
+    }
+
+    @Operation(summary = "获取物料进口明细列表")
+    @GetMapping("importOrder.listMaterialImports")
+    public List<MaterialImportDto> listMaterialImports(@Parameter(description = "进口单ID") @RequestParam Long importOrderId) {
+        return importOrderService.listMaterialImports(importOrderId);
     }
 }

@@ -100,6 +100,16 @@
           <el-table-column label="供应商" v-slot="{ row }" width="120">
             <supplier-cell :supplier="row.supplier" />
           </el-table-column>
+          <el-table-column label="生产工厂" width="120">
+            <template #default="{ row }">
+              <template v-if="row.factory">
+                <factory-cell :factory="row.factory" />
+              </template>
+              <template v-else>
+                <el-tag type="info" size="small">待排产</el-tag>
+              </template>
+            </template>
+          </el-table-column>
           <el-table-column label="需求物料" v-slot="{ row }">
             <material-cell :columns="2" :material="row.material" show-main />
           </el-table-column>
@@ -151,6 +161,7 @@ import CustomerCell from '@/application/view/support/cell/CustomerCell.vue';
 import MaterialCell from '@/application/view/support/cell/MaterialCell.vue';
 import SupplierCell from '@/application/view/support/cell/SupplierCell.vue';
 import StyleCell from '@/application/view/support/cell/StyleCell.vue';
+import FactoryCell from '@/application/view/support/cell/FactoryCell.vue';
 
 import utils from '@/framework/util/Utils.ts';
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';

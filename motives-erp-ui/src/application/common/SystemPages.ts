@@ -27,9 +27,10 @@ export const SystemPages = {
   GarmentInvoiceCounterpartMgr: 'GarmentInvoiceCounterpartMgr',
   GarmentStockMgr: 'GarmentStockMgr',
   DeptMgr: 'DeptMgr',
+  ImportOrderMgr: 'ImportOrderMgr',
   InvoiceMatchRequestMgr: 'InvoiceMatchRequestMgr',
   InvoiceMgr: 'InvoiceMgr',
-  
+
   LogisticsBillRequestMgr: 'LogisticsBillRequestMgr',
   LogisticsSettlementMgr: 'LogisticsSettlementMgr',
   MaterialBatchMgr: 'MaterialBatchMgr',
@@ -82,6 +83,7 @@ export const SystemPages = {
   SasNptsEmlMgr: 'SasNptsEmlMgr',
   ShipmentBookingMgr: 'ShipmentBookingMgr',
   ShipmentOrderMgr: 'ShipmentOrderMgr',
+  TransportOrderMgr: 'TransportOrderMgr',
   StockCollateOrderMgr: 'StockCollateOrderMgr',
   StockTransferOrderMgr: 'StockTransferOrderMgr',
   StyleMgr: 'StyleMgr',

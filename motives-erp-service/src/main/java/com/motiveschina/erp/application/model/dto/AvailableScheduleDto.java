@@ -60,4 +60,7 @@ public class AvailableScheduleDto {
     @Schema(description = "采购合同明细ID")
     private Long purchaseOrderEntryId;
 
+    @Schema(description = "采购币种")
+    private String currency;
+
 }

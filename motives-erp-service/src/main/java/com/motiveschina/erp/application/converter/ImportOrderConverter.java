@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.converter;
 
+import com.motiveschina.erp.application.actions.ImportOrderAction;
 import com.motiveschina.erp.application.model.dto.ImportOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialBondedDto;
 import com.motiveschina.erp.application.model.dto.MaterialImportDto;
@@ -11,6 +12,7 @@ import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.shipment.imp.ImportOrder;
 import com.motiveschina.erp.domain.shipment.imp.MaterialBonded;
 import com.motiveschina.erp.domain.shipment.imp.MaterialImport;
+import com.motiveschina.erp.framework.core.action.ActionManager;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
@@ -24,11 +26,15 @@ import java.util.stream.Collectors;
 public class ImportOrderConverter {
 
     private final ModelMapper modelMapper;
+    private final ActionManager actionManager;
 
     public ImportOrderDto toDto(ImportOrder importOrder) {
         if (importOrder == null) return null;
         return modelMapper.map(importOrder, ImportOrderDto.class)
-            .setNo(importOrder.getNo() != null ? importOrder.getNo().toString() : null);
+            .setNo(importOrder.getNo() != null ? importOrder.getNo().toString() : null)
+            .setCompanyId(importOrder.getCompany() != null ? importOrder.getCompany().getId() : null)
+            .setCompanyVo(Optional.ofNullable(importOrder.getCompany()).map(c -> modelMapper.map(c, CompanyVo.class)).orElse(null))
+            .setAction(actionManager.getPermission(importOrder, ImportOrderAction.class));
     }
 
     public List<ImportOrderDto> toDtoList(List<ImportOrder> importOrders) {

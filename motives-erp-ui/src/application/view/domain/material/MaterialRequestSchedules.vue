@@ -7,22 +7,31 @@
     </template>
 
     <el-table :data="mergedRows" border highlight-current-row row-key="key" show-overflow-tooltip>
-      <el-table-column label="类型" width="80" align="center">
+      <el-table-column label="计划类型" width="80" align="center">
         <template #default="{ row }">
           <el-tag :type="row.type === 'purchase' ? 'primary' : 'warning'" size="small">
             {{ row.type === 'purchase' ? '采购' : '调拨' }}
           </el-tag>
         </template>
       </el-table-column>
+      <el-table-column label="供应商" width="120">
+        <template #default="{ row }">
+          <template v-if="row.type === 'purchase' && row.originalData.supplier">
+            <span>{{ row.originalData.supplier.shortName || row.originalData.supplier.name || '-' }}</span>
+          </template>
+          <span v-else class="text-gray-400">-</span>
+        </template>
+      </el-table-column>
       <el-table-column label="ID" prop="id" align="center" width="60" />
-      <el-table-column label="状态" width="100" align="center">
+      <el-table-column label="合同状态" width="100" align="center">
         <template #default="{ row }">
           <app-dict-render 
             :dictionary="row.type === 'purchase' ? SysDictionary.PurchaseScheduleStatus : SysDictionary.MaterialTransferScheduleStatus" 
-            :value="row.status" />
+            :value="row.status" 
+          />
         </template>
       </el-table-column>
-      <el-table-column label="单据" width="160">
+      <el-table-column label="关联合同" width="180">
         <template #default="{ row }">
           <template v-if="row.type === 'purchase'">
             <purchase-order-cell v-if="row.document" :contract="row.document" />
@@ -40,10 +49,15 @@
           </template>
         </template>
       </el-table-column>
-      <el-table-column label="数量" width="120" align="right">
+      <el-table-column label="计划数量" width="100" align="right">
         <template #default="{ row }">
           {{ utils.formatter.number(row.quantity, { digits: 2 }) }}
           {{ BizDictionary.MaterialUnit.findLabel(row.unit) }}
+        </template>
+      </el-table-column>
+      <el-table-column label="需求占比" width="70" align="right">
+        <template #default="{ row }">
+          <span class="text-xs text-gray-500">{{ getQuantityPercent(row) }}%</span>
         </template>
       </el-table-column>
       <el-table-column label="单价" width="100" align="right">
@@ -58,23 +72,22 @@
           <span v-else class="text-gray-400">-</span>
         </template>
       </el-table-column>
-      <el-table-column label="位置" width="140">
+      <el-table-column label="调拨路线" width="140">
         <template #default="{ row }">
           <span v-if="row.location">{{ row.location }}</span>
           <span v-else class="text-gray-400">-</span>
         </template>
       </el-table-column>
-      <el-table-column label="产线信息" min-width="180">
+      <el-table-column label="产线进度" width="200">
         <template #default="{ row }">
           <template v-if="row.productionLine">
-            <div class="text-sm">
-              <span>{{ row.productionLine.factory?.shortName || '-' }}</span>
-              <span class="mx-1">/</span>
-              <span>{{ row.productionLine.bulkOrder?.no || '-' }}</span>
-              <div class="text-gray-500">
-                到料 {{ row.productionLine.receivedQty ?? 0 }} / 需求 {{ row.productionLine.demandQty ?? 0 }}
-              </div>
-            </div>
+            <span>{{ row.productionLine.factory?.shortName || '-' }}</span>
+            <span class="mx-1">/</span>
+            <span>{{ row.productionLine.bulkOrder?.no || '-' }}</span>
+            <span class="mx-2 text-gray-400">|</span>
+            <span class="text-gray-500">
+              到料{{ row.productionLine.receivedQty ?? 0 }}/需求{{ row.productionLine.demandQty ?? 0 }}
+            </span>
           </template>
           <span v-else class="text-gray-400">-</span>
         </template>
@@ -83,8 +96,15 @@
       <el-table-column label="操作" width="120" align="center" fixed="right">
         <template #default="{ row }">
           <template v-if="row.type === 'purchase'">
-            <el-button :disabled="isPurchaseLocked(row.originalData)" :icon="Edit" link size="small" type="primary" @click="handleEditPurchase(row.originalData)">编辑</el-button>
-            <el-button :disabled="isPurchaseLocked(row.originalData)" :icon="Delete" link size="small" type="danger" @click="handleDeletePurchase(row.originalData)">删除</el-button>
+            <el-tooltip v-if="isPurchaseLocked(row.originalData)" content="已关联合同，不可修改" placement="top">
+              <el-button :disabled="true" :icon="Edit" link size="small" type="primary">编辑</el-button>
+            </el-tooltip>
+            <el-button v-else :icon="Edit" link size="small" type="primary" @click="handleEditPurchase(row.originalData)">编辑</el-button>
+            
+            <el-tooltip v-if="isPurchaseLocked(row.originalData)" content="已关联合同，不可删除" placement="top">
+              <el-button :disabled="true" :icon="Delete" link size="small" type="danger">删除</el-button>
+            </el-tooltip>
+            <el-button v-else :icon="Delete" link size="small" type="danger" @click="handleDeletePurchase(row.originalData)">删除</el-button>
           </template>
           <template v-else>
             <el-button :icon="Edit" link size="small" type="primary" @click="handleEditTransfer(row.originalData)">编辑</el-button>
@@ -132,10 +152,12 @@
             <template #suffix>
               {{ BizDictionary.MaterialUnit.findLabel(selectedMaterial?.purchaseUnit!) }}
             </template>
-            <template #append>
-              <el-button @click="handleAutoAdjustPurchaseQuantity">自动调整</el-button>
-            </template>
           </el-input>
+          <div class="mt-2">
+            <el-button type="primary" link @click="handleAutoAdjustPurchaseQuantity">
+              一键填充剩余需求量
+            </el-button>
+          </div>
         </el-form-item>
         <el-form-item label="备注">
           <el-input v-model.trim="purchaseFormData.remark" :rows="2" maxlength="200" placeholder="备注" type="textarea" />
@@ -269,6 +291,14 @@ const getPriceTypeLabel = (type: string) => {
   return MaterialPriceTypeLabels[type as keyof typeof MaterialPriceTypeLabels] || type;
 };
 
+const getQuantityPercent = (row: UnifiedScheduleRow) => {
+  const demand = props.materialRequest.demandQty || 0;
+  if (demand === 0) return 0;
+  const conversionRate = row.originalData.material?.conversionRate || 1;
+  const qtyInBasicUnit = row.quantity * conversionRate;
+  return Math.round(qtyInBasicUnit / demand * 100);
+};
+
 const mergedRows = computed<UnifiedScheduleRow[]>(() => {
   const purchaseRows: UnifiedScheduleRow[] = schedules.value.map(s => ({
     key: `purchase-${s.id}`,
@@ -359,7 +389,16 @@ const handleCreateTransferOrder = (transferSchedule: MaterialTransferScheduleDto
 };
 
 const isPurchaseLocked = (schedule: PurchaseScheduleDto) => {
-  return !!schedule.contract?.status && schedule.contract.status === PurchaseOrderStatus.EFFECTIVE.name;
+  if (!schedule.contract?.status) return false;
+  const draftStatuses = [
+    PurchaseOrderStatus.DRAFT.name,
+    PurchaseOrderStatus.REVIEWING.name,
+    PurchaseOrderStatus.REVOKED.name,
+    PurchaseOrderStatus.REFUSED.name,
+    PurchaseOrderStatus.INVALID.name,
+  ];
+  if (draftStatuses.includes(schedule.contract.status)) return true;
+  return schedule.contract.status === PurchaseOrderStatus.EFFECTIVE.name;
 };
 
 const loadReceivableFactories = async () => {

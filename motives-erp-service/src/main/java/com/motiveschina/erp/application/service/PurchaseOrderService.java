@@ -16,6 +16,7 @@ import com.motiveschina.erp.domain.purchase.order.*;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseSchedule;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleRepository;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleStatus;
+import com.motiveschina.erp.domain.material.request.MaterialRequest;
 import com.motiveschina.erp.domain.sys.clause.ClauseRepository;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
@@ -102,6 +103,7 @@ public class PurchaseOrderService {
             .and(StringUtils.isNotBlank(query.getMaterialName()), (root, q, builder) -> builder.like(root.get(PurchaseSchedule.Fields.material).get("invoiceName"), "%" + query.getMaterialName() + "%"))
             .and(Objects.nonNull(query.getSupplierId()), (root, q, builder) -> builder.equal(root.get(PurchaseSchedule.Fields.supplier).get(AbstractDomainRoot.Fields.id), query.getSupplierId()))
             .and(StringUtils.isNotBlank(query.getBulkOrderNo()), (root, q, builder) -> builder.like(root.get(PurchaseSchedule.Fields.bulkOrder).get("no").as(String.class), "%" + query.getBulkOrderNo() + "%"))
+            .and((root, q, builder) -> builder.isNotNull(root.get(PurchaseSchedule.Fields.request).get(MaterialRequest.Fields.factory)))
             .getSpec();
         return materialPurchaseScheduleRepository.findAll(spec, pageable).map(materialPurchaseScheduleConverter::toAvailableScheduleDto);
     }

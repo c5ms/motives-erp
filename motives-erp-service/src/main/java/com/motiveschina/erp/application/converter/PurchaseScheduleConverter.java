@@ -93,6 +93,7 @@ public class PurchaseScheduleConverter {
         dto.setFactoryId(request != null && request.getFactory() != null ? request.getFactory().getId() : null);
         dto.setFactoryName(request != null && request.getFactory() != null ? request.getFactory().getName() : null);
         dto.setPurchaseQuantity(schedule.getPurchaseQuantity());
+        dto.setCurrency(schedule.getCurrency());
         dto.setContractUnitPrice(schedule.getUnitPrice());
         dto.setPurchaseOrderEntryId(schedule.getPurchaseOrderEntry() != null ? schedule.getPurchaseOrderEntry().getId() : null);
         return dto;

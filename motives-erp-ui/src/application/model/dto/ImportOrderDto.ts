@@ -4,10 +4,18 @@ export interface ImportOrderDto {
   createAt?: string;
   updateAt?: string;
   no?: string;
+  companyId?: number;
+  companyVo?: CompanyVo;
   goodType?: string;
   remark?: string;
   status?: string;
   materialImports?: MaterialImportDto[];
+  materialCount?: number;
+  totalImportQty?: number;
+  totalAmount?: number;
+  totalGrossWeight?: number;
+  totalNetWeight?: number;
+  totalVolume?: number;
   $action?: any;
 }
 
@@ -36,12 +44,9 @@ export interface MaterialImportDto {
   totalPackages?: number;
   packagingMethod?: string;
   purchaseCurrency?: string;
-  exchangeRate?: number;
   contractUnitPrice?: number;
   customsUnitPrice?: number;
   totalAmount?: number;
-  tariffRate?: number;
-  tariffAmount?: number;
   hsCode?: string;
   brand?: string;
   inlandOrigin?: string;
@@ -63,7 +68,10 @@ export interface MaterialBondedDto {
 export interface MaterialVo {
   id?: number;
   code?: string;
-  name?: string;
+  invoiceName?: string;
+  supplierArticle?: string;
+  internalArticle?: string;
+  customerArticle?: string;
 }
 
 export interface SupplierVo {

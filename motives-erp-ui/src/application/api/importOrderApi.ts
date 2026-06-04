@@ -61,6 +61,14 @@ const importOrderApi = {
   deleteMaterialBonded(importOrderId: number, materialImportId: number, bondedId: number) {
     return client.post<void>(`importOrder.deleteMaterialBonded?importOrderId=${importOrderId}&materialImportId=${materialImportId}&bondedId=${bondedId}`);
   },
+
+  addMaterialImports(importOrderId: number, items: any[]) {
+    return client.post<ImportOrderDto>('importOrder.addMaterialImports?importOrderId=' + importOrderId, { items });
+  },
+
+  listMaterialImports(importOrderId: number) {
+    return client.get<MaterialImportDto[]>(`importOrder.listMaterialImports?importOrderId=${importOrderId}`);
+  },
 };
 
 export default importOrderApi;

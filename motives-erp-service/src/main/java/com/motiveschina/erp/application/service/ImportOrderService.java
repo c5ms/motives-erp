@@ -2,11 +2,13 @@ package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.converter.ImportOrderConverter;
 import com.motiveschina.erp.application.infra.ServiceUtils;
+import com.motiveschina.erp.application.model.command.AddMaterialImportCommand;
 import com.motiveschina.erp.application.model.dto.ImportOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialBondedDto;
 import com.motiveschina.erp.application.model.dto.MaterialImportDto;
 import com.motiveschina.erp.application.model.query.ImportOrderQuery;
 import com.motiveschina.erp.domain.core.model.GoodType;
+import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleStatus;
 import com.motiveschina.erp.domain.shipment.imp.ImportOrder;
 import com.motiveschina.erp.domain.shipment.imp.ImportOrderRepository;
 import com.motiveschina.erp.domain.shipment.imp.MaterialBonded;
@@ -74,18 +76,32 @@ public class ImportOrderService {
     public ImportOrderDto create(ImportOrderDto dto) {
         var importOrder = new ImportOrder();
         importOrder.setNo(ServiceUtils.nextNo("IMP"));
-        importOrder.setGoodType(dto.getGoodType() != null ? dto.getGoodType() : GoodType.MATERIAL);
+        // 规则：往来账户必填
+        AssertionUtils.mustNotNull(dto.getCompanyId(), "往来账户必填");
+        importOrder.setCompany(companyRepository.require(dto.getCompanyId()));
+        // 规则：进口单只支持物料类型
+        AssertionUtils.must(dto.getGoodType() == null || dto.getGoodType() == GoodType.MATERIAL, 
+            "进口单只支持物料类型");
+        importOrder.setGoodType(GoodType.MATERIAL);
         importOrder.setRemark(dto.getRemark());
+        importOrder.calculateSummary();
         importOrderRepository.save(importOrder);
         return importOrderConverter.toDto(importOrder);
     }
 
-    // 4. 编辑进口单
+// 4. 编辑进口单
     @Transactional(rollbackFor = Exception.class)
     public ImportOrderDto update(Long id, ImportOrderDto dto) {
         var importOrder = importOrderRepository.require(id);
         AssertionUtils.must(importOrder.isDraft(), "只有草稿可编辑");
-        importOrder.setGoodType(dto.getGoodType());
+        // 规则：往来账户不可修改
+        AssertionUtils.must(dto.getCompanyId() == null || 
+            dto.getCompanyId().equals(importOrder.getCompany().getId()), 
+            "往来账户不可修改");
+        // 规则：进口单只支持物料类型
+        AssertionUtils.must(dto.getGoodType() == null || dto.getGoodType() == GoodType.MATERIAL, 
+            "进口单只支持物料类型");
+        importOrder.setGoodType(GoodType.MATERIAL);
         importOrder.setRemark(dto.getRemark());
         importOrderRepository.save(importOrder);
         return importOrderConverter.toDto(importOrder);
@@ -142,6 +158,9 @@ public class ImportOrderService {
         materialImport.setImportOrder(importOrder);
         setMaterialImportFields(materialImport, dto);
         materialImportRepository.save(materialImport);
+        importOrder.calculateSummary();
+        importOrderRepository.save(importOrder);
+
         return importOrderConverter.toMaterialImportDto(materialImport);
     }
 
@@ -154,6 +173,9 @@ public class ImportOrderService {
         AssertionUtils.must(materialImport.getImportOrder().getId().equals(importOrderId), "物料进口明细不属于该进口单");
         setMaterialImportFields(materialImport, dto);
         materialImportRepository.save(materialImport);
+        importOrder.calculateSummary();
+        importOrderRepository.save(importOrder);
+
         return importOrderConverter.toMaterialImportDto(materialImport);
     }
 
@@ -168,6 +190,9 @@ public class ImportOrderService {
         var materialBondeds = materialBondedRepository.findByMaterialImportId(materialImportId);
         materialBondedRepository.deleteAll(materialBondeds);
         materialImportRepository.delete(materialImport);
+        importOrder.getMaterialImports().remove(materialImport);
+        importOrder.calculateSummary();
+        importOrderRepository.save(importOrder);
     }
 
     // 12. 新增保税物料
@@ -234,9 +259,7 @@ public class ImportOrderService {
         materialImport.setTotalPackages(dto.getTotalPackages());
         materialImport.setPackagingMethod(dto.getPackagingMethod());
         materialImport.setPurchaseCurrency(dto.getPurchaseCurrency());
-        materialImport.setExchangeRate(dto.getExchangeRate());
         materialImport.setContractUnitPrice(dto.getContractUnitPrice());
-        materialImport.setTariffRate(dto.getTariffRate());
         materialImport.setHsCode(dto.getHsCode());
         materialImport.setBrand(dto.getBrand());
         materialImport.setInlandOrigin(dto.getInlandOrigin());
@@ -249,5 +272,63 @@ public class ImportOrderService {
         }
         materialBonded.setEmlImgNo(dto.getEmlImgNo());
         materialBonded.setBondedQty(dto.getBondedQty());
+    }
+
+    // 15. 批量新增物料进口明细
+    @Transactional(rollbackFor = Exception.class)
+    public ImportOrderDto addMaterialImports(Long importOrderId, AddMaterialImportCommand command) {
+        var importOrder = importOrderRepository.require(importOrderId);
+        AssertionUtils.must(importOrder.isDraft(), "只有草稿可添加物料进口明细");
+
+        for (var item : command.getItems()) {
+            var purchaseSchedule = purchaseScheduleRepository.require(item.getPurchaseScheduleId());
+            AssertionUtils.must(
+                purchaseSchedule.getStatus() == PurchaseScheduleStatus.CONTRACT_EFFECTIVE,
+                "只能选择已签订合同的采购排产"
+            );
+
+            var materialImport = new MaterialImport();
+            materialImport.setImportOrder(importOrder);
+            materialImport.setPurchaseSchedule(purchaseSchedule);
+
+            materialImport.setMaterial(purchaseSchedule.getMaterial());
+            materialImport.setSupplier(purchaseSchedule.getSupplier());
+
+            materialImport.setImportQty(item.getImportQty());
+            materialImport.setTotalGrossWeight(item.getTotalGrossWeight());
+            materialImport.setTotalNetWeight(item.getTotalNetWeight());
+            materialImport.setTotalVolume(item.getTotalVolume());
+            materialImport.setTotalPackages(item.getTotalPackages());
+            materialImport.setPurchaseCurrency(item.getPurchaseCurrency());
+            materialImport.setContractUnitPrice(item.getContractUnitPrice());
+            materialImport.setHsCode(item.getHsCode());
+            materialImport.setBrand(item.getBrand());
+            materialImport.setInlandOrigin(item.getInlandOrigin());
+
+            // 设置公司主体（从采购订单获取）
+            AssertionUtils.must(purchaseSchedule.getPurchaseOrder() != null, "采购排产必须关联采购订单");
+            AssertionUtils.must(purchaseSchedule.getPurchaseOrder().getCompany() != null, "采购订单必须有公司主体");
+            materialImport.setCompany(purchaseSchedule.getPurchaseOrder().getCompany());
+
+            // 设置收货工厂（从物料需求获取）
+            AssertionUtils.must(purchaseSchedule.getRequest() != null, "采购排产必须关联物料需求");
+            AssertionUtils.must(purchaseSchedule.getRequest().getFactory() != null, "物料需求必须有收货工厂，无法进口");
+            materialImport.setReceiveFactory(purchaseSchedule.getRequest().getFactory());
+
+            materialImport.tidy();
+            materialImportRepository.save(materialImport);
+        }
+
+        importOrder.calculateSummary();
+        importOrderRepository.save(importOrder);
+
+        return getById(importOrderId);
+    }
+
+    // 16. 查询物料进口明细列表
+    @Transactional(readOnly = true)
+    public List<MaterialImportDto> listMaterialImports(Long importOrderId) {
+        ImportOrder importOrder = importOrderRepository.require(importOrderId);
+        return importOrderConverter.toMaterialImportDtoList(importOrder.getMaterialImports());
     }
 }

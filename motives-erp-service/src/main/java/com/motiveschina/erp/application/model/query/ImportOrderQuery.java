@@ -5,6 +5,8 @@ import com.motiveschina.erp.domain.shipment.imp.ImportOrderStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
+import java.time.LocalDate;
+
 @Data
 @Schema(description = "进口单查询条件")
 public class ImportOrderQuery {
@@ -17,4 +19,10 @@ public class ImportOrderQuery {
 
     @Schema(description = "状态")
     private ImportOrderStatus status;
+
+    @Schema(description = "创建日期起")
+    private LocalDate createDateFrom;
+
+    @Schema(description = "创建日期止")
+    private LocalDate createDateTo;
 }

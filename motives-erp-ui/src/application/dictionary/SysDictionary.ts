@@ -129,6 +129,8 @@ import MaterialPriceType from '@/application/model/enums/MaterialPriceType.ts';
 import MaterialPriceStatus from '@/application/model/enums/MaterialPriceStatus.ts';
 import ImportOrderStatus from '@/application/model/enums/ImportOrderStatus.ts';
 import GoodType from '@/application/model/enums/GoodType.ts';
+import TransportOrderStatus from '@/application/model/enums/TransportOrderStatus.ts';
+import TransportMode from '@/application/model/enums/TransportMode.ts';
 
 export default {
   MaterialStockType: Dictionary.fromObject(MaterialStockType),
@@ -260,4 +262,6 @@ export default {
   MaterialPriceStatus: Dictionary.fromObject(MaterialPriceStatus),
   ImportOrderStatus: Dictionary.fromObject(ImportOrderStatus),
   GoodType: Dictionary.fromObject(GoodType),
+  TransportOrderStatus: Dictionary.fromObject(TransportOrderStatus),
+  TransportMode: Dictionary.fromObject(TransportMode),
 };

@@ -113,33 +113,21 @@ public class MaterialImport extends AbstractDomainRoot {
 
     // ==================== 价格计算 ====================
 
-    // 用户输入 采购币种
+    // 用户输入 采购币种（固定为USD美元）
     @Column(name = "purchase_currency", length = 20)
     private String purchaseCurrency;
 
-    // 用户输入 汇率（原币→美元）
-    @Column(name = "exchange_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal exchangeRate;
-
-    // 用户输入 合同单价（原币）报关依据
+    // 用户输入 合同单价（美元）报关依据
     @Column(name = "contract_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal contractUnitPrice;
 
-    // 计算 报关单价（美元）
+    // 计算 报关单价（美元）= 合同单价（美元）
     @Column(name = "customs_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal customsUnitPrice;
 
-    // 计算 总金额（原币）
+    // 计算 总金额（美元）
     @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalAmount;
-
-    // 用户输入 税率 成本核算
-    @Column(name = "tariff_rate", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal tariffRate;
-
-    // 计算 税金（美元）
-    @Column(name = "tariff_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal tariffAmount;
 
     // ==================== 报关信息 ====================
 
@@ -173,23 +161,18 @@ public class MaterialImport extends AbstractDomainRoot {
 
     // ==================== 数据整理 ====================
 
-    // 公式：报关单价(美元) = 合同单价(原币) ÷ 汇率
-    // 公式：总金额(原币) = 合同单价 × 进口数量
-    // 公式：税金(美元) = 报关单价 × 税率 × 进口数量
+    // 公式：报关单价(美元) = 合同单价(美元)（无需汇率转换）
+    // 公式：总金额(美元) = 合同单价 × 进口数量
     @PrePersist
     @PreUpdate
     public void tidy() {
-        // 步骤1：计算报关单价
-        if (contractUnitPrice != null && exchangeRate != null && exchangeRate.compareTo(BigDecimal.ZERO) > 0) {
-            customsUnitPrice = contractUnitPrice.divide(exchangeRate, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+        // 步骤1：报关单价 = 合同单价（美元采购，无需汇率转换）
+        if (contractUnitPrice != null) {
+            customsUnitPrice = contractUnitPrice;
         }
         // 步骤2：计算总金额
         if (contractUnitPrice != null && importQty != null) {
             totalAmount = contractUnitPrice.multiply(importQty).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
-        }
-        // 步骤3：计算税金
-        if (customsUnitPrice != null && tariffRate != null && importQty != null) {
-            tariffAmount = customsUnitPrice.multiply(tariffRate).multiply(importQty).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
         }
     }
 

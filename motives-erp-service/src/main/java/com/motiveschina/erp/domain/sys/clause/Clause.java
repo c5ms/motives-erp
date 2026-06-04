@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.sys.clause;
 
+import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

@@ -16,10 +16,18 @@ export interface AvailableScheduleDto {
   purchaseQuantity?: number;
   contractUnitPrice?: number;
   purchaseOrderEntryId?: number;
+  currency?: string;
   exportQuantity?: number;
+  importQty?: number;
   totalGrossWeight?: number;
   totalNetWeight?: number;
   totalVolume?: number;
   totalPackages?: number;
   packagingMethod?: string;
+  purchaseCurrency?: string;
+  exchangeRate?: number;
+  tariffRate?: number;
+  hsCode?: string;
+  brand?: string;
+  inlandOrigin?: string;
 }
