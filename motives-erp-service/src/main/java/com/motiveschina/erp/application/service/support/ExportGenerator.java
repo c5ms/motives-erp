@@ -479,21 +479,23 @@ public class ExportGenerator {
         }).toList();
     }
 
-private List<ExportContractItem> generateBulkContractItems(List<BulkShipment> shipments) {
+    private List<ExportContractItem> generateBulkContractItems(List<BulkShipment> shipments) {
         return shipments.stream().map(shipment -> {
             ExportContractItem item = new ExportContractItem();
             item.setBulkShipmentId(shipment.getId());
             item.setItemNo(shipment.getItemNo());
 
             String itemDescription = null;
+            String unit = null;
 
             // 规则：优先使用款式名称作为商品名称
             if (shipment.getStyle() != null) {
                 itemDescription = shipment.getStyle().getStyleName();
+                unit = shipment.getStyle().getGarmentUnit();
             }
 
             item.setItemDescription(itemDescription);
-            item.setUnit("PCS");
+            item.setUnit(unit);
 
             item.setQuantity(BigDecimal.valueOf(shipment.getShipQuantity()));
             item.setUnitPrice(shipment.getCustomsUnitPrice());
@@ -505,7 +507,7 @@ private List<ExportContractItem> generateBulkContractItems(List<BulkShipment> sh
                 item.setPoItem(bulkOrder.getPoItem());
             }
 
-return item;
+            return item;
         }).toList();
     }
 
@@ -655,11 +657,15 @@ return item;
             item.setItemNo(shipment.getItemNo());
 
             String hsCode = null;
-            String goodsNameEn = null;
+            String goodsName = null;
+            String goodsSpec = null;
+            String declareUnit = null;
 
             // 规则：优先使用款式名称作为商品名称
             if (shipment.getStyle() != null) {
-                goodsNameEn = shipment.getStyle().getStyleName();
+                goodsName = shipment.getStyle().getStyleName();
+                goodsSpec = shipment.getStyle().getGdsModelDesc();
+                declareUnit = shipment.getStyle().getGarmentUnit();
             }
 
             // 规则：优先使用出货单上的 HS 编码
@@ -668,7 +674,9 @@ return item;
             }
 
             item.setHsCode(hsCode);
-            item.setGoodsNameEn(goodsNameEn);
+            item.setGoodsName(goodsName);
+            item.setGoodsSpec(goodsSpec);
+            item.setDeclareUnit(declareUnit);
             item.setDomesticSource(shipment.getInlandOrigin());
 
             item.setDeclareQty(BigDecimal.valueOf(shipment.getShipQuantity()));
@@ -682,6 +690,7 @@ return item;
             if (bulkOrder != null) {
                 item.setPo(bulkOrder.getPo());
                 item.setPoItem(bulkOrder.getPoItem());
+                item.setComposition(bulkOrder.getMainFabric());
             }
 
             return item;
