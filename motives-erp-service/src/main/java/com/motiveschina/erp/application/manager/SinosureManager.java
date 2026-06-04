@@ -21,28 +21,32 @@ public class SinosureManager {
 
     /**
      * 筛选可关联的成衣走货计划
+     * 规则：客户已勾选投保状态
      */
     public List<BulkShipment> findAvailableBulkShipments(Sinosure sinosure) {
         var allShipments = bulkShipmentRepository.findAll();
 
         return allShipments.stream()
             .filter(shipment -> isNotLinkedToOtherSinosure(shipment, sinosure))
+            .filter(shipment -> isCustomerInsured(shipment))
             .toList();
     }
 
     /**
-     * 规则：成衣走货计划未被其他出口险单据关联（sinosure_id 为 null 或等于当前单据ID）
+     * 规则：客户已勾选投保状态（isInsured = true）
      */
-    private boolean isNotLinkedToOtherSinosure(BulkShipment shipment, Sinosure currentSinosure) {
-        var linkedSinosure = shipment.getSinosure();
-        if (linkedSinosure == null) {
-            return true;
-        }
-
-        if (currentSinosure == null) {
+    private boolean isCustomerInsured(BulkShipment shipment) {
+        var customer = shipment.getCustomer();
+        if (customer == null) {
             return false;
         }
+        return Boolean.TRUE.equals(customer.getIsInsured());
+    }
 
-        return Objects.equals(linkedSinosure.getId(), currentSinosure.getId());
+    /**
+     * 规则：成衣走货计划未被任何出口险单据关联（sinosure_id 必须为 null）
+     */
+    private boolean isNotLinkedToOtherSinosure(BulkShipment shipment, Sinosure currentSinosure) {
+        return shipment.getSinosure() == null;
     }
 }

@@ -35,7 +35,7 @@ export interface SinosureBulkShipmentDto {
   currency?: string;
   insuredAmount?: number;
   hsCode?: string;
-  $action?: {
+  action?: {
     unlink?: boolean;
   };
 }

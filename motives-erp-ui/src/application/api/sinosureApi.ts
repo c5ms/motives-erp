@@ -43,6 +43,10 @@ const sinosureApi = {
   getLinkedBulkShipments(id: number) {
     return client.get<SinosureBulkShipmentDto[]>(`sinosure.listLinkedBulkShipments?sinosureId=${id}`);
   },
+
+  exportBulkShipments(id: number) {
+    return client.download(`sinosure.exportBulkShipments?sinosureId=${id}`);
+  },
 };
 
 export default sinosureApi;

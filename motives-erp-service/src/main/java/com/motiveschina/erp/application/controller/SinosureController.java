@@ -5,6 +5,7 @@ import com.motiveschina.erp.application.model.dto.SinosureDto;
 import com.motiveschina.erp.application.model.dto.SinosureBulkShipmentDto;
 import com.motiveschina.erp.application.model.query.SinosureQuery;
 import com.motiveschina.erp.application.service.SinosureService;
+import com.motiveschina.erp.framework.web.Download;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -92,5 +93,11 @@ public class SinosureController {
     public void unlinkBulkShipments(@Parameter(description = "出口险单据ID") @RequestParam Long sinosureId,
                                       @RequestBody List<Long> bulkShipmentIds) {
         sinosureService.unlinkBulkShipments(sinosureId, bulkShipmentIds);
+    }
+
+    @Operation(summary = "导出成衣走货计划投保清单Excel")
+    @GetMapping("sinosure.exportBulkShipments")
+    public Download exportBulkShipments(@Parameter(description = "出口险单据ID") @RequestParam Long sinosureId) throws Exception {
+        return sinosureService.exportBulkShipments(sinosureId);
     }
 }
