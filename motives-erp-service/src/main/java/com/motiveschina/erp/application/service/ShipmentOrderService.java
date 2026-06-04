@@ -1,16 +1,11 @@
 package com.motiveschina.erp.application.service;
 
 import cn.hutool.core.collection.CollectionUtil;
-import com.motiveschina.erp.application.converter.BulkShipmentConverter;
-import com.motiveschina.erp.application.converter.ExportOrderConverter;
-import com.motiveschina.erp.application.converter.MaterialReceiptConverter;
-import com.motiveschina.erp.application.converter.MaterialShipmentConverter;
-import com.motiveschina.erp.application.converter.ShipmentOrderConverter;
+import com.motiveschina.erp.application.converter.*;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.model.command.AddMaterialFromContractCommand;
 import com.motiveschina.erp.application.model.command.CreateExportOrderFromShipmentOrderCommand;
 import com.motiveschina.erp.application.model.command.UpdateMaterialShipmentCommand;
-import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.ShipmentOrderQuery;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
@@ -19,9 +14,6 @@ import com.motiveschina.erp.domain.material.receive.*;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderEntryRepository;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderStatus;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleRepository;
-import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
-import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
-import com.motiveschina.erp.domain.shipment.exp.BulkShipmentStatus;
 import com.motiveschina.erp.domain.shipment.exp.*;
 import com.motiveschina.erp.domain.shipment.logistics.*;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
@@ -409,6 +401,9 @@ public class ShipmentOrderService {
         }
         if (command.getHsCode() != null) {
             shipment.setHsCode(command.getHsCode());
+        }
+        if (command.getIsSupplierSelfDeclaration() != null) {
+            shipment.setIsSupplierSelfDeclaration(command.getIsSupplierSelfDeclaration());
         }
 
         var saved = materialShipmentRepository.save(shipment);

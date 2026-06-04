@@ -290,6 +290,7 @@ public class ExportOrderService {
     @Transactional(readOnly = true)
     public List<MaterialShipmentDto> listMaterials(Long orderId) {
         return materialShipmentRepository.findByExportOrderId(orderId).stream()
+            .filter(s -> !Boolean.TRUE.equals(s.getIsSupplierSelfDeclaration()))
             .map(materialShipmentConverter::toDto)
             .toList();
     }
@@ -308,7 +309,9 @@ public class ExportOrderService {
 
     @Transactional(readOnly = true)
     public List<MaterialDto> listCustomsMaterials(Long exportOrderId) {
-        var materialShipments = materialShipmentRepository.findByExportOrderId(exportOrderId);
+        var materialShipments = materialShipmentRepository.findByExportOrderId(exportOrderId).stream()
+            .filter(s -> !Boolean.TRUE.equals(s.getIsSupplierSelfDeclaration()))
+            .toList();
         var materialIds = materialShipments.stream()
             .map(s -> s.getMaterial() != null ? s.getMaterial().getId() : null)
             .filter(Objects::nonNull)
@@ -377,6 +380,9 @@ public class ExportOrderService {
             }
             if (cmd.getPackagingMethod() != null) {
                 shipment.setPackagingMethod(cmd.getPackagingMethod());
+            }
+            if (cmd.getIsSupplierSelfDeclaration() != null) {
+                shipment.setIsSupplierSelfDeclaration(cmd.getIsSupplierSelfDeclaration());
             }
             materialShipmentRepository.save(shipment);
         }

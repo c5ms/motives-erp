@@ -195,6 +195,10 @@ public class MaterialShipment extends AbstractDomainRoot {
     @Column(name = "is_profit_ledgered")
     private Boolean isProfitLedgered = false;
 
+    // 供应商自报关，true表示供应商自行报关，该物料不在出口委托中展示
+    @Column(name = "is_supplier_self_declaration", nullable = false)
+    private Boolean isSupplierSelfDeclaration = false;
+
     public boolean canProfit() {
         return !Boolean.TRUE.equals(isProfitLedgered);
     }

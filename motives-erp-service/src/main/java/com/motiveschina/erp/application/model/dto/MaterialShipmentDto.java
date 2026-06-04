@@ -168,4 +168,7 @@ public class MaterialShipmentDto {
 
     @Schema(description = "是否需要报关")
     private Boolean needCustoms;
+
+    @Schema(description = "供应商自报关，true表示供应商自行报关，该物料不在出口委托中展示")
+    private Boolean isSupplierSelfDeclaration;
 }

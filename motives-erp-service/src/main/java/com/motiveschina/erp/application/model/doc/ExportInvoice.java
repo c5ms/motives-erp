@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.model.doc;
 
+import com.motiveschina.erp.domain.sys.partner.Customer;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
@@ -97,6 +98,12 @@ public class ExportInvoice {
 
     // 备注 / Remark
     private String remark;
+
+    // 收货方
+    private Customer consigneeCustomer;
+
+    // 出货日期
+    private LocalDate shipDate;
 
     // 发票明细列表 / Invoice Items
     private List<ExportInvoiceItem> items = new ArrayList<>();

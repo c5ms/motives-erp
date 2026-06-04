@@ -19,4 +19,5 @@ public class UpdateMaterialShipmentCommand {
     private BigDecimal totalVolume;
     private Integer totalPackages;
     private String packagingMethod;
+    private Boolean isSupplierSelfDeclaration;
 }
