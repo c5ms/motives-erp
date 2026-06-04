@@ -149,6 +149,12 @@
           <span v-else>{{ row.packagingMethod || '-' }}</span>
         </template>
       </el-table-column>
+      <el-table-column label="供应商自报关" prop="isSupplierSelfDeclaration" width="110" align="center">
+        <template #default="{ row }">
+          <el-checkbox v-if="editingIds.includes(row.id)" v-model="row.isSupplierSelfDeclaration" size="small" />
+          <span v-else>{{ row.isSupplierSelfDeclaration ? '是' : '否' }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="操作" width="120" align="center" fixed="right">
         <template #default="{ row }">
           <template v-if="editingIds.includes(row.id)">
@@ -291,6 +297,7 @@ const handleSave = async (material: MaterialShipmentDto) => {
     totalVolume: material.totalVolume,
     totalPackages: material.totalPackages,
     packagingMethod: material.packagingMethod,
+    isSupplierSelfDeclaration: material.isSupplierSelfDeclaration,
   };
 
   try {

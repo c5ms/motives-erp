@@ -67,4 +67,10 @@ public class ExportDeclarationItem {
 
     // 关联成衣出运ID / Bulk Shipment ID
     private Long bulkShipmentId;
+
+    // PO号 / PO Number
+    private String po;
+
+    // PO子单号 / PO Item
+    private String poItem;
 }

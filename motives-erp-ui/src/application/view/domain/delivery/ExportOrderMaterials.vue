@@ -107,6 +107,12 @@
           <span>{{ row.item.packagingMethod ?? '-' }}</span>
         </template>
       </el-table-column>
+      <el-table-column label="供应商自报关" prop="item.isSupplierSelfDeclaration" width="110" align="center">
+        <template #default="{ row }">
+          <el-checkbox v-if="row.isEditing && canEdit" v-model="row.item.isSupplierSelfDeclaration" size="small" @change="markChanged(row)" />
+          <span v-else>{{ row.item.isSupplierSelfDeclaration ? '是' : '否' }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="采购单位" prop="item.material.purchaseUnit" width="85" align="center" :formatter="appGridFormatter.dict(BizDictionary.MaterialUnit)" />
       <el-table-column label="采购币种" prop="item.purchaseCurrency" width="72" align="center" :formatter="appGridFormatter.dict(BizDictionary.Currency)" />
       <el-table-column label="成本单价" prop="item.costUnitPrice" width="95" align="right" :formatter="appGridFormatter.moneyFromRow(row => row.item.purchaseOrder?.currency)" />
@@ -193,6 +199,7 @@ async function handleSave() {
       brand: row.item.brand,
       inlandOrigin: row.item.inlandOrigin,
       hsCode: row.item.hsCode,
+      isSupplierSelfDeclaration: row.item.isSupplierSelfDeclaration,
     }));
     await exportOrderApi.updateMaterialShipments(props.orderId, commands);
     merge();

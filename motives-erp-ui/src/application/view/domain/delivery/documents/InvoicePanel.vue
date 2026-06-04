@@ -18,6 +18,8 @@
     <div class="document-items">
       <el-table :data="invoice.items || []" border empty-text="暂无明细" show-overflow-tooltip native-scrollbar>
         <el-table-column label="项号" prop="itemNo" width="60" align="center" />
+        <el-table-column label="PO号" prop="po" width="120" />
+        <el-table-column label="PO子单号" prop="poItem" width="120" />
         <el-descriptions-item label="英文描述" prop="descriptionEn" min-width="180" show-overflow-tooltip />
         <el-table-column label="规格" prop="width" width="100" />
         <el-table-column label="成分" prop="composition" width="120" show-overflow-tooltip />
