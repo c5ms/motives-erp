@@ -7,6 +7,7 @@ import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.shipment.exp.*;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
@@ -367,7 +368,7 @@ public class ExportGenerator {
         contract.setContractDate(shipmentOrder != null && shipmentOrder.getShipmentDate() != null ? shipmentOrder.getShipmentDate() : LocalDate.now());
 
         if (exportOrder.getSeller() != null) {
-            contract.setSeller(exportOrder.getSeller().getName());
+            contract.setSeller(exportOrder.getSeller().getNameEn());
         }
 
         contract.setBuyer(getBuyerName(exportOrder));
@@ -376,6 +377,10 @@ public class ExportGenerator {
         contract.setTotalAmount(calculateMaterialTotalAmount(shipments));
         contract.setRemark(exportOrder.getRemark());
         contract.setItems(generateMaterialContractItems(mergedShipments));
+        contract.setLoadingPort(exportOrder.getDepartureCountry());
+        contract.setDestination(exportOrder.getDestinationCountry());
+        contract.setDeliveryDate(exportOrder.getExportDate().plusDays(20));
+        contract.setIncoterms(exportOrder.getIncoterms());
 
         return contract;
     }
@@ -668,6 +673,8 @@ public class ExportGenerator {
         List<String> invoiceNos = exportOrder.getInvoiceNos();
         if (invoiceNos != null && !invoiceNos.isEmpty()) {
             return invoiceNos.get(0);
+        }else if (exportOrder.getShipmentOrder() != null && StringUtils.isNotBlank(exportOrder.getShipmentOrder().getInvoiceNo())){
+            return exportOrder.getShipmentOrder().getInvoiceNo();
         }
         return null;
     }
@@ -927,12 +934,14 @@ public class ExportGenerator {
         contractData.put("seller", contract.getSeller());
         contractData.put("buyer", contract.getBuyer());
         contractData.put("exportDate", contract.getExportDate());
+        contractData.put("incoterms", contract.getIncoterms());
         contractData.put("paymentTerms", contract.getPaymentTerms());
         contractData.put("totalAmount", contract.getTotalAmount());
         contractData.put("remark", contract.getRemark());
         contractData.put("items", contract.getItems());
-        contractData.put("consignmentPlace", packingList.getConsignmentPlace());
-        contractData.put("finalDestination", packingList.getFinalDestination());
+        contractData.put("loadingPort", contract.getLoadingPort());
+        contractData.put("destination", contract.getDestination());
+        contractData.put("deliveryDate", contract.getDeliveryDate());
         data.put(3, contractData);
 
         // Sheet 4 - 申报要素（暂无数据，预留）

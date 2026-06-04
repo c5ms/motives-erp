@@ -38,6 +38,9 @@ public class ExportContract {
     // 出口日期 / Export Date
     private LocalDate exportDate;
 
+    // 交付日期 / Delivery Date
+    private LocalDate deliveryDate;
+
     // 装货港 / Loading Port
     private String loadingPort;
 
@@ -46,6 +49,9 @@ public class ExportContract {
 
     // 付款条款 / Payment Terms
     private String paymentTerms;
+
+    // 价格条款 / incoterms
+    private String incoterms;
 
     // 总金额(USD) / TOTAL (USD)
     private BigDecimal totalAmount;
