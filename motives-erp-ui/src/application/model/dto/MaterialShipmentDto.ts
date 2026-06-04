@@ -60,4 +60,5 @@ export interface MaterialShipmentDto {
   allocatedShippingCost?: number;
   allocatedShippingCostUsd?: number;
   needCustoms?: boolean;
+  isSupplierSelfDeclaration?: boolean;
 }

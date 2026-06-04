@@ -35,8 +35,10 @@ public class ExportGenerator {
 
     private ExportInvoice generateMaterialExportInvoice(ExportOrder exportOrder) {
         ShipmentOrder shipmentOrder = exportOrder.getShipmentOrder();
-        List<MaterialShipment> shipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId());
-        shipments.sort(Comparator.comparing(MaterialShipment::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())));
+        List<MaterialShipment> shipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId()).stream()
+            .filter(s -> !Boolean.TRUE.equals(s.getIsSupplierSelfDeclaration()))
+            .sorted(Comparator.comparing(MaterialShipment::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())))
+            .toList();
 
         List<MaterialShipment> mergedShipments = mergeByItemNo(shipments);
 
@@ -201,8 +203,10 @@ public class ExportGenerator {
 
     private ExportPackingList generateMaterialExportPackingList(ExportOrder exportOrder) {
         ShipmentOrder shipmentOrder = exportOrder.getShipmentOrder();
-        List<MaterialShipment> shipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId());
-        shipments.sort(Comparator.comparing(MaterialShipment::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())));
+        List<MaterialShipment> shipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId()).stream()
+            .filter(s -> !Boolean.TRUE.equals(s.getIsSupplierSelfDeclaration()))
+            .sorted(Comparator.comparing(MaterialShipment::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())))
+            .toList();
 
         List<MaterialShipment> mergedShipments = mergeByItemNo(shipments);
 
@@ -357,8 +361,10 @@ public class ExportGenerator {
 
     private ExportContract generateMaterialExportContract(ExportOrder exportOrder) {
         ShipmentOrder shipmentOrder = exportOrder.getShipmentOrder();
-        List<MaterialShipment> shipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId());
-        shipments.sort(Comparator.comparing(MaterialShipment::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())));
+        List<MaterialShipment> shipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId()).stream()
+            .filter(s -> !Boolean.TRUE.equals(s.getIsSupplierSelfDeclaration()))
+            .sorted(Comparator.comparing(MaterialShipment::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())))
+            .toList();
 
         List<MaterialShipment> mergedShipments = mergeByItemNo(shipments);
 
@@ -379,7 +385,7 @@ public class ExportGenerator {
         contract.setItems(generateMaterialContractItems(mergedShipments));
         contract.setLoadingPort(exportOrder.getDepartureCountry());
         contract.setDestination(exportOrder.getDestinationCountry());
-        contract.setDeliveryDate(exportOrder.getExportDate().plusDays(20));
+        contract.setDeliveryDate(Objects.isNull(exportOrder.getExportDate()) ? null : exportOrder.getExportDate().plusDays(20));
         contract.setIncoterms(exportOrder.getIncoterms());
 
         return contract;
@@ -473,8 +479,10 @@ public class ExportGenerator {
 
     private ExportDeclaration generateMaterialExportDeclaration(ExportOrder exportOrder) {
         ShipmentOrder shipmentOrder = exportOrder.getShipmentOrder();
-        List<MaterialShipment> shipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId());
-        shipments.sort(Comparator.comparing(MaterialShipment::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())));
+        List<MaterialShipment> shipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId()).stream()
+            .filter(s -> !Boolean.TRUE.equals(s.getIsSupplierSelfDeclaration()))
+            .sorted(Comparator.comparing(MaterialShipment::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())))
+            .toList();
 
         List<MaterialShipment> mergedShipments = mergeByItemNo(shipments);
 

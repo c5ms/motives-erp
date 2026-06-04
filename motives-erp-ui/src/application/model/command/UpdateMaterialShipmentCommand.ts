@@ -9,4 +9,5 @@ export interface UpdateMaterialShipmentCommand {
   totalVolume?: number;
   totalPackages?: number;
   packagingMethod?: string;
+  isSupplierSelfDeclaration?: boolean;
 }
