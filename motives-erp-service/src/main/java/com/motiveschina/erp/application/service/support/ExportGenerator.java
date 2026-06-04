@@ -858,7 +858,7 @@ public class ExportGenerator {
     public Workbook generateExportExcel(ExportOrder exportOrder) throws IOException {
         ClassPathResource templateResource = new ClassPathResource("templates/shipment/MaterialExport.tpl.xlsx");
         TemplateExportParams params = new TemplateExportParams();
-        params.setSheetNum(new Integer[]{0, 1, 2,3});
+        params.setSheetNum(new Integer[]{0, 1, 2, 3, 4});
         params.setTemplateUrl(templateResource.getFile().getAbsolutePath());
 
         // 规则：多 sheet 导出必须按 sheet 索引组织数据
@@ -952,9 +952,141 @@ public class ExportGenerator {
         contractData.put("deliveryDate", contract.getDeliveryDate());
         data.put(3, contractData);
 
-        // Sheet 4 - 申报要素（暂无数据，预留）
-        data.put(4, new HashMap<>());
+        // Sheet 4 - 申报要素
+        ExportDeclarationElement declarationElement = generateDeclarationElement(exportOrder);
+        Map<String, Object> elementData = new HashMap<>();
+        elementData.put("no", declarationElement.getNo());
+        elementData.put("customsNo", declarationElement.getCustomsNo());
+        elementData.put("domesticSender", declarationElement.getDomesticSender());
+        elementData.put("domesticSenderCode", declarationElement.getDomesticSenderCode());
+        elementData.put("overseasReceiver", declarationElement.getOverseasReceiver());
+        elementData.put("exportDate", declarationElement.getExportDate());
+        elementData.put("contractNo", declarationElement.getContractNo());
+        elementData.put("items", declarationElement.getItems());
+        data.put(4, elementData);
 
         return ExcelExportUtil.exportExcel(data,params);
+    }
+
+    public ExportDeclarationElement generateDeclarationElement(ExportOrder exportOrder) {
+        if (exportOrder.getGoodType() == GoodType.MATERIAL) {
+            return generateMaterialDeclarationElement(exportOrder);
+        } else {
+            return generateBulkDeclarationElement(exportOrder);
+        }
+    }
+
+    private ExportDeclarationElement generateMaterialDeclarationElement(ExportOrder exportOrder) {
+        ShipmentOrder shipmentOrder = exportOrder.getShipmentOrder();
+        List<MaterialShipment> shipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId()).stream()
+            .filter(s -> !Boolean.TRUE.equals(s.getIsSupplierSelfDeclaration()))
+            .sorted(Comparator.comparing(MaterialShipment::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())))
+            .toList();
+
+        ExportDeclarationElement element = new ExportDeclarationElement();
+        element.setShipmentOrderId(shipmentOrder != null ? shipmentOrder.getId() : null);
+
+        if (shipmentOrder != null && shipmentOrder.getNo() != null) {
+            element.setNo(shipmentOrder.getNo().toString());
+            element.setCustomsNo(shipmentOrder.getNo().toString());
+        }
+
+        if (exportOrder.getSeller() != null) {
+            element.setDomesticSender(exportOrder.getSeller().getName());
+            element.setDomesticSenderCode(exportOrder.getSeller().getUnifiedCode());
+        }
+
+        element.setOverseasReceiver(getConsigneeName(exportOrder));
+        element.setExportDate(exportOrder.getExportDate() != null ? exportOrder.getExportDate().toString() : null);
+        element.setContractNo(getInvoiceNo(exportOrder));
+        element.setItems(generateMaterialDeclarationElementItems(shipments));
+
+        return element;
+    }
+
+    private ExportDeclarationElement generateBulkDeclarationElement(ExportOrder exportOrder) {
+        ShipmentOrder shipmentOrder = exportOrder.getShipmentOrder();
+        List<BulkShipment> shipments = bulkShipmentRepository.findByExportOrderId(exportOrder.getId());
+        shipments.sort(Comparator.comparing(BulkShipment::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())));
+
+        ExportDeclarationElement element = new ExportDeclarationElement();
+        element.setShipmentOrderId(shipmentOrder != null ? shipmentOrder.getId() : null);
+
+        if (shipmentOrder != null && shipmentOrder.getNo() != null) {
+            element.setNo(shipmentOrder.getNo().toString());
+            element.setCustomsNo(shipmentOrder.getNo().toString());
+        }
+
+        if (exportOrder.getSeller() != null) {
+            element.setDomesticSender(exportOrder.getSeller().getName());
+            element.setDomesticSenderCode(exportOrder.getSeller().getUnifiedCode());
+        }
+
+        element.setOverseasReceiver(getConsigneeName(exportOrder));
+        element.setExportDate(exportOrder.getExportDate() != null ? exportOrder.getExportDate().toString() : null);
+        element.setContractNo(getInvoiceNo(exportOrder));
+        element.setItems(generateBulkDeclarationElementItems(shipments));
+
+        return element;
+    }
+
+    private List<ExportDeclarationElementItem> generateMaterialDeclarationElementItems(List<MaterialShipment> shipments) {
+        return shipments.stream().map(shipment -> {
+            ExportDeclarationElementItem item = new ExportDeclarationElementItem();
+            item.setMaterialShipmentId(shipment.getId());
+            item.setItemNo(shipment.getItemNo());
+
+            if (shipment.getMaterial() != null) {
+                var material = shipment.getMaterial();
+                item.setHsCode(material.getHsCode());
+                item.setGoodsNameCn(material.getInvoiceName());
+                item.setGoodsNameEn(material.getInvoiceNameEn());
+                item.setSpecification(material.getSpecification());
+                item.setCompositionCn(material.getComposition());
+                item.setCompositionEn(material.getCompositionEn());
+                item.setTechnique(material.getTechnique());
+                item.setGdsModelDesc(material.getGdsModelDesc());
+                item.setCustomsUnit(material.getCustomsUnit());
+                item.setPurchaseUnit(material.getPurchaseUnit());
+                item.setBaseUnit(material.getBaseUnit());
+                item.setSupplierArticle(material.getSupplierArticle());
+                item.setInternalArticle(material.getInternalArticle());
+                item.setCustomerArticle(material.getCustomerArticle());
+                item.setColorCn(material.getColor());
+                item.setColorEn(material.getColorEn());
+                item.setConstruction(material.getConstruction());
+                item.setDensity(material.getDensity());
+                item.setWeight(material.getWeight());
+                item.setDomesticSource(shipment.getInlandOrigin());
+            }
+
+            if (shipment.getHsCode() != null) {
+                item.setHsCode(shipment.getHsCode());
+            }
+
+            return item;
+        }).toList();
+    }
+
+    private List<ExportDeclarationElementItem> generateBulkDeclarationElementItems(List<BulkShipment> shipments) {
+        return shipments.stream().map(shipment -> {
+            ExportDeclarationElementItem item = new ExportDeclarationElementItem();
+            item.setBulkShipmentId(shipment.getId());
+            item.setItemNo(shipment.getItemNo());
+
+            if (shipment.getStyle() != null) {
+                var style = shipment.getStyle();
+                item.setHsCode(style.getHsCode());
+                item.setGoodsNameCn(style.getStyleName());
+                item.setGoodsNameEn(style.getStyleName());
+                item.setGdsModelDesc(style.getGdsModelDesc());
+            }
+
+            if (shipment.getHsCode() != null) {
+                item.setHsCode(shipment.getHsCode());
+            }
+
+            return item;
+        }).toList();
     }
 }
