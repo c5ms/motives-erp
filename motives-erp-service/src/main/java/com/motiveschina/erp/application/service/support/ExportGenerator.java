@@ -664,7 +664,7 @@ public class ExportGenerator {
             // 规则：优先使用款式名称作为商品名称
             if (shipment.getStyle() != null) {
                 goodsName = shipment.getStyle().getStyleName();
-                goodsSpec = shipment.getStyle().getGdsModelDesc();
+                goodsSpec = shipment.getStyle().getGdsModelDesc() +" | " + shipment.getStyle().getStyleDescription();
                 declareUnit = shipment.getStyle().getGarmentUnit();
             }
 
@@ -1154,12 +1154,19 @@ public class ExportGenerator {
                 var style = shipment.getStyle();
                 item.setHsCode(style.getHsCode());
                 item.setGoodsNameCn(style.getStyleName());
-                item.setGoodsNameEn(style.getStyleName());
+                item.setGoodsNameEn("申报要素 第" + item.getItemNo() + "项：" + shipment.getShipQuantity() + shipment.getStyle().getGarmentUnit());
                 item.setGdsModelDesc(style.getGdsModelDesc());
+
             }
 
             if (shipment.getHsCode() != null) {
                 item.setHsCode(shipment.getHsCode());
+            }
+
+            BulkOrder bulkOrder = shipment.getBulkOrder();
+            if (bulkOrder != null) {
+                item.setPo(bulkOrder.getPo());
+                item.setCompositionCn(bulkOrder.getMainComposition());
             }
 
             return item;

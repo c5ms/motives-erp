@@ -406,6 +406,8 @@ public class BulkShipment extends AbstractDomainRoot {
         this.isShipped = false;
     }
 
+    @PrePersist
+    @PreUpdate
     public void tidy() {
         this.shipQuantity = this.items.stream()
             .mapToInt(item -> item.getShipQuantity() != null ? item.getShipQuantity() : 0)

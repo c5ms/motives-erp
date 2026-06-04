@@ -58,4 +58,6 @@ public class ExportDeclarationElementItem {
     private Long materialShipmentId;
 
     private Long bulkShipmentId;
+
+    private String po;
 }
