@@ -12,11 +12,6 @@
           <div class="truncate text-ellipsis font-semibold">
             <span>{{ material?.supplierArticle }}</span>
           </div>
-
-          <div class="text-orange-500 space-x-0.5 text-xs">
-            <span>{{ material.price }}</span>
-            <span>{{ bizDictionary.Currency.findLabel(material?.purchaseCurrency!) }}</span>
-          </div>
         </div>
         <div class="text-xs flex flex-wrap space-x-2">
           <div v-if="showMain" class="text-nowrap" title="品名">

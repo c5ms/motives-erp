@@ -330,12 +330,6 @@ watch(() => props.vasBom.version, loadSkus, { immediate: true });
         </template>
       </el-table-column>
 
-      <el-table-column label="价格" width="90">
-        <template #default="{ row }">
-          <span v-if="!row.isSku && row.material">{{ row.material.price }} {{ BizDictionary.Currency.findLabel(row.material.purchaseCurrency) }}</span>
-        </template>
-      </el-table-column>
-
       <el-table-column align="right" label="数量" width="100">
         <template #default="{ row }">
           <span v-if="row.isSku" class="text-blue-600 font-semibold">{{ formatNumber(row.totalQuantity) }}</span>

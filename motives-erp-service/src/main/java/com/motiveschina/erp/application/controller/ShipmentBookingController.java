@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.command.ArrangeWarehouseCommand;
 import com.motiveschina.erp.application.model.command.CreateBookingFromShipmentOrderCommand;
+import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.MaterialPackingDto;
 import com.motiveschina.erp.application.model.dto.ShipmentBookingDto;
 import com.motiveschina.erp.application.model.dto.ShipmentFeeDto;
@@ -111,6 +112,12 @@ public class ShipmentBookingController {
     @GetMapping("shipmentBooking.listShipmentOrders")
     public List<ShipmentOrderDto> listShipmentOrders(@Parameter(description = "订舱单ID") @RequestParam Long bookingId) {
         return shipmentBookingService.listShipmentOrders(bookingId);
+    }
+
+    @Operation(summary = "查询订舱单关联的成衣走货计划列表")
+    @GetMapping("shipmentBooking.listBulkShipments")
+    public List<BulkShipmentDto> listBulkShipments(@Parameter(description = "订舱单ID") @RequestParam Long bookingId) {
+        return shipmentBookingService.listBulkShipments(bookingId);
     }
 
     @Operation(summary = "查询订舱单费用列表")

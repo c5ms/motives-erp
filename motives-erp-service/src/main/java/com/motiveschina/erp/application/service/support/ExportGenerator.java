@@ -3,6 +3,9 @@ package com.motiveschina.erp.application.service.support;
 import cn.afterturn.easypoi.excel.ExcelExportUtil;
 import cn.afterturn.easypoi.excel.entity.TemplateExportParams;
 import com.motiveschina.erp.application.model.doc.*;
+import com.motiveschina.erp.domain.core.model.GoodType;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrder;
 import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
 import com.motiveschina.erp.domain.shipment.exp.MaterialShipmentRepository;
@@ -22,8 +25,18 @@ import java.util.*;
 public class ExportGenerator {
 
     private final MaterialShipmentRepository materialShipmentRepository;
+    private final BulkShipmentRepository bulkShipmentRepository;
 
     public ExportInvoice generateExportInvoice(ExportOrder exportOrder) {
+        // 规则：根据货物类型选择不同的生成逻辑
+        if (exportOrder.getGoodType() == GoodType.MATERIAL) {
+            return generateMaterialExportInvoice(exportOrder);
+        } else {
+            return generateBulkExportInvoice(exportOrder);
+        }
+    }
+
+    private ExportInvoice generateMaterialExportInvoice(ExportOrder exportOrder) {
         ShipmentOrder shipmentOrder = exportOrder.getShipmentOrder();
         List<MaterialShipment> shipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId());
         shipments.sort(Comparator.comparing(MaterialShipment::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())));
@@ -53,8 +66,8 @@ public class ExportGenerator {
         invoice.setCurrency("USD");
         invoice.setRemark(exportOrder.getRemark());
 
-        invoice.setTotalAmount(calculateTotalAmount(shipments));
-        invoice.setItems(generateInvoiceItems(mergedShipments));
+        invoice.setTotalAmount(calculateMaterialTotalAmount(shipments));
+        invoice.setItems(generateMaterialInvoiceItems(mergedShipments));
         invoice.setBuyer(getBuyerName(exportOrder));
         invoice.setConsignmentPlace(exportOrder.getDepartureCountry());
         invoice.setFinalDestination(exportOrder.getDestinationCountry());
@@ -63,7 +76,41 @@ public class ExportGenerator {
         return invoice;
     }
 
-    private List<ExportInvoiceItem> generateInvoiceItems(List<MaterialShipment> shipments) {
+    private ExportInvoice generateBulkExportInvoice(ExportOrder exportOrder) {
+        ShipmentOrder shipmentOrder = exportOrder.getShipmentOrder();
+        List<BulkShipment> shipments = bulkShipmentRepository.findByExportOrderId(exportOrder.getId());
+        shipments.sort(Comparator.comparing(BulkShipment::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())));
+
+        ExportInvoice invoice = new ExportInvoice();
+        invoice.setShipmentOrderId(shipmentOrder != null ? shipmentOrder.getId() : null);
+        invoice.setInvoiceNo(getInvoiceNo(exportOrder));
+        invoice.setInvoiceDate(shipmentOrder != null && shipmentOrder.getShipmentDate() != null ? shipmentOrder.getShipmentDate() : LocalDate.now());
+
+        if (exportOrder.getSeller() != null) {
+            invoice.setSellerName(exportOrder.getSeller().getName());
+            invoice.setSellerAddress(exportOrder.getSeller().getAddress());
+            invoice.setBankerName(exportOrder.getSeller().getBankName());
+            invoice.setBankerAddress(exportOrder.getSeller().getBankAddress());
+        }
+
+        invoice.setImporterName(getBuyerName(exportOrder));
+        invoice.setImporterAddress(getBuyerAddress(exportOrder));
+        invoice.setImporterTin(getBuyerTin(exportOrder));
+
+        if (exportOrder.getIncoterms() != null) {
+            invoice.setIncoterms(exportOrder.getIncoterms());
+        }
+        invoice.setPaymentTerms(shipmentOrder != null ? shipmentOrder.getPaymentMethod() : null);
+        invoice.setCurrency("USD");
+        invoice.setRemark(exportOrder.getRemark());
+
+        invoice.setTotalAmount(calculateBulkTotalAmount(shipments));
+        invoice.setItems(generateBulkInvoiceItems(shipments));
+
+        return invoice;
+    }
+
+    private List<ExportInvoiceItem> generateMaterialInvoiceItems(List<MaterialShipment> shipments) {
         return shipments.stream().map(shipment -> {
             ExportInvoiceItem item = new ExportInvoiceItem();
             item.setMaterialShipmentId(shipment.getId());
@@ -114,7 +161,48 @@ public class ExportGenerator {
         }).toList();
     }
 
+    private List<ExportInvoiceItem> generateBulkInvoiceItems(List<BulkShipment> shipments) {
+        return shipments.stream().map(shipment -> {
+            ExportInvoiceItem item = new ExportInvoiceItem();
+            item.setBulkShipmentId(shipment.getId());
+            item.setItemNo(shipment.getItemNo());
+
+            String descriptionEn = null;
+            String hsCode = null;
+
+            // 规则：优先使用款式名称作为描述
+            if (shipment.getStyle() != null) {
+                descriptionEn = shipment.getStyle().getStyleName();
+            }
+
+            // 规则：优先使用出货单上的 HS 编码
+            if (shipment.getHsCode() != null) {
+                hsCode = shipment.getHsCode();
+            }
+
+            item.setDescriptionEn(descriptionEn);
+            item.setHsCode(hsCode);
+            item.setDomesticSource(shipment.getInlandOrigin());
+            item.setOriginCountry("CHINA");
+
+            item.setQuantity(BigDecimal.valueOf(shipment.getShipQuantity()));
+            item.setUnitPrice(shipment.getCustomsUnitPrice());
+            item.setTotalPrice(shipment.getTotalAmount());
+
+            return item;
+        }).toList();
+    }
+
     public ExportPackingList generateExportPackingList(ExportOrder exportOrder) {
+        // 规则：根据货物类型选择不同的生成逻辑
+        if (exportOrder.getGoodType() == GoodType.MATERIAL) {
+            return generateMaterialExportPackingList(exportOrder);
+        } else {
+            return generateBulkExportPackingList(exportOrder);
+        }
+    }
+
+    private ExportPackingList generateMaterialExportPackingList(ExportOrder exportOrder) {
         ShipmentOrder shipmentOrder = exportOrder.getShipmentOrder();
         List<MaterialShipment> shipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId());
         shipments.sort(Comparator.comparing(MaterialShipment::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())));
@@ -148,18 +236,57 @@ public class ExportGenerator {
         packingList.setShipmentMode(shipmentOrder != null ? shipmentOrder.getTransportType() : null);
 
 
-        packingList.setTotalNetWeight(calculateTotalNetWeight(shipments));
-        packingList.setTotalGrossWeight(calculateTotalGrossWeight(shipments));
-        packingList.setTotalPackages(calculateTotalPackages(shipments));
-        packingList.setTotalMeasurement(calculateTotalVolume(shipments));
+        packingList.setTotalNetWeight(calculateMaterialTotalNetWeight(shipments));
+        packingList.setTotalGrossWeight(calculateMaterialTotalGrossWeight(shipments));
+        packingList.setTotalPackages(calculateMaterialTotalPackages(shipments));
+        packingList.setTotalMeasurement(calculateMaterialTotalVolume(shipments));
 
         packingList.setRemark(exportOrder.getRemark());
-        packingList.setItems(generatePackingListItems(mergedShipments));
+        packingList.setItems(generateMaterialPackingListItems(mergedShipments));
 
         return packingList;
     }
 
-    private List<ExportPackingListItem> generatePackingListItems(List<MaterialShipment> shipments) {
+    private ExportPackingList generateBulkExportPackingList(ExportOrder exportOrder) {
+        ShipmentOrder shipmentOrder = exportOrder.getShipmentOrder();
+        List<BulkShipment> shipments = bulkShipmentRepository.findByExportOrderId(exportOrder.getId());
+        shipments.sort(Comparator.comparing(BulkShipment::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())));
+
+        ExportPackingList packingList = new ExportPackingList();
+        packingList.setShipmentOrderId(shipmentOrder != null ? shipmentOrder.getId() : null);
+        packingList.setPackingListNo(getInvoiceNo(exportOrder));
+        packingList.setInvoiceNo(getInvoiceNo(exportOrder));
+        packingList.setInvoiceDate(shipmentOrder != null && shipmentOrder.getShipmentDate() != null ? shipmentOrder.getShipmentDate() : LocalDate.now());
+        packingList.setInvoiceCurrency("USD");
+
+        if (exportOrder.getSeller() != null) {
+            packingList.setSellerName(exportOrder.getSeller().getName());
+            packingList.setSellerAddress(exportOrder.getSeller().getAddress());
+        }
+
+        packingList.setImporterName(getBuyerName(exportOrder));
+        packingList.setImporterAddress(getBuyerAddress(exportOrder));
+        packingList.setImporterTin(getBuyerTin(exportOrder));
+
+        if (exportOrder.getIncoterms() != null) {
+            packingList.setIncoterms(exportOrder.getIncoterms());
+        }
+        packingList.setPaymentTerms(shipmentOrder != null ? shipmentOrder.getPaymentMethod() : null);
+
+        packingList.setConsignee(getConsigneeName(exportOrder));
+
+        packingList.setTotalNetWeight(calculateBulkTotalNetWeight(shipments));
+        packingList.setTotalGrossWeight(calculateBulkTotalGrossWeight(shipments));
+        packingList.setTotalPackages(calculateBulkTotalPackages(shipments));
+        packingList.setTotalMeasurement(calculateBulkTotalVolume(shipments));
+
+        packingList.setRemark(exportOrder.getRemark());
+        packingList.setItems(generateBulkPackingListItems(shipments));
+
+        return packingList;
+    }
+
+    private List<ExportPackingListItem> generateMaterialPackingListItems(List<MaterialShipment> shipments) {
         return shipments.stream().map(shipment -> {
             ExportPackingListItem item = new ExportPackingListItem();
             item.setMaterialShipmentId(shipment.getId());
@@ -197,7 +324,41 @@ public class ExportGenerator {
         }).toList();
     }
 
+    private List<ExportPackingListItem> generateBulkPackingListItems(List<BulkShipment> shipments) {
+        return shipments.stream().map(shipment -> {
+            ExportPackingListItem item = new ExportPackingListItem();
+            item.setBulkShipmentId(shipment.getId());
+            item.setItemNo(shipment.getItemNo());
+
+            String descriptionEn = null;
+
+            // 规则：优先使用款式名称作为描述
+            if (shipment.getStyle() != null) {
+                descriptionEn = shipment.getStyle().getStyleName();
+            }
+
+            item.setDescriptionEn(descriptionEn);
+
+            item.setQuantity(BigDecimal.valueOf(shipment.getShipQuantity()));
+            item.setNetWeight(shipment.getTotalNetWeight());
+            item.setGrossWeight(shipment.getTotalGrossWeight());
+            item.setMeasurement(shipment.getTotalVolume());
+            item.setPackageCount(shipment.getCartonQuantity());
+
+            return item;
+        }).toList();
+    }
+
     public ExportContract generateExportContract(ExportOrder exportOrder) {
+        // 规则：根据货物类型选择不同的生成逻辑
+        if (exportOrder.getGoodType() == GoodType.MATERIAL) {
+            return generateMaterialExportContract(exportOrder);
+        } else {
+            return generateBulkExportContract(exportOrder);
+        }
+    }
+
+    private ExportContract generateMaterialExportContract(ExportOrder exportOrder) {
         ShipmentOrder shipmentOrder = exportOrder.getShipmentOrder();
         List<MaterialShipment> shipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId());
         shipments.sort(Comparator.comparing(MaterialShipment::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())));
@@ -216,14 +377,38 @@ public class ExportGenerator {
         contract.setBuyer(getBuyerName(exportOrder));
         contract.setExportDate(exportOrder.getExportDate());
         contract.setPaymentTerms(shipmentOrder != null ? shipmentOrder.getPaymentMethod() : null);
-        contract.setTotalAmount(calculateTotalAmount(shipments));
+        contract.setTotalAmount(calculateMaterialTotalAmount(shipments));
         contract.setRemark(exportOrder.getRemark());
-        contract.setItems(generateContractItems(mergedShipments));
+        contract.setItems(generateMaterialContractItems(shipments));
 
         return contract;
     }
 
-    private List<ExportContractItem> generateContractItems(List<MaterialShipment> shipments) {
+    private ExportContract generateBulkExportContract(ExportOrder exportOrder) {
+        ShipmentOrder shipmentOrder = exportOrder.getShipmentOrder();
+        List<BulkShipment> shipments = bulkShipmentRepository.findByExportOrderId(exportOrder.getId());
+        shipments.sort(Comparator.comparing(BulkShipment::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())));
+
+        ExportContract contract = new ExportContract();
+        contract.setShipmentOrderId(shipmentOrder != null ? shipmentOrder.getId() : null);
+        contract.setContractNo(getInvoiceNo(exportOrder));
+        contract.setContractDate(shipmentOrder != null && shipmentOrder.getShipmentDate() != null ? shipmentOrder.getShipmentDate() : LocalDate.now());
+
+        if (exportOrder.getSeller() != null) {
+            contract.setSeller(exportOrder.getSeller().getName());
+        }
+
+        contract.setBuyer(getBuyerName(exportOrder));
+        contract.setExportDate(exportOrder.getExportDate());
+        contract.setPaymentTerms(shipmentOrder != null ? shipmentOrder.getPaymentMethod() : null);
+        contract.setTotalAmount(calculateBulkTotalAmount(shipments));
+        contract.setRemark(exportOrder.getRemark());
+        contract.setItems(generateBulkContractItems(mergedShipments));
+
+        return contract;
+    }
+
+    private List<ExportContractItem> generateMaterialContractItems(List<MaterialShipment> shipments) {
         return shipments.stream().map(shipment -> {
             ExportContractItem item = new ExportContractItem();
             item.setMaterialShipmentId(shipment.getId());
@@ -253,7 +438,39 @@ public class ExportGenerator {
         }).toList();
     }
 
+    private List<ExportContractItem> generateBulkContractItems(List<BulkShipment> shipments) {
+        return shipments.stream().map(shipment -> {
+            ExportContractItem item = new ExportContractItem();
+            item.setBulkShipmentId(shipment.getId());
+            item.setItemNo(shipment.getItemNo());
+
+            String itemDescription = null;
+
+            // 规则：优先使用款式名称作为描述
+            if (shipment.getStyle() != null) {
+                itemDescription = shipment.getStyle().getStyleName();
+            }
+
+            item.setItemDescription(itemDescription);
+
+            item.setQuantity(BigDecimal.valueOf(shipment.getShipQuantity()));
+            item.setUnitPrice(shipment.getCustomsUnitPrice());
+            item.setTotalPrice(shipment.getTotalAmount());
+
+            return item;
+        }).toList();
+    }
+
     public ExportDeclaration generateExportDeclaration(ExportOrder exportOrder) {
+        // 规则：根据货物类型选择不同的生成逻辑
+        if (exportOrder.getGoodType() == GoodType.MATERIAL) {
+            return generateMaterialExportDeclaration(exportOrder);
+        } else {
+            return generateBulkExportDeclaration(exportOrder);
+        }
+    }
+
+    private ExportDeclaration generateMaterialExportDeclaration(ExportOrder exportOrder) {
         ShipmentOrder shipmentOrder = exportOrder.getShipmentOrder();
         List<MaterialShipment> shipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId());
         shipments.sort(Comparator.comparing(MaterialShipment::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())));
@@ -285,17 +502,57 @@ public class ExportGenerator {
             declaration.setDealMode(exportOrder.getIncoterms());
         }
 
-        declaration.setGrossWeight(calculateTotalGrossWeight(shipments));
-        declaration.setNetWeight(calculateTotalNetWeight(shipments));
-        declaration.setPackageCount(calculateTotalPackages(shipments));
+        declaration.setGrossWeight(calculateMaterialTotalGrossWeight(shipments));
+        declaration.setNetWeight(calculateMaterialTotalNetWeight(shipments));
+        declaration.setPackageCount(calculateMaterialTotalPackages(shipments));
 
         declaration.setRemark(exportOrder.getRemark());
-        declaration.setItems(generateDeclarationItems(mergedShipments));
+        declaration.setItems(generateMaterialDeclarationItems(mergedShipments));
 
         return declaration;
     }
 
-    private List<ExportDeclarationItem> generateDeclarationItems(List<MaterialShipment> shipments) {
+    private ExportDeclaration generateBulkExportDeclaration(ExportOrder exportOrder) {
+        ShipmentOrder shipmentOrder = exportOrder.getShipmentOrder();
+        List<BulkShipment> shipments = bulkShipmentRepository.findByExportOrderId(exportOrder.getId());
+        shipments.sort(Comparator.comparing(BulkShipment::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())));
+
+        ExportDeclaration declaration = new ExportDeclaration();
+        declaration.setShipmentOrderId(shipmentOrder != null ? shipmentOrder.getId() : null);
+
+        if (shipmentOrder != null && shipmentOrder.getNo() != null) {
+            declaration.setNo(shipmentOrder.getNo().toString());
+            declaration.setCustomsNo(shipmentOrder.getNo().toString());
+        }
+
+        if (exportOrder.getSeller() != null) {
+            declaration.setDomesticSender(exportOrder.getSeller().getName());
+            declaration.setDomesticSenderCode(exportOrder.getSeller().getUnifiedCode());
+            declaration.setProductionUnit(exportOrder.getSeller().getName());
+            declaration.setProductionUnitCode(exportOrder.getSeller().getUnifiedCode());
+        }
+
+        declaration.setOverseasReceiver(getConsigneeName(exportOrder));
+
+        declaration.setExportDate(exportOrder.getExportDate());
+        declaration.setContractNo(getInvoiceNo(exportOrder));
+        declaration.setTransportMode(shipmentOrder != null ? shipmentOrder.getTransportType() : null);
+
+        if (exportOrder.getIncoterms() != null) {
+            declaration.setDealMode(exportOrder.getIncoterms());
+        }
+
+        declaration.setGrossWeight(calculateBulkTotalGrossWeight(shipments));
+        declaration.setNetWeight(calculateBulkTotalNetWeight(shipments));
+        declaration.setPackageCount(calculateBulkTotalPackages(shipments));
+
+        declaration.setRemark(exportOrder.getRemark());
+        declaration.setItems(generateBulkDeclarationItems(shipments));
+
+        return declaration;
+    }
+
+    private List<ExportDeclarationItem> generateMaterialDeclarationItems(List<MaterialShipment> shipments) {
         return shipments.stream().map(shipment -> {
             ExportDeclarationItem item = new ExportDeclarationItem();
             item.setMaterialShipmentId(shipment.getId());
@@ -331,6 +588,40 @@ public class ExportGenerator {
             item.setComposition(composition);
 
             item.setDeclareQty(shipment.getExportQuantity());
+            item.setDeclarePrice(shipment.getCustomsUnitPrice());
+            item.setDeclareTotalPrice(shipment.getTotalAmount());
+            item.setCurrency("USD");
+            item.setOriginCountry("CHINA");
+            item.setFinalCountry("CHINA");
+
+            return item;
+        }).toList();
+    }
+
+    private List<ExportDeclarationItem> generateBulkDeclarationItems(List<BulkShipment> shipments) {
+        return shipments.stream().map(shipment -> {
+            ExportDeclarationItem item = new ExportDeclarationItem();
+            item.setBulkShipmentId(shipment.getId());
+            item.setItemNo(shipment.getItemNo());
+
+            String hsCode = null;
+            String goodsNameEn = null;
+
+            // 规则：优先使用款式名称作为商品名称
+            if (shipment.getStyle() != null) {
+                goodsNameEn = shipment.getStyle().getStyleName();
+            }
+
+            // 规则：优先使用出货单上的 HS 编码
+            if (shipment.getHsCode() != null) {
+                hsCode = shipment.getHsCode();
+            }
+
+            item.setHsCode(hsCode);
+            item.setGoodsNameEn(goodsNameEn);
+            item.setDomesticSource(shipment.getInlandOrigin());
+
+            item.setDeclareQty(BigDecimal.valueOf(shipment.getShipQuantity()));
             item.setDeclarePrice(shipment.getCustomsUnitPrice());
             item.setDeclareTotalPrice(shipment.getTotalAmount());
             item.setCurrency("USD");
@@ -385,35 +676,63 @@ public class ExportGenerator {
         return null;
     }
 
-    private BigDecimal calculateTotalNetWeight(List<MaterialShipment> shipments) {
+    private BigDecimal calculateMaterialTotalNetWeight(List<MaterialShipment> shipments) {
         return shipments.stream()
             .map(MaterialShipment::getTotalNetWeight)
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
-    private BigDecimal calculateTotalGrossWeight(List<MaterialShipment> shipments) {
+    private BigDecimal calculateBulkTotalNetWeight(List<BulkShipment> shipments) {
+        return shipments.stream()
+            .map(BulkShipment::getTotalNetWeight)
+            .filter(Objects::nonNull)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    private BigDecimal calculateMaterialTotalGrossWeight(List<MaterialShipment> shipments) {
         return shipments.stream()
             .map(MaterialShipment::getTotalGrossWeight)
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
-    private Integer calculateTotalPackages(List<MaterialShipment> shipments) {
+    private BigDecimal calculateBulkTotalGrossWeight(List<BulkShipment> shipments) {
+        return shipments.stream()
+            .map(BulkShipment::getTotalGrossWeight)
+            .filter(Objects::nonNull)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    private Integer calculateMaterialTotalPackages(List<MaterialShipment> shipments) {
         return shipments.stream()
             .map(MaterialShipment::getTotalPackages)
             .filter(Objects::nonNull)
             .reduce(0, Integer::sum);
     }
 
-    private BigDecimal calculateTotalVolume(List<MaterialShipment> shipments) {
+    private Integer calculateBulkTotalPackages(List<BulkShipment> shipments) {
+        return shipments.stream()
+            .map(BulkShipment::getCartonQuantity)
+            .filter(Objects::nonNull)
+            .reduce(0, (a, b) -> a + b);
+    }
+
+    private BigDecimal calculateMaterialTotalVolume(List<MaterialShipment> shipments) {
         return shipments.stream()
             .map(MaterialShipment::getTotalVolume)
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
-    private BigDecimal calculateTotalAmount(List<MaterialShipment> shipments) {
+    private BigDecimal calculateBulkTotalVolume(List<BulkShipment> shipments) {
+        return shipments.stream()
+            .map(BulkShipment::getTotalVolume)
+            .filter(Objects::nonNull)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    private BigDecimal calculateMaterialTotalAmount(List<MaterialShipment> shipments) {
         return shipments.stream()
             .map(MaterialShipment::getTotalAmount)
             .filter(Objects::nonNull)
@@ -516,6 +835,13 @@ public class ExportGenerator {
         }
 
         return merged;
+    }
+
+    private BigDecimal calculateBulkTotalAmount(List<BulkShipment> shipments) {
+        return shipments.stream()
+            .map(BulkShipment::getTotalAmount)
+            .filter(Objects::nonNull)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     public Workbook generateExportExcel(ExportOrder exportOrder) throws IOException {

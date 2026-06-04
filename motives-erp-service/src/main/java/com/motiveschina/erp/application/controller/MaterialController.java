@@ -72,11 +72,12 @@ public class MaterialController {
         @Parameter(description = "物料状态") @RequestParam(required = false) MaterialStatus status,
         @Parameter(description = "物料开发单ID") @RequestParam(required = false) Long materialDevOrderId,
         @Parameter(description = "是否只查询未绑定") @RequestParam(required = false) Boolean unboundOnly,
+        @Parameter(description = "是否要求有启用的价格") @RequestParam(required = false) Boolean requireEnabledPrice,
         @ParameterObject @PageableDefault(sort = {"id"}, direction = Sort.Direction.DESC) Pageable pageable) {
         if (keyword == null || keyword.isBlank()) {
             return PageResult.of(List.of(), 0L);
         }
-        var result = materialService.search(keyword, category, supplierId, customerId, status, materialDevOrderId, unboundOnly, pageable);
+        var result = materialService.search(keyword, category, supplierId, customerId, status, materialDevOrderId, unboundOnly, requireEnabledPrice, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements());
     }
 

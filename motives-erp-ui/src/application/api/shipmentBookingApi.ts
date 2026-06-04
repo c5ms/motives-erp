@@ -3,6 +3,7 @@ import type { ShipmentBookingDto } from '@/application/model/dto/ShipmentBooking
 import type { ShipmentBookingQuery } from '@/application/model/query/ShipmentBookingQuery';
 import type { ShipmentFeeDto } from '@/application/model/dto/ShipmentFeeDto';
 import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
+import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto';
 import type { MaterialPackingDto } from '@/application/model/dto/MaterialPackingDto';
 import type { ArrangeWarehouseCommand } from '@/application/model/command/ArrangeWarehouseCommand';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
@@ -46,6 +47,10 @@ const shipmentBookingApi = {
 
   listShipmentOrders(bookingId: number) {
     return client.get<ShipmentOrderDto[]>(`shipmentBooking.listShipmentOrders?bookingId=${bookingId}`);
+  },
+
+  listBulkShipments(bookingId: number) {
+    return client.get<BulkShipmentDto[]>(`shipmentBooking.listBulkShipments?bookingId=${bookingId}`);
   },
 
   linkShipmentOrders(bookingId: number, shipmentOrderIds: number[]) {

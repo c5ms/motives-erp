@@ -70,9 +70,6 @@ public class BulkShipmentDto {
     @Schema(description = "发票号")
     private String invoiceNo;
 
-    @Schema(description = "成衣出场日")
-    private LocalDate exitDate;
-
     @Schema(description = "实际走货船期")
     private LocalDate shipDate;
 
@@ -90,6 +87,9 @@ public class BulkShipmentDto {
 
     @Schema(description = "境内货源地")
     private String inlandOrigin;
+
+    @Schema(description = "HS编码")
+    private String hsCode;
 
     @Schema(description = "往来账户（公司抬头/卖方）", accessMode = Schema.AccessMode.READ_ONLY)
     private CompanyVo company;
@@ -121,26 +121,14 @@ public class BulkShipmentDto {
     @Schema(description = "实际到仓数量")
     private Integer stockedQuantity;
 
-    @Schema(description = "单件毛重")
-    private BigDecimal grossWeight;
-
-    @Schema(description = "单件净重")
-    private BigDecimal netWeight;
-
-    @Schema(description = "总毛重（只读，tidy 计算）", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "总毛重")
     private BigDecimal totalGrossWeight;
 
-    @Schema(description = "总净重（只读，tidy 计算）", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "总净重")
     private BigDecimal totalNetWeight;
 
     @Schema(description = "总体积")
     private BigDecimal totalVolume;
-
-    @Schema(description = "挂法")
-    private String hangingMethod;
-
-    @Schema(description = "纸箱箱型")
-    private String cartonType;
 
     @Schema(description = "纸箱数量")
     private Integer cartonQuantity;

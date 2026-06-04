@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.service;
 
 import cn.hutool.core.collection.CollectionUtil;
+import com.motiveschina.erp.application.converter.BulkShipmentConverter;
 import com.motiveschina.erp.application.converter.ExportOrderConverter;
 import com.motiveschina.erp.application.converter.MaterialReceiptConverter;
 import com.motiveschina.erp.application.converter.MaterialShipmentConverter;
@@ -9,6 +10,7 @@ import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.model.command.AddMaterialFromContractCommand;
 import com.motiveschina.erp.application.model.command.CreateExportOrderFromShipmentOrderCommand;
 import com.motiveschina.erp.application.model.command.UpdateMaterialShipmentCommand;
+import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.ShipmentOrderQuery;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
@@ -17,6 +19,9 @@ import com.motiveschina.erp.domain.material.receive.*;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderEntryRepository;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderStatus;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleRepository;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipmentStatus;
 import com.motiveschina.erp.domain.shipment.exp.*;
 import com.motiveschina.erp.domain.shipment.logistics.*;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
@@ -59,6 +64,8 @@ public class ShipmentOrderService {
     private final ExportOrderConverter exportOrderConverter;
     private final MaterialReceiptConverter materialReceiptConverter;
     private final ExportOrderService exportOrderService;
+    private final BulkShipmentRepository bulkShipmentRepository;
+    private final BulkShipmentConverter bulkShipmentConverter;
 
     @Transactional(readOnly = true)
     public Page<ShipmentOrderDto> query(ShipmentOrderQuery query, Pageable pageable) {
@@ -174,6 +181,27 @@ public class ShipmentOrderService {
     public void delete(Long id) {
         var order = shipmentOrderRepository.require(id);
         AssertionUtils.must(order.canDelete(), "已完成或已关联出口单/订舱单不可删除");
+
+        // 1. 删除关联的物料包装明细
+        var packings = materialPackingRepository.findByShipmentOrderId(id);
+        if (!packings.isEmpty()) {
+            materialPackingRepository.deleteAll(packings);
+        }
+
+        // 2. 删除关联的物料出货明细及其批次
+        var shipments = materialShipmentRepository.findByShipmentOrderId(id);
+        if (!shipments.isEmpty()) {
+            // 规则：未报关的物料出货才能删除
+            shipments.forEach(shipment -> {
+                AssertionUtils.must(shipment.getExportOrderId() == null, "已报关的物料出货不能删除出货单，请联系关务退单");
+                if (shipment.getMaterialBatch() != null) {
+                    materialBatchRepository.delete(shipment.getMaterialBatch());
+                }
+            });
+            materialShipmentRepository.deleteAll(shipments);
+        }
+
+        // 3. 删除出货单
         shipmentOrderRepository.delete(order);
     }
 
@@ -226,6 +254,11 @@ public class ShipmentOrderService {
         AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.PROCESSING, "仅出货中可完成");
         order.complete();
 
+        // 规则：生产用料出口自动创建草稿收料单
+        if (order.getBusinessMode() == BusinessMode.MATERIAL_EXPORT_FOR_PRODUCTION) {
+            createDraftReceiptsFromShipment(id);
+        }
+
         var exportOrders = exportOrderRepository.findByShipmentOrderId(id);
         for (var exportOrder : exportOrders) {
             var materialShipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId());
@@ -244,6 +277,12 @@ public class ShipmentOrderService {
     public ShipmentOrderDto revoke(Long id) {
         var order = shipmentOrderRepository.require(id);
         AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.COMPLETED, "只有已完成可撤销");
+
+        // 规则：检查关联收料单状态
+        if (order.getBusinessMode() == BusinessMode.MATERIAL_EXPORT_FOR_PRODUCTION) {
+            checkAndCleanDraftReceipts(id);
+        }
+
         order.revoke();
 
         var saved = shipmentOrderRepository.save(order);
@@ -410,40 +449,34 @@ public class ShipmentOrderService {
         }
         materialShipmentRepository.saveAll(materialShipments);
 
-        // 5. 同步更新出货单的出口进展
+        // 5. 关联成衣走货计划到出口单
+        var bulkShipments = bulkShipmentRepository.findByShipmentOrderId(shipmentOrderId);
+        for (var bulk : bulkShipments) {
+            bulk.setExportOrderId(saved.getId());
+        }
+        bulkShipmentRepository.saveAll(bulkShipments);
+
+        // 6. 同步更新出货单的出口进展
         shipmentOrder.updateExportProgress(ExportProgress.PROCESSING);
         shipmentOrderRepository.save(shipmentOrder);
 
         return exportOrderConverter.toDto(saved);
     }
 
-    // 规则：一键入库 - 从出运单创建收料单
-    @Transactional(rollbackFor = Exception.class)
-    public List<MaterialReceiptDto> createReceiptsFromShipment(Long shipmentOrderId) {
-        // 1. 校验出运单状态和业务模式
+    // 规则：自动创建草稿收料单（不影响库存）
+    private void createDraftReceiptsFromShipment(Long shipmentOrderId) {
         var shipmentOrder = shipmentOrderRepository.require(shipmentOrderId);
-        AssertionUtils.must(shipmentOrder.getStatus() == ShipmentOrderStatus.COMPLETED, "只有已完成的出运单可入库");
-        AssertionUtils.must(shipmentOrder.getBusinessMode() == BusinessMode.MATERIAL_EXPORT_FOR_PRODUCTION, "只有生产用料出口可入库");
-
-        // 2. 获取未入库的物料出货明细
         var materialShipments = materialShipmentRepository.findByShipmentOrderId(shipmentOrderId);
-        var unreceivedShipments = materialShipments.stream()
-            .filter(ms -> ms.getMaterialBatch() == null)
-            .toList();
 
-        AssertionUtils.must(!unreceivedShipments.isEmpty(), "没有未入库的物料出货明细");
+        AssertionUtils.must(!materialShipments.isEmpty(), "没有物料出货明细，无法创建收料单");
 
-        // 3. 按采购合同分组
-        var groupedByContract = unreceivedShipments.stream()
+        var groupedByContract = materialShipments.stream()
             .collect(java.util.stream.Collectors.groupingBy(MaterialShipment::getPurchaseOrder));
 
-        // 4. 为每个合同创建一个收料单
-        var createdReceipts = new java.util.ArrayList<MaterialReceiptDto>();
         for (var entry : groupedByContract.entrySet()) {
             var purchaseOrder = entry.getKey();
             var shipments = entry.getValue();
 
-            // 4.1 创建收料单
             var receipt = new MaterialReceipt();
             receipt.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_MATERIAL_PURCHASE_RECEIPT));
             receipt.setPurchaseOrder(purchaseOrder);
@@ -456,7 +489,6 @@ public class ShipmentOrderService {
             receipt.setBatchDate(java.time.LocalDate.now());
             receipt.setShipmentOrderId(shipmentOrderId);
 
-            // 4.2 为每个 MaterialShipment 创建 MaterialBatch
             for (var shipment : shipments) {
                 var schedule = purchaseScheduleRepository.require(shipment.getPurchaseScheduleId());
                 var materialRequest = schedule.getRequest();
@@ -487,18 +519,109 @@ public class ShipmentOrderService {
                 batch.setStatus(MaterialBatchStatus.PENDING);
 
                 receipt.getItems().add(batch);
-
-                // 4.3 更新 MaterialShipment 的反向关联
                 shipment.setMaterialBatch(batch);
             }
 
-            // 4.4 保存收料单和物料批次
-            var savedReceipt = materialReceiptRepository.save(receipt);
+            materialReceiptRepository.save(receipt);
             materialShipmentRepository.saveAll(shipments);
+        }
+    }
 
-            createdReceipts.add(materialReceiptConverter.toDto(savedReceipt));
+    // 规则：检查并清理草稿收料单
+    private void checkAndCleanDraftReceipts(Long shipmentOrderId) {
+        var receipts = materialReceiptRepository.findByShipmentOrderId(shipmentOrderId);
+
+        if (receipts.isEmpty()) {
+            return;
         }
 
-        return createdReceipts;
+        // 规则：已生效的收料单不能撤销出运单
+        var hasEffectiveReceipt = receipts.stream()
+            .anyMatch(r -> r.getStatus() == MaterialReceiptStatus.EFFECTIVE);
+
+        AssertionUtils.must(!hasEffectiveReceipt,
+            "存在已生效的收料单，无法撤销出运单。请先撤销收料单生效状态。");
+
+        // 规则：已结算的收料单不能撤销出运单
+        var hasSettledReceipt = receipts.stream()
+            .anyMatch(r -> r.getPurchaseSettlement() != null);
+
+        AssertionUtils.must(!hasSettledReceipt,
+            "存在已结算的收料单，无法撤销出运单。");
+
+        // 删除草稿/已撤销的收料单
+        receipts.stream()
+            .filter(r -> r.getStatus() == MaterialReceiptStatus.DRAFT ||
+                        r.getStatus() == MaterialReceiptStatus.CANCELED)
+            .forEach(r -> {
+                // 清空物料出货的批次关联
+                r.getItems().forEach(batch -> {
+                    var shipment = batch.getMaterialShipment();
+                    if (shipment != null) {
+                        shipment.setMaterialBatch(null);
+                        materialShipmentRepository.save(shipment);
+                    }
+                });
+                materialReceiptRepository.delete(r);
+            });
+    }
+
+    @Transactional(readOnly = true)
+    public List<BulkShipmentDto> listBulkShipments(Long shipmentOrderId) {
+        var bulks = bulkShipmentRepository.findByShipmentOrderId(shipmentOrderId);
+        return bulks.stream().map(bulkShipmentConverter::toDto).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<BulkShipmentDto> listAvailableBulkShipments(Long shipmentOrderId) {
+        var order = shipmentOrderRepository.require(shipmentOrderId);
+        AssertionUtils.must(order.getGoodType() == GoodType.BULK, "只有大货类型出货单可添加走货计划");
+        AssertionUtils.must(order.getFinalCustomer() != null, "出货单最终客户不能为空");
+        AssertionUtils.must(order.getShipmentDate() != null, "出货单出货日期不能为空");
+        var bulks = bulkShipmentRepository.findAvailableForShipmentOrder(order.getFinalCustomer().getId(), order.getShipmentDate());
+        return bulks.stream().map(bulkShipmentConverter::toDto).toList();
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public ShipmentOrderDto addBulkShipments(Long shipmentOrderId, List<Long> bulkIds) {
+        var order = shipmentOrderRepository.require(shipmentOrderId);
+        AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.PROCESSING, "只有出货中状态可添加走货计划");
+        AssertionUtils.must(order.getGoodType() == GoodType.BULK, "只有大货类型出货单可添加走货计划");
+        AssertionUtils.must(order.getFinalCustomer() != null, "出货单最终客户不能为空");
+        AssertionUtils.must(order.getShipmentDate() != null, "出货单出货日期不能为空");
+        var bulks = bulkShipmentRepository.findAllById(bulkIds);
+        for (var bulk : bulks) {
+            AssertionUtils.must(bulk.getStatus() == BulkShipmentStatus.EFFECTIVE, "只能选择已确认状态的走货计划");
+            AssertionUtils.must(bulk.getShipmentOrderId() == null, "只能选择未绑定出货单的走货计划");
+            AssertionUtils.must(bulk.getCustomer().getId().equals(order.getFinalCustomer().getId()), "走货计划客户与出货单最终客户不匹配");
+            AssertionUtils.must(bulk.getShipDate().equals(order.getShipmentDate()), "走货计划走货日期与出货单出货日期不匹配");
+            bulk.setShipmentOrderId(shipmentOrderId);
+        }
+bulkShipmentRepository.saveAll(bulks);
+
+// 规则：添加走货计划后，汇总发票号
+var allBulks = bulkShipmentRepository.findByShipmentOrderId(shipmentOrderId);
+order.updateInvoiceNoFromBulkShipments(allBulks);
+shipmentOrderRepository.save(order);
+
+return shipmentOrderConverter.toDto(order);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public ShipmentOrderDto removeBulkShipment(Long shipmentOrderId, Long bulkId) {
+        var order = shipmentOrderRepository.require(shipmentOrderId);
+        AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.PROCESSING, "只有出货中状态可移除走货计划");
+        var bulk = bulkShipmentRepository.require(bulkId);
+        AssertionUtils.must(bulk.getShipmentOrderId() != null && bulk.getShipmentOrderId().equals(shipmentOrderId), "走货计划不属于当前出货单");
+        AssertionUtils.must(bulk.getExportOrderId() == null, "已创建出口单的走货计划不能移除，请先在出口单中移除");
+bulk.setShipmentOrderId(null);
+bulkShipmentRepository.save(bulk);
+
+// 规则：移除走货计划后，重新汇总发票号
+var allBulks = bulkShipmentRepository.findByShipmentOrderId(shipmentOrderId);
+order.updateInvoiceNoFromBulkShipments(allBulks);
+shipmentOrderRepository.save(order);
+
+return shipmentOrderConverter.toDto(order);
     }
 }

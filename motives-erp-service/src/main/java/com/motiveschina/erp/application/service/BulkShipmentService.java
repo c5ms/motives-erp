@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.service;
 import cn.hutool.core.util.BooleanUtil;
 import com.motiveschina.erp.application.converter.BulkShipmentConverter;
 import com.motiveschina.erp.application.converter.ProductionScheduleConverter;
+import com.motiveschina.erp.application.model.command.UpdateBulkShipmentCommand;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentItemDto;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
@@ -66,15 +67,14 @@ public class BulkShipmentService {
         shipment.setInlandOrigin(dto.getInlandOrigin());
         shipment.setItemNo(dto.getItemNo());
         shipment.setStockedQuantity(dto.getStockedQuantity());
-        shipment.setGrossWeight(dto.getGrossWeight());
-        shipment.setNetWeight(dto.getNetWeight());
+        shipment.setTotalGrossWeight(dto.getTotalGrossWeight());
+        shipment.setTotalNetWeight(dto.getTotalNetWeight());
         shipment.setTotalVolume(dto.getTotalVolume());
-        shipment.setHangingMethod(dto.getHangingMethod());
-        shipment.setCartonType(dto.getCartonType());
         shipment.setCartonQuantity(dto.getCartonQuantity());
         shipment.setPacking(dto.getPacking());
         shipment.setRemark(dto.getRemark());
         shipment.setShippingUnitPrice(dto.getShippingUnitPrice());
+        shipment.setHsCode(dto.getHsCode());
 
 
         if (shipment.isNew()) {
@@ -228,5 +228,21 @@ public class BulkShipmentService {
         shipment.tidy();
         bulkShipmentRepository.save(shipment);
         return saved;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public BulkShipmentDto update(UpdateBulkShipmentCommand command) {
+        var shipment = bulkShipmentRepository.require(command.getId());
+        shipment.setTotalGrossWeight(command.getTotalGrossWeight());
+        shipment.setTotalNetWeight(command.getTotalNetWeight());
+        shipment.setTotalVolume(command.getTotalVolume());
+        shipment.setCartonQuantity(command.getCartonQuantity());
+        shipment.setPacking(command.getPacking());
+        shipment.setBrand(command.getBrand());
+        shipment.setInlandOrigin(command.getInlandOrigin());
+        shipment.setHsCode(command.getHsCode());
+        shipment.setRemark(command.getRemark());
+        bulkShipmentRepository.save(shipment);
+        return bulkShipmentConverter.toDto(shipment);
     }
 }

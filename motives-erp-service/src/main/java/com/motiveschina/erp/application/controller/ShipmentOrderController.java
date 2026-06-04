@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.controller;
 import com.motiveschina.erp.application.model.command.AddMaterialFromContractCommand;
 import com.motiveschina.erp.application.model.command.CreateExportOrderFromShipmentOrderCommand;
 import com.motiveschina.erp.application.model.command.UpdateMaterialShipmentCommand;
+import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.ExportOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialShipmentDto;
 import com.motiveschina.erp.application.model.dto.ShipmentOrderDto;
@@ -129,9 +130,29 @@ public class ShipmentOrderController {
         return shipmentOrderService.createExportOrder(id, command);
     }
 
-    @Operation(summary = "一键入库 - 从出运单创建收料单")
-    @PostMapping("shipmentOrder.createReceipts")
-    public List<MaterialReceiptDto> createReceipts(@Parameter(description = "出货单ID") @RequestParam Long shipmentOrderId) {
-        return shipmentOrderService.createReceiptsFromShipment(shipmentOrderId);
+    @Operation(summary = "查询关联的大货出货列表")
+    @GetMapping("shipmentOrder.listBulkShipments")
+    public List<BulkShipmentDto> listBulkShipments(@Parameter(description = "出货单ID") @RequestParam Long shipmentOrderId) {
+        return shipmentOrderService.listBulkShipments(shipmentOrderId);
+    }
+
+    @Operation(summary = "查询可添加的走货计划列表")
+    @GetMapping("shipmentOrder.listAvailableBulkShipments")
+    public List<BulkShipmentDto> listAvailableBulkShipments(@Parameter(description = "出货单ID") @RequestParam Long shipmentOrderId) {
+        return shipmentOrderService.listAvailableBulkShipments(shipmentOrderId);
+    }
+
+    @Operation(summary = "批量添加走货计划")
+    @PostMapping("shipmentOrder.addBulkShipments")
+    public ShipmentOrderDto addBulkShipments(@Parameter(description = "出货单ID") @RequestParam Long shipmentOrderId,
+                                              @RequestBody List<Long> bulkIds) {
+        return shipmentOrderService.addBulkShipments(shipmentOrderId, bulkIds);
+    }
+
+    @Operation(summary = "移除走货计划")
+    @PostMapping("shipmentOrder.removeBulkShipment")
+    public ShipmentOrderDto removeBulkShipment(@Parameter(description = "出货单ID") @RequestParam Long shipmentOrderId,
+                                                @Parameter(description = "走货计划ID") @RequestParam Long bulkId) {
+        return shipmentOrderService.removeBulkShipment(shipmentOrderId, bulkId);
     }
 }

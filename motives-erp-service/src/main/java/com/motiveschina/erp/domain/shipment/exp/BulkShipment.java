@@ -84,9 +84,7 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "invoice_no", length = 50)
     private String invoiceNo;
 
-    // 成衣出场日
-    @Column(name = "exit_date")
-    private LocalDate exitDate;
+    
 
     // 走货日期
     @Column(name = "ship_date")
@@ -120,9 +118,9 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "export_order_id")
     private Long exportOrderId;
 
-    // 物流受理ID
-    @Column(name = "logistics_acceptance_id")
-    private Long logisticsAcceptanceId;
+    // 订舱单ID
+    @Column(name = "shipment_booking_id")
+    private Long shipmentBookingId;
 
     // 订舱单ID
     @Column(name = "shipment_order_id")
@@ -138,19 +136,11 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "stocked_quantity")
     private Integer stockedQuantity = 0;
 
-    // 单件毛重
-    @Column(name = "gross_weight", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal grossWeight;
-
-    // 单件净重
-    @Column(name = "net_weight", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal netWeight;
-
-    // 总毛重（单件毛重×数量）
+    // 总毛重
     @Column(name = "total_gross_weight", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalGrossWeight;
 
-    // 总净重（单件净重×数量）
+    // 总净重
     @Column(name = "total_net_weight", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalNetWeight;
 
@@ -159,14 +149,6 @@ public class BulkShipment extends AbstractDomainRoot {
     private BigDecimal totalVolume;
 
     // ====== 包装信息 ======
-
-    // 挂法
-    @Column(name = "hanging_method", length = 100)
-    private String hangingMethod;
-
-    // 纸箱箱型
-    @Column(name = "carton_type", length = 100)
-    private String cartonType;
 
     // 纸箱数量
     @Column(name = "carton_quantity")
@@ -185,6 +167,10 @@ public class BulkShipment extends AbstractDomainRoot {
     // 境内货源地
     @Column(name = "inland_origin", length = 100)
     private String inlandOrigin;
+
+    // HS编码
+    @Column(name = "hs_code", length = 50)
+    private String hsCode;
 
     // 报关项号（订舱时用户标记，用于报关单对应项号）
     @Column(name = "item_no")
@@ -394,7 +380,6 @@ public class BulkShipment extends AbstractDomainRoot {
     public void submit() {
         AssertionUtils.must(this.status == BulkShipmentStatus.DRAFT, "仅草稿可提交");
         AssertionUtils.must(StringUtils.isNotBlank(this.invoiceNo), "发票号不能为空");
-        AssertionUtils.must(this.exitDate != null, "成衣出场日不能为空");
         AssertionUtils.must(this.shipDate != null, "出货日期不能为空");
         AssertionUtils.must(StringUtils.isNotBlank(this.paymentMethod), "付款方式不能为空");
         AssertionUtils.must(this.transportType != null, "运输类型不能为空");
@@ -406,7 +391,7 @@ public class BulkShipment extends AbstractDomainRoot {
     public void revoke() {
         AssertionUtils.must(this.status == BulkShipmentStatus.EFFECTIVE, "仅已确认可撤销");
         AssertionUtils.must(this.exportOrderId == null, "已提交到出口单不可撤销，请先在出口单中移除");
-        AssertionUtils.must(this.logisticsAcceptanceId == null, "已绑定订舱不可撤销，请先撤销订舱");
+        AssertionUtils.must(this.shipmentBookingId == null, "已绑定订舱不可撤销，请先撤销订舱");
         AssertionUtils.must(!Boolean.TRUE.equals(this.isShipped), "已走货不可撤销，请先撤销订舱");
         this.exportOrderId = null;
         this.status = BulkShipmentStatus.DRAFT;
@@ -426,15 +411,6 @@ public class BulkShipment extends AbstractDomainRoot {
             .mapToInt(item -> item.getShipQuantity() != null ? item.getShipQuantity() : 0)
             .sum();
 
-        if (shipQuantity > 0) {
-            var qty = BigDecimal.valueOf(shipQuantity);
-            if (grossWeight != null) {
-                totalGrossWeight = AmountUtil.roundWeightVolume(grossWeight.multiply(qty));
-            }
-            if (netWeight != null) {
-                totalNetWeight = AmountUtil.roundWeightVolume(netWeight.multiply(qty));
-            }
-        }
         if (bulkOrder != null) {
             this.currency = bulkOrder.getCurrency();
         }

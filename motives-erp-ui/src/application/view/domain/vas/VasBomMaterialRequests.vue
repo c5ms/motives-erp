@@ -63,7 +63,7 @@
   </app-panel>
 
   <el-dialog v-model="schedulerVisible" :title="`物料采购规划 #${selectedRequest?.id || ''}`" width="1360px" top="5vh" destroy-on-close>
-    <MaterialScheduler v-if="selectedRequest" :material-request="selectedRequest" @saved="handleSchedulerSaved" />
+    <MaterialRequestSchedules v-if="selectedRequest" :material-request="selectedRequest" @changed="load" />
   </el-dialog>
 </template>
 
@@ -73,7 +73,7 @@ import { Odometer, ShoppingCart } from '@element-plus/icons-vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import AppTag from '@/framework/component/AppTag.vue';
 import ProgressLine from '@/application/view/common/ProgressLine.vue';
-import MaterialScheduler from '@/application/view/domain/material/MaterialScheduler.vue';
+
 import MaterialRequestSchedules from '@/application/view/domain/material/MaterialRequestSchedules.vue';
 import MaterialCell from '@/application/view/support/cell/MaterialCell.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
@@ -125,9 +125,7 @@ const handleOpenScheduler = async (row: MaterialRequestDto) => {
   }
 };
 
-const handleSchedulerSaved = async () => {
-  await load();
-};
+
 
 watch(() => [props.vasBom?.id, props.vasBom?.version], load, { immediate: true });
 </script>

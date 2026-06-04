@@ -61,10 +61,6 @@
             <span>1 {{ bizDictionary.MaterialUnit.findLabel(row.purchaseUnit) }}</span>
             <span v-if="row.conversionRate != null && row.conversionRate !== 1">= {{ row.conversionRate }} {{ bizDictionary.MaterialUnit.findLabel(row.baseUnit) }}</span>
           </el-table-column>
-          <el-table-column label="价格" prop="price" width="60" align="right" />
-          <el-table-column label="币种" prop="purchaseCurrency" width="60" :formatter="appGridFormatter.dict(BizDictionary.Currency)" align="center" />
-          <el-table-column label="特价" prop="specialPrice" width="50" align="center" :formatter="appGridFormatter.onTrue('是', 'warning')" />
-          <el-table-column label="独享" prop="exclusivePrice" width="50" align="center" :formatter="appGridFormatter.onTrue('是', 'warning')" />
           <el-table-column label="规格" prop="specification" width="90" />
           <el-table-column label="颜色" prop="color" width="100" />
           <el-table-column label="颜色-英" prop="colorEn" width="100" />
@@ -191,18 +187,6 @@
                 </el-input>
               </el-form-item>
             </div>
-            <div class="grid grid-cols-4">
-              <el-form-item label="价格" prop="price">
-                <el-input v-model="materialEditor.data.price" clearable type="number" />
-              </el-form-item>
-              <el-form-item label="采购币种" prop="purchaseCurrency">
-                <app-dict-select v-model="materialEditor.data.purchaseCurrency" :dictionary="bizDictionary.Currency" clearable placeholder="币种" />
-              </el-form-item>
-              <el-form-item label="价格特性">
-                <el-checkbox v-model="materialEditor.data.specialPrice">特价</el-checkbox>
-                <el-checkbox v-model="materialEditor.data.exclusivePrice">独享</el-checkbox>
-              </el-form-item>
-            </div>
             <div class="grid grid-cols-2">
               <el-form-item label="颜色" prop="color">
                 <el-input v-model.trim="materialEditor.data.color" clearable maxlength="100">
@@ -242,6 +226,25 @@
               </el-form-item>
             </div>
           </el-form>
+
+          <el-divider content-position="left">物料价格列表</el-divider>
+          <el-table :data="materialPrices" :loading="loadingPrices" border empty-text="暂无生效价格" max-height="200" show-overflow-tooltip>
+            <el-table-column label="编号" prop="no" width="150" />
+            <el-table-column label="价格类型" width="100" align="center" v-slot="{ row }">
+              <app-tag v-if="row.priceType === MaterialPriceType.STANDARD" type="primary">标准价</app-tag>
+              <app-tag v-if="row.priceType === MaterialPriceType.SPECIAL" type="warning">特价</app-tag>
+              <app-tag v-if="row.priceType === MaterialPriceType.EXCLUSIVE" type="danger">独占价</app-tag>
+            </el-table-column>
+            <el-table-column label="客户" prop="customer.shortName" width="120" />
+            <el-table-column label="含税单价" prop="price" width="100" align="right" :formatter="appGridFormatter.number(2)" />
+            <el-table-column :formatter="appGridFormatter.dict(BizDictionary.Currency)" label="币种" prop="currency" width="80" align="center" />
+            <el-table-column :formatter="appGridFormatter.dict(SysDictionary.MaterialPriceStatus)" label="状态" prop="status" width="100" align="center" />
+            <el-table-column label="是否禁用" width="90" align="center" v-slot="{ row }">
+              <el-tag v-if="row.disabled" type="danger">禁用</el-tag>
+              <el-tag v-else type="success">启用</el-tag>
+            </el-table-column>
+            <el-table-column label="备注" prop="remark" min-width="150" />
+          </el-table>
         </template>
       </app-editor-view>
     </app-editor-window>
@@ -249,7 +252,7 @@
 </template>
 
 <script lang="ts" setup>
-import { onMounted, ref, useTemplateRef } from 'vue';
+import { onMounted, ref, useTemplateRef, watch } from 'vue';
 import { Check, CircleCheck, CircleClose, CopyDocument, Delete, Plus, RefreshLeft, Search, Refresh } from '@element-plus/icons-vue';
 import type { FormInstance } from 'element-plus';
 import AppPage from '@/framework/layout/AppPage.vue';
@@ -262,7 +265,9 @@ import useDataGridParams from '@/framework/util/useDataGridParams.ts';
 import Notifier from '@/framework/util/Notifier.ts';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import materialApi from '@/application/api/materialApi.ts';
+import materialPriceApi from '@/application/api/materialPriceApi.ts';
 import type { MaterialDto } from '@/application/model/dto/MaterialDto';
+import type { MaterialPriceDto } from '@/application/model/dto/MaterialPriceDto';
 import type { MaterialQuery } from '@/application/model/query/MaterialQuery';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import bizDictionary from '@/application/dictionary/BizDictionary.ts';
@@ -276,12 +281,16 @@ import materialTypeApi from '@/application/api/materialTypeApi.ts';
 import type { MaterialTypeDto } from '@/application/model/dto/MaterialTypeDto';
 import SupplierSelectV2 from '@/application/view/support/select/SupplierSelectV2.vue';
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
+import AppTag from '@/framework/component/AppTag.vue';
+import { MaterialPriceType } from '@/application/model/enums/MaterialPriceType';
 
 const materialForm = useTemplateRef<FormInstance>('materialForm');
 const materialEditor = useDataEditor<MaterialDto>();
 const materialGrid = useDataGrid<MaterialDto>();
 const materialGridParams = useDataGridParams<MaterialQuery>({});
 const materialTypeCascaderOptions = ref<any[]>([]);
+const materialPrices = ref<MaterialPriceDto[]>([]);
+const loadingPrices = ref(false);
 
 const loadMaterialTypes = async () => {
   try {
@@ -320,6 +329,24 @@ const loadMaterialTypes = async () => {
     console.error('加载物料分类失败:', e);
   }
 };
+
+const loadMaterialPrices = async () => {
+  if (!materialEditor.data.id) {
+    materialPrices.value = [];
+    return;
+  }
+  loadingPrices.value = true;
+  try {
+    materialPrices.value = await materialPriceApi.listEnabledByMaterial(materialEditor.data.id);
+  } catch (e) {
+    console.error('加载物料价格失败:', e);
+    materialPrices.value = [];
+  } finally {
+    loadingPrices.value = false;
+  }
+};
+
+watch(() => materialEditor.data.id, loadMaterialPrices);
 
 const queryMaterial = async (reset: boolean = false) => {
   try {

@@ -22,7 +22,6 @@
       <el-table-column label="采购单位" min-width="90" prop="material.purchaseUnit" />
       <el-table-column label="使用单位" min-width="90" prop="material.baseUnit" />
       <el-table-column label="转换比率" min-width="90" prop="material.conversionRate" :formatter="appGridFormatter.number(2)" />
-      <el-table-column label="采购单价" min-width="110" prop="material.price" :formatter="appGridFormatter.moneyFromRow(r => r.material?.purchaseCurrency, 2)" />
       <el-table-column label="起订量" min-width="80" prop="material.minimumOrderQuantity" :formatter="appGridFormatter.number(2)" />
       <el-table-column label="供应商" min-width="120" prop="supplier.shortName" />
       <el-table-column label="数量" prop="quantity" width="80" :formatter="appGridFormatter.number(2)" />

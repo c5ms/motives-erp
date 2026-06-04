@@ -125,6 +125,10 @@ import BookingProgress from '@/application/model/enums/BookingProgress.ts';
 import ContainerMode from '@/application/model/enums/ContainerMode.ts';
 import CollaboratorAccountStatus from '@/application/model/enums/CollaboratorAccountStatus.ts';
 import DeptType from '@/application/model/enums/DeptType.ts';
+import MaterialPriceType from '@/application/model/enums/MaterialPriceType.ts';
+import MaterialPriceStatus from '@/application/model/enums/MaterialPriceStatus.ts';
+import ImportOrderStatus from '@/application/model/enums/ImportOrderStatus.ts';
+import GoodType from '@/application/model/enums/GoodType.ts';
 
 export default {
   MaterialStockType: Dictionary.fromObject(MaterialStockType),
@@ -252,4 +256,8 @@ export default {
   ConsigneeType: Dictionary.fromObject(ConsigneeType),
   CollaboratorAccountStatus: Dictionary.fromObject(CollaboratorAccountStatus),
   DeptType: Dictionary.fromObject(DeptType),
+  MaterialPriceType: Dictionary.fromObject(MaterialPriceType),
+  MaterialPriceStatus: Dictionary.fromObject(MaterialPriceStatus),
+  ImportOrderStatus: Dictionary.fromObject(ImportOrderStatus),
+  GoodType: Dictionary.fromObject(GoodType),
 };

@@ -1,4 +1,5 @@
 import client from '@/framework/util/apiClient.ts';
+import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto';
 import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
 import type { ShipmentOrderQuery } from '@/application/model/query/ShipmentOrderQuery';
 import type { MaterialPackingDto } from '@/application/model/dto/MaterialPackingDto';
@@ -81,8 +82,20 @@ const shipmentOrderApi = {
     return client.post<ExportOrderDto>(`shipment-orders/${id}/export-order${params}`);
   },
 
-  createReceipts(shipmentOrderId: number) {
-    return client.post<MaterialReceiptDto[]>(`shipmentOrder.createReceipts?shipmentOrderId=${shipmentOrderId}`);
+  listBulkShipments(shipmentOrderId: number) {
+    return client.get<BulkShipmentDto[]>(`shipmentOrder.listBulkShipments?shipmentOrderId=${shipmentOrderId}`);
+  },
+
+  listAvailableBulkShipments(shipmentOrderId: number) {
+    return client.get<BulkShipmentDto[]>(`shipmentOrder.listAvailableBulkShipments?shipmentOrderId=${shipmentOrderId}`);
+  },
+
+  addBulkShipments(shipmentOrderId: number, bulkIds: number[]) {
+    return client.post<ShipmentOrderDto>(`shipmentOrder.addBulkShipments?shipmentOrderId=${shipmentOrderId}`, bulkIds);
+  },
+
+  removeBulkShipment(shipmentOrderId: number, bulkId: number) {
+    return client.post<ShipmentOrderDto>(`shipmentOrder.removeBulkShipment?shipmentOrderId=${shipmentOrderId}&bulkId=${bulkId}`);
   },
 };
 

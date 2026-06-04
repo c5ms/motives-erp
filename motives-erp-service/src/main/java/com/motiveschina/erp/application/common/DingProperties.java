@@ -24,5 +24,6 @@ public class DingProperties {
         private String receipt;
         private String payment;
         private String cost;
+        private String materialPrice;
     }
 }

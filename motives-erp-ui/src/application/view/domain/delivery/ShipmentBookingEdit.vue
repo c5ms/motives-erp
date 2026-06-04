@@ -161,7 +161,9 @@
 
       <shipment-booking-orders v-if="detail.data?.id" :booking="detail.data" :can-edit="canLinkShipmentOrders" @changed="load" />
 
-      <shipment-booking-material-packing v-if="detail.data?.id" :booking-id="detail.data.id" :editable="canEditMaterialPacking" @updated="load" />
+      <shipment-booking-material-packing v-if="detail.data?.id && detail.data?.goodType === 'MATERIAL'" :booking-id="detail.data.id" :editable="canEditMaterialPacking" @updated="load" />
+
+      <shipment-booking-bulks v-if="detail.data?.id && detail.data?.goodType === 'BULK'" :booking-id="detail.data.id" :booking="detail.data" />
 
       <shipment-booking-fees v-if="detail.data?.id" :booking="detail.data" @updated="load" />
 
@@ -198,6 +200,7 @@ import HeroStat from '@/application/view/common/HeroStat.vue';
 import ShipmentBookingFees from '@/application/view/domain/delivery/ShipmentBookingFees.vue';
 import ShipmentBookingOrders from '@/application/view/domain/delivery/ShipmentBookingOrders.vue';
 import ShipmentBookingMaterialPacking from '@/application/view/domain/delivery/ShipmentBookingMaterialPacking.vue';
+import ShipmentBookingBulks from '@/application/view/domain/delivery/ShipmentBookingBulks.vue';
 import ShipmentBookingPrintContent from '@/application/view/domain/delivery/ShipmentBookingPrintContent.vue';
 import useDataDetail from '@/framework/util/useDataDetail.ts';
 import notifier from '@/framework/util/Notifier.ts';

@@ -37,4 +37,7 @@ public class ExportContractItem {
 
     // 关联物料出运ID / Material Shipment ID
     private Long materialShipmentId;
+
+    // 关联成衣出运ID / Bulk Shipment ID
+    private Long bulkShipmentId;
 }

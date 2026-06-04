@@ -9,4 +9,5 @@ export interface MaterialQuery {
   status?: string;
   materialDevOrderId?: number;
   unboundOnly?: boolean;
+  requireEnabledPrice?: boolean;
 }

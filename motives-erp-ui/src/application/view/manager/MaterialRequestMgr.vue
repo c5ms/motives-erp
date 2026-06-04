@@ -54,7 +54,7 @@
         <el-table :data="materialPlanGrid.rows" border height="100%" highlight-current-row row-key="id">
           <el-table-column v-slot="{ row }" type="expand">
             <div class="p-4 pl-30 bg-blue-100">
-              <material-request-schedules :material-request="row" />
+              <material-request-schedules :material-request="row" @changed="queryMaterialPlan()" />
             </div>
           </el-table-column>
           <el-table-column label="大货订单" v-slot="{ row }">
@@ -124,16 +124,10 @@
               </div>
             </div>
           </el-table-column>
-          <el-table-column label="操作" v-slot="{ row }" align="center" width="100">
-            <el-button :icon="ShoppingCart" type="primary" size="default" @click="handleOpenScheduler(row)">规划</el-button>
-          </el-table-column>
+          
         </el-table>
       </template>
     </app-grid-view>
-
-    <app-window v-model="requestScheduler.isVisible" title="物料采购规划" height="1000px" width="1380px" @close="handleSchedulerClose">
-      <material-scheduler v-if="requestScheduler.data" :material-request="requestScheduler.original" />
-    </app-window>
   </app-page>
 </template>
 
@@ -157,13 +151,12 @@ import CustomerCell from '@/application/view/support/cell/CustomerCell.vue';
 import MaterialCell from '@/application/view/support/cell/MaterialCell.vue';
 import SupplierCell from '@/application/view/support/cell/SupplierCell.vue';
 import StyleCell from '@/application/view/support/cell/StyleCell.vue';
-import MaterialScheduler from '@/application/view/domain/material/MaterialScheduler.vue';
+
 import utils from '@/framework/util/Utils.ts';
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
 import StyleSelectV2 from '@/application/view/support/select/StyleSelectV2.vue';
 import SupplierSelectV2 from '@/application/view/support/select/SupplierSelectV2.vue';
-import AppWindow from '@/framework/component/AppWindow.vue';
-import useDataEditor from '@/framework/util/useDataEditor.ts';
+
 import MaterialRequestSchedules from '@/application/view/domain/material/MaterialRequestSchedules.vue';
 import { onMounted, ref, watch } from 'vue';
 import SysDictionary from '@/application/dictionary/SysDictionary';
@@ -173,7 +166,6 @@ import { useAuthentication } from '@/application/store/AuthStore.ts';
 const auth = useAuthentication();
 const materialPlanGrid = useDataGrid<MaterialRequestDto>();
 const materialPlanGridParams = useDataGridParams<MaterialRequestQuery>({});
-const requestScheduler = useDataEditor<MaterialRequestDto>();
 const purchasePositions = ref<PurchasePositionDto[]>([]);
 
 const loadPurchaseRoles = async () => {
@@ -213,15 +205,6 @@ watch(
   },
   { immediate: true }
 );
-
-const handleOpenScheduler = (row: MaterialRequestDto) => {
-  requestScheduler.edit(row);
-};
-
-const handleSchedulerClose = () => {
-  requestScheduler.isVisible = false;
-  setTimeout(() => requestScheduler.close(), 0);
-};
 
 const getPendingQtyClass = (row: MaterialRequestDto): string => {
   const pending = row.pendingQty ?? 0;

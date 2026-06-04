@@ -4,6 +4,7 @@ import type { BulkShipmentItemDto } from '@/application/model/dto/BulkShipmentIt
 import type { BulkShipmentQuery } from '@/application/model/query/BulkShipmentQuery';
 import type { ProductionScheduleDto } from '@/application/model/dto/ProductionScheduleDto';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
+import type { UpdateBulkShipmentCommand } from '@/application/model/command/UpdateBulkShipmentCommand';
 
 const bulkShipmentApi = {
   save(dto: BulkShipmentDto) {
@@ -36,6 +37,10 @@ const bulkShipmentApi = {
 
   saveItems(shipmentId: number, items: BulkShipmentItemDto[]) {
     return client.post<BulkShipmentItemDto[]>(`bulkShipment.saveItems?shipmentId=${shipmentId}`, items);
+  },
+
+  update(command: UpdateBulkShipmentCommand) {
+    return client.post<BulkShipmentDto>('bulkShipment.update', command);
   },
 };
 

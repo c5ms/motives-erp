@@ -59,7 +59,6 @@
           <el-table-column label="客户" prop="customer.shortName" width="100" />
           <el-table-column label="款号" prop="style.styleNo" width="100" />
           <el-table-column label="款名" prop="style.styleName" width="120" />
-          <el-table-column label="成衣出场日" prop="exitDate" width="100" align="center" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
           <el-table-column label="出货日期" prop="shipDate" width="100" align="center" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
           <el-table-column label="出货数量" prop="shipQuantity" width="90" align="right" :formatter="appGridFormatter.number(0)" />
           <el-table-column label="到仓数量" prop="stockedQuantity" width="90" align="right" :formatter="appGridFormatter.number(0)" />

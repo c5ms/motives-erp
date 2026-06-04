@@ -328,7 +328,7 @@ static number(number?: number, config: NumberConfig = {}): string {
 
     const formatter = new Intl.NumberFormat(locale, {
       style: 'decimal',
-      minimumFractionDigits: 0,
+      minimumFractionDigits: digits,
       maximumFractionDigits: digits,
     });
 

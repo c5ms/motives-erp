@@ -6,6 +6,10 @@ import com.motiveschina.erp.application.model.dto.PurchaseScheduleDto;
 import com.motiveschina.erp.application.model.query.PurchaseScheduleQuery;
 import com.motiveschina.erp.application.manager.PurchaseManager;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
+import com.motiveschina.erp.domain.material.price.MaterialPrice;
+import com.motiveschina.erp.domain.material.price.MaterialPriceRepository;
+import com.motiveschina.erp.domain.material.price.MaterialPriceStatus;
+import com.motiveschina.erp.domain.material.price.MaterialPriceType;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseSchedule;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleRepository;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleStatus;
@@ -30,7 +34,7 @@ import java.util.Optional;
 public class PurchaseScheduleService {
 
     private final PurchaseManager purchaseManager;
-
+    private final MaterialPriceRepository materialPriceRepository;
     private final MaterialRepository materialRepository;
     private final MaterialRequestRepository materialRequestRepository;
     private final PurchaseScheduleRepository materialPurchaseScheduleRepository;
@@ -68,7 +72,34 @@ public class PurchaseScheduleService {
         var request = materialRequestRepository.require(planId);
         AssertionUtils.must(request.isEffective(), "物料采购计划已作废，不允许创建或修改采购计划");
 
+        AssertionUtils.must(dto.getMaterialPriceId() != null, "必须选择物料价格");
+        var materialPrice = materialPriceRepository.require(dto.getMaterialPriceId());
+        AssertionUtils.must(materialPrice.getStatus() == MaterialPriceStatus.ENABLED, "价格必须为已生效状态");
+
+        // 规则：新增时价格必须启用生效（disabled=false/null）
+        // 规则：修改时如果价格ID变更，新价格必须启用生效
+        // 规则：修改时如果价格ID不变，允许保持原价格（即使已禁用）
+        if (dto.getId() == null) {
+            AssertionUtils.must(!Boolean.TRUE.equals(materialPrice.getDisabled()), "价格必须为启用状态");
+        } else {
+            var existingSchedule = materialPurchaseScheduleRepository.findById(dto.getId());
+            if (existingSchedule.isPresent()) {
+                var existingPriceId = existingSchedule.get().getMaterialPrice().getId();
+                if (!Objects.equals(existingPriceId, dto.getMaterialPriceId())) {
+                    AssertionUtils.must(!Boolean.TRUE.equals(materialPrice.getDisabled()), "新价格必须为启用状态");
+                }
+            }
+        }
+
         var material = materialRepository.require(dto.getMaterialId());
+        AssertionUtils.must(materialPrice.getMaterial().hasTheSameId(material), "价格的物料不匹配");
+
+        if (materialPrice.getPriceType() == MaterialPriceType.EXCLUSIVE) {
+            AssertionUtils.must(materialPrice.getCustomer() != null && request.getCustomer() != null,
+                "独占价客户不匹配");
+            AssertionUtils.must(materialPrice.getCustomer().hasTheSameId(request.getCustomer()),
+                "独占价客户不匹配");
+        }
 
         var purchaseSchedule = Optional.ofNullable(dto.getId())
             .flatMap(materialPurchaseScheduleRepository::findById)
@@ -84,8 +115,8 @@ public class PurchaseScheduleService {
         if (request.getBulkMaterial() != null) {
             purchaseSchedule.setPurchasePosition(request.getBulkMaterial().getPurchasePosition());
         }
-        purchaseSchedule.tidy();
         purchaseSchedule.setMaterial(material);
+        purchaseSchedule.setMaterialPrice(materialPrice);
         purchaseSchedule.setPurchaseQuantity(dto.getPurchaseQuantity());
         purchaseSchedule.setRemark(dto.getRemark());
         purchaseSchedule.tidy();

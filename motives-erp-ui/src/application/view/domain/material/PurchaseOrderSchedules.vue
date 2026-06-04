@@ -27,10 +27,6 @@
       <el-table-column label="采购组" prop="purchasePosition.name" width="100" align="center" />
       <el-table-column label="采购数量" prop="purchaseQuantity" width="100" align="right" :formatter="appGridFormatter.number(2)" />
       <el-table-column label="单价" prop="unitPrice" width="80" align="right" />
-      <el-table-column label="物料价格" width="100" align="right" v-slot="{ row }">
-        <span v-if="row.material?.price">{{ row.material.price }} {{ BizDictionary.Currency.findLabel(row.material.purchaseCurrency) }}</span>
-        <span v-else>-</span>
-      </el-table-column>
       <el-table-column label="金额" prop="purchaseAmount" width="110" align="right" :formatter="appGridFormatter.moneyFromRow(() => props.purchaseOrder?.currency)" />
       <el-table-column label="状态" prop="status" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.PurchaseScheduleStatus)" />
       <el-table-column v-slot="{ row }" align="center" fixed="right" label="操作" width="80">

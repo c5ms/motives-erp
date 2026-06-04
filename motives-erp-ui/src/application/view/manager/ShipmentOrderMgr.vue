@@ -94,7 +94,7 @@
       </template>
     </app-grid-view>
 
-    <app-editor-window :editor="creator" title="新建出货单" width="1000px" height="700px" @close="creator.close()">
+    <app-editor-window :editor="creator" title="新建出货单" width="1000px" height="800px" @close="creator.close()">
       <app-editor-view :editor="creator" show-logs @save="save">
         <div class="p-6">
           <div class="mb-6 p-4 bg-blue-50 rounded-lg">

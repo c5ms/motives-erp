@@ -32,7 +32,6 @@
       <el-button-group>
         <el-button :disabled="!canCreateBooking" :icon="DocumentAdd" type="primary" @click="handleCreateBooking">出运订舱</el-button>
         <el-button :disabled="!canCreateExportOrder" :icon="DocumentAdd" type="primary" @click="handleCreateExportOrder">出口报关</el-button>
-        <el-button :disabled="!canCreateReceipt" :icon="DocumentAdd" type="primary" @click="handleCreateReceipt">一键入库</el-button>
       </el-button-group>
     </template>
 
@@ -121,9 +120,46 @@
         </el-descriptions>
       </app-panel>
 
-      <shipment-order-goods v-if="detail.data?.id" :can-edit-estimated="canEditGoods" :order="detail.data" :order-id="detail.data.id" @updated="(dto: ShipmentOrderDto) => detail.merge(dto)" />
+      <app-panel v-if="detail.data?.exportOrderVo" title="关联出口单信息">
+        <el-descriptions :column="12" border label-width="8em" direction="vertical">
+          <el-descriptions-item label="委托编号">
+            {{ detail.data.exportOrderVo.no ?? '-' }}
+          </el-descriptions-item>
+          <el-descriptions-item label="出口状态">
+            <app-dict-render :dictionary="SysDictionary.ExportOrderStatus" :value="detail.data.exportOrderVo.status" />
+          </el-descriptions-item>
+          <el-descriptions-item label="货物类型">
+            <app-dict-render :dictionary="SysDictionary.DeliveryType" :value="detail.data.exportOrderVo.goodType" />
+          </el-descriptions-item>
+          <el-descriptions-item label="船期">
+            {{ detail.data.exportOrderVo.shipDate ?? '-' }}
+          </el-descriptions-item>
+          <el-descriptions-item label="相关发票" :span="2">
+            {{ detail.data.exportOrderVo.invoiceNos?.join('/') ?? '-' }}
+          </el-descriptions-item>
+          <el-descriptions-item label="总毛重">
+            {{ detail.data.exportOrderVo.totalGrossWeight ? utils.formatter.number(detail.data.exportOrderVo.totalGrossWeight, {digits: 3}) : '-' }}
+          </el-descriptions-item>
+          <el-descriptions-item label="总净重">
+            {{ detail.data.exportOrderVo.totalNetWeight ? utils.formatter.number(detail.data.exportOrderVo.totalNetWeight, {digits: 3}) : '-' }}
+          </el-descriptions-item>
+          <el-descriptions-item label="总箱数">
+            {{ detail.data.exportOrderVo.totalCarton ?? '-' }}
+          </el-descriptions-item>
+          <el-descriptions-item label="总体积">
+            {{ detail.data.exportOrderVo.totalVolume ? utils.formatter.number(detail.data.exportOrderVo.totalVolume, {digits: 3}) : '-' }}
+          </el-descriptions-item>
+          <el-descriptions-item label="总价值">
+            {{ detail.data.exportOrderVo.totalValue ? utils.formatter.number(detail.data.exportOrderVo.totalValue, {digits: 2}) : '-' }}
+          </el-descriptions-item>
+        </el-descriptions>
+      </app-panel>
+
+      <shipment-order-goods v-if="detail.data?.id && detail.data?.goodType === 'MATERIAL'" :can-edit-estimated="canEditGoods" :order="detail.data" :order-id="detail.data.id" @updated="(dto: ShipmentOrderDto) => detail.merge(dto)" />
 
       <shipment-order-materials v-if="detail.data?.id && detail.data?.goodType === 'MATERIAL'" :order="detail.data" :order-id="detail.data.id" @updated="(dto: ShipmentOrderDto) => detail.merge(dto)" />
+
+      <shipment-order-bulks v-if="detail.data?.id && detail.data?.goodType === 'BULK'" :order-id="detail.data.id" :order="detail.data" :can-edit="canEditBulks" @updated="(dto: ShipmentOrderDto) => detail.merge(dto)" />
     </div>
 
     <create-booking-dialog ref="createBookingDialogRef" :shipment-order-id="detail.data?.id" :shipment-order="detail.data" @success="handleCreateBookingSuccess" />
@@ -146,9 +182,11 @@ import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.v
 import CompanySelect from '@/application/view/support/select/CompanySelect.vue';
 import ShipmentOrderGoods from '@/application/view/domain/delivery/ShipmentOrderMaterialPacking.vue';
 import ShipmentOrderMaterials from '@/application/view/domain/delivery/ShipmentOrderMaterials.vue';
+import ShipmentOrderBulks from '@/application/view/domain/delivery/ShipmentOrderBulks.vue';
 import CreateBookingDialog from '@/application/view/domain/delivery/CreateBookingDialog.vue';
 import CreateExportOrderDialog from '@/application/view/domain/delivery/CreateExportOrderDialog.vue';
 import useDataDetail from '@/framework/util/useDataDetail.ts';
+import utils from '@/framework/util/Utils.ts';
 import notifier from '@/framework/util/Notifier.ts';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import BizDictionary from '@/application/dictionary/BizDictionary.ts';
@@ -165,16 +203,15 @@ const detail = useDataDetail<ShipmentOrderDto>();
 const isDeleting = ref(false);
 const isCompleting = ref(false);
 const isRevoking = ref(false);
-const isCreatingReceipt = ref(false);
 
 const canEdit = computed(() => !!detail.data?.$action?.edit);
 const canDelete = computed(() => !!detail.data?.$action?.delete);
 const canRevoke = computed(() => !!detail.data?.$action?.revoke);
 const canEditGoods = computed(() => !!detail.data?.$action?.editGoods);
+const canEditBulks = computed(() => !!detail.data?.$action?.editBulks);
 const canComplete = computed(() => !!detail.data?.$action?.complete);
 const canCreateBooking = computed(() => !!detail.data?.$action?.createBooking);
 const canCreateExportOrder = computed(() => !!detail.data?.$action?.createExportOrder);
-const canCreateReceipt = computed(() => !!detail.data?.$action?.createReceipt);
 
 const load = async () => {
   try {
@@ -228,7 +265,7 @@ const handleComplete = async () => {
 };
 
 const handleRevoke = async () => {
-  await notifier.messageConfirm('确定撤销？');
+  await notifier.messageConfirm('确定撤销？撤销后将删除关联的草稿收料单，已生效的收料单无法撤销。');
   try {
     isRevoking.value = true;
     const result = await shipmentOrderApi.revoke(props.id);
@@ -253,18 +290,6 @@ const handleCreateExportOrder = () => {
 
 const handleCreateExportOrderSuccess = async () => {
   await load();
-};
-
-const handleCreateReceipt = async () => {
-  await notifier.messageConfirm('确定一键入库？');
-  try {
-    isCreatingReceipt.value = true;
-    const receipts = await shipmentOrderApi.createReceipts(props.id);
-    notifier.messageSuccess(`入库成功，创建了 ${receipts.length} 个收料单`);
-    await load();
-  } finally {
-    isCreatingReceipt.value = false;
-  }
 };
 
 onMounted(load);
