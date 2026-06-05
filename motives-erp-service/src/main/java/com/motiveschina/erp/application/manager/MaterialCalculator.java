@@ -147,9 +147,8 @@ public class MaterialCalculator {
         // 1. 查询订单关联的所有 MaterialRequest
         var existingRequests = materialRequestRepository.findByBulkOrder_Id(bulkOrder.getId());
         var existingMap = existingRequests.stream()
-            .collect(Collectors.toMap(
-                r -> r.getBulkMaterial() != null ? r.getBulkMaterial().getId() : 0L,
-                r -> r
+            .collect(Collectors.groupingBy(
+                r -> r.getBulkMaterial() != null ? r.getBulkMaterial().getId() : 0L
             ));
 
         // 2. 遍历物料，更新生产需求
@@ -158,8 +157,8 @@ public class MaterialCalculator {
                 continue;
             }
 
-            var existing = existingMap.get(bulkMaterial.getId());
-            if (existing == null) {
+            var existingList = existingMap.get(bulkMaterial.getId());
+            if (existingList == null || existingList.isEmpty()) {
                 continue;
             }
 
@@ -189,11 +188,13 @@ public class MaterialCalculator {
                 productionDemandQty = productionDemandQty.add(itemProductionDemand);
             }
 
-            // 4. 更新 MaterialRequest
-            existing.setProductionSchedule(schedule);
-            existing.setFactory(schedule.getFactory());
-            existing.setProductionDemandQty(productionDemandQty);
-            materialRequestRepository.save(existing);
+            // 4. 更新所有对应的 MaterialRequest（批量更新）
+            for (var existing : existingList) {
+                existing.setProductionSchedule(schedule);
+                existing.setFactory(schedule.getFactory());
+                existing.setProductionDemandQty(productionDemandQty);
+                materialRequestRepository.save(existing);
+            }
         }
     }
 
