@@ -3,6 +3,9 @@
     <div class="p-2 size-full h-[80vh]">
       <app-grid-view :grid="materialGrid" pagination query-form-label-width="5em" show-query-form @query="queryMaterial">
         <template #form>
+          <app-grid-param label="物料ID">
+            <el-input-number v-model="materialGridParams.query.id" :min="1" clearable placeholder="输入物料ID" controls-position="right" class="w-full" />
+          </app-grid-param>
           <app-grid-param class="w-[40em]" label="分类">
             <el-cascader v-model="materialGridParams.query.typeId" :options="materialTypeCascaderOptions" :props="{ value: 'id', label: 'name', children: 'children', checkStrictly: false, emitPath: false }" class="w-full" clearable filterable placeholder="请选择物料分类" />
           </app-grid-param>

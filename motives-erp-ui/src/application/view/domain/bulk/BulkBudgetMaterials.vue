@@ -68,7 +68,7 @@
       <el-table-column v-slot="{ row }" label="采购币种" width="100">
         <rich-cell-editor v-model="row.item.purchaseCurrency" :is-editing="row.isEditing && BulkBudgetService.canEdit(props.budget)" :options="BizDictionary.Currency.entries" type="select" @change="markChanged(row)" />
       </el-table-column>
-      <el-table-column v-slot="{ row }" label="去税金额（人民币）" width="130">
+      <el-table-column v-slot="{ row }" label="去税原币金额" width="130">
         <span class="font-semibold text-orange-600">{{ row.item.amountExcludingTax != null ? Utils.formatter.money(row.item.amountExcludingTax) : '-' }}</span>
       </el-table-column>
       <!--      <el-table-column v-slot="{row}" label="含税金额（RMB）" width="130">-->

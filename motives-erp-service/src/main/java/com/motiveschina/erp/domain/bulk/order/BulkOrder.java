@@ -74,6 +74,18 @@ public class BulkOrder extends AbstractDomainRoot {
     @Column(name = "delivery_date")
     private LocalDate deliveryDate;
 
+    // 客户要求出厂日
+    @Column(name = "customer_requested_factory_date")
+    private LocalDate customerRequestedFactoryDate;
+
+    // 客户要求离港日
+    @Column(name = "customer_requested_departure_date")
+    private LocalDate customerRequestedDepartureDate;
+
+    // 客户要求到港日
+    @Column(name = "customer_requested_arrival_date")
+    private LocalDate customerRequestedArrivalDate;
+
     // 交货地址
     @Column(name = "delivery_address")
     private String deliveryAddress;

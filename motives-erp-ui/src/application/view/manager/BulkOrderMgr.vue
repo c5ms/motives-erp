@@ -79,6 +79,9 @@
           <!--          </el-table-column>-->
           <el-table-column label="来单日期" prop="orderDate" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
           <el-table-column label="下单交期" prop="deliveryDate" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
+          <el-table-column label="客户要求出厂日" prop="customerRequestedFactoryDate" width="110" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
+          <el-table-column label="客户要求离港日" prop="customerRequestedDepartureDate" width="110" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
+          <el-table-column label="客户要求到港日" prop="customerRequestedArrivalDate" width="110" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
           <el-table-column label="排产工厂" width="120" v-slot="{ row }">
             <span v-if="row.scheduleSummary?.factories?.length">{{ row.scheduleSummary.factories[0].factoryName }}</span>
             <span v-else class="text-gray-400">未排产</span>
@@ -111,6 +114,15 @@
           </el-form-item>
           <el-form-item :rules="[{ required: true, message: '大货交期必填' }]" label="大货交期" prop="deliveryDate">
             <el-date-picker v-model="bulkOrderCreator.data.deliveryDate" :format="SystemConsts.format_date" :value-format="SystemConsts.format_date" clearable placeholder="选择日期" type="date" />
+          </el-form-item>
+          <el-form-item label="客户要求出厂日" prop="customerRequestedFactoryDate">
+            <el-date-picker v-model="bulkOrderCreator.data.customerRequestedFactoryDate" :format="SystemConsts.format_date" :value-format="SystemConsts.format_date" clearable placeholder="选择日期" type="date" />
+          </el-form-item>
+          <el-form-item label="客户要求离港日" prop="customerRequestedDepartureDate">
+            <el-date-picker v-model="bulkOrderCreator.data.customerRequestedDepartureDate" :format="SystemConsts.format_date" :value-format="SystemConsts.format_date" clearable placeholder="选择日期" type="date" />
+          </el-form-item>
+          <el-form-item label="客户要求到港日" prop="customerRequestedArrivalDate">
+            <el-date-picker v-model="bulkOrderCreator.data.customerRequestedArrivalDate" :format="SystemConsts.format_date" :value-format="SystemConsts.format_date" clearable placeholder="选择日期" type="date" />
           </el-form-item>
           <el-form-item :rules="[{ required: true, message: '客户订单号必填' }]" label="客户订单号" prop="po">
             <el-input v-model.trim="bulkOrderCreator.data.po" clearable maxlength="50" placeholder="请输入客户订单号" />

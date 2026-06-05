@@ -20,6 +20,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -35,6 +36,15 @@ public class BulkQuotationService {
 
     @Transactional(rollbackFor = Exception.class)
     public BulkQuotationDto save(BulkQuotationDto dto) {
+        // 规则：数量必须大于0
+        AssertionUtils.must(dto.getQty() != null && dto.getQty() > 0, "数量必须大于0");
+        // 规则：单件成本不能为负数
+        AssertionUtils.must(dto.getUnitCost() != null && dto.getUnitCost().compareTo(BigDecimal.ZERO) >= 0, "单件成本不能为负数");
+        // 规则：单件报价必须大于0
+        AssertionUtils.must(dto.getUnitPrice() != null && dto.getUnitPrice().compareTo(BigDecimal.ZERO) > 0, "单件报价必须大于0");
+        // 规则：币种不能为空
+        AssertionUtils.must(StringUtils.isNotBlank(dto.getCurrency()), "币种不能为空");
+
         var currentUser = ServiceUtils.getCurrentUser();
         var entity = Optional.ofNullable(dto.getId()).map(quotationRepository::require).orElseGet(BulkQuotation::new);
 

@@ -75,7 +75,7 @@
           <el-form-item label="汇率" prop="exchangeRate">
             <el-input type="number" v-model="budgetCreator.data.exchangeRate" placeholder="请输入汇率" />
           </el-form-item>
-          <el-form-item label="税率" prop="taxRate">
+          <el-form-item label="税率%" prop="taxRate">
             <el-input type="number" v-model="budgetCreator.data.taxRate" placeholder="请输入税率" />
           </el-form-item>
           <el-form-item class="col-span-2" label="备注" prop="remark">

@@ -47,6 +47,10 @@ export interface PaymentRequestDto {
   productionContract?: Partial<ProductionContractDto>;
   advancePaymentRatio?: number;
   contractTotalAmount?: number;
+  applicantId?: number;
+  applicantName?: string;
+  applicantDeptId?: number;
+  applicantDeptName?: string;
   materialSettlements?: Array<PurchaseSettlementDto>;
   productionSettlements?: Array<ProductionSettlementDto>;
   logisticsDepts?: Array<PaymentRequestLogisticsDeptDto>;

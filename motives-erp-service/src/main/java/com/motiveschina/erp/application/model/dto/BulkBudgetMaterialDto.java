@@ -83,7 +83,7 @@ public class BulkBudgetMaterialDto {
     @Schema(description = "采购币种")
     private String purchaseCurrency;
 
-    @Schema(description = "去税金额")
+    @Schema(description = "去税原币金额")
     private BigDecimal amountExcludingTax;
 
     @Schema(description = "含税金额")

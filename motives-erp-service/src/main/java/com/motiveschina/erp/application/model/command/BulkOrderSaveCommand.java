@@ -45,6 +45,15 @@ public class BulkOrderSaveCommand {
     @Schema(description = "大货交期日期")
     private LocalDate deliveryDate;
 
+    @Schema(description = "客户要求出厂日")
+    private LocalDate customerRequestedFactoryDate;
+
+    @Schema(description = "客户要求离港日")
+    private LocalDate customerRequestedDepartureDate;
+
+    @Schema(description = "客户要求到港日")
+    private LocalDate customerRequestedArrivalDate;
+
     @Size(max = 500, message = "交货地址长度不能超过 500 个字符")
     @Schema(description = "交货地址")
     private String deliveryAddress;

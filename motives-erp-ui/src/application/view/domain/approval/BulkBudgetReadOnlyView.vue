@@ -73,7 +73,7 @@
         <el-table-column label="采购币种" min-width="100" v-slot="{ row }">
           <span>{{ BizDictionary.Currency.findLabel(row.purchaseCurrency) ?? row.purchaseCurrency ?? '-' }}</span>
         </el-table-column>
-        <el-table-column label="去税金额（人民币）" min-width="130" v-slot="{ row }">
+        <el-table-column label="去税原币金额" min-width="130" v-slot="{ row }">
           <span class="font-semibold text-orange-600">{{ row.amountExcludingTax != null ? utils.formatter.money(row.amountExcludingTax) : '-' }}</span>
         </el-table-column>
         <el-table-column label="去税金额（美元）" min-width="130" v-slot="{ row }">

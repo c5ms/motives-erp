@@ -92,6 +92,21 @@ public class PaymentRequestDto {
     @Schema(description = "预付款申请：剩余可抵扣金额（只读）", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal advanceRemainingAmount;
 
+    @Schema(description = "已付款费用关联扣除金额（只读）", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal paidOtherFeeOffsetAmount;
+
+    @Schema(description = "申请人ID")
+    private Long applicantId;
+
+    @Schema(description = "申请人姓名", accessMode = Schema.AccessMode.READ_ONLY)
+    private String applicantName;
+
+    @Schema(description = "申请部门ID")
+    private Long applicantDeptId;
+
+    @Schema(description = "申请部门名称", accessMode = Schema.AccessMode.READ_ONLY)
+    private String applicantDeptName;
+
     @Schema(description = "状态")
     private PaymentRequestStatus status;
 

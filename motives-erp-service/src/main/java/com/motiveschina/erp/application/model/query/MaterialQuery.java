@@ -8,6 +8,9 @@ import lombok.Data;
 @Schema(description = "物料查询条件")
 public class MaterialQuery {
 
+    @Schema(description = "物料ID")
+    private Long id;
+
     @Schema(description = "物料分类ID")
     private String typeId;
 
