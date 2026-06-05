@@ -36,6 +36,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -333,10 +334,12 @@ public class PurchaseOrderService {
             .toList();
     }
 
-    @Transactional(rollbackFor = Exception.class)
+@Transactional(rollbackFor = Exception.class)
     public PurchaseOrderDto createSchedulesFromRequests(Long contractId, List<CreateScheduleFromRequestCommand> commands) {
         var contract = materialPurchaseContractRepository.require(contractId);
         AssertionUtils.must(!commands.isEmpty(), "创建命令列表不能为空");
+
+        List<Long> scheduleIds = new ArrayList<>();
 
         for (CreateScheduleFromRequestCommand command : commands) {
             var request = materialRequestRepository.require(command.getRequestId());
@@ -345,11 +348,15 @@ public class PurchaseOrderService {
             scheduleDto.setMaterialPriceId(command.getMaterialPriceId());
             scheduleDto.setPurchaseQuantity(command.getPurchaseQuantity());
             scheduleDto.setRemark(command.getRemark());
-            purchaseScheduleService.save(command.getRequestId(), scheduleDto);
+            
+            PurchaseScheduleDto created = purchaseScheduleService.save(command.getRequestId(), scheduleDto);
+            scheduleIds.add(created.getId());
         }
 
+        purchaseManager.bindSchedulesToContract(contract, scheduleIds);
+
         return purchaseOrderConverter.toDto(contract);
-    }
+}
 
 }
 

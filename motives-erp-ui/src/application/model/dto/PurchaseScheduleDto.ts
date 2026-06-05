@@ -7,6 +7,7 @@ import type { PurchasePositionDto } from '@/application/model/dto/PurchasePositi
 import type { PurchaseRequestDto } from '@/application/model/dto/PurchaseRequestDto.ts';
 import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
+import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
 
 export interface PurchaseScheduleDto {
   id?: number;
@@ -25,6 +26,7 @@ export interface PurchaseScheduleDto {
   customer?: Partial<CustomerDto>;
   styleId?: number;
   style?: Partial<StyleDto>;
+  factory?: Partial<FactoryDto>;
   purchaseQuantity?: number;
   effectiveQty?: number;
   shippedQty?: number;

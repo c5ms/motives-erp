@@ -134,6 +134,11 @@
               </div>
             </div>
           </el-table-column>
+          <el-table-column label="操作" width="100" fixed="right" align="center">
+            <template #default="{ row }">
+              <el-button :icon="Document" type="primary" size="small" @click="handleQuickPurchase(row)">采购</el-button>
+            </template>
+          </el-table-column>
           
         </el-table>
       </template>
@@ -142,7 +147,7 @@
 </template>
 
 <script lang="ts" setup>
-import { RefreshLeft, Search, ShoppingCart } from '@element-plus/icons-vue';
+import { Document, RefreshLeft, Search, ShoppingCart } from '@element-plus/icons-vue';
 import AppPage from '@/framework/layout/AppPage.vue';
 import AppGridView from '@/framework/component/AppGridView.vue';
 import AppGridParam from '@/framework/component/AppGridParam.vue';
@@ -173,6 +178,11 @@ import { onMounted, ref, watch } from 'vue';
 import SysDictionary from '@/application/dictionary/SysDictionary';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
 import { useAuthentication } from '@/application/store/AuthStore.ts';
+import { useRouter } from 'vue-router';
+import { SystemConsts } from '@/application/common/SystemConsts';
+import { SystemPages } from '@/application/common/SystemPages';
+import { putQuickActions } from '@/framework/util/QuickActions.ts';
+import PurchasePurpose from '@/application/model/enums/PurchasePurpose.ts';
 
 const auth = useAuthentication();
 const materialPlanGrid = useDataGrid<MaterialRequestDto>();
@@ -221,6 +231,19 @@ const getPendingQtyClass = (row: MaterialRequestDto): string => {
   const pending = row.pendingQty ?? 0;
   if (pending > 0) return 'text-orange-500 font-bold';
   return 'text-gray-800';
+};
+
+const router = useRouter();
+
+const handleQuickPurchase = (row: MaterialRequestDto) => {
+  putQuickActions(SystemConsts.quick_action_create_purchase_order, {
+    supplierId: row.supplier?.id,
+    customerId: row.customer?.id,
+    materialCategory: row.material?.category,
+    isCustomerSpecified: row.isCustomerSpecified,
+    purpose: PurchasePurpose.BULK.name,
+  });
+  router.push({ name: SystemPages.PurchaseOrderMgr });
 };
 
 

@@ -81,8 +81,11 @@ public class MaterialPriceController {
 
     @Operation(summary = "查询物料生效价格")
     @GetMapping("materialPrice.listEnabledByMaterial")
-    public List<MaterialPriceDto> listEnabledByMaterial(@Parameter(description = "物料ID") @RequestParam Long materialId) {
-        return materialPriceService.listEnabledByMaterial(materialId);
+    public List<MaterialPriceDto> listEnabledByMaterial(
+        @Parameter(description = "物料ID") @RequestParam Long materialId,
+        @Parameter(description = "币种（可选）") @RequestParam(required = false) String currency
+    ) {
+        return materialPriceService.listEnabledByMaterial(materialId, currency);
     }
 
     @Operation(summary = "分页查询")

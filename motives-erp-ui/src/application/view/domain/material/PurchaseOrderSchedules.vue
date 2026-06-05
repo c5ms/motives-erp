@@ -16,6 +16,7 @@
       <el-table-column v-if="!isPreparePurchase" label="订单交期" prop="bulkOrder.deliveryDate" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
       <el-table-column v-if="!isPreparePurchase" label="订单颜色" prop="bulkOrder.color" width="80" />
       <el-table-column v-if="!isPreparePurchase" label="订单数量" prop="bulkOrder.totalOrderQuantity" width="90" align="right" :formatter="appGridFormatter.number(0)" />
+      <el-table-column label="生产工厂" prop="factory.shortName" width="120" />
       <el-table-column label="供应商" prop="supplier.shortName" min-width="120" />
       <el-table-column label="开票品名" prop="material.invoiceName" min-width="150" show-overflow-tooltip />
       <el-table-column label="物料类型" prop="material.category" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)" />
@@ -52,6 +53,7 @@
         <el-table-column label="订单交期" prop="bulkOrder.deliveryDate" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
         <el-table-column label="订单颜色" prop="bulkOrder.color" width="80" />
         <el-table-column label="订单数量" prop="bulkOrder.totalOrderQuantity" width="90" align="right" :formatter="appGridFormatter.number(0)" />
+        <el-table-column label="生产工厂" prop="factory.shortName" width="120" />
         <el-table-column label="供应商" prop="supplier.shortName" min-width="120" />
         <el-table-column label="开票品名" prop="material.invoiceName" min-width="150" show-overflow-tooltip />
         <el-table-column label="供应商品号" prop="material.supplierArticle" width="120" show-overflow-tooltip />
@@ -80,8 +82,8 @@
     <div class="mb-2">
       <el-button :icon="Refresh" :loading="requestGrid.isLoading" type="primary" @click="loadMaterialRequestsForSelector">刷新</el-button>
     </div>
-    <el-table ref="requestTable" height="460" :data="requestGrid.rows" border empty-text="暂无可选择的物料需求" row-key="id" show-overflow-tooltip @selection-change="(selection: MaterialRequestDto[]) => requestGrid.select(selection)" @row-click="handleRequestRowClick">
-      <el-table-column align="center" type="selection" width="55" />
+    <el-table ref="requestTable" height="460" :data="requestGrid.rows" border empty-text="暂无可选择的物料需求" row-key="id" native-scrollbar show-overflow-tooltip @selection-change="(selection: MaterialRequestDto[]) => requestGrid.select(selection)" @row-click="handleRequestRowClick">
+      <el-table-column align="center" type="selection" width="55"  fixed="left"/>
       <el-table-column label="大货订单" min-width="140" v-slot="{ row }">
         <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no" />
       </el-table-column>
@@ -91,16 +93,7 @@
       <el-table-column label="订单交期" prop="bulkOrder.deliveryDate" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
       <el-table-column label="订单颜色" prop="bulkOrder.color" width="80" />
       <el-table-column label="订单数量" prop="bulkOrder.totalOrderQuantity" width="90" align="right" :formatter="appGridFormatter.number(0)" />
-      <el-table-column label="生产工厂" width="120">
-        <template #default="{ row }">
-          <template v-if="row.factory">
-            <factory-cell :factory="row.factory" />
-          </template>
-          <template v-else>
-            <el-tag type="info" size="small">待排产</el-tag>
-          </template>
-        </template>
-      </el-table-column>
+      <el-table-column label="生产工厂" width="120" prop="factory.shortName"/>
       <el-table-column label="开票品名" prop="material.invoiceName" min-width="150" show-overflow-tooltip />
       <el-table-column label="物料类型" prop="material.category" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)" />
       <el-table-column label="客户指定" prop="isCustomerSpecified" width="90" align="center" :formatter="appGridFormatter.boolean('客户指定', '自主开发')" />
@@ -113,14 +106,14 @@
       <el-table-column label="需求量" prop="demandQty" width="100" align="right" :formatter="appGridFormatter.number(2)" />
       <el-table-column label="已采购" prop="purchaseQty" width="100" align="right" :formatter="appGridFormatter.number(2)" />
       <el-table-column label="已调拨" prop="transferQty" width="100" align="right" :formatter="appGridFormatter.number(2)" />
-      <el-table-column label="待获取" prop="pendingQty" width="100" align="right" :formatter="appGridFormatter.number(2)" />
-      <el-table-column label="采购数量" width="120" align="right" v-slot="{ row }">
+      <el-table-column label="待采购" prop="pendingQty" width="100" align="right" :formatter="appGridFormatter.number(2)" />
+      <el-table-column label="采购数量" width="120" align="right" v-slot="{ row }" fixed="right">
         <el-input-number v-model="row.purchaseQuantity" :min="0" :precision="2" :controls="false" size="small" class="w-full" @change="handleQuantityChange(row)" />
       </el-table-column>
-      <el-table-column label="价格" width="150" align="center" v-slot="{ row }">
-        <material-price-select v-model="row.materialPriceId" :material-id="row.material?.id" size="small" @select="(price) => handlePriceSelect(row, price)" />
+      <el-table-column label="价格" width="150" align="center" v-slot="{ row }" fixed="right">
+        <material-price-select v-model="row.materialPriceId" :material-id="row.material?.id" :currency="props.purchaseOrder?.currency" size="small" @select="(price) => handlePriceSelect(row, price)" />
       </el-table-column>
-      <el-table-column label="金额" width="110" align="right" v-slot="{ row }">
+      <el-table-column label="总金额" width="110" align="right" v-slot="{ row }" fixed="right">
         <span v-if="row.selectedPrice?.price && row.purchaseQuantity && row.purchaseQuantity > 0" class="text-green-600 font-semibold">
           {{ utils.formatter.money(row.purchaseQuantity * row.selectedPrice.price, { currency: row.selectedPrice.currency || 'CNY', digits: 2 }) }}
         </span>
@@ -163,7 +156,6 @@ import type { PurchaseOrderDto } from '@/application/model/dto/PurchaseOrderDto.
 import PurchaseOrderLink from "@/application/view/support/link/PurchaseOrderLink.vue";
 import PurchasePurpose from '@/application/model/enums/PurchasePurpose.ts';
 import MaterialPriceSelect from '@/application/view/support/select/MaterialPriceSelect.vue';
-import FactoryCell from '@/application/view/support/cell/FactoryCell.vue';
 
 const props = defineProps<{
   purchaseOrder?: PurchaseOrderDto;

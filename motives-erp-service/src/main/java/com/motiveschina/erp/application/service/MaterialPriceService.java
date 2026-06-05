@@ -58,9 +58,16 @@ public class MaterialPriceService {
     }
 
     @Transactional(readOnly = true)
-    public List<MaterialPriceDto> listEnabledByMaterial(Long materialId) {
-        return materialPriceRepository.findByMaterial_IdAndStatus(materialId, MaterialPriceStatus.ENABLED)
-            .stream()
+    public List<MaterialPriceDto> listEnabledByMaterial(Long materialId, String currency) {
+        List<MaterialPrice> prices;
+        
+        if (currency != null && !currency.isBlank()) {
+            prices = materialPriceRepository.findByMaterial_IdAndStatusAndCurrency(materialId, MaterialPriceStatus.ENABLED, currency);
+        } else {
+            prices = materialPriceRepository.findByMaterial_IdAndStatus(materialId, MaterialPriceStatus.ENABLED);
+        }
+        
+        return prices.stream()
             .map(materialPriceConverter::toDto)
             .toList();
     }

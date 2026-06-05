@@ -39,25 +39,48 @@
 
       <template #data>
         <el-table :data="scheduleGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
-          <el-table-column label="大货订单" v-slot="{ row }" >
-            <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder"  />
+          <el-table-column label="订单编号" width="120">
+            <template #default="{ row }">
+              <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no" />
+            </template>
           </el-table-column>
-          <el-table-column label="客户" v-slot="{ row }" width="120">
-            <customer-cell :customer="row.customer"  />
+          <el-table-column label="PO号" width="100">
+            <template #default="{ row }">
+              {{ row.bulkOrder?.po }}{{ row.bulkOrder?.poItem ? '-' + row.bulkOrder.poItem : '' }}
+            </template>
           </el-table-column>
-          <el-table-column label="款式" v-slot="{ row }" width="160">
-            <style-cell :style="row.style"  />
+          <el-table-column label="订单交期" width="100">
+            <template #default="{ row }">
+              {{ row.bulkOrder?.deliveryDate ? utils.formatter.date(row.bulkOrder.deliveryDate, SystemConsts.format_date) : '-' }}
+            </template>
           </el-table-column>
-          <el-table-column label="排产工厂" v-slot="{ row }" width="180">
-            <factory-cell v-if="row.factory" :factory="row.factory"  show-region />
-            <span v-else class="text-gray-500">尚未排产</span>
+          <el-table-column label="颜色" prop="bulkOrder.color" width="80" />
+          <el-table-column label="订单数量" width="100" align="right">
+            <template #default="{ row }">
+              {{ utils.formatter.number(row.bulkOrder?.totalOrderQuantity || 0, { digits: 0 }) }}
+            </template>
           </el-table-column>
-          <el-table-column label="生产区域" v-slot="{ row }" width="80" align="center">
-            <app-dict-render v-if="row.factory?.region" :dictionary="SysDictionary.Region" :value="row.factory.region" />
-            <span v-else class="text-gray-400">-</span>
+          <el-table-column label="客户简称" prop="customer.shortName" width="120" />
+          <el-table-column label="客户编码" prop="customer.code" width="100" />
+          <el-table-column label="款号" prop="style.styleNo" width="120" />
+          <el-table-column label="季节" prop="style.styleSeason" width="80" />
+          <el-table-column label="年份" prop="style.styleYear" width="60" align="center" />
+          <el-table-column label="工厂简称" width="120">
+            <template #default="{ row }">
+              <span v-if="row.factory?.shortName">{{ row.factory.shortName }}</span>
+              <span v-else class="text-gray-500">尚未排产</span>
+            </template>
           </el-table-column>
-          <el-table-column label="合同" v-slot="{ row }" width="180">
-            <production-contract-cell v-if="row.contract" :contract="row.contract" />
+          <el-table-column label="生产地域" width="80" align="center">
+            <template #default="{ row }">
+              <app-dict-render v-if="row.factory?.region" :dictionary="SysDictionary.Region" :value="row.factory.region" />
+              <span v-else class="text-gray-400">-</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="合同" width="180">
+            <template #default="{ row }">
+              <production-contract-cell v-if="row.contract" :contract="row.contract" />
+            </template>
           </el-table-column>
           <el-table-column label="单价" v-slot="{ row }" width="100" align="right">
             <span class="text-orange-600">{{ row.unitPrice != null ? formatScheduleMoney(row.unitPrice, row.currency) : '待定' }}</span>
@@ -124,9 +147,6 @@ import type { ProductionScheduleDto } from '@/application/model/dto/ProductionSc
 import type { ProductionScheduleQuery } from '@/application/model/query/ProductionScheduleQuery';
 import ProgressLine from '@/application/view/common/ProgressLine.vue';
 import AppIcon from '@/framework/component/AppIcon.vue';
-import BulkOrderCell from '@/application/view/support/cell/BulkOrderCell.vue';
-import CustomerCell from '@/application/view/support/cell/CustomerCell.vue';
-import FactoryCell from '@/application/view/support/cell/FactoryCell.vue';
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
 import StyleSelectV2 from '@/application/view/support/select/StyleSelectV2.vue';
 import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.vue';
@@ -136,7 +156,6 @@ import { SystemConsts } from '@/application/common/SystemConsts';
 import { SystemPages } from '@/application/common/SystemPages';
 import utils from '@/framework/util/Utils.ts';
 import productionMaterialReturnApi from '@/application/api/productionMaterialReturnApi.ts';
-import StyleCell from '@/application/view/support/cell/StyleCell.vue';
 import AppDictSelect from '@/framework/component/AppDictSelect.vue';
 import { putQuickActions } from '@/framework/util/QuickActions.ts';
 import ProductionContractCell from '@/application/view/support/cell/ProductionContractCell.vue';
@@ -145,6 +164,7 @@ import ProductionScheduleEdit from '@/application/view/domain/production/Product
 import ProductionScheduler from '@/application/view/domain/production/ProductionScheduler.vue';
 import { useRouter } from 'vue-router';
 import AppTag from '@/framework/component/AppTag.vue';
+import BulkOrderLink from '@/application/view/support/link/BulkOrderLink.vue';
 
 const formatScheduleMoney = (amount: number, currency?: string) => utils.formatter.money(amount, { currency: currency || 'CNY', digits: 2 });
 

@@ -44,8 +44,10 @@ const materialPriceApi = {
     return client.post<MaterialPriceDto>(`materialPrice.disable?id=${id}`);
   },
 
-  listEnabledByMaterial(materialId: number) {
-    return client.get<MaterialPriceDto[]>(`materialPrice.listEnabledByMaterial?materialId=${materialId}`);
+  listEnabledByMaterial(materialId: number, currency?: string) {
+    const params: any = { materialId };
+    if (currency) params.currency = currency;
+    return client.get<MaterialPriceDto[]>('materialPrice.listEnabledByMaterial', params);
   },
 };
 
