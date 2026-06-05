@@ -6,7 +6,7 @@
         <span>·</span>
         <span>{{ scheduleDetail.data?.style?.styleNo || '-' }}</span>
         <span>·</span>
-        <span>{{ utils.formatter.number(scheduleDetail.data?.scheduleQty || 0) }} 件</span>
+        <span>{{ scheduleDetail.data?.scheduleQty }} 件</span>
       </template>
       <template #stats>
         <hero-stat label="排产状态">
@@ -77,8 +77,7 @@
                   <template #default="{ row }">{{ row.size || '-' }}</template>
                 </el-table-column>
                 <el-table-column label="订单数量" prop="totalQuantity" width="100" align="right" :formatter="appGridFormatter.number()" />
-                <el-table-column label="已交货" prop="deliveredQty" width="100" align="right" :formatter="appGridFormatter.number()" />
-                <el-table-column label="出运情况" min-width="120">
+                <el-table-column label="出运情况" width="220">
                   <template #default="{ row }">
                     <progress-line :total="row.totalQuantity || 0" :value="row.deliveredQty || 0" />
                   </template>
@@ -99,7 +98,7 @@
             <template #default="{ row }">
               <div class="p-4 pl-12 bg-sky-50">
                 <el-table :data="row.items || []" border empty-text="暂无 SKU 明细" size="small">
-                  <el-table-column label="颜色/尺码" min-width="150">
+                  <el-table-column label="颜色/尺码" width="150">
                     <template #default="{ row: item }">
                       <div v-if="item.bulkOrderItem" class="space-x-1">
                         <span class="text-blue-600">{{ item.bulkOrderItem.color || '-' }}</span>

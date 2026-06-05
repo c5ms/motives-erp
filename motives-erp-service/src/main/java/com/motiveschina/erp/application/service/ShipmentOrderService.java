@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.service;
 import cn.hutool.core.collection.CollectionUtil;
 import com.motiveschina.erp.application.converter.*;
 import com.motiveschina.erp.application.infra.ServiceUtils;
+import com.motiveschina.erp.application.manager.ProductionManager;
 import com.motiveschina.erp.application.model.command.AddMaterialFromContractCommand;
 import com.motiveschina.erp.application.model.command.CreateExportOrderFromShipmentOrderCommand;
 import com.motiveschina.erp.application.model.command.UpdateMaterialShipmentCommand;
@@ -58,6 +59,7 @@ public class ShipmentOrderService {
     private final ExportOrderService exportOrderService;
     private final BulkShipmentRepository bulkShipmentRepository;
     private final BulkShipmentConverter bulkShipmentConverter;
+    private final ProductionManager productionManager;
 
     @Transactional(readOnly = true)
     public Page<ShipmentOrderDto> query(ShipmentOrderQuery query, Pageable pageable) {
@@ -253,6 +255,8 @@ public class ShipmentOrderService {
                 bulk.markShipped();
                 bulkShipmentRepository.save(bulk);
             });
+            // 规则：同步更新排产计划的走货状态和已交付数量
+            productionManager.syncLogisticsStatus(order);
         }
 
         // 规则：生产用料出口自动创建草稿收料单
@@ -286,6 +290,8 @@ public class ShipmentOrderService {
                 bulk.revokeShipment();
                 bulkShipmentRepository.save(bulk);
             });
+            // 规则：同步更新排产计划的走货状态和已交付数量
+            productionManager.syncLogisticsStatus(order);
         }
 
         // 规则：检查关联收料单状态

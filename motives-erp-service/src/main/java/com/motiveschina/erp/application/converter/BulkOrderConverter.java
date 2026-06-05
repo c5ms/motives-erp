@@ -17,6 +17,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 
 @Component
@@ -38,10 +39,18 @@ public class BulkOrderConverter {
 
     public BulkOrderDto toDto(BulkOrder bulkOrder) {
         if (bulkOrder == null) return null;
-        var dto = BeanUtil.copyProperties(bulkOrder, BulkOrderDto.class);
+        var dto = BeanUtil.copyProperties(bulkOrder, BulkOrderDto.class, BulkOrder.Fields.items);
         dto.setAction(actionManager.getPermission(bulkOrder));
         this.enrichId(bulkOrder, dto);
         this.enrichScheduleSummary(bulkOrder, dto);
+        
+        // 显式处理 items，触发懒加载并转换为 DTO 列表
+        if (bulkOrder.getItems() != null) {
+            dto.setItems(bulkOrder.getItems().stream()
+                .map(this::toDto)
+                .collect(Collectors.toList()));
+        }
+        
         return dto;
     }
 

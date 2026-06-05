@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.converter;
 
 import cn.hutool.core.bean.BeanUtil;
+import com.motiveschina.erp.application.model.dto.BulkOrderItemDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentItemDto;
 import com.motiveschina.erp.application.model.vo.BulkCostVo;
@@ -52,6 +53,14 @@ public class BulkShipmentConverter {
             bulkOrderVo.setPo(bulkOrder.getPo());
             bulkOrderVo.setPoItem(bulkOrder.getPoItem());
             bulkOrderVo.setColor(bulkOrder.getColor());
+            
+            // 加载订单明细，触发懒加载
+            if (bulkOrder.getItems() != null) {
+                bulkOrderVo.setItems(bulkOrder.getItems().stream()
+                    .map(item -> BeanUtil.copyProperties(item, BulkOrderItemDto.class))
+                    .collect(Collectors.toList()));
+            }
+            
             dto.setBulkOrder(bulkOrderVo);
         }
 

@@ -80,7 +80,21 @@
 
   <el-dialog v-model="showMaterialRequestSelector" :close-on-click-modal="false" title="从物料需求创建采购计划" width="1360px" align-center destroy-on-close append-to-body>
     <div class="mb-2">
-      <el-button :icon="Refresh" :loading="requestGrid.isLoading" type="primary" @click="loadMaterialRequestsForSelector">刷新</el-button>
+      <div class="flex items-center gap-2 mb-2">
+        <el-button :icon="Refresh" :loading="requestGrid.isLoading" type="primary" @click="loadMaterialRequestsForSelector">刷新</el-button>
+        <div class="flex items-center gap-2">
+          <span class="text-gray-600">显示已采购物料</span>
+          <el-switch v-model="queryParams.includePurchased" @change="loadMaterialRequestsForSelector" />
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <el-input v-model.trim="queryParams.po" clearable placeholder="客户订单号" class="w-150" @keyup.enter="loadMaterialRequestsForSelector" />
+        <el-input v-model.trim="queryParams.poItem" clearable placeholder="客户子单号" class="w-150" @keyup.enter="loadMaterialRequestsForSelector" />
+        <style-select-v2 v-model="queryParams.styleId" clearable placeholder="全部款式" class="w-150" @change="loadMaterialRequestsForSelector" />
+        <factory-select-v2 v-model="queryParams.factoryId" clearable placeholder="全部工厂" class="w-150" @change="loadMaterialRequestsForSelector" />
+        <el-button :icon="Search" type="primary" @click="loadMaterialRequestsForSelector">查询</el-button>
+        <el-button :icon="RefreshLeft" @click="resetQueryParams">重置</el-button>
+      </div>
     </div>
     <el-table ref="requestTable" height="460" :data="requestGrid.rows" border empty-text="暂无可选择的物料需求" row-key="id" native-scrollbar show-overflow-tooltip @selection-change="(selection: MaterialRequestDto[]) => requestGrid.select(selection)" @row-click="handleRequestRowClick">
       <el-table-column align="center" type="selection" width="55"  fixed="left"/>
@@ -134,8 +148,8 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref, useTemplateRef, watch } from 'vue';
-import { Calendar, Delete, List, Plus, Refresh } from '@element-plus/icons-vue';
+import { computed, reactive, ref, useTemplateRef, watch } from 'vue';
+import { Calendar, Delete, List, Plus, Refresh, RefreshLeft, Search } from '@element-plus/icons-vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
@@ -148,6 +162,7 @@ import type { PurchaseScheduleDto } from '@/application/model/dto/PurchaseSchedu
 import type { MaterialRequestDto } from '@/application/model/dto/MaterialRequestDto';
 import type { MaterialPriceDto } from '@/application/model/dto/MaterialPriceDto';
 import type { CreateScheduleFromRequestCommandDto } from '@/application/model/command/CreateScheduleFromRequestCommandDto';
+import type { AvailableMaterialRequestQuery } from '@/application/model/query/AvailableMaterialRequestQuery';
 import { get } from '@vueuse/core';
 import BizDictionary from '@/application/dictionary/BizDictionary.ts';
 import utils from '@/framework/util/Utils.ts';
@@ -157,6 +172,8 @@ import type { PurchaseOrderDto } from '@/application/model/dto/PurchaseOrderDto.
 import PurchaseOrderLink from "@/application/view/support/link/PurchaseOrderLink.vue";
 import PurchasePurpose from '@/application/model/enums/PurchasePurpose.ts';
 import MaterialPriceSelect from '@/application/view/support/select/MaterialPriceSelect.vue';
+import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.vue';
+import StyleSelectV2 from '@/application/view/support/select/StyleSelectV2.vue';
 
 const props = defineProps<{
   purchaseOrder?: PurchaseOrderDto;
@@ -175,6 +192,14 @@ const showMaterialRequestSelector = ref(false);
 const requestGrid = useDataGrid<MaterialRequestDto>();
 const requestTable = useTemplateRef<{ toggleRowSelection: (row: MaterialRequestDto) => void }>('requestTable');
 const submitting = ref(false);
+
+const queryParams = reactive<AvailableMaterialRequestQuery>({
+  includePurchased: false,
+  po: undefined,
+  poItem: undefined,
+  styleId: undefined,
+  factoryId: undefined
+});
 
 const isValidSelection = computed(() => {
   return requestGrid.selection.every(row =>
@@ -291,7 +316,7 @@ const loadMaterialRequestsForSelector = async () => {
   }
   try {
     requestGrid.startLoading();
-    const rows = await purchaseOrderApi.queryAvailableMaterialRequests(props.purchaseOrder.id);
+    const rows = await purchaseOrderApi.queryAvailableMaterialRequests(props.purchaseOrder.id, queryParams);
     requestGrid.updateRows(rows || []);
   } catch (error) {
     console.error('加载物料需求失败:', error);
@@ -299,6 +324,15 @@ const loadMaterialRequestsForSelector = async () => {
   } finally {
     requestGrid.finishLoading();
   }
+};
+
+const resetQueryParams = () => {
+  queryParams.includePurchased = false;
+  queryParams.po = undefined;
+  queryParams.poItem = undefined;
+  queryParams.styleId = undefined;
+  queryParams.factoryId = undefined;
+  loadMaterialRequestsForSelector();
 };
 
 const handleRequestRowClick = (row: MaterialRequestDto) => {
@@ -366,7 +400,7 @@ watch(
   () => showMaterialRequestSelector.value,
   show => {
     if (show) {
-      loadMaterialRequestsForSelector();
+      resetQueryParams();
     } else {
       requestGrid.clear();
     }

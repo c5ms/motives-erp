@@ -11,6 +11,7 @@ import com.motiveschina.erp.application.manager.PurchaseManager;
 import com.motiveschina.erp.application.model.command.CreateScheduleFromRequestCommand;
 import com.motiveschina.erp.application.model.command.PurchaseOrderUpdateClauseCommand;
 import com.motiveschina.erp.application.model.dto.*;
+import com.motiveschina.erp.application.model.query.AvailableMaterialRequestQuery;
 import com.motiveschina.erp.application.model.query.AvailableScheduleQuery;
 import com.motiveschina.erp.application.model.query.PurchaseOrderQuery;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
@@ -304,20 +305,36 @@ public class PurchaseOrderService {
     }
 
     @Transactional(readOnly = true)
-    public List<MaterialRequestDto> queryAvailableMaterialRequests(Long contractId) {
+    public List<MaterialRequestDto> queryAvailableMaterialRequests(Long contractId, AvailableMaterialRequestQuery query) {
+        // 1. 获取合同并校验
         var contract = materialPurchaseContractRepository.require(contractId);
         AssertionUtils.must(contract.getSupplier() != null, "合同供应商不能为空");
         AssertionUtils.must(contract.getCustomer() != null, "合同客户不能为空");
 
+        // 2. 获取当前用户权限
         var currentUser = ServiceUtils.getCurrentUser();
         var purchasePositions = currentUser.getPurchasePositions();
 
+        // 3. 构建查询条件
         var spec = Specifications.query(MaterialRequest.class)
+            // 固定条件：供应商、客户、状态
             .and((root, q, b) -> b.equal(root.get(MaterialRequest.Fields.supplier).get("id"), contract.getSupplier().getId()))
             .and((root, q, b) -> b.equal(root.get(MaterialRequest.Fields.customer).get("id"), contract.getCustomer().getId()))
             .and((root, q, b) -> b.equal(root.get(MaterialRequest.Fields.status), MaterialRequestStatus.EFFECTIVE))
+            // 合同可选条件：物料类型、客户指定
             .and(contract.getMaterialCategory() != null, (root, q, b) -> b.equal(root.get(MaterialRequest.Fields.material).get("category"), contract.getMaterialCategory()))
             .and(contract.getIsCustomerSpecified() != null, (root, q, b) -> b.equal(root.get(MaterialRequest.Fields.isCustomerSpecified), contract.getIsCustomerSpecified()))
+            // 用户筛选条件：是否包含已采购
+            .and(!Boolean.TRUE.equals(query.getIncludePurchased()), (root, q, b) -> b.equal(root.get(MaterialRequest.Fields.isPurchased), false))
+            // 用户筛选条件：客户订单号(模糊搜索)
+            .and(StringUtils.isNotBlank(query.getPo()), (root, q, b) -> b.like(root.get(MaterialRequest.Fields.bulkOrder).get("po"), "%" + query.getPo() + "%"))
+            // 用户筛选条件：客户子单号(模糊搜索)
+            .and(StringUtils.isNotBlank(query.getPoItem()), (root, q, b) -> b.like(root.get(MaterialRequest.Fields.bulkOrder).get("poItem"), "%" + query.getPoItem() + "%"))
+            // 用户筛选条件：款式ID
+            .and(query.getStyleId() != null, (root, q, b) -> b.equal(root.get(MaterialRequest.Fields.style).get("id"), query.getStyleId()))
+            // 用户筛选条件：工厂ID
+            .and(query.getFactoryId() != null, (root, q, b) -> b.equal(root.get(MaterialRequest.Fields.factory).get("id"), query.getFactoryId()))
+            // 权限限制：采购组
             .and(currentUser.hasPurchasePositionRestriction(), (root, q, b) -> {
                 if (purchasePositions == null || purchasePositions.isEmpty()) {
                     return b.isNull(root.get(MaterialRequest.Fields.bulkMaterial).get("purchasePosition"));
@@ -329,6 +346,7 @@ public class PurchaseOrderService {
             })
             .getSpec();
 
+        // 4. 执行查询并转换
         return materialRequestRepository.findAll(spec).stream()
             .map(materialRequestConverter::toDto)
             .toList();

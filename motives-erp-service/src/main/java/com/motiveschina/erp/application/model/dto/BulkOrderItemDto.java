@@ -18,4 +18,5 @@ public class BulkOrderItemDto {
     private String sampleType;
     private LocalDate deliveryDate;
     private Boolean isCharge;
+    private Integer deliveredQty;
 }
