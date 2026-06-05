@@ -740,13 +740,20 @@ const openLogisticsDeptFeeSelector = async () => {
   showLogisticsDeptFeeSelector.value = true;
 };
 
-const handleSelectLogisticsSettlement = async (settlement: LogisticsSettlementDto | null) => {
-  if (!settlement?.id) return;
+const handleSelectLogisticsSettlement = async (settlements: LogisticsSettlementDto[]) => {
+  if (!settlements?.length) {
+    Notifier.messageWarning('请至少选择一个结算单');
+    return;
+  }
+  
   try {
     detail.startWriting();
-    const saved = await paymentRequestApi.addLogisticsSettlement(props.id, settlement.id);
+    const settlementIds = settlements.map(s => s.id!);
+    const saved = await paymentRequestApi.addLogisticsSettlements(props.id, settlementIds);
     detail.merge(saved);
-    Notifier.messageSuccess('已添加');
+    Notifier.messageSuccess(`已添加 ${settlements.length} 个结算单`);
+  } catch (error) {
+    Notifier.notifyError(error instanceof Error ? error.message : '添加失败');
   } finally {
     detail.finishWriting();
   }

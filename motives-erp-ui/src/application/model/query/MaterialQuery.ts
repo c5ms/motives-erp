@@ -1,4 +1,5 @@
 export interface MaterialQuery {
+  id?: number;
   typeId?: string;
   supplierId?: number;
   customerId?: number;

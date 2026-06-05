@@ -1,6 +1,7 @@
 <template>
   <el-dialog v-model="visible" title="选择船务费结算单" width="1100px" :close-on-click-modal="false">
-    <el-table :data="settlements" v-loading="loading" border height="400px" row-key="id" highlight-current-row @current-change="handleCurrentChange">
+    <el-table ref="tableRef" :data="settlements" v-loading="loading" border height="400px" row-key="id" @selection-change="handleSelectionChange" @row-click="handleRowClick">
+      <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="结算单编号" prop="no" min-width="130" />
       <el-table-column label="状态" prop="status" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.LogisticsSettlementStatus)" />
       <el-table-column label="结算日期" prop="settlementDate" align="center" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
@@ -13,14 +14,16 @@
     </el-table>
 
     <template #footer>
+      <span class="text-gray-600">已选 {{ selected.length }} 条</span>
       <el-button @click="visible = false">取消</el-button>
-      <el-button :disabled="!selected" type="primary" @click="confirm">确定</el-button>
+      <el-button :disabled="selected.length === 0" type="primary" @click="confirm">确定</el-button>
     </template>
   </el-dialog>
 </template>
 
 <script lang="ts" setup>
 import { ref, watch } from 'vue';
+import type { TableInstance } from 'element-plus';
 import appGridFormatter from '@/framework/component/AppGridFormatter';
 import SysDictionary from '@/application/dictionary/SysDictionary';
 import BizDictionary from '@/application/dictionary/BizDictionary';
@@ -33,10 +36,11 @@ const props = defineProps<{
 }>();
 
 const visible = defineModel<boolean>({ required: true });
-const emits = defineEmits<{ change: [settlement: LogisticsSettlementDto | null] }>();
+const emits = defineEmits<{ change: [settlements: LogisticsSettlementDto[]] }>();
 
 const settlements = ref<LogisticsSettlementDto[]>([]);
-const selected = ref<LogisticsSettlementDto | null>(null);
+const selected = ref<LogisticsSettlementDto[]>([]);
+const tableRef = ref<TableInstance>();
 const loading = ref(false);
 
 const load = async () => {
@@ -48,8 +52,12 @@ const load = async () => {
   }
 };
 
-const handleCurrentChange = (row: LogisticsSettlementDto | null) => {
-  selected.value = row;
+const handleSelectionChange = (selection: LogisticsSettlementDto[]) => {
+  selected.value = selection;
+};
+
+const handleRowClick = (row: LogisticsSettlementDto) => {
+  tableRef.value?.toggleRowSelection(row);
 };
 
 const confirm = () => {
@@ -59,7 +67,7 @@ const confirm = () => {
 
 watch(visible, v => {
   if (v) {
-    selected.value = null;
+    selected.value = [];
     load();
   }
 });

@@ -28,6 +28,7 @@ import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequestDept;
 import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequestDeptRepository;
 import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequestRepository;
+import java.util.List;
 import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequestStatus;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFee;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeRepository;
@@ -281,6 +282,24 @@ public class PaymentRequestService {
     }
 
     @Transactional(rollbackFor = Exception.class)
+    public PaymentRequestDto addMaterialSettlements(Long paymentRequestId, List<Long> settlementIds) {
+        var paymentRequest = paymentRequestRepository.require(paymentRequestId);
+        AssertionUtils.must(paymentRequest.canEdit(), "只有草稿可编辑");
+        AssertionUtils.must(paymentRequest.getBiz() == PaymentRequestBiz.PURCHASE, "业务类型不正确");
+
+        for (Long settlementId : settlementIds) {
+            var settlement = materialSettlementRepository.require(settlementId);
+            settlement.attachToPaymentRequest(paymentRequest);
+            materialSettlementRepository.save(settlement);
+        }
+
+        paymentManager.recalculateTotalAmount(paymentRequest);
+        paymentRequestRepository.save(paymentRequest);
+
+        return getById(paymentRequestId).orElse(null);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
     public PaymentRequestDto addProductionSettlement(Long paymentRequestId, Long settlementId) {
         var paymentRequest = paymentRequestRepository.require(paymentRequestId);
         AssertionUtils.must(paymentRequest.canEdit(), "只有草稿可编辑");
@@ -289,6 +308,24 @@ public class PaymentRequestService {
         var settlement = productionSettlementRepository.require(settlementId);
         settlement.attachToPaymentRequest(paymentRequest);
         productionSettlementRepository.save(settlement);
+
+        paymentManager.recalculateTotalAmount(paymentRequest);
+        paymentRequestRepository.save(paymentRequest);
+
+        return getById(paymentRequestId).orElse(null);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public PaymentRequestDto addProductionSettlements(Long paymentRequestId, List<Long> settlementIds) {
+        var paymentRequest = paymentRequestRepository.require(paymentRequestId);
+        AssertionUtils.must(paymentRequest.canEdit(), "只有草稿可编辑");
+        AssertionUtils.must(paymentRequest.getBiz() == PaymentRequestBiz.PRODUCTION, "业务类型不正确");
+
+        for (Long settlementId : settlementIds) {
+            var settlement = productionSettlementRepository.require(settlementId);
+            settlement.attachToPaymentRequest(paymentRequest);
+            productionSettlementRepository.save(settlement);
+        }
 
         paymentManager.recalculateTotalAmount(paymentRequest);
         paymentRequestRepository.save(paymentRequest);
@@ -1168,6 +1205,24 @@ public class PaymentRequestService {
         var settlement = logisticsSettlementRepository.require(settlementId);
         settlement.attachToPaymentRequest(paymentRequest);
         logisticsSettlementRepository.save(settlement);
+
+        paymentManager.recalculateTotalAmount(paymentRequest);
+        paymentRequestRepository.save(paymentRequest);
+
+        return getById(paymentRequestId).orElse(null);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public PaymentRequestDto addLogisticsSettlements(Long paymentRequestId, List<Long> settlementIds) {
+        var paymentRequest = paymentRequestRepository.require(paymentRequestId);
+        AssertionUtils.must(paymentRequest.canEdit(), "只有草稿可编辑");
+        AssertionUtils.must(paymentRequest.getBiz() == PaymentRequestBiz.LOGISTICS_ACCEPTANCE_SETTLEMENT, "业务类型不正确");
+
+        for (Long settlementId : settlementIds) {
+            var settlement = logisticsSettlementRepository.require(settlementId);
+            settlement.attachToPaymentRequest(paymentRequest);
+            logisticsSettlementRepository.save(settlement);
+        }
 
         paymentManager.recalculateTotalAmount(paymentRequest);
         paymentRequestRepository.save(paymentRequest);
