@@ -27,6 +27,12 @@
         <hero-stat label="状态">
           <app-dict-render :dictionary="SysDictionary.PaymentRequestStatus" :value="detail.data?.status" />
         </hero-stat>
+        <hero-stat v-if="detail.data?.applicantName" label="申请人">
+          {{ detail.data?.applicantName }}
+        </hero-stat>
+        <hero-stat v-if="detail.data?.applicantDeptName" label="申请部门">
+          {{ detail.data?.applicantDeptName }}
+        </hero-stat>
         <hero-stat :label="isAdvancePayment ? '预付款金额' : '本次付款'">
           {{ utils.formatter.money(detail.data?.totalAmount, { currency: detail.data?.currency }) }}
         </hero-stat>
@@ -75,6 +81,12 @@
         </template>
 
         <el-form ref="formRef" :disabled="!detail.isEditing" :model="detail.data" class="grid grid-cols-4" label-width="7em">
+          <el-form-item label="申请人">
+            <span>{{ detail.data?.applicantName ?? '-' }}</span>
+          </el-form-item>
+          <el-form-item label="申请部门">
+            <span>{{ detail.data?.applicantDeptName ?? '-' }}</span>
+          </el-form-item>
           <el-form-item label="付款方" prop="companyId">
             <app-dict-render v-if="!detail.isEditing" :value="detail.data?.company?.shortName" />
             <company-select v-else v-model="detail.data.companyId" disabled />

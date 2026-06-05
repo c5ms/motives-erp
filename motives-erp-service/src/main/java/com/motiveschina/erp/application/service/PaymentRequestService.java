@@ -67,6 +67,9 @@ import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.domain.sys.partner.ForwarderRepository;
 import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
 import com.motiveschina.erp.domain.sys.partner.ThirdCompanyRepository;
+import com.motiveschina.erp.domain.sys.user.DingDept;
+import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
+import com.motiveschina.erp.application.infra.CurrentUser;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -128,6 +131,7 @@ public class PaymentRequestService {
     private final PurchaseSampleApplicationConverter sampleApplicationConverter;
     private final PaymentManager paymentManager;
     private final ReviewManager reviewManager;
+    private final DingDeptRepository dingDeptRepository;
 
     @Transactional(rollbackFor = Exception.class)
     public PaymentRequestDto create(PaymentRequestBiz biz, Long companyId, Long payeeId, String currency, String paymentMethod, PayeeType payeeType) {
@@ -139,6 +143,20 @@ public class PaymentRequestService {
         paymentRequest.setCurrency(currency);
         paymentRequest.setPaymentMethod(paymentMethod);
         paymentRequest.setStatus(PaymentRequestStatus.DRAFT);
+
+        // 1. 设置申请人信息
+        CurrentUser currentUser = ServiceUtils.getCurrentUser();
+        paymentRequest.setApplicantId(currentUser.getId());
+        paymentRequest.setApplicantName(currentUser.getName());
+
+        // 2. 设置申请部门信息
+        if (currentUser.getDingDeptId() != null && currentUser.getDingDeptId() > 0) {
+            dingDeptRepository.findByDeptId(currentUser.getDingDeptId())
+                .ifPresent(dept -> {
+                    paymentRequest.setApplicantDeptId(dept.getDeptId());
+                    paymentRequest.setApplicantDeptName(dept.getName());
+                });
+        }
 
         if (biz == PaymentRequestBiz.PURCHASE) {
             var supplier = supplierRepository.require(payeeId);

@@ -70,6 +70,9 @@ public class BulkOrderService {
         bulkOrder.setPoItem(command.getPoItem());
         bulkOrder.setUnitPrice(command.getUnitPrice());
         bulkOrder.setDeliveryDate(command.getDeliveryDate());
+        bulkOrder.setCustomerRequestedFactoryDate(command.getCustomerRequestedFactoryDate());
+        bulkOrder.setCustomerRequestedDepartureDate(command.getCustomerRequestedDepartureDate());
+        bulkOrder.setCustomerRequestedArrivalDate(command.getCustomerRequestedArrivalDate());
         bulkOrder.setDeliveryAddress(command.getDeliveryAddress());
         bulkOrder.setCurrency(command.getCurrency());
         bulkOrder.setSizes(command.getSizes());

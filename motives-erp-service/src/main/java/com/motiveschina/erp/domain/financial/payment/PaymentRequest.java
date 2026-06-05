@@ -121,6 +121,30 @@ public class PaymentRequest extends AbstractDomainRoot {
     @Column(name = "paid_other_fee_offset_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal paidOtherFeeOffsetAmount;
 
+    /**
+     * 申请人ID
+     */
+    @Column(name = "applicant_id")
+    private Long applicantId;
+
+    /**
+     * 申请人姓名
+     */
+    @Column(name = "applicant_name", length = 100)
+    private String applicantName;
+
+    /**
+     * 申请部门ID（钉钉部门ID）
+     */
+    @Column(name = "applicant_dept_id")
+    private Long applicantDeptId;
+
+    /**
+     * 申请部门名称
+     */
+    @Column(name = "applicant_dept_name", length = 100)
+    private String applicantDeptName;
+
     public void review() {
         this.status = PaymentRequestStatus.REVIEW;
         this.submittedAt = LocalDateTime.now();
