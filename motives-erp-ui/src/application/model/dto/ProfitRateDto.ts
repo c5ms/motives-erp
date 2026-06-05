@@ -1,5 +1,5 @@
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
-import type { DingDeptDto } from '@/application/model/dto/DingDeptDto.ts';
+import type { DeptDto } from '@/application/model/dto/DeptDto.ts';
 
 export interface ProfitRateDto {
   id?: number;
@@ -9,7 +9,7 @@ export interface ProfitRateDto {
   customerId?: number;
   customer?: Partial<CustomerDto>;
   departmentId?: number;
-  department?: Partial<DingDeptDto>;
+  department?: Partial<DeptDto>;
   goodType?: string;
   profitRate?: number;
   costRate?: number;

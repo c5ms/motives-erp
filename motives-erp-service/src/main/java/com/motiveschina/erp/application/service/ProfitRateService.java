@@ -8,7 +8,7 @@ import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.sys.profit.ProfitRate;
 import com.motiveschina.erp.domain.sys.profit.ProfitRateRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
-import com.motiveschina.erp.domain.sys.user.DingDeptRepository;
+import com.motiveschina.erp.domain.sys.user.DeptRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -38,7 +38,7 @@ public class ProfitRateService {
     private final ProfitRateRepository repository;
     private final ProfitRateConverter converter;
     private final CustomerRepository customerRepository;
-    private final DingDeptRepository dingDeptRepository;
+    private final DeptRepository deptRepository;
 
     @Transactional(readOnly = true)
     public Page<ProfitRateDto> query(ProfitRateQuery query, Pageable pageable) {
@@ -72,7 +72,7 @@ public class ProfitRateService {
         }
 
         if (dto.getDepartmentId() != null) {
-            var department = dingDeptRepository.findById(dto.getDepartmentId()).orElse(null);
+            var department = deptRepository.findById(dto.getDepartmentId()).orElse(null);
             entity.setDepartment(department);
         } else {
             entity.setDepartment(null);

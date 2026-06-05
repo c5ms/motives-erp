@@ -3,11 +3,11 @@ package com.motiveschina.erp.application.converter;
 import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.model.dto.ProfitRateDto;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
-import com.motiveschina.erp.application.model.vo.DingDeptVo;
+import com.motiveschina.erp.application.model.vo.DeptVo;
 import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.sys.profit.ProfitRate;
 import com.motiveschina.erp.domain.sys.partner.Customer;
-import com.motiveschina.erp.domain.sys.user.DingDept;
+import com.motiveschina.erp.domain.sys.user.Dept;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
@@ -43,11 +43,11 @@ public class ProfitRateConverter {
             .orElse(null));
 
         dto.setDepartmentId(Optional.ofNullable(entity.getDepartment())
-            .map(DingDept::getId)
+            .map(Dept::getId)
             .orElse(null));
 
         dto.setDepartment(Optional.ofNullable(entity.getDepartment())
-            .map(d -> modelMapper.map(d, DingDeptVo.class))
+            .map(d -> modelMapper.map(d, DeptVo.class))
             .orElse(null));
 
         dto.setGoodType(Optional.ofNullable(entity.getGoodType())
