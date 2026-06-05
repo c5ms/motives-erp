@@ -6,7 +6,7 @@
           <customer-select-v2 v-model="params.query.customerId"/>
         </app-grid-param>
         <app-grid-param label="部门">
-          <ding-dept-select v-model="params.query.departmentId"/>
+          <system-dept-select v-model="params.query.departmentId"/>
         </app-grid-param>
         <app-grid-param label="货物类型">
           <el-select v-model="params.query.goodType" clearable placeholder="请选择">
@@ -77,7 +77,7 @@
                 <customer-select-v2 v-model="editor.data.customerId" @select="editor.data.customer = $event ?? undefined"/>
               </el-form-item>
               <el-form-item label="部门" prop="departmentId">
-                <ding-dept-select v-model="editor.data.departmentId" @select="editor.data.department = $event"/>
+                <system-dept-select v-model="editor.data.departmentId" @select="editor.data.department = $event"/>
               </el-form-item>
               <el-form-item :rules="[{ required: true, message: '货物类型必填' }]" label="货物类型" prop="goodType">
                 <el-select v-model="editor.data.goodType" placeholder="请选择">
@@ -124,7 +124,7 @@ import Notifier from '@/framework/util/Notifier.ts';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import utils from '@/framework/util/Utils.ts';
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
-import DingDeptSelect from '@/application/view/support/select/DingDeptSelect.vue';
+import SystemDeptSelect from '@/application/view/support/select/SystemDeptSelect.vue';
 import profitRateApi from '@/application/api/profitRateApi.ts';
 import type { ProfitRateDto } from '@/application/model/dto/ProfitRateDto';
 import type { ProfitRateQuery } from '@/application/model/query/ProfitRateQuery';

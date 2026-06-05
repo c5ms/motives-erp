@@ -3,7 +3,7 @@ package com.motiveschina.erp.domain.sys.profit;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.sys.partner.Customer;
-import com.motiveschina.erp.domain.sys.user.DingDept;
+import com.motiveschina.erp.domain.sys.user.Dept;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
@@ -58,7 +58,7 @@ public class ProfitRate extends AbstractDomainRoot {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "department_id")
-    private DingDept department;
+    private Dept department;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "good_type", length = 20, nullable = false)

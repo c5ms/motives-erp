@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.CustomerVo;
-import com.motiveschina.erp.application.model.vo.DingDeptVo;
+import com.motiveschina.erp.application.model.vo.DeptVo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -35,7 +35,7 @@ public class ProfitRateDto {
     private Long departmentId;
 
     @Schema(description = "部门信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private DingDeptVo department;
+    private DeptVo department;
 
     @Schema(description = "货物类型")
     private String goodType;
