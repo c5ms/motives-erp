@@ -143,7 +143,7 @@
         />
       </el-table-column>
       <el-table-column v-slot="{ row }" label="采购组" width="150" align="center">
-        <el-select v-if="row.isEditing" v-model="row.item.purchasePositionId" class="w-full" clearable placeholder="请选择" @change="markChanged(row)">
+        <el-select v-if="row.isEditing" v-model="row.item.purchasePositionId" class="w-full" clearable placeholder="请选择" @change="(val: number | undefined) => handleSelectPurchasePosition(row, val)">
           <el-option v-for="role in purchasePositions" :key="role.id" :label="role.name" :value="role.id!" />
         </el-select>
         <span v-else>{{ row.item.purchasePosition?.name || '-' }}</span>
@@ -267,7 +267,11 @@ const saveAll = async () => {
         return;
       }
       const savedMaterials = await bulkMaterialApi.saveMaterials(props.group.id, changed);
-      XEUtils.merge(changed!, savedMaterials);
+      changed!.forEach((item, index) => {
+        if (savedMaterials[index]) {
+          Object.assign(item, savedMaterials[index]);
+        }
+      });
     }
 
     emits('saved');
@@ -398,12 +402,22 @@ const handleSkuConfigChange = (row: EditableItem<BulkMaterialDto>, sku: BulkBomS
   if (null == mat) {
     config.material = undefined;
     config.materialId = undefined;
-    markChanged(row);
-    return;
+  } else {
+    config.material = mat;
+    config.materialId = mat.id;
   }
+  markChanged(row);
+};
 
-  config.material = mat as MaterialDto;
-  config.materialId = mat.id;
+const handleSelectPurchasePosition = (row: EditableItem<BulkMaterialDto>, positionId: number | undefined) => {
+  if (positionId == null) {
+    row.item.purchasePosition = undefined;
+    row.item.purchasePositionId = undefined;
+  } else {
+    const position = purchasePositions.value.find(p => p.id === positionId);
+    row.item.purchasePosition = position;
+    row.item.purchasePositionId = positionId;
+  }
   markChanged(row);
 };
 

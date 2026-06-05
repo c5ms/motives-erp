@@ -74,6 +74,10 @@ public class BulkBomConverter {
         dto.setMaterial(Optional.ofNullable(material.getMaterial()).map(m -> BeanUtil.copyProperties(m, MaterialVo.class)).orElse(null));
         dto.setBomId(Optional.ofNullable(material.getBom()).map(DomainRoot::getId).orElse(null));
         dto.setSkuConfigs(CollectionUtils.emptyIfNull(material.getSkuConfigs()).stream().map(this::toBulkMaterialSkuConfigDto).toList());
+        dto.setPurchasePositionId(Optional.ofNullable(material.getPurchasePosition()).map(DomainRoot::getId).orElse(null));
+        dto.setPurchasePosition(Optional.ofNullable(material.getPurchasePosition())
+            .map(p -> BeanUtil.copyProperties(p, PurchasePositionDto.class))
+            .orElse(null));
         return dto;
     }
 
