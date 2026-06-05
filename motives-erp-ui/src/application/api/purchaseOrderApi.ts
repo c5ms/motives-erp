@@ -7,6 +7,8 @@ import type { PurchaseScheduleDto } from '@/application/model/dto/PurchaseSchedu
 import type { PurchaseOrderEntryDto } from '@/application/model/dto/PurchaseOrderEntryDto.ts';
 import type { PurchaseOrderFeeDto } from '@/application/model/dto/PurchaseOrderFeeDto';
 import type { PurchaseScheduleQuery } from '@/application/model/query/PurchaseScheduleQuery.ts';
+import type { MaterialRequestDto } from '@/application/model/dto/MaterialRequestDto.ts';
+import type { CreateScheduleFromRequestCommandDto } from '@/application/model/command/CreateScheduleFromRequestCommandDto.ts';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 const purchaseOrderApi = {
@@ -92,6 +94,14 @@ const purchaseOrderApi = {
 
   queryAvailableSchedulesForShipment(params: AvailableScheduleQuery, page: PageQuery) {
     return client.get<PageResult<AvailableScheduleDto>>('PurchaseOrder.queryAvailableSchedulesForShipment', { ...params, ...page });
+  },
+
+  queryAvailableMaterialRequests(contractId: number) {
+    return client.get<MaterialRequestDto[]>(`PurchaseOrder.queryAvailableMaterialRequests?contractId=${contractId}`);
+  },
+
+  createSchedulesFromRequests(contractId: number, commands: CreateScheduleFromRequestCommandDto[]) {
+    return client.post<PurchaseOrderDto>(`PurchaseOrder.createSchedulesFromRequests?contractId=${contractId}`, commands);
   },
 };
 

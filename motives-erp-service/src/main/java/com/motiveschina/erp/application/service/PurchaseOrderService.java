@@ -1,12 +1,14 @@
 package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.domain.shipment.exp.MaterialShipmentRepository;
+import com.motiveschina.erp.application.converter.MaterialRequestConverter;
 import com.motiveschina.erp.application.converter.PurchaseOrderConverter;
 import com.motiveschina.erp.application.converter.PurchaseOrderFeeConverter;
 import com.motiveschina.erp.application.converter.PurchaseScheduleConverter;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.manager.ReviewManager;
 import com.motiveschina.erp.application.manager.PurchaseManager;
+import com.motiveschina.erp.application.model.command.CreateScheduleFromRequestCommand;
 import com.motiveschina.erp.application.model.command.PurchaseOrderUpdateClauseCommand;
 import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.AvailableScheduleQuery;
@@ -17,6 +19,8 @@ import com.motiveschina.erp.domain.purchase.schedule.PurchaseSchedule;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleRepository;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleStatus;
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
+import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
+import com.motiveschina.erp.domain.material.request.MaterialRequestStatus;
 import com.motiveschina.erp.domain.sys.clause.ClauseRepository;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
@@ -48,12 +52,15 @@ public class PurchaseOrderService {
     private final PurchaseScheduleRepository materialPurchaseScheduleRepository;
     private final PurchaseOrderEntryRepository materialPurchaseContractEntryRepository;
     private final MaterialShipmentRepository materialShipmentRepository;
+    private final MaterialRequestRepository materialRequestRepository;
 
     private final PurchaseManager purchaseManager;
 
     private final PurchaseOrderFeeConverter purchaseOrderFeeConverter;
     private final PurchaseScheduleConverter materialPurchaseScheduleConverter;
     private final PurchaseOrderConverter purchaseOrderConverter;
+    private final MaterialRequestConverter materialRequestConverter;
+    private final PurchaseScheduleService purchaseScheduleService;
     private final ReviewManager reviewManager;
 
     @Transactional(readOnly = true)
@@ -293,6 +300,55 @@ public class PurchaseOrderService {
         contract.removeFee(feeId);
         materialPurchaseContractRepository.save(contract);
         purchaseManager.generateContractIfPossible(contract);
+    }
+
+    @Transactional(readOnly = true)
+    public List<MaterialRequestDto> queryAvailableMaterialRequests(Long contractId) {
+        var contract = materialPurchaseContractRepository.require(contractId);
+        AssertionUtils.must(contract.getSupplier() != null, "合同供应商不能为空");
+        AssertionUtils.must(contract.getCustomer() != null, "合同客户不能为空");
+
+        var currentUser = ServiceUtils.getCurrentUser();
+        var purchasePositions = currentUser.getPurchasePositions();
+
+        var spec = Specifications.query(MaterialRequest.class)
+            .and((root, q, b) -> b.equal(root.get(MaterialRequest.Fields.supplier).get("id"), contract.getSupplier().getId()))
+            .and((root, q, b) -> b.equal(root.get(MaterialRequest.Fields.customer).get("id"), contract.getCustomer().getId()))
+            .and((root, q, b) -> b.equal(root.get(MaterialRequest.Fields.status), MaterialRequestStatus.EFFECTIVE))
+            .and(contract.getMaterialCategory() != null, (root, q, b) -> b.equal(root.get(MaterialRequest.Fields.material).get("category"), contract.getMaterialCategory()))
+            .and(contract.getIsCustomerSpecified() != null, (root, q, b) -> b.equal(root.get(MaterialRequest.Fields.isCustomerSpecified), contract.getIsCustomerSpecified()))
+            .and(currentUser.hasPurchasePositionRestriction(), (root, q, b) -> {
+                if (purchasePositions == null || purchasePositions.isEmpty()) {
+                    return b.isNull(root.get(MaterialRequest.Fields.bulkMaterial).get("purchasePosition"));
+                }
+                return b.or(
+                    b.isNull(root.get(MaterialRequest.Fields.bulkMaterial).get("purchasePosition")),
+                    root.get(MaterialRequest.Fields.bulkMaterial).get("purchasePosition").get("id").in(purchasePositions)
+                );
+            })
+            .getSpec();
+
+        return materialRequestRepository.findAll(spec).stream()
+            .map(materialRequestConverter::toDto)
+            .toList();
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public PurchaseOrderDto createSchedulesFromRequests(Long contractId, List<CreateScheduleFromRequestCommand> commands) {
+        var contract = materialPurchaseContractRepository.require(contractId);
+        AssertionUtils.must(!commands.isEmpty(), "创建命令列表不能为空");
+
+        for (CreateScheduleFromRequestCommand command : commands) {
+            var request = materialRequestRepository.require(command.getRequestId());
+            PurchaseScheduleDto scheduleDto = new PurchaseScheduleDto();
+            scheduleDto.setMaterialId(request.getMaterial().getId());
+            scheduleDto.setMaterialPriceId(command.getMaterialPriceId());
+            scheduleDto.setPurchaseQuantity(command.getPurchaseQuantity());
+            scheduleDto.setRemark(command.getRemark());
+            purchaseScheduleService.save(command.getRequestId(), scheduleDto);
+        }
+
+        return purchaseOrderConverter.toDto(contract);
     }
 
 }
