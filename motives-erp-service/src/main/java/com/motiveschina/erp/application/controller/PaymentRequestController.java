@@ -88,12 +88,28 @@ public class PaymentRequestController {
         return service.addMaterialSettlement(paymentRequestId, settlementId);
     }
 
+    @Operation(summary = "批量添加采购费结算单")
+    @PostMapping("paymentRequest.addMaterialSettlements")
+    public PaymentRequestDto addMaterialSettlements(
+        @Parameter(description = "付款申请ID") @RequestParam Long paymentRequestId,
+        @Parameter(description = "结算单ID列表") @RequestBody List<Long> settlementIds) {
+        return service.addMaterialSettlements(paymentRequestId, settlementIds);
+    }
+
     @Operation(summary = "添加加工费结算单")
     @PostMapping("paymentRequest.addProductionSettlement")
     public PaymentRequestDto addProductionSettlement(
         @Parameter(description = "付款申请ID") @RequestParam Long paymentRequestId,
         @Parameter(description = "结算单ID") @RequestParam Long settlementId) {
         return service.addProductionSettlement(paymentRequestId, settlementId);
+    }
+
+    @Operation(summary = "批量添加加工费结算单")
+    @PostMapping("paymentRequest.addProductionSettlements")
+    public PaymentRequestDto addProductionSettlements(
+        @Parameter(description = "付款申请ID") @RequestParam Long paymentRequestId,
+        @Parameter(description = "结算单ID列表") @RequestBody List<Long> settlementIds) {
+        return service.addProductionSettlements(paymentRequestId, settlementIds);
     }
 
     @Operation(summary = "移除采购费结算单")
@@ -246,6 +262,14 @@ public class PaymentRequestController {
         @Parameter(description = "付款申请ID") @RequestParam Long paymentRequestId,
         @Parameter(description = "结算单ID") @RequestParam Long settlementId) {
         return service.addLogisticsSettlement(paymentRequestId, settlementId);
+    }
+
+    @Operation(summary = "批量添加船务费结算单")
+    @PostMapping("paymentRequest.addLogisticsSettlements")
+    public PaymentRequestDto addLogisticsSettlements(
+        @Parameter(description = "付款申请ID") @RequestParam Long paymentRequestId,
+        @Parameter(description = "结算单ID列表") @RequestBody List<Long> settlementIds) {
+        return service.addLogisticsSettlements(paymentRequestId, settlementIds);
     }
 
     @Operation(summary = "移除船务费结算单")

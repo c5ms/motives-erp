@@ -50,8 +50,9 @@ const sasNptsEmlApi = {
   listSchedulesByEmlHeadId(headId: number) {
     return client.get<ProductionScheduleDto[]>(`sasNptsEml.listSchedulesByEmlHeadId?headId=${headId}`);
   },
-  listAvailableImgs(emlNo?: string) {
-    return client.get<AvailableEmlImgDto[]>('sasNptsEml.listAvailableImgs', { emlNo });
+  listAvailableImgs(searchText?: string) {
+    debugger
+    return client.get<AvailableEmlImgDto[]>('sasNptsEml.listAvailableImgs', { searchText });
   },
 };
 

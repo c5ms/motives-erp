@@ -79,8 +79,16 @@ create(biz: string, companyId: number, payeeId: number, currency: string, paymen
     return client.post<PaymentRequestDto>(`paymentRequest.addMaterialSettlement?paymentRequestId=${paymentRequestId}&settlementId=${settlementId}`);
   },
 
+  addMaterialSettlements(paymentRequestId: number, settlementIds: number[]) {
+    return client.post<PaymentRequestDto>(`paymentRequest.addMaterialSettlements?paymentRequestId=${paymentRequestId}`, settlementIds);
+  },
+
   addProductionSettlement(paymentRequestId: number, settlementId: number) {
     return client.post<PaymentRequestDto>(`paymentRequest.addProductionSettlement?paymentRequestId=${paymentRequestId}&settlementId=${settlementId}`);
+  },
+
+  addProductionSettlements(paymentRequestId: number, settlementIds: number[]) {
+    return client.post<PaymentRequestDto>(`paymentRequest.addProductionSettlements?paymentRequestId=${paymentRequestId}`, settlementIds);
   },
 
   removeMaterialSettlement(paymentRequestId: number, settlementId: number) {
@@ -145,6 +153,10 @@ create(biz: string, companyId: number, payeeId: number, currency: string, paymen
 
   addLogisticsSettlement(paymentRequestId: number, settlementId: number) {
     return client.post<PaymentRequestDto>(`paymentRequest.addLogisticsSettlement?paymentRequestId=${paymentRequestId}&settlementId=${settlementId}`);
+  },
+
+  addLogisticsSettlements(paymentRequestId: number, settlementIds: number[]) {
+    return client.post<PaymentRequestDto>(`paymentRequest.addLogisticsSettlements?paymentRequestId=${paymentRequestId}`, settlementIds);
   },
 
   removeLogisticsSettlement(paymentRequestId: number, settlementId: number) {

@@ -45,6 +45,7 @@ import java.util.*;
 public class SasNptsEmlService {
 
     private final SasNptsEmlHeadRepository sasNptsEmlHeadRepository;
+    private final SasNptsEmlImgRepository sasNptsEmlImgRepository;
     private final SasNptsEmlConverter sasNptsEmlConverter;
     private final ProductionScheduleConverter productionScheduleConverter;
     private final ProductionScheduleRepository productionScheduleRepository;
@@ -227,31 +228,35 @@ public class SasNptsEmlService {
     }
 
     @Transactional(readOnly = true)
-    public List<AvailableEmlImgDto> listAvailableImgs(String emlNo) {
-        List<SasNptsEmlHead> heads;
-        if (StringUtils.isNotBlank(emlNo)) {
-            var head = sasNptsEmlHeadRepository.findByEmlNoWithImgs(emlNo.trim());
-            heads = head != null && head.getStatus() == SasNptsEmlHeadStatus.EFFECTIVE ? List.of(head) : List.of();
+    public List<AvailableEmlImgDto> listAvailableImgs(String searchText) {
+        List<SasNptsEmlImg> imgs;
+        
+        if (StringUtils.isNotBlank(searchText)) {
+            imgs = sasNptsEmlImgRepository.searchByHeadStatusAndText(
+                SasNptsEmlHeadStatus.EFFECTIVE, 
+                searchText.trim()
+            );
         } else {
-            heads = sasNptsEmlHeadRepository.findByStatusWithImgs(SasNptsEmlHeadStatus.EFFECTIVE);
+            imgs = sasNptsEmlImgRepository.findByHeadStatus(SasNptsEmlHeadStatus.EFFECTIVE);
         }
-        return heads.stream()
-            .flatMap(head -> {
-                if (head.getSasNptsEmlImgs() == null) return java.util.stream.Stream.empty();
-                return head.getSasNptsEmlImgs().stream()
-                    .map(img -> {
-                        var dto = new AvailableEmlImgDto();
-                        dto.setEmlHeadId(head.getId());
-                        dto.setEmlNo(head.getEmlNo());
-                        dto.setBizopEtpsNm(head.getBizopEtpsNm());
-                        dto.setGdsSeqNo(img.getGdsSeqNo());
-                        dto.setGdsMtno(img.getGdsMtno());
-                        dto.setGdeCd(img.getGdeCd());
-                        dto.setGdsNm(img.getGdsNm());
-                        dto.setDclQty(img.getDclQty());
-                        dto.setImpQty(img.getImpQty());
-                        return dto;
-                    });
+        
+        return imgs.stream()
+            .map(img -> {
+                var dto = new AvailableEmlImgDto();
+                var head = img.getSasNptsEmlHead();
+                dto.setEmlHeadId(head.getId());
+                dto.setEmlNo(head.getEmlNo());
+                dto.setBizopEtpsNm(head.getBizopEtpsNm());
+                dto.setGdsSeqNo(img.getGdsSeqNo());
+                dto.setGdsMtno(img.getGdsMtno());
+                dto.setGdeCd(img.getGdeCd());
+                dto.setGdsNm(img.getGdsNm());
+                dto.setDclQty(img.getDclQty());
+                dto.setImpQty(img.getImpQty());
+                dto.setExpConsumeQty(img.getExpConsumeQty());
+                dto.setTheorRemainImpQty(img.getTheorRemainImpQty());
+                dto.setEndprdGdsSpcfModelDesc(img.getEndprdGdsSpcfModelDesc());
+                return dto;
             })
             .toList();
     }

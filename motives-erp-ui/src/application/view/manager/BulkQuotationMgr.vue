@@ -74,19 +74,19 @@
             <el-form-item label="颜色" prop="color">
               <el-input v-model.trim="editor.data!.color" clearable maxlength="100" />
             </el-form-item>
-            <el-form-item label="数量" prop="qty">
+            <el-form-item :rules="[{ required: true, message: '数量必填' }]" label="数量" prop="qty">
               <el-input type="number" v-model="editor.data!.qty" :controls="false" />
             </el-form-item>
-            <el-form-item label="单件成本" prop="unitCost">
+            <el-form-item :rules="[{ required: true, message: '单件成本必填' }]" label="单件成本" prop="unitCost">
               <el-input type="number" v-model="editor.data!.unitCost" :controls="false" :precision="2" @change="calculateGp" />
             </el-form-item>
-            <el-form-item label="单件报价" prop="unitPrice">
+            <el-form-item :rules="[{ required: true, message: '单件报价必填' }]" label="单件报价" prop="unitPrice">
               <el-input type="number" v-model="editor.data!.unitPrice" :controls="false" :precision="2" @change="calculateGp" />
             </el-form-item>
             <el-form-item label="GP%" prop="gp">
               <el-input :model-value="editor.data!.gp" disabled />
             </el-form-item>
-            <el-form-item label="币种" prop="currency">
+            <el-form-item :rules="[{ required: true, message: '币种必填' }]" label="币种" prop="currency">
               <app-dict-select v-model="editor.data!.currency" :dictionary="bizDictionary.Currency" clearable />
             </el-form-item>
             <el-form-item label="返单" prop="isReturn">

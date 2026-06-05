@@ -8,4 +8,7 @@ export interface AvailableEmlImgDto {
   gdsNm?: string;
   dclQty?: number;
   impQty?: number;
+  expConsumeQty?: number;
+  theorRemainImpQty?: number;
+  endprdGdsSpcfModelDesc?: string;
 }

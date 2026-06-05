@@ -4,12 +4,16 @@ import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
 import type { MaterialDto } from '@/application/model/dto/MaterialDto.ts';
+import type { MaterialPriceVo } from '@/application/model/vo/MaterialPriceVo';
 import type { MaterialRequestItemDto } from '@/application/model/dto/MaterialRequestItemDto.ts';
 import type { ProductionScheduleDto } from '@/application/model/dto/ProductionScheduleDto.ts';
+import type { PurchaseOrderDto } from '@/application/model/dto/PurchaseOrderDto.ts';
+import type { PurchasePositionDto } from '@/application/model/dto/PurchasePositionDto.ts';
 import type { PurchaseRequestDto } from '@/application/model/dto/PurchaseRequestDto.ts';
 import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 import type { SupplierDto } from '@/application/model/dto/SupplierDto.ts';
 import type { VasBomDto } from '@/application/model/dto/VasBomDto.ts';
+import type { MaterialPriceDto } from '@/application/model/dto/MaterialPriceDto.ts';
 
 export interface MaterialRequestDto {
   id?: number;
@@ -43,4 +47,7 @@ export interface MaterialRequestDto {
   actualConsumeQty?: number;
   businessRemark?: string;
   factoryRemark?: string;
+  materialPriceId?: number;
+  purchaseQuantity?: number;
+  selectedPrice?: MaterialPriceDto;
 }

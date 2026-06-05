@@ -33,7 +33,7 @@
             <el-button v-if="detail.isEditing" :icon="Close" @click="handleCancelEdit()">取消</el-button>
           </el-button-group>
         </template>
-        
+
         <el-form ref="formRef" :disabled="!detail.isEditing" :model="detail.data" class="pr-24" label-width="8em">
           <div class="grid grid-cols-4">
             <el-form-item label="进口单号">
@@ -73,45 +73,45 @@
         @saved="load"
       />
 
-<app-panel v-if="(detail.data?.importEntries?.length || 0) > 0" :icon="List" title="进口申报条目">
+      <app-panel v-if="(detail.data?.importEntries?.length || 0) > 0" :icon="List" title="进口申报条目">
         <el-table :data="detail.data.importEntries" border height="300" show-overflow-tooltip>
           <el-table-column label="手册编号" width="120">
             <template #default="{ row }">
               <span class="font-semibold text-blue-600">{{ row.emlNo ?? '-' }}</span>
             </template>
           </el-table-column>
-          
+
           <el-table-column label="商品序号" width="80" align="center">
             <template #default="{ row }">
               <span>{{ row.emlImgVo?.gdsSeqNo ?? '-' }}</span>
             </template>
           </el-table-column>
-          
+
           <el-table-column label="商品名称" width="150" show-overflow-tooltip>
             <template #default="{ row }">
               <span>{{ row.emlImgVo?.gdsNm ?? '-' }}</span>
             </template>
           </el-table-column>
-          
+
           <el-table-column label="商品编码" width="100">
             <template #default="{ row }">
               <span class="text-xs font-semibold">{{ row.emlImgVo?.gdeCd ?? '-' }}</span>
             </template>
           </el-table-column>
-          
+
           <el-table-column label="申报单价" width="100" align="right">
             <template #default="{ row }">
               <span>{{ row.emlImgVo?.dclUprcAmt ?? '-' }} {{ row.emlImgVo?.dclCurr ?? 'USD' }}</span>
             </template>
           </el-table-column>
-          
-          <el-table-column label="汇总保税数量" width="100" align="right">
+
+          <el-table-column label="本次申报数量" width="100" align="right">
             <template #default="{ row }">
               <span class="font-semibold text-green-600">{{ row.bondedQty ?? '-' }}</span>
             </template>
           </el-table-column>
-          
-          <el-table-column label="申报总价" width="120" align="right">
+
+          <el-table-column label="本次申报总价" width="120" align="right">
             <template #default="{ row }">
               <span class="font-semibold text-green-600">{{ row.dclTotalAmt ?? '-' }} {{ row.emlImgVo?.dclCurr ?? 'USD' }}</span>
             </template>

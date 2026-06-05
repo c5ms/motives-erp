@@ -143,6 +143,7 @@ public class MaterialService {
     @Transactional(readOnly = true)
     public Page<MaterialDto> query(MaterialQuery query, Pageable pageable) {
         var spec = Specifications.query(Material.class)
+            .and(Objects.nonNull(query.getId()), (root, q, b) -> b.equal(root.get("id"), query.getId()))
             .and(Objects.nonNull(query.getTypeId()), (root, q, b) -> b.equal(root.get("type").get("id"), query.getTypeId()))
             .and(Objects.nonNull(query.getSupplierId()), (root, q, b) -> b.equal(root.get("supplier").get("id"), query.getSupplierId()))
             .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get("customer").get("id"), query.getCustomerId()))

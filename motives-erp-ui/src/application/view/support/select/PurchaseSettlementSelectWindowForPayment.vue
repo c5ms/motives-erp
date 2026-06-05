@@ -1,27 +1,32 @@
 ﻿<template>
   <el-dialog v-model="visible" title="选择采购费结算单" width="1100px" :close-on-click-modal="false">
-    <el-table :data="settlements" v-loading="loading" border height="400px" row-key="id" highlight-current-row @current-change="handleCurrentChange">
+    <el-table ref="tableRef" :data="settlements" v-loading="loading" border height="400px" row-key="id" @selection-change="handleSelectionChange" @row-click="handleRowClick">
+      <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="结算单编号" prop="no" min-width="130" />
       <el-table-column label="状态" prop="status" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.PurchaseSettlementStatus)" />
       <el-table-column label="结算日期" prop="settlementDate" align="center" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
       <el-table-column label="结算人" prop="settler" align="center" width="80" />
       <el-table-column label="供应商" prop="supplier.shortName" min-width="120" />
-      <el-table-column label="合同编号" prop="contract.no" min-width="120" />
-      <el-table-column align="right" label="合同金额" min-width="120" prop="contract.totalAmount" :formatter="appGridFormatter.moneyFromRow(r => r.contract?.currency)" />
-      <el-table-column align="right" label="结算金额" min-width="120" prop="totalAmount" :formatter="appGridFormatter.moneyFromRow(r => r.contract?.currency)" />
+      <el-table-column label="币种" prop="purchaseOrder.currency" align="center" width="72" :formatter="appGridFormatter.dict(BizDictionary.Currency)" />
+      <el-table-column label="合同编号" prop="purchaseOrder.no" min-width="120" />
+      <el-table-column align="right" label="合同金额" min-width="120" prop="purchaseOrder.totalAmount" :formatter="appGridFormatter.moneyFromRow(r => r.purchaseOrder?.currency)" />
+      <el-table-column align="right" label="结算金额" min-width="120" prop="totalAmount" :formatter="appGridFormatter.moneyFromRow(r => r.purchaseOrder?.currency)" />
     </el-table>
 
     <template #footer>
+      <span class="text-gray-600">已选 {{ selected.length }} 条</span>
       <el-button @click="visible = false">取消</el-button>
-      <el-button :disabled="!selected" type="primary" @click="confirm">确定</el-button>
+      <el-button :disabled="selected.length === 0" type="primary" @click="confirm">确定</el-button>
     </template>
   </el-dialog>
 </template>
 
 <script lang="ts" setup>
 import { ref, watch } from 'vue';
+import type { TableInstance } from 'element-plus';
 import appGridFormatter from '@/framework/component/AppGridFormatter';
 import SysDictionary from '@/application/dictionary/SysDictionary';
+import BizDictionary from '@/application/dictionary/BizDictionary';
 import { SystemConsts } from '@/application/common/SystemConsts';
 import paymentRequestApi from '@/application/api/paymentRequestApi';
 import type { PurchaseSettlementDto } from '@/application/model/dto/PurchaseSettlementDto';
@@ -31,10 +36,11 @@ const props = defineProps<{
 }>();
 
 const visible = defineModel<boolean>({ required: true });
-const emits = defineEmits<{ change: [settlement: PurchaseSettlementDto | null] }>();
+const emits = defineEmits<{ change: [settlements: PurchaseSettlementDto[]] }>();
 
 const settlements = ref<PurchaseSettlementDto[]>([]);
-const selected = ref<PurchaseSettlementDto | null>(null);
+const selected = ref<PurchaseSettlementDto[]>([]);
+const tableRef = ref<TableInstance>();
 const loading = ref(false);
 
 const load = async () => {
@@ -46,8 +52,12 @@ const load = async () => {
   }
 };
 
-const handleCurrentChange = (row: PurchaseSettlementDto | null) => {
-  selected.value = row;
+const handleSelectionChange = (selection: PurchaseSettlementDto[]) => {
+  selected.value = selection;
+};
+
+const handleRowClick = (row: PurchaseSettlementDto) => {
+  tableRef.value?.toggleRowSelection(row);
 };
 
 const confirm = () => {
@@ -57,7 +67,7 @@ const confirm = () => {
 
 watch(visible, v => {
   if (v) {
-    selected.value = null;
+    selected.value = [];
     load();
   }
 });

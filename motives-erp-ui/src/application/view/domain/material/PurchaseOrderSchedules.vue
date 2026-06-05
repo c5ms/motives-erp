@@ -4,6 +4,7 @@
       <span>采购明细</span>
     </template>
     <template #buttons>
+      <el-button :disabled="!props.purchaseOrder?.$action?.edit" :icon="Plus" :loading="loading.isLoading" type="success" @click="handleAddFromMaterialRequest()">从物料需求创建</el-button>
       <el-button :disabled="!props.purchaseOrder?.$action?.edit" :icon="Calendar" :loading="loading.isLoading" type="primary" @click="handleAddSchedule()">添加采购计划</el-button>
     </template>
     <el-table :data="items" border empty-text="暂无合同项目" row-key="id" show-overflow-tooltip native-scrollbar>
@@ -74,11 +75,73 @@
       </div>
     </template>
   </el-dialog>
+
+  <el-dialog v-model="showMaterialRequestSelector" :close-on-click-modal="false" title="从物料需求创建采购计划" width="1600px" align-center destroy-on-close append-to-body>
+    <div class="mb-2">
+      <el-button :icon="Refresh" :loading="requestGrid.isLoading" type="primary" @click="loadMaterialRequestsForSelector">刷新</el-button>
+    </div>
+    <el-table ref="requestTable" height="460" :data="requestGrid.rows" border empty-text="暂无可选择的物料需求" row-key="id" show-overflow-tooltip @selection-change="(selection: MaterialRequestDto[]) => requestGrid.select(selection)" @row-click="handleRequestRowClick">
+      <el-table-column align="center" type="selection" width="55" />
+      <el-table-column label="大货订单" min-width="140" v-slot="{ row }">
+        <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no" />
+      </el-table-column>
+      <el-table-column label="PO号" width="120" v-slot="{ row }">
+        {{ formatMaterialRequestPo(row) }}
+      </el-table-column>
+      <el-table-column label="订单交期" prop="bulkOrder.deliveryDate" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
+      <el-table-column label="订单颜色" prop="bulkOrder.color" width="80" />
+      <el-table-column label="订单数量" prop="bulkOrder.totalOrderQuantity" width="90" align="right" :formatter="appGridFormatter.number(0)" />
+      <el-table-column label="生产工厂" width="120">
+        <template #default="{ row }">
+          <template v-if="row.factory">
+            <factory-cell :factory="row.factory" />
+          </template>
+          <template v-else>
+            <el-tag type="info" size="small">待排产</el-tag>
+          </template>
+        </template>
+      </el-table-column>
+      <el-table-column label="开票品名" prop="material.invoiceName" min-width="150" show-overflow-tooltip />
+      <el-table-column label="物料类型" prop="material.category" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)" />
+      <el-table-column label="客户指定" prop="isCustomerSpecified" width="90" align="center" :formatter="appGridFormatter.boolean('客户指定', '自主开发')" />
+      <el-table-column label="供应商品号" prop="material.supplierArticle" width="120" show-overflow-tooltip />
+      <el-table-column label="客户品号" prop="material.customerArticle" width="120" show-overflow-tooltip />
+      <el-table-column label="规格" prop="material.specification" width="100" show-overflow-tooltip />
+      <el-table-column label="物料颜色" prop="material.color" width="80" show-overflow-tooltip />
+      <el-table-column label="成分" prop="material.composition" min-width="100" show-overflow-tooltip />
+      <el-table-column label="采购组" prop="bulkMaterial.purchasePosition.name" width="100" align="center" />
+      <el-table-column label="需求量" prop="demandQty" width="100" align="right" :formatter="appGridFormatter.number(2)" />
+      <el-table-column label="已采购" prop="purchaseQty" width="100" align="right" :formatter="appGridFormatter.number(2)" />
+      <el-table-column label="已调拨" prop="transferQty" width="100" align="right" :formatter="appGridFormatter.number(2)" />
+      <el-table-column label="待获取" prop="pendingQty" width="100" align="right" :formatter="appGridFormatter.number(2)" />
+      <el-table-column label="采购数量" width="120" align="right" v-slot="{ row }">
+        <el-input-number v-model="row.purchaseQuantity" :min="0" :precision="2" :controls="false" size="small" class="w-full" @change="handleQuantityChange(row)" />
+      </el-table-column>
+      <el-table-column label="价格" width="150" align="center" v-slot="{ row }">
+        <material-price-select v-model="row.materialPriceId" :material-id="row.material?.id" size="small" @select="(price) => handlePriceSelect(row, price)" />
+      </el-table-column>
+      <el-table-column label="金额" width="110" align="right" v-slot="{ row }">
+        <span v-if="row.selectedPrice?.price && row.purchaseQuantity && row.purchaseQuantity > 0" class="text-green-600 font-semibold">
+          {{ utils.formatter.money(row.purchaseQuantity * row.selectedPrice.price, { currency: row.selectedPrice.currency || 'CNY', digits: 2 }) }}
+        </span>
+        <span v-else class="text-gray-400">-</span>
+      </el-table-column>
+    </el-table>
+    <template #footer>
+      <div class="flex justify-between items-center">
+        <span class="text-gray-600">已选择 {{ requestGrid.selection.length }} 个物料需求</span>
+        <div class="flex gap-2">
+          <el-button @click="showMaterialRequestSelector = false">取消</el-button>
+          <el-button :disabled="requestGrid.selection.length === 0 || !isValidSelection" :loading="submitting" type="primary" @click="handleConfirmMaterialRequestSelect">确定创建 ({{ requestGrid.selection.length }})</el-button>
+        </div>
+      </div>
+    </template>
+  </el-dialog>
 </template>
 
 <script lang="ts" setup>
 import { computed, ref, useTemplateRef, watch } from 'vue';
-import { Calendar, Delete, List, Refresh } from '@element-plus/icons-vue';
+import { Calendar, Delete, List, Plus, Refresh } from '@element-plus/icons-vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
@@ -88,13 +151,19 @@ import Notifier from '@/framework/util/Notifier.ts';
 import { useLoading } from '@/framework/util/UseLoading.ts';
 import useDataGrid from '@/framework/util/useDataGrid.ts';
 import type { PurchaseScheduleDto } from '@/application/model/dto/PurchaseScheduleDto';
+import type { MaterialRequestDto } from '@/application/model/dto/MaterialRequestDto';
+import type { MaterialPriceDto } from '@/application/model/dto/MaterialPriceDto';
+import type { CreateScheduleFromRequestCommandDto } from '@/application/model/command/CreateScheduleFromRequestCommandDto';
 import { get } from '@vueuse/core';
 import BizDictionary from '@/application/dictionary/BizDictionary.ts';
+import utils from '@/framework/util/Utils.ts';
 import BulkOrderLink from '@/application/view/support/link/BulkOrderLink.vue';
 import PurchaseOrderItemStatLine from './PurchaseOrderSchedulesStatLine.vue';
 import type { PurchaseOrderDto } from '@/application/model/dto/PurchaseOrderDto.ts';
 import PurchaseOrderLink from "@/application/view/support/link/PurchaseOrderLink.vue";
 import PurchasePurpose from '@/application/model/enums/PurchasePurpose.ts';
+import MaterialPriceSelect from '@/application/view/support/select/MaterialPriceSelect.vue';
+import FactoryCell from '@/application/view/support/cell/FactoryCell.vue';
 
 const props = defineProps<{
   purchaseOrder?: PurchaseOrderDto;
@@ -108,6 +177,17 @@ const showScheduleSelector = ref(false);
 const scheduleGrid = useDataGrid<PurchaseScheduleDto>();
 const scheduleTable = useTemplateRef<{ toggleRowSelection: (row: PurchaseScheduleDto) => void }>('scheduleTable');
 const isPreparePurchase = computed(() => props.purchaseOrder?.purpose === PurchasePurpose.PREPARE.name);
+
+const showMaterialRequestSelector = ref(false);
+const requestGrid = useDataGrid<MaterialRequestDto>();
+const requestTable = useTemplateRef<{ toggleRowSelection: (row: MaterialRequestDto) => void }>('requestTable');
+const submitting = ref(false);
+
+const isValidSelection = computed(() => {
+  return requestGrid.selection.every(row =>
+    row.purchaseQuantity != null && row.purchaseQuantity > 0 && row.materialPriceId != null
+  );
+});
 
 const formatPo = (row: PurchaseScheduleDto) => {
   if (!row.bulkOrder?.po) return '';
@@ -198,6 +278,86 @@ const handleDeleteItem = async (row: PurchaseScheduleDto) => {
   }
 };
 
+const formatMaterialRequestPo = (row: MaterialRequestDto) => {
+  if (!row.bulkOrder?.po) return '';
+  return row.bulkOrder.poItem ? `${row.bulkOrder.po}-${row.bulkOrder.poItem}` : row.bulkOrder.po;
+};
+
+const handleAddFromMaterialRequest = () => {
+  if (!props.purchaseOrder?.id) {
+    Notifier.messageWarning('请先保存合同');
+    return;
+  }
+  showMaterialRequestSelector.value = true;
+};
+
+const loadMaterialRequestsForSelector = async () => {
+  if (!props.purchaseOrder?.id) {
+    Notifier.messageWarning('请先保存合同');
+    return;
+  }
+  try {
+    requestGrid.startLoading();
+    const rows = await purchaseOrderApi.queryAvailableMaterialRequests(props.purchaseOrder.id);
+    requestGrid.updateRows(rows || []);
+  } catch (error) {
+    console.error('加载物料需求失败:', error);
+    Notifier.messageError('加载物料需求失败');
+  } finally {
+    requestGrid.finishLoading();
+  }
+};
+
+const handleRequestRowClick = (row: MaterialRequestDto) => {
+  get(requestTable)?.toggleRowSelection(row);
+};
+
+const handleQuantityChange = (row: MaterialRequestDto) => {
+  if (!row.purchaseQuantity || row.purchaseQuantity <= 0) {
+    row.purchaseQuantity = row.pendingQty || 0;
+  }
+};
+
+const handlePriceSelect = (row: MaterialRequestDto, price: MaterialPriceDto | undefined) => {
+  row.selectedPrice = price || undefined;
+};
+
+const handleConfirmMaterialRequestSelect = async () => {
+  if (!props.purchaseOrder?.id) {
+    Notifier.messageWarning('请先保存合同');
+    return;
+  }
+
+  if (requestGrid.selection.length === 0) {
+    Notifier.messageWarning('请选择要创建的物料需求');
+    return;
+  }
+
+  if (!isValidSelection.value) {
+    Notifier.messageWarning('请确保所有物料需求都填写了数量和价格');
+    return;
+  }
+
+  try {
+    submitting.value = true;
+    const commands: CreateScheduleFromRequestCommandDto[] = requestGrid.selection.map(row => ({
+      requestId: row.id!,
+      materialPriceId: row.materialPriceId,
+      purchaseQuantity: row.purchaseQuantity,
+    }));
+    await purchaseOrderApi.createSchedulesFromRequests(props.purchaseOrder.id, commands);
+    Notifier.messageSuccess('创建成功');
+    showMaterialRequestSelector.value = false;
+    await loadItems();
+    emits('saved');
+  } catch (error) {
+    console.error('创建采购计划失败:', error);
+    Notifier.messageError('创建采购计划失败');
+  } finally {
+    submitting.value = false;
+  }
+};
+
 watch(
   () => showScheduleSelector.value,
   show => {
@@ -207,6 +367,29 @@ watch(
       scheduleGrid.clear();
     }
   },
+);
+
+watch(
+  () => showMaterialRequestSelector.value,
+  show => {
+    if (show) {
+      loadMaterialRequestsForSelector();
+    } else {
+      requestGrid.clear();
+    }
+  },
+);
+
+watch(
+  () => requestGrid.selection,
+  selection => {
+    selection.forEach(row => {
+      if (!row.purchaseQuantity) {
+        row.purchaseQuantity = row.pendingQty || 0;
+      }
+    });
+  },
+  { deep: true },
 );
 
 watch(() => props.purchaseOrder?.version, loadItems, { immediate: true });

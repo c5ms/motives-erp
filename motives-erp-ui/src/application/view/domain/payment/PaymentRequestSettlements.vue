@@ -367,17 +367,26 @@ const handleAddSettlement = () => {
   showSelectWindow.value = true;
 };
 
-const handleSelectSettlement = async (settlement: PurchaseSettlementDto | ProductionSettlementDto | null) => {
-  if (!settlement?.id) return;
+const handleSelectSettlement = async (settlements: Array<PurchaseSettlementDto | ProductionSettlementDto>) => {
+  if (!settlements?.length) {
+    Notifier.messageWarning('请至少选择一个结算单');
+    return;
+  }
 
   try {
     loading.value = true;
+    const settlementIds = settlements.map(s => s.id!);
+    
     if (props.paymentRequest?.biz === 'PURCHASE') {
-      await paymentRequestApi.addMaterialSettlement(props.paymentRequest.id!, settlement.id);
+      await paymentRequestApi.addMaterialSettlements(props.paymentRequest.id!, settlementIds);
     } else {
-      await paymentRequestApi.addProductionSettlement(props.paymentRequest.id!, settlement.id);
+      await paymentRequestApi.addProductionSettlements(props.paymentRequest.id!, settlementIds);
     }
+    
+    Notifier.messageSuccess(`已添加 ${settlements.length} 个结算单`);
     emits('changed');
+  } catch (error) {
+    Notifier.notifyError(error instanceof Error ? error.message : '添加失败');
   } finally {
     loading.value = false;
   }

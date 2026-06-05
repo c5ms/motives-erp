@@ -83,7 +83,7 @@ public class BulkBudgetMaterial extends AbstractDomainRoot {
     @Column(name = "purchase_currency", length = 20)
     private String purchaseCurrency;
 
-    // 去税金额
+    // 去税原币金额
     @Column(name = "amount_excluding_tax", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal amountExcludingTax;
 
@@ -119,11 +119,19 @@ public class BulkBudgetMaterial extends AbstractDomainRoot {
             return;
         }
 
-        // 含税金额
+        // 公式：含税金额 = 单耗 × 采购单价 ÷ 转换比率
         BigDecimal includeTax = consumption.multiply(purchasePrice).divide(conversionRate, RoundingMode.HALF_UP);
-        BigDecimal excludeTax = includeTax.divide(BigDecimal.ONE.add(taxRate.divide(BigDecimal.valueOf(100), RoundingMode.HALF_UP)), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
         setAmountIncludingTax(includeTax);
-        setAmountExcludingTax(excludeTax);
+
+        // 规则：只有采购币种是人民币才进行去税计算，其他币种不去税
+        if (Money.isRmb(purchaseCurrency)) {
+            // 公式：去税原币金额 = 含税金额 ÷ (1 + 税率)
+            BigDecimal excludeTax = includeTax.divide(BigDecimal.ONE.add(taxRate.divide(BigDecimal.valueOf(100), RoundingMode.HALF_UP)), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
+            setAmountExcludingTax(excludeTax);
+        } else {
+            // 规则：美元等其他币种发票不含税，直接使用含税金额作为去税原币金额
+            setAmountExcludingTax(includeTax);
+        }
 
         // 换算汇率后结果
         // 如果采购币种是美元，则不需要转换，直接使用原值

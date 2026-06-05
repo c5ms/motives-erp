@@ -30,6 +30,8 @@
           <el-table-column fixed label="申请编号" min-width="130" prop="no" :formatter="appGridFormatter.link(handleOpen)" />
           <el-table-column label="状态" prop="status" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.PaymentRequestStatus)" />
           <el-table-column label="业务类型" prop="biz" align="center" width="110" :formatter="appGridFormatter.dict(SysDictionary.PaymentRequestBiz)" />
+          <el-table-column label="申请人" prop="applicantName" min-width="100" />
+          <el-table-column label="申请部门" prop="applicantDeptName" min-width="120" />
           <el-table-column label="合同编号" min-width="130">
             <template #default="{ row }">
               {{ row.purchaseOrder?.no ?? row.productionContract?.no ?? '' }}

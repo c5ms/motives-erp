@@ -1,7 +1,9 @@
 package com.motiveschina.erp.application.controller;
 
+import com.motiveschina.erp.application.model.command.CreateScheduleFromRequestCommand;
 import com.motiveschina.erp.application.model.command.PurchaseOrderUpdateClauseCommand;
 import com.motiveschina.erp.application.model.dto.AvailableScheduleDto;
+import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
 import com.motiveschina.erp.application.model.dto.PurchaseOrderDto;
 import com.motiveschina.erp.application.model.dto.PurchaseOrderEntryDto;
 import com.motiveschina.erp.application.model.dto.PurchaseScheduleDto;
@@ -167,6 +169,21 @@ public class PurchaseOrderController {
             @Parameter(description = "合同ID") @RequestParam Long contractId,
             @Parameter(description = "费用ID") @RequestParam Long feeId) {
         materialPurchaseContractService.deleteContractFee(contractId, feeId);
+    }
+
+    @Operation(summary = "查询可下单的物料需求列表")
+    @GetMapping("PurchaseOrder.queryAvailableMaterialRequests")
+    public List<MaterialRequestDto> queryAvailableMaterialRequests(
+            @Parameter(description = "合同ID") @RequestParam Long contractId) {
+        return materialPurchaseContractService.queryAvailableMaterialRequests(contractId);
+    }
+
+    @Operation(summary = "从物料需求批量创建采购计划")
+    @PostMapping("PurchaseOrder.createSchedulesFromRequests")
+    public PurchaseOrderDto createSchedulesFromRequests(
+            @Parameter(description = "合同ID") @RequestParam Long contractId,
+            @Valid @RequestBody List<CreateScheduleFromRequestCommand> commands) {
+        return materialPurchaseContractService.createSchedulesFromRequests(contractId, commands);
     }
 
 }

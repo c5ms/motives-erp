@@ -44,7 +44,7 @@
                 <el-input v-if="budgetDetail.isEditing" v-model="budgetDetail.data.exchangeRate" :precision="8" class="w-full" type="number" />
                 <span v-if="!budgetDetail.isEditing">{{ budgetDetail.data.exchangeRate != null ? budgetDetail.data.exchangeRate.toFixed(2) : '-' }}</span>
               </el-form-item>
-              <el-form-item label="税率" prop="taxRate">
+              <el-form-item label="税率%" prop="taxRate">
                 <el-input v-if="budgetDetail.isEditing" v-model="budgetDetail.data.taxRate" :precision="8" class="w-full" type="number" />
                 <span v-if="!budgetDetail.isEditing">{{ budgetDetail.data.taxRate != null ? budgetDetail.data.taxRate.toFixed(2) : '-' }}</span>
               </el-form-item>

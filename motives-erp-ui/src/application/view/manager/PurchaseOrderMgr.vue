@@ -49,7 +49,11 @@
           <el-table-column label="供应商" width="130" prop="supplier.shortName" />
 
           <el-table-column label="客户" width="130" prop="customer.shortName" />
-          <el-table-column label="税率" prop="taxRate" width="70" align="center" :formatter="appGridFormatter.percent()"/>
+          <el-table-column label="税率" prop="taxRate" width="70" align="center">
+            <template #default="{ row }">
+              {{ row.taxRate != null ? row.taxRate.toFixed(2) + '%' : '-' }}
+            </template>
+          </el-table-column>
           <el-table-column label="金额" width="100" align="right">
             <template #default="{ row }">
               <span class="text-orange-600 font-bold">
