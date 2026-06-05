@@ -1,5 +1,5 @@
 <template>
-  <el-dialog v-model="visible" title="选择产线需求" width="850px" :close-on-click-modal="false" @close="handleClose">
+  <el-dialog v-model="visible" title="选择产线需求" width="1360px" :close-on-click-modal="false" @close="handleClose">
     <div v-if="entry" class="mb-3 p-3 bg-blue-50 rounded border border-blue-200">
       <div class="flex items-center gap-2 mb-2">
         <span class="text-blue-600 font-semibold">📦 当前采购条目</span>
@@ -50,7 +50,7 @@
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="进度" width="100" align="right">
+      <el-table-column label="进度" width="160" align="right">
         <template #default="{row}">
           <span class="text-gray-500">到料 {{ fmtNum(row.receivedQty ?? 0) }}</span>
           <span :class="getRequestPendingQty(row) > 0 ? 'text-orange-600 font-semibold' : 'text-green-600'"> 待{{ fmtNum(getRequestPendingQty(row)) }}</span>
@@ -61,7 +61,7 @@
           <el-input v-model.number="row.dispatchQty" type="number" :precision="2" size="small" placeholder="数量"/>
         </template>
       </el-table-column>
-      <el-table-column label="状态" width="80" align="center">
+      <el-table-column label="状态" width="150" align="center">
         <template #default="{row}">
           <span :class="getAllocationResult(row).class">{{ getAllocationResult(row).text }}</span>
         </template>

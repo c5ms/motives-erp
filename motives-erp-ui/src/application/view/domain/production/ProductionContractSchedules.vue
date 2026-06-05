@@ -15,66 +15,79 @@
     </template>
     <el-table :data="items" border empty-text="暂无合同项目" row-key="id" show-overflow-tooltip native-scrollbar>
       <el-table-column align="right" label="排产编号" prop="id" width="80" />
-      <el-table-column v-slot="{ row }" label="大货订单" min-width="260">
-        <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder" border />
+      <el-table-column label="订单编号" width="130">
+        <template #default="{ row }">
+          <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no" />
+        </template>
       </el-table-column>
-      <el-table-column v-slot="{ row }" label="款式" min-width="100">
-        <style-cell :style="row.style" border />
+      <el-table-column label="客户订单号" width="140">
+        <template #default="{ row }">
+          {{ row.bulkOrder?.po || '-' }}{{ row.bulkOrder?.poItem ? '-' + row.bulkOrder.poItem : '' }}
+        </template>
       </el-table-column>
-      <el-table-column v-slot="{ row }" label="加工工厂" min-width="170">
-        <factory-cell v-if="row.factory" :factory="row.factory" border show-region />
+      <el-table-column label="订单交期" width="100">
+        <template #default="{ row }">
+          {{ row.bulkOrder?.deliveryDate ? utils.formatter.date(row.bulkOrder.deliveryDate, SystemConsts.format_date) : '-' }}
+        </template>
       </el-table-column>
-      <el-table-column v-slot="{ row }" label="客户" min-width="150">
-        <customer-cell v-if="row.customer" :customer="row.customer" border />
+      <el-table-column label="订单颜色" prop="bulkOrder.color" width="80" />
+      <el-table-column label="订单数量" width="100" align="right">
+        <template #default="{ row }">
+          {{ utils.formatter.number(row.bulkOrder?.totalOrderQuantity || 0, { digits: 0 }) }}
+        </template>
       </el-table-column>
-      <el-table-column v-slot="{ row }" align="right" label="数量·交期" width="150">
-        <div class="rich-cell-box flex flex-col space-y-1">
-          <div class="flex justify-between gap-1">
-            <span class="text-gray-500 shrink-0">数量</span>
-            <template v-if="isEditingItems">
-              <el-input v-model.number="row.scheduleQty" type="number" />
-            </template>
-            <span v-else class="text-gray-800">{{ utils.formatter.number(row.scheduleQty, { digits: 0 }) || '-' }} 件</span>
-          </div>
-          <div class="flex justify-between gap-1">
-            <span class="text-gray-500 shrink-0">交期</span>
-            <template v-if="isEditingItems">
-              <el-date-picker v-model="row.deliveryDate" format="YYYY-MM-DD" type="date" value-format="YYYY-MM-DD" />
-            </template>
-            <span v-else>{{ row.deliveryDate ? utils.formatter.date(row.deliveryDate, SystemConsts.format_date) : '-' }}</span>
-          </div>
-        </div>
+      <el-table-column label="款号" prop="style.styleNo" width="120" />
+      <el-table-column label="季节" prop="style.styleSeason" width="80" />
+      <el-table-column label="年份" prop="style.styleYear" width="60" align="center" />
+      <el-table-column label="工厂简称" width="120">
+        <template #default="{ row }">
+          {{ row.factory?.shortName || '-' }}
+        </template>
       </el-table-column>
-      <el-table-column v-slot="{ row }" align="right" label="单价·币种" width="150">
-        <div class="rich-cell-box flex flex-col space-y-1">
-          <div class="flex justify-between gap-1">
-            <span class="text-gray-500 shrink-0">单价</span>
-            <template v-if="isEditingItems">
-              <el-input v-model.number="row.unitPrice" placeholder="待定" type="number" />
-            </template>
-            <span v-else class="text-gray-800">{{ row.unitPrice != null && row.unitPrice !== '' ? utils.formatter.money(Number(row.unitPrice), { currency: row.currency ?? props.paymentCurrency }) : '待定' }}</span>
-          </div>
-          <div class="flex justify-between gap-1">
-            <span class="text-gray-500 shrink-0">币种</span>
-            <template v-if="isEditingItems">
-              <app-dict-select v-model="row.currency" :dictionary="bizDictionary.Currency" clearable placeholder="币种" />
-            </template>
-            <span v-else>{{ row.currency ? (bizDictionary.Currency.findLabel(row.currency) ?? '-') : '-' }}</span>
-          </div>
-        </div>
+      <el-table-column label="生产地域" width="80" align="center">
+        <template #default="{ row }">
+          <app-dict-render v-if="row.factory?.region" :dictionary="SysDictionary.Region" :value="row.factory.region" />
+          <span v-else class="text-gray-400">-</span>
+        </template>
       </el-table-column>
-      <el-table-column v-slot="{ row }" label="加工费·附加费" min-width="180">
-        <div class="rich-cell-box flex flex-col space-y-0.5">
-          <div class="flex items-center gap-1">
-            <span class="text-gray-500 shrink-0">加工费</span>
-            <span class="font-bold text-orange-600">{{ utils.formatter.money(row.productionAmount ?? 0, { currency: row.currency ?? props.paymentCurrency }) }}</span>
-          </div>
-          <div class="flex items-center gap-1">
-            <span class="text-gray-500 shrink-0">附加费</span>
+      <el-table-column label="客户简称" prop="customer.shortName" width="120" />
+      <el-table-column label="客户编码" prop="customer.code" width="100" />
+      <el-table-column label="排产数量" width="120" align="right">
+        <template #default="{ row }">
+          <el-input v-if="isEditingItems" v-model.number="row.scheduleQty" type="number" size="small" />
+          <span v-else>{{ utils.formatter.number(row.scheduleQty, { digits: 0 }) || '-' }} 件</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="排产交期" width="150">
+        <template #default="{ row }">
+          <el-date-picker v-if="isEditingItems" v-model="row.deliveryDate" format="YYYY-MM-DD" type="date" value-format="YYYY-MM-DD" size="small" />
+          <span v-else>{{ row.deliveryDate ? utils.formatter.date(row.deliveryDate, SystemConsts.format_date) : '-' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="加工单价" width="120" align="right">
+        <template #default="{ row }">
+          <el-input v-if="isEditingItems" v-model.number="row.unitPrice" placeholder="待定" type="number" size="small" />
+          <span v-else class="text-orange-600">{{ row.unitPrice != null && row.unitPrice !== '' ? utils.formatter.money(Number(row.unitPrice), { currency: row.currency ?? props.paymentCurrency }) : '待定' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="结算币种" width="100" align="center">
+        <template #default="{ row }">
+          <app-dict-select v-if="isEditingItems" v-model="row.currency" :dictionary="bizDictionary.Currency" clearable placeholder="币种" size="small" />
+          <span v-else>{{ row.currency ? (bizDictionary.Currency.findLabel(row.currency) ?? '-') : '-' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="加工费金额" width="120" align="right">
+        <template #default="{ row }">
+          <span class="font-bold text-orange-600">{{ utils.formatter.money(row.productionAmount ?? 0, { currency: row.currency ?? props.paymentCurrency }) }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="附加费金额" width="140" align="right">
+        <template #default="{ row }">
+          <div class="flex items-center justify-end gap-1">
             <span class="font-bold text-orange-600">{{ utils.formatter.money(row.extraAmount ?? 0, { currency: row.currency ?? props.paymentCurrency }) }}</span>
             <el-button link :icon="List" type="primary" @click="handleShowFeesWindow(row)" />
           </div>
-        </div>
+        </template>
       </el-table-column>
       <el-table-column v-slot="{ row }" align="center" fixed="right" label="操作" width="100">
         <el-button :disabled="!permissions.delete(row)" :icon="Delete" :loading="loading.isLoading" type="danger" @click="handleDeleteItem(row)">删除</el-button>
@@ -145,11 +158,9 @@ import BizDictionary from '@/application/dictionary/BizDictionary.ts';
 import bizDictionary from '@/application/dictionary/BizDictionary.ts';
 import BulkOrderLink from '@/application/view/support/link/BulkOrderLink.vue';
 import ProductionContractFees from '@/application/view/domain/production/ProductionContractFees.vue';
-import BulkOrderCell from '@/application/view/support/cell/BulkOrderCell.vue';
-import StyleCell from '@/application/view/support/cell/StyleCell.vue';
-import FactoryCell from '@/application/view/support/cell/FactoryCell.vue';
-import CustomerCell from '@/application/view/support/cell/CustomerCell.vue';
 import AppDictSelect from '@/framework/component/AppDictSelect.vue';
+import SysDictionary from '@/application/dictionary/SysDictionary.ts';
+import AppDictRender from '@/framework/component/AppDictRender.vue';
 
 const props = defineProps<{
   contractId?: number;

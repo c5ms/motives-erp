@@ -56,6 +56,7 @@
           <el-table-column label="成分" prop="material.composition" min-width="100" show-overflow-tooltip />
           <el-table-column label="采购组" prop="purchasePosition.name" width="100" align="center" />
           <el-table-column label="采购数量" prop="purchaseQuantity" width="100" align="right" :formatter="appGridFormatter.number(2)" />
+          <el-table-column label="币种" prop="currency" width="80" align="center" :formatter="appGridFormatter.dict(BizDictionary.Currency)" />
           <el-table-column label="单价" prop="unitPrice" width="80" align="right" />
           <el-table-column label="状态" prop="status" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.PurchaseScheduleStatus)" />
           <el-table-column label="合同" min-width="200" v-slot="{ row }">

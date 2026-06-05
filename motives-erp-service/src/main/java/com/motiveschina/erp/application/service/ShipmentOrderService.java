@@ -246,6 +246,15 @@ public class ShipmentOrderService {
         AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.PROCESSING, "仅出货中可完成");
         order.complete();
 
+        // 规则：大货出货时，标记关联的走货计划为已走货
+        if (order.getGoodType() == GoodType.BULK) {
+            var bulkShipments = bulkShipmentRepository.findByShipmentOrderId(id);
+            bulkShipments.forEach(bulk -> {
+                bulk.markShipped();
+                bulkShipmentRepository.save(bulk);
+            });
+        }
+
         // 规则：生产用料出口自动创建草稿收料单
         if (order.getBusinessMode() == BusinessMode.MATERIAL_EXPORT_FOR_PRODUCTION) {
             createDraftReceiptsFromShipment(id);
@@ -269,6 +278,15 @@ public class ShipmentOrderService {
     public ShipmentOrderDto revoke(Long id) {
         var order = shipmentOrderRepository.require(id);
         AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.COMPLETED, "只有已完成可撤销");
+
+        // 规则：大货出货时，撤销关联走货计划的已走货状态
+        if (order.getGoodType() == GoodType.BULK) {
+            var bulkShipments = bulkShipmentRepository.findByShipmentOrderId(id);
+            bulkShipments.forEach(bulk -> {
+                bulk.revokeShipment();
+                bulkShipmentRepository.save(bulk);
+            });
+        }
 
         // 规则：检查关联收料单状态
         if (order.getBusinessMode() == BusinessMode.MATERIAL_EXPORT_FOR_PRODUCTION) {

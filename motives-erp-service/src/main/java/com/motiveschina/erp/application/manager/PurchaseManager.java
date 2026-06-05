@@ -353,6 +353,25 @@ public class PurchaseManager {
         }
     }
 
+    // ==================== 采购进度刷新 ====================
+
+    /**
+     * 刷新大货 BOM 的采购进度统计
+     * <p>
+     * 场景：物料需求计算完成、采购计划变更时，更新采购进度显示
+     * <br>
+     * 公式：demandQty = 物料需求条数，completedQty = 已采购条数
+     * </p>
+     */
+    public void refreshBulkBomPurchaseProgress(BulkBom bulkBom) {
+        List<MaterialRequest> requests = materialRequestRepository.findByBulkBom_Id(bulkBom.getId());
+        long demandCount = requests.size();
+        long completedCount = requests.stream().filter(MaterialRequest::getIsPurchased).count();
+        bulkBom.setDemandQty(BigDecimal.valueOf(demandCount));
+        bulkBom.setCompletedQty(BigDecimal.valueOf(completedCount));
+        bulkBomRepository.save(bulkBom);
+    }
+
     // ==================== 物料需求状态 ====================
 
     /**
@@ -417,18 +436,6 @@ public class PurchaseManager {
     }
 
     // ==================== 私有方法 ====================
-
-    /**
-     * 刷新大货 BOM 的采购进度统计
-     */
-    private void refreshBulkBomPurchaseProgress(BulkBom bulkBom) {
-        List<MaterialRequest> requests = materialRequestRepository.findByBulkBom_Id(bulkBom.getId());
-        long demandCount = requests.size();
-        long completedCount = requests.stream().filter(MaterialRequest::getIsPurchased).count();
-        bulkBom.setDemandQty(BigDecimal.valueOf(demandCount));
-        bulkBom.setCompletedQty(BigDecimal.valueOf(completedCount));
-        bulkBomRepository.save(bulkBom);
-    }
 
     /**
      * 刷新 VAS BOM 的采购进度（按需求比例分配采购数量）

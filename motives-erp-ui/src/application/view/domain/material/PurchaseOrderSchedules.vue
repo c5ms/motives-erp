@@ -37,7 +37,7 @@
     </el-table>
     <purchase-order-item-stat-line :currency="props.purchaseOrder?.currency" :items="items" />
   </app-panel>
-  <el-dialog v-model="showScheduleSelector" :close-on-click-modal="false" title="选择采购计划" width="1600px" align-center>
+  <el-dialog v-model="showScheduleSelector" :close-on-click-modal="false" title="选择采购计划" width="1360px" align-center>
     <div class="mb-4">
       <el-button :icon="Refresh" :loading="scheduleGrid.isLoading" type="primary" @click="loadSchedulesForSelector">刷新</el-button>
     </div>
@@ -78,7 +78,7 @@
     </template>
   </el-dialog>
 
-  <el-dialog v-model="showMaterialRequestSelector" :close-on-click-modal="false" title="从物料需求创建采购计划" width="1600px" align-center destroy-on-close append-to-body>
+  <el-dialog v-model="showMaterialRequestSelector" :close-on-click-modal="false" title="从物料需求创建采购计划" width="1360px" align-center destroy-on-close append-to-body>
     <div class="mb-2">
       <el-button :icon="Refresh" :loading="requestGrid.isLoading" type="primary" @click="loadMaterialRequestsForSelector">刷新</el-button>
     </div>
@@ -94,6 +94,7 @@
       <el-table-column label="订单颜色" prop="bulkOrder.color" width="80" />
       <el-table-column label="订单数量" prop="bulkOrder.totalOrderQuantity" width="90" align="right" :formatter="appGridFormatter.number(0)" />
       <el-table-column label="生产工厂" width="120" prop="factory.shortName"/>
+      <el-table-column label="物料ID" prop="material.id" width="100" show-overflow-tooltip />
       <el-table-column label="开票品名" prop="material.invoiceName" min-width="150" show-overflow-tooltip />
       <el-table-column label="物料类型" prop="material.category" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)" />
       <el-table-column label="客户指定" prop="isCustomerSpecified" width="90" align="center" :formatter="appGridFormatter.boolean('客户指定', '自主开发')" />
