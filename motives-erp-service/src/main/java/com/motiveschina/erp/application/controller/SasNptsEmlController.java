@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
+import com.motiveschina.erp.application.model.dto.AvailableEmlImgDto;
 import com.motiveschina.erp.application.model.dto.SasNptsEmlHeadDto;
 import com.motiveschina.erp.application.model.dto.SasNptsEmlImportResult;
 import com.motiveschina.erp.application.model.dto.SysFileDto;
@@ -102,5 +103,11 @@ public class SasNptsEmlController {
     @GetMapping("sasNptsEml.listSchedulesByEmlHeadId")
     public List<ProductionScheduleDto> listSchedulesByEmlHeadId(@Parameter(description = "加贸手册ID") @RequestParam Long headId) {
         return sasNptsEmlService.listSchedulesByEmlHeadId(headId);
+    }
+
+    @Operation(summary = "查询可分配的手册料件列表")
+    @GetMapping("sasNptsEml.listAvailableImgs")
+    public List<AvailableEmlImgDto> listAvailableImgs(@Parameter(description = "手册编号（可选筛选）") @RequestParam(required = false) String emlNo) {
+        return sasNptsEmlService.listAvailableImgs(emlNo);
     }
 }

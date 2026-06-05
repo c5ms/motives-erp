@@ -4,6 +4,7 @@ import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.company.Company;
+import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.*;
@@ -48,6 +49,15 @@ public class ImportOrder extends AbstractDomainRoot {
     @JoinColumn(name = "company_id", nullable = false)
     private Company company;
 
+    // 用户输入 供应商 必填 创建后不可修改
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "supplier_id", nullable = false)
+    private Supplier supplier;
+
+    // 用户输入 币种 必填 创建后不可修改
+    @Column(name = "currency", length = 10, nullable = false)
+    private String currency;
+
     // 状态机控制 只能通过方法修改
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
@@ -67,15 +77,6 @@ public class ImportOrder extends AbstractDomainRoot {
 
     @Column(name = "total_amount", precision = 20, scale = 4)
     private BigDecimal totalAmount;
-
-    @Column(name = "total_gross_weight", precision = 20, scale = 4)
-    private BigDecimal totalGrossWeight;
-
-    @Column(name = "total_net_weight", precision = 20, scale = 4)
-    private BigDecimal totalNetWeight;
-
-    @Column(name = "total_volume", precision = 20, scale = 4)
-    private BigDecimal totalVolume;
 
     // ==================== 业务方法 ====================
 
@@ -120,9 +121,6 @@ public class ImportOrder extends AbstractDomainRoot {
             this.materialCount = 0;
             this.totalImportQty = BigDecimal.ZERO;
             this.totalAmount = BigDecimal.ZERO;
-            this.totalGrossWeight = BigDecimal.ZERO;
-            this.totalNetWeight = BigDecimal.ZERO;
-            this.totalVolume = BigDecimal.ZERO;
             return;
         }
 
@@ -136,21 +134,6 @@ public class ImportOrder extends AbstractDomainRoot {
         this.totalAmount = materialImports.stream()
             .map(MaterialImport::getTotalAmount)
             .filter(amt -> amt != null)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
-        
-        this.totalGrossWeight = materialImports.stream()
-            .map(MaterialImport::getTotalGrossWeight)
-            .filter(w -> w != null)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
-        
-        this.totalNetWeight = materialImports.stream()
-            .map(MaterialImport::getTotalNetWeight)
-            .filter(w -> w != null)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
-        
-        this.totalVolume = materialImports.stream()
-            .map(MaterialImport::getTotalVolume)
-            .filter(v -> v != null)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 }

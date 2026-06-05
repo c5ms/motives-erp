@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.manager;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.NumberUtil;
+import com.motiveschina.erp.domain.shipment.imp.MaterialBonded;
 import com.motiveschina.erp.domain.shipment.singwindow.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -237,5 +238,42 @@ public class CustomsManager {
         return consumes.stream()
             .filter(c -> c != null && c.getEndprdSeqNo() != null)
             .collect(Collectors.groupingBy(SasNptsEmlConsume::getEndprdSeqNo));
+    }
+
+    /**
+     * 基于保税物料核算料件进口用量
+     * <p>
+     * 场景：ImportOrderService 新增/编辑/删除保税物料时调用
+     * <br>
+     * 流程：根据手册项号匹配料件 → 更新进口数量 → 计算剩余数量
+     * <br>
+     * 匹配规则：emlImgNo 对应 SasNptsEmlImg.gdsSeqNo
+     * </p>
+     */
+    public void applyUsageFromMaterialBonded(MaterialBonded bonded, boolean rollback) {
+        if (bonded == null) return;
+        
+        SasNptsEmlHead handbook = bonded.getEmlHead();
+        if (handbook == null) return;
+        
+        Integer emlImgNo = bonded.getEmlImgNo();
+        if (emlImgNo == null) return;
+        
+        BigDecimal bondedQty = bonded.getBondedQty();
+        if (bondedQty == null) return;
+        
+        // 匹配手册料件：emlImgNo 对应 gdsSeqNo
+        Map<Integer, SasNptsEmlImg> imgBySeqNo = indexImgByGdsSeqNo(handbook);
+        SasNptsEmlImg img = imgBySeqNo.get(emlImgNo);
+        if (img == null) return;
+        
+        // 公式：impQty = 现有 + 保税数量（回退时做减法，clamp到0）
+        BigDecimal updated = adjust(NumberUtil.nullToZero(img.getImpQty()), bondedQty, rollback, true);
+        img.setImpQty(updated);
+        
+        // 公式：theorRemainImpQty = dclQty - impQty
+        if (img.getDclQty() != null) {
+            img.setTheorRemainImpQty(NumberUtil.sub(img.getDclQty(), updated));
+        }
     }
 }

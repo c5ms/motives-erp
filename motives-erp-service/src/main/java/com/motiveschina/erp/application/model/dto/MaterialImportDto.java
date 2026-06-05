@@ -69,26 +69,11 @@ public class MaterialImportDto {
     @Schema(description = "进口数量")
     private BigDecimal importQty;
 
-    @Schema(description = "总毛重")
-    private BigDecimal totalGrossWeight;
-
-    @Schema(description = "总净重")
-    private BigDecimal totalNetWeight;
-
-    @Schema(description = "总体积")
-    private BigDecimal totalVolume;
-
-    @Schema(description = "总件数")
-    private Integer totalPackages;
-
     @Schema(description = "包装方式")
     private String packagingMethod;
 
     @Schema(description = "采购币种")
     private String purchaseCurrency;
-
-    @Schema(description = "汇率（原币→美元）")
-    private BigDecimal exchangeRate;
 
     @Schema(description = "合同单价（原币）")
     private BigDecimal contractUnitPrice;
@@ -105,14 +90,11 @@ public class MaterialImportDto {
     @Schema(description = "税金（美元）", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal tariffAmount;
 
-    @Schema(description = "HS编码")
-    private String hsCode;
+    @Schema(description = "已分配保税数量", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal assignedQty;
 
-    @Schema(description = "品牌")
-    private String brand;
-
-    @Schema(description = "国内产地")
-    private String inlandOrigin;
+    @Schema(description = "剩余可分配数量", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal remainingQty;
 
     @Schema(description = "是否入库", accessMode = Schema.AccessMode.READ_ONLY)
     private Boolean isStocked;

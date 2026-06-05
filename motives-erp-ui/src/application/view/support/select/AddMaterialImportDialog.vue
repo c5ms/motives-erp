@@ -64,58 +64,6 @@
             <span v-else class="text-gray-400">-</span>
           </template>
         </el-table-column>
-        <el-table-column label="毛重(KG)" width="80">
-          <template #default="{ row }">
-            <el-input
-              v-if="row.scheduleId && selectedIds.includes(row.scheduleId)"
-              v-model="row.totalGrossWeight"
-              type="number"
-              :disabled="!row.scheduleId || !selectedIds.includes(row.scheduleId)"
-              size="small"
-              style="width: 100%"
-            />
-            <span v-else class="text-gray-400">-</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="净重(KG)" width="80">
-          <template #default="{ row }">
-            <el-input
-              v-if="row.scheduleId && selectedIds.includes(row.scheduleId)"
-              v-model="row.totalNetWeight"
-              type="number"
-              :disabled="!row.scheduleId || !selectedIds.includes(row.scheduleId)"
-              size="small"
-              style="width: 100%"
-            />
-            <span v-else class="text-gray-400">-</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="体积(M³)" width="80">
-          <template #default="{ row }">
-            <el-input
-              v-if="row.scheduleId && selectedIds.includes(row.scheduleId)"
-              v-model="row.totalVolume"
-              type="number"
-              :disabled="!row.scheduleId || !selectedIds.includes(row.scheduleId)"
-              size="small"
-              style="width: 100%"
-            />
-            <span v-else class="text-gray-400">-</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="件数" width="80">
-          <template #default="{ row }">
-            <el-input
-              v-if="row.scheduleId && selectedIds.includes(row.scheduleId)"
-              v-model="row.totalPackages"
-              type="number"
-              :disabled="!row.scheduleId || !selectedIds.includes(row.scheduleId)"
-              size="small"
-              style="width: 100%"
-            />
-            <span v-else class="text-gray-400">-</span>
-          </template>
-        </el-table-column>
         <el-table-column label="包装方式" width="100">
           <template #default="{ row }">
             <el-input
@@ -132,61 +80,12 @@
             <span>{{ row.currency || '-' }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="汇率" width="80">
-          <template #default="{ row }">
-            <el-input
-              v-if="row.scheduleId && selectedIds.includes(row.scheduleId)"
-              v-model="row.exchangeRate"
-              type="number"
-              :disabled="!row.scheduleId || !selectedIds.includes(row.scheduleId)"
-              size="small"
-              style="width: 100%"
-            />
-            <span v-else class="text-gray-400">-</span>
-          </template>
-        </el-table-column>
         <el-table-column label="合同单价" width="100">
           <template #default="{ row }">
             <el-input
               v-if="row.scheduleId && selectedIds.includes(row.scheduleId)"
               v-model="row.contractUnitPrice"
               type="number"
-              :disabled="!row.scheduleId || !selectedIds.includes(row.scheduleId)"
-              size="small"
-              style="width: 100%"
-            />
-            <span v-else class="text-gray-400">-</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="HS编码" width="100">
-          <template #default="{ row }">
-            <el-input
-              v-if="row.scheduleId && selectedIds.includes(row.scheduleId)"
-              v-model="row.hsCode"
-              :disabled="!row.scheduleId || !selectedIds.includes(row.scheduleId)"
-              size="small"
-              style="width: 100%"
-            />
-            <span v-else class="text-gray-400">-</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="品牌" width="100">
-          <template #default="{ row }">
-            <el-input
-              v-if="row.scheduleId && selectedIds.includes(row.scheduleId)"
-              v-model="row.brand"
-              :disabled="!row.scheduleId || !selectedIds.includes(row.scheduleId)"
-              size="small"
-              style="width: 100%"
-            />
-            <span v-else class="text-gray-400">-</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="国内产地" width="100">
-          <template #default="{ row }">
-            <el-input
-              v-if="row.scheduleId && selectedIds.includes(row.scheduleId)"
-              v-model="row.inlandOrigin"
               :disabled="!row.scheduleId || !selectedIds.includes(row.scheduleId)"
               size="small"
               style="width: 100%"
@@ -327,17 +226,9 @@ const handleConfirm = () => {
   const items = selectedItems.value.map(schedule => ({
     purchaseScheduleId: schedule.scheduleId!,
     importQty: schedule.importQty ?? schedule.purchaseQuantity ?? 0,
-    totalGrossWeight: schedule.totalGrossWeight,
-    totalNetWeight: schedule.totalNetWeight,
-    totalVolume: schedule.totalVolume,
-    totalPackages: schedule.totalPackages,
     packagingMethod: schedule.packagingMethod,
     purchaseCurrency: schedule.currency || schedule.purchaseCurrency,
-    exchangeRate: schedule.exchangeRate,
     contractUnitPrice: schedule.contractUnitPrice,
-    hsCode: schedule.hsCode,
-    brand: schedule.brand,
-    inlandOrigin: schedule.inlandOrigin,
   }));
 
   emits('confirm', items);

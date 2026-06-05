@@ -1,3 +1,5 @@
+import type { ImportEntryDto } from './ImportEntryDto';
+
 export interface ImportOrderDto {
   id?: number;
   version?: number;
@@ -6,16 +8,17 @@ export interface ImportOrderDto {
   no?: string;
   companyId?: number;
   companyVo?: CompanyVo;
+  supplierId?: number;
+  supplierVo?: SupplierVo;
+  currency?: string;
   goodType?: string;
   remark?: string;
   status?: string;
   materialImports?: MaterialImportDto[];
+  importEntries?: ImportEntryDto[];
   materialCount?: number;
   totalImportQty?: number;
   totalAmount?: number;
-  totalGrossWeight?: number;
-  totalNetWeight?: number;
-  totalVolume?: number;
   $action?: any;
 }
 
@@ -38,10 +41,6 @@ export interface MaterialImportDto {
   customerVo?: CustomerVo;
   styleId?: number;
   importQty?: number;
-  totalGrossWeight?: number;
-  totalNetWeight?: number;
-  totalVolume?: number;
-  totalPackages?: number;
   packagingMethod?: string;
   purchaseCurrency?: string;
   contractUnitPrice?: number;
@@ -63,6 +62,11 @@ export interface MaterialBondedDto {
   emlImgNo?: number;
   bondedQty?: number;
   bondedAmount?: number;
+  emlNo?: string;
+  gdsNm?: string;
+  gdeCd?: string;
+  dclQty?: number;
+  impQty?: number;
 }
 
 export interface MaterialVo {

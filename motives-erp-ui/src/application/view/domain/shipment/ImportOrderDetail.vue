@@ -11,9 +11,6 @@
       <template #stats>
         <hero-stat label="状态">{{ SysDictionary.ImportOrderStatus.findLabel(detail.data?.status) }}</hero-stat>
         <hero-stat label="总金额">{{ detail.data?.totalAmount ?? 0 }} USD</hero-stat>
-        <hero-stat label="总毛重">{{ detail.data?.totalGrossWeight ?? 0 }} KG</hero-stat>
-        <hero-stat label="总净重">{{ detail.data?.totalNetWeight ?? 0 }} KG</hero-stat>
-        <hero-stat label="总体积">{{ detail.data?.totalVolume ?? 0 }} M³</hero-stat>
       </template>
     </hero-header>
 

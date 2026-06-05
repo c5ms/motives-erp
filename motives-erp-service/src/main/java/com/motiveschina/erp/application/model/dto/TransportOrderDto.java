@@ -61,6 +61,9 @@ public class TransportOrderDto {
     @Schema(description = "装货联系电话")
     private String pickupContactPhone;
 
+    @Schema(description = "通知人")
+    private String notifier;
+
     @Schema(description = "目的地地址")
     private String deliveryAddress;
 

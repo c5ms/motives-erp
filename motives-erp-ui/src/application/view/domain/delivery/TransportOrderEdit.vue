@@ -1,6 +1,8 @@
 <template>
   <app-page :is-loading="detail.isLoading" :is-ready="detail.isReady">
-    <hero-header :title="detail.data?.no">
+    <!-- HeroHeader（头部展示）-->
+    <hero-header :title="detail.data?.no ?? '运输委托单详情'">
+      <!-- meta: 重要识别信息（用 · 分隔）-->
       <template #meta>
         <div class="space-x-1">
           <span>{{ detail.data?.companyVo?.shortName ?? detail.data?.companyVo?.name ?? '-' }}</span>
@@ -8,28 +10,39 @@
           <span>{{ SysDictionary.TransportMode.findLabel(detail.data?.transportMode) }}</span>
         </div>
       </template>
+
+      <!-- stats: 关键状态/汇总（用 hero-stat）-->
       <template #stats>
         <hero-stat label="状态">
           <app-dict-render :dictionary="SysDictionary.TransportOrderStatus" :value="detail.data?.status" text />
         </hero-stat>
-        <hero-stat label="起运地">{{ detail.data?.departurePlace ?? '-' }}</hero-stat>
-        <hero-stat label="目的地">{{ detail.data?.destinationPlace ?? '-' }}</hero-stat>
+        <hero-stat label="起运地">{{ detail.data?.pickupAddress ?? '-' }}</hero-stat>
+        <hero-stat label="目的地">{{ detail.data?.deliveryAddress ?? '-' }}</hero-stat>
       </template>
     </hero-header>
 
+    <!-- 工具栏按钮：状态操作按钮 -->
     <template #buttons>
       <el-button-group>
-        <el-button :disabled="!canEdit" :icon="Edit" :loading="isEditing" type="primary" @click="startEdit">编辑</el-button>
-        <el-button v-if="isEditing" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSave">保存</el-button>
-        <el-button v-if="isEditing" :icon="Close" @click="cancelEdit">取消</el-button>
-        <el-button :disabled="!canDelete" :icon="Delete" :loading="isDeleting" type="danger" @click="handleDelete">删除</el-button>
-        <el-button :disabled="!canComplete" :icon="Check" :loading="isCompleting" type="success" @click="handleComplete">完成</el-button>
+        <el-button :disabled="!detail.data?.$action?.complete" :icon="Check" :loading="isCompleting" type="success" @click="handleComplete">完成</el-button>
+        <el-button :disabled="!detail.data?.$action?.revoke" :icon="RefreshLeft" :loading="isRevoking" type="warning" @click="handleRevoke">撤销</el-button>
+        <el-button :disabled="!detail.data?.$action?.delete" :icon="Delete" :loading="isDeleting" type="danger" @click="handleDelete">删除</el-button>
       </el-button-group>
     </template>
 
+    <!-- 内容组织 -->
     <div class="space-y-2">
+      <!-- 基本信息 Panel -->
       <app-panel title="基本信息">
-        <el-form ref="formRef" :model="detail.data" class="pr-24" label-width="8em" :disabled="!isEditing">
+        <template #buttons>
+          <el-button-group>
+            <el-button v-if="!detail.isEditing" :disabled="!detail.data?.$action?.edit" :icon="Edit" type="primary" @click="detail.startEdit()">编辑</el-button>
+            <el-button v-if="detail.isEditing" :icon="Check" :loading="detail.isWriting" type="success" @click="handleSave">保存</el-button>
+            <el-button v-if="detail.isEditing" :icon="Close" @click="handleCancelEdit">取消</el-button>
+          </el-button-group>
+        </template>
+
+        <el-form ref="formRef" :model="detail.data" class="pr-24" label-width="8em" :disabled="!detail.isEditing">
           <div class="grid grid-cols-4">
             <el-form-item label="出货账户" prop="companyId" :rules="[{ required: true, message: '出货账户必填' }]">
               <company-select v-model="detail.data!.companyId" clearable placeholder="请选择出货账户" />
@@ -47,38 +60,57 @@
         </el-form>
       </app-panel>
 
-      <app-panel title="运输信息">
-        <el-form :model="detail.data" class="pr-24" label-width="8em" :disabled="!isEditing">
+      <!-- 起运地信息 Panel -->
+      <app-panel title="起运地信息">
+        <el-form :model="detail.data" class="pr-24" label-width="8em" :disabled="!detail.isEditing">
           <div class="grid grid-cols-4">
-            <el-form-item label="起运地" prop="departurePlace" :rules="[{ required: true, message: '起运地必填' }]">
-              <el-input v-model="detail.data!.departurePlace" clearable placeholder="请输入起运地" />
+            <el-form-item label="起运地地址" prop="pickupAddress" class="col-span-2">
+              <el-input v-model="detail.data!.pickupAddress" clearable placeholder="请输入起运地地址" />
             </el-form-item>
-            <el-form-item label="目的地" prop="destinationPlace" :rules="[{ required: true, message: '目的地必填' }]">
-              <el-input v-model="detail.data!.destinationPlace" clearable placeholder="请输入目的地" />
+            <el-form-item label="装货联系人" prop="pickupContact">
+              <el-input v-model="detail.data!.pickupContact" clearable placeholder="请输入装货联系人" />
             </el-form-item>
-            <el-form-item label="起运日期" prop="departureDate">
-              <el-date-picker v-model="detail.data!.departureDate" type="date" value-format="YYYY-MM-DD" placeholder="请选择起运日期" />
-            </el-form-item>
-            <el-form-item label="到达日期" prop="arrivalDate">
-              <el-date-picker v-model="detail.data!.arrivalDate" type="date" value-format="YYYY-MM-DD" placeholder="请选择到达日期" />
-            </el-form-item>
-          </div>
-          <div class="grid grid-cols-4">
-            <el-form-item label="备注" prop="remark" class="col-span-4">
-              <el-input v-model="detail.data!.remark" type="textarea" :rows="2" placeholder="请输入备注" />
+            <el-form-item label="装货联系电话" prop="pickupContactPhone">
+              <el-input v-model="detail.data!.pickupContactPhone" clearable placeholder="请输入装货联系电话" />
             </el-form-item>
           </div>
         </el-form>
       </app-panel>
 
+      <!-- 目的地信息 Panel -->
+      <app-panel title="目的地信息">
+        <el-form :model="detail.data" class="pr-24" label-width="8em" :disabled="!detail.isEditing">
+          <div class="grid grid-cols-4">
+            <el-form-item label="目的地地址" prop="deliveryAddress" class="col-span-2">
+              <el-input v-model="detail.data!.deliveryAddress" clearable placeholder="请输入目的地地址" />
+            </el-form-item>
+            <el-form-item label="到货联系人" prop="deliveryContact">
+              <el-input v-model="detail.data!.deliveryContact" clearable placeholder="请输入到货联系人" />
+            </el-form-item>
+            <el-form-item label="到货联系电话" prop="deliveryContactPhone">
+              <el-input v-model="detail.data!.deliveryContactPhone" clearable placeholder="请输入到货联系电话" />
+            </el-form-item>
+          </div>
+          <div class="grid grid-cols-4">
+            <el-form-item label="通知人" prop="notifier">
+              <el-input v-model="detail.data!.notifier" clearable placeholder="请输入通知人" />
+            </el-form-item>
+            <el-form-item label="要求完成日期" prop="requiredCompletionDate">
+              <el-date-picker v-model="detail.data!.requiredCompletionDate" type="date" value-format="YYYY-MM-DD" placeholder="请选择要求完成日期" />
+            </el-form-item>
+          </div>
+        </el-form>
+      </app-panel>
+
+      <!-- 费用明细 -->
       <transport-order-fees v-if="detail.data?.id" :order="detail.data" @updated="load" />
     </div>
   </app-page>
 </template>
 
 <script lang="ts" setup>
-import { computed, onMounted, ref, useTemplateRef } from 'vue';
-import { Check, Close, Delete, Edit } from '@element-plus/icons-vue';
+import { onMounted, ref, useTemplateRef } from 'vue';
+import { Check, Close, Delete, Edit, RefreshLeft } from '@element-plus/icons-vue';
 import type { FormInstance } from 'element-plus';
 import AppPage from '@/framework/layout/AppPage.vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
@@ -91,7 +123,6 @@ import useDataDetail from '@/framework/util/useDataDetail.ts';
 import notifier from '@/framework/util/Notifier.ts';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import transportOrderApi from '@/application/api/transportOrderApi.ts';
-import TransportOrderService from '@/application/service/TransportOrderService.ts';
 import type { TransportOrderDto } from '@/application/model/dto/TransportOrderDto';
 import CompanySelect from '@/application/view/support/select/CompanySelect.vue';
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
@@ -103,11 +134,7 @@ const formRef = useTemplateRef<FormInstance>('formRef');
 const detail = useDataDetail<TransportOrderDto>();
 const isDeleting = ref(false);
 const isCompleting = ref(false);
-const isEditing = ref(false);
-
-const canEdit = computed(() => TransportOrderService.canEdit(detail.data!));
-const canDelete = computed(() => TransportOrderService.canDelete(detail.data!));
-const canComplete = computed(() => TransportOrderService.canComplete(detail.data!));
+const isRevoking = ref(false);
 
 const load = async () => {
   try {
@@ -119,26 +146,21 @@ const load = async () => {
   }
 };
 
-const startEdit = () => {
-  isEditing.value = true;
-};
-
-const cancelEdit = () => {
-  isEditing.value = false;
-  load();
-};
-
 const handleSave = async () => {
   await formRef.value?.validate();
   try {
     detail.startWriting();
     const saved = await transportOrderApi.save(detail.data!);
     detail.merge(saved);
-    isEditing.value = false;
+    detail.endEdit();
     notifier.messageSuccess('保存成功');
   } finally {
     detail.finishWriting();
   }
+};
+
+const handleCancelEdit = () => {
+  detail.cancelEdit();
 };
 
 const handleDelete = async () => {
@@ -162,6 +184,18 @@ const handleComplete = async () => {
     notifier.messageSuccess('运输委托单已完成');
   } finally {
     isCompleting.value = false;
+  }
+};
+
+const handleRevoke = async () => {
+  await notifier.messageConfirm('确定撤销？');
+  try {
+    isRevoking.value = true;
+    const result = await transportOrderApi.revoke(props.id);
+    detail.merge(result);
+    notifier.messageSuccess('撤销成功');
+  } finally {
+    isRevoking.value = false;
   }
 };
 

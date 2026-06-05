@@ -19,23 +19,17 @@ export interface MaterialImportDto {
   customerVo?: CustomerVo;
   styleId?: number;
   importQty?: number;
-  totalGrossWeight?: number;
-  totalNetWeight?: number;
-  totalVolume?: number;
-  totalPackages?: number;
   packagingMethod?: string;
   purchaseCurrency?: string;
-  exchangeRate?: number;
   contractUnitPrice?: number;
   customsUnitPrice?: number;
   totalAmount?: number;
   tariffRate?: number;
   tariffAmount?: number;
-  hsCode?: string;
-  brand?: string;
-  inlandOrigin?: string;
   isStocked?: boolean;
   isProfitLedgered?: boolean;
+  assignedQty?: number;
+  remainingQty?: number;
   materialBondeds?: MaterialBondedDto[];
 }
 

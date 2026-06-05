@@ -5,6 +5,14 @@ import type { MaterialBondedDto } from '@/application/model/dto/MaterialBondedDt
 import type { ImportOrderQuery } from '@/application/model/query/ImportOrderQuery';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
+interface BondedItem {
+  materialImportId: number;
+  bondedId?: number;
+  emlHeadId: number;
+  emlImgNo: number;
+  bondedQty: number;
+}
+
 const importOrderApi = {
   getById(id: number) {
     return client.get<ImportOrderDto>(`importOrder.getById?id=${id}`);
@@ -66,8 +74,8 @@ const importOrderApi = {
     return client.post<ImportOrderDto>('importOrder.addMaterialImports?importOrderId=' + importOrderId, { items });
   },
 
-  listMaterialImports(importOrderId: number) {
-    return client.get<MaterialImportDto[]>(`importOrder.listMaterialImports?importOrderId=${importOrderId}`);
+  batchSaveBondeds(importOrderId: number, items: BondedItem[]) {
+    return client.post<ImportOrderDto>('importOrder.batchSaveBondeds', { importOrderId, items });
   },
 };
 

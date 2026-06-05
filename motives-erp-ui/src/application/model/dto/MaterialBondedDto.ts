@@ -6,4 +6,7 @@ export interface MaterialBondedDto {
   emlImgNo?: number;
   bondedQty?: number;
   bondedAmount?: number;
+  emlNo?: string;
+  gdsNm?: string;
+  gdeCd?: string;
 }

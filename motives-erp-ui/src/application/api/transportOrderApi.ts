@@ -29,24 +29,28 @@ const transportOrderApi = {
     return client.post<TransportOrderDto>(`transportOrder.complete?id=${id}`);
   },
 
-  findFees(id: number) {
-    return client.get<TransportFeeDto[]>(`transportOrder.findFees?id=${id}`);
+  revoke(id: number) {
+    return client.post<TransportOrderDto>(`transportOrder.revoke?id=${id}`);
   },
 
-  saveFees(id: number, fees: TransportFeeDto[]) {
-    return client.post<TransportFeeDto[]>(`transportOrder.saveFees?id=${id}`, fees);
+  findFees(orderId: number) {
+    return client.get<TransportFeeDto[]>(`transportOrder.findFees?orderId=${orderId}`);
   },
 
-  addFee(id: number, fee: TransportFeeDto) {
-    return client.post<TransportFeeDto>(`transportOrder.addFee?id=${id}`, fee);
+  saveFees(orderId: number, fees: TransportFeeDto[]) {
+    return client.post<TransportFeeDto[]>(`transportOrder.saveFees?orderId=${orderId}`, fees);
   },
 
-  updateFee(id: number, feeId: number, fee: TransportFeeDto) {
-    return client.post<TransportFeeDto>(`transportOrder.updateFee?id=${id}&feeId=${feeId}`, fee);
+  addFee(orderId: number, fee: TransportFeeDto) {
+    return client.post<TransportFeeDto>(`transportOrder.addFee?orderId=${orderId}`, fee);
   },
 
-  removeFee(id: number, feeId: number) {
-    return client.post<void>(`transportOrder.removeFee?id=${id}&feeId=${feeId}`);
+  updateFee(orderId: number, feeId: number, fee: TransportFeeDto) {
+    return client.post<TransportFeeDto>(`transportOrder.updateFee?orderId=${orderId}&feeId=${feeId}`, fee);
+  },
+
+  removeFee(orderId: number, feeId: number) {
+    return client.post<void>(`transportOrder.removeFee?orderId=${orderId}&feeId=${feeId}`);
   },
 };
 

@@ -67,6 +67,10 @@ public class TransportOrder extends AbstractDomainRoot {
     @Column(name = "pickup_contact_phone", length = 50)
     private String pickupContactPhone;
 
+    // 通知人
+    @Column(name = "notifier", length = 100)
+    private String notifier;
+
     // 目的地地址
     @Column(name = "delivery_address", length = 500)
     private String deliveryAddress;

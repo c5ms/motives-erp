@@ -44,18 +44,11 @@ public class MaterialBonded extends AbstractDomainRoot {
     @Column(name = "bonded_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE, nullable = false)
     private BigDecimal bondedQty;
 
-    // 计算 保税金额
-    @Column(name = "bonded_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal bondedAmount;
-
     // ==================== 数据整理 ====================
 
-    // 公式：保税金额 = 合同单价 × 保税数量
     @PrePersist
     @PreUpdate
     public void tidy() {
-        if (bondedQty != null && materialImport != null && materialImport.getContractUnitPrice() != null) {
-            bondedAmount = materialImport.getContractUnitPrice().multiply(bondedQty);
-        }
+        // 预留：后续可能有其他数据整理逻辑
     }
 }

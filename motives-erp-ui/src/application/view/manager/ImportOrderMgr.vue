@@ -1,97 +1,112 @@
 <template>
   <app-page v-show="!id">
-    <app-grid-view :grid="requestGrid" pagination query-form-label-width="6em" show-query-form @query="queryRequest">
+    <app-grid-view :grid="grid" pagination query-form-label-width="6em" show-query-form @query="query">
       <template #form>
         <app-grid-param label="进口单号">
-          <el-input v-model="requestGridParams.query.no" clearable placeholder="进口单号" />
-        </app-grid-param>
-        <app-grid-param label="货物类型">
-          <app-dict-select v-model="requestGridParams.query.goodType" :dictionary="SysDictionary.GoodType" clearable placeholder="全部" />
+          <el-input v-model="params.query.no" clearable placeholder="进口单号" />
         </app-grid-param>
         <app-grid-param label="状态">
-          <app-dict-select v-model="requestGridParams.query.status" :dictionary="SysDictionary.ImportOrderStatus" clearable placeholder="全部" />
+          <app-dict-select v-model="params.query.status" :dictionary="SysDictionary.ImportOrderStatus" clearable placeholder="全部" />
         </app-grid-param>
-        <app-grid-param label="创建日期" label-width="5em">
-          <el-date-picker
-            v-model="createDateRange"
-            end-placeholder="结束日期"
-            range-separator="至"
-            start-placeholder="开始日期"
-            type="daterange"
-            value-format="YYYY-MM-DD"
-            single-panel
-            @change="handleCreateDateRangeChange"
-          />
+        <app-grid-param label="货物类型">
+          <app-dict-select v-model="params.query.goodType" :dictionary="SysDictionary.GoodType" clearable placeholder="全部" />
         </app-grid-param>
-      </template>
-
-      <template #title>
-        <el-button :icon="Plus" type="primary" @click="handleCreate">新建</el-button>
       </template>
 
       <template #buttons>
-        <el-button :icon="Search" type="primary" @click="queryRequest()">查询</el-button>
-        <el-button :icon="RefreshLeft" type="primary" @click="queryRequest(true)">重置</el-button>
+        <el-button :icon="Search" type="primary" @click="query()">查询</el-button>
+        <el-button :icon="RefreshLeft" type="primary" @click="query(true)">重置</el-button>
+        <el-button :icon="Plus" type="success" @click="handleCreate">新建进口单</el-button>
       </template>
 
       <template #data>
-        <el-table :data="requestGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip @selection-change="(rows: ImportOrderDto[]) => requestGrid.select(rows)">
-          <el-table-column type="selection" width="55" align="center" />
-          <el-table-column label="进口单号" prop="no" width="150" fixed="left" :formatter="appGridFormatter.link(handleOpenDetail)" />
-          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.ImportOrderStatus)" />
-          <el-table-column label="货物类型" prop="goodType" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.GoodType)" />
-          <el-table-column label="物料数" prop="materialCount" width="80" align="center" :formatter="appGridFormatter.onEmpty('-')" />
-          <el-table-column label="总进口数量" prop="totalImportQty" width="100" align="right" :formatter="appGridFormatter.number(0)" />
-          <el-table-column label="总金额" prop="totalAmount" width="120" align="right" :formatter="appGridFormatter.number(2)" />
-          <el-table-column label="总毛重" prop="totalGrossWeight" width="100" align="right" :formatter="appGridFormatter.number(2)" />
-          <el-table-column label="总净重" prop="totalNetWeight" width="100" align="right" :formatter="appGridFormatter.number(2)" />
-          <el-table-column label="备注" prop="remark" min-width="150" :formatter="appGridFormatter.onEmpty('-')" />
-          <el-table-column label="创建时间" prop="createAt" width="180" :formatter="appGridFormatter.date(SystemConsts.format_datetime)" />
-          <el-table-column label="操作" width="200" align="center" fixed="right">
-            <template #default="{ row }">
-              <el-button-group>
-                <el-button :disabled="!row.$action?.submit" link type="primary" @click="handleSubmit(row)">提交</el-button>
-                <el-button :disabled="!row.$action?.complete" link type="primary" @click="handleComplete(row)">完成</el-button>
-                <el-button :disabled="!row.$action?.revoke" link type="warning" @click="handleRevoke(row)">撤销</el-button>
-                <el-button :disabled="!row.$action?.delete" link type="danger" @click="handleDelete(row)">删除</el-button>
-              </el-button-group>
-            </template>
-          </el-table-column>
+        <el-table :data="grid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
+          <el-table-column label="进口单号" prop="no" width="140" fixed="left" :formatter="appGridFormatter.link(handleOpenDetail)" />
+          <el-table-column label="状态" prop="status" width="85" align="center" :formatter="appGridFormatter.dict(SysDictionary.ImportOrderStatus)" />
+          <el-table-column label="货物类型" prop="goodType" width="85" align="center" :formatter="appGridFormatter.dict(SysDictionary.GoodType)" />
+          <el-table-column label="往来账户" prop="companyVo.shortName" width="120" :formatter="appGridFormatter.onEmpty('-')" />
+          <el-table-column label="供应商" prop="supplierVo.shortName" width="120" :formatter="appGridFormatter.onEmpty('-')" />
+          <el-table-column label="币种" prop="currency" width="80" align="center" />
+          <el-table-column label="物料明细数" prop="materialCount" width="85" align="right" :formatter="appGridFormatter.onEmpty('-')" />
+          <el-table-column label="总数量" prop="totalImportQty" width="100" align="right" :formatter="appGridFormatter.number(2)" />
+          <el-table-column label="总货值" prop="totalAmount" width="110" align="right" :formatter="appGridFormatter.number(2)" />
+          <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
+          <el-table-column label="备注" prop="remark" min-width="90" show-overflow-tooltip />
         </el-table>
       </template>
     </app-grid-view>
-
-    <app-editor-window :editor="creator" title="创建进口单" width="600px">
-      <app-editor-view :editor="creator" show-logs @save="save">
-        <el-form ref="formRef" :model="creator.data" label-width="8em" @submit.prevent>
-          <div class="p-6 space-y-4">
-            <el-form-item :rules="[{ required: true, message: '往来账户必填' }]" label="往来账户" prop="companyId">
-              <company-select v-model="creator.data.companyId" placeholder="请选择往来帐户" />
-            </el-form-item>
-            <el-form-item label="备注" prop="remark">
-              <el-input v-model="creator.data.remark" type="textarea" :rows="3" maxlength="500" show-word-limit placeholder="请输入备注" />
-            </el-form-item>
-          </div>
-          <div class="text-center">
-            <el-button :loading="creator.isLoading" type="primary" @click="save">保存并进入编辑</el-button>
-          </div>
-        </el-form>
-      </app-editor-view>
-    </app-editor-window>
   </app-page>
 
-  <import-order-detail v-if="!!id" :id="id" @deleted="backToList()" />
+  <import-order-edit v-if="!!id" :id="id" @deleted="backToList()" />
+
+  <app-editor-window :editor="importOrderCreator"   title="新建进口单"   width="500px"  height="400px"  destroy-on-close  >
+    <app-editor-view :editor="importOrderCreator" @save="saveImportOrder">
+      <el-form  ref="createForm"  :model="importOrderCreator.data" label-width="8em" class="pr-12 pt-6"  @submit.prevent  >
+        <el-form-item label="往来账户" required>
+          <company-select  v-model="importOrderCreator.data.companyId"  placeholder="请选择往来账户（必填）" />
+          <div class="text-xs text-red-500 mt-1">* 往来账户为必填项，创建后不可修改</div>
+        </el-form-item>
+
+        <el-form-item label="供应商" required>
+          <supplier-select-v2
+            v-model="importOrderCreator.data.supplierId"
+            placeholder="请选择供应商（必填）"
+          />
+          <div class="text-xs text-red-500 mt-1">* 供应商为必填项，创建后不可修改</div>
+        </el-form-item>
+
+        <el-form-item label="币种" required>
+          <el-select
+            v-model="importOrderCreator.data.currency"
+            placeholder="请选择币种（必填）"
+          >
+            <el-option label="USD（美元）" value="USD" />
+            <el-option label="EUR（欧元）" value="EUR" />
+            <el-option label="GBP（英镑）" value="GBP" />
+            <el-option label="JPY（日元）" value="JPY" />
+            <el-option label="CNY（人民币）" value="CNY" />
+          </el-select>
+          <div class="text-xs text-red-500 mt-1">* 币种为必填项，创建后不可修改</div>
+        </el-form-item>
+
+        <el-form-item label="货物类型">
+          <app-tag type="primary" size="small">物料</app-tag>
+          <div class="text-xs text-gray-500 mt-1">进口单仅支持物料类型</div>
+        </el-form-item>
+
+        <el-form-item label="备注">
+          <el-input
+            v-model.trim="importOrderCreator.data.remark"
+            maxlength="200"
+            placeholder="备注信息（可选）"
+            show-word-limit
+          />
+        </el-form-item>
+
+        <div class="flex justify-end gap-2 mt-4">
+          <el-button @click="importOrderCreator.close()">取消</el-button>
+          <el-button
+            :disabled="!importOrderCreator.data.companyId || !importOrderCreator.data.supplierId || !importOrderCreator.data.currency"
+            :loading="importOrderCreator.isLoading"
+            :icon="Check"
+            type="primary"
+            @click="saveImportOrder"
+          >
+            创建
+          </el-button>
+        </div>
+      </el-form>
+    </app-editor-view>
+  </app-editor-window>
 </template>
 
 <script lang="ts" setup>
-import { onMounted, ref, useTemplateRef } from 'vue';
-import type { FormInstance } from 'element-plus';
-import { Plus, RefreshLeft, Search } from '@element-plus/icons-vue';
+import { onMounted } from 'vue';
+import { Check, Plus, RefreshLeft, Search } from '@element-plus/icons-vue';
 import importOrderApi from '@/application/api/importOrderApi.ts';
 import type { ImportOrderDto } from '@/application/model/dto/ImportOrderDto';
 import type { ImportOrderQuery } from '@/application/model/query/ImportOrderQuery';
 import useDataGrid from '@/framework/util/useDataGrid.ts';
-import useDataEditor from '@/framework/util/useDataEditor.ts';
 import AppGridView from '@/framework/component/AppGridView.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import AppGridParam from '@/framework/component/AppGridParam.vue';
@@ -100,42 +115,29 @@ import useDataGridParams from '@/framework/util/useDataGridParams.ts';
 import { SystemConsts } from '@/application/common/SystemConsts';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import AppDictSelect from '@/framework/component/AppDictSelect.vue';
-import AppEditorWindow from '@/framework/component/AppEditorWindow.vue';
-import AppEditorView from '@/framework/component/AppEditorView.vue';
+import ImportOrderEdit from '@/application/view/domain/delivery/ImportOrderEdit.vue';
 import { useOpenById } from '@/framework/util/useOpenById.ts';
 import notifier from '@/framework/util/Notifier.ts';
-import ImportOrderDetail from '@/application/view/domain/shipment/ImportOrderDetail.vue';
+import useDataEditor from '@/framework/util/useDataEditor.ts';
 import CompanySelect from '@/application/view/support/select/CompanySelect.vue';
+import SupplierSelectV2 from '@/application/view/support/select/SupplierSelectV2.vue';
+import AppEditorWindow from '@/framework/component/AppEditorWindow.vue';
+import AppEditorView from '@/framework/component/AppEditorView.vue';
+import AppTag from '@/framework/component/AppTag.vue';
 
-const formRef = useTemplateRef<FormInstance>('formRef');
-const requestGrid = useDataGrid<ImportOrderDto>();
-const requestGridParams = useDataGridParams<ImportOrderQuery>({});
-const creator = useDataEditor<ImportOrderDto>();
+const grid = useDataGrid<ImportOrderDto>();
+const params = useDataGridParams<ImportOrderQuery>({});
 const { id, backToList, openById, onBackToList } = useOpenById();
+const importOrderCreator = useDataEditor<ImportOrderDto>();
 
-const createDateRange = ref<[string, string] | null>(null);
-
-const handleCreateDateRangeChange = (val: [string, string] | null) => {
-  if (val) {
-    requestGridParams.query.createDateFrom = val[0];
-    requestGridParams.query.createDateTo = val[1];
-  } else {
-    requestGridParams.query.createDateFrom = undefined;
-    requestGridParams.query.createDateTo = undefined;
-  }
-};
-
-const queryRequest = async (reset: boolean = false) => {
+const query = async (reset: boolean = false) => {
   try {
-    if (reset) {
-      requestGridParams.reset();
-      createDateRange.value = null;
-    }
-    requestGrid.startLoading();
-    const result = await importOrderApi.query(requestGridParams.query, requestGrid.page);
-    requestGrid.updatePage(result);
+    reset && params.reset();
+    grid.startLoading();
+    const result = await importOrderApi.query(params.query, grid.page);
+    grid.updatePage(result);
   } finally {
-    requestGrid.finishLoading();
+    grid.finishLoading();
   }
 };
 
@@ -144,78 +146,23 @@ function handleOpenDetail(row: ImportOrderDto) {
 }
 
 function handleCreate() {
-  creator.edit({
-    companyId: undefined,
-    remark: undefined,
-  });
+  importOrderCreator.edit({ goodType: 'MATERIAL' });
 }
 
-async function save() {
-  await formRef.value?.validate();
+async function saveImportOrder() {
   try {
-    creator.startWriting();
-    const saved = await importOrderApi.create(creator.data);
-    creator.close();
-    openById(saved.id!);
-    await queryRequest();
-    notifier.messageSuccess('进口单已创建');
+    importOrderCreator.startWriting();
+    const result = await importOrderApi.create(importOrderCreator.data);
+    importOrderCreator.close();
+    notifier.messageSuccess('创建成功');
+    if (result?.id) openById(result.id);
+  } catch (e) {
+    importOrderCreator.addError(e as Error);
   } finally {
-    creator.finishWriting();
+    importOrderCreator.finishWriting();
   }
 }
 
-async function handleSubmit(row: ImportOrderDto) {
-  try {
-    await notifier.messageConfirm('确定要提交该进口单吗？');
-    await importOrderApi.submit(row.id!);
-    notifier.messageSuccess('提交成功');
-    await queryRequest();
-  } catch (e) {
-    if (e !== 'cancel') {
-      notifier.messageError((e as Error).message || '提交失败');
-    }
-  }
-}
-
-async function handleComplete(row: ImportOrderDto) {
-  try {
-    await notifier.messageConfirm('确定要完成该进口单吗？');
-    await importOrderApi.complete(row.id!);
-    notifier.messageSuccess('完成成功');
-    await queryRequest();
-  } catch (e) {
-    if (e !== 'cancel') {
-      notifier.messageError((e as Error).message || '完成失败');
-    }
-  }
-}
-
-async function handleRevoke(row: ImportOrderDto) {
-  try {
-    await notifier.messageConfirm('确定要撤销该进口单吗？');
-    await importOrderApi.revoke(row.id!);
-    notifier.messageSuccess('撤销成功');
-    await queryRequest();
-  } catch (e) {
-    if (e !== 'cancel') {
-      notifier.messageError((e as Error).message || '撤销失败');
-    }
-  }
-}
-
-async function handleDelete(row: ImportOrderDto) {
-  try {
-    await notifier.messageConfirm('确定要删除该进口单吗？');
-    await importOrderApi.delete(row.id!);
-    notifier.messageSuccess('删除成功');
-    await queryRequest();
-  } catch (e) {
-    if (e !== 'cancel') {
-      notifier.messageError((e as Error).message || '删除失败');
-    }
-  }
-}
-
-onBackToList(() => queryRequest());
-onMounted(queryRequest);
+onBackToList(() => query());
+onMounted(query);
 </script>

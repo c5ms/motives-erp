@@ -20,7 +20,4 @@ public class MaterialBondedVo {
 
     @Schema(description = "保税数量")
     private BigDecimal bondedQty;
-
-    @Schema(description = "保税金额")
-    private BigDecimal bondedAmount;
 }

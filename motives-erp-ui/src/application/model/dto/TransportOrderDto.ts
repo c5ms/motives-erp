@@ -14,10 +14,22 @@ export interface TransportOrderDto {
   customerVo?: Partial<CustomerDto>;
   transportMode?: string;
   status?: string;
-  departurePlace?: string;
-  destinationPlace?: string;
-  departureDate?: string;
-  arrivalDate?: string;
+  pickupAddress?: string;
+  pickupContact?: string;
+  pickupContactPhone?: string;
+  notifier?: string;
+  deliveryAddress?: string;
+  deliveryContact?: string;
+  deliveryContactPhone?: string;
+  requiredCompletionDate?: string;
+  goodsDescription?: string;
+  quantity?: number;
+  grossWeight?: number;
+  volume?: number;
+  goodsValue?: number;
+  goodsValueCurrency?: string;
+  transportReason?: string;
+  feeBearer?: string;
   remark?: string;
   fees?: Array<TransportFeeDto>;
   $action?: {

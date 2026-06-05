@@ -27,6 +27,24 @@ public class MaterialBondedDto {
     @Schema(description = "保税数量")
     private BigDecimal bondedQty;
 
-    @Schema(description = "保税金额", accessMode = Schema.AccessMode.READ_ONLY)
-    private BigDecimal bondedAmount;
+    @Schema(description = "手册编号", accessMode = Schema.AccessMode.READ_ONLY)
+    private String emlNo;
+
+    @Schema(description = "料件名称", accessMode = Schema.AccessMode.READ_ONLY)
+    private String gdsNm;
+
+    @Schema(description = "商品编码", accessMode = Schema.AccessMode.READ_ONLY)
+    private String gdeCd;
+
+    @Schema(description = "申报数量", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal dclQty;
+
+    @Schema(description = "已进口数量", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal impQty;
+
+    @Schema(description = "已出口数量", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal expConsumeQty;
+
+    @Schema(description = "可进口数量", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal theorRemainImpQty;
 }

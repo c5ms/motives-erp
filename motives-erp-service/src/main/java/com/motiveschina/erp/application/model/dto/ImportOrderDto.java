@@ -2,7 +2,6 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
-import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.shipment.imp.ImportOrderStatus;
@@ -37,6 +36,15 @@ public class ImportOrderDto {
     @Schema(description = "往来账户信息", accessMode = Schema.AccessMode.READ_ONLY)
     private CompanyVo companyVo;
 
+    @Schema(description = "供应商")
+    private Long supplierId;
+
+    @Schema(description = "供应商信息", accessMode = Schema.AccessMode.READ_ONLY)
+    private SupplierVo supplierVo;
+
+    @Schema(description = "币种")
+    private String currency;
+
     @Schema(description = "货物类型")
     private GoodType goodType;
 
@@ -49,6 +57,9 @@ public class ImportOrderDto {
     @Schema(description = "物料进口明细列表", accessMode = Schema.AccessMode.READ_ONLY)
     private List<MaterialImportDto> materialImports;
 
+    @Schema(description = "进口申报条目列表", accessMode = Schema.AccessMode.READ_ONLY)
+    private List<ImportEntryDto> importEntries;
+
     @Schema(description = "物料数", accessMode = Schema.AccessMode.READ_ONLY)
     private Integer materialCount;
 
@@ -57,12 +68,6 @@ public class ImportOrderDto {
 
     @Schema(description = "总金额", accessMode = Schema.AccessMode.READ_ONLY)
     private Double totalAmount;
-
-    @Schema(description = "总毛重", accessMode = Schema.AccessMode.READ_ONLY)
-    private Double totalGrossWeight;
-
-    @Schema(description = "总净重", accessMode = Schema.AccessMode.READ_ONLY)
-    private Double totalNetWeight;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY, value = "$action")
     @Schema(description = "操作权限", accessMode = Schema.AccessMode.READ_ONLY)

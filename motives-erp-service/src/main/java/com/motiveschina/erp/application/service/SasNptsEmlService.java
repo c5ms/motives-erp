@@ -5,6 +5,7 @@ import com.motiveschina.erp.application.converter.ProductionScheduleConverter;
 import com.motiveschina.erp.application.converter.SasNptsEmlConverter;
 import com.motiveschina.erp.application.converter.SysFileConverter;
 import com.motiveschina.erp.application.manager.CustomsManager;
+import com.motiveschina.erp.application.model.dto.AvailableEmlImgDto;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.dto.SasNptsEmlHeadDto;
 import com.motiveschina.erp.application.model.dto.SasNptsEmlImportResult;
@@ -222,6 +223,36 @@ public class SasNptsEmlService {
         return productionScheduleRepository.findByEmlHeadId(emlHeadId)
             .stream()
             .map(productionScheduleConverter::toDto)
+            .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<AvailableEmlImgDto> listAvailableImgs(String emlNo) {
+        List<SasNptsEmlHead> heads;
+        if (StringUtils.isNotBlank(emlNo)) {
+            var head = sasNptsEmlHeadRepository.findByEmlNoWithImgs(emlNo.trim());
+            heads = head != null && head.getStatus() == SasNptsEmlHeadStatus.EFFECTIVE ? List.of(head) : List.of();
+        } else {
+            heads = sasNptsEmlHeadRepository.findByStatusWithImgs(SasNptsEmlHeadStatus.EFFECTIVE);
+        }
+        return heads.stream()
+            .flatMap(head -> {
+                if (head.getSasNptsEmlImgs() == null) return java.util.stream.Stream.empty();
+                return head.getSasNptsEmlImgs().stream()
+                    .map(img -> {
+                        var dto = new AvailableEmlImgDto();
+                        dto.setEmlHeadId(head.getId());
+                        dto.setEmlNo(head.getEmlNo());
+                        dto.setBizopEtpsNm(head.getBizopEtpsNm());
+                        dto.setGdsSeqNo(img.getGdsSeqNo());
+                        dto.setGdsMtno(img.getGdsMtno());
+                        dto.setGdeCd(img.getGdeCd());
+                        dto.setGdsNm(img.getGdsNm());
+                        dto.setDclQty(img.getDclQty());
+                        dto.setImpQty(img.getImpQty());
+                        return dto;
+                    });
+            })
             .toList();
     }
 

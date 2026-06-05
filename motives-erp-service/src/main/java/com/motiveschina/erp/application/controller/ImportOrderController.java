@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.command.AddMaterialImportCommand;
+import com.motiveschina.erp.application.model.command.BatchSaveBondedsCommand;
 import com.motiveschina.erp.application.model.dto.ImportOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialBondedDto;
 import com.motiveschina.erp.application.model.dto.MaterialImportDto;
@@ -122,6 +123,12 @@ public class ImportOrderController {
                                      @Parameter(description = "物料进口ID") @RequestParam Long materialImportId,
                                      @Parameter(description = "保税物料ID") @RequestParam Long bondedId) {
         importOrderService.deleteMaterialBonded(importOrderId, materialImportId, bondedId);
+    }
+
+    @Operation(summary = "批量保存保税物料分配")
+    @PostMapping("importOrder.batchSaveBondeds")
+    public ImportOrderDto batchSaveBondeds(@RequestBody BatchSaveBondedsCommand command) {
+        return importOrderService.batchSaveBondeds(command);
     }
 
     @Operation(summary = "批量新增物料进口明细")

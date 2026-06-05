@@ -91,22 +91,6 @@ public class MaterialImport extends AbstractDomainRoot {
     @Column(name = "import_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE, nullable = false)
     private BigDecimal importQty;
 
-    // 用户输入 总毛重 海关必填
-    @Column(name = "total_gross_weight", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal totalGrossWeight;
-
-    // 用户输入 总净重 海关必填
-    @Column(name = "total_net_weight", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal totalNetWeight;
-
-    // 用户输入 总体积 可选
-    @Column(name = "total_volume", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal totalVolume;
-
-    // 用户输入 总件数 可选
-    @Column(name = "total_packages")
-    private Integer totalPackages;
-
     // 用户输入 包装方式 可选
     @Column(name = "packaging_method", length = 200)
     private String packagingMethod;
@@ -128,20 +112,6 @@ public class MaterialImport extends AbstractDomainRoot {
     // 计算 总金额（美元）
     @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalAmount;
-
-    // ==================== 报关信息 ====================
-
-    // 用户输入 HS编码
-    @Column(name = "hs_code", length = 50)
-    private String hsCode;
-
-    // 用户输入 品牌
-    @Column(name = "brand", length = 100)
-    private String brand;
-
-    // 用户输入 国内产地
-    @Column(name = "inland_origin", length = 100)
-    private String inlandOrigin;
 
     // ==================== 状态控制 ====================
 
@@ -176,17 +146,5 @@ public class MaterialImport extends AbstractDomainRoot {
         }
     }
 
-    // ==================== 业务方法 ====================
 
-    public boolean canProfit() {
-        return !Boolean.TRUE.equals(isProfitLedgered);
-    }
-
-    public void markProfitLedgered() {
-        this.isProfitLedgered = true;
-    }
-
-    public void clearProfitLedgered() {
-        this.isProfitLedgered = false;
-    }
 }
