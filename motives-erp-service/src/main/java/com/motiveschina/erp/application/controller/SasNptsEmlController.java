@@ -107,7 +107,10 @@ public class SasNptsEmlController {
 
     @Operation(summary = "查询可分配的手册料件列表")
     @GetMapping("sasNptsEml.listAvailableImgs")
-    public List<AvailableEmlImgDto> listAvailableImgs(@Parameter(description = "手册编号（可选筛选）") @RequestParam(required = false) String emlNo) {
-        return sasNptsEmlService.listAvailableImgs(emlNo);
+    public List<AvailableEmlImgDto> listAvailableImgs(
+        @Parameter(description = "搜索文本（手册编号/商品名称/商品编码/规格型号）") 
+        @RequestParam(required = false) String searchText
+    ) {
+        return sasNptsEmlService.listAvailableImgs(searchText);
     }
 }

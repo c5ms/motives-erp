@@ -35,4 +35,13 @@ public class AvailableEmlImgDto {
 
     @Schema(description = "已进口数量")
     private BigDecimal impQty;
+
+    @Schema(description = "已出口数量")
+    private BigDecimal expConsumeQty;
+
+    @Schema(description = "可进口数量")
+    private BigDecimal theorRemainImpQty;
+
+    @Schema(description = "规格型号")
+    private String endprdGdsSpcfModelDesc;
 }

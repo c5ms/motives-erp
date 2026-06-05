@@ -318,6 +318,13 @@ function getAvailableQtyClass(bonded: MaterialBondedDto): string {
   if (available === 0) return 'text-gray-400';
   return 'text-red-600 font-semibold';
 }
+
+function getAvailableImportQtyClass(row: AvailableEmlImgDto): string {
+  const available = row.theorRemainImpQty ?? 0;
+  if (available < 0) return 'text-red-600 font-bold';
+  if (available > 0) return 'text-green-600 font-semibold';
+  return 'text-gray-400';
+}
 </script>
 
 <template>
@@ -381,7 +388,7 @@ function getAvailableQtyClass(bonded: MaterialBondedDto): string {
                      <span class="text-xs font-semibold">{{ bonded.gdeCd ?? '-' }}</span>
                    </template>
                  </el-table-column>
-                 <el-table-column label="申报数量" width="90" align="right">
+                 <el-table-column label="备案数量" width="90" align="right">
                    <template #default="{ row: bonded }">
                      <span>{{ bonded.dclQty ?? '-' }}</span>
                    </template>
@@ -487,7 +494,7 @@ function getAvailableQtyClass(bonded: MaterialBondedDto): string {
       <material-import-edit v-if="showMaterialImportDialog" :dto="currentMaterialImport" @save="handleSaveMaterialImport" @cancel="showMaterialImportDialog = false" />
     </el-dialog>
 
-    <el-dialog v-model="showMaterialBondedDialog" title="分配保税物料" width="1080px" destroy-on-close>
+    <el-dialog v-model="showMaterialBondedDialog" title="分配保税物料" width="1280px" destroy-on-close>
       <div v-if="showMaterialBondedDialog">
         <div class="bg-blue-50 border border-blue-200 rounded px-4 py-3 mb-4">
           <div class="flex justify-between items-center">
@@ -534,26 +541,17 @@ function getAvailableQtyClass(bonded: MaterialBondedDto): string {
           <el-table-column label="商品序号" prop="gdsSeqNo" width="60" align="center" />
           <el-table-column label="商品名称" prop="gdsNm" width="150" show-overflow-tooltip />
           <el-table-column label="商品编码" prop="gdeCd" width="100" show-overflow-tooltip />
-          <el-table-column label="备案数量" prop="dclQty" width="90" align="right">
+          <el-table-column label="规格型号" prop="endprdGdsSpcfModelDesc" width="180" show-overflow-tooltip />
+          <el-table-column label="备案数量" prop="dclQty" width="100" align="right">
             <template #default="{ row }">{{ utils.formatter.number(row.dclQty, { digits: 2 }) ?? '-' }}</template>
           </el-table-column>
-          <el-table-column label="已使用" prop="impQty" width="80" align="right">
+<el-table-column label="已进口数量" prop="impQty" width="100" align="right">
             <template #default="{ row }">{{ utils.formatter.number(row.impQty, { digits: 2 }) ?? '0' }}</template>
           </el-table-column>
-          <el-table-column label="可用数量" width="80" align="right">
+          <el-table-column label="可进口数量" width="100" align="right">
             <template #default="{ row }">
-              <span :class="(row.dclQty || 0) - (row.impQty || 0) > 0 ? 'text-green-600 font-semibold' : 'text-gray-500'">
-                {{ utils.formatter.number((row.dclQty || 0) - (row.impQty || 0), { digits: 2 }) }}
-              </span>
-            </template>
-          </el-table-column>
-          <el-table-column label="已进口" prop="impQty" width="80" align="right">
-            <template #default="{ row }">{{ utils.formatter.number(row.impQty, { digits: 2 }) ?? '0' }}</template>
-          </el-table-column>
-          <el-table-column label="可分配" width="80" align="right">
-            <template #default="{ row }">
-              <span :class="(row.dclQty || 0) - (row.impQty || 0) > 0 ? 'text-green-600 font-semibold' : 'text-gray-400'">
-                {{ utils.formatter.number((row.dclQty || 0) - (row.impQty || 0), { digits: 2 }) }}
+              <span :class="getAvailableImportQtyClass(row)">
+                {{ utils.formatter.number(row.theorRemainImpQty, { digits: 2 }) ?? '0' }}
               </span>
             </template>
           </el-table-column>
