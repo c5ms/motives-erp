@@ -96,6 +96,9 @@ public class MaterialRequestDto {
     @Schema(description = "用途")
     private String purpose;
 
+    @Schema(description = "大货单耗")
+    private BigDecimal productionConsumption;
+
     @Schema(description = "工厂", accessMode = Schema.AccessMode.READ_ONLY)
     private FactoryVo factory;
 

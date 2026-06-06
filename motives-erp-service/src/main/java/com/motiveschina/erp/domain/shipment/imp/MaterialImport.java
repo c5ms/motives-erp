@@ -97,19 +97,19 @@ public class MaterialImport extends AbstractDomainRoot {
 
     // ==================== 价格计算 ====================
 
-    // 用户输入 采购币种（固定为USD美元）
+    // 继承采购排产的币种（原币种，可能是USD/EUR/HKD等）
     @Column(name = "purchase_currency", length = 20)
     private String purchaseCurrency;
 
-    // 用户输入 合同单价（美元）报关依据
+    // 用户输入 合同单价（原币）报关依据
     @Column(name = "contract_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal contractUnitPrice;
 
-    // 计算 报关单价（美元）= 合同单价（美元）
+    // 计算 报关单价（原币）= 合同单价（原币）
     @Column(name = "customs_unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal customsUnitPrice;
 
-    // 计算 总金额（美元）
+    // 计算 总金额（原币）
     @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalAmount;
 
@@ -131,16 +131,23 @@ public class MaterialImport extends AbstractDomainRoot {
 
     // ==================== 数据整理 ====================
 
-    // 公式：报关单价(美元) = 合同单价(美元)（无需汇率转换）
-    // 公式：总金额(美元) = 合同单价 × 进口数量
+    // 规则：自动从采购排产继承币种
+    // 公式：报关单价(原币) = 合同单价(原币)
+    // 公式：总金额(原币) = 合同单价 × 进口数量
     @PrePersist
     @PreUpdate
     public void tidy() {
-        // 步骤1：报关单价 = 合同单价（美元采购，无需汇率转换）
+        // 1. 自动继承采购排产的币种
+        if (purchaseSchedule != null && purchaseSchedule.getCurrency() != null) {
+            purchaseCurrency = purchaseSchedule.getCurrency();
+        }
+        
+        // 2. 报关单价 = 合同单价（原币，无需汇率转换）
         if (contractUnitPrice != null) {
             customsUnitPrice = contractUnitPrice;
         }
-        // 步骤2：计算总金额
+        
+        // 3. 计算总金额（原币）
         if (contractUnitPrice != null && importQty != null) {
             totalAmount = contractUnitPrice.multiply(importQty).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
         }

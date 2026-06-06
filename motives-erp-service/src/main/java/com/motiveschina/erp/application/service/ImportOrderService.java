@@ -10,6 +10,7 @@ import com.motiveschina.erp.application.model.dto.ImportOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialBondedDto;
 import com.motiveschina.erp.application.model.dto.MaterialImportDto;
 import com.motiveschina.erp.application.model.query.ImportOrderQuery;
+import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleStatus;
 import com.motiveschina.erp.domain.shipment.imp.ImportEntry;
@@ -38,6 +39,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -445,7 +447,7 @@ public class ImportOrderService {
             materialImport.setSupplier(purchaseSchedule.getSupplier());
 
             materialImport.setImportQty(item.getImportQty());
-            materialImport.setPurchaseCurrency(item.getPurchaseCurrency());
+            // 规则：币种自动从采购排产继承，不允许前端指定
             materialImport.setContractUnitPrice(item.getContractUnitPrice());
 
             // 设置公司主体（从采购订单获取）
@@ -479,9 +481,11 @@ public class ImportOrderService {
 
     // 统一入口：重新计算 ImportOrder 的所有 ImportEntry
     private void recalculateImportEntries(Long importOrderId) {
-        // 1. 查询所有 MaterialBonded，按 emlImgId 分组汇总
+        // 1. 查询所有 MaterialBonded，按 emlImgId 分组汇总数量和金额
         Map<Long, BigDecimal> emlImgQtyMap = calculateBondedQtyByEmlImg(importOrderId);
+        Map<Long, BigDecimal> emlImgAmountMap = calculateBondedAmountByEmlImg(importOrderId);
         Map<Long, SasNptsEmlImg> emlImgMap = collectEmlImgMap(importOrderId);
+        Map<Long, String> emlImgCurrencyMap = collectEmlImgCurrencyMap(importOrderId);
         
         // 2. 查询现有 ImportEntry
         List<ImportEntry> existingEntries = importEntryRepository.findByImportOrderId(importOrderId);
@@ -489,8 +493,8 @@ public class ImportOrderService {
         // 3. 删除孤立的 ImportEntry（没有对应 MaterialBonded）
         deleteOrphanedEntries(existingEntries, emlImgQtyMap);
         
-        // 4. 创建或更新 ImportEntry
-        createOrUpdateEntries(importOrderId, emlImgQtyMap, emlImgMap, existingEntries);
+        // 4. 创建或更新 ImportEntry（包含币种、单价、金额）
+        createOrUpdateEntries(importOrderId, emlImgQtyMap, emlImgAmountMap, emlImgMap, emlImgCurrencyMap, existingEntries);
     }
 
     // 按手册序号汇总保税数量
@@ -506,6 +510,46 @@ public class ImportOrderService {
                     if (emlImg != null) {
                         BigDecimal qty = b.getBondedQty() != null ? b.getBondedQty() : BigDecimal.ZERO;
                         result.merge(emlImg.getId(), qty, BigDecimal::add);
+                    }
+                }
+            }
+        }
+        return result;
+    }
+
+    // 按手册序号汇总保税金额（原币）
+    private Map<Long, BigDecimal> calculateBondedAmountByEmlImg(Long importOrderId) {
+        List<MaterialImport> materialImports = materialImportRepository.findByImportOrderId(importOrderId);
+        
+        Map<Long, BigDecimal> result = new HashMap<>();
+        for (var mi : materialImports) {
+            var bondeds = materialBondedRepository.findByMaterialImportId(mi.getId());
+            for (var b : bondeds) {
+                if (b.getEmlHead() != null && b.getEmlImgNo() != null && b.getBondedQty() != null) {
+                    SasNptsEmlImg emlImg = findEmlImg(b.getEmlHead(), b.getEmlImgNo());
+                    if (emlImg != null && mi.getContractUnitPrice() != null) {
+                        // 公式：保税金额 = 合同单价（原币）× 保税数量
+                        BigDecimal amount = mi.getContractUnitPrice().multiply(b.getBondedQty());
+                        result.merge(emlImg.getId(), amount, BigDecimal::add);
+                    }
+                }
+            }
+        }
+        return result;
+    }
+
+    // 收集每个 emlImg 对应的原币种
+    private Map<Long, String> collectEmlImgCurrencyMap(Long importOrderId) {
+        List<MaterialImport> materialImports = materialImportRepository.findByImportOrderId(importOrderId);
+        
+        Map<Long, String> result = new HashMap<>();
+        for (var mi : materialImports) {
+            var bondeds = materialBondedRepository.findByMaterialImportId(mi.getId());
+            for (var b : bondeds) {
+                if (b.getEmlHead() != null && b.getEmlImgNo() != null && mi.getPurchaseCurrency() != null) {
+                    SasNptsEmlImg emlImg = findEmlImg(b.getEmlHead(), b.getEmlImgNo());
+                    if (emlImg != null && !result.containsKey(emlImg.getId())) {
+                        result.put(emlImg.getId(), mi.getPurchaseCurrency());
                     }
                 }
             }
@@ -544,7 +588,9 @@ public class ImportOrderService {
     // 创建或更新 ImportEntry
     private void createOrUpdateEntries(Long importOrderId, 
                                          Map<Long, BigDecimal> emlImgQtyMap,
+                                         Map<Long, BigDecimal> emlImgAmountMap,
                                          Map<Long, SasNptsEmlImg> emlImgMap,
+                                         Map<Long, String> emlImgCurrencyMap,
                                          List<ImportEntry> existingEntries) {
         ImportOrder importOrder = importOrderRepository.require(importOrderId);
         Map<Long, ImportEntry> entryMap = existingEntries.stream()
@@ -553,6 +599,8 @@ public class ImportOrderService {
         for (var entry : emlImgQtyMap.entrySet()) {
             Long emlImgId = entry.getKey();
             BigDecimal totalQty = entry.getValue();
+            BigDecimal totalAmount = emlImgAmountMap.getOrDefault(emlImgId, BigDecimal.ZERO);
+            String currency = emlImgCurrencyMap.get(emlImgId);
             
             ImportEntry importEntry = entryMap.get(emlImgId);
             if (importEntry == null) {
@@ -561,7 +609,17 @@ public class ImportOrderService {
                 importEntry.setImportOrder(importOrder);
                 importEntry.setEmlImg(emlImgMap.get(emlImgId));
             }
+            
+            // 设置汇总数据
             importEntry.setBondedQty(totalQty);
+            importEntry.setCurrency(currency);
+            importEntry.setTotalAmount(totalAmount);
+            
+            // 公式：加权平均单价 = 总金额 / 总数量
+            if (totalQty != null && totalQty.compareTo(BigDecimal.ZERO) > 0 && totalAmount != null) {
+                importEntry.setUnitPrice(totalAmount.divide(totalQty, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP));
+            }
+            
             importEntryRepository.save(importEntry);
         }
     }

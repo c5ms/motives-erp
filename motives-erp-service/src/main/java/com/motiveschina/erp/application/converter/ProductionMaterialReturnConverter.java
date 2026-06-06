@@ -67,6 +67,7 @@ public class ProductionMaterialReturnConverter {
             .setActualConsumeQty(request.getActualConsumeQty())
             .setBusinessRemark(request.getBusinessRemark())
             .setFactoryRemark(request.getFactoryRemark())
-            .setPurpose(request.getBulkMaterial() != null ? request.getBulkMaterial().getPurpose() : null);
+            .setPurpose(request.getBulkMaterial() != null ? request.getBulkMaterial().getPurpose() : null)
+            .setProductionConsumption(request.getBulkMaterial() != null ? request.getBulkMaterial().getProductionConsumption() : null);
     }
 }

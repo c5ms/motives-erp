@@ -49,30 +49,18 @@
         <template #buttons>
           <el-button v-if="permissions.canEdit()" :icon="Check" :loading="orderDetail.isWriting" type="primary" @click="handleSaveItems">保存明细</el-button>
         </template>
-        <el-table :data="requests" border empty-text="暂无核料明细" row-key="id" show-overflow-tooltip>
-          <el-table-column label="品号" prop="material.internalArticle" min-width="120" v-slot="{ row }">
-            <span>{{ row.material?.internalArticle || row.material?.name || '-' }}</span>
+        <el-table :data="requests" border empty-text="暂无核料明细" row-key="id" show-overflow-tooltip show-summary :summary-method="getSummaries">
+          <el-table-column label="品名/规格" min-width="150" v-slot="{ row }">
+            <span>{{ row.material?.invoiceName || row.material?.internalArticle || '-' }}</span>
+            <div v-if="row.material?.specification || row.material?.color" class="text-xs text-gray-500">
+              {{ [row.material?.specification, row.material?.color].filter(Boolean).join(' / ') }}
+            </div>
           </el-table-column>
-          <el-table-column label="开票品名" prop="material.invoiceName" min-width="120" v-slot="{ row }">
-            <span>{{ row.material?.invoiceName || '-' }}</span>
-          </el-table-column>
-          <el-table-column label="用途" prop="purpose" min-width="100" v-slot="{ row }">
+          <el-table-column label="用途" width="90" v-slot="{ row }">
             <span>{{ row.purpose || '-' }}</span>
           </el-table-column>
-          <el-table-column label="规格" prop="material.specification" width="100" v-slot="{ row }">
-            <span>{{ row.material?.specification || '-' }}</span>
-          </el-table-column>
-          <el-table-column label="纱织" prop="material.construction" width="90" v-slot="{ row }">
-            <span>{{ row.material?.construction || '-' }}</span>
-          </el-table-column>
-          <el-table-column label="密度" prop="material.density" width="90" v-slot="{ row }">
-            <span>{{ row.material?.density || '-' }}</span>
-          </el-table-column>
-          <el-table-column label="克重" prop="material.weight" width="80" align="right" v-slot="{ row }">
-            <span>{{ row.material?.weight != null ? row.material.weight : '-' }}</span>
-          </el-table-column>
-          <el-table-column label="颜色" prop="material.color" width="100" v-slot="{ row }">
-            <span>{{ row.material?.color || '-' }}</span>
+          <el-table-column label="单耗" align="right" width="110" v-slot="{ row }">
+            <span>{{ formatConsumption(row) }}</span>
           </el-table-column>
           <el-table-column label="领料数量" align="right" width="140" v-slot="{ row }">
             <span>{{ formatDualUnitQty(row.receivedQty, row.material, true) }}</span>
@@ -86,14 +74,19 @@
           <el-table-column label="实际余料" align="right" width="160">
             <template v-slot="{ row }">
               <div v-if="permissions.canEdit()" class="flex items-center space-x-1">
-                <el-input-number v-model="row.actualRemainQty" :min="0" :precision="2" :controls="false" size="small" class="flex-1" />
-                <span class="text-xs text-gray-500">{{ BizDictionary.MaterialUnit.findLabel(row.material?.purchaseUnit || '') || row.material?.purchaseUnit }}</span>
+                <el-input-number v-model="row.actualRemainQty" :min="0" :max="maxActualRemain(row)" :precision="2" :controls="false" size="small" class="flex-1" />
               </div>
               <span v-else>{{ formatDualUnitQty(row.actualRemainQty, row.material, false) }}</span>
             </template>
           </el-table-column>
           <el-table-column label="实际消耗" align="right" width="140" v-slot="{ row }">
             <span>{{ formatDualUnitQty(row.actualConsumeQty, row.material, false) }}</span>
+          </el-table-column>
+          <el-table-column label="余料差异" align="right" width="130" v-slot="{ row }">
+            <span :style="{ color: diffColor(row) }" :class="diffFontClass(row)">{{ formatRemainingDiff(row) }}</span>
+          </el-table-column>
+          <el-table-column label="偏差率" align="right" width="85" v-slot="{ row }">
+            <span>{{ formatDeviationRate(row) }}</span>
           </el-table-column>
           <el-table-column label="业务备注" min-width="120">
             <template v-slot="{ row }">
@@ -154,7 +147,107 @@ const permissions = {
   },
 };
 
-const formatQty = (val?: number | null) => (val != null ? utils.formatter.number(val, { digits: 2 }) : '-');
+// 公式：余料差异 = 实际余料 - 理论余料（均转为采购单位）
+const calcRemainingDiff = (row: MaterialRequestDto): number | null => {
+  if (row.actualRemainQty == null || row.expectedRemainQty == null) return null;
+  const rate = row.material?.conversionRate || 1;
+  return row.actualRemainQty - row.expectedRemainQty / rate;
+};
+
+// 公式：消耗偏差率 = (实际消耗 - 理论消耗采购单位) / 理论消耗采购单位 × 100
+const calcDeviationRate = (row: MaterialRequestDto): number | null => {
+  if (row.actualConsumeQty == null || row.expectedConsumeQty == null || row.expectedConsumeQty === 0) return null;
+  const rate = row.material?.conversionRate || 1;
+  const expectedInPurchase = row.expectedConsumeQty / rate;
+  if (expectedInPurchase === 0) return null;
+  return ((row.actualConsumeQty - expectedInPurchase) / expectedInPurchase) * 100;
+};
+
+// 单耗显示：productionConsumption / conversionRate → 采购单位/件
+const formatConsumption = (row: MaterialRequestDto): string => {
+  if (row.productionConsumption == null) return '—';
+  const rate = row.material?.conversionRate || 1;
+  const val = row.productionConsumption / rate;
+  const unit = BizDictionary.MaterialUnit.findLabel(row.material?.purchaseUnit || '') || row.material?.purchaseUnit || '';
+  return `${utils.formatter.number(val, { digits: 4 })} ${unit}`;
+};
+
+// 余料差异格式化（带±符号）
+const formatRemainingDiff = (row: MaterialRequestDto): string => {
+  const diff = calcRemainingDiff(row);
+  if (diff == null) return '—';
+  const unit = BizDictionary.MaterialUnit.findLabel(row.material?.purchaseUnit || '') || row.material?.purchaseUnit || '';
+  const abs = utils.formatter.number(Math.abs(diff), { digits: 2 });
+  return diff >= 0 ? `+${abs} ${unit}` : `-${abs} ${unit}`;
+};
+
+// 消耗偏差率格式化
+const formatDeviationRate = (row: MaterialRequestDto): string => {
+  const rate = calcDeviationRate(row);
+  if (rate == null) return '—';
+  const sign = rate >= 0 ? '+' : '';
+  return `${sign}${utils.formatter.number(rate, { digits: 1 })}%`;
+};
+
+// 差异阈值 = max(理论余料采购单位 × 5%, 0.01)
+const diffThreshold = (row: MaterialRequestDto): number => {
+  const rate = row.material?.conversionRate || 1;
+  const expectedRemainInPurchase = (row.expectedRemainQty || 0) / rate;
+  return Math.max(expectedRemainInPurchase * 0.05, 0.01);
+};
+
+const diffColor = (row: MaterialRequestDto): string => {
+  const diff = calcRemainingDiff(row);
+  if (diff == null) return '';
+  const threshold = diffThreshold(row);
+  const rate = row.material?.conversionRate || 1;
+  const expectedRemainInPurchase = (row.expectedRemainQty || 0) / rate;
+  if (Math.abs(diff) <= threshold) return '#22c55e';
+  if (diff < -expectedRemainInPurchase * 0.5) return '#ef4444';
+  if (diff < -threshold) return '#f59e0b';
+  return '#3b82f6';
+};
+
+const diffFontClass = (row: MaterialRequestDto): string => {
+  const diff = calcRemainingDiff(row);
+  if (diff == null) return '';
+  const threshold = diffThreshold(row);
+  if (Math.abs(diff) <= threshold) return '';
+  return 'font-semibold';
+};
+
+// 实际余料上限 = 到料数量 / 转换比率
+const maxActualRemain = (row: MaterialRequestDto): number | undefined => {
+  if (row.receivedQty == null) return undefined;
+  const rate = row.material?.conversionRate || 1;
+  return row.receivedQty / rate;
+};
+
+// 汇总行
+const getSummaries = (param: { columns: any[]; data: MaterialRequestDto[] }): string[] => {
+  const { columns, data } = param;
+  const sums: string[] = [];
+  const sumFields = ['receivedQty', 'expectedConsumeQty', 'expectedRemainQty', 'actualConsumeQty'];
+  const sumIndices = new Map<string, number>();
+  columns.forEach((col, i) => {
+    const field = col.property;
+    if (field && sumFields.includes(field)) {
+      sumIndices.set(field, i);
+    }
+  });
+  columns.forEach((_col, i) => {
+    sums[i] = '';
+    for (const [field, idx] of sumIndices) {
+      if (idx === i) {
+        const total = data.reduce((acc, row) => acc + ((row as any)[field] || 0), 0);
+        sums[i] = utils.formatter.number(total, { digits: 2 });
+        return;
+      }
+    }
+  });
+  sums[0] = '合计';
+  return sums;
+};
 
 const loadOrder = async () => {
   try {
@@ -184,11 +277,10 @@ const handleSaveItems = async () => {
     orderDetail.startWriting();
     const saved = await productionMaterialReturnApi.updateItems(props.id, payload);
     orderDetail.merge(saved);
-    
-    // 重新加载明细数据，刷新实际消耗等计算字段
+
     const requestList = await productionMaterialReturnApi.getRequests(props.id);
     requests.value = requestList;
-    
+
     Notifier.messageSuccess('明细已保存');
     emits('saved');
   } finally {

@@ -14,7 +14,8 @@ export function formatDualUnitQty(
   material?: Partial<MaterialDto>,
   isBaseUnit: boolean = true
 ): string {
-  if (qty == null || qty === 0) return '-';
+  if (qty == null) return '—';
+  if (qty === 0) return '0';
   
   const baseUnitCode = material?.baseUnit || '';
   const purchaseUnitCode = material?.purchaseUnit || '';
@@ -59,7 +60,8 @@ export function formatQtyWithUnit(
   material?: Partial<MaterialDto>,
   isBaseUnit: boolean = true
 ): string {
-  if (qty == null || qty === 0) return '-';
+  if (qty == null) return '—';
+  if (qty === 0) return '0';
   
   const baseUnitCode = material?.baseUnit || '';
   const purchaseUnitCode = material?.purchaseUnit || '';

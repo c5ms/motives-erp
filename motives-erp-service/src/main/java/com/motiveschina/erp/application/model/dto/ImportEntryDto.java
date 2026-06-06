@@ -25,6 +25,15 @@ public class ImportEntryDto {
     @Schema(description = "汇总保税数量")
     private BigDecimal bondedQty;
 
+    @Schema(description = "原币种")
+    private String currency;
+
+    @Schema(description = "原币单价（加权平均）")
+    private BigDecimal unitPrice;
+
+    @Schema(description = "原币金额（汇总）")
+    private BigDecimal totalAmount;
+
     @Schema(description = "商品信息", accessMode = Schema.AccessMode.READ_ONLY)
     private SasNptsEmlImgVo emlImgVo;
 

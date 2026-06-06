@@ -127,14 +127,17 @@ public class ImportOrderConverter {
     public ImportEntryDto toImportEntryDto(ImportEntry importEntry) {
         if (importEntry == null) return null;
         var dto = modelMapper.map(importEntry, ImportEntryDto.class)
-            .setEmlImgId(importEntry.getEmlImg() != null ? importEntry.getEmlImg().getId() : null);
+            .setEmlImgId(importEntry.getEmlImg() != null ? importEntry.getEmlImg().getId() : null)
+            .setCurrency(importEntry.getCurrency())
+            .setUnitPrice(importEntry.getUnitPrice())
+            .setTotalAmount(importEntry.getTotalAmount());
         if (importEntry.getEmlImg() != null) {
             SasNptsEmlImg emlImg = importEntry.getEmlImg();
             dto.setEmlImgVo(modelMapper.map(emlImg, SasNptsEmlImgVo.class));
             if (emlImg.getSasNptsEmlHead() != null) {
                 dto.setEmlNo(emlImg.getSasNptsEmlHead().getEmlNo());
             }
-            // 计算申报总价
+            // 计算申报总价（用于海关申报参考）
             if (importEntry.getBondedQty() != null && emlImg.getDclUprcAmt() != null) {
                 dto.setDclTotalAmt(importEntry.getBondedQty().multiply(emlImg.getDclUprcAmt()));
             }

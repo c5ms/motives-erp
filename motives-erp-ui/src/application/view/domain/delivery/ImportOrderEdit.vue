@@ -111,7 +111,19 @@
             </template>
           </el-table-column>
 
-          <el-table-column label="本次申报总价" width="120" align="right">
+          <el-table-column label="原币单价" width="100" align="right">
+            <template #default="{ row }">
+              <span class="font-semibold">{{ row.unitPrice ?? '-' }} {{ row.currency ?? '-' }}</span>
+            </template>
+          </el-table-column>
+
+          <el-table-column label="原币金额" width="120" align="right">
+            <template #default="{ row }">
+              <span class="font-semibold text-blue-600">{{ row.totalAmount ?? '-' }} {{ row.currency ?? '-' }}</span>
+            </template>
+          </el-table-column>
+
+          <el-table-column label="申报总价" width="120" align="right">
             <template #default="{ row }">
               <span class="font-semibold text-green-600">{{ row.dclTotalAmt ?? '-' }} {{ row.emlImgVo?.dclCurr ?? 'USD' }}</span>
             </template>

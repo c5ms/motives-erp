@@ -176,9 +176,9 @@ export default createApplication({
         {label: "采购规划", name: SystemPages.MaterialRequestMgr, component: MaterialRequestMgr},
         {label: "采购跟踪", name: SystemPages.PurchaseScheduleMgr, component: PurchaseScheduleMgr},
         {label: "采购下单", name: SystemPages.PurchaseOrderMgr, component: PurchaseOrderMgr},
-        {label: "收料单", name: SystemPages.MaterialReceiptMgr, component: MaterialReceiptMgr},
-        {label: "收料跟踪", name: SystemPages.MaterialBatchMgr, component: MaterialBatchMgr},
-        {label: "进口单", name: SystemPages.ImportOrderMgr, component: ImportOrderMgr},
+        {label: "采购收料", name: SystemPages.MaterialReceiptMgr, component: MaterialReceiptMgr},
+        {label: "采购收料一览", name: SystemPages.MaterialBatchMgr, component: MaterialBatchMgr},
+        {label: "物料进口", name: SystemPages.ImportOrderMgr, component: ImportOrderMgr},
       ]
     },
     {

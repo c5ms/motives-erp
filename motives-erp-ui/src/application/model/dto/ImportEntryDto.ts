@@ -6,6 +6,9 @@ export interface ImportEntryDto {
   emlImgId?: number;
   emlNo?: string;
   bondedQty?: number;
+  currency?: string;
+  unitPrice?: number;
+  totalAmount?: number;
   emlImgVo?: SasNptsEmlImgVo;
   dclTotalAmt?: number;
 }
