@@ -96,14 +96,16 @@ const fillConsigneeDefaults = () => {
   if (!props.shipmentOrder) return;
 
   const order = props.shipmentOrder;
-  if (order.consigneeType === 'CUSTOMER' && order.consigneeCustomerVo?.shortName) {
-    form.value.consignee = order.consigneeCustomerVo.shortName || '';
-    form.value.consigneeEn = '';
-    form.value.consigneeAddress = '';
-  } else if (order.consigneeType === 'FACTORY' && order.consigneeFactoryVo?.shortName) {
-    form.value.consignee = order.consigneeFactoryVo.shortName || '';
-    form.value.consigneeEn = '';
-    form.value.consigneeAddress = '';
+  if (order.consigneeType === 'CUSTOMER' && order.consigneeCustomerVo) {
+    const customer = order.consigneeCustomerVo;
+    form.value.consignee = customer.shortName || '';
+    form.value.consigneeEn = customer.nameEn || '';
+    form.value.consigneeAddress = customer.addressEn || '';
+  } else if (order.consigneeType === 'FACTORY' && order.consigneeFactoryVo) {
+    const factory = order.consigneeFactoryVo;
+    form.value.consignee = factory.shortName || '';
+    form.value.consigneeEn = factory.nameEn || '';
+    form.value.consigneeAddress = factory.addressEn || '';
   }
 };
 
