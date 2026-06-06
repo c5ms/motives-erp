@@ -6,7 +6,7 @@
         <span>·</span>
         <span>{{ scheduleDetail.data?.style?.styleNo || '-' }}</span>
         <span>·</span>
-        <span>{{ utils.formatter.number(scheduleDetail.data?.scheduleQty || 0) }} 件</span>
+        <span>{{ scheduleDetail.data?.scheduleQty }} 件</span>
       </template>
       <template #stats>
         <hero-stat label="排产状态">
@@ -77,8 +77,7 @@
                   <template #default="{ row }">{{ row.size || '-' }}</template>
                 </el-table-column>
                 <el-table-column label="订单数量" prop="totalQuantity" width="100" align="right" :formatter="appGridFormatter.number()" />
-                <el-table-column label="已交货" prop="deliveredQty" width="100" align="right" :formatter="appGridFormatter.number()" />
-                <el-table-column label="出运情况" min-width="120">
+                <el-table-column label="出运情况" width="220">
                   <template #default="{ row }">
                     <progress-line :total="row.totalQuantity || 0" :value="row.deliveredQty || 0" />
                   </template>
@@ -94,12 +93,12 @@
           <el-button :icon="Refresh" :loading="materialLoading.isLoading" @click="loadMaterialRequests()">刷新</el-button>
         </template>
 
-        <el-table :data="materialRequests" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
+        <el-table :data="materialRequests" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip native-scrollbar>
           <el-table-column type="expand" width="50">
             <template #default="{ row }">
               <div class="p-4 pl-12 bg-sky-50">
                 <el-table :data="row.items || []" border empty-text="暂无 SKU 明细" size="small">
-                  <el-table-column label="颜色/尺码" min-width="150">
+                  <el-table-column label="颜色/尺码" width="150">
                     <template #default="{ row: item }">
                       <div v-if="item.bulkOrderItem" class="space-x-1">
                         <span class="text-blue-600">{{ item.bulkOrderItem.color || '-' }}</span>
@@ -129,6 +128,21 @@
           <el-table-column label="转换比率" prop="material.conversionRate" width="90" align="right" :formatter="appGridFormatter.number(4)" />
           <el-table-column label="采购单耗" prop="bulkMaterial.purchaseConsumption" width="90" align="right" :formatter="appGridFormatter.number(4)" />
           <el-table-column label="大货单耗" prop="bulkMaterial.productionConsumption" width="90" align="right" :formatter="appGridFormatter.number(4)" />
+          <el-table-column label="采购需求量" prop="demandQty" width="100" align="right" :formatter="appGridFormatter.number(2)" />
+          <el-table-column label="已采购量" prop="purchaseQty" width="100" align="right" :formatter="appGridFormatter.number(2)" />
+          <el-table-column label="待采购量" prop="pendingQty" width="100" align="right" :formatter="appGridFormatter.number(2)" />
+          <el-table-column label="采购情况" width="240">
+            <template #default="{ row }">
+              <progress-line :total="row.demandQty || 0" :value="row.purchaseQty || 0" warning-if-overflow />
+            </template>
+          </el-table-column>
+          <el-table-column label="采购状态" width="100" align="center">
+            <template #default="{ row }">
+              <app-tag v-if="row.purchaseQty > 0 && row.pendingQty === 0" type="success">已采购</app-tag>
+              <app-tag v-else-if="row.purchaseQty === 0" type="danger">未采购</app-tag>
+              <app-tag v-else type="warning">待采购</app-tag>
+            </template>
+          </el-table-column>
           <el-table-column label="到料情况" width="240">
             <template #default="{ row }">
               <progress-line :total="row.productionDemandQty || 0" :value="row.receivedQty || 0" warning-if-overflow />

@@ -7,6 +7,7 @@ import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
 import com.motiveschina.erp.application.model.dto.PurchaseOrderDto;
 import com.motiveschina.erp.application.model.dto.PurchaseOrderEntryDto;
 import com.motiveschina.erp.application.model.dto.PurchaseScheduleDto;
+import com.motiveschina.erp.application.model.query.AvailableMaterialRequestQuery;
 import com.motiveschina.erp.application.model.query.AvailableScheduleQuery;
 import com.motiveschina.erp.application.model.query.PurchaseOrderQuery;
 import com.motiveschina.erp.application.service.PurchaseOrderService;
@@ -174,8 +175,9 @@ public class PurchaseOrderController {
     @Operation(summary = "查询可下单的物料需求列表")
     @GetMapping("PurchaseOrder.queryAvailableMaterialRequests")
     public List<MaterialRequestDto> queryAvailableMaterialRequests(
-            @Parameter(description = "合同ID") @RequestParam Long contractId) {
-        return materialPurchaseContractService.queryAvailableMaterialRequests(contractId);
+            @Parameter(description = "合同ID") @RequestParam Long contractId,
+            @ParameterObject AvailableMaterialRequestQuery query) {
+        return materialPurchaseContractService.queryAvailableMaterialRequests(contractId, query);
     }
 
     @Operation(summary = "从物料需求批量创建采购计划")

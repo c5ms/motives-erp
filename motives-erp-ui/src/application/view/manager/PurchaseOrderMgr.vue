@@ -41,7 +41,7 @@
       </template>
 
       <template #data>
-        <el-table :data="contractGrid.rows" border show-overflow-tooltip>
+        <el-table :data="contractGrid.rows" border show-overflow-tooltip native-scrollbar height="100%">
           <el-table-column label="采购单号" prop="no" width="140" :formatter="appGridFormatter.link(handleOpenContract)" />
           <el-table-column label="状态" width="90" align="center" v-slot="{row}">
             <app-dict-render :dictionary="SysDictionary.PurchaseOrderStatus" :value="row.status" />

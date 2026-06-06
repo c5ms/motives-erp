@@ -324,7 +324,7 @@ static number(number?: number, config: NumberConfig = {}): string {
       if (number === null || number === undefined) {
         return '';
       }
-    const { digits = 2, locale = navigator.language, unit = '' } = config;
+    const { digits = 0, locale = navigator.language, unit = '' } = config;
 
     const formatter = new Intl.NumberFormat(locale, {
       style: 'decimal',

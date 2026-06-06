@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.service;
 import cn.hutool.core.collection.CollectionUtil;
 import com.motiveschina.erp.application.converter.*;
 import com.motiveschina.erp.application.infra.ServiceUtils;
+import com.motiveschina.erp.application.manager.ProductionManager;
 import com.motiveschina.erp.application.model.command.AddMaterialFromContractCommand;
 import com.motiveschina.erp.application.model.command.CreateExportOrderFromShipmentOrderCommand;
 import com.motiveschina.erp.application.model.command.UpdateMaterialShipmentCommand;
@@ -58,6 +59,7 @@ public class ShipmentOrderService {
     private final ExportOrderService exportOrderService;
     private final BulkShipmentRepository bulkShipmentRepository;
     private final BulkShipmentConverter bulkShipmentConverter;
+    private final ProductionManager productionManager;
 
     @Transactional(readOnly = true)
     public Page<ShipmentOrderDto> query(ShipmentOrderQuery query, Pageable pageable) {
@@ -246,6 +248,17 @@ public class ShipmentOrderService {
         AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.PROCESSING, "仅出货中可完成");
         order.complete();
 
+        // 规则：大货出货时，标记关联的走货计划为已走货
+        if (order.getGoodType() == GoodType.BULK) {
+            var bulkShipments = bulkShipmentRepository.findByShipmentOrderId(id);
+            bulkShipments.forEach(bulk -> {
+                bulk.markShipped();
+                bulkShipmentRepository.save(bulk);
+            });
+            // 规则：同步更新排产计划的走货状态和已交付数量
+            productionManager.syncLogisticsStatus(order);
+        }
+
         // 规则：生产用料出口自动创建草稿收料单
         if (order.getBusinessMode() == BusinessMode.MATERIAL_EXPORT_FOR_PRODUCTION) {
             createDraftReceiptsFromShipment(id);
@@ -269,6 +282,17 @@ public class ShipmentOrderService {
     public ShipmentOrderDto revoke(Long id) {
         var order = shipmentOrderRepository.require(id);
         AssertionUtils.must(order.getStatus() == ShipmentOrderStatus.COMPLETED, "只有已完成可撤销");
+
+        // 规则：大货出货时，撤销关联走货计划的已走货状态
+        if (order.getGoodType() == GoodType.BULK) {
+            var bulkShipments = bulkShipmentRepository.findByShipmentOrderId(id);
+            bulkShipments.forEach(bulk -> {
+                bulk.revokeShipment();
+                bulkShipmentRepository.save(bulk);
+            });
+            // 规则：同步更新排产计划的走货状态和已交付数量
+            productionManager.syncLogisticsStatus(order);
+        }
 
         // 规则：检查关联收料单状态
         if (order.getBusinessMode() == BusinessMode.MATERIAL_EXPORT_FOR_PRODUCTION) {

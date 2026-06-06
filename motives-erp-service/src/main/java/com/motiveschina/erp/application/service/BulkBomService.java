@@ -9,6 +9,7 @@ import com.motiveschina.erp.application.model.dto.BulkOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
 import com.motiveschina.erp.application.model.query.BulkBomQuery;
 import com.motiveschina.erp.application.manager.MaterialCalculator;
+import com.motiveschina.erp.application.manager.PurchaseManager;
 import com.motiveschina.erp.application.manager.ProductionManager;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.model.vo.SysFileVo;
@@ -53,6 +54,7 @@ public class BulkBomService {
     private final ProductionScheduleRepository productionScheduleRepository;
 
     private final ProductionManager productionManager;
+    private final PurchaseManager purchaseManager;
     private final MaterialCalculator materialCalculator;
 
     private final BulkBomConverter bulkBomConverter;
@@ -213,7 +215,10 @@ public class BulkBomService {
         // 2. 计算物料需求（采购需求 + 生产需求合并到 MaterialRequest）
         materialCalculator.calculatePurchaseDemand(bom, orders);
 
-        // 3. 同步排产信息（直接从订单读取 productionSchedule）
+        // 3. 刷新采购进度统计
+        purchaseManager.refreshBulkBomPurchaseProgress(bom);
+
+        // 4. 同步排产信息（直接从订单读取 productionSchedule）
         var materials = bom.getGroups().stream()
             .flatMap(g -> g.getMaterials().stream())
             .toList();
@@ -224,7 +229,7 @@ public class BulkBomService {
             }
         }
 
-        // 4. 标记已计算
+        // 5. 标记已计算
         bom.markMrpCalculated();
         bulkBomRepository.save(bom);
 

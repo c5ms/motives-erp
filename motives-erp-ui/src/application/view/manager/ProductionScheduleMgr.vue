@@ -39,66 +39,106 @@
 
       <template #data>
         <el-table :data="scheduleGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
-          <el-table-column label="大货订单" v-slot="{ row }" >
-            <bulk-order-cell v-if="row.bulkOrder" :bulk-order="row.bulkOrder"  />
+          <el-table-column label="订单编号" width="120">
+            <template #default="{ row }">
+              <el-button link type="primary" @click="handleTrack(row)">{{ row.bulkOrder?.no || '-' }}</el-button>
+            </template>
           </el-table-column>
-          <el-table-column label="客户" v-slot="{ row }" width="120">
-            <customer-cell :customer="row.customer"  />
+          <el-table-column label="PO号" width="100">
+            <template #default="{ row }">
+              {{ row.bulkOrder?.po }}{{ row.bulkOrder?.poItem ? '-' + row.bulkOrder.poItem : '' }}
+            </template>
           </el-table-column>
-          <el-table-column label="款式" v-slot="{ row }" width="160">
-            <style-cell :style="row.style"  />
+          <el-table-column label="客户交期" width="100">
+            <template #default="{ row }">
+              {{ row.bulkOrder?.deliveryDate ? utils.formatter.date(row.bulkOrder.deliveryDate, SystemConsts.format_date) : '-' }}
+            </template>
           </el-table-column>
-          <el-table-column label="排产工厂" v-slot="{ row }" width="180">
-            <factory-cell v-if="row.factory" :factory="row.factory"  show-region />
-            <span v-else class="text-gray-500">尚未排产</span>
+          <el-table-column label="工厂交期" width="120">
+            <template #default="{ row }">
+              <span v-if="row.deliveryDate" :class="{ 'font-bold text-red-600': isDelayed(row) }">
+                {{ utils.formatter.date(row.deliveryDate, SystemConsts.format_date) }}
+                <span v-if="isDelayed(row)" class="text-red-600 ml-1">⚠️延迟</span>
+              </span>
+              <span v-else class="text-gray-400">-</span>
+            </template>
           </el-table-column>
-          <el-table-column label="生产区域" v-slot="{ row }" width="80" align="center">
-            <app-dict-render v-if="row.factory?.region" :dictionary="SysDictionary.Region" :value="row.factory.region" />
-            <span v-else class="text-gray-400">-</span>
+          <el-table-column label="排产状态" width="120">
+            <template #default="{ row }">
+              <app-dict-render v-if="row.status" :dictionary="SysDictionary.ProductionScheduleStatus" :value="row.status" />
+              <el-button v-if="row.$action?.createContract" :icon="Document" link type="primary" @click="handleCreateContract(row)">去签合同</el-button>
+            </template>
           </el-table-column>
-          <el-table-column label="合同" v-slot="{ row }" width="180">
-            <production-contract-cell v-if="row.contract" :contract="row.contract" />
+          <el-table-column label="核料状态" width="140">
+            <template #default="{ row }">
+              <div class="flex items-center space-x-1">
+                <app-dict-render :dictionary="SysDictionary.MaterialCheckProgress" :value="row.materialCheckProgress" />
+                <el-button :disabled="!row.$action?.createMaterialReturn" :icon="Cpu" type="primary" @click="handleCreateMaterialReturn(row)" link>去核料</el-button>
+              </div>
+            </template>
           </el-table-column>
-          <el-table-column label="单价" v-slot="{ row }" width="100" align="right">
-            <span class="text-orange-600">{{ row.unitPrice != null ? formatScheduleMoney(row.unitPrice, row.currency) : '待定' }}</span>
+          <el-table-column label="出运状态" width="80" align="center">
+            <template #default="{ row }">
+              <app-tag v-if="row.isShipped" size="small" type="success">已出运</app-tag>
+              <app-tag v-else size="small" type="info">未出运</app-tag>
+            </template>
           </el-table-column>
-          <el-table-column label="总价" v-slot="{ row }" width="100" align="right">
-            <span class="font-bold text-orange-600">{{ row.productionAmount != null ? formatScheduleMoney(row.productionAmount, row.currency) : '-' }}</span>
+          <el-table-column label="工厂简称" width="120">
+            <template #default="{ row }">
+              <span v-if="row.factory?.shortName">{{ row.factory.shortName }}</span>
+              <span v-else class="italic text-red-600">尚未排产</span>
+            </template>
           </el-table-column>
-          <el-table-column label="排产状态" v-slot="{ row }" width="100">
-            <app-dict-render v-if="row.status" :dictionary="SysDictionary.ProductionScheduleStatus" :value="row.status" />
-            <el-button v-if="row.$action?.createContract" :icon="Document" link type="primary" @click="handleCreateContract(row)">去签合同</el-button>
+          <el-table-column label="生产地域" width="80" align="center">
+            <template #default="{ row }">
+              <app-dict-render v-if="row.factory?.region" :dictionary="SysDictionary.Region" :value="row.factory.region" />
+              <span v-else class="text-gray-400">-</span>
+            </template>
           </el-table-column>
-          <el-table-column label="手册号" v-slot="{ row }" width="100">
-            <span>{{ row.emlHead?.emlNo || '无' }}</span>
+          <el-table-column label="客户简称" prop="customer.shortName" width="120" />
+          <el-table-column label="款号" prop="style.styleNo" width="120" />
+          <el-table-column label="订单颜色" prop="bulkOrder.color" width="80" />
+          <el-table-column label="季节" prop="style.styleSeason" width="80" />
+          <el-table-column label="年份" prop="style.styleYear" width="60" align="center" />
+          <el-table-column label="排产数量" width="100" align="right">
+            <template #default="{ row }">
+              <span class="font-semibold">{{ utils.formatter.number(row.scheduleQty || 0) }}</span>
+            </template>
           </el-table-column>
-          <el-table-column label="交期" v-slot="{ row }" width="100">
-            <span>{{ row.deliveryDate ? utils.formatter.date(row.deliveryDate, SystemConsts.format_date) : '-' }}</span>
+          <el-table-column label="合同" width="180">
+            <template #default="{ row }">
+              <production-contract-cell v-if="row.contract" :contract="row.contract" />
+            </template>
           </el-table-column>
-          <el-table-column label="排产数量" v-slot="{ row }" width="100" align="right">
-            <span class="font-semibold">{{ utils.formatter.number(row.scheduleQty || 0) }}</span>
+          <el-table-column label="手册号" width="100">
+            <template #default="{ row }">
+              <span>{{ row.emlHead?.emlNo || '-' }}</span>
+            </template>
           </el-table-column>
-          <el-table-column label="生产进度" v-slot="{ row }" width="120">
-            <progress-line :total="row.scheduleQty || 0" :value="row.producedQty || 0" warning-if-overflow />
+          <el-table-column label="加工单价" width="100" align="right">
+            <template #default="{ row }">
+              <span class="text-orange-600">{{ row.unitPrice != null ? formatScheduleMoney(row.unitPrice, row.currency) : '待定' }}</span>
+            </template>
           </el-table-column>
-          <el-table-column label="走货进度" v-slot="{ row }" width="120">
-            <progress-line :total="row.scheduleQty || 0" :value="row.deliveredQty || 0" warning-if-overflow />
+          <el-table-column label="加工费合计" width="100" align="right">
+            <template #default="{ row }">
+              <span class="font-bold text-orange-600">{{ row.productionAmount != null ? formatScheduleMoney(row.productionAmount, row.currency) : '-' }}</span>
+            </template>
           </el-table-column>
-          <el-table-column label="出运状态" v-slot="{ row }" width="80" align="center">
-            <app-tag v-if="row.isShipped" size="small" type="success">已完成</app-tag>
-            <app-tag v-else size="small" type="info">未完成</app-tag>
+          <el-table-column label="生产进度" width="120">
+            <template #default="{ row }">
+              <progress-line :total="row.scheduleQty || 0" :value="row.producedQty || 0" warning-if-overflow />
+            </template>
           </el-table-column>
-<el-table-column label="核料状态" v-slot="{ row }" width="140">
-            <div class="flex items-center space-x-1">
-              <app-dict-render :dictionary="SysDictionary.MaterialCheckProgress" :value="row.materialCheckProgress" />
-              <el-button :disabled="!row.$action?.createMaterialReturn" :icon="Cpu" type="primary" @click="handleCreateMaterialReturn(row)" link>去核料</el-button>
-            </div>
-</el-table-column>
-          <el-table-column label="操作" v-slot="{ row }" width="120">
-            <div class="grid grid-cols-2">
+          <el-table-column label="走货进度" width="120">
+            <template #default="{ row }">
+              <progress-line :total="row.scheduleQty || 0" :value="row.deliveredQty || 0" warning-if-overflow />
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" width="100" fixed="right">
+            <template #default="{ row }">
               <el-button :disabled="!row.$action?.edit" :icon="Edit" type="primary" @click="handleOpenSchedule(row)" link>排产</el-button>
-              <el-button :icon="List" type="primary" @click="handleTrack(row)" link>报工</el-button>
-            </div>
+            </template>
           </el-table-column>
         </el-table>
       </template>
@@ -112,7 +152,7 @@
 
 <script lang="ts" setup>
 import { ref } from 'vue';
-import { Calendar, Cpu, Document, Edit, List, RefreshLeft, Search } from '@element-plus/icons-vue';
+import { Calendar, Cpu, Document, Edit, RefreshLeft, Search } from '@element-plus/icons-vue';
 import Notifier from '@/framework/util/Notifier.ts';
 import AppPage from '@/framework/layout/AppPage.vue';
 import AppGridView from '@/framework/component/AppGridView.vue';
@@ -124,9 +164,6 @@ import type { ProductionScheduleDto } from '@/application/model/dto/ProductionSc
 import type { ProductionScheduleQuery } from '@/application/model/query/ProductionScheduleQuery';
 import ProgressLine from '@/application/view/common/ProgressLine.vue';
 import AppIcon from '@/framework/component/AppIcon.vue';
-import BulkOrderCell from '@/application/view/support/cell/BulkOrderCell.vue';
-import CustomerCell from '@/application/view/support/cell/CustomerCell.vue';
-import FactoryCell from '@/application/view/support/cell/FactoryCell.vue';
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
 import StyleSelectV2 from '@/application/view/support/select/StyleSelectV2.vue';
 import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.vue';
@@ -136,7 +173,6 @@ import { SystemConsts } from '@/application/common/SystemConsts';
 import { SystemPages } from '@/application/common/SystemPages';
 import utils from '@/framework/util/Utils.ts';
 import productionMaterialReturnApi from '@/application/api/productionMaterialReturnApi.ts';
-import StyleCell from '@/application/view/support/cell/StyleCell.vue';
 import AppDictSelect from '@/framework/component/AppDictSelect.vue';
 import { putQuickActions } from '@/framework/util/QuickActions.ts';
 import ProductionContractCell from '@/application/view/support/cell/ProductionContractCell.vue';
@@ -147,6 +183,11 @@ import { useRouter } from 'vue-router';
 import AppTag from '@/framework/component/AppTag.vue';
 
 const formatScheduleMoney = (amount: number, currency?: string) => utils.formatter.money(amount, { currency: currency || 'CNY', digits: 2 });
+
+const isDelayed = (row: ProductionScheduleDto) => {
+  if (!row.deliveryDate || !row.bulkOrder?.deliveryDate) return false;
+  return row.deliveryDate > row.bulkOrder.deliveryDate;
+};
 
 const router = useRouter();
 const scheduleGrid = useDataGrid<ProductionScheduleDto>();

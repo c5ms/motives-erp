@@ -12,6 +12,8 @@ public interface MaterialPriceRepository extends DomainRepository<MaterialPrice,
 
     List<MaterialPrice> findByMaterial_IdAndStatus(Long materialId, MaterialPriceStatus status);
 
+    List<MaterialPrice> findByMaterial_IdAndStatusAndCurrency(Long materialId, MaterialPriceStatus status, String currency);
+
     List<MaterialPrice> findByMaterial_IdAndPriceTypeAndStatus(Long materialId, MaterialPriceType priceType, MaterialPriceStatus status);
 
     List<MaterialPrice> findByMaterial_IdAndPriceTypeAndCustomer_IdAndStatus(Long materialId, MaterialPriceType priceType, Long customerId, MaterialPriceStatus status);

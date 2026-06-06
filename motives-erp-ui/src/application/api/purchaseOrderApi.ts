@@ -1,6 +1,7 @@
 import client from '@/framework/util/apiClient.ts';
 import type { PurchaseOrderQuery } from '@/application/model/query/PurchaseOrderQuery.ts';
 import type { AvailableScheduleQuery } from '@/application/model/query/AvailableScheduleQuery.ts';
+import type { AvailableMaterialRequestQuery } from '@/application/model/query/AvailableMaterialRequestQuery.ts';
 import type { PurchaseOrderDto } from '@/application/model/dto/PurchaseOrderDto.ts';
 import type { AvailableScheduleDto } from '@/application/model/dto/AvailableScheduleDto.ts';
 import type { PurchaseScheduleDto } from '@/application/model/dto/PurchaseScheduleDto';
@@ -96,8 +97,8 @@ const purchaseOrderApi = {
     return client.get<PageResult<AvailableScheduleDto>>('PurchaseOrder.queryAvailableSchedulesForShipment', { ...params, ...page });
   },
 
-  queryAvailableMaterialRequests(contractId: number) {
-    return client.get<MaterialRequestDto[]>(`PurchaseOrder.queryAvailableMaterialRequests?contractId=${contractId}`);
+  queryAvailableMaterialRequests(contractId: number, query: AvailableMaterialRequestQuery) {
+    return client.get<MaterialRequestDto[]>('PurchaseOrder.queryAvailableMaterialRequests', { contractId, ...query });
   },
 
   createSchedulesFromRequests(contractId: number, commands: CreateScheduleFromRequestCommandDto[]) {

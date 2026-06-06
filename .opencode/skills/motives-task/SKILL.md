@@ -1,3 +1,8 @@
+---
+name: motives-task
+description: 开发任务输出入口。回顾讨论内容、确认任务内容、输出任务文件。仅通过 /m-task command 主动调用。
+---
+
 # Skill: motives-task
 
 # 开发任务输出

@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.*;
+
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleStatus;
 import com.motiveschina.erp.domain.core.model.PurchasePurpose;
 import com.motiveschina.erp.domain.core.model.MaterialCategory;
@@ -63,6 +64,9 @@ public class PurchaseScheduleDto {
 
     @Schema(description = "款式信息", accessMode = Schema.AccessMode.READ_ONLY)
     private StyleVo style;
+
+    @Schema(description = "生产工厂", accessMode = Schema.AccessMode.READ_ONLY)
+    private FactoryVo factory;
 
     @Schema(description = "采购数量")
     private BigDecimal purchaseQuantity;

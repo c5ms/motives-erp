@@ -24,6 +24,12 @@ public class MaterialRequestItemDto {
     @Schema(description = "采购单耗", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal purchaseConsumption;
 
+    @Schema(description = "大货单耗", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal productionConsumption;
+
+    @Schema(description = "生产需求数量", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal productionDemandQty;
+
     @Schema(description = "大货订单 ID")
     private Long bulkOrderId;
 

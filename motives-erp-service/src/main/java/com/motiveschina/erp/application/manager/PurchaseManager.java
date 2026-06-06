@@ -20,6 +20,7 @@ import com.motiveschina.erp.domain.purchase.schedule.PurchaseSchedule;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleRepository;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleStatus;
 import com.motiveschina.erp.framework.core.BusinessException;
+import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -203,16 +204,21 @@ public class PurchaseManager {
 
     /**
      * 将采购计划绑定到合同，生成明细并批量保存
-     * 1. 筛选匹配的新计划
+     * 1. 校验新计划是否匹配合同
      * 2. 合并现有计划和新计划
      * 3. 绑定计划到合同（生成明细）
      * 4. 批量保存合同、明细、计划
      */
     public void bindSchedulesToContract(PurchaseOrder contract, List<Long> newScheduleIds) {
-        var newSchedules = purchaseScheduleRepository.findAllById(newScheduleIds)
-            .stream()
-            .filter(contract::isMatch)
-            .toList();
+        var newSchedules = purchaseScheduleRepository.findAllById(newScheduleIds);
+
+        // 规则：采购计划必须完全匹配合同属性才能绑定
+        for (PurchaseSchedule schedule : newSchedules) {
+            AssertionUtils.must(
+                contract.isMatch(schedule),
+                "采购计划物料：" + schedule.getMaterial().getInvoiceName() + "与合同不匹配，无法添加到合同"
+            );
+        }
 
         var allSchedules = purchaseScheduleRepository.findByPurchaseOrder_Id(contract.getId());
         allSchedules.addAll(newSchedules);
@@ -347,6 +353,25 @@ public class PurchaseManager {
         }
     }
 
+    // ==================== 采购进度刷新 ====================
+
+    /**
+     * 刷新大货 BOM 的采购进度统计
+     * <p>
+     * 场景：物料需求计算完成、采购计划变更时，更新采购进度显示
+     * <br>
+     * 公式：demandQty = 物料需求条数，completedQty = 已采购条数
+     * </p>
+     */
+    public void refreshBulkBomPurchaseProgress(BulkBom bulkBom) {
+        List<MaterialRequest> requests = materialRequestRepository.findByBulkBom_Id(bulkBom.getId());
+        long demandCount = requests.size();
+        long completedCount = requests.stream().filter(MaterialRequest::getIsPurchased).count();
+        bulkBom.setDemandQty(BigDecimal.valueOf(demandCount));
+        bulkBom.setCompletedQty(BigDecimal.valueOf(completedCount));
+        bulkBomRepository.save(bulkBom);
+    }
+
     // ==================== 物料需求状态 ====================
 
     /**
@@ -411,18 +436,6 @@ public class PurchaseManager {
     }
 
     // ==================== 私有方法 ====================
-
-    /**
-     * 刷新大货 BOM 的采购进度统计
-     */
-    private void refreshBulkBomPurchaseProgress(BulkBom bulkBom) {
-        List<MaterialRequest> requests = materialRequestRepository.findByBulkBom_Id(bulkBom.getId());
-        long demandCount = requests.size();
-        long completedCount = requests.stream().filter(MaterialRequest::getIsPurchased).count();
-        bulkBom.setDemandQty(BigDecimal.valueOf(demandCount));
-        bulkBom.setCompletedQty(BigDecimal.valueOf(completedCount));
-        bulkBomRepository.save(bulkBom);
-    }
 
     /**
      * 刷新 VAS BOM 的采购进度（按需求比例分配采购数量）
