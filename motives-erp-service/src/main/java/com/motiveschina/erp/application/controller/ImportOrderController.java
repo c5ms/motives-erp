@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.command.AddMaterialImportCommand;
 import com.motiveschina.erp.application.model.command.BatchSaveBondedsCommand;
+import com.motiveschina.erp.application.model.dto.ImportEntryDto;
 import com.motiveschina.erp.application.model.dto.ImportOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialBondedDto;
 import com.motiveschina.erp.application.model.dto.MaterialImportDto;
@@ -18,6 +19,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -143,5 +145,14 @@ public class ImportOrderController {
     @GetMapping("importOrder.listMaterialImports")
     public List<MaterialImportDto> listMaterialImports(@Parameter(description = "进口单ID") @RequestParam Long importOrderId) {
         return importOrderService.listMaterialImports(importOrderId);
+    }
+
+    @Operation(summary = "调整进口申报条目的申报总价（仅已提交可操作）")
+    @PostMapping("importOrder.updateImportEntryAmount")
+    public ImportEntryDto updateImportEntryAmount(
+        @Parameter(description = "进口单ID") @RequestParam Long importOrderId,
+        @Parameter(description = "申报条目ID") @RequestParam Long importEntryId,
+        @Parameter(description = "申报总价") @RequestParam BigDecimal declaredTotalAmount) {
+        return importOrderService.updateImportEntryAmount(importOrderId, importEntryId, declaredTotalAmount);
     }
 }

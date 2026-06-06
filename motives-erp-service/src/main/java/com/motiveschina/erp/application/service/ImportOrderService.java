@@ -449,6 +449,11 @@ public class ImportOrderService {
             materialImport.setImportQty(item.getImportQty());
             // 规则：币种自动从采购排产继承，不允许前端指定
             materialImport.setContractUnitPrice(item.getContractUnitPrice());
+            // 规则：校验币种一致性 - 所有物料明细币种必须等于进口单币种
+            AssertionUtils.must(
+                purchaseSchedule.getCurrency().equals(importOrder.getCurrency()),
+                "采购排产币种(" + purchaseSchedule.getCurrency() + ")与进口单币种(" + importOrder.getCurrency() + ")不一致"
+            );
 
             // 设置公司主体（从采购订单获取）
             AssertionUtils.must(purchaseSchedule.getPurchaseOrder() != null, "采购排产必须关联采购订单");
@@ -613,12 +618,12 @@ public class ImportOrderService {
             // 设置汇总数据
             importEntry.setBondedQty(totalQty);
             importEntry.setCurrency(currency);
+
+            // 设置申报总价默认值（用户后续可调整）
+            // 注释：汇总金额仅作为默认值，用户需手工调整申报总价
             importEntry.setTotalAmount(totalAmount);
-            
-            // 公式：加权平均单价 = 总金额 / 总数量
-            if (totalQty != null && totalQty.compareTo(BigDecimal.ZERO) > 0 && totalAmount != null) {
-                importEntry.setUnitPrice(totalAmount.divide(totalQty, DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP));
-            }
+
+            // 删除：不再自动反算申报单价，等待用户输入申报总价后反算
             
             importEntryRepository.save(importEntry);
         }
@@ -635,5 +640,33 @@ public class ImportOrderService {
             }
         }
         return null;
+    }
+
+    // 调整进口申报条目的申报总价（仅已提交状态可操作）
+    @Transactional(rollbackFor = Exception.class)
+    public ImportEntryDto updateImportEntryAmount(Long importOrderId, Long importEntryId, BigDecimal declaredTotalAmount) {
+        // 1. 校验进口单状态
+        var importOrder = importOrderRepository.require(importOrderId);
+        AssertionUtils.must(importOrder.isSubmitted(), "只有已提交可调整申报总价");
+
+        // 2. 校验申报条目归属
+        var importEntry = importEntryRepository.require(importEntryId);
+        AssertionUtils.must(importEntry.getImportOrder().getId().equals(importOrderId), "申报条目不属于该进口单");
+
+        // 3. 设置申报总价
+        AssertionUtils.must(declaredTotalAmount != null && declaredTotalAmount.compareTo(BigDecimal.ZERO) > 0, "申报总价必须大于0");
+        importEntry.setTotalAmount(declaredTotalAmount);
+
+        // 4. 公式：申报单价 = 申报总价 / 保税数量
+        if (importEntry.getBondedQty() != null && importEntry.getBondedQty().compareTo(BigDecimal.ZERO) > 0) {
+            importEntry.setUnitPrice(
+                declaredTotalAmount.divide(importEntry.getBondedQty(), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP)
+            );
+        }
+
+        // 5. 保存
+        importEntryRepository.save(importEntry);
+
+        return importOrderConverter.toImportEntryDto(importEntry);
     }
 }

@@ -22,4 +22,5 @@ public class ImportOrderAction implements Action {
     private Allow addMaterialBonded = Allow.deny();
     private Allow editMaterialBonded = Allow.deny();
     private Allow deleteMaterialBonded = Allow.deny();
+    private Allow adjustEntryAmount = Allow.deny();
 }

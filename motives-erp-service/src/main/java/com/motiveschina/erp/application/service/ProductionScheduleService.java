@@ -12,7 +12,6 @@ import com.motiveschina.erp.application.model.query.ProductionScheduleQuery;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterialRepository;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
-import com.motiveschina.erp.domain.core.model.MaterialCheckProgress;
 import com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlHeadRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
@@ -74,8 +73,6 @@ public class ProductionScheduleService {
         var schedule = productionScheduleRepository.require(dto.getId());
         AssertionUtils.must(schedule.getStatus() == ProductionScheduleStatus.DRAFT,
             "只有草稿状态的排产可以编辑");
-        AssertionUtils.must(schedule.getMaterialCheckProgress() == MaterialCheckProgress.PENDING,
-            "该排产已进入核料流程，不允许修改");
 
         var factory = factoryRepository.require(dto.getFactoryId());
         schedule.setFactory(factory);
@@ -125,8 +122,6 @@ public class ProductionScheduleService {
         for (var request : materialRequests) {
             AssertionUtils.must(!materialBatchRepository.existsByMaterialRequestId(request.getId()), "物料需求已被采购收货单引用，不允许取消排产。请先处理采购收货单");
         }
-
-        AssertionUtils.must(schedule.getMaterialCheckProgress() == MaterialCheckProgress.PENDING, "该排产已进入核料流程，不允许取消");
 
         materialRequestRepository.deleteByProductionSchedule_Id(schedule.getId());
 

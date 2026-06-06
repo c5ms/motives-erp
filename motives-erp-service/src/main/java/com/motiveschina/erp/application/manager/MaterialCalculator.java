@@ -6,6 +6,7 @@ import com.motiveschina.erp.domain.bulk.bom.BulkMaterial;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipmentItem;
 import com.motiveschina.erp.domain.bulk.vas.VasBom;
 import com.motiveschina.erp.domain.bulk.vas.VasBomItem;
@@ -407,36 +408,48 @@ public class MaterialCalculator {
     }
 
     /**
-     * 计算核料理论消耗
+     * 计算核料理论消耗（按走货）
      * <p>
      * 场景：核料时计算理论消耗数量
      * <br>
-     * 流程：遍历需求明细 → 计算每项消耗 → 累加总消耗
+     * 公式：理论消耗 = Σ(shipmentItem.shipQuantity × bulkMaterial.productionConsumption)
      * </p>
      */
-    public BigDecimal calculateExpectedConsumeQty(MaterialRequest request) {
+    public BigDecimal calculateExpectedConsumeQty(MaterialRequest request, BulkShipment shipment) {
         if (request.getItems() == null || request.getItems().isEmpty()) {
             return BigDecimal.ZERO;
         }
+        if (shipment.getItems() == null || shipment.getItems().isEmpty()) {
+            return BigDecimal.ZERO;
+        }
+
+        var bulkMaterial = request.getBulkMaterial();
+        if (bulkMaterial == null || bulkMaterial.getProductionConsumption() == null) {
+            return BigDecimal.ZERO;
+        }
+        var productionConsumption = bulkMaterial.getProductionConsumption();
 
         BigDecimal totalConsumeQty = BigDecimal.ZERO;
 
-        for (MaterialRequestItem item : request.getItems()) {
-            var bulkOrderItem = item.getBulkOrderItem();
+        for (var shipmentItem : shipment.getItems()) {
+            var bulkOrderItem = shipmentItem.getBulkOrderItem();
             if (bulkOrderItem == null) {
                 continue;
             }
 
-            Integer deliveredQty = bulkOrderItem.getDeliveredQty();
-            var bulkMaterial = item.getBulkMaterial();
-            BigDecimal consumption = bulkMaterial != null ? bulkMaterial.getProductionConsumption() : null;
-
-            if (deliveredQty == null || deliveredQty <= 0 || consumption == null) {
+            var shipQty = shipmentItem.getShipQuantity();
+            if (shipQty == null || shipQty <= 0) {
                 continue;
             }
 
-            // 公式：itemConsumeQty = deliveredQty × productionConsumption（基本单位数量）
-            BigDecimal itemConsumeQty = BigDecimal.valueOf(deliveredQty).multiply(consumption);
+            // 检查该走货明细是否对应当前 MaterialRequest 的物料
+            var resolved = resolveMaterial(bulkMaterial, bulkOrderItem);
+            if (resolved.isEmpty()) {
+                continue;
+            }
+
+            // 公式：consume = shipQuantity × productionConsumption（基本单位数量）
+            BigDecimal itemConsumeQty = BigDecimal.valueOf(shipQty).multiply(productionConsumption);
             totalConsumeQty = totalConsumeQty.add(itemConsumeQty);
         }
 

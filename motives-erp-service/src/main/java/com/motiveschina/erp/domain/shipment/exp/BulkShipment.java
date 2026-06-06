@@ -214,6 +214,10 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "is_settled", columnDefinition = "boolean default false")
     private Boolean isSettled = false;
 
+    // 核料单ID，关联 ProductionMaterialReturn
+    @Column(name = "material_return_id")
+    private Long materialReturnId;
+
     // 状态机控制 成本账入账后标记为true 防止重复入账
     @Column(name = "is_cost_ledgered")
     private Boolean isCostLedgered = false;

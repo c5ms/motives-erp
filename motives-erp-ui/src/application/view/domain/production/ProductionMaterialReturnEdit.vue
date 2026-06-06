@@ -14,10 +14,6 @@
         <hero-stat label="状态">
           <app-dict-render :dictionary="SysDictionary.ProductionMaterialReturnStatus" :value="orderDetail.data?.status" />
         </hero-stat>
-        <hero-stat label="订单编号">
-          <bulk-order-link v-if="orderDetail.data?.bulkOrder?.no" :no="orderDetail.data.bulkOrder.no" />
-          <span v-else>-</span>
-        </hero-stat>
       </template>
     </hero-header>
 
@@ -31,32 +27,56 @@
 
     <div class="space-y-1">
       <app-panel :icon="DataLine" title="核料单信息" :is-loading="orderDetail.isLoading">
-        <div v-if="orderDetail.isReady" class="grid grid-cols-4 gap-x-8 gap-y-2">
-          <el-form-item label="加工厂">
-            <span>{{ orderDetail.data?.factory?.shortName ?? '-' }}</span>
-          </el-form-item>
-          <el-form-item label="客户">
-            <span>{{ orderDetail.data?.customer?.shortName ?? '-' }}</span>
-          </el-form-item>
-          <el-form-item label="订单编号">
+        <el-descriptions v-if="orderDetail.isReady" :column="3" border size="small">
+          <el-descriptions-item label="核料单号">{{ orderDetail.data?.no }}</el-descriptions-item>
+          <el-descriptions-item label="状态">
+            <app-dict-render :dictionary="SysDictionary.ProductionMaterialReturnStatus" :value="orderDetail.data?.status" />
+          </el-descriptions-item>
+          <el-descriptions-item label="订单编号">
             <bulk-order-link v-if="orderDetail.data?.bulkOrder?.no" :no="orderDetail.data.bulkOrder.no" />
             <span v-else>-</span>
-          </el-form-item>
-        </div>
+          </el-descriptions-item>
+          <el-descriptions-item label="加工厂">{{ orderDetail.data?.factory?.shortName ?? '-' }}</el-descriptions-item>
+          <el-descriptions-item label="客户">{{ orderDetail.data?.customer?.shortName ?? '-' }}</el-descriptions-item>
+          <el-descriptions-item label="款号">{{ bulkOrderData?.style?.styleNo || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="订单数量">{{ utils.formatter.number(bulkOrderData?.totalOrderQuantity || 0) }}</el-descriptions-item>
+          <el-descriptions-item label="走货日期">{{ shipmentData?.shipDate || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="本次走货">{{ utils.formatter.number(shipmentData?.shipQuantity || 0) }}</el-descriptions-item>
+        </el-descriptions>
+      </app-panel>
+
+      <app-panel v-if="shipmentData?.items?.length" :icon="List" title="走货明细">
+        <el-table :data="shipmentData.items" border size="small">
+          <el-table-column label="颜色" width="100" v-slot="{ row }">
+            <span>{{ row.color || '-' }}</span>
+          </el-table-column>
+          <el-table-column label="尺码" width="100" v-slot="{ row }">
+            <span>{{ row.size || '-' }}</span>
+          </el-table-column>
+          <el-table-column label="件数" align="right" width="100" v-slot="{ row }">
+            <span>{{ utils.formatter.number(row.shipQuantity) }}</span>
+          </el-table-column>
+        </el-table>
       </app-panel>
 
       <app-panel :icon="List" title="核料明细">
         <template #buttons>
           <el-button v-if="permissions.canEdit()" :icon="Check" :loading="orderDetail.isWriting" type="primary" @click="handleSaveItems">保存明细</el-button>
         </template>
-        <el-table :data="requests" border empty-text="暂无核料明细" row-key="id" show-overflow-tooltip show-summary :summary-method="getSummaries">
-          <el-table-column label="品名/规格" min-width="150" v-slot="{ row }">
-            <span>{{ row.material?.invoiceName || row.material?.internalArticle || '-' }}</span>
-            <div v-if="row.material?.specification || row.material?.color" class="text-xs text-gray-500">
-              {{ [row.material?.specification, row.material?.color].filter(Boolean).join(' / ') }}
-            </div>
+        <el-table :data="lines" border empty-text="暂无核料明细" row-key="id" show-overflow-tooltip>
+          <el-table-column label="品号" width="100" v-slot="{ row }">
+            <span>{{ row.material?.internalArticle || '-' }}</span>
           </el-table-column>
-          <el-table-column label="用途" width="90" v-slot="{ row }">
+          <el-table-column label="品名" min-width="120" v-slot="{ row }">
+            <span>{{ row.material?.invoiceName || '-' }}</span>
+          </el-table-column>
+          <el-table-column label="规格" width="90" v-slot="{ row }">
+            <span>{{ row.material?.specification || '-' }}</span>
+          </el-table-column>
+          <el-table-column label="颜色" width="80" v-slot="{ row }">
+            <span>{{ row.material?.color || '-' }}</span>
+          </el-table-column>
+          <el-table-column label="用途" width="80" v-slot="{ row }">
             <span>{{ row.purpose || '-' }}</span>
           </el-table-column>
           <el-table-column label="单耗" align="right" width="110" v-slot="{ row }">
@@ -111,8 +131,12 @@ import {onMounted, ref} from 'vue';
 import {Check, Close, DataLine, Delete, List} from '@element-plus/icons-vue';
 import AppPage from '@/framework/layout/AppPage.vue';
 import type {ProductionMaterialReturnDto} from '@/application/model/dto/ProductionMaterialReturnDto';
-import type {MaterialRequestDto} from '@/application/model/dto/MaterialRequestDto';
+import type {MaterialConsumptionDto} from '@/application/model/dto/MaterialConsumptionDto';
+import type {BulkOrderDto} from '@/application/model/dto/BulkOrderDto';
+import type {BulkShipmentDto} from '@/application/model/dto/BulkShipmentDto';
 import productionMaterialReturnApi from '@/application/api/productionMaterialReturnApi.ts';
+import bulkOrderApi from '@/application/api/bulkOrderApi.ts';
+import bulkShipmentApi from '@/application/api/bulkShipmentApi.ts';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
@@ -130,7 +154,9 @@ const props = defineProps<{ id: number }>();
 const emits = defineEmits(['deleted', 'saved']);
 
 const orderDetail = useDataDetail<ProductionMaterialReturnDto>();
-const requests = ref<MaterialRequestDto[]>([]);
+const lines = ref<MaterialConsumptionDto[]>([]);
+const bulkOrderData = ref<BulkOrderDto | null>(null);
+const shipmentData = ref<BulkShipmentDto | null>(null);
 
 const permissions = {
   canEdit() {
@@ -148,14 +174,14 @@ const permissions = {
 };
 
 // 公式：余料差异 = 实际余料 - 理论余料（均转为采购单位）
-const calcRemainingDiff = (row: MaterialRequestDto): number | null => {
+const calcRemainingDiff = (row: MaterialConsumptionDto): number | null => {
   if (row.actualRemainQty == null || row.expectedRemainQty == null) return null;
   const rate = row.material?.conversionRate || 1;
   return row.actualRemainQty - row.expectedRemainQty / rate;
 };
 
 // 公式：消耗偏差率 = (实际消耗 - 理论消耗采购单位) / 理论消耗采购单位 × 100
-const calcDeviationRate = (row: MaterialRequestDto): number | null => {
+const calcDeviationRate = (row: MaterialConsumptionDto): number | null => {
   if (row.actualConsumeQty == null || row.expectedConsumeQty == null || row.expectedConsumeQty === 0) return null;
   const rate = row.material?.conversionRate || 1;
   const expectedInPurchase = row.expectedConsumeQty / rate;
@@ -164,7 +190,7 @@ const calcDeviationRate = (row: MaterialRequestDto): number | null => {
 };
 
 // 单耗显示：productionConsumption / conversionRate → 采购单位/件
-const formatConsumption = (row: MaterialRequestDto): string => {
+const formatConsumption = (row: MaterialConsumptionDto): string => {
   if (row.productionConsumption == null) return '—';
   const rate = row.material?.conversionRate || 1;
   const val = row.productionConsumption / rate;
@@ -173,7 +199,7 @@ const formatConsumption = (row: MaterialRequestDto): string => {
 };
 
 // 余料差异格式化（带±符号）
-const formatRemainingDiff = (row: MaterialRequestDto): string => {
+const formatRemainingDiff = (row: MaterialConsumptionDto): string => {
   const diff = calcRemainingDiff(row);
   if (diff == null) return '—';
   const unit = BizDictionary.MaterialUnit.findLabel(row.material?.purchaseUnit || '') || row.material?.purchaseUnit || '';
@@ -182,7 +208,7 @@ const formatRemainingDiff = (row: MaterialRequestDto): string => {
 };
 
 // 消耗偏差率格式化
-const formatDeviationRate = (row: MaterialRequestDto): string => {
+const formatDeviationRate = (row: MaterialConsumptionDto): string => {
   const rate = calcDeviationRate(row);
   if (rate == null) return '—';
   const sign = rate >= 0 ? '+' : '';
@@ -190,13 +216,13 @@ const formatDeviationRate = (row: MaterialRequestDto): string => {
 };
 
 // 差异阈值 = max(理论余料采购单位 × 5%, 0.01)
-const diffThreshold = (row: MaterialRequestDto): number => {
+const diffThreshold = (row: MaterialConsumptionDto): number => {
   const rate = row.material?.conversionRate || 1;
   const expectedRemainInPurchase = (row.expectedRemainQty || 0) / rate;
   return Math.max(expectedRemainInPurchase * 0.05, 0.01);
 };
 
-const diffColor = (row: MaterialRequestDto): string => {
+const diffColor = (row: MaterialConsumptionDto): string => {
   const diff = calcRemainingDiff(row);
   if (diff == null) return '';
   const threshold = diffThreshold(row);
@@ -208,7 +234,7 @@ const diffColor = (row: MaterialRequestDto): string => {
   return '#3b82f6';
 };
 
-const diffFontClass = (row: MaterialRequestDto): string => {
+const diffFontClass = (row: MaterialConsumptionDto): string => {
   const diff = calcRemainingDiff(row);
   if (diff == null) return '';
   const threshold = diffThreshold(row);
@@ -217,36 +243,10 @@ const diffFontClass = (row: MaterialRequestDto): string => {
 };
 
 // 实际余料上限 = 到料数量 / 转换比率
-const maxActualRemain = (row: MaterialRequestDto): number | undefined => {
+const maxActualRemain = (row: MaterialConsumptionDto): number | undefined => {
   if (row.receivedQty == null) return undefined;
   const rate = row.material?.conversionRate || 1;
   return row.receivedQty / rate;
-};
-
-// 汇总行
-const getSummaries = (param: { columns: any[]; data: MaterialRequestDto[] }): string[] => {
-  const { columns, data } = param;
-  const sums: string[] = [];
-  const sumFields = ['receivedQty', 'expectedConsumeQty', 'expectedRemainQty', 'actualConsumeQty'];
-  const sumIndices = new Map<string, number>();
-  columns.forEach((col, i) => {
-    const field = col.property;
-    if (field && sumFields.includes(field)) {
-      sumIndices.set(field, i);
-    }
-  });
-  columns.forEach((_col, i) => {
-    sums[i] = '';
-    for (const [field, idx] of sumIndices) {
-      if (idx === i) {
-        const total = data.reduce((acc, row) => acc + ((row as any)[field] || 0), 0);
-        sums[i] = utils.formatter.number(total, { digits: 2 });
-        return;
-      }
-    }
-  });
-  sums[0] = '合计';
-  return sums;
 };
 
 const loadOrder = async () => {
@@ -255,19 +255,26 @@ const loadOrder = async () => {
     const order = await productionMaterialReturnApi.getById(props.id);
     orderDetail.load(order);
 
-    const requestList = await productionMaterialReturnApi.getRequests(props.id);
-    requests.value = requestList;
+    const [lineList, bulkOrder, shipment] = await Promise.all([
+      productionMaterialReturnApi.getLines(props.id),
+      order.bulkOrderId ? bulkOrderApi.getById(order.bulkOrderId) : null,
+      order.shipmentId ? bulkShipmentApi.getById(order.shipmentId) : null,
+    ]);
+
+    lines.value = lineList;
+    bulkOrderData.value = bulkOrder ?? null;
+    shipmentData.value = shipment ?? null;
   } finally {
     orderDetail.finishLoading();
   }
 };
 
 const handleSaveItems = async () => {
-  if (!requests.value.length) {
+  if (!lines.value.length) {
     Notifier.messageWarning('暂无核料明细');
     return;
   }
-  const payload = requests.value.map(i => ({
+  const payload = lines.value.map(i => ({
     id: i.id,
     actualRemainQty: i.actualRemainQty,
     businessRemark: i.businessRemark,
@@ -278,8 +285,8 @@ const handleSaveItems = async () => {
     const saved = await productionMaterialReturnApi.updateItems(props.id, payload);
     orderDetail.merge(saved);
 
-    const requestList = await productionMaterialReturnApi.getRequests(props.id);
-    requests.value = requestList;
+    const lineList = await productionMaterialReturnApi.getLines(props.id);
+    lines.value = lineList;
 
     Notifier.messageSuccess('明细已保存');
     emits('saved');

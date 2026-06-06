@@ -426,10 +426,7 @@ function getAvailableImportQtyClass(row: AvailableEmlImgDto): string {
       </el-table-column>
       <el-table-column label="物料名称" prop="materialId" width="200" show-overflow-tooltip>
         <template #default="{ row }">
-          <div>
-            <div class="font-semibold text-blue-600">{{ row.materialVo?.invoiceName ?? row.materialVo?.supplierArticle ?? row.materialVo?.code ?? '-' }}</div>
-            <div v-if="row.materialVo?.supplierArticle" class="text-xs text-gray-500">{{ row.materialVo.supplierArticle }}</div>
-          </div>
+          <span class="font-semibold text-blue-600">{{ row.materialVo?.invoiceName ?? row.materialVo?.supplierArticle ?? row.materialVo?.code ?? '-' }}</span>
         </template>
       </el-table-column>
       <el-table-column label="进口数量" prop="importQty" width="120" align="right">
@@ -437,16 +434,13 @@ function getAvailableImportQtyClass(row: AvailableEmlImgDto): string {
           <span class="font-semibold">{{ row.importQty ?? '-' }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="分配进度" width="180">
+      <el-table-column label="分配进度" width="150">
         <template #default="{ row }">
-          <div class="space-y-1">
-            <div class="flex items-center justify-between">
-              <app-tag :type="getProgressStatus(row) === 'completed' ? 'success' : getProgressStatus(row) === 'unassigned' ? 'warning' : 'danger'" size="small">
-                {{ getProgressStatusText(getProgressStatus(row)) }}
-              </app-tag>
-              <span class="text-xs text-gray-500">{{ assignedQty(row) }} / {{ row.importQty ?? 0 }}</span>
-            </div>
-            <progress-line :total="row.importQty || 0" :value="assignedQty(row)" percentage-mode warning-if-overflow />
+          <div class="flex items-center justify-between">
+            <app-tag :type="getProgressStatus(row) === 'completed' ? 'success' : getProgressStatus(row) === 'unassigned' ? 'warning' : 'danger'" size="small">
+              {{ getProgressStatusText(getProgressStatus(row)) }}
+            </app-tag>
+            <span class="text-xs text-gray-500">{{ assignedQty(row) }} / {{ row.importQty ?? 0 }}</span>
           </div>
         </template>
       </el-table-column>

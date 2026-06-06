@@ -3,16 +3,19 @@ package com.motiveschina.erp.application.manager;
 import com.motiveschina.erp.application.manager.contract.ProductionContractGenerator;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
+import com.motiveschina.erp.domain.material.request.MaterialRequest;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
+import com.motiveschina.erp.domain.production.material.MaterialConsumption;
+import com.motiveschina.erp.domain.production.material.MaterialConsumptionRepository;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipmentStatus;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
+import com.motiveschina.erp.domain.production.material.ProductionMaterialReturnStatus;
 import com.motiveschina.erp.domain.production.report.ProductionReport;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
 import com.motiveschina.erp.domain.production.schedule.*;
-import com.motiveschina.erp.domain.core.model.MaterialCheckProgress;
 import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -39,6 +42,7 @@ public class ProductionManager {
     private final ProductionReportRepository productionReportRepository;
     private final ProductionScheduleRepository productionScheduleRepository;
     private final MaterialRequestRepository materialRequestRepository;
+    private final MaterialConsumptionRepository materialConsumptionRepository;
     private final ProductionContractGenerator productionContractGenerator;
     private final ProductionContractRepository productionContractRepository;
     private final MaterialCalculator materialCalculator;
@@ -320,15 +324,16 @@ public class ProductionManager {
     // ==================== 核料流程 ====================
 
     /**
-     * 发起核料流程，计算理论消耗和余料
+     * 发起核料流程，为走货创建物料消耗明细
      * <p>
-     * 场景：排产核料时，计算理论消耗和余料
+     * 场景：每次走货后核料，计算理论消耗并创建消耗记录
      * <br>
-     * 流程：校验核料状态 → 查询物料需求 → 计算理论消耗/余料 → 更新核料状态
+     * 流程：查询物料需求 → 计算理论消耗/余料 → 创建 MaterialConsumption 行
      * </p>
      */
-    public void startMaterialReturn(ProductionSchedule schedule, ProductionMaterialReturn returnDoc) {
-        AssertionUtils.must(schedule.getMaterialCheckProgress() == MaterialCheckProgress.PENDING, "该排产已核料，不可再次发起");
+    public void startMaterialReturn(BulkShipment shipment, ProductionMaterialReturn returnDoc) {
+        var schedule = shipment.getProductionSchedule();
+        AssertionUtils.mustNotNull(schedule, "走货未关联排产");
 
         var requests = materialRequestRepository.findByProductionSchedule_Id(schedule.getId());
 
@@ -339,58 +344,120 @@ public class ProductionManager {
                     continue;
                 }
                 hasValidRequest = true;
-                request.setReturnDoc(returnDoc);
-                var expectedConsumeQty = materialCalculator.calculateExpectedConsumeQty(request);
-                request.setExpectedConsumeQty(expectedConsumeQty);
-                request.setExpectedRemainQty(request.getReceivedQty().subtract(expectedConsumeQty).max(BigDecimal.ZERO));
-            }
-            if (hasValidRequest) {
-                materialRequestRepository.saveAll(requests);
+
+                // 公式：理论消耗 = Σ(shipmentItem.shipQuantity × productionConsumption)
+                var expectedConsumeQty = materialCalculator.calculateExpectedConsumeQty(request, shipment);
+
+                // 公式：累计理论剩余 = max(到料数量 - 累计理论消耗, 0)
+                var historyConsumed = materialConsumptionRepository
+                    .findByMaterialRequest_IdAndReturnDoc_Status(request.getId(), ProductionMaterialReturnStatus.COMPLETED)
+                    .stream()
+                    .map(c -> c.getExpectedConsumeQty() != null ? c.getExpectedConsumeQty() : BigDecimal.ZERO)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+                var expectedRemainQty = request.getReceivedQty()
+                    .subtract(historyConsumed.add(expectedConsumeQty))
+                    .max(BigDecimal.ZERO);
+
+                var line = new MaterialConsumption();
+                line.setReturnDoc(returnDoc);
+                line.setMaterialRequest(request);
+                line.setMaterial(request.getMaterial());
+                line.setReceivedQty(request.getReceivedQty());
+                line.setExpectedConsumeQty(expectedConsumeQty);
+                line.setExpectedRemainQty(expectedRemainQty);
+                line.setProductionConsumption(request.getBulkMaterial() != null
+                    ? request.getBulkMaterial().getProductionConsumption() : null);
+                materialConsumptionRepository.save(line);
             }
         }
-
-        schedule.setMaterialCheckProgress(MaterialCheckProgress.ONGOING);
-        productionScheduleRepository.save(schedule);
     }
 
     /**
-     * 完成核料，更新排产核料状态为已完成
+     * 完成核料，更新物料需求剩余和走货核料关联
+     * <p>
+     * 汇总更新：remainingQty = receivedQty - SUM(COMPLETED actualConsumeQty)
+     * </p>
      */
     public void completeMaterialReturn(ProductionMaterialReturn returnDoc) {
-        var schedule = productionScheduleRepository.require(returnDoc.getProductionScheduleId());
-        schedule.setMaterialCheckProgress(MaterialCheckProgress.COMPLETED);
-        productionScheduleRepository.save(schedule);
+        var lines = materialConsumptionRepository.findByReturnDoc_Id(returnDoc.getId());
+        var requestIds = lines.stream()
+            .filter(l -> l.getMaterialRequest() != null)
+            .map(l -> l.getMaterialRequest().getId())
+            .distinct()
+            .toList();
+
+        for (var requestId : requestIds) {
+            recalculateRemaining(requestId);
+        }
+
+        // 关联走货
+        if (returnDoc.getShipmentId() != null) {
+            var shipment = bulkShipmentRepository.findById(returnDoc.getShipmentId()).orElse(null);
+            if (shipment != null) {
+                shipment.setMaterialReturnId(returnDoc.getId());
+                bulkShipmentRepository.save(shipment);
+            }
+        }
     }
 
     /**
-     * 撤销核料，恢复排产核料状态为核料中
+     * 撤销核料，重新汇总剩余并清除走货关联
      */
     public void revokeMaterialReturn(ProductionMaterialReturn returnDoc) {
-        var schedule = productionScheduleRepository.require(returnDoc.getProductionScheduleId());
-        schedule.setMaterialCheckProgress(MaterialCheckProgress.ONGOING);
-        productionScheduleRepository.save(schedule);
+        var lines = materialConsumptionRepository.findByReturnDoc_Id(returnDoc.getId());
+        var requestIds = lines.stream()
+            .filter(l -> l.getMaterialRequest() != null)
+            .map(l -> l.getMaterialRequest().getId())
+            .distinct()
+            .toList();
+
+        for (var requestId : requestIds) {
+            recalculateRemaining(requestId);
+        }
+
+        if (returnDoc.getShipmentId() != null) {
+            var shipment = bulkShipmentRepository.findById(returnDoc.getShipmentId()).orElse(null);
+            if (shipment != null) {
+                shipment.setMaterialReturnId(null);
+                bulkShipmentRepository.save(shipment);
+            }
+        }
     }
 
     /**
-     * 取消核料，清空物料需求核料数据并恢复状态
-     * 1. 清空物料需求的核料关联和数据
-     * 2. 恢复排产核料状态为待核料
+     * 取消核料，删除消耗记录并重算剩余
      */
     public void cancelMaterialReturn(ProductionMaterialReturn returnDoc) {
-        var requests = materialRequestRepository.findByReturnDoc_Id(returnDoc.getId());
-        for (var request : requests) {
-            request.setReturnDoc(null);
-            request.setActualRemainQty(null);
-            request.setActualConsumeQty(null);
-            request.setReturnTime(null);
-            request.setReturnBy(null);
-            request.setBusinessRemark(null);
-            request.setFactoryRemark(null);
-        }
-        materialRequestRepository.saveAll(requests);
+        var lines = materialConsumptionRepository.findByReturnDoc_Id(returnDoc.getId());
+        var requestIds = lines.stream()
+            .filter(l -> l.getMaterialRequest() != null)
+            .map(l -> l.getMaterialRequest().getId())
+            .distinct()
+            .toList();
 
-        var schedule = productionScheduleRepository.require(returnDoc.getProductionScheduleId());
-        schedule.setMaterialCheckProgress(MaterialCheckProgress.PENDING);
-        productionScheduleRepository.save(schedule);
+        materialConsumptionRepository.deleteAll(lines);
+
+        for (var requestId : requestIds) {
+            recalculateRemaining(requestId);
+        }
+    }
+
+    /**
+     * 汇总重算 MaterialRequest.remainingQty
+     * <p>
+     * 公式：remainingQty = receivedQty - SUM(COMPLETED MaterialConsumption.actualConsumeQty)
+     * </p>
+     */
+    public void recalculateRemaining(Long materialRequestId) {
+        var request = materialRequestRepository.require(materialRequestId);
+        var completedLines = materialConsumptionRepository
+            .findByMaterialRequest_IdAndReturnDoc_Status(materialRequestId, ProductionMaterialReturnStatus.COMPLETED);
+
+        var totalConsumed = completedLines.stream()
+            .map(l -> l.getActualConsumeQty() != null ? l.getActualConsumeQty() : BigDecimal.ZERO)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        request.setRemainingQty(request.getReceivedQty().subtract(totalConsumed).max(BigDecimal.ZERO));
+        materialRequestRepository.save(request);
     }
 }

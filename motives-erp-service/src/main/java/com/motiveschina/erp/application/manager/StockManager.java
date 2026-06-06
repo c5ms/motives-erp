@@ -26,6 +26,7 @@ import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
 import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
+import com.motiveschina.erp.domain.production.material.MaterialConsumption;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
@@ -383,20 +384,21 @@ public class StockManager {
      * <p>
      * 场景：生产退料确认时，为余料创建库存
      * <br>
-     * 流程：遍历退料请求 → 创建余料库存 → 创建入库交易
+     * 流程：遍历消耗记录 → 创建余料库存 → 创建入库交易
      * </p>
      */
-    public void processProductionReturn(ProductionMaterialReturn returnDoc, List<MaterialRequest> requests) {
-        if (returnDoc == null || CollectionUtils.isEmpty(requests)) {
+    public void processProductionReturn(ProductionMaterialReturn returnDoc, List<MaterialConsumption> lines) {
+        if (returnDoc == null || CollectionUtils.isEmpty(lines)) {
             return;
         }
         LocalDate businessDate = LocalDate.now();
 
-        for (MaterialRequest request : requests) {
-            BigDecimal actualRemainQty = request.getActualRemainQty() != null ? request.getActualRemainQty() : BigDecimal.ZERO;
-            // 生成余料库存
+        for (MaterialConsumption line : lines) {
+            BigDecimal actualRemainQty = line.getActualRemainQty() != null ? line.getActualRemainQty() : BigDecimal.ZERO;
             if (NumberUtil.isGreater(actualRemainQty, BigDecimal.ZERO)) {
-                Stock leftoverStock = Stock.createForLeftover(request, LocalDateTime.now());
+                var materialRequest = line.getMaterialRequest();
+                if (materialRequest == null) continue;
+                Stock leftoverStock = Stock.createForLeftover(materialRequest, LocalDateTime.now());
                 stockRepository.save(leftoverStock);
                 var inTx = StockTransaction.in(leftoverStock, StockTransactionBiz.PRODUCTION_MATERIAL_RETURN, actualRemainQty, businessDate);
                 inTx.setProductionReturn(returnDoc);

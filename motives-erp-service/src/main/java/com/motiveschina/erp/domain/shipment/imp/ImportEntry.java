@@ -44,15 +44,15 @@ public class ImportEntry extends AbstractDomainRoot {
     @Column(name = "bonded_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE, nullable = false)
     private BigDecimal bondedQty;
 
-    // 原币种（从物料进口明细继承）
+    // 申报币种（继承 MaterialImport.purchaseCurrency）
     @Column(name = "currency", length = 10)
     private String currency;
 
-    // 原币单价（加权平均单价）
+    // 申报单价（系统反算：申报总价 / 保税数量）
     @Column(name = "unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal unitPrice;
 
-    // 原币金额（汇总保税金额）
+    // 申报总价（用户可输入）
     @Column(name = "total_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal totalAmount;
 }

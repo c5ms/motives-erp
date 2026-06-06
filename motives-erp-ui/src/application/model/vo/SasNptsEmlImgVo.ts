@@ -8,4 +8,7 @@ export interface SasNptsEmlImgVo {
   dclUprcAmt?: number;
   dclCurr?: string;
   natcd?: string;
+  dclQty?: number;
+  impQty?: number;
+  theorRemainImpQty?: number;
 }

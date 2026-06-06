@@ -19,7 +19,7 @@
       </template>
 
       <template #buttons>
-        <el-button :icon="Plus" type="primary" @click="showSelectSchedule = true">新建</el-button>
+        <el-button :icon="Plus" type="primary" @click="showSelectShipment = true">新建</el-button>
         <el-button :icon="Search" type="primary" @click="queryOrder()">查询</el-button>
         <el-button :icon="RefreshLeft" type="primary" @click="queryOrder(true)">重置</el-button>
       </template>
@@ -32,6 +32,10 @@
           <el-table-column label="订单编号" prop="bulkOrder.no" v-slot="{ row }" width="130">
             <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no" />
           </el-table-column>
+          <el-table-column label="走货日期" prop="shipDate" width="110" />
+          <el-table-column label="走货数量" width="100" align="right" v-slot="{ row }">
+            <span>{{ utils.formatter.number(row.shipQuantity) }}</span>
+          </el-table-column>
           <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.ProductionMaterialReturnStatus)" />
           <el-table-column label="操作" width="100" align="center" fixed="right" v-slot="{ row }">
             <el-button type="primary" :icon="Document" link @click="handleOpenOrder(row)">详情</el-button>
@@ -41,7 +45,7 @@
     </app-grid-view>
   </app-page>
   <production-material-return-edit v-if="id" :id="id" @deleted="backToList" />
-  <production-schedule-select-for-material-return v-model="showSelectSchedule" @change="handleCreateMaterialReturn" />
+  <shipment-select-for-material-return v-model="showSelectShipment" @change="handleCreateMaterialReturn" />
 </template>
 
 <script lang="ts" setup>
@@ -49,7 +53,6 @@ import { ref } from 'vue';
 import { Plus, Document, List, RefreshLeft, Search } from '@element-plus/icons-vue';
 import productionMaterialReturnApi from '@/application/api/productionMaterialReturnApi.ts';
 import type { ProductionMaterialReturnDto } from '@/application/model/dto/ProductionMaterialReturnDto';
-import type { ProductionScheduleDto } from '@/application/model/dto/ProductionScheduleDto';
 import type { ProductionMaterialReturnQuery } from '@/application/model/query/ProductionMaterialReturnQuery.ts';
 import useDataGrid from '@/framework/util/useDataGrid.ts';
 import AppGridView from '@/framework/component/AppGridView.vue';
@@ -65,13 +68,13 @@ import { useOpenById } from '@/framework/util/useOpenById.ts';
 import AppDictSelect from '@/framework/component/AppDictSelect.vue';
 import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.vue';
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
-import ProductionScheduleSelectForMaterialReturn from '@/application/view/support/select/ProductionScheduleSelectForMaterialReturn.vue';
+import ShipmentSelectForMaterialReturn from '@/application/view/support/select/ShipmentSelectForMaterialReturn.vue';
 import Notifier from '@/framework/util/Notifier.ts';
 
 const orderGrid = useDataGrid<ProductionMaterialReturnDto>();
 const orderGridQuery = useDataGridParams<ProductionMaterialReturnQuery>({});
 const { id, backToList, openById, onBackToList } = useOpenById();
-const showSelectSchedule = ref(false);
+const showSelectShipment = ref(false);
 
 const queryOrder = async (reset: boolean = false) => {
   try {
@@ -88,11 +91,11 @@ const handleOpenOrder = (row: ProductionMaterialReturnDto) => {
   openById(row.id);
 };
 
-const handleCreateMaterialReturn = async (schedule: ProductionScheduleDto | null) => {
-  if (!schedule?.id) return;
+const handleCreateMaterialReturn = async (shipment: any | null) => {
+  if (!shipment?.id) return;
   try {
     orderGrid.startLoading();
-    const returnDoc = await productionMaterialReturnApi.create({ productionScheduleId: schedule.id });
+    const returnDoc = await productionMaterialReturnApi.create({ shipmentId: shipment.id });
     await queryOrder();
     Notifier.messageSuccess('核料单已创建');
     openById(returnDoc.id);

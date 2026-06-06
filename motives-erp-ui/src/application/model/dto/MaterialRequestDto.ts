@@ -45,6 +45,7 @@ export interface MaterialRequestDto {
   purchasePosition?: Partial<PurchasePositionDto>;
   expectedConsumeQty?: number;
   expectedRemainQty?: number;
+  remainingQty?: number;
   productionConsumption?: number;
   actualRemainQty?: number;
   actualConsumeQty?: number;

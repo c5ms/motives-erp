@@ -9,6 +9,7 @@ import com.motiveschina.erp.domain.core.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Data
@@ -53,6 +54,15 @@ public class ProductionMaterialReturnDto {
 
     @Schema(description = "排产信息", accessMode = Schema.AccessMode.READ_ONLY)
     private ProductionScheduleVo productionSchedule;
+
+    @Schema(description = "走货ID")
+    private Long shipmentId;
+
+    @Schema(description = "走货日期")
+    private LocalDate shipDate;
+
+    @Schema(description = "走货数量")
+    private Integer shipQuantity;
 
     @Schema(description = "状态")
     private ProductionMaterialReturnStatus status;

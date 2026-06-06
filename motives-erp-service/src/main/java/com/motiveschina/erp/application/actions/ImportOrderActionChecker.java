@@ -27,6 +27,7 @@ public class ImportOrderActionChecker extends AbstractActionChecker<ImportOrder,
             .setDeleteMaterialImport(Allow.allowWhen(isDraft, "只有草稿可删除物料进口明细"))
             .setAddMaterialBonded(Allow.allowWhen(isSubmitted, "只有已提交可添加保税物料"))
             .setEditMaterialBonded(Allow.allowWhen(isSubmitted, "只有已提交可编辑保税物料"))
-            .setDeleteMaterialBonded(Allow.allowWhen(isSubmitted, "只有已提交可删除保税物料"));
+            .setDeleteMaterialBonded(Allow.allowWhen(isSubmitted, "只有已提交可删除保税物料"))
+            .setAdjustEntryAmount(Allow.allowWhen(isSubmitted, "只有已提交可调整申报总价"));
     }
 }

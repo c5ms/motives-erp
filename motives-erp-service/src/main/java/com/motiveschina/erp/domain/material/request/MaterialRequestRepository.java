@@ -25,8 +25,6 @@ public interface MaterialRequestRepository extends DomainRepository<MaterialRequ
 
     List<MaterialRequest> findByProductionSchedule_Id(Long id);
 
-    List<MaterialRequest> findByReturnDoc_Id(Long returnId);
-
     @EntityGraph(attributePaths = {
         MaterialRequest.Fields.material,
         MaterialRequest.Fields.supplier,

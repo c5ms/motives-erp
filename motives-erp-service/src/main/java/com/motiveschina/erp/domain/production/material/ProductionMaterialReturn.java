@@ -10,6 +10,9 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Entity
 @Table(name = "production_material_return")
 @Getter
@@ -35,8 +38,13 @@ public class ProductionMaterialReturn extends AbstractDomainRoot {
     @Column(name = "production_schedule_id")
     private Long productionScheduleId;
 
+    @Column(name = "shipment_id")
+    private Long shipmentId;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
     private ProductionMaterialReturnStatus status = ProductionMaterialReturnStatus.PENDING;
 
+    @OneToMany(mappedBy = "returnDoc", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<MaterialConsumption> lines = new ArrayList<>();
 }

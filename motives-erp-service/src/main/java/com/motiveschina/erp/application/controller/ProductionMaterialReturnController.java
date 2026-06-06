@@ -1,10 +1,10 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.command.CreateProductionMaterialReturnCommand;
-import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
+import com.motiveschina.erp.application.model.dto.MaterialConsumptionDto;
 import com.motiveschina.erp.application.model.dto.ProductionMaterialReturnDto;
-import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.ProductionMaterialReturnQuery;
+import com.motiveschina.erp.application.model.vo.BulkShipmentSimpleVo;
 import com.motiveschina.erp.application.service.ProductionMaterialReturnService;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
@@ -35,16 +35,16 @@ public class ProductionMaterialReturnController {
         return productionMaterialReturnService.getById(id);
     }
 
-    @Operation(summary = "获取核料明细")
-    @GetMapping("productionMaterialReturn.getRequests")
-    public List<MaterialRequestDto> getRequests(@Parameter(description = "核料单ID") @RequestParam Long returnId) {
-        return productionMaterialReturnService.getRequests(returnId);
+    @Operation(summary = "获取核料消耗明细")
+    @GetMapping("productionMaterialReturn.getLines")
+    public List<MaterialConsumptionDto> getLines(@Parameter(description = "核料单ID") @RequestParam Long returnId) {
+        return productionMaterialReturnService.getLines(returnId);
     }
 
     @Operation(summary = "分页查询")
     @GetMapping("productionMaterialReturn.query")
     public PageResult<ProductionMaterialReturnDto> query(@ParameterObject ProductionMaterialReturnQuery query,
-                                                         @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+                                                          @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         var result = productionMaterialReturnService.query(query, pageable);
         return PageResult.of(result.getContent(), result.getTotalElements());
     }
@@ -63,12 +63,12 @@ public class ProductionMaterialReturnController {
         productionMaterialReturnService.delete(id);
     }
 
-    @Operation(summary = "更新核料单明细（实际余量、备注）")
+    @Operation(summary = "更新核料消耗明细（实际余量、备注）")
     @PostMapping("productionMaterialReturn.updateItems")
     @Transactional(rollbackFor = Exception.class)
     public ProductionMaterialReturnDto updateItems(@Parameter(description = "核料单ID") @RequestParam Long id,
-                                                   @Valid @RequestBody List<MaterialRequestDto> itemDtos) {
-        return productionMaterialReturnService.updateItems(id, itemDtos);
+                                                    @Valid @RequestBody List<MaterialConsumptionDto> lineDtos) {
+        return productionMaterialReturnService.updateItems(id, lineDtos);
     }
 
     @Operation(summary = "提交核料单")
@@ -85,9 +85,9 @@ public class ProductionMaterialReturnController {
         return productionMaterialReturnService.revoke(id);
     }
 
-    @Operation(summary = "获取可核料的排产列表")
-    @GetMapping("productionMaterialReturn.listAvailableSchedules")
-    public List<ProductionScheduleDto> listAvailableSchedulesForMaterialReturn() {
-        return productionMaterialReturnService.listAvailableSchedulesForMaterialReturn();
+    @Operation(summary = "获取可核料的走货列表")
+    @GetMapping("productionMaterialReturn.listAvailableShipments")
+    public List<BulkShipmentSimpleVo> listAvailableShipmentsForMaterialReturn() {
+        return productionMaterialReturnService.listAvailableShipments();
     }
 }

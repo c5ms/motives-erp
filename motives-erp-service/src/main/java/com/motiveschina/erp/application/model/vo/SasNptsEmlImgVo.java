@@ -35,4 +35,13 @@ public class SasNptsEmlImgVo {
 
     @Schema(description = "原产国")
     private String natcd;
+
+    @Schema(description = "备案数量")
+    private BigDecimal dclQty;
+
+    @Schema(description = "已进口数量")
+    private BigDecimal impQty;
+
+    @Schema(description = "可进口数量")
+    private BigDecimal theorRemainImpQty;
 }

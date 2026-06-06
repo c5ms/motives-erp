@@ -2,6 +2,7 @@ import client from '@/framework/util/apiClient.ts';
 import type { ImportOrderDto } from '@/application/model/dto/ImportOrderDto';
 import type { MaterialImportDto } from '@/application/model/dto/MaterialImportDto';
 import type { MaterialBondedDto } from '@/application/model/dto/MaterialBondedDto';
+import type { ImportEntryDto } from '@/application/model/dto/ImportEntryDto';
 import type { ImportOrderQuery } from '@/application/model/query/ImportOrderQuery';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
@@ -74,8 +75,14 @@ const importOrderApi = {
     return client.post<ImportOrderDto>('importOrder.addMaterialImports?importOrderId=' + importOrderId, { items });
   },
 
-  batchSaveBondeds(importOrderId: number, items: BondedItem[]) {
+batchSaveBondeds(importOrderId: number, items: BondedItem[]) {
     return client.post<ImportOrderDto>('importOrder.batchSaveBondeds', { importOrderId, items });
+  },
+
+  updateImportEntryAmount(importOrderId: number, importEntryId: number, declaredTotalAmount: number) {
+    return client.post<ImportEntryDto>(
+      `importOrder.updateImportEntryAmount?importOrderId=${importOrderId}&importEntryId=${importEntryId}&declaredTotalAmount=${declaredTotalAmount}`
+    );
   },
 };
 

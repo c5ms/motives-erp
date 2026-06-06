@@ -6,7 +6,6 @@ import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.vas.VasBom;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.inventory.transfer.MaterialTransferSchedule;
-import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseSchedule;
 import com.motiveschina.erp.domain.sys.material.Material;
@@ -23,7 +22,6 @@ import lombok.experimental.FieldNameConstants;
 import org.apache.commons.collections4.CollectionUtils;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -33,7 +31,7 @@ import java.util.Objects;
 // 职责：
 // 1. 记录采购维度的物料需求（需求量、采购量、调拨量、待获取量）
 // 2. 记录生产维度的物料需求（生产需求量、采购分发需求量、已发料数量）
-// 3. 记录核料信息（实际剩余、实际消耗、预期消耗、预期剩余）
+// 3. 记录核料后的实际剩余物料
 // 数据来源：由备料计算（BOM生效）自动生成，非人工申请
 @Entity
 @Table(name = "material_request")
@@ -164,63 +162,16 @@ public class MaterialRequest extends AbstractDomainRoot {
     @Column(name = "received_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal receivedQty = BigDecimal.ZERO;
 
+    // 实际剩余数量，核料后工厂的实际剩余物料
+    // 公式：remainingQty = receivedQty - SUM(COMPLETED MaterialConsumption.actualConsumeQty)
+    // 来源：每次核料提交时后台 SUM 重算
+    @Column(name = "remaining_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
+    private BigDecimal remainingQty = BigDecimal.ZERO;
+
     // 是否就绪，标记物料是否准备好发往工厂
     // 来源：人工标记
     @Column(name = "is_ready", columnDefinition = "boolean default false")
     private Boolean isReady = false;
-
-    // ==================== 核料字段 ====================
-
-    // 退料单，核料时关联
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "return_id")
-    private ProductionMaterialReturn returnDoc;
-
-    // 实际剩余数量，核料时工厂退回的剩余物料
-    // 来源：核料时人工录入
-    @Column(name = "actual_remain_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal actualRemainQty;
-
-    // 实际消耗数量，工厂实际使用的物料
-    // 公式：actualConsumeQty = receivedQty - actualRemainQty
-    // 来源：由实际剩余数量计算
-    @Column(name = "actual_consume_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal actualConsumeQty;
-
-    // 预期消耗数量，理论上应该消耗的物料
-    // 公式：expectedConsumeQty = 生产数量 × 生产单耗
-    // 来源：排产确认时计算
-    @Column(name = "expected_consume_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal expectedConsumeQty;
-
-    // 预期剩余数量，理论上应该剩余的物料
-    // 公式：expectedRemainQty = receivedQty - expectedConsumeQty
-    // 来源：由到料数量和预期消耗计算
-    @Column(name = "expected_remain_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal expectedRemainQty;
-
-    // 退料时间，来源：核料时记录
-    @Column(name = "return_time")
-    private LocalDateTime returnTime;
-
-    // 退料人ID，来源：核料时记录
-    @Column(name = "return_by")
-    private Long returnBy;
-
-    // 业务备注，来源：核料时录入
-    @Column(name = "business_remark", length = 500)
-    private String businessRemark;
-
-    // 工厂备注，来源：核料时录入
-    @Column(name = "factory_remark", length = 500)
-    private String factoryRemark;
-
-    // 核料时计算实际消耗数量
-    public void tidyReturn() {
-        if (this.actualRemainQty != null && this.receivedQty != null) {
-            this.actualConsumeQty = this.receivedQty.subtract(this.actualRemainQty);
-        }
-    }
 
     // 标记物料就绪
     public void markReady() {

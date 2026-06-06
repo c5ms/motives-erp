@@ -75,29 +75,8 @@ public class MaterialRequestDto {
     @Schema(description = "已领数量")
     private BigDecimal receivedQty;
 
-    @Schema(description = "预计消耗数量")
-    private BigDecimal expectedConsumeQty;
-
-    @Schema(description = "预计余量")
-    private BigDecimal expectedRemainQty;
-
-    @Schema(description = "实际余量")
-    private BigDecimal actualRemainQty;
-
-    @Schema(description = "实际消耗数量")
-    private BigDecimal actualConsumeQty;
-
-    @Schema(description = "业务备注")
-    private String businessRemark;
-
-    @Schema(description = "工厂备注")
-    private String factoryRemark;
-
-    @Schema(description = "用途")
-    private String purpose;
-
-    @Schema(description = "大货单耗")
-    private BigDecimal productionConsumption;
+    @Schema(description = "实际剩余数量")
+    private BigDecimal remainingQty;
 
     @Schema(description = "工厂", accessMode = Schema.AccessMode.READ_ONLY)
     private FactoryVo factory;
@@ -110,6 +89,12 @@ public class MaterialRequestDto {
 
     @Schema(description = "采购岗位", accessMode = Schema.AccessMode.READ_ONLY)
     private PurchasePositionVo purchasePosition;
+
+    @Schema(description = "用途")
+    private String purpose;
+
+    @Schema(description = "大货单耗")
+    private BigDecimal productionConsumption;
 
     @Valid
     @Schema(description = "需求明细")

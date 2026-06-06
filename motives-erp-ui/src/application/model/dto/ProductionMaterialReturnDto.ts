@@ -17,5 +17,8 @@ export interface ProductionMaterialReturnDto {
   bulkOrder?: Partial<BulkOrderDto>;
   productionScheduleId?: number;
   productionSchedule?: Partial<ProductionScheduleDto>;
+  shipmentId?: number;
+  shipDate?: string;
+  shipQuantity?: number;
   status?: string;
 }

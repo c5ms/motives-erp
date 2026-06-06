@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 @Schema(description = "创建生产核料单")
 public class CreateProductionMaterialReturnCommand {
 
-    @Schema(description = "排产ID", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotNull(message = "排产ID不能为空")
-    private Long productionScheduleId;
+    @Schema(description = "走货ID", requiredMode = Schema.RequiredMode.REQUIRED)
+    @NotNull(message = "走货ID不能为空")
+    private Long shipmentId;
 }

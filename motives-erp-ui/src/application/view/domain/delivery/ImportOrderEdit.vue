@@ -99,9 +99,9 @@
             </template>
           </el-table-column>
 
-          <el-table-column label="申报单价" width="100" align="right">
+          <el-table-column label="规格型号" width="180" show-overflow-tooltip>
             <template #default="{ row }">
-              <span>{{ row.emlImgVo?.dclUprcAmt ?? '-' }} {{ row.emlImgVo?.dclCurr ?? 'USD' }}</span>
+              <span class="text-xs">{{ row.emlImgVo?.endprdGdsSpcfModelDesc ?? '-' }}</span>
             </template>
           </el-table-column>
 
@@ -111,26 +111,60 @@
             </template>
           </el-table-column>
 
-          <el-table-column label="原币单价" width="100" align="right">
+          <el-table-column label="申报总价" width="150" align="right">
+            <template #default="{ row }">
+              <div class="flex items-center justify-end space-x-1">
+                <span class="font-semibold text-blue-600">{{ row.totalAmount ?? '-' }} {{ row.currency ?? '-' }}</span>
+                <el-button v-if="canAdjustEntryAmount" :icon="Edit" size="small" type="primary" @click="handleAdjustEntryAmount(row)">调整</el-button>
+              </div>
+            </template>
+          </el-table-column>
+
+          <el-table-column label="申报单价" width="120" align="right">
             <template #default="{ row }">
               <span class="font-semibold">{{ row.unitPrice ?? '-' }} {{ row.currency ?? '-' }}</span>
             </template>
           </el-table-column>
 
-          <el-table-column label="原币金额" width="120" align="right">
+          <el-table-column label="计量单位" width="80" align="center">
             <template #default="{ row }">
-              <span class="font-semibold text-blue-600">{{ row.totalAmount ?? '-' }} {{ row.currency ?? '-' }}</span>
+              <span class="text-xs font-semibold">{{ row.emlImgVo?.dclUnit ?? '-' }}</span>
             </template>
           </el-table-column>
 
-          <el-table-column label="申报总价" width="120" align="right">
+          <el-table-column label="备案数量" width="100" align="right">
             <template #default="{ row }">
-              <span class="font-semibold text-green-600">{{ row.dclTotalAmt ?? '-' }} {{ row.emlImgVo?.dclCurr ?? 'USD' }}</span>
+              <span>{{ row.emlImgVo?.dclQty ?? '-' }}</span>
+            </template>
+          </el-table-column>
+
+          <el-table-column label="已进口数量" width="100" align="right">
+            <template #default="{ row }">
+              <span>{{ row.emlImgVo?.impQty ?? '-' }}</span>
+            </template>
+          </el-table-column>
+
+          <el-table-column label="可进口数量" width="100" align="right">
+            <template #default="{ row }">
+              <span class="text-green-600 font-semibold">{{ row.emlImgVo?.theorRemainImpQty ?? '-' }}</span>
             </template>
           </el-table-column>
         </el-table>
       </app-panel>
     </div>
+
+    <!-- 调整申报总价对话框 -->
+    <el-dialog v-model="adjustDialogVisible" title="调整申报总价" width="400">
+      <el-form>
+        <el-form-item label="申报总价">
+          <el-input-number v-model="adjustAmount" :min="0" :precision="2" :step="0.01" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="adjustDialogVisible = false">取消</el-button>
+        <el-button :loading="isAdjustingAmount" type="primary" @click="handleSaveAdjustAmount">保存</el-button>
+      </template>
+    </el-dialog>
   </app-page>
 </template>
 
@@ -165,6 +199,12 @@ const canDelete = computed(() => !!detail.data?.$action?.delete);
 const canSubmit = computed(() => !!detail.data?.$action?.submit);
 const canComplete = computed(() => !!detail.data?.$action?.complete);
 const canRevoke = computed(() => !!detail.data?.$action?.revoke);
+const canAdjustEntryAmount = computed(() => !!detail.data?.$action?.adjustEntryAmount);
+
+const adjustDialogVisible = ref(false);
+const adjustAmount = ref(0);
+const currentAdjustEntry = ref<any>(null);
+const isAdjustingAmount = ref(false);
 
 async function load() {
   if (!props.id) return;
@@ -251,6 +291,27 @@ async function handleRevoke() {
     notifier.messageError((e as Error)?.message || '撤销失败');
   } finally {
     isRevoking.value = false;
+  }
+}
+
+function handleAdjustEntryAmount(entry: any) {
+  currentAdjustEntry.value = entry;
+  adjustAmount.value = entry.totalAmount || 0;
+  adjustDialogVisible.value = true;
+}
+
+async function handleSaveAdjustAmount() {
+  if (!currentAdjustEntry.value || !props.id) return;
+  try {
+    isAdjustingAmount.value = true;
+    const saved = await importOrderApi.updateImportEntryAmount(props.id, currentAdjustEntry.value.id, adjustAmount.value);
+    load();
+    adjustDialogVisible.value = false;
+    notifier.messageSuccess('申报总价已调整');
+  } catch (e) {
+    notifier.messageError((e as Error)?.message || '调整失败');
+  } finally {
+    isAdjustingAmount.value = false;
   }
 }
 
