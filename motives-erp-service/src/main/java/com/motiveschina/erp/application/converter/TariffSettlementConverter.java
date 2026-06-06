@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.converter;
 
-import com.motiveschina.erp.application.actions.TariffSettlementActionChecker;
+import com.motiveschina.erp.application.actions.TariffSettlementAction;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.TariffSettlementDto;
 import com.motiveschina.erp.application.model.vo.BulkCostVo;
@@ -22,7 +22,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class TariffSettlementConverter {
 
-    private final TariffSettlementActionChecker actionChecker;
+    private final TariffSettlementAction.TariffSettlementActionChecker actionChecker;
     private final TariffSettlementFeeConverter feeConverter;
     private final TariffSettlementFeeRepository feeRepository;
     private final UserRepository userRepository;

@@ -215,7 +215,7 @@ public class ProductionMaterialReturnService {
                 .setId(s.getId())
                 .setShipDate(s.getShipDate())
                 .setShipQuantity(s.getShipQuantity())
-                .setStyleStyleNo(s.getStyle() != null ? s.getStyle().getStyleNo() : null)
+                .setStyleStyleNo(s.getStyle() != null ? s.getStyle().getBulkStyleNo() : null)
                 .setCustomerShortName(s.getCustomer() != null ? s.getCustomer().getShortName() : null)
                 .setCustomerId(s.getCustomer() != null ? s.getCustomer().getId() : null)
                 .setFactoryShortName(s.getProductionSchedule() != null && s.getProductionSchedule().getFactory() != null
@@ -233,7 +233,7 @@ public class ProductionMaterialReturnService {
                 .setId(s.getId())
                 .setShipDate(s.getShipDate())
                 .setShipQuantity(s.getShipQuantity())
-                .setStyleStyleNo(s.getStyle() != null ? s.getStyle().getStyleNo() : null)
+                .setStyleStyleNo(s.getStyle() != null ? s.getStyle().getBulkStyleNo() : null)
                 .setCustomerShortName(s.getCustomer() != null ? s.getCustomer().getShortName() : null)
                 .setCustomerId(s.getCustomer() != null ? s.getCustomer().getId() : null)
                 .setFactoryShortName(s.getProductionSchedule() != null && s.getProductionSchedule().getFactory() != null
