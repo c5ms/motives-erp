@@ -177,7 +177,7 @@
                     <td th:text="${itemView.season != null ? itemView.season : '-'}">-</td>
                     <td th:text="${itemView.orderNo != null ? itemView.orderNo : (itemView.po != null ? itemView.po : '-')}">-</td>
                     <td th:text="${itemView.productName != null ? itemView.productName : '-'}">-</td>
-                    <td th:text="${itemView.styleNo != null ? itemView.styleNo : '-'}">-</td>
+                    <td th:text="${itemView.bulkStyleNo != null ? itemView.bulkStyleNo : '-'}">-</td>
                     <td class="amount" th:text="${itemView.quantity != null ? #numbers.formatDecimal(itemView.quantity, 1, 0) : '0'}">0</td>
                     <td class="amount" th:text="${itemView.unitPriceWithoutTax != null ? #numbers.formatDecimal(itemView.unitPriceWithoutTax, 1, 2) : '0.00'}">0.00</td>
                     <td class="amount" th:text="${itemView.unitPrice != null ? #numbers.formatDecimal(itemView.unitPrice, 1, 2) : '0.00'}">0.00</td>

@@ -26,6 +26,7 @@
     <div v-if="hasContractFees" class="mt-4 flex items-center">
       <span class="text-red-600 font-bold">合同附加费用：</span>
       <span class="text-red-500 font-bold ml-1">{{ contractFees.length }}项</span>
+      <span class="text-red-500 font-bold ml-2">（合计：{{ utils.formatter.money(totalFeeAmount, { currency: contract?.currency }) }}）</span>
       <el-button size="small" type="danger" link class="ml-2" @click="showFeeDialog = true">
         <el-icon><View /></el-icon>
         <span class="ml-1">查看</span>
