@@ -5,9 +5,7 @@
         <div class="space-x-1">
           <span>{{ orderDetail.data?.factory?.shortName ?? '-' }}</span>
           <span>·</span>
-          <span>{{ orderDetail.data?.customer?.shortName ?? '-' }}</span>
-          <span v-if="orderDetail.data?.bulkOrder?.no">·</span>
-          <span>{{ orderDetail.data?.bulkOrder?.no ?? '' }}</span>
+          <span>走货 {{ orderDetail.data?.shipmentCount ?? 0 }}</span>
         </div>
       </template>
       <template #stats>
@@ -27,41 +25,40 @@
 
     <div class="space-y-1">
       <app-panel :icon="DataLine" title="核料单信息" :is-loading="orderDetail.isLoading">
-        <el-descriptions v-if="orderDetail.isReady" :column="3" border size="small">
+        <el-descriptions v-if="orderDetail.isReady" :column="2" border size="small">
           <el-descriptions-item label="核料单号">{{ orderDetail.data?.no }}</el-descriptions-item>
           <el-descriptions-item label="状态">
             <app-dict-render :dictionary="SysDictionary.ProductionMaterialReturnStatus" :value="orderDetail.data?.status" />
           </el-descriptions-item>
-          <el-descriptions-item label="订单编号">
-            <bulk-order-link v-if="orderDetail.data?.bulkOrder?.no" :no="orderDetail.data.bulkOrder.no" />
-            <span v-else>-</span>
-          </el-descriptions-item>
           <el-descriptions-item label="加工厂">{{ orderDetail.data?.factory?.shortName ?? '-' }}</el-descriptions-item>
-          <el-descriptions-item label="客户">{{ orderDetail.data?.customer?.shortName ?? '-' }}</el-descriptions-item>
-          <el-descriptions-item label="款号">{{ bulkOrderData?.style?.styleNo || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="订单数量">{{ utils.formatter.number(bulkOrderData?.totalOrderQuantity || 0) }}</el-descriptions-item>
-          <el-descriptions-item label="走货日期">{{ shipmentData?.shipDate || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="本次走货">{{ utils.formatter.number(shipmentData?.shipQuantity || 0) }}</el-descriptions-item>
+          <el-descriptions-item label="已选走货">{{ orderDetail.data?.shipmentCount ?? 0 }}</el-descriptions-item>
         </el-descriptions>
       </app-panel>
 
-      <app-panel v-if="shipmentData?.items?.length" :icon="List" title="走货明细">
-        <el-table :data="shipmentData.items" border size="small">
-          <el-table-column label="颜色" width="100" v-slot="{ row }">
-            <span>{{ row.color || '-' }}</span>
+      <app-panel v-if="orderDetail.isReady" :icon="List" title="已选走货">
+        <template #buttons>
+          <el-button v-if="permissions.canEdit()" :icon="Plus" :loading="orderDetail.isWriting" type="primary" size="small" @click="showAddShipment = true">添加走货</el-button>
+        </template>
+        <el-table :data="linkedShipments" border size="small" empty-text="暂未添加走货">
+          <el-table-column label="订单号" width="130" v-slot="{ row }">
+            <span class="font-medium">{{ row.bulkOrderNo || '–' }}</span>
           </el-table-column>
-          <el-table-column label="尺码" width="100" v-slot="{ row }">
-            <span>{{ row.size || '-' }}</span>
+          <el-table-column label="款号" width="100" prop="styleStyleNo" />
+          <el-table-column label="客户" width="100" prop="customerShortName" />
+          <el-table-column label="走货日期" width="110" prop="shipDate" />
+          <el-table-column label="数量" width="90" align="right" v-slot="{ row }">
+            <span>{{ utils.formatter.number(row.shipQuantity || 0) }}</span>
           </el-table-column>
-          <el-table-column label="件数" align="right" width="100" v-slot="{ row }">
-            <span>{{ utils.formatter.number(row.shipQuantity) }}</span>
+          <el-table-column v-if="permissions.canEdit()" label="操作" width="70" align="center" v-slot="{ row }">
+            <el-button type="danger" :icon="Delete" link @click="handleRemoveShipment(row.id)">移除</el-button>
           </el-table-column>
         </el-table>
       </app-panel>
 
       <app-panel :icon="List" title="核料明细">
         <template #buttons>
-          <el-button v-if="permissions.canEdit()" :icon="Check" :loading="orderDetail.isWriting" type="primary" @click="handleSaveItems">保存明细</el-button>
+          <el-button v-if="orderDetail.isReady && permissions.canEdit()" :loading="orderDetail.isWriting" type="success" size="small" @click="handleGenerateLines">生成核料明细</el-button>
+          <el-button v-if="orderDetail.isReady && permissions.canEdit()" :icon="Check" :loading="orderDetail.isWriting" type="primary" @click="handleSaveItems">保存明细</el-button>
         </template>
         <el-table :data="lines" border empty-text="暂无核料明细" row-key="id" show-overflow-tooltip>
           <el-table-column label="品号" width="100" v-slot="{ row }">
@@ -123,26 +120,45 @@
         </el-table>
       </app-panel>
     </div>
+
+    <el-dialog v-model="showAddShipment" append-to-body width="80%" title="添加走货" @open="onAddShipmentOpen">
+      <div class="flex items-center gap-2 mb-3">
+        <el-input v-model="filter.no" clearable placeholder="订单号" style="width: 160px" />
+        <el-input v-model="filter.styleNo" clearable placeholder="款号" style="width: 140px" />
+        <span class="text-xs text-gray-400 ml-2">共 {{ filteredShipments.length }} 条</span>
+      </div>
+      <el-table :data="filteredShipments" border height="400" highlight-current-row row-key="id" @row-click="toggleShipSelection" @selection-change="onShipSelectionChange">
+        <el-table-column type="selection" width="50" />
+        <el-table-column label="订单号" width="130" v-slot="{ row }">
+          <span class="font-medium">{{ row.bulkOrderNo || '–' }}</span>
+        </el-table-column>
+        <el-table-column label="款号" width="100" prop="styleStyleNo" />
+        <el-table-column label="客户" width="100" prop="customerShortName" />
+        <el-table-column label="走货日期" width="110" prop="shipDate" />
+        <el-table-column label="数量" width="90" align="right" v-slot="{ row }">
+          <span>{{ utils.formatter.number(row.shipQuantity || 0) }}</span>
+        </el-table-column>
+      </el-table>
+      <template #footer>
+        <el-button @click="showAddShipment = false">取消</el-button>
+        <el-button type="primary" :disabled="selectedShipments.length === 0" @click="confirmAddShipments">确定 ({{ selectedShipments.length }})</el-button>
+      </template>
+    </el-dialog>
   </app-page>
 </template>
 
 <script lang="ts" setup>
-import {onMounted, ref} from 'vue';
-import {Check, Close, DataLine, Delete, List} from '@element-plus/icons-vue';
+import {computed, onMounted, reactive, ref} from 'vue';
+import {Check, Close, DataLine, Delete, List, Plus} from '@element-plus/icons-vue';
 import AppPage from '@/framework/layout/AppPage.vue';
 import type {ProductionMaterialReturnDto} from '@/application/model/dto/ProductionMaterialReturnDto';
 import type {MaterialConsumptionDto} from '@/application/model/dto/MaterialConsumptionDto';
-import type {BulkOrderDto} from '@/application/model/dto/BulkOrderDto';
-import type {BulkShipmentDto} from '@/application/model/dto/BulkShipmentDto';
 import productionMaterialReturnApi from '@/application/api/productionMaterialReturnApi.ts';
-import bulkOrderApi from '@/application/api/bulkOrderApi.ts';
-import bulkShipmentApi from '@/application/api/bulkShipmentApi.ts';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import BizDictionary from '@/application/dictionary/BizDictionary.ts';
 import useDataDetail from '@/framework/util/useDataDetail.ts';
-import BulkOrderLink from '@/application/view/support/link/BulkOrderLink.vue';
 import HeroHeader from '@/application/view/common/HeroHeader.vue';
 import HeroStat from '@/application/view/common/HeroStat.vue';
 import Notifier from '@/framework/util/Notifier.ts';
@@ -155,8 +171,24 @@ const emits = defineEmits(['deleted', 'saved']);
 
 const orderDetail = useDataDetail<ProductionMaterialReturnDto>();
 const lines = ref<MaterialConsumptionDto[]>([]);
-const bulkOrderData = ref<BulkOrderDto | null>(null);
-const shipmentData = ref<BulkShipmentDto | null>(null);
+const linkedShipments = ref<any[]>([]);
+const showAddShipment = ref(false);
+const availableShipments = ref<any[]>([]);
+const selectedShipments = ref<any[]>([]);
+const filter = reactive({ no: '', styleNo: '' });
+
+const filteredShipments = computed(() => {
+  let list = availableShipments.value;
+  if (filter.no) {
+    const kw = filter.no.toLowerCase();
+    list = list.filter((s: any) => s.bulkOrderNo?.toLowerCase().includes(kw));
+  }
+  if (filter.styleNo) {
+    const kw = filter.styleNo.toLowerCase();
+    list = list.filter((s: any) => s.styleStyleNo?.toLowerCase().includes(kw));
+  }
+  return list;
+});
 
 const permissions = {
   canEdit() {
@@ -173,14 +205,12 @@ const permissions = {
   },
 };
 
-// 公式：余料差异 = 实际余料 - 理论余料（均转为采购单位）
 const calcRemainingDiff = (row: MaterialConsumptionDto): number | null => {
   if (row.actualRemainQty == null || row.expectedRemainQty == null) return null;
   const rate = row.material?.conversionRate || 1;
   return row.actualRemainQty - row.expectedRemainQty / rate;
 };
 
-// 公式：消耗偏差率 = (实际消耗 - 理论消耗采购单位) / 理论消耗采购单位 × 100
 const calcDeviationRate = (row: MaterialConsumptionDto): number | null => {
   if (row.actualConsumeQty == null || row.expectedConsumeQty == null || row.expectedConsumeQty === 0) return null;
   const rate = row.material?.conversionRate || 1;
@@ -189,7 +219,6 @@ const calcDeviationRate = (row: MaterialConsumptionDto): number | null => {
   return ((row.actualConsumeQty - expectedInPurchase) / expectedInPurchase) * 100;
 };
 
-// 单耗显示：productionConsumption / conversionRate → 采购单位/件
 const formatConsumption = (row: MaterialConsumptionDto): string => {
   if (row.productionConsumption == null) return '—';
   const rate = row.material?.conversionRate || 1;
@@ -198,7 +227,6 @@ const formatConsumption = (row: MaterialConsumptionDto): string => {
   return `${utils.formatter.number(val, { digits: 4 })} ${unit}`;
 };
 
-// 余料差异格式化（带±符号）
 const formatRemainingDiff = (row: MaterialConsumptionDto): string => {
   const diff = calcRemainingDiff(row);
   if (diff == null) return '—';
@@ -207,7 +235,6 @@ const formatRemainingDiff = (row: MaterialConsumptionDto): string => {
   return diff >= 0 ? `+${abs} ${unit}` : `-${abs} ${unit}`;
 };
 
-// 消耗偏差率格式化
 const formatDeviationRate = (row: MaterialConsumptionDto): string => {
   const rate = calcDeviationRate(row);
   if (rate == null) return '—';
@@ -215,7 +242,6 @@ const formatDeviationRate = (row: MaterialConsumptionDto): string => {
   return `${sign}${utils.formatter.number(rate, { digits: 1 })}%`;
 };
 
-// 差异阈值 = max(理论余料采购单位 × 5%, 0.01)
 const diffThreshold = (row: MaterialConsumptionDto): number => {
   const rate = row.material?.conversionRate || 1;
   const expectedRemainInPurchase = (row.expectedRemainQty || 0) / rate;
@@ -242,7 +268,6 @@ const diffFontClass = (row: MaterialConsumptionDto): string => {
   return 'font-semibold';
 };
 
-// 实际余料上限 = 到料数量 / 转换比率
 const maxActualRemain = (row: MaterialConsumptionDto): number | undefined => {
   if (row.receivedQty == null) return undefined;
   const rate = row.material?.conversionRate || 1;
@@ -255,17 +280,103 @@ const loadOrder = async () => {
     const order = await productionMaterialReturnApi.getById(props.id);
     orderDetail.load(order);
 
-    const [lineList, bulkOrder, shipment] = await Promise.all([
+    const [lineList, ships] = await Promise.all([
       productionMaterialReturnApi.getLines(props.id),
-      order.bulkOrderId ? bulkOrderApi.getById(order.bulkOrderId) : null,
-      order.shipmentId ? bulkShipmentApi.getById(order.shipmentId) : null,
+      productionMaterialReturnApi.getLinkedShipments(props.id),
     ]);
 
     lines.value = lineList;
-    bulkOrderData.value = bulkOrder ?? null;
-    shipmentData.value = shipment ?? null;
+    linkedShipments.value = ships;
   } finally {
     orderDetail.finishLoading();
+  }
+};
+
+const onAddShipmentOpen = async () => {
+  if (!orderDetail.data?.factoryId) return;
+  filter.no = '';
+  filter.styleNo = '';
+  const list = await productionMaterialReturnApi.listAvailableShipments(orderDetail.data.factoryId);
+  availableShipments.value = list ?? [];
+  selectedShipments.value = [];
+};
+
+const onShipSelectionChange = (selection: any[]) => {
+  selectedShipments.value = selection;
+};
+
+const toggleShipSelection = (row: any) => {
+  const idx = selectedShipments.value.findIndex((s: any) => s.id === row.id);
+  if (idx >= 0) {
+    selectedShipments.value.splice(idx, 1);
+  } else {
+    selectedShipments.value.push(row);
+  }
+};
+
+const confirmAddShipments = () => {
+  const ids = selectedShipments.value.map((s: any) => s.id);
+  showAddShipment.value = false;
+  if (ids.length) {
+    handleAddShipments(ids);
+  }
+};
+
+const handleAddShipments = async (shipmentIds: number[]) => {
+  if (!shipmentIds.length) return;
+  try {
+    orderDetail.startWriting();
+    await productionMaterialReturnApi.addShipments(props.id, shipmentIds);
+
+    const [updated, ships] = await Promise.all([
+      productionMaterialReturnApi.getById(props.id),
+      productionMaterialReturnApi.getLinkedShipments(props.id),
+    ]);
+    orderDetail.load(updated);
+    linkedShipments.value = ships;
+
+    Notifier.messageSuccess('走货已添加');
+    emits('saved');
+  } finally {
+    orderDetail.finishWriting();
+  }
+};
+
+const handleRemoveShipment = async (shipmentId: number) => {
+  await Notifier.messageConfirm('确认移除该走货吗？');
+  try {
+    orderDetail.startWriting();
+    await productionMaterialReturnApi.removeShipment(props.id, shipmentId);
+
+    const [updated, ships] = await Promise.all([
+      productionMaterialReturnApi.getById(props.id),
+      productionMaterialReturnApi.getLinkedShipments(props.id),
+    ]);
+    orderDetail.load(updated);
+    linkedShipments.value = ships;
+    lines.value = [];
+
+    Notifier.messageSuccess('走货已移除');
+    emits('saved');
+  } finally {
+    orderDetail.finishWriting();
+  }
+};
+
+const handleGenerateLines = async () => {
+  await Notifier.messageConfirm('确认生成核料明细吗？生成后将基于当前已选走货计算理论消耗。');
+  try {
+    orderDetail.startWriting();
+    const lineList = await productionMaterialReturnApi.generateLines(props.id);
+    lines.value = lineList;
+
+    const updated = await productionMaterialReturnApi.getById(props.id);
+    orderDetail.load(updated);
+
+    Notifier.messageSuccess('核料明细已生成');
+    emits('saved');
+  } finally {
+    orderDetail.finishWriting();
   }
 };
 
@@ -322,7 +433,7 @@ const handleRevoke = async () => {
 };
 
 const handleDelete = async () => {
-  await Notifier.messageConfirm('确认删除该核料单吗？删除后将恢复排产的核料状态。');
+  await Notifier.messageConfirm('确认删除该核料单吗？');
   try {
     orderDetail.startWriting();
     await productionMaterialReturnApi.delete(props.id);

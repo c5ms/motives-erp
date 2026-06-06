@@ -71,9 +71,9 @@
             </template>
           </el-table-column>
           <el-table-column label="订单颜色" prop="bulkOrder.color" width="80" />
-          <el-table-column label="订单交期" width="100">
+          <el-table-column label="订单要求出厂日" width="110">
             <template #default="{ row }">
-              {{ row.bulkOrder?.deliveryDate ? utils.formatter.date(row.bulkOrder.deliveryDate, SystemConsts.format_date) : '-' }}
+              {{ row.bulkOrder?.requiredFactoryDate ? utils.formatter.date(row.bulkOrder.requiredFactoryDate, SystemConsts.format_date) : '-' }}
             </template>
           </el-table-column>
           <el-table-column label="款号" prop="style.styleNo" width="120" />

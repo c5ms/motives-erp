@@ -138,7 +138,6 @@ export default createApplication({
         {label: "物料分类", name: SystemPages.MaterialTypeMgr, component: MaterialTypeMgr},
         {label: "物料档案", name: SystemPages.MaterialMgr, component: MaterialMgr},
         {label: "物料价格", name: SystemPages.MaterialPriceMgr, component: MaterialPriceMgr},
-        {label: "物料登记", name: SystemPages.MaterialRegisterOrderMgr, component: MaterialRegisterOrderMgr},
         {label: "物料开发单", name: SystemPages.MaterialDevOrderMgr, component: MaterialDevOrderMgr}
       ]
     },

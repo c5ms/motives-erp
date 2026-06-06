@@ -42,10 +42,6 @@ const bulkShipmentApi = {
   update(command: UpdateBulkShipmentCommand) {
     return client.post<BulkShipmentDto>('bulkShipment.update', command);
   },
-
-  listAvailableForMaterialReturn() {
-    return client.get<any[]>('productionMaterialReturn.listAvailableShipments');
-  },
 };
 
 export default bulkShipmentApi;

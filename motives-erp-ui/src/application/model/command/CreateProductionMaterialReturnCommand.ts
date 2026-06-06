@@ -1,3 +1,3 @@
 export interface CreateProductionMaterialReturnCommand {
-  shipmentId?: number;
+  factoryId?: number;
 }

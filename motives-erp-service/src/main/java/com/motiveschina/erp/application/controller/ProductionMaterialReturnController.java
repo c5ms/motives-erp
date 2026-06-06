@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.controller;
 
+import com.motiveschina.erp.application.model.command.AddShipmentsCommand;
 import com.motiveschina.erp.application.model.command.CreateProductionMaterialReturnCommand;
 import com.motiveschina.erp.application.model.dto.MaterialConsumptionDto;
 import com.motiveschina.erp.application.model.dto.ProductionMaterialReturnDto;
@@ -63,6 +64,28 @@ public class ProductionMaterialReturnController {
         productionMaterialReturnService.delete(id);
     }
 
+    @Operation(summary = "核料单添加走货")
+    @PostMapping("productionMaterialReturn.addShipments")
+    @Transactional(rollbackFor = Exception.class)
+    public void addShipments(@Valid @RequestBody AddShipmentsCommand command) {
+        productionMaterialReturnService.addShipments(command);
+    }
+
+    @Operation(summary = "核料单移除走货")
+    @PostMapping("productionMaterialReturn.removeShipment")
+    @Transactional(rollbackFor = Exception.class)
+    public void removeShipment(@Parameter(description = "核料单ID") @RequestParam Long returnId,
+                                @Parameter(description = "走货ID") @RequestParam Long shipmentId) {
+        productionMaterialReturnService.removeShipment(returnId, shipmentId);
+    }
+
+    @Operation(summary = "生成核料消耗明细")
+    @PostMapping("productionMaterialReturn.generateLines")
+    @Transactional(rollbackFor = Exception.class)
+    public List<MaterialConsumptionDto> generateLines(@Parameter(description = "核料单ID") @RequestParam Long returnId) {
+        return productionMaterialReturnService.generateLines(returnId);
+    }
+
     @Operation(summary = "更新核料消耗明细（实际余量、备注）")
     @PostMapping("productionMaterialReturn.updateItems")
     @Transactional(rollbackFor = Exception.class)
@@ -85,9 +108,15 @@ public class ProductionMaterialReturnController {
         return productionMaterialReturnService.revoke(id);
     }
 
-    @Operation(summary = "获取可核料的走货列表")
+    @Operation(summary = "获取可添加的走货列表（按工厂）")
     @GetMapping("productionMaterialReturn.listAvailableShipments")
-    public List<BulkShipmentSimpleVo> listAvailableShipmentsForMaterialReturn() {
-        return productionMaterialReturnService.listAvailableShipments();
+    public List<BulkShipmentSimpleVo> listAvailableShipmentsForMaterialReturn(@Parameter(description = "工厂ID") @RequestParam Long factoryId) {
+        return productionMaterialReturnService.listAvailableShipments(factoryId);
+    }
+
+    @Operation(summary = "获取核料单已关联的走货列表")
+    @GetMapping("productionMaterialReturn.getLinkedShipments")
+    public List<BulkShipmentSimpleVo> getLinkedShipments(@Parameter(description = "核料单ID") @RequestParam Long returnId) {
+        return productionMaterialReturnService.getLinkedShipments(returnId);
     }
 }

@@ -21,6 +21,15 @@ const productionMaterialReturnApi = {
   delete(id: number) {
     return client.post(`productionMaterialReturn.delete?id=${id}`);
   },
+  addShipments(returnId: number, shipmentIds: number[]) {
+    return client.post('productionMaterialReturn.addShipments', { returnId, shipmentIds });
+  },
+  removeShipment(returnId: number, shipmentId: number) {
+    return client.post(`productionMaterialReturn.removeShipment?returnId=${returnId}&shipmentId=${shipmentId}`);
+  },
+  generateLines(returnId: number) {
+    return client.post<MaterialConsumptionDto[]>(`productionMaterialReturn.generateLines?returnId=${returnId}`);
+  },
   updateItems(id: number, lineDtos: MaterialConsumptionDto[]) {
     return client.post<ProductionMaterialReturnDto>(`productionMaterialReturn.updateItems?id=${id}`, lineDtos);
   },
@@ -29,6 +38,12 @@ const productionMaterialReturnApi = {
   },
   revoke(id: number) {
     return client.post<ProductionMaterialReturnDto>(`productionMaterialReturn.revoke?id=${id}`);
+  },
+  listAvailableShipments(factoryId: number) {
+    return client.get<any[]>(`productionMaterialReturn.listAvailableShipments?factoryId=${factoryId}`);
+  },
+  getLinkedShipments(returnId: number) {
+    return client.get<any[]>(`productionMaterialReturn.getLinkedShipments?returnId=${returnId}`);
   },
 };
 

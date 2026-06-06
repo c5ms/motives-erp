@@ -42,7 +42,7 @@
           </el-table-column>
           <el-table-column label="客户" prop="customer.shortName" min-width="100" />
           <el-table-column label="PO号" prop="bulkOrder.po" width="120" :formatter="formatPo" />
-          <el-table-column label="订单交期" prop="bulkOrder.deliveryDate" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
+          <el-table-column label="订单要求出厂日" prop="bulkOrder.requiredFactoryDate" width="110" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
           <el-table-column label="订单颜色" prop="bulkOrder.color" width="80" />
           <el-table-column label="订单数量" prop="bulkOrder.totalOrderQuantity" width="90" align="right" :formatter="appGridFormatter.number(0)" />
           <el-table-column label="供应商" prop="supplier.shortName" min-width="120" />

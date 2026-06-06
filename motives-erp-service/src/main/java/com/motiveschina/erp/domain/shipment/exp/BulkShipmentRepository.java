@@ -77,8 +77,10 @@ public interface BulkShipmentRepository extends DomainRepository<BulkShipment, L
         "LEFT JOIN FETCH ps.factory " +
         "LEFT JOIN FETCH s.customer " +
         "LEFT JOIN FETCH s.bulkOrder " +
-        "WHERE s.status = 'EFFECTIVE' AND s.materialReturnId IS NULL")
-    List<BulkShipment> findAvailableForMaterialReturn();
+        "WHERE s.status = 'EFFECTIVE' AND s.materialReturnId IS NULL AND ps.factory.id = :factoryId")
+    List<BulkShipment> findAvailableForMaterialReturn(@Param("factoryId") Long factoryId);
+
+    List<BulkShipment> findByMaterialReturnId(Long materialReturnId);
 
     List<BulkShipment> findBySettlementId(Long settlementId);
 

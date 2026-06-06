@@ -1,16 +1,15 @@
 package com.motiveschina.erp.application.converter;
 
+import com.motiveschina.erp.application.actions.ProductionMaterialReturnAction;
 import com.motiveschina.erp.application.model.dto.MaterialConsumptionDto;
 import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
 import com.motiveschina.erp.application.model.dto.ProductionMaterialReturnDto;
 import com.motiveschina.erp.application.model.vo.*;
-import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
 import com.motiveschina.erp.domain.production.material.MaterialConsumption;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
-import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
-import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
+import com.motiveschina.erp.framework.core.action.ActionManager;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
@@ -21,48 +20,23 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class ProductionMaterialReturnConverter {
 
-    private final BulkOrderRepository bulkOrderRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
-    private final ProductionScheduleRepository productionScheduleRepository;
-    private final ProductionReportRepository productionReportRepository;
     private final ModelMapper modelMapper;
+    private final ActionManager actionManager;
 
     public ProductionMaterialReturnDto toDto(ProductionMaterialReturn returnDoc) {
         if (returnDoc == null) return null;
-        var dto = new ProductionMaterialReturnDto()
+        return new ProductionMaterialReturnDto()
             .setId(returnDoc.getId())
             .setVersion(returnDoc.getVersion())
             .setNo(returnDoc.getNo())
             .setFactoryId(returnDoc.getFactory() != null ? returnDoc.getFactory().getId() : null)
             .setFactory(Optional.ofNullable(returnDoc.getFactory()).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null))
-            .setCustomerId(returnDoc.getCustomer() != null ? returnDoc.getCustomer().getId() : null)
-            .setCustomer(Optional.ofNullable(returnDoc.getCustomer()).map(c -> modelMapper.map(c, CustomerVo.class)).orElse(null))
-            .setBulkOrderId(returnDoc.getBulkOrderId())
-            .setBulkOrder(Optional.ofNullable(returnDoc.getBulkOrderId()).flatMap(bulkOrderRepository::findById).map(o -> modelMapper.map(o, BulkOrderVo.class)).orElse(null))
-            .setShipmentId(returnDoc.getShipmentId())
+            .setShipmentCount(bulkShipmentRepository.findByMaterialReturnId(returnDoc.getId()).size())
             .setCreateAt(returnDoc.getCreateAt())
             .setUpdateAt(returnDoc.getUpdateAt())
-            .setStatus(returnDoc.getStatus());
-
-        if (returnDoc.getShipmentId() != null) {
-            bulkShipmentRepository.findById(returnDoc.getShipmentId()).ifPresent(shipment -> {
-                dto.setShipDate(shipment.getShipDate());
-                dto.setShipQuantity(shipment.getShipQuantity());
-            });
-        }
-
-        if (returnDoc.getProductionScheduleId() != null) {
-            var schedule = productionScheduleRepository.findById(returnDoc.getProductionScheduleId()).orElse(null);
-            if (schedule != null) {
-                var scheduleVo = modelMapper.map(schedule, ProductionScheduleVo.class);
-                var producedQty = productionReportRepository.findBySchedule_Id(schedule.getId()).stream()
-                    .mapToInt(r -> r.getPackagingQuantity() != null ? r.getPackagingQuantity() : 0)
-                    .sum();
-                scheduleVo.setProducedQty(producedQty);
-                dto.setProductionSchedule(scheduleVo);
-            }
-        }
-        return dto;
+            .setStatus(returnDoc.getStatus())
+            .setAction(actionManager.getPermission(returnDoc, ProductionMaterialReturnAction.class));
     }
 
     public MaterialRequestDto toRequestDto(MaterialRequest request) {

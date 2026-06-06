@@ -1,6 +1,8 @@
 package com.motiveschina.erp.application.service;
 
+import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.application.converter.ProductionMaterialReturnConverter;
+import com.motiveschina.erp.application.model.command.AddShipmentsCommand;
 import com.motiveschina.erp.application.model.command.CreateProductionMaterialReturnCommand;
 import com.motiveschina.erp.application.model.dto.MaterialConsumptionDto;
 import com.motiveschina.erp.application.model.dto.ProductionMaterialReturnDto;
@@ -15,6 +17,7 @@ import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturnRepository;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturnStatus;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
+import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -34,34 +37,22 @@ import java.util.Optional;
 public class ProductionMaterialReturnService {
 
     private final ProductionMaterialReturnRepository productionMaterialReturnRepository;
-    private final MaterialRequestRepository materialRequestRepository;
     private final MaterialConsumptionRepository materialConsumptionRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
+    private final FactoryRepository factoryRepository;
     private final ProductionMaterialReturnConverter productionMaterialReturnConverter;
     private final ProductionManager productionManager;
     private final StockManager stockManager;
 
     @Transactional(rollbackFor = Exception.class)
     public ProductionMaterialReturnDto create(CreateProductionMaterialReturnCommand command) {
-        var shipment = bulkShipmentRepository.require(command.getShipmentId());
-        var schedule = shipment.getProductionSchedule();
-        AssertionUtils.mustNotNull(schedule, "走货未关联排产");
-        AssertionUtils.must(shipment.getMaterialReturnId() == null, "该走货已存在核料单");
-
-        var bulkOrder = schedule.getBulkOrder();
-        AssertionUtils.mustNotNull(bulkOrder, "排产未关联大货订单");
+        var factory = factoryRepository.require(command.getFactoryId());
 
         var returnDoc = new ProductionMaterialReturn();
         returnDoc.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_FACTORY_MATERIAL_RETURN));
-        returnDoc.setFactory(schedule.getFactory());
-        returnDoc.setCustomer(schedule.getCustomer());
-        returnDoc.setBulkOrderId(bulkOrder.getId());
-        returnDoc.setProductionScheduleId(schedule.getId());
-        returnDoc.setShipmentId(shipment.getId());
+        returnDoc.setFactory(factory);
 
         productionMaterialReturnRepository.save(returnDoc);
-
-        productionManager.startMaterialReturn(shipment, returnDoc);
 
         return productionMaterialReturnConverter.toDto(returnDoc);
     }
@@ -69,9 +60,7 @@ public class ProductionMaterialReturnService {
     @Transactional(readOnly = true)
     public Page<ProductionMaterialReturnDto> query(ProductionMaterialReturnQuery query, Pageable pageable) {
         var spec = Specifications.query(ProductionMaterialReturn.class)
-            .and(Objects.nonNull(query.getProductionScheduleId()), (root, q, b) -> b.equal(root.get(ProductionMaterialReturn.Fields.productionScheduleId), query.getProductionScheduleId()))
             .and(Objects.nonNull(query.getFactoryId()), (root, q, b) -> b.equal(root.get(ProductionMaterialReturn.Fields.factory).get("id"), query.getFactoryId()))
-            .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get(ProductionMaterialReturn.Fields.customer).get("id"), query.getCustomerId()))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get(ProductionMaterialReturn.Fields.status), query.getStatus()))
             .getSpec();
         var page = productionMaterialReturnRepository.findAll(spec, pageable);
@@ -85,6 +74,35 @@ public class ProductionMaterialReturnService {
         productionManager.cancelMaterialReturn(returnDoc);
 
         productionMaterialReturnRepository.delete(returnDoc);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void addShipments(AddShipmentsCommand command) {
+        var returnDoc = productionMaterialReturnRepository.require(command.getReturnId());
+        AssertionUtils.must(returnDoc.getStatus() == ProductionMaterialReturnStatus.PENDING, "只有待完成状态的核料单可添加走货");
+
+        var shipments = bulkShipmentRepository.findAllById(command.getShipmentIds());
+        AssertionUtils.must(shipments.size() == command.getShipmentIds().size(), "部分走货不存在");
+
+        productionManager.addShipments(returnDoc, shipments);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void removeShipment(Long returnId, Long shipmentId) {
+        var returnDoc = productionMaterialReturnRepository.require(returnId);
+        AssertionUtils.must(returnDoc.getStatus() == ProductionMaterialReturnStatus.PENDING, "只有待完成状态的核料单可移除走货");
+
+        productionManager.removeShipment(returnDoc, shipmentId);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public List<MaterialConsumptionDto> generateLines(Long returnId) {
+        var returnDoc = productionMaterialReturnRepository.require(returnId);
+        AssertionUtils.must(returnDoc.getStatus() == ProductionMaterialReturnStatus.PENDING, "只有待完成状态的核料单可生成明细");
+
+        productionManager.generateConsumptionLines(returnDoc);
+
+        return getLines(returnId);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -110,14 +128,17 @@ public class ProductionMaterialReturnService {
             if (dto.getFactoryRemark() != null) {
                 line.setFactoryRemark(dto.getFactoryRemark());
             }
-            // 本次实际消耗 = receivedQty - actualRemainQty - 历史累计实际消耗
             var historyConsumed = materialConsumptionRepository
                 .findByMaterialRequest_IdAndReturnDoc_Status(line.getMaterialRequest().getId(), ProductionMaterialReturnStatus.COMPLETED)
                 .stream()
-                .map(c -> c.getActualConsumeQty() != null ? c.getActualConsumeQty() : BigDecimal.ZERO)
+                .map(c -> NumberUtil.nullToZero(c.getActualConsumeQty()))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
+            // 公式：实际消耗量 = 收料数量 - 实际余量 - 历史已消耗
+            // 规则：实际余量未填写时，暂不计算消耗量（等待填写）
+            var receivedQty = NumberUtil.nullToZero(line.getReceivedQty());
+            var actualRemainQty = NumberUtil.nullToZero(line.getActualRemainQty());
             line.setActualConsumeQty(
-                line.getReceivedQty().subtract(line.getActualRemainQty()).subtract(historyConsumed).max(BigDecimal.ZERO));
+                NumberUtil.sub(receivedQty, actualRemainQty, historyConsumed).max(BigDecimal.ZERO));
         }
         materialConsumptionRepository.saveAll(
             materialConsumptionRepository.findByReturnDoc_Id(id)
@@ -133,19 +154,22 @@ public class ProductionMaterialReturnService {
             || returnDoc.getStatus() == ProductionMaterialReturnStatus.CANCELED, "只有待完成或已撤销状态的核料单可提交");
 
         var lines = materialConsumptionRepository.findByReturnDoc_Id(id);
+        AssertionUtils.must(!lines.isEmpty(), "请先生成核料明细");
         boolean allLinesHaveRemainQty = lines.stream()
             .allMatch(line -> line.getActualRemainQty() != null);
         AssertionUtils.must(allLinesHaveRemainQty, "请填写所有物料的实际余量后再提交");
 
         for (var line : lines) {
-            // 本次实际消耗 = receivedQty - actualRemainQty - 历史累计实际消耗
             var historyConsumed = materialConsumptionRepository
                 .findByMaterialRequest_IdAndReturnDoc_Status(line.getMaterialRequest().getId(), ProductionMaterialReturnStatus.COMPLETED)
                 .stream()
-                .map(c -> c.getActualConsumeQty() != null ? c.getActualConsumeQty() : BigDecimal.ZERO)
+                .map(c -> NumberUtil.nullToZero(c.getActualConsumeQty()))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
+            // 公式：实际消耗量 = 收料数量 - 实际余量 - 历史已消耗
+            var receivedQty = NumberUtil.nullToZero(line.getReceivedQty());
+            var actualRemainQty = NumberUtil.nullToZero(line.getActualRemainQty());
             line.setActualConsumeQty(
-                line.getReceivedQty().subtract(line.getActualRemainQty()).subtract(historyConsumed).max(BigDecimal.ZERO));
+                NumberUtil.sub(receivedQty, actualRemainQty, historyConsumed).max(BigDecimal.ZERO));
         }
         materialConsumptionRepository.saveAll(lines);
 
@@ -185,8 +209,26 @@ public class ProductionMaterialReturnService {
     }
 
     @Transactional(readOnly = true)
-    public List<BulkShipmentSimpleVo> listAvailableShipments() {
-        return bulkShipmentRepository.findAvailableForMaterialReturn().stream()
+    public List<BulkShipmentSimpleVo> listAvailableShipments(Long factoryId) {
+        return bulkShipmentRepository.findAvailableForMaterialReturn(factoryId).stream()
+            .map(s -> new BulkShipmentSimpleVo()
+                .setId(s.getId())
+                .setShipDate(s.getShipDate())
+                .setShipQuantity(s.getShipQuantity())
+                .setStyleStyleNo(s.getStyle() != null ? s.getStyle().getStyleNo() : null)
+                .setCustomerShortName(s.getCustomer() != null ? s.getCustomer().getShortName() : null)
+                .setCustomerId(s.getCustomer() != null ? s.getCustomer().getId() : null)
+                .setFactoryShortName(s.getProductionSchedule() != null && s.getProductionSchedule().getFactory() != null
+                    ? s.getProductionSchedule().getFactory().getShortName() : null)
+                .setFactoryId(s.getProductionSchedule() != null && s.getProductionSchedule().getFactory() != null
+                    ? s.getProductionSchedule().getFactory().getId() : null)
+                .setBulkOrderNo(s.getBulkOrder() != null ? s.getBulkOrder().getNo().toString() : null))
+            .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<BulkShipmentSimpleVo> getLinkedShipments(Long returnId) {
+        return bulkShipmentRepository.findByMaterialReturnId(returnId).stream()
             .map(s -> new BulkShipmentSimpleVo()
                 .setId(s.getId())
                 .setShipDate(s.getShipDate())

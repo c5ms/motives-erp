@@ -182,7 +182,7 @@ const handleFileChange = async (e: Event) => {
   }
   
   try {
-    const result = await sysFileApi.upload('DEFAULT', file, file.name);
+    const result = await sysFileApi.upload('DEFAULT', undefined, file, file.name).await();
     
     if (result?.id) {
       emits('update:modelValue', result.id);

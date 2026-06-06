@@ -13,7 +13,7 @@
         <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no" />
       </el-table-column>
       <el-table-column v-if="!isPreparePurchase" label="PO号" width="120" :formatter="formatPo" />
-      <el-table-column v-if="!isPreparePurchase" label="订单交期" prop="bulkOrder.deliveryDate" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
+      <el-table-column v-if="!isPreparePurchase" label="订单要求出厂日" prop="bulkOrder.requiredFactoryDate" width="110" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
       <el-table-column v-if="!isPreparePurchase" label="订单颜色" prop="bulkOrder.color" width="80" />
       <el-table-column v-if="!isPreparePurchase" label="订单数量" prop="bulkOrder.totalOrderQuantity" width="90" align="right" :formatter="appGridFormatter.number(0)" />
       <el-table-column label="生产工厂" prop="factory.shortName" width="120" />
@@ -50,7 +50,7 @@
           <purchase-order-link v-if="row.purchaseOrder?.no" :no="row.purchaseOrder.no" />
         </el-table-column>
         <el-table-column label="PO号" width="120" :formatter="formatPo" />
-        <el-table-column label="订单交期" prop="bulkOrder.deliveryDate" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
+<el-table-column label="订单要求出厂日" prop="bulkOrder.requiredFactoryDate" width="110" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
         <el-table-column label="订单颜色" prop="bulkOrder.color" width="80" />
         <el-table-column label="订单数量" prop="bulkOrder.totalOrderQuantity" width="90" align="right" :formatter="appGridFormatter.number(0)" />
         <el-table-column label="生产工厂" prop="factory.shortName" width="120" />
@@ -104,7 +104,7 @@
       <el-table-column label="PO号" width="120" v-slot="{ row }">
         {{ formatMaterialRequestPo(row) }}
       </el-table-column>
-      <el-table-column label="订单交期" prop="bulkOrder.deliveryDate" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
+      <el-table-column label="订单要求出厂日" prop="bulkOrder.requiredFactoryDate" width="110" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
       <el-table-column label="订单颜色" prop="bulkOrder.color" width="80" />
       <el-table-column label="订单数量" prop="bulkOrder.totalOrderQuantity" width="90" align="right" :formatter="appGridFormatter.number(0)" />
       <el-table-column label="生产工厂" width="120" prop="factory.shortName"/>

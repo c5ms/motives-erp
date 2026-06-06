@@ -2,7 +2,6 @@ package com.motiveschina.erp.domain.production.material;
 
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
-import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
@@ -27,19 +26,6 @@ public class ProductionMaterialReturn extends AbstractDomainRoot {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "factory_id")
     private Factory factory;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "customer_id")
-    private Customer customer;
-
-    @Column(name = "bulk_order_id")
-    private Long bulkOrderId;
-
-    @Column(name = "production_schedule_id")
-    private Long productionScheduleId;
-
-    @Column(name = "shipment_id")
-    private Long shipmentId;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)

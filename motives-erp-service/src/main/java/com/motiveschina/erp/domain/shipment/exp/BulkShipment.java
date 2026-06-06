@@ -4,6 +4,7 @@ import com.motiveschina.erp.domain.bulk.cost.BulkCost;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.Money;
+import com.motiveschina.erp.domain.core.model.MaterialReturnProgress;
 import com.motiveschina.erp.domain.core.model.TransportType;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
@@ -217,6 +218,11 @@ public class BulkShipment extends AbstractDomainRoot {
     // 核料单ID，关联 ProductionMaterialReturn
     @Column(name = "material_return_id")
     private Long materialReturnId;
+
+    // 核料进展 由核料单状态同步
+    @Enumerated(EnumType.STRING)
+    @Column(name = "material_return_progress", length = 20)
+    private MaterialReturnProgress materialReturnProgress = MaterialReturnProgress.NONE;
 
     // 状态机控制 成本账入账后标记为true 防止重复入账
     @Column(name = "is_cost_ledgered")
