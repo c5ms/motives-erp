@@ -192,6 +192,8 @@ public class PurchaseOrderService {
         contract.setPaymentTerm(dto.getPaymentTerm());
         contract.setIncoterms(dto.getIncoterms());
         contract.setLightSource(dto.getLightSource());
+        contract.setRequiresAdvancePayment(dto.getRequiresAdvancePayment());
+        contract.setAdvancePaymentRatio(dto.getAdvancePaymentRatio());
         contract.setCompany(companyRepository.require(dto.getCompanyId()));
 
         if (contract.isNew()) {

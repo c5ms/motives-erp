@@ -66,6 +66,11 @@
               <app-dict-render :dictionary="BizDictionary.Currency" :value="row.currency" />
             </template>
           </el-table-column>
+          <el-table-column label="预付比例" prop="advancePaymentRatio" width="90" align="center">
+            <template #default="{ row }">
+              {{ row.advancePaymentRatio != null ? row.advancePaymentRatio.toFixed(2) + '%' : '-' }}
+            </template>
+          </el-table-column>
           <el-table-column label="物料大类" width="90" align="center">
             <template #default="{ row }">
               <app-dict-render :dictionary="SysDictionary.MaterialCategory" :value="row.materialCategory" />
@@ -155,6 +160,21 @@
           </el-form-item>
 
           <div class="text-gray-600 text-sm font-medium mb-3 mt-4 border-b border-gray-200 pb-1">其他信息</div>
+          <el-form-item label="预付比例" prop="advancePaymentRatio">
+            <el-input-number 
+              v-model="contractCreator.data.advancePaymentRatio" 
+              :disabled="contractCreator.isEdit"
+              :min="0" 
+              :max="100" 
+              :precision="2" 
+              :step="1"
+              style="width: 200px"
+              placeholder="百分比（如30表示30%）" 
+            />
+            <span v-if="selectedSupplier?.requiresAdvancePayment" class="ml-2 text-xs text-gray-500">
+              (供应商默认：{{ selectedSupplier.advancePaymentRatio }}%)
+            </span>
+          </el-form-item>
           <el-form-item label="对色光源" prop="lightSource">
             <el-input v-model.trim="contractCreator.data.lightSource" :disabled="contractCreator.isEdit" maxlength="50" style="width: 200px" placeholder="如：D65光源" />
           </el-form-item>
@@ -176,7 +196,7 @@
 </template>
 
 <script lang="ts" setup>
-import { onMounted, useTemplateRef } from 'vue';
+import { onMounted, ref, useTemplateRef } from 'vue';
 import type { FormInstance } from 'element-plus';
 import { Check, CopyDocument, Delete, Plus, RefreshLeft, Search } from '@element-plus/icons-vue';
 import useDataEditor from '@/framework/util/useDataEditor.ts';
@@ -216,6 +236,7 @@ const contractGridParams = useDataGridParams<PurchaseOrderQuery>({});
 const contractCreator = useDataEditor<PurchaseOrderDto>();
 const contractCreateForm = useTemplateRef<FormInstance>('ContractCreateForm');
 const { id, backToList, openById, onBackToList } = useOpenById();
+const selectedSupplier = ref<SupplierDto | null>(null);
 
 onMounted(() => {
   queryContract();
@@ -253,6 +274,7 @@ const handleCreateContract = async () => {
 };
 
 const handleSupplierSelect = (supplier: SupplierDto | null) => {
+  selectedSupplier.value = supplier;
   if (!supplier || contractCreator.data?.id) {
     return;
   }
@@ -264,6 +286,13 @@ const handleSupplierSelect = (supplier: SupplierDto | null) => {
   }
   if (supplier.settlementCurrency && !contractCreator.data.currency) {
     contractCreator.data.currency = supplier.settlementCurrency;
+  }
+  // 从供应商带出是否需要预付定金和预付比例
+  contractCreator.data.requiresAdvancePayment = supplier.requiresAdvancePayment || false;
+  if (supplier.requiresAdvancePayment && supplier.advancePaymentRatio) {
+    contractCreator.data.advancePaymentRatio = supplier.advancePaymentRatio;
+  } else {
+    contractCreator.data.advancePaymentRatio = undefined;
   }
 };
 

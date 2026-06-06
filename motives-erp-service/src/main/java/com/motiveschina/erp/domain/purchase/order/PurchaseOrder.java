@@ -125,6 +125,12 @@ public class PurchaseOrder extends AbstractDomainRoot {
     @Column(name = "status", length = 20)
     private PurchaseOrderStatus status = PurchaseOrderStatus.DRAFT;
 
+    @Column(name = "requires_advance_payment", columnDefinition = "boolean default false")
+    private Boolean requiresAdvancePayment = false;
+
+    @Column(name = "advance_payment_ratio", precision = 5, scale = 2)
+    private BigDecimal advancePaymentRatio;
+
     @Column(name = "advance_payment_amount", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal advancePaymentAmount = BigDecimal.ZERO;
 

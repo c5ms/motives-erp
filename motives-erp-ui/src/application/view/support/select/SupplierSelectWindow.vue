@@ -37,6 +37,11 @@
             <el-table-column label="面料" prop="isFabric" align="center" width="70" :formatter="appGridFormatter.onTrue('是', 'success')" />
             <el-table-column label="辅料" prop="isAccessory" align="center" width="70" :formatter="appGridFormatter.onTrue('是', 'success')" />
             <el-table-column label="预付定金" prop="requiresAdvancePayment" align="center" width="80" :formatter="appGridFormatter.onTrue('需要', 'success')" />
+            <el-table-column label="预付比例" prop="advancePaymentRatio" align="center" width="90">
+              <template #default="{ row }">
+                {{ row.advancePaymentRatio != null ? row.advancePaymentRatio.toFixed(2) + '%' : '-' }}
+              </template>
+            </el-table-column>
             <el-table-column label="GRS" prop="isGrsCertification" align="center" width="70" :formatter="appGridFormatter.onTrue('有', 'success')" />
             <el-table-column label="付款方式" prop="paymentMethod" width="100" :formatter="appGridFormatter.dict(bizDictionary.PaymentMethod)" />
             <el-table-column label="付款账期" prop="paymentTerm" width="100" show-overflow-tooltip />

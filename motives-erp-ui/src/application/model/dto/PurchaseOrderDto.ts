@@ -47,5 +47,10 @@ export interface PurchaseOrderDto {
   taxAmount?: number;
   extraAmount?: number;
   receiptId?: number;
+  requiresAdvancePayment?: boolean;
+  advancePaymentRatio?: number;
+  advancePaymentAmount?: number;
+  paidAdvanceAmount?: number;
+  remainingAdvanceAmount?: number;
   entries?: Array<PurchaseOrderEntryDto>;
 }

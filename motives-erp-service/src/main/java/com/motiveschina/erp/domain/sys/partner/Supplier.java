@@ -223,6 +223,12 @@ public class Supplier extends AbstractDomainRoot {
     private Boolean requiresAdvancePayment = false;
 
     /**
+     * 预付比例（审批流属性：预付比例，示例：30表示30%）
+     */
+    @Column(name = "advance_payment_ratio", precision = 5, scale = 2)
+    private BigDecimal advancePaymentRatio;
+
+    /**
      * 备注
      */
     @Column(name = "remark", length = 2000)
