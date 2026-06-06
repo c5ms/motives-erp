@@ -155,4 +155,10 @@ public class ShipmentOrderController {
                                                 @Parameter(description = "走货计划ID") @RequestParam Long bulkId) {
         return shipmentOrderService.removeBulkShipment(shipmentOrderId, bulkId);
     }
+
+    @Operation(summary = "从出货单生成物料收料单")
+    @PostMapping("shipmentOrder.generateReceipts")
+    public List<MaterialReceiptDto> generateReceipts(@Parameter(description = "出货单ID") @RequestParam Long id) {
+        return shipmentOrderService.generateReceiptsFromShipment(id);
+    }
 }

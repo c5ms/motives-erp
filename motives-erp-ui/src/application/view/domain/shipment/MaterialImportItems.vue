@@ -12,7 +12,6 @@ import utils from '@/framework/util/Utils.ts';
 import { useLoading } from '@/framework/util/UseLoading';
 import MaterialImportEdit from '@/application/view/domain/shipment/MaterialImportEdit.vue';
 import AddMaterialImportDialog from '@/application/view/support/select/AddMaterialImportDialog.vue';
-import ProgressLine from '@/application/view/common/ProgressLine.vue';
 
 const props = defineProps<{ importOrder: ImportOrderDto }>();
 const emit = defineEmits<{ saved: [] }>();
@@ -79,6 +78,12 @@ const bondedCanSave = computed(() => {
 
 const bondedIsOverflow = computed(() => {
   return bondedForm.bondedQty != null && bondedForm.bondedQty > bondedRemainingQty.value;
+});
+
+const bondedExceedsHandbook = computed(() => {
+  if (!bondedSelectedImg.value || bondedForm.bondedQty == null) return false;
+  const remain = bondedSelectedImg.value.theorRemainImpQty;
+  return remain != null && bondedForm.bondedQty > remain;
 });
 
 const statistics = computed(() => {
@@ -362,7 +367,7 @@ function getAvailableImportQtyClass(row: AvailableEmlImgDto): string {
     <el-table v-loading="loading.isLoading" :data="materialImports" border stripe row-key="id">
       <el-table-column type="expand">
         <template #default="{ row }">
-          <div class="p-4 bg-blue-50 pl-24">
+          <div class="pb-12 p-1 bg-blue-100 ">
             <app-panel title="保税物料列表">
               <template #buttons>
                 <el-button v-if="canAddMaterialBonded" :icon="Plus" size="small" type="primary" @click="handleAddMaterialBonded(row)">分配手册</el-button>
@@ -383,44 +388,43 @@ function getAvailableImportQtyClass(row: AvailableEmlImgDto): string {
                     <span>{{ bonded.gdsNm ?? '-' }}</span>
                   </template>
                 </el-table-column>
-<el-table-column label="商品编码" width="100" show-overflow-tooltip>
-                   <template #default="{ row: bonded }">
-                     <span class="text-xs font-semibold">{{ bonded.gdeCd ?? '-' }}</span>
-                   </template>
-                 </el-table-column>
-                 <el-table-column label="备案数量" width="90" align="right">
-                   <template #default="{ row: bonded }">
-                     <span>{{ bonded.dclQty ?? '-' }}</span>
-                   </template>
-                 </el-table-column>
-                 <el-table-column label="已进口数量" width="90" align="right">
-                   <template #default="{ row: bonded }">
-                     <span>{{ bonded.impQty ?? '0' }}</span>
-                   </template>
-                 </el-table-column>
-                 <el-table-column label="已出口数量" width="90" align="right">
-                   <template #default="{ row: bonded }">
-                     <span>{{ bonded.expConsumeQty ?? '0' }}</span>
-                   </template>
-                 </el-table-column>
-                 <el-table-column label="可进口数量" width="90" align="right">
-                   <template #default="{ row: bonded }">
-                     <span :class="getAvailableQtyClass(bonded)">{{ bonded.theorRemainImpQty ?? '0' }}</span>
-                   </template>
-                 </el-table-column>
-                 <el-table-column label="本次进口数量" width="100" align="right">
-                   <template #default="{ row: bonded }">
-                     <span class="font-semibold">{{ bonded.bondedQty ?? '-' }}</span>
-                   </template>
-                 </el-table-column>
-                 <el-table-column label="操作" width="80" align="center" fixed="right">
+                <el-table-column label="商品编码" width="100" show-overflow-tooltip>
+                  <template #default="{ row: bonded }">
+                    <span class="text-xs font-semibold">{{ bonded.gdeCd ?? '-' }}</span>
+                  </template>
+                </el-table-column>
+                <el-table-column label="备案数量" width="90" align="right">
+                  <template #default="{ row: bonded }">
+                    <span>{{ bonded.dclQty ?? '-' }}</span>
+                  </template>
+                </el-table-column>
+                <el-table-column label="已进口数量" width="90" align="right">
+                  <template #default="{ row: bonded }">
+                    <span>{{ bonded.impQty ?? '0' }}</span>
+                  </template>
+                </el-table-column>
+                <el-table-column label="已出口数量" width="90" align="right">
+                  <template #default="{ row: bonded }">
+                    <span>{{ bonded.expConsumeQty ?? '0' }}</span>
+                  </template>
+                </el-table-column>
+                <el-table-column label="可进口数量" width="90" align="right">
+                  <template #default="{ row: bonded }">
+                    <span :class="getAvailableQtyClass(bonded)">{{ bonded.theorRemainImpQty ?? '0' }}</span>
+                  </template>
+                </el-table-column>
+                <el-table-column label="本次进口数量" width="100" align="right">
+                  <template #default="{ row: bonded }">
+                    <span class="font-semibold">{{ bonded.bondedQty ?? '-' }}</span>
+                  </template>
+                </el-table-column>
+                <el-table-column label="操作" width="80" align="center" fixed="right">
                   <template #default="{ row: bonded }">
                     <el-button v-if="canDeleteMaterialBonded" :icon="Delete" link size="small" type="danger" @click="handleDeleteMaterialBonded(row, bonded)">删除</el-button>
                   </template>
                 </el-table-column>
               </el-table>
             </app-panel>
-
           </div>
         </template>
       </el-table-column>
@@ -467,11 +471,11 @@ function getAvailableImportQtyClass(row: AvailableEmlImgDto): string {
         </template>
       </el-table-column>
       <el-table-column label="公司主体" prop="companyId" width="150" show-overflow-tooltip>
-<template #default="{ row }">
-           <span>{{ row.companyVo?.shortName ?? row.companyVo?.name ?? '-' }}</span>
-         </template>
-       </el-table-column>
-       <el-table-column label="操作" width="150" fixed="right">
+        <template #default="{ row }">
+          <span>{{ row.companyVo?.shortName ?? row.companyVo?.name ?? '-' }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="操作" width="150" fixed="right">
         <template #default="{ row }">
           <el-button :disabled="!canEditMaterialImport" :icon="Edit" link size="small" @click="handleEditMaterialImport(row)">编辑</el-button>
           <el-button :disabled="!canDeleteMaterialImport" :icon="Delete" link size="small" type="danger" @click="handleDeleteMaterialImport(row)">删除</el-button>
@@ -539,7 +543,7 @@ function getAvailableImportQtyClass(row: AvailableEmlImgDto): string {
           <el-table-column label="备案数量" prop="dclQty" width="100" align="right">
             <template #default="{ row }">{{ utils.formatter.number(row.dclQty, { digits: 2 }) ?? '-' }}</template>
           </el-table-column>
-<el-table-column label="已进口数量" prop="impQty" width="100" align="right">
+          <el-table-column label="已进口数量" prop="impQty" width="100" align="right">
             <template #default="{ row }">{{ utils.formatter.number(row.impQty, { digits: 2 }) ?? '0' }}</template>
           </el-table-column>
           <el-table-column label="可进口数量" width="100" align="right">
@@ -577,6 +581,9 @@ function getAvailableImportQtyClass(row: AvailableEmlImgDto): string {
                     <span class="text-gray-500">剩余可分配：</span>
                     <span :class="bondedIsOverflow ? 'text-red-600 font-bold' : 'text-blue-600'">{{ bondedRemainingQty }}</span>
                     <span v-if="bondedIsOverflow" class="text-red-600 ml-2">⚠️ 超额 {{ ((bondedForm.bondedQty || 0) - bondedRemainingQty).toFixed(2) }}</span>
+                  </div>
+                  <div v-if="bondedExceedsHandbook" class="text-red-600 font-semibold">
+                    ⚠️ 手册可进口数量不足：可进口 {{ bondedSelectedImg?.theorRemainImpQty }}，本次分配 {{ bondedForm.bondedQty }}，超出 {{ ((bondedForm.bondedQty || 0) - (bondedSelectedImg?.theorRemainImpQty || 0)).toFixed(2) }}
                   </div>
                 </div>
                 <el-button type="primary" link size="small" @click="handleFillRemainingQty">一键填充剩余数量</el-button>

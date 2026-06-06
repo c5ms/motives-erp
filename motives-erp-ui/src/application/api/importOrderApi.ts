@@ -2,6 +2,7 @@ import client from '@/framework/util/apiClient.ts';
 import type { ImportOrderDto } from '@/application/model/dto/ImportOrderDto';
 import type { MaterialImportDto } from '@/application/model/dto/MaterialImportDto';
 import type { MaterialBondedDto } from '@/application/model/dto/MaterialBondedDto';
+import type { MaterialReceiptDto } from '@/application/model/dto/MaterialReceiptDto';
 import type { ImportEntryDto } from '@/application/model/dto/ImportEntryDto';
 import type { ImportOrderQuery } from '@/application/model/query/ImportOrderQuery';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
@@ -83,6 +84,10 @@ batchSaveBondeds(importOrderId: number, items: BondedItem[]) {
     return client.post<ImportEntryDto>(
       `importOrder.updateImportEntryAmount?importOrderId=${importOrderId}&importEntryId=${importEntryId}&declaredTotalAmount=${declaredTotalAmount}`
     );
+  },
+
+  generateReceipts(id: number) {
+    return client.post<MaterialReceiptDto[]>(`importOrder.generateReceipts?id=${id}`);
   },
 };
 

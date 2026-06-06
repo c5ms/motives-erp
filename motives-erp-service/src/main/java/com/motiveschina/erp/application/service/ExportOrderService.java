@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.converter.*;
+import com.motiveschina.erp.application.manager.CustomsManager;
 import com.motiveschina.erp.application.manager.LedgerManager;
 import com.motiveschina.erp.application.manager.PriceCalculator;
 import com.motiveschina.erp.application.manager.ProfitManager;
@@ -61,6 +62,7 @@ public class ExportOrderService {
     private final MaterialConverter materialConverter;
 
     private final PriceCalculator priceCalculator;
+    private final CustomsManager customsManager;
     private final LedgerManager ledgerManager;
     private final ProfitManager profitManager;
     private final ShipmentFeeAllocator shipmentFeeAllocator;
@@ -445,6 +447,14 @@ public class ExportOrderService {
         profitManager.generateProfitLedgers(order);
 
         order.complete();
+        shipmentOrderRepository.save(order);
+
+        // 3. 手册核扣（幂等重算：完成后再 SUM，此时本单已是 COMPLETED）
+        var handbooks = bulkShipmentRepository.findDistinctEmlHeadsByExportOrderId(orderId);
+        for (var handbook : handbooks) {
+            customsManager.recalculateHandbookUsage(handbook);
+            sasNptsEmlHeadRepository.save(handbook);
+        }
 
         // 同步更新出货单的出口进展
         var shipmentOrder = order.getShipmentOrder();
@@ -469,8 +479,15 @@ public class ExportOrderService {
             ledgerManager.deleteIntercompanyLedgerForExportOrder(order);
         }
 
-        // 3. 撤销状态
         order.revoke();
+        shipmentOrderRepository.save(order);
+
+        // 3. 手册核扣（幂等重算：撤销后再 SUM，本单不再满足 COMPLETED）
+        var handbooks = bulkShipmentRepository.findDistinctEmlHeadsByExportOrderId(orderId);
+        for (var handbook : handbooks) {
+            customsManager.recalculateHandbookUsage(handbook);
+            sasNptsEmlHeadRepository.save(handbook);
+        }
 
         // 4. 同步更新出货单的出口进展
         var shipmentOrder = order.getShipmentOrder();

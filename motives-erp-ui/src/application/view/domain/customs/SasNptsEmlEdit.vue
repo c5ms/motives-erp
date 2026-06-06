@@ -67,13 +67,29 @@
           <el-table-column label="商品编码" prop="gdeCd" width="100" />
           <el-table-column label="商品名称" prop="gdsNm" min-width="140" />
           <el-table-column label="规格型号" prop="endprdGdsSpcfModelDesc" min-width="120" />
-          <el-table-column label="申报数量" prop="dclQty" width="100" align="right" :formatter="appGridFormatter.number(5)" />
-          <el-table-column label="已进口数量" prop="impQty" width="100" align="right" class-name="text-orange-600 font-semibold" :formatter="appGridFormatter.number(5)" />
-          <el-table-column label="理论剩余进口数量" prop="theorRemainImpQty" width="140" align="right" class-name="text-orange-600 font-semibold" :formatter="appGridFormatter.number(5)" />
-          <el-table-column label="已出口成品消耗数量" prop="expConsumeQty" width="140" align="right" class-name="text-orange-600 font-semibold" :formatter="appGridFormatter.number(5)" />
-          <el-table-column label="理论剩余可消耗数量" prop="theorRemainExpConsumeQty" width="160" align="right" class-name="text-orange-600 font-semibold" :formatter="appGridFormatter.number(5)" />
-          <el-table-column label="申报单价" prop="dclUprcAmt" width="100" align="right" :formatter="appGridFormatter.number(5)" />
-          <el-table-column label="申报总价" prop="dclTotalAmt" width="100" align="right" :formatter="appGridFormatter.number(5)" />
+          <el-table-column label="备案数量" prop="dclQty" width="100" align="right" :formatter="appGridFormatter.stripNumber()" />
+          <el-table-column label="已进口数量" width="100" align="right">
+            <template #default="{ row }">
+              <span :class="numClass(row.impQty)">{{ formatNum(row.impQty) }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="可进口数量" width="100" align="right">
+            <template #default="{ row }">
+              <span :class="numClass(row.theorRemainImpQty)">{{ formatNum(row.theorRemainImpQty) }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="已消耗数量" width="100" align="right">
+            <template #default="{ row }">
+              <span :class="numClass(row.expConsumeQty)">{{ formatNum(row.expConsumeQty) }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="可消耗数量" width="100" align="right">
+            <template #default="{ row }">
+              <span :class="numClass(row.theorRemainExpConsumeQty)">{{ formatNum(row.theorRemainExpConsumeQty) }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="申报单价" prop="dclUprcAmt" width="100" align="right" :formatter="appGridFormatter.stripNumber()" />
+          <el-table-column label="申报总价" prop="dclTotalAmt" width="100" align="right" :formatter="appGridFormatter.stripNumber()" />
           <el-table-column label="币制" prop="dclCurr" width="70" />
           <el-table-column label="原产国" prop="natcd" width="80" />
         </el-table>
@@ -86,11 +102,19 @@
           <el-table-column label="商品编码" prop="gdeCd" width="100" />
           <el-table-column label="商品名称" prop="gdsNm" min-width="140" />
           <el-table-column label="规格型号" prop="endprdGdsSpcfModelDesc" min-width="120" />
-          <el-table-column label="申报数量" prop="dclQty" width="100" align="right" :formatter="appGridFormatter.number(5)" />
-          <el-table-column label="已出口数量" prop="expQty" width="100" align="right" class-name="text-orange-600 font-semibold" :formatter="appGridFormatter.number(5)" />
-          <el-table-column label="理论剩余出口数量" prop="theorRemainExpQty" width="140" align="right" class-name="text-orange-600 font-semibold" :formatter="appGridFormatter.number(5)" />
-          <el-table-column label="申报单价" prop="dclUprcAmt" width="100" align="right" :formatter="appGridFormatter.number(5)" />
-          <el-table-column label="申报总价" prop="dclTotalAmt" width="100" align="right" :formatter="appGridFormatter.number(5)" />
+          <el-table-column label="备案数量" prop="dclQty" width="100" align="right" :formatter="appGridFormatter.stripNumber()" />
+          <el-table-column label="已出口数量" width="100" align="right">
+            <template #default="{ row }">
+              <span :class="numClass(row.expQty)">{{ formatNum(row.expQty) }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="可出口数量" width="100" align="right">
+            <template #default="{ row }">
+              <span :class="numClass(row.theorRemainExpQty)">{{ formatNum(row.theorRemainExpQty) }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="申报单价" prop="dclUprcAmt" width="100" align="right" :formatter="appGridFormatter.stripNumber()" />
+          <el-table-column label="申报总价" prop="dclTotalAmt" width="100" align="right" :formatter="appGridFormatter.stripNumber()" />
           <el-table-column label="币制" prop="dclCurr" width="70" />
         </el-table>
       </app-panel>
@@ -103,10 +127,10 @@
           <el-table-column label="料件序号" prop="mtpckSeqNo" width="90" align="right" />
           <el-table-column label="料件料号" prop="mtpckGdsMtno" width="120" />
           <el-table-column label="料件商品名称" prop="mtpckGdsNm" min-width="120" />
-          <el-table-column label="净耗数量" prop="netUseupQty" width="100" align="right" :formatter="appGridFormatter.number(9)" />
-          <el-table-column label="有形损耗率" prop="tgblLossRate" width="100" align="right" :formatter="appGridFormatter.number(9)" />
-          <el-table-column label="无形损耗率" prop="intgbLossRate" width="100" align="right" :formatter="appGridFormatter.number(9)" />
-          <el-table-column label="单耗" prop="mtpckUcnsQty" width="100" align="right" :formatter="appGridFormatter.number(9)" />
+          <el-table-column label="净耗数量" prop="netUseupQty" width="100" align="right" :formatter="appGridFormatter.stripNumber()" />
+          <el-table-column label="有形损耗率" prop="tgblLossRate" width="100" align="right" :formatter="appGridFormatter.stripNumber()" />
+          <el-table-column label="无形损耗率" prop="intgbLossRate" width="100" align="right" :formatter="appGridFormatter.stripNumber()" />
+          <el-table-column label="单耗" prop="mtpckUcnsQty" width="100" align="right" :formatter="appGridFormatter.stripNumber()" />
         </el-table>
       </app-panel>
       <app-panel title="关联排产">
@@ -124,7 +148,7 @@
             <factory-cell v-if="row.factory" :factory="row.factory" show-region />
             <span v-else class="text-gray-500">尚未排产</span>
           </el-table-column>
-          <el-table-column label="排产数量" prop="scheduleQty" width="100" align="right" :formatter="appGridFormatter.number()" />
+          <el-table-column label="排产数量" prop="scheduleQty" width="100" align="right" :formatter="appGridFormatter.stripNumber()" />
           <el-table-column label="生产进度" v-slot="{ row }" width="120">
             <progress-line :total="row.scheduleQty || 0" :value="row.producedQty || 0" />
           </el-table-column>
@@ -199,6 +223,22 @@ const canSubmit = computed(() => {
   }
   return hasImportedSinceLoad.value;
 });
+
+function formatNum(value: any): string {
+  if (value == null || value === '') return '-';
+  const n = Number(value);
+  if (isNaN(n)) return '-';
+  return n.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 20 });
+}
+
+function numClass(value: any): string {
+  if (value == null || value === '') return 'text-gray-300';
+  const n = Number(value);
+  if (isNaN(n)) return 'text-gray-300';
+  if (n > 0) return 'text-green-600 font-semibold';
+  if (n < 0) return 'text-red-600 font-semibold';
+  return 'text-gray-400 font-semibold';
+}
 
 const loadFileList = async () => {
   if (!props.id) {

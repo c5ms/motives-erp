@@ -32,6 +32,7 @@
       <el-button-group>
         <el-button :disabled="!canCreateBooking" :icon="DocumentAdd" type="primary" @click="handleCreateBooking">出运订舱</el-button>
         <el-button :disabled="!canCreateExportOrder" :icon="DocumentAdd" type="primary" @click="handleCreateExportOrder">出口报关</el-button>
+        <el-button :disabled="!canCreateReceipt" :icon="DocumentAdd" :loading="isGeneratingReceipts" type="primary" @click="handleCreateReceipt">生成收料单</el-button>
       </el-button-group>
     </template>
 
@@ -203,6 +204,7 @@ const detail = useDataDetail<ShipmentOrderDto>();
 const isDeleting = ref(false);
 const isCompleting = ref(false);
 const isRevoking = ref(false);
+const isGeneratingReceipts = ref(false);
 
 const canEdit = computed(() => !!detail.data?.$action?.edit);
 const canDelete = computed(() => !!detail.data?.$action?.delete);
@@ -212,6 +214,7 @@ const canEditBulks = computed(() => !!detail.data?.$action?.editBulks);
 const canComplete = computed(() => !!detail.data?.$action?.complete);
 const canCreateBooking = computed(() => !!detail.data?.$action?.createBooking);
 const canCreateExportOrder = computed(() => !!detail.data?.$action?.createExportOrder);
+const canCreateReceipt = computed(() => !!detail.data?.$action?.createReceipt);
 
 const load = async () => {
   try {
@@ -265,7 +268,7 @@ const handleComplete = async () => {
 };
 
 const handleRevoke = async () => {
-  await notifier.messageConfirm('确定撤销？撤销后将删除关联的草稿收料单，已生效的收料单无法撤销。');
+  await notifier.messageConfirm('确定撤销？');
   try {
     isRevoking.value = true;
     const result = await shipmentOrderApi.revoke(props.id);
@@ -273,6 +276,17 @@ const handleRevoke = async () => {
     notifier.messageSuccess('撤销成功');
   } finally {
     isRevoking.value = false;
+  }
+};
+
+const handleCreateReceipt = async () => {
+  await notifier.messageConfirm('确定从当前出货单生成物料收料单？');
+  try {
+    isGeneratingReceipts.value = true;
+    const result = await shipmentOrderApi.generateReceipts(props.id);
+    notifier.messageSuccess(`已生成 ${result.length} 张收料单`);
+  } finally {
+    isGeneratingReceipts.value = false;
   }
 };
 

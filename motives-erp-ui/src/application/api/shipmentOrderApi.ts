@@ -97,6 +97,10 @@ const shipmentOrderApi = {
   removeBulkShipment(shipmentOrderId: number, bulkId: number) {
     return client.post<ShipmentOrderDto>(`shipmentOrder.removeBulkShipment?shipmentOrderId=${shipmentOrderId}&bulkId=${bulkId}`);
   },
+
+  generateReceipts(id: number) {
+    return client.post<MaterialReceiptDto[]>(`shipmentOrder.generateReceipts?id=${id}`);
+  },
 };
 
 export default shipmentOrderApi;

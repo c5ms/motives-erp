@@ -129,6 +129,10 @@ public class MaterialImport extends AbstractDomainRoot {
     @OneToMany(mappedBy = "materialImport", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MaterialBonded> materialBondeds = new ArrayList<>();
 
+    // 下游关联 收料批次
+    @OneToOne(mappedBy = "materialImport", fetch = FetchType.LAZY)
+    private com.motiveschina.erp.domain.material.receive.MaterialBatch materialBatch;
+
     // ==================== 数据整理 ====================
 
     // 规则：自动从采购排产继承币种

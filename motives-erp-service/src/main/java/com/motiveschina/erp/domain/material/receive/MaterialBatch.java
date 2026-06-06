@@ -39,6 +39,10 @@ public class MaterialBatch extends AbstractDomainRoot {
     @JoinColumn(name = "material_export_id")
     private MaterialShipment materialShipment;
 
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "material_import_id")
+    private com.motiveschina.erp.domain.shipment.imp.MaterialImport materialImport;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_receipt_id")
     private MaterialReceipt materialReceipt;

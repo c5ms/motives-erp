@@ -146,6 +146,15 @@ export default {
     };
   },
 
+  stripNumber() {
+    return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
+      if (cellValue == null || cellValue === '' || Number.isNaN(Number(cellValue))) {
+        return <span class="text-gray-300">-</span>;
+      }
+      return <span>{Number(cellValue).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 20 })}</span>;
+    };
+  },
+
   percent(digits: number = 2) {
     return (row: any, column: TableColumnInstance, cellValue: any, index: number) => {
       if (!cellValue && cellValue !== 0) {

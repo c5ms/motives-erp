@@ -74,6 +74,9 @@ public class MaterialReceipt extends AbstractDomainRoot {
     @Column(name = "shipment_order_id")
     private Long shipmentOrderId;
 
+    @Column(name = "import_order_id")
+    private Long importOrderId;
+
     // ==================== 用户指定字段 ====================
 
     // 收料人

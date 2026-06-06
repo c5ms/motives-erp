@@ -92,10 +92,15 @@ public class ImportOrder extends AbstractDomainRoot {
         this.status = ImportOrderStatus.COMPLETED;
     }
 
-    // 规则：仅已提交可撤销
+    // 规则：已提交可撤销到草稿，已完成可撤销到已提交
     public void revoke() {
-        AssertionUtils.must(this.status == ImportOrderStatus.SUBMITTED, "仅已提交可撤销");
-        this.status = ImportOrderStatus.DRAFT;
+        if (this.status == ImportOrderStatus.SUBMITTED) {
+            this.status = ImportOrderStatus.DRAFT;
+        } else if (this.status == ImportOrderStatus.COMPLETED) {
+            this.status = ImportOrderStatus.SUBMITTED;
+        } else {
+            AssertionUtils.must(false, "只有已提交或已完成可撤销");
+        }
     }
 
     public boolean canDelete() {

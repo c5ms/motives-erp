@@ -16,4 +16,6 @@ public interface MaterialReceiptRepository extends DomainRepository<MaterialRece
     List<MaterialReceipt> findAvailableForSettlement(@Param("contractId") Long contractId);
 
     List<MaterialReceipt> findByShipmentOrderId(Long shipmentOrderId);
+
+    List<MaterialReceipt> findByImportOrderId(Long importOrderId);
 }

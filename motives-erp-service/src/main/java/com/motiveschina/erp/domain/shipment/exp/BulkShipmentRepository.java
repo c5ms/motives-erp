@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.shipment.exp;
 
+import com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlHead;
 import com.motiveschina.erp.framework.core.DomainRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -123,4 +124,26 @@ public interface BulkShipmentRepository extends DomainRepository<BulkShipment, L
 
     @Query("SELECT s FROM BulkShipment s LEFT JOIN FETCH s.items WHERE s.productionSchedule.id = :scheduleId AND s.status = :status")
     List<BulkShipment> findByProductionScheduleIdAndStatus(@Param("scheduleId") Long scheduleId, @Param("status") BulkShipmentStatus status);
+
+    // 公式：SUM(已完成出口单的走货数量) 按手册项号分组
+    @Query("SELECT s.emlItemNo, COALESCE(SUM(s.shipQuantity), 0) FROM BulkShipment s, ExportOrder e " +
+        "WHERE s.emlHead.id = :handbookId " +
+        "AND s.emlItemNo IS NOT NULL " +
+        "AND s.exportOrderId = e.id " +
+        "AND e.status = com.motiveschina.erp.domain.shipment.exp.ExportOrderStatus.COMPLETED " +
+        "GROUP BY s.emlItemNo")
+    List<Object[]> sumShipQuantityGroupByEmlItemNo(@Param("handbookId") Long handbookId);
+
+    // 已完成出口单的走货列表（用于单耗计算）
+    @Query("SELECT s FROM BulkShipment s, ExportOrder e " +
+        "WHERE s.emlHead.id = :handbookId " +
+        "AND s.emlItemNo IS NOT NULL " +
+        "AND s.exportOrderId = e.id " +
+        "AND e.status = com.motiveschina.erp.domain.shipment.exp.ExportOrderStatus.COMPLETED")
+    List<BulkShipment> findCompletedByEmlHead(@Param("handbookId") Long handbookId);
+
+    // 找出口单涉及的所有手册
+    @Query("SELECT DISTINCT s.emlHead FROM BulkShipment s " +
+        "WHERE s.exportOrderId = :orderId AND s.emlHead IS NOT NULL")
+    List<SasNptsEmlHead> findDistinctEmlHeadsByExportOrderId(@Param("orderId") Long orderId);
 }

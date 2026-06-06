@@ -27,6 +27,7 @@ public class ImportOrderAction implements Action {
     private Allow editMaterialBonded = Allow.deny();
     private Allow deleteMaterialBonded = Allow.deny();
     private Allow adjustEntryAmount = Allow.deny();
+    private Allow generateReceipts = Allow.deny();
 
     @Component
     public static class ImportOrderActionChecker extends AbstractActionChecker<ImportOrder, ImportOrderAction> {
@@ -42,7 +43,7 @@ public class ImportOrderAction implements Action {
                 .setEdit(Allow.allowWhen(isDraft, "只有草稿可编辑"))
                 .setSubmit(Allow.allowWhen(isDraft, "只有草稿可提交"))
                 .setComplete(Allow.allowWhen(isSubmitted, "只有已提交可完成"))
-                .setRevoke(Allow.allowWhen(isSubmitted, "只有已提交可撤销"))
+                .setRevoke(Allow.allowWhen(isSubmitted || isCompleted, "只有已提交或已完成可撤销"))
                 .setDelete(Allow.allowWhen(importOrder.canDelete(), "只有草稿可删除"))
                 .setAddMaterialImport(Allow.allowWhen(isDraft, "只有草稿可添加物料进口明细"))
                 .setEditMaterialImport(Allow.allowWhen(isDraft, "只有草稿可编辑物料进口明细"))
@@ -50,7 +51,8 @@ public class ImportOrderAction implements Action {
                 .setAddMaterialBonded(Allow.allowWhen(isSubmitted, "只有已提交可添加保税物料"))
                 .setEditMaterialBonded(Allow.allowWhen(isSubmitted, "只有已提交可编辑保税物料"))
                 .setDeleteMaterialBonded(Allow.allowWhen(isSubmitted, "只有已提交可删除保税物料"))
-                .setAdjustEntryAmount(Allow.allowWhen(isSubmitted, "只有已提交可调整申报总价"));
+                .setAdjustEntryAmount(Allow.allowWhen(isSubmitted, "只有已提交可调整申报总价"))
+                .setGenerateReceipts(Allow.allowWhen(isSubmitted || isCompleted, "只有已提交或已完成可生成收料单"));
         }
     }
 }

@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.converter.ImportOrderConverter;
+import com.motiveschina.erp.application.converter.MaterialReceiptConverter;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.manager.CustomsManager;
 import com.motiveschina.erp.application.model.command.AddMaterialImportCommand;
@@ -9,14 +10,22 @@ import com.motiveschina.erp.application.model.dto.ImportEntryDto;
 import com.motiveschina.erp.application.model.dto.ImportOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialBondedDto;
 import com.motiveschina.erp.application.model.dto.MaterialImportDto;
+import com.motiveschina.erp.application.model.dto.MaterialReceiptDto;
 import com.motiveschina.erp.application.model.query.ImportOrderQuery;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.GoodType;
+import com.motiveschina.erp.domain.core.model.MaterialBatchStatus;
+import com.motiveschina.erp.domain.material.receive.MaterialBatch;
+import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
+import com.motiveschina.erp.domain.material.receive.MaterialReceiptRepository;
+import com.motiveschina.erp.domain.material.receive.MaterialReceiptStatus;
+import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleStatus;
 import com.motiveschina.erp.domain.shipment.imp.ImportEntry;
 import com.motiveschina.erp.domain.shipment.imp.ImportEntryRepository;
 import com.motiveschina.erp.domain.shipment.imp.ImportOrder;
 import com.motiveschina.erp.domain.shipment.imp.ImportOrderRepository;
+import com.motiveschina.erp.domain.shipment.imp.ImportOrderStatus;
 import com.motiveschina.erp.domain.shipment.imp.MaterialBonded;
 import com.motiveschina.erp.domain.shipment.imp.MaterialBondedRepository;
 import com.motiveschina.erp.domain.shipment.imp.MaterialImport;
@@ -62,6 +71,8 @@ public class ImportOrderService {
     private final SasNptsEmlHeadRepository sasNptsEmlHeadRepository;
     private final CustomsManager customsManager;
     private final ImportOrderConverter importOrderConverter;
+    private final MaterialReceiptRepository materialReceiptRepository;
+    private final MaterialReceiptConverter materialReceiptConverter;
 
     // 1. 查询进口单列表
     @Transactional(readOnly = true)
@@ -145,7 +156,7 @@ public class ImportOrderService {
         var importOrder = importOrderRepository.require(id);
         importOrder.submit();
         importOrderRepository.save(importOrder);
-        return importOrderConverter.toDto(importOrder);
+        return getById(id);
     }
 
     // 6. 完成进口单
@@ -154,18 +165,38 @@ public class ImportOrderService {
         var importOrder = importOrderRepository.require(id);
         // 规则：所有物料必须全部分配完毕才能完成
         validateAllMaterialsAllocated(importOrder);
+        // 规则：手册容量校验：已完成保税数量 + 本单分配 ≤ 手册备案数量
+        validateHandbookCapacity(importOrder);
+
         importOrder.complete();
         importOrderRepository.save(importOrder);
-        return importOrderConverter.toDto(importOrder);
+
+        // 1. 手册核扣（幂等重算：完成后再 SUM，此时本单已是 COMPLETED）
+        var handbooks = materialBondedRepository.findDistinctEmlHeadsByImportOrderId(id);
+        for (var handbook : handbooks) {
+            customsManager.recalculateHandbookUsage(handbook);
+            sasNptsEmlHeadRepository.save(handbook);
+        }
+
+        return getById(id);
     }
 
-    // 7. 撤销进口单
+    // 7. 撤销进口单（已提交→草稿，已完成→已提交）
     @Transactional(rollbackFor = Exception.class)
     public ImportOrderDto revoke(Long id) {
         var importOrder = importOrderRepository.require(id);
+
         importOrder.revoke();
         importOrderRepository.save(importOrder);
-        return importOrderConverter.toDto(importOrder);
+
+        // 手册核扣（幂等重算：撤销后再 SUM，本单不再满足 COMPLETED）
+        var handbooks = materialBondedRepository.findDistinctEmlHeadsByImportOrderId(id);
+        for (var handbook : handbooks) {
+            customsManager.recalculateHandbookUsage(handbook);
+            sasNptsEmlHeadRepository.save(handbook);
+        }
+
+        return getById(id);
     }
 
     // 8. 删除进口单
@@ -245,11 +276,6 @@ public class ImportOrderService {
         materialBonded.setMaterialImport(materialImport);
         setMaterialBondedFields(materialBonded, dto);
         materialBondedRepository.save(materialBonded);
-        // 新增：触发手册核算
-        if (materialBonded.getEmlHead() != null) {
-            customsManager.applyUsageFromMaterialBonded(materialBonded, false);
-            sasNptsEmlHeadRepository.save(materialBonded.getEmlHead());
-        }
         // 新增：重新计算进口申报条目
         recalculateImportEntries(importOrderId);
         return importOrderConverter.toMaterialBondedDto(materialBonded);
@@ -277,18 +303,8 @@ public class ImportOrderService {
                 "保税数量总和(" + newTotal + ")超过进口数量(" + materialImport.getImportQty() + ")"
             );
         }
-        // 新增：先回退原用量
-        if (materialBonded.getEmlHead() != null && materialBonded.getEmlImgNo() != null && materialBonded.getBondedQty() != null) {
-            customsManager.applyUsageFromMaterialBonded(materialBonded, true);
-            sasNptsEmlHeadRepository.save(materialBonded.getEmlHead());
-        }
         setMaterialBondedFields(materialBonded, dto);
         materialBondedRepository.save(materialBonded);
-        // 新增：再累计新用量
-        if (materialBonded.getEmlHead() != null) {
-            customsManager.applyUsageFromMaterialBonded(materialBonded, false);
-            sasNptsEmlHeadRepository.save(materialBonded.getEmlHead());
-        }
         // 新增：重新计算进口申报条目
         recalculateImportEntries(importOrderId);
         return importOrderConverter.toMaterialBondedDto(materialBonded);
@@ -303,11 +319,6 @@ public class ImportOrderService {
         AssertionUtils.must(materialImport.getImportOrder().getId().equals(importOrderId), "物料进口明细不属于该进口单");
         var materialBonded = materialBondedRepository.require(bondedId);
         AssertionUtils.must(materialBonded.getMaterialImport().getId().equals(materialImportId), "保税物料不属于该物料进口明细");
-        // 规则：回退用量
-        if (materialBonded.getEmlHead() != null) {
-            customsManager.applyUsageFromMaterialBonded(materialBonded, true);
-            sasNptsEmlHeadRepository.save(materialBonded.getEmlHead());
-        }
         // 规则：删除保税物料
         materialBondedRepository.delete(materialBonded);
         // 新增：重新计算进口申报条目
@@ -372,6 +383,52 @@ public class ImportOrderService {
                 bondedQty.compareTo(mi.getImportQty()) == 0,
                 "物料" + mi.getMaterial().getCode() + "未全部分配完毕（已分配" + bondedQty + "/进口" + mi.getImportQty() + "）"
             );
+        }
+    }
+
+    // 规则：手册容量校验 → 已完成保税数量 + 本单分配 ≤ 手册备案数量
+    private void validateHandbookCapacity(ImportOrder importOrder) {
+        // 汇总本单各手册项号的保税数量
+        Map<Long, Map<Integer, BigDecimal>> pendingByHandbook = new HashMap<>();
+        for (var mi : importOrder.getMaterialImports()) {
+            for (var bonded : mi.getMaterialBondeds()) {
+                if (bonded.getEmlHead() == null || bonded.getEmlImgNo() == null) continue;
+                pendingByHandbook
+                    .computeIfAbsent(bonded.getEmlHead().getId(), k -> new HashMap<>())
+                    .merge(bonded.getEmlImgNo(), bonded.getBondedQty(), BigDecimal::add);
+            }
+        }
+        if (pendingByHandbook.isEmpty()) return;
+
+        for (var entry : pendingByHandbook.entrySet()) {
+            Long handbookId = entry.getKey();
+            Map<Integer, BigDecimal> pendingMap = entry.getValue();
+
+            // 已完成保税数量 SUM（按项号）
+            Map<Integer, BigDecimal> completedMap = new HashMap<>();
+            var rows = materialBondedRepository.sumBondedQtyGroupByEmlImgNo(handbookId);
+            for (var row : rows) {
+                completedMap.put((Integer) row[0], (BigDecimal) row[1]);
+            }
+
+            // 读取手册备案数量，逐项比对
+            SasNptsEmlHead handbook = sasNptsEmlHeadRepository.require(handbookId);
+            for (SasNptsEmlImg img : handbook.getSasNptsEmlImgs()) {
+                Integer gdsSeqNo = img.getGdsSeqNo();
+                BigDecimal dclQty = img.getDclQty();
+                if (gdsSeqNo == null || dclQty == null) continue;
+
+                BigDecimal pending = pendingMap.get(gdsSeqNo);
+                if (pending == null) continue;
+
+                BigDecimal completed = completedMap.getOrDefault(gdsSeqNo, BigDecimal.ZERO);
+                BigDecimal total = completed.add(pending);
+                AssertionUtils.must(total.compareTo(dclQty) <= 0,
+                    "手册[" + handbook.getEmlNo() + "]项号[" + gdsSeqNo + "]（" +
+                    (img.getGdsNm() != null ? img.getGdsNm() : "") + "）的可进口数量不足：" +
+                    "备案" + dclQty + "，已进口" + completed + "，本次分配" + pending +
+                    "，超出" + total.subtract(dclQty));
+            }
         }
     }
 
@@ -668,5 +725,134 @@ public class ImportOrderService {
         importEntryRepository.save(importEntry);
 
         return importOrderConverter.toImportEntryDto(importEntry);
+    }
+
+    // ==================== 生成收料单 ====================
+
+    public List<MaterialReceiptDto> generateReceiptsFromImport(Long importOrderId) {
+        var importOrder = importOrderRepository.require(importOrderId);
+        // 规则：已提交或已完成可生成收料单
+        var status = importOrder.getStatus();
+        AssertionUtils.must(status == ImportOrderStatus.SUBMITTED || status == ImportOrderStatus.COMPLETED,
+            "仅已提交或已完成可生成收料单");
+
+        var materialImports = materialImportRepository.findByImportOrderId(importOrderId);
+        AssertionUtils.must(!materialImports.isEmpty(), "没有物料进口明细，无法生成收料单");
+
+        var existingReceipts = materialReceiptRepository.findByImportOrderId(importOrderId);
+        // 规则：已有已生效收料单则拒绝
+        AssertionUtils.must(existingReceipts.stream().noneMatch(r -> r.getStatus() == MaterialReceiptStatus.EFFECTIVE),
+            "该进口单已存在已生效的收料单，无法重复生成");
+
+        // 规则：已有草稿收料单则补充新物料
+        if (!existingReceipts.isEmpty()) {
+            return supplementReceipts(materialImports, existingReceipts);
+        }
+
+        // 规则：无收料单则新建
+        return createReceipts(importOrderId, materialImports);
+    }
+
+    // 规则：无收料单时按采购单分组创建收料单
+    private List<MaterialReceiptDto> createReceipts(Long importOrderId, List<MaterialImport> materialImports) {
+        var groupedByContract = materialImports.stream()
+            .filter(mi -> mi.getPurchaseOrder() != null)
+            .collect(Collectors.groupingBy(MaterialImport::getPurchaseOrder));
+
+        var receipts = new java.util.ArrayList<MaterialReceipt>();
+        for (var entry : groupedByContract.entrySet()) {
+            var receipt = buildReceipt(importOrderId, entry.getKey());
+            addBatches(receipt, entry.getValue());
+            materialReceiptRepository.save(receipt);
+            receipts.add(receipt);
+        }
+        materialImportRepository.saveAll(materialImports);
+        return receipts.stream().map(materialReceiptConverter::toDto).toList();
+    }
+
+    // 规则：补充已有草稿收料单中尚未纳入的物料进口
+    private List<MaterialReceiptDto> supplementReceipts(List<MaterialImport> allImports, List<MaterialReceipt> existingReceipts) {
+        var newImports = allImports.stream()
+            .filter(mi -> mi.getMaterialBatch() == null)
+            .toList();
+
+        if (newImports.isEmpty()) {
+            return existingReceipts.stream().map(materialReceiptConverter::toDto).toList();
+        }
+
+        var groupedByContract = newImports.stream()
+            .filter(mi -> mi.getPurchaseOrder() != null)
+            .collect(Collectors.groupingBy(MaterialImport::getPurchaseOrder));
+
+        for (var entry : groupedByContract.entrySet()) {
+            var purchaseOrder = entry.getKey();
+            var imports = entry.getValue();
+
+            var receipt = existingReceipts.stream()
+                .filter(r -> r.getPurchaseOrder() != null && r.getPurchaseOrder().getId().equals(purchaseOrder.getId()))
+                .findFirst()
+                .orElseGet(() -> {
+                    var newReceipt = buildReceipt(newImports.get(0).getImportOrder().getId(), purchaseOrder);
+                    materialReceiptRepository.save(newReceipt);
+                    existingReceipts.add(newReceipt);
+                    return newReceipt;
+                });
+
+            addBatches(receipt, imports);
+            materialReceiptRepository.save(receipt);
+        }
+        materialImportRepository.saveAll(newImports);
+        return existingReceipts.stream().map(materialReceiptConverter::toDto).toList();
+    }
+
+    // 规则：创建收料单实体并设置基本信息
+    private MaterialReceipt buildReceipt(Long importOrderId, PurchaseOrder purchaseOrder) {
+        var receipt = new MaterialReceipt();
+        receipt.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_MATERIAL_PURCHASE_RECEIPT));
+        receipt.setPurchaseOrder(purchaseOrder);
+        receipt.setSupplier(purchaseOrder.getSupplier());
+        receipt.setCustomer(purchaseOrder.getCustomer());
+        receipt.setCompany(purchaseOrder.getCompany());
+        receipt.setMaterialCategory(purchaseOrder.getMaterialCategory());
+        receipt.setPurpose(purchaseOrder.getPurpose());
+        receipt.setStatus(MaterialReceiptStatus.DRAFT);
+        receipt.setBatchDate(java.time.LocalDate.now());
+        receipt.setImportOrderId(importOrderId);
+        return receipt;
+    }
+
+    // 规则：将物料进口转为收料单批次明细
+    private void addBatches(MaterialReceipt receipt, List<MaterialImport> imports) {
+        for (var mi : imports) {
+            var schedule = purchaseScheduleRepository.require(mi.getPurchaseSchedule().getId());
+            var materialRequest = schedule.getRequest();
+
+            var batch = new MaterialBatch();
+            batch.setMaterialImport(mi);
+            batch.setMaterialReceipt(receipt);
+            batch.setPurchaseSchedule(schedule);
+            batch.setPurchaseOrderEntry(schedule.getPurchaseOrderEntry());
+            batch.setMaterialRequest(materialRequest);
+            if (materialRequest != null) {
+                batch.setVasBom(materialRequest.getVasBom());
+                batch.setBulkBom(materialRequest.getBulkBom());
+                batch.setBulkMaterial(materialRequest.getBulkMaterial());
+            }
+            batch.setMaterial(mi.getMaterial());
+            batch.setSupplier(mi.getSupplier());
+            batch.setCustomer(mi.getCustomer());
+            batch.setStyle(mi.getStyle());
+            batch.setCompany(mi.getCompany());
+            batch.setReceiveFactory(mi.getReceiveFactory());
+            batch.setBulkOrder(mi.getBulkOrder());
+            batch.setExpectedQty(mi.getImportQty());
+            batch.setReceiveQty(mi.getImportQty());
+            batch.setContractUnitPrice(mi.getContractUnitPrice());
+            batch.setPurchaseCurrency(mi.getPurchaseCurrency());
+            batch.setPurchaseTaxRate(receipt.getPurchaseOrder().getTaxRate());
+            batch.setStatus(MaterialBatchStatus.PENDING);
+
+            receipt.getItems().add(batch);
+        }
     }
 }

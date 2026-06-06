@@ -6,6 +6,7 @@ import com.motiveschina.erp.application.model.dto.ImportEntryDto;
 import com.motiveschina.erp.application.model.dto.ImportOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialBondedDto;
 import com.motiveschina.erp.application.model.dto.MaterialImportDto;
+import com.motiveschina.erp.application.model.dto.MaterialReceiptDto;
 import com.motiveschina.erp.application.model.query.ImportOrderQuery;
 import com.motiveschina.erp.application.service.ImportOrderService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -68,7 +69,7 @@ public class ImportOrderController {
         return importOrderService.complete(id);
     }
 
-    @Operation(summary = "撤销进口单（仅已提交可撤销）")
+    @Operation(summary = "撤销进口单（已提交→草稿，已完成→已提交）")
     @PostMapping("importOrder.revoke")
     public ImportOrderDto revoke(@Parameter(description = "进口单ID") @RequestParam Long id) {
         return importOrderService.revoke(id);
@@ -154,5 +155,11 @@ public class ImportOrderController {
         @Parameter(description = "申报条目ID") @RequestParam Long importEntryId,
         @Parameter(description = "申报总价") @RequestParam BigDecimal declaredTotalAmount) {
         return importOrderService.updateImportEntryAmount(importOrderId, importEntryId, declaredTotalAmount);
+    }
+
+    @Operation(summary = "从进口单生成物料收料单")
+    @PostMapping("importOrder.generateReceipts")
+    public List<MaterialReceiptDto> generateReceipts(@Parameter(description = "进口单ID") @RequestParam Long id) {
+        return importOrderService.generateReceiptsFromImport(id);
     }
 }
