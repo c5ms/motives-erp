@@ -134,7 +134,7 @@
             <customer-select-v2 v-model="contractCreator.data.customerId" :disabled="contractCreator.isEdit" placeholder="请选择客户" />
           </el-form-item>
           <el-form-item :rules="[{ required: true, message: '采购币种必填' }]" label="采购币种" prop="currency">
-            <app-dict-select v-model="contractCreator.data.currency" :dictionary="BizDictionary.Currency" :disabled="contractCreator.isEdit" placeholder="请选择采购币种" />
+            <app-dict-select v-model="contractCreator.data.currency" :dictionary="BizDictionary.Currency" :disabled="contractCreator.isEdit" placeholder="请选择采购币种" @change="handleCurrencyChange" />
           </el-form-item>
 
           <div class="text-gray-600 text-sm font-medium mb-3 mt-4 border-b border-gray-200 pb-1">采购属性</div>
@@ -161,15 +161,15 @@
 
           <div class="text-gray-600 text-sm font-medium mb-3 mt-4 border-b border-gray-200 pb-1">其他信息</div>
           <el-form-item label="预付比例" prop="advancePaymentRatio">
-            <el-input-number 
-              v-model="contractCreator.data.advancePaymentRatio" 
+            <el-input-number
+              v-model="contractCreator.data.advancePaymentRatio"
               :disabled="contractCreator.isEdit"
-              :min="0" 
-              :max="100" 
-              :precision="2" 
+              :min="0"
+              :max="100"
+              :precision="2"
               :step="1"
               style="width: 200px"
-              placeholder="百分比（如30表示30%）" 
+              placeholder="百分比（如30表示30%）"
             />
             <span v-if="selectedSupplier?.requiresAdvancePayment" class="ml-2 text-xs text-gray-500">
               (供应商默认：{{ selectedSupplier.advancePaymentRatio }}%)
@@ -305,6 +305,14 @@ const handleClauseChange = (clause: ClauseDto) => {
   } else {
     contractCreator.data.clauseId = undefined;
     contractCreator.data.clauseContent = undefined;
+  }
+};
+
+const handleCurrencyChange = (currency: string) => {
+  if (currency === 'CNY') {
+    contractCreator.data.taxRate = 13;
+  } else {
+    contractCreator.data.taxRate = 0;
   }
 };
 

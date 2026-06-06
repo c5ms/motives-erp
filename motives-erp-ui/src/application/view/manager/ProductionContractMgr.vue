@@ -116,8 +116,8 @@
           <el-form-item label="付款方式" prop="paymentMethod">
             <app-dict-select v-model="contractCreator.data.paymentMethod" :dictionary="BizDictionary.PaymentMethod" :disabled="contractCreator.isEdit" clearable placeholder="请选择付款方式" />
           </el-form-item>
-          <el-form-item label="付款币种" prop="paymentCurrency">
-            <app-dict-select v-model="contractCreator.data.paymentCurrency" :dictionary="BizDictionary.Currency" :disabled="contractCreator.isEdit" clearable placeholder="请选择付款币种" />
+          <el-form-item :rules="[{ required: true, message: '付款币种必填' }]" label="付款币种" prop="paymentCurrency">
+            <app-dict-select v-model="contractCreator.data.paymentCurrency" :dictionary="BizDictionary.Currency" :disabled="contractCreator.isEdit" clearable placeholder="请选择付款币种" @change="handlePaymentCurrencyChange" />
           </el-form-item>
           <el-form-item label="付款账期" prop="paymentTerm">
             <el-input v-model.trim="contractCreator.data.paymentTerm" :disabled="contractCreator.isEdit" clearable maxlength="100" style="width: 200px" placeholder="如：月结30天" />
@@ -281,6 +281,14 @@ const handlePaymentFactorySelect = (factory: any) => {
 
 const handleProductionFactorySelect = (factory: any) => {
   // 生产工厂选择时的处理逻辑
+};
+
+const handlePaymentCurrencyChange = (currency: string) => {
+  if (currency === 'CNY') {
+    contractCreator.data.taxRate = 13;
+  } else {
+    contractCreator.data.taxRate = 0;
+  }
 };
 
 const saveContract = async () => {

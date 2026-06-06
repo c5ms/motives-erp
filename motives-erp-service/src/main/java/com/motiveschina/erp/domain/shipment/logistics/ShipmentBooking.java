@@ -170,11 +170,15 @@ public class ShipmentBooking extends AbstractDomainRoot {
     }
 
     public boolean canEditWarehouseFields() {
-        return this.status.isWarehousing() || this.status.isWarehoused() || this.status.isCompleted();
+        return this.status.isWarehousing() || this.status.isWarehoused();
+    }
+
+    public boolean canEditFees() {
+        return this.status.isWarehoused();
     }
 
     public boolean canLinkShipmentOrders() {
-        return this.status.isPending();
+        return this.status.isPending() || this.status.isWarehousing();
     }
 
     public void arrangeWarehouse() {

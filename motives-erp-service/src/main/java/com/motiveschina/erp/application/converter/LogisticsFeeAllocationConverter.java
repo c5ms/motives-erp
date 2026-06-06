@@ -8,6 +8,9 @@ import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.util.Collections;
+import java.util.List;
+
 @Component
 @RequiredArgsConstructor
 public class LogisticsFeeAllocationConverter {
@@ -32,6 +35,11 @@ public class LogisticsFeeAllocationConverter {
                     ? fee.getForwarder().getShortName()
                     : fee.getForwarder().getName());
             }
+            if (fee.getCompany() != null) {
+                dto.setPayerName(fee.getCompany().getShortName() != null
+                    ? fee.getCompany().getShortName()
+                    : fee.getCompany().getName());
+            }
         }
 
         BulkShipment shipment = entity.getBulkShipment();
@@ -47,5 +55,12 @@ public class LogisticsFeeAllocationConverter {
         }
 
         return dto;
+    }
+
+    public List<LogisticsFeeAllocationDto> toDtoList(List<ShipmentFeeAllocation> entities) {
+        if (entities == null || entities.isEmpty()) return Collections.emptyList();
+        return entities.stream()
+            .map(this::toDto)
+            .toList();
     }
 }

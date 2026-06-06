@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.controller;
 import com.motiveschina.erp.application.model.command.ArrangeWarehouseCommand;
 import com.motiveschina.erp.application.model.command.CreateBookingFromShipmentOrderCommand;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
+import com.motiveschina.erp.application.model.dto.LogisticsFeeAllocationDto;
 import com.motiveschina.erp.application.model.dto.MaterialPackingDto;
 import com.motiveschina.erp.application.model.dto.ShipmentBookingDto;
 import com.motiveschina.erp.application.model.dto.ShipmentFeeDto;
@@ -192,5 +193,11 @@ public class ShipmentBookingController {
     @PostMapping("shipmentBooking.allocateFees")
     public void allocateFees(@Parameter(description = "订舱单ID") @RequestParam Long id) {
         shipmentBookingService.allocateFees(id);
+    }
+
+    @Operation(summary = "查询费用分摊明细")
+    @GetMapping("shipmentBooking.listFeeAllocations")
+    public List<LogisticsFeeAllocationDto> listFeeAllocations(@Parameter(description = "订舱单ID") @RequestParam Long id) {
+        return shipmentBookingService.listFeeAllocations(id);
     }
 }

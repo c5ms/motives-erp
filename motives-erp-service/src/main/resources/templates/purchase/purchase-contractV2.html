@@ -206,8 +206,8 @@
                 <tr th:if="${!#lists.isEmpty(aggregatedDetails)}" style="font-weight: bold;">
                     <td colspan="7" style="text-align: right;">合计：</td>
                     <td class="amount" th:text="${model.totalQuantity != null ? #numbers.formatDecimal(model.totalQuantity, 1, 2) : '0.00'}">0.00</td>
-                    <td class="amount" th:text="${model.averageUnitPrice != null ? #numbers.formatDecimal(model.averageUnitPrice, 1, 2) : '0.00'}">0.00</td>
-                    <td class="amount" th:text="${model.totalAmountWithTax != null ? #numbers.formatDecimal(model.totalAmountWithTax, 1, 2) : '0.00'}">0.00</td>
+                    <td class="amount" ></td>
+<td class="amount" th:text="${model.totalEntriesAmountWithTax != null ? #numbers.formatDecimal(model.totalEntriesAmountWithTax, 1, 2) : '0.00'}">0.00</td>
                 </tr>
             </th:block>
             </tbody>

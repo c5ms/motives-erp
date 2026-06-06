@@ -39,4 +39,7 @@ public class LogisticsFeeAllocationDto {
 
     @Schema(description = "货代公司名称")
     private String forwarderName;
+
+    @Schema(description = "付款方名称（往来账户）")
+    private String payerName;
 }

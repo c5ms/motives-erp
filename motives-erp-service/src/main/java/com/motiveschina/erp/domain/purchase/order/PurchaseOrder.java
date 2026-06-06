@@ -4,6 +4,7 @@ import cn.hutool.core.util.StrUtil;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.ContractAmount;
 import com.motiveschina.erp.domain.core.model.MaterialCategory;
+import com.motiveschina.erp.domain.core.model.Money;
 import com.motiveschina.erp.domain.core.model.PurchasePurpose;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
@@ -167,12 +168,22 @@ public class PurchaseOrder extends AbstractDomainRoot {
     }
 
     public void addFee(PurchaseOrderFee fee) {
+        // 规则：仅允许在草稿或撤销状态下添加费用
+        AssertionUtils.must(this.status == PurchaseOrderStatus.DRAFT || this.status == PurchaseOrderStatus.REVOKED,
+            "仅允许在草稿或撤销状态下添加费用");
         fee.setPurchaseOrder(this);
         this.fees.add(fee);
+        // 规则：费用变更后重新计算合同总金额
+        calculateTotalAmount();
     }
 
     public void removeFee(Long feeId) {
+        // 规则：仅允许在草稿或撤销状态下删除费用
+        AssertionUtils.must(this.status == PurchaseOrderStatus.DRAFT || this.status == PurchaseOrderStatus.REVOKED,
+            "仅允许在草稿或撤销状态下删除费用");
         this.fees.removeIf(fee -> fee.hasTheSameId(feeId));
+        // 规则：费用变更后重新计算合同总金额
+        calculateTotalAmount();
     }
 
     public boolean isMatch(PurchaseSchedule purchaseSchedule) {
@@ -229,11 +240,24 @@ public class PurchaseOrder extends AbstractDomainRoot {
     }
 
     private void calculateTotalAmount() {
-        var totalAmountWithTax = this.entries.stream()
+        // 公式：货物明细含税金额总和
+        var entriesAmount = this.entries.stream()
             .map(PurchaseOrderEntry::getContractAmount)
             .map(ContractAmount::getTotalAmountWithTax)
             .map(AmountUtil::roundMoney)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
+        
+        // 公式：合同附加费用总和
+        var feeAmount = this.fees.stream()
+            .filter(fee -> fee.getAmount() != null)
+            .map(PurchaseOrderFee::getAmount)
+            .map(AmountUtil::roundMoney)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        
+        // 公式：合同含税总金额 = 货物明细含税金额 + 合同附加费用
+        var totalAmountWithTax = entriesAmount.add(feeAmount);
+        
+        // 规则：根据税率自动计算不含税金额和税额
         this.amount = ContractAmount.create(totalAmountWithTax, this.taxRate);
     }
 
@@ -255,5 +279,15 @@ public class PurchaseOrder extends AbstractDomainRoot {
         this.remainingAdvanceAmount = advancePaymentAmount.subtract(this.paidAdvanceAmount);
     }
 
+    public void validateTaxRate() {
+        // 规则：人民币税率必须 > 0，非人民币税率必须 = 0
+        if (Money.isRmb(this.currency)) {
+            AssertionUtils.must(this.taxRate != null && this.taxRate.compareTo(BigDecimal.ZERO) > 0, 
+                "人民币税率不能为0");
+        } else if (this.currency != null) {
+            AssertionUtils.must(this.taxRate != null && this.taxRate.compareTo(BigDecimal.ZERO) == 0, 
+                "非人民币税率必须为0");
+        }
+    }
 
 }

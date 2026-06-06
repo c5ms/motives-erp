@@ -15,6 +15,7 @@ import com.motiveschina.erp.application.model.query.AvailableMaterialRequestQuer
 import com.motiveschina.erp.application.model.query.AvailableScheduleQuery;
 import com.motiveschina.erp.application.model.query.PurchaseOrderQuery;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.model.Money;
 import com.motiveschina.erp.domain.purchase.order.*;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseSchedule;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleRepository;
@@ -39,6 +40,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -188,8 +190,19 @@ public class PurchaseOrderService {
         contract.setSigningPlace(dto.getSigningPlace());
         contract.setSigningDate(dto.getSigningDate());
         contract.setPaymentMethod(dto.getPaymentMethod());
-        contract.setTaxRate(dto.getTaxRate());
         contract.setCurrency(dto.getCurrency());
+        // 1. 根据币种设置税率默认值（新增时）
+        if (contract.isNew() && dto.getTaxRate() == null) {
+            if (Money.isRmb(dto.getCurrency())) {
+                contract.setTaxRate(BigDecimal.valueOf(13));
+            } else {
+                contract.setTaxRate(BigDecimal.ZERO);
+            }
+        } else {
+            contract.setTaxRate(dto.getTaxRate());
+        }
+        // 2. 校验币种+税率匹配
+        contract.validateTaxRate();
         contract.setMaterialCategory(dto.getMaterialCategory());
         contract.setIsCustomerSpecified(dto.getIsCustomerSpecified());
         contract.setPurpose(dto.getPurpose());
@@ -388,7 +401,7 @@ public class PurchaseOrderService {
             scheduleDto.setMaterialPriceId(command.getMaterialPriceId());
             scheduleDto.setPurchaseQuantity(command.getPurchaseQuantity());
             scheduleDto.setRemark(command.getRemark());
-            
+
             PurchaseScheduleDto created = purchaseScheduleService.save(command.getRequestId(), scheduleDto);
             scheduleIds.add(created.getId());
         }

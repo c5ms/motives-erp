@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.service;
 
 import cn.hutool.core.collection.CollectionUtil;
 import com.motiveschina.erp.application.converter.BulkShipmentConverter;
+import com.motiveschina.erp.application.converter.LogisticsFeeAllocationConverter;
 import com.motiveschina.erp.application.converter.ShipmentBookingConverter;
 import com.motiveschina.erp.application.converter.ShipmentFeeConverter;
 import com.motiveschina.erp.application.converter.ShipmentOrderConverter;
@@ -9,6 +10,7 @@ import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.model.command.ArrangeWarehouseCommand;
 import com.motiveschina.erp.application.model.command.CreateBookingFromShipmentOrderCommand;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
+import com.motiveschina.erp.application.model.dto.LogisticsFeeAllocationDto;
 import com.motiveschina.erp.application.model.dto.MaterialPackingDto;
 import com.motiveschina.erp.application.model.dto.ShipmentBookingDto;
 import com.motiveschina.erp.application.model.dto.ShipmentFeeDto;
@@ -22,8 +24,12 @@ import com.motiveschina.erp.domain.shipment.logistics.ShipmentBooking;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentBookingRepository;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentBookingStatus;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentFee;
+import com.motiveschina.erp.domain.shipment.logistics.ShipmentFeeAllocationRepository;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentFeeRepository;
+import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
+import com.motiveschina.erp.domain.shipment.exp.ExportOrder;
+import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderRepository;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
@@ -42,6 +48,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -54,7 +62,9 @@ public class ShipmentBookingService {
     private final ShipmentOrderRepository shipmentOrderRepository;
     private final MaterialPackingRepository materialPackingRepository;
     private final ShipmentFeeRepository shipmentFeeRepository;
+    private final ShipmentFeeAllocationRepository feeAllocationRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
+    private final ExportOrderRepository exportOrderRepository;
     private final CompanyRepository companyRepository;
     private final CustomerRepository customerRepository;
     private final FactoryRepository factoryRepository;
@@ -63,6 +73,7 @@ public class ShipmentBookingService {
     private final ShipmentFeeConverter shipmentFeeConverter;
     private final ShipmentOrderConverter shipmentOrderConverter;
     private final BulkShipmentConverter bulkShipmentConverter;
+    private final LogisticsFeeAllocationConverter logisticsFeeAllocationConverter;
     private final ShipmentFeeAllocator shipmentFeeAllocator;
 
     @Transactional(readOnly = true)
@@ -251,6 +262,9 @@ public class ShipmentBookingService {
     public ShipmentBookingDto complete(Long id) {
         var booking = shipmentBookingRepository.require(id);
         AssertionUtils.must(booking.getStatus().isWarehoused(), "仅已进仓可完成");
+
+        validateFeeAllocationBeforeComplete(booking);
+
         booking.complete();
         var saved = shipmentBookingRepository.save(booking);
 
@@ -422,17 +436,14 @@ public class ShipmentBookingService {
     @Transactional(rollbackFor = Exception.class)
     public List<ShipmentFeeDto> saveFees(Long bookingId, List<ShipmentFeeDto> fees) {
         var booking = shipmentBookingRepository.require(bookingId);
-        AssertionUtils.must(
-            booking.getStatus().isWarehousing()
-                || booking.getStatus().isWarehoused()
-                || booking.getStatus().isCompleted(),
-            "仅待进仓/已进仓/已完成可编辑费用"
-        );
+        AssertionUtils.must(booking.getStatus().isWarehoused(), "只有已进仓可编辑费用");
 
         for (var fee : CollectionUtil.emptyIfNull(fees)) {
             AssertionUtils.must(fee.getCompanyId() != null, "往来账户必填");
             AssertionUtils.must(fee.getExpectedAmount() != null && fee.getExpectedAmount().compareTo(BigDecimal.ZERO) > 0, "预计金额必须大于0");
         }
+
+        clearOldFeeAllocations(booking);
 
         shipmentFeeRepository.deleteByBookingId(bookingId);
 
@@ -450,6 +461,11 @@ public class ShipmentBookingService {
                 return shipmentFeeRepository.save(entity);
             })
             .toList();
+
+        if (booking.getFeeAllocationMethod() != null) {
+            shipmentFeeAllocator.allocate(booking);
+        }
+
         return shipmentFeeConverter.toDtoList(savedFees);
     }
 
@@ -668,13 +684,62 @@ public class ShipmentBookingService {
     @Transactional(rollbackFor = Exception.class)
     public void allocateFees(Long bookingId) {
         var booking = shipmentBookingRepository.require(bookingId);
-        AssertionUtils.must(
-            booking.getStatus().isWarehousing()
-                || booking.getStatus().isWarehoused()
-                || booking.getStatus().isCompleted(),
-            "仅待进仓/已进仓/已完成可执行费用分摊"
-        );
+        AssertionUtils.must(booking.getStatus().isWarehoused(), "只有已进仓可执行费用分摊");
         AssertionUtils.must(booking.getFeeAllocationMethod() != null, "未设置费用分摊方式，无法分摊费用");
         shipmentFeeAllocator.allocate(booking);
+    }
+
+    private void validateFeeAllocationBeforeComplete(ShipmentBooking booking) {
+        var fees = shipmentFeeRepository.findByBookingId(booking.getId());
+        
+        var feesWithAmount = fees.stream()
+            .filter(fee -> fee.getExpectedAmount() != null 
+                && fee.getExpectedAmount().compareTo(BigDecimal.ZERO) > 0)
+            .toList();
+        
+        if (!feesWithAmount.isEmpty()) {
+            AssertionUtils.must(booking.getFeeAllocationMethod() != null, 
+                "有费用但未设置费用分摊方式，请先设置分摊方式");
+            
+            var feeIds = feesWithAmount.stream()
+                .map(ShipmentFee::getId)
+                .toList();
+            boolean hasAllocation = feeAllocationRepository.existsByShipmentFeeIdIn(feeIds);
+            AssertionUtils.must(hasAllocation, 
+                "有费用但未执行费用分摊，请先执行费用分摊");
+        }
+    }
+
+    private void clearOldFeeAllocations(ShipmentBooking booking) {
+        var shipmentOrders = shipmentOrderRepository.findByBookingId(booking.getId());
+        for (var order : shipmentOrders) {
+            feeAllocationRepository.deleteByShipmentOrderId(order.getId());
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public List<LogisticsFeeAllocationDto> listFeeAllocations(Long bookingId) {
+        var booking = shipmentBookingRepository.require(bookingId);
+        
+        var shipmentOrders = shipmentOrderRepository.findByBookingId(bookingId);
+        
+        List<Long> exportOrderIds = new ArrayList<>();
+        for (var order : shipmentOrders) {
+            var exportOrders = exportOrderRepository.findByShipmentOrderId(order.getId());
+            exportOrderIds.addAll(exportOrders.stream().map(ExportOrder::getId).toList());
+        }
+        
+        List<Long> bulkShipmentIds = new ArrayList<>();
+        for (var exportOrderId : exportOrderIds) {
+            var bulkShipments = bulkShipmentRepository.findByExportOrderId(exportOrderId);
+            bulkShipmentIds.addAll(bulkShipments.stream().map(BulkShipment::getId).toList());
+        }
+        
+        if (bulkShipmentIds.isEmpty()) {
+            return Collections.emptyList();
+        }
+        
+        var allocations = feeAllocationRepository.findByBulkShipmentIdInWithDetails(bulkShipmentIds);
+        return logisticsFeeAllocationConverter.toDtoList(allocations);
     }
 }

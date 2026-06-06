@@ -83,10 +83,14 @@ const emits = defineEmits<{ (e: 'updated', updated?: ShipmentBookingDto): void }
 const loading = useLoading();
 const isAllocating = ref(false);
 
-const canEdit = computed(() => !!props.booking?.$action?.editFees);
+const canEdit = computed(() => {
+  const status = props.booking?.status;
+  return status === 'WAREHOUSED' && props.booking?.$action?.editFees;
+});
+
 const canAllocateFees = computed(() => {
   const status = props.booking?.status;
-  return (status === 'BOOKING' || status === 'BOOKED') && props.booking?.feeAllocationMethod;
+  return status === 'WAREHOUSED' && props.booking?.feeAllocationMethod;
 });
 
 const {
@@ -172,7 +176,7 @@ function getRowClass({ row }: { row: EditableItem<ShipmentFeeDto> }) {
     loading.startLoading();
     await shipmentBookingApi.saveFees(props.booking.id, payload);
     merge();
-    notifier.messageSuccess('已保存');
+    notifier.messageSuccess('费用已保存，系统已自动执行费用分摊');
     emits('updated');
   } catch (e) {
     notifier.messageError((e as Error)?.message ?? '保存失败');
