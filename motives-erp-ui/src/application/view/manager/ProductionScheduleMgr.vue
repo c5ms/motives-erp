@@ -135,24 +135,16 @@
               <progress-line :total="row.scheduleQty || 0" :value="row.deliveredQty || 0" warning-if-overflow />
             </template>
           </el-table-column>
-          <el-table-column label="操作" width="100" fixed="right">
-            <template #default="{ row }">
-              <el-button :disabled="!row.$action?.edit" :icon="Edit" type="primary" @click="handleOpenSchedule(row)" link>排产</el-button>
-            </template>
-          </el-table-column>
         </el-table>
       </template>
     </app-grid-view>
   </app-page>
-  <el-drawer v-model="scheduleDialogVisible" title="排产安排" append-to-body size="700px" @close="handleScheduleClose">
-    <production-scheduler v-if="scheduleDialogVisible && currentSchedule" :schedule="currentSchedule" @cancel="handleCancelSchedule" @saved="handleScheduleSaved" @submitted="handleScheduleSaved" />
-  </el-drawer>
   <production-schedule-edit v-if="scheduleEditId" :id="scheduleEditId" @deleted="backToScheduleList" @changed="querySchedules()" />
 </template>
 
 <script lang="ts" setup>
 import { ref } from 'vue';
-import { Calendar, Cpu, Document, Edit, RefreshLeft, Search } from '@element-plus/icons-vue';
+import { Calendar, Cpu, Document, RefreshLeft, Search } from '@element-plus/icons-vue';
 import Notifier from '@/framework/util/Notifier.ts';
 import AppPage from '@/framework/layout/AppPage.vue';
 import AppGridView from '@/framework/component/AppGridView.vue';
@@ -178,7 +170,6 @@ import { putQuickActions } from '@/framework/util/QuickActions.ts';
 import ProductionContractCell from '@/application/view/support/cell/ProductionContractCell.vue';
 import { useOpenById } from '@/framework/util/useOpenById.ts';
 import ProductionScheduleEdit from '@/application/view/domain/production/ProductionScheduleEdit.vue';
-import ProductionScheduler from '@/application/view/domain/production/ProductionScheduler.vue';
 import { useRouter } from 'vue-router';
 import AppTag from '@/framework/component/AppTag.vue';
 
@@ -192,8 +183,6 @@ const isDelayed = (row: ProductionScheduleDto) => {
 const router = useRouter();
 const scheduleGrid = useDataGrid<ProductionScheduleDto>();
 const scheduleGridParams = useDataGridParams<ProductionScheduleQuery>({});
-const scheduleDialogVisible = ref(false);
-const currentSchedule = ref<ProductionScheduleDto | null>(null);
 const { id: scheduleEditId, backToList: backToScheduleList, openById: openScheduleEdit } = useOpenById();
 
 const querySchedules = async (reset: boolean = false) => {
@@ -207,43 +196,12 @@ const querySchedules = async (reset: boolean = false) => {
   }
 };
 
-const handleOpenSchedule = (row: ProductionScheduleDto) => {
-  currentSchedule.value = row;
-  scheduleDialogVisible.value = true;
-};
-
 const handleTrack = (row: ProductionScheduleDto) => {
   if (!row.id) {
     Notifier.messageError('排产 ID 不存在');
     return;
   }
   openScheduleEdit(row.id);
-};
-
-const handleScheduleClose = () => {
-  scheduleDialogVisible.value = false;
-  currentSchedule.value = null;
-};
-
-const handleScheduleSaved = async () => {
-  scheduleDialogVisible.value = false;
-  currentSchedule.value = null;
-  await querySchedules();
-};
-
-const handleCancelSchedule = async () => {
-  if (!currentSchedule.value?.id) return;
-  try {
-    await Notifier.messageConfirm('确认取消排产？');
-    scheduleGrid.startLoading();
-    await productionScheduleApi.cancelSchedule(currentSchedule.value.id);
-    Notifier.messageSuccess('排产已取消');
-    await querySchedules();
-    scheduleDialogVisible.value = false;
-    currentSchedule.value = null;
-  } finally {
-    scheduleGrid.finishLoading();
-  }
 };
 
 const handleCreateContract = (schedule: ProductionScheduleDto) => {

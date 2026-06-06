@@ -53,14 +53,6 @@ public class BulkShipmentConverter {
             bulkOrderVo.setPo(bulkOrder.getPo());
             bulkOrderVo.setPoItem(bulkOrder.getPoItem());
             bulkOrderVo.setColor(bulkOrder.getColor());
-            
-            // 加载订单明细，触发懒加载
-            if (bulkOrder.getItems() != null) {
-                bulkOrderVo.setItems(bulkOrder.getItems().stream()
-                    .map(item -> BeanUtil.copyProperties(item, BulkOrderItemDto.class))
-                    .collect(Collectors.toList()));
-            }
-            
             dto.setBulkOrder(bulkOrderVo);
         }
 

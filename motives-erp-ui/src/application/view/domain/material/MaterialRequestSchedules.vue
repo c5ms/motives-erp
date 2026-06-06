@@ -1,7 +1,7 @@
 <template>
   <app-panel :icon="List" :isLoading="panelLoading" title="已做计划">
     <template #buttons>
-      <el-button :icon="ShoppingCart" type="primary" @click="handleOpenPurchaseDialog">采购</el-button>
+      <el-button v-if="!props.purchaseReadOnly" :icon="ShoppingCart" type="primary" @click="handleOpenPurchaseDialog">采购</el-button>
       <el-button :icon="Operation" type="warning" @click="handleOpenTransferDialog">调拨</el-button>
       <el-button :icon="Refresh" :loading="panelLoading" type="primary" @click="handleRefresh" />
     </template>
@@ -9,9 +9,9 @@
     <el-table :data="mergedRows" border highlight-current-row row-key="key" show-overflow-tooltip>
       <el-table-column label="计划类型" width="80" align="center">
         <template #default="{ row }">
-          <el-tag :type="row.type === 'purchase' ? 'primary' : 'warning'" size="small">
+          <app-tag :type="row.type === 'purchase' ? 'primary' : 'warning'" size="small">
             {{ row.type === 'purchase' ? '采购' : '调拨' }}
-          </el-tag>
+          </app-tag>
         </template>
       </el-table-column>
       <el-table-column label="供应商" width="120">
@@ -37,7 +37,7 @@
             <purchase-order-cell v-if="row.document" :contract="row.document" />
             <template v-else>
               <span class="text-gray-400">未做合同</span>
-              <el-button :icon="Document" link size="small" type="primary" @click="handleCreateContract(row.originalData)">做合同</el-button>
+              <el-button v-if="!props.purchaseReadOnly" :icon="Document" link size="small" type="primary" @click="handleCreateContract(row.originalData)">做合同</el-button>
             </template>
           </template>
           <template v-else>
@@ -96,15 +96,17 @@
       <el-table-column label="操作" width="120" align="center" fixed="right">
         <template #default="{ row }">
           <template v-if="row.type === 'purchase'">
-            <el-tooltip v-if="isPurchaseLocked(row.originalData)" content="已关联合同，不可修改" placement="top">
-              <el-button :disabled="true" :icon="Edit" link size="small" type="primary">编辑</el-button>
-            </el-tooltip>
-            <el-button v-else :icon="Edit" link size="small" type="primary" @click="handleEditPurchase(row.originalData)">编辑</el-button>
-            
-            <el-tooltip v-if="isPurchaseLocked(row.originalData)" content="已关联合同，不可删除" placement="top">
-              <el-button :disabled="true" :icon="Delete" link size="small" type="danger">删除</el-button>
-            </el-tooltip>
-            <el-button v-else :icon="Delete" link size="small" type="danger" @click="handleDeletePurchase(row.originalData)">删除</el-button>
+            <template v-if="!props.purchaseReadOnly">
+              <el-tooltip v-if="isPurchaseLocked(row.originalData)" content="已关联合同，不可修改" placement="top">
+                <el-button :disabled="true" :icon="Edit" link size="small" type="primary">编辑</el-button>
+              </el-tooltip>
+              <el-button v-else :icon="Edit" link size="small" type="primary" @click="handleEditPurchase(row.originalData)">编辑</el-button>
+              
+              <el-tooltip v-if="isPurchaseLocked(row.originalData)" content="已关联合同，不可删除" placement="top">
+                <el-button :disabled="true" :icon="Delete" link size="small" type="danger">删除</el-button>
+              </el-tooltip>
+              <el-button v-else :icon="Delete" link size="small" type="danger" @click="handleDeletePurchase(row.originalData)">删除</el-button>
+            </template>
           </template>
           <template v-else>
             <el-button :icon="Edit" link size="small" type="primary" @click="handleEditTransfer(row.originalData)">编辑</el-button>
@@ -238,6 +240,7 @@ import MaterialCell from '@/application/view/support/cell/MaterialCell.vue';
 import XEUtils from 'xe-utils/ctor';
 import type { MaterialPriceDto } from '@/application/model/dto/MaterialPriceDto';
 import { MaterialPriceTypeLabels } from '@/application/model/enums/MaterialPriceType';
+import AppTag from '@/framework/component/AppTag.vue';
 
 interface UnifiedScheduleRow {
   key: string;
@@ -258,6 +261,7 @@ interface UnifiedScheduleRow {
 
 const props = defineProps<{
   materialRequest: MaterialRequestDto;
+  purchaseReadOnly?: boolean;
 }>();
 
 const emits = defineEmits<{

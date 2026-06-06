@@ -34,6 +34,9 @@ public class MaterialRequestConverter {
     private MaterialRequestItemDto toBatchDto(MaterialRequestItem item) {
         var dto = modelMapper.map(item, MaterialRequestItemDto.class);
         dto.setMaterialRequestId(item.getMaterialRequest() != null ? item.getMaterialRequest().getId() : null);
+        if (item.getBulkOrderItem() != null) {
+            dto.setBulkOrderItem(modelMapper.map(item.getBulkOrderItem(), BulkOrderItemVo.class));
+        }
         if (item.getVasBomItem() != null) {
             dto.setVasBomItem(modelMapper.map(item.getVasBomItem(), VasBomItemVo.class));
         }

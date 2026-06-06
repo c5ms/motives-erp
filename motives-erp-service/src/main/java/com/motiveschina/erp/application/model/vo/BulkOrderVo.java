@@ -137,7 +137,7 @@ public class BulkOrderVo {
     @Schema(description = "排产 ID")
     private Long productionScheduleId;
 
-    @Schema(description = "订单明细")
-    private List<BulkOrderItemDto> items;
+//    @Schema(description = "订单明细")
+//    private List<BulkOrderItemDto> items;
 
 }

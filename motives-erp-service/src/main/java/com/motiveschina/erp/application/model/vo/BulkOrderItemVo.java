@@ -19,7 +19,7 @@ public class BulkOrderItemVo {
     @Schema(description = "总数量")
     private Integer totalQuantity;
 
-    @Schema(description = "已走货数量")
+    @Schema(description = "已交货数量")
     private Integer deliveredQty;
 
     @Schema(description = "备注")

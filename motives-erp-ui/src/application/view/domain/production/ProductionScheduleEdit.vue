@@ -26,8 +26,20 @@
         </app-panel>
 
         <app-panel :icon="Document" class="grow" title="订单及排产">
+          <template #buttons>
+            <el-button-group v-if="scheduleDetail.data?.status === 'DRAFT'">
+              <el-button v-if="!isEditingSchedule" :icon="Edit" type="primary" @click="startEditSchedule()">编辑排产</el-button>
+              <el-button v-if="isEditingSchedule" :icon="Check" :loading="isSavingSchedule" type="primary" @click="saveSchedule()">保存</el-button>
+              <el-button v-if="isEditingSchedule" :icon="Close" @click="cancelEditSchedule()">取消</el-button>
+            </el-button-group>
+            <el-divider v-if="scheduleDetail.data?.status === 'DRAFT' && !isEditingSchedule" direction="vertical" />
+            <el-button v-if="scheduleDetail.data?.status === 'DRAFT' && !isEditingSchedule" :icon="Promotion" type="success" :disabled="!scheduleDetail.data?.$action?.submit" @click="submitSchedule()">提交</el-button>
+            <el-button v-if="scheduleDetail.data?.status === 'DRAFT' && !isEditingSchedule" :icon="RefreshLeft" type="warning" :disabled="!scheduleDetail.data?.$action?.edit" @click="cancelProductionSchedule()">取消排产</el-button>
+          </template>
+          
           <div class="space-y-2">
-            <el-descriptions :column="5" border label-width="7em">
+            <!-- 查看模式：Descriptions展示 -->
+            <el-descriptions v-if="!isEditingSchedule" :column="5" border label-width="7em">
               <el-descriptions-item label="订单编号">
                 <bulk-order-link v-if="scheduleDetail.data?.bulkOrder?.no" :no="scheduleDetail.data.bulkOrder.no" />
                 <span v-else>-</span>
@@ -67,6 +79,75 @@
               </el-descriptions-item>
             </el-descriptions>
 
+            <!-- 编辑模式：订单信息展示 + 排产信息表单 -->
+            <div v-else class="space-y-2">
+              <!-- 订单信息：保持展示 -->
+              <el-descriptions :column="5" border label-width="7em">
+                <el-descriptions-item label="订单编号">
+                  <bulk-order-link v-if="scheduleDetail.data?.bulkOrder?.no" :no="scheduleDetail.data.bulkOrder.no" />
+                  <span v-else>-</span>
+                </el-descriptions-item>
+                <el-descriptions-item label="客户订单号">{{ scheduleDetail.data?.bulkOrder?.po || '-' }}{{ scheduleDetail.data?.bulkOrder?.poItem ? '-' + scheduleDetail.data.bulkOrder.poItem : '' }}</el-descriptions-item>
+                <el-descriptions-item label="客户">{{ scheduleDetail.data?.customer?.shortName || '-' }}</el-descriptions-item>
+                <el-descriptions-item label="订单数量">{{ utils.formatter.number(scheduleDetail.data?.bulkOrder?.totalOrderQuantity || 0) }} 件</el-descriptions-item>
+                <el-descriptions-item label="订单交期">
+                  {{ scheduleDetail.data?.bulkOrder?.deliveryDate ? utils.formatter.date(scheduleDetail.data.bulkOrder.deliveryDate, SystemConsts.format_date) : '-' }}
+                </el-descriptions-item>
+                <el-descriptions-item label="合同状态">
+                  <app-dict-render :dictionary="SysDictionary.ProductionContractStatus" :value="scheduleDetail.data?.contract?.status" />
+                </el-descriptions-item>
+              </el-descriptions>
+              
+              <!-- 排产信息：可编辑表单 -->
+              <el-form ref="scheduleFormRef" :model="scheduleEditData" label-width="7em">
+                <el-row :gutter="20">
+                  <el-col :span="6">
+                    <el-form-item label="生产工厂" prop="factoryId" :rules="[{ required: true, message: '请选择工厂' }]">
+                      <factory-select-v2 v-model="scheduleEditData.factoryId" placeholder="请选择工厂" @select="handleFactorySelect" />
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="6">
+                    <el-form-item label="工厂交期" prop="deliveryDate" :rules="[{ required: true, message: '请选择交期' }]">
+                      <el-date-picker v-model="scheduleEditData.deliveryDate" type="date" value-format="YYYY-MM-DD" placeholder="选择交期" style="width: 100%" />
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="6">
+                    <el-form-item label="加工费单价" prop="unitPrice">
+                      <el-input v-model="scheduleEditData.unitPrice" :controls="false" :min="0" placeholder="请输入单价" type="number" />
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="6">
+                    <el-form-item label="加工费币种" prop="currency">
+                      <app-dict-select v-model="scheduleEditData.currency" :dictionary="BizDictionary.Currency" clearable placeholder="请选择币种" />
+                    </el-form-item>
+                  </el-col>
+                </el-row>
+                <el-row :gutter="20">
+                  <el-col :span="6">
+                    <el-form-item label="手册编号">
+                      <sas-npts-eml-selector v-model="scheduleEditData.emlHeadId" placeholder="请选择手册编号" />
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="6">
+                    <el-form-item label="班组人数">
+                      <el-input v-model="scheduleEditData.teamSize" :min="0" placeholder="请输入" type="number" />
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="6">
+                    <el-form-item label="班组产量">
+                      <el-input v-model="scheduleEditData.teamOutput" :min="0" placeholder="请输入" type="number" />
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="6">
+                    <el-form-item label="预估金额">
+                      <span class="font-semibold">{{ calculatedScheduleAmount }}</span>
+                    </el-form-item>
+                  </el-col>
+                </el-row>
+              </el-form>
+            </div>
+
+            <!-- 订单明细表格（两种模式都保留） -->
             <div>
               <div class="text-sm text-gray-500 mb-1">订单明细</div>
               <el-table :data="bulkOrder?.items || []" border size="small" max-height="200">
@@ -93,7 +174,7 @@
           <el-button :icon="Refresh" :loading="materialLoading.isLoading" @click="loadMaterialRequests()">刷新</el-button>
         </template>
 
-        <el-table :data="materialRequests" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip native-scrollbar>
+        <el-table :data="materialRequests" border  highlight-current-row row-key="id" show-overflow-tooltip native-scrollbar>
           <el-table-column type="expand" width="50">
             <template #default="{ row }">
               <div class="p-4 pl-12 bg-sky-50">
@@ -197,7 +278,7 @@
           </div>
         </div>
 
-        <el-table :data="reports" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
+        <el-table :data="reports" border  highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column label="日期" prop="reportDate" width="110" align="center" />
           <el-table-column label="班组" prop="productionTeam" width="100" />
           <el-table-column label="在册" prop="registeredCount" width="70" align="right" :formatter="appGridFormatter.number()" />
@@ -303,7 +384,7 @@
 
 <script lang="ts" setup>
 import { computed, onMounted, ref } from 'vue';
-import { Check, Close, Delete, Document, Edit, InfoFilled, List, Plus, Refresh } from '@element-plus/icons-vue';
+import { Check, Close, Delete, Document, Edit, InfoFilled, List, Plus, Promotion, Refresh, RefreshLeft } from '@element-plus/icons-vue';
 import AppPage from '@/framework/layout/AppPage.vue';
 import HeroHeader from '@/application/view/common/HeroHeader.vue';
 import HeroStat from '@/application/view/common/HeroStat.vue';
@@ -311,6 +392,7 @@ import AppPanel from '@/framework/component/AppPanel.vue';
 import AppEditorWindow from '@/framework/component/AppEditorWindow.vue';
 import AppEditorView from '@/framework/component/AppEditorView.vue';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
+import AppDictSelect from '@/framework/component/AppDictSelect.vue';
 import AppTag from '@/framework/component/AppTag.vue';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import BizDictionary from '@/application/dictionary/BizDictionary.ts';
@@ -335,6 +417,8 @@ import BulkOrderLink from '@/application/view/support/link/BulkOrderLink.vue';
 import ProductionContractLink from '@/application/view/support/link/ProductionContractLink.vue';
 import ProgressLine from '@/application/view/common/ProgressLine.vue';
 import StyleCard from '@/application/view/domain/style/StyleCard.vue';
+import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.vue';
+import SasNptsEmlSelector from '@/application/view/support/select/SasNptsEmlSelector.vue';
 import dayjs from 'dayjs';
 
 const emits = defineEmits<{
@@ -352,10 +436,26 @@ const productionInfoFormRef = ref<FormInstance | null>(null);
 const reportFormRef = ref<FormInstance | null>(null);
 const reportEditor = useDataEditor<ProductionReportDto>();
 
+// 新增：排产编辑相关状态
+const isEditingSchedule = ref(false);
+const isSavingSchedule = ref(false);
+const scheduleFormRef = ref<FormInstance | null>(null);
+const scheduleEditData = ref<Partial<ProductionScheduleDto>>({});
+
+const formatScheduleMoney = (amount: number, currency?: string) => utils.formatter.money(amount, { currency: currency || 'CNY', digits: 2 });
+
 const progressPercent = computed(() => {
   const quantity = scheduleDetail.data?.scheduleQty || 0;
   const producedQty = scheduleDetail.data?.producedQty || 0;
   return quantity > 0 ? Math.round((producedQty / quantity) * 100) : 0;
+});
+
+const calculatedScheduleAmount = computed(() => {
+  const qty = scheduleDetail.data?.scheduleQty || 0;
+  const price = scheduleEditData.value.unitPrice || scheduleDetail.data?.unitPrice;
+  const currency = scheduleEditData.value.currency || scheduleDetail.data?.currency || 'CNY';
+  if (!price || qty <= 0) return '金额待定';
+  return utils.formatter.money(Number(price) * qty, { currency, digits: 2 });
 });
 
 const loadSchedule = async () => {
@@ -403,6 +503,86 @@ const handleMarkReady = async (row: MaterialRequestDto, isReady: boolean) => {
     await loadMaterialRequests();
   } catch (e) {
     Notifier.messageError('操作失败');
+  }
+};
+
+// 新增：排产编辑相关函数
+const startEditSchedule = () => {
+  isEditingSchedule.value = true;
+  scheduleEditData.value = {
+    factoryId: scheduleDetail.data?.factoryId,
+    deliveryDate: scheduleDetail.data?.deliveryDate,
+    currency: scheduleDetail.data?.currency,
+    unitPrice: scheduleDetail.data?.unitPrice,
+    emlHeadId: scheduleDetail.data?.emlHeadId,
+    teamSize: scheduleDetail.data?.teamSize,
+    teamOutput: scheduleDetail.data?.teamOutput,
+    perCapitaOutput: scheduleDetail.data?.perCapitaOutput,
+  };
+};
+
+const cancelEditSchedule = () => {
+  isEditingSchedule.value = false;
+  scheduleEditData.value = {};
+};
+
+const saveSchedule = async () => {
+  if (!scheduleFormRef.value || !props.id) return;
+  try {
+    await scheduleFormRef.value.validate();
+    isSavingSchedule.value = true;
+    await productionScheduleApi.saveSchedule({
+      id: props.id,
+      ...scheduleEditData.value
+    });
+    await loadSchedule();
+    isEditingSchedule.value = false;
+    scheduleEditData.value = {};
+    Notifier.messageSuccess('排产已保存');
+    emits('changed');
+  } catch (e: unknown) {
+    console.error('保存排产失败:', e);
+    Notifier.messageError((e as Error)?.message ?? '保存排产失败');
+  } finally {
+    isSavingSchedule.value = false;
+  }
+};
+
+const submitSchedule = async () => {
+  if (!props.id) return;
+  try {
+    await Notifier.messageConfirm('确认提交排产？提交后禁止拆分。');
+    scheduleDetail.startWriting();
+    await productionScheduleApi.submit(props.id);
+    await loadSchedule();
+    Notifier.messageSuccess('排产已提交');
+    emits('changed');
+  } catch (e) {
+    console.error('提交排产失败:', e);
+  } finally {
+    scheduleDetail.finishWriting();
+  }
+};
+
+const cancelProductionSchedule = async () => {
+  if (!props.id) return;
+  try {
+    await Notifier.messageConfirm('确认取消排产？');
+    scheduleDetail.startWriting();
+    await productionScheduleApi.cancelSchedule(props.id);
+    await loadSchedule();
+    Notifier.messageSuccess('排产已取消');
+    emits('changed');
+  } catch (e) {
+    console.error('取消排产失败:', e);
+  } finally {
+    scheduleDetail.finishWriting();
+  }
+};
+
+const handleFactorySelect = (factory: { settlementCurrency?: string } | null) => {
+  if (factory?.settlementCurrency && scheduleEditData.value) {
+    scheduleEditData.value.currency = factory.settlementCurrency;
   }
 };
 
