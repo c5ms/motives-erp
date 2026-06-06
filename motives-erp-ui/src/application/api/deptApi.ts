@@ -21,6 +21,10 @@ const deptApi = {
     return client.post(`dept.delete?id=${id}`);
   },
 
+  list() {
+    return client.get<DeptDto[]>('dept.list');
+  },
+
   listAllActive() {
     return client.get<DeptDto[]>('dept.listAllActive');
   },
@@ -48,6 +52,15 @@ const deptApi = {
 
   getUserRoles(deptId: number, userId: number) {
     return client.get<number[]>(`dept.getUserRoles?deptId=${deptId}&userId=${userId}`);
+  },
+
+  setUserPositions(deptId: number, userId: number, positionIds: number[]) {
+    const idsParam = positionIds.map(id => `positionIds=${id}`).join('&');
+    return client.post(`dept.setUserPositions?deptId=${deptId}&userId=${userId}&${idsParam}`);
+  },
+
+  getUserPositions(deptId: number, userId: number) {
+    return client.get<number[]>(`dept.getUserPositions?deptId=${deptId}&userId=${userId}`);
   },
 };
 

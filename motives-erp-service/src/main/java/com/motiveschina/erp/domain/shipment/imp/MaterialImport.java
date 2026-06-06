@@ -135,22 +135,27 @@ public class MaterialImport extends AbstractDomainRoot {
 
     // ==================== 数据整理 ====================
 
-    // 规则：自动从采购排产继承币种
+    // 规则：自动从采购排产继承币种和采购订单
     // 公式：报关单价(原币) = 合同单价(原币)
     // 公式：总金额(原币) = 合同单价 × 进口数量
     @PrePersist
     @PreUpdate
     public void tidy() {
-        // 1. 自动继承采购排产的币种
-        if (purchaseSchedule != null && purchaseSchedule.getCurrency() != null) {
-            purchaseCurrency = purchaseSchedule.getCurrency();
+        // 1. 自动继承采购排产的币种和采购订单
+        if (purchaseSchedule != null) {
+            if (purchaseSchedule.getCurrency() != null) {
+                purchaseCurrency = purchaseSchedule.getCurrency();
+            }
+            if (purchaseSchedule.getPurchaseOrder() != null) {
+                this.purchaseOrder = purchaseSchedule.getPurchaseOrder();
+            }
         }
-        
+
         // 2. 报关单价 = 合同单价（原币，无需汇率转换）
         if (contractUnitPrice != null) {
             customsUnitPrice = contractUnitPrice;
         }
-        
+
         // 3. 计算总金额（原币）
         if (contractUnitPrice != null && importQty != null) {
             totalAmount = contractUnitPrice.multiply(importQty).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);

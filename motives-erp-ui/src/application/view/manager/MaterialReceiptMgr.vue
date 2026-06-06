@@ -36,7 +36,7 @@
             <purchase-settlement-link v-if="row.purchaseSettlement" :settlement-id="row.purchaseSettlement.id" :settlement-no="row.purchaseSettlement.no" />
           </el-table-column>
           <el-table-column label="出货单号" prop="shipmentOrderNo" width="140" />
-          <el-table-column label="合同金额" prop="purchaseOrder.totalAmountWithTax" width="100" align="right" :formatter="appGridFormatter.moneyFromRow(row => row.purchaseOrder?.currency)" />
+          <el-table-column label="进口单号" prop="importOrderNo" width="140" />
           <el-table-column label="供应商" prop="supplier.shortName"  />
           <el-table-column label="客户" prop="customer.shortName"  />
           <el-table-column label="往来账户" prop="company.shortName"  />

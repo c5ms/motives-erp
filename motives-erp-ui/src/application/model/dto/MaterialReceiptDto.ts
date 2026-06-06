@@ -20,6 +20,8 @@ export interface MaterialReceiptDto {
   };
   shipmentOrderId?: number;
   shipmentOrderNo?: string;
+  importOrderId?: number;
+  importOrderNo?: string;
   supplierId?: number;
   supplier?: Partial<SupplierDto>;
   customerId?: number;

@@ -115,7 +115,7 @@ public class ImportOrderService {
         AssertionUtils.must(dto.getCurrency() != null && !dto.getCurrency().trim().isEmpty(), "币种必填");
         importOrder.setCurrency(dto.getCurrency());
         // 规则：进口单只支持物料类型
-        AssertionUtils.must(dto.getGoodType() == null || dto.getGoodType() == GoodType.MATERIAL, 
+        AssertionUtils.must(dto.getGoodType() == null || dto.getGoodType() == GoodType.MATERIAL,
             "进口单只支持物料类型");
         importOrder.setGoodType(GoodType.MATERIAL);
         importOrder.setRemark(dto.getRemark());
@@ -130,19 +130,19 @@ public class ImportOrderService {
         var importOrder = importOrderRepository.require(id);
         AssertionUtils.must(importOrder.isDraft(), "只有草稿可编辑");
         // 规则：往来账户不可修改
-        AssertionUtils.must(dto.getCompanyId() == null || 
-            dto.getCompanyId().equals(importOrder.getCompany().getId()), 
+        AssertionUtils.must(dto.getCompanyId() == null ||
+            dto.getCompanyId().equals(importOrder.getCompany().getId()),
             "往来账户不可修改");
         // 规则：供应商不可修改
-        AssertionUtils.must(dto.getSupplierId() == null || 
-            dto.getSupplierId().equals(importOrder.getSupplier().getId()), 
+        AssertionUtils.must(dto.getSupplierId() == null ||
+            dto.getSupplierId().equals(importOrder.getSupplier().getId()),
             "供应商不可修改");
         // 规则：币种不可修改
-        AssertionUtils.must(dto.getCurrency() == null || 
-            dto.getCurrency().equals(importOrder.getCurrency()), 
+        AssertionUtils.must(dto.getCurrency() == null ||
+            dto.getCurrency().equals(importOrder.getCurrency()),
             "币种不可修改");
         // 规则：进口单只支持物料类型
-        AssertionUtils.must(dto.getGoodType() == null || dto.getGoodType() == GoodType.MATERIAL, 
+        AssertionUtils.must(dto.getGoodType() == null || dto.getGoodType() == GoodType.MATERIAL,
             "进口单只支持物料类型");
         importOrder.setGoodType(GoodType.MATERIAL);
         importOrder.setRemark(dto.getRemark());
@@ -548,13 +548,13 @@ public class ImportOrderService {
         Map<Long, BigDecimal> emlImgAmountMap = calculateBondedAmountByEmlImg(importOrderId);
         Map<Long, SasNptsEmlImg> emlImgMap = collectEmlImgMap(importOrderId);
         Map<Long, String> emlImgCurrencyMap = collectEmlImgCurrencyMap(importOrderId);
-        
+
         // 2. 查询现有 ImportEntry
         List<ImportEntry> existingEntries = importEntryRepository.findByImportOrderId(importOrderId);
-        
+
         // 3. 删除孤立的 ImportEntry（没有对应 MaterialBonded）
         deleteOrphanedEntries(existingEntries, emlImgQtyMap);
-        
+
         // 4. 创建或更新 ImportEntry（包含币种、单价、金额）
         createOrUpdateEntries(importOrderId, emlImgQtyMap, emlImgAmountMap, emlImgMap, emlImgCurrencyMap, existingEntries);
     }
@@ -562,7 +562,7 @@ public class ImportOrderService {
     // 按手册序号汇总保税数量
     private Map<Long, BigDecimal> calculateBondedQtyByEmlImg(Long importOrderId) {
         List<MaterialImport> materialImports = materialImportRepository.findByImportOrderId(importOrderId);
-        
+
         Map<Long, BigDecimal> result = new HashMap<>();
         for (var mi : materialImports) {
             var bondeds = materialBondedRepository.findByMaterialImportId(mi.getId());
@@ -582,7 +582,7 @@ public class ImportOrderService {
     // 按手册序号汇总保税金额（原币）
     private Map<Long, BigDecimal> calculateBondedAmountByEmlImg(Long importOrderId) {
         List<MaterialImport> materialImports = materialImportRepository.findByImportOrderId(importOrderId);
-        
+
         Map<Long, BigDecimal> result = new HashMap<>();
         for (var mi : materialImports) {
             var bondeds = materialBondedRepository.findByMaterialImportId(mi.getId());
@@ -603,7 +603,7 @@ public class ImportOrderService {
     // 收集每个 emlImg 对应的原币种
     private Map<Long, String> collectEmlImgCurrencyMap(Long importOrderId) {
         List<MaterialImport> materialImports = materialImportRepository.findByImportOrderId(importOrderId);
-        
+
         Map<Long, String> result = new HashMap<>();
         for (var mi : materialImports) {
             var bondeds = materialBondedRepository.findByMaterialImportId(mi.getId());
@@ -622,7 +622,7 @@ public class ImportOrderService {
     // 收集所有 emlImg 映射
     private Map<Long, SasNptsEmlImg> collectEmlImgMap(Long importOrderId) {
         List<MaterialImport> materialImports = materialImportRepository.findByImportOrderId(importOrderId);
-        
+
         Map<Long, SasNptsEmlImg> result = new HashMap<>();
         for (var mi : materialImports) {
             var bondeds = materialBondedRepository.findByMaterialImportId(mi.getId());
@@ -648,7 +648,7 @@ public class ImportOrderService {
     }
 
     // 创建或更新 ImportEntry
-    private void createOrUpdateEntries(Long importOrderId, 
+    private void createOrUpdateEntries(Long importOrderId,
                                          Map<Long, BigDecimal> emlImgQtyMap,
                                          Map<Long, BigDecimal> emlImgAmountMap,
                                          Map<Long, SasNptsEmlImg> emlImgMap,
@@ -657,13 +657,13 @@ public class ImportOrderService {
         ImportOrder importOrder = importOrderRepository.require(importOrderId);
         Map<Long, ImportEntry> entryMap = existingEntries.stream()
             .collect(Collectors.toMap(e -> e.getEmlImg().getId(), e -> e));
-        
+
         for (var entry : emlImgQtyMap.entrySet()) {
             Long emlImgId = entry.getKey();
             BigDecimal totalQty = entry.getValue();
             BigDecimal totalAmount = emlImgAmountMap.getOrDefault(emlImgId, BigDecimal.ZERO);
             String currency = emlImgCurrencyMap.get(emlImgId);
-            
+
             ImportEntry importEntry = entryMap.get(emlImgId);
             if (importEntry == null) {
                 // 创建新 ImportEntry
@@ -671,7 +671,7 @@ public class ImportOrderService {
                 importEntry.setImportOrder(importOrder);
                 importEntry.setEmlImg(emlImgMap.get(emlImgId));
             }
-            
+
             // 设置汇总数据
             importEntry.setBondedQty(totalQty);
             importEntry.setCurrency(currency);
@@ -681,7 +681,7 @@ public class ImportOrderService {
             importEntry.setTotalAmount(totalAmount);
 
             // 删除：不再自动反算申报单价，等待用户输入申报总价后反算
-            
+
             importEntryRepository.save(importEntry);
         }
     }
@@ -729,6 +729,7 @@ public class ImportOrderService {
 
     // ==================== 生成收料单 ====================
 
+    @Transactional(rollbackFor = Exception.class)
     public List<MaterialReceiptDto> generateReceiptsFromImport(Long importOrderId) {
         var importOrder = importOrderRepository.require(importOrderId);
         // 规则：已提交或已完成可生成收料单

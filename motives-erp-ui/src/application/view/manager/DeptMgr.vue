@@ -108,9 +108,18 @@
                   <span v-else class="text-gray-400">未授权</span>
                 </template>
               </el-table-column>
-              <el-table-column label="操作" align="center" width="130">
+              <el-table-column label="采购职责" min-width="120">
+                <template #default="{ row }">
+                  <template v-if="userPositionMap[row.id!]?.length">
+                    <app-tag v-for="pid in userPositionMap[row.id!]" :key="pid" plain class="mr-1">{{ positionNameMap[pid] || pid }}</app-tag>
+                  </template>
+                  <span v-else class="text-gray-400">未授权</span>
+                </template>
+              </el-table-column>
+              <el-table-column label="操作" align="center" width="180">
                 <template #default="{ row }">
                   <el-button type="primary" link @click="openRoleDialog(row)">设置角色</el-button>
+                  <el-button type="primary" link @click="openPositionDialog(row)">设置职责</el-button>
                   <el-button :loading="row.removing" type="danger" link @click="handleRemoveUser(row)">移除</el-button>
                 </template>
               </el-table-column>
@@ -186,6 +195,28 @@
         <el-button @click="roleDialogVisible = false">取消</el-button>
       </template>
     </el-dialog>
+
+    <el-dialog v-model="positionDialogVisible" append-to-body title="设置用户采购职责" width="500px" @open="loadPositionList">
+      <el-form label-width="6em">
+        <el-form-item label="用户">
+          <el-input :model-value="positionDialogUserName" disabled />
+        </el-form-item>
+        <el-form-item label="部门">
+          <el-input :model-value="selectedDept?.name" disabled />
+        </el-form-item>
+      </el-form>
+      <el-checkbox-group v-model="positionDialogChecked" class="ml-16">
+        <div v-for="pos in positionList" :key="pos.id" class="mb-2">
+          <el-checkbox :value="pos.id">{{ pos.name }}</el-checkbox>
+        </div>
+      </el-checkbox-group>
+      <el-empty v-if="!positionList.length" description="暂无可用岗位" />
+
+      <template #footer>
+        <el-button :loading="savingPositions" type="primary" @click="saveUserPositions">保存</el-button>
+        <el-button @click="positionDialogVisible = false">取消</el-button>
+      </template>
+    </el-dialog>
   </app-page>
 </template>
 
@@ -201,9 +232,11 @@ import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import useDataGrid from '@/framework/util/useDataGrid.ts';
 import deptApi from '@/application/api/deptApi.ts';
 import roleApi from '@/application/api/roleApi.ts';
+import purchasePositionApi from '@/application/api/purchasePositionApi.ts';
 import type { DeptDto } from '@/application/model/dto/DeptDto.ts';
 import type { DeptUserDto } from '@/application/model/dto/DeptUserDto.ts';
 import type { RoleDto } from '@/application/model/dto/RoleDto.ts';
+import type { PurchasePositionDto } from '@/application/model/dto/PurchasePositionDto.ts';
 import DingDeptSelect from '@/application/view/support/select/DingDeptSelect.vue';
 import type { DingDeptDto } from '@/application/model/dto/DingDeptDto.ts';
 import Notifier from '@/framework/util/Notifier.ts';
@@ -241,12 +274,21 @@ const roleNameMap = ref<Record<number, string>>({});
 const userRoleMap = ref<Record<number, number[]>>({});
 const savingRoles = ref(false);
 
+const positionDialogVisible = ref(false);
+const positionDialogUserId = ref<number | null>(null);
+const positionDialogUserName = ref('');
+const positionDialogChecked = ref<number[]>([]);
+const positionList = ref<PurchasePositionDto[]>([]);
+const positionNameMap = ref<Record<number, string>>({});
+const userPositionMap = ref<Record<number, number[]>>({});
+const savingPositions = ref(false);
+
 const queryDepts = async () => {
   try {
     deptGrid.startLoading();
-    const result = await deptApi.query({}, { page: 0, size: 100 });
-    deptGrid.updatePage(result);
-    await loadUserCounts(result.items);
+    const items = await deptApi.list();
+    deptGrid.updatePage({ items, totalElements: items.length });
+    await loadUserCounts(items);
   } finally {
     deptGrid.finishLoading();
   }
@@ -281,6 +323,7 @@ const loadDeptUsers = async (deptId: number) => {
     loadingUsers.value = true;
     deptUsers.value = await deptApi.listUsers(deptId);
     await loadDeptUserRoles(deptId);
+    await loadDeptUserPositions(deptId);
   } finally {
     loadingUsers.value = false;
   }
@@ -295,6 +338,17 @@ const loadDeptUserRoles = async (deptId: number) => {
     }
   }
   userRoleMap.value = map;
+};
+
+const loadDeptUserPositions = async (deptId: number) => {
+  const map: Record<number, number[]> = {};
+  for (const user of deptUsers.value) {
+    if (user.id) {
+      const positionIds = await deptApi.getUserPositions(deptId, user.id);
+      map[user.id] = positionIds ?? [];
+    }
+  }
+  userPositionMap.value = map;
 };
 
 const handleCreate = () => {
@@ -458,6 +512,34 @@ const saveUserRoles = async () => {
     await loadDeptUserRoles(selectedDept.value.id);
   } finally {
     savingRoles.value = false;
+  }
+};
+
+const loadPositionList = async () => {
+  const positions = await purchasePositionApi.list();
+  positionList.value = positions;
+  positionNameMap.value = positions.reduce((acc, p) => { if (p.id) acc[p.id] = p.name ?? ''; return acc; }, {} as Record<number, string>);
+};
+
+const openPositionDialog = async (user: DeptUserDto) => {
+  if (!selectedDept.value?.id || !user.id) return;
+  positionDialogUserId.value = user.id;
+  positionDialogUserName.value = user.name ?? '';
+  const positionIds = await deptApi.getUserPositions(selectedDept.value.id, user.id);
+  positionDialogChecked.value = positionIds ?? [];
+  positionDialogVisible.value = true;
+};
+
+const saveUserPositions = async () => {
+  if (!selectedDept.value?.id || !positionDialogUserId.value) return;
+  try {
+    savingPositions.value = true;
+    await deptApi.setUserPositions(selectedDept.value.id, positionDialogUserId.value, positionDialogChecked.value);
+    Notifier.messageSuccess('采购职责已保存');
+    positionDialogVisible.value = false;
+    await loadDeptUserPositions(selectedDept.value.id);
+  } finally {
+    savingPositions.value = false;
   }
 };
 

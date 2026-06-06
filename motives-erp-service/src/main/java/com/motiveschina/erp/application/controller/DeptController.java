@@ -52,6 +52,12 @@ public class DeptController {
         return PageResult.of(result.getContent(), result.getTotalElements());
     }
 
+    @Operation(summary = "获取所有部门")
+    @GetMapping("dept.list")
+    public List<DeptDto> list() {
+        return deptService.listAll();
+    }
+
     @Operation(summary = "获取所有活跃部门")
     @GetMapping("dept.listAllActive")
     public List<DeptDto> listAllActive() {
@@ -97,5 +103,20 @@ public class DeptController {
     public List<Long> getUserRoles(@Parameter(description = "部门ID") @RequestParam Long deptId,
                                    @Parameter(description = "用户ID") @RequestParam Long userId) {
         return deptService.getUserRoles(deptId, userId);
+    }
+
+    @Operation(summary = "设置在部门的采购岗位")
+    @PostMapping("dept.setUserPositions")
+    public void setUserPositions(@Parameter(description = "部门ID") @RequestParam Long deptId,
+                                  @Parameter(description = "用户ID") @RequestParam Long userId,
+                                  @Parameter(description = "岗位ID列表") @RequestParam List<Long> positionIds) {
+        deptService.setUserPositions(deptId, userId, positionIds);
+    }
+
+    @Operation(summary = "获取用户在部门的采购岗位")
+    @GetMapping("dept.getUserPositions")
+    public List<Long> getUserPositions(@Parameter(description = "部门ID") @RequestParam Long deptId,
+                                       @Parameter(description = "用户ID") @RequestParam Long userId) {
+        return deptService.getUserPositions(deptId, userId);
     }
 }

@@ -239,7 +239,7 @@ public class AuthService {
         var permissions = loadPermissions(user.getId(), dept.getId(), isAdmin);
 
         // 5. 加载用户采购岗位
-        var purchasePositions = loadPurchasePositions(user.getId(), isAdmin);
+        var purchasePositions = loadPurchasePositions(user.getId(), dept.getId(), isAdmin);
 
         // 6. 加载用户菜单
         var menuIds = loadUserMenuIds(user.getId(), dept.getId(), isAdmin);
@@ -335,13 +335,13 @@ public class AuthService {
      * <p>
      * 规则：管理员获得所有岗位，普通用户按分配获得岗位
      */
-    private Set<Long> loadPurchasePositions(Long userId, boolean isAdmin) {
+    private Set<Long> loadPurchasePositions(Long userId, Long deptId, boolean isAdmin) {
         if (isAdmin) {
             return purchasePositionRepository.findAll().stream()
                 .map(PurchasePosition::getId)
                 .collect(Collectors.toSet());
         }
-        return purchaseResponsibilityRepository.findByUserId(userId).stream()
+        return purchaseResponsibilityRepository.findByUserIdAndDeptId(userId, deptId).stream()
             .map(PurchaseResponsibility::getPositionId)
             .collect(Collectors.toSet());
     }

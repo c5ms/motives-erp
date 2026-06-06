@@ -13,12 +13,15 @@ import com.motiveschina.erp.domain.sys.user.UserDept;
 import com.motiveschina.erp.domain.sys.user.UserDeptRepository;
 import com.motiveschina.erp.domain.sys.user.UserRole;
 import com.motiveschina.erp.domain.sys.user.UserRoleRepository;
+import com.motiveschina.erp.domain.sys.user.PurchaseResponsibility;
+import com.motiveschina.erp.domain.sys.user.PurchaseResponsibilityRepository;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import com.motiveschina.erp.framework.core.Specifications;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,6 +38,7 @@ public class DeptService {
     private final UserDeptRepository userDeptRepository;
     private final UserRepository userRepository;
     private final UserRoleRepository userRoleRepository;
+    private final PurchaseResponsibilityRepository purchaseResponsibilityRepository;
 
     @Transactional(rollbackFor = Exception.class)
     public DeptDto save(DeptDto dto) {
@@ -86,7 +90,13 @@ public class DeptService {
     }
 
     @Transactional(readOnly = true)
-    public java.util.List<DeptDto> listAllActive() {
+    public List<DeptDto> listAll() {
+        return deptRepository.findAll(Sort.by(Sort.Direction.DESC, "id")).stream()
+            .map(deptConverter::toDto)
+            .toList();
+    }
+    @Transactional(readOnly = true)
+    public List<DeptDto> listAllActive() {
         return deptRepository.findByActiveTrue().stream()
             .map(deptConverter::toDto)
             .toList();
@@ -142,6 +152,8 @@ public class DeptService {
         userDeptRepository.deleteByDeptIdAndUserId(deptId, userId);
         // 规则：移除用户时同步清除该用户在该部门的角色授权
         userRoleRepository.deleteByUserIdAndDeptId(userId, deptId);
+        // 规则：移除用户时同步清除该用户在该部门的采购岗位授权
+        purchaseResponsibilityRepository.deleteByUserIdAndDeptId(userId, deptId);
     }
 
     // 规则：设置在部门中的角色
@@ -165,6 +177,30 @@ public class DeptService {
         return userRoleRepository.findByUserIdAndDeptId(userId, deptId)
             .stream()
             .map(UserRole::getRoleId)
+            .toList();
+    }
+
+    // 规则：设置在部门中的采购岗位
+    @Transactional(rollbackFor = Exception.class)
+    public void setUserPositions(Long deptId, Long userId, List<Long> positionIds) {
+        deptRepository.require(deptId);
+        userRepository.require(userId);
+        AssertionUtils.must(userDeptRepository.existsByDeptIdAndUserId(deptId, userId), "用户不在该部门中");
+        purchaseResponsibilityRepository.deleteByUserIdAndDeptId(userId, deptId);
+        for (Long positionId : positionIds) {
+            PurchaseResponsibility responsibility = new PurchaseResponsibility();
+            responsibility.setUserId(userId);
+            responsibility.setDeptId(deptId);
+            responsibility.setPositionId(positionId);
+            purchaseResponsibilityRepository.save(responsibility);
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public List<Long> getUserPositions(Long deptId, Long userId) {
+        return purchaseResponsibilityRepository.findByUserIdAndDeptId(userId, deptId)
+            .stream()
+            .map(PurchaseResponsibility::getPositionId)
             .toList();
     }
 
