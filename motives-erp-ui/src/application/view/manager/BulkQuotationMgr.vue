@@ -28,10 +28,9 @@
           <el-table-column label="状态" prop="status" width="90" :formatter="appGridFormatter.dict(SysDictionary.BulkQuotationStatus)" />
           <el-table-column label="部门" prop="deptName" width="100" />
           <el-table-column label="客户" prop="customer.shortName" />
-          <el-table-column label="款号" prop="style.styleNo" width="110" />
+          <el-table-column label="大货款号" prop="style.bulkStyleNo" width="110" />
           <el-table-column label="款名" prop="style.styleName" width="150" />
           <el-table-column label="报价轮次" prop="quotationRound" />
-          <el-table-column label="款季" prop="season" width="80" />
           <el-table-column label="颜色" prop="color" width="80" />
           <el-table-column label="数量" prop="qty" align="right" width="80" :formatter="appGridFormatter.number()" />
           <el-table-column label="单件报价" prop="unitPrice" align="right" width="100" :formatter="appGridFormatter.money()" />
@@ -64,12 +63,6 @@
             </el-form-item>
             <el-form-item :rules="[{ required: true, message: '款式必填' }]" label="订单款式" prop="styleId">
               <style-select-v2 v-model="editor.data!.styleId" @select="handleStyleSelect" />
-            </el-form-item>
-            <el-form-item label="款季" prop="season">
-              <el-input v-model.trim="editor.data!.season" clearable maxlength="50" />
-            </el-form-item>
-            <el-form-item label="品名" prop="productName">
-              <el-input v-model.trim="editor.data!.productName" clearable maxlength="100" />
             </el-form-item>
             <el-form-item label="颜色" prop="color">
               <el-input v-model.trim="editor.data!.color" clearable maxlength="100" />

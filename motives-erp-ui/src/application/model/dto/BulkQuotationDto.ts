@@ -9,8 +9,6 @@ export interface BulkQuotationDto {
   customer?: Partial<CustomerDto>;
   styleId?: number;
   style?: Partial<StyleDto>;
-  season?: string;
-  productName?: string;
   attachment?: string;
   remark?: string;
   quotationRound?: number;

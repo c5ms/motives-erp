@@ -4,7 +4,7 @@
       <template #title>
         <span>{{ detail.data?.sampleOrder?.no ?? '打样排产' }}</span>
       </template>
-      <template #meta>{{ detail.data?.sampleOrder?.customer?.shortName ?? '-' }} · {{ detail.data?.sampleOrder?.style?.styleNo ?? '-' }} · {{ detail.data?.sampleOrder?.style?.styleName ?? '-' }}</template>
+      <template #meta>{{ detail.data?.sampleOrder?.customer?.shortName ?? '-' }} · {{ detail.data?.sampleOrder?.style?.bulkStyleNo ?? '-' }} · {{ detail.data?.sampleOrder?.style?.styleName ?? '-' }}</template>
       <template #stats>
         <hero-stat label="件数">{{ detail.data?.sampleOrder?.totalQuantity ?? 0 }}</hero-stat>
         <hero-stat label="已生产数">{{ detail.data?.producedQuantity ?? 0 }}</hero-stat>
@@ -27,7 +27,7 @@
         <el-descriptions :column="4" border size="small">
           <el-descriptions-item label="打样单号">{{ detail.data?.sampleOrder?.no ?? '-' }}</el-descriptions-item>
           <el-descriptions-item label="客户">{{ detail.data?.sampleOrder?.customer?.shortName ?? '-' }}</el-descriptions-item>
-          <el-descriptions-item label="款号">{{ detail.data?.sampleOrder?.style?.styleNo ?? '-' }}</el-descriptions-item>
+          <el-descriptions-item label="大货款号">{{ detail.data?.sampleOrder?.style?.bulkStyleNo ?? '-' }}</el-descriptions-item>
           <el-descriptions-item label="款式名称">{{ detail.data?.sampleOrder?.style?.styleName ?? '-' }}</el-descriptions-item>
           <el-descriptions-item label="款式季节">{{ detail.data?.sampleOrder?.style?.styleSeason ?? '-' }}</el-descriptions-item>
           <el-descriptions-item label="款式年份">{{ detail.data?.sampleOrder?.style?.styleYear ?? '-' }}</el-descriptions-item>

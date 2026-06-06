@@ -76,7 +76,7 @@ public class BulkQuotationReviewHandler implements ReviewHandler<BulkQuotation> 
             .orElse(null);
         formValues.add(DingClient.buildMultiSelectComponent(List.of(String.valueOf(currentDeptId)), "审批部门"));
         formValues.add(DingClient.buildTextComponent(quotation.getCustomer() != null ? quotation.getCustomer().getShortName() : "", "客户"));
-        formValues.add(DingClient.buildTextComponent(quotation.getStyle().getStyleNo(), "款号"));
+        formValues.add(DingClient.buildTextComponent(quotation.getStyle().getBulkStyleNo(), "大货款号"));
         formValues.add(DingClient.buildTextComponent(quotation.getGp() != null ? quotation.getGp().toString() : "0", "GP"));
         if (StrUtil.isNotBlank(quotation.getAttachment())) {
             formValues.add(DingClient.buildTextComponent(quotation.getAttachment(), "附件"));

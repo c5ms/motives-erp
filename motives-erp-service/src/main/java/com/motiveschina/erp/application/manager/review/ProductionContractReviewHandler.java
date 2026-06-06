@@ -150,7 +150,7 @@ public class ProductionContractReviewHandler implements ReviewHandler<Production
         lines.add("款号\t\t数量\t\t单价\t\t金额\t\t附加费");
 
         for (ProductionSchedule schedule : schedules) {
-            String styleCode = schedule.getStyle() != null ? schedule.getStyle().getStyleNo() : "";
+            String styleCode = schedule.getStyle() != null ? schedule.getStyle().getBulkStyleNo() : "";
             String quantity = schedule.getScheduleQty() != null ? String.valueOf(schedule.getScheduleQty()) : "0";
             String unitPrice = schedule.getUnitPrice() != null
                 ? schedule.getUnitPrice().setScale(2, RoundingMode.HALF_UP).toString()

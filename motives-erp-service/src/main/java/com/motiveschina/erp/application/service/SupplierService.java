@@ -44,6 +44,7 @@ public class SupplierService {
         supplier.setIsBulk(dto.getIsBulk());
         supplier.setIsSample(dto.getIsSample());
         supplier.setRequiresAdvancePayment(dto.getRequiresAdvancePayment());
+        supplier.setAdvancePaymentRatio(dto.getAdvancePaymentRatio());
         supplier.setNature(dto.getNature());
         supplier.setLegalRepresentative(dto.getLegalRepresentative());
         supplier.setPhone(dto.getPhone());

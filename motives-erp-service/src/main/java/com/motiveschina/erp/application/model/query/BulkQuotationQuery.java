@@ -14,12 +14,6 @@ public class BulkQuotationQuery {
     @Schema(description = "客户ID")
     private Long customerId;
 
-    @Schema(description = "季节")
-    private String season;
-
-    @Schema(description = "品名")
-    private String productName;
-
     @Schema(description = "款式 ID")
     private Long styleId;
 

@@ -83,6 +83,8 @@ public class ExportGenerator {
         List<BulkShipment> shipments = bulkShipmentRepository.findByExportOrderId(exportOrder.getId());
         shipments.sort(Comparator.comparing(BulkShipment::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())));
 
+        List<BulkShipment> mergedShipments = mergeBulkByItemNo(shipments);
+
         ExportInvoice invoice = new ExportInvoice();
         invoice.setShipmentOrderId(shipmentOrder != null ? shipmentOrder.getId() : null);
         invoice.setInvoiceNo(getInvoiceNo(exportOrder));
@@ -107,7 +109,7 @@ public class ExportGenerator {
         invoice.setRemark(exportOrder.getRemark());
 
         invoice.setTotalAmount(calculateBulkTotalAmount(shipments));
-        invoice.setItems(generateBulkInvoiceItems(shipments));
+        invoice.setItems(generateBulkInvoiceItems(mergedShipments));
         invoice.setConsigneeCustomer(shipmentOrder != null ? shipmentOrder.getConsigneeCustomer() : null);
         invoice.setShipDate(shipmentOrder != null ? shipmentOrder.getShipmentDate() : null);
         invoice.setBuyer(getBuyerName(exportOrder));
@@ -271,6 +273,8 @@ public class ExportGenerator {
         List<BulkShipment> shipments = bulkShipmentRepository.findByExportOrderId(exportOrder.getId());
         shipments.sort(Comparator.comparing(BulkShipment::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())));
 
+        List<BulkShipment> mergedShipments = mergeBulkByItemNo(shipments);
+
         ExportPackingList packingList = new ExportPackingList();
         packingList.setShipmentOrderId(shipmentOrder != null ? shipmentOrder.getId() : null);
         packingList.setPackingListNo(getInvoiceNo(exportOrder));
@@ -305,7 +309,7 @@ public class ExportGenerator {
         packingList.setTotalMeasurement(calculateBulkTotalVolume(shipments));
 
         packingList.setRemark(exportOrder.getRemark());
-        packingList.setItems(generateBulkPackingListItems(shipments));
+        packingList.setItems(generateBulkPackingListItems(mergedShipments));
 
         return packingList;
     }
@@ -428,6 +432,8 @@ public class ExportGenerator {
         List<BulkShipment> shipments = bulkShipmentRepository.findByExportOrderId(exportOrder.getId());
         shipments.sort(Comparator.comparing(BulkShipment::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())));
 
+        List<BulkShipment> mergedShipments = mergeBulkByItemNo(shipments);
+
         ExportContract contract = new ExportContract();
         contract.setShipmentOrderId(shipmentOrder != null ? shipmentOrder.getId() : null);
         contract.setContractNo(getInvoiceNo(exportOrder));
@@ -444,7 +450,7 @@ public class ExportGenerator {
         contract.setPaymentTerms(shipmentOrder != null ? shipmentOrder.getPaymentMethod() : null);
         contract.setTotalAmount(calculateBulkTotalAmount(shipments));
         contract.setRemark(exportOrder.getRemark());
-        contract.setItems(generateBulkContractItems(shipments));
+        contract.setItems(generateBulkContractItems(mergedShipments));
 
         return contract;
     }
@@ -569,6 +575,8 @@ public class ExportGenerator {
         List<BulkShipment> shipments = bulkShipmentRepository.findByExportOrderId(exportOrder.getId());
         shipments.sort(Comparator.comparing(BulkShipment::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())));
 
+        List<BulkShipment> mergedShipments = mergeBulkByItemNo(shipments);
+
         ExportDeclaration declaration = new ExportDeclaration();
         declaration.setShipmentOrderId(shipmentOrder != null ? shipmentOrder.getId() : null);
 
@@ -599,7 +607,7 @@ public class ExportGenerator {
         declaration.setPackageCount(calculateBulkTotalPackages(shipments));
 
         declaration.setRemark(exportOrder.getRemark());
-        declaration.setItems(generateBulkDeclarationItems(shipments));
+        declaration.setItems(generateBulkDeclarationItems(mergedShipments));
 
         return declaration;
     }
@@ -909,6 +917,103 @@ public class ExportGenerator {
             .map(BulkShipment::getTotalAmount)
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    // 合并相同项号的成衣
+    // 规则：null项号不合并，相同项号合并成一条
+    // 公式：数量求和、单价加权平均、金额求和、重量求和、体积求和、件数求和
+    private List<BulkShipment> mergeBulkByItemNo(List<BulkShipment> shipments) {
+        Map<Integer, List<BulkShipment>> grouped = new LinkedHashMap<>();
+
+        for (var shipment : shipments) {
+            Integer itemNo = shipment.getItemNo();
+            if (itemNo == null) {
+                continue;
+            }
+            grouped.computeIfAbsent(itemNo, k -> new ArrayList<>()).add(shipment);
+        }
+
+        List<BulkShipment> merged = new ArrayList<>();
+
+        for (var entry : grouped.entrySet()) {
+            List<BulkShipment> group = entry.getValue();
+            if (group.isEmpty()) continue;
+
+            BulkShipment first = group.get(0);
+            BulkShipment mergedShipment = new BulkShipment();
+
+            mergedShipment.setId(first.getId());
+            mergedShipment.setItemNo(entry.getKey());
+            mergedShipment.setStyle(first.getStyle());
+            mergedShipment.setBulkOrder(first.getBulkOrder());
+            mergedShipment.setHsCode(first.getHsCode());
+            mergedShipment.setBrand(first.getBrand());
+            mergedShipment.setInlandOrigin(first.getInlandOrigin());
+            mergedShipment.setPacking(first.getPacking());
+
+            // 公式：数量求和 = Σ shipQuantity
+            Integer totalQuantity = group.stream()
+                .map(BulkShipment::getShipQuantity)
+                .filter(Objects::nonNull)
+                .reduce(0, Integer::sum);
+            mergedShipment.setShipQuantity(totalQuantity);
+
+            // 公式：单价加权平均 = Σ(单价×数量) / Σ数量
+            BigDecimal weightedPriceSum = BigDecimal.ZERO;
+            for (var s : group) {
+                if (s.getCustomsUnitPrice() != null && s.getShipQuantity() != null) {
+                    weightedPriceSum = weightedPriceSum.add(s.getCustomsUnitPrice().multiply(BigDecimal.valueOf(s.getShipQuantity())));
+                }
+            }
+            if (totalQuantity > 0) {
+                mergedShipment.setCustomsUnitPrice(weightedPriceSum.divide(BigDecimal.valueOf(totalQuantity), 4, RoundingMode.HALF_UP));
+            }
+
+            // 公式：金额求和 = Σ totalAmount
+            BigDecimal totalAmount = group.stream()
+                .map(BulkShipment::getTotalAmount)
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+            mergedShipment.setTotalAmount(totalAmount);
+
+            // 公式：重量求和 = Σ 毛重、Σ 净重
+            BigDecimal totalGrossWeight = group.stream()
+                .map(BulkShipment::getTotalGrossWeight)
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+            mergedShipment.setTotalGrossWeight(totalGrossWeight);
+
+            BigDecimal totalNetWeight = group.stream()
+                .map(BulkShipment::getTotalNetWeight)
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+            mergedShipment.setTotalNetWeight(totalNetWeight);
+
+            // 公式：体积求和 = Σ volume
+            BigDecimal totalVolume = group.stream()
+                .map(BulkShipment::getTotalVolume)
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+            mergedShipment.setTotalVolume(totalVolume);
+
+            // 公式：件数求和 = Σ cartonQuantity
+            Integer totalPackages = group.stream()
+                .map(BulkShipment::getCartonQuantity)
+                .filter(Objects::nonNull)
+                .reduce(0, Integer::sum);
+            mergedShipment.setCartonQuantity(totalPackages);
+
+            merged.add(mergedShipment);
+        }
+
+        // 添加 null 项号的成衣（不合并）
+        for (var shipment : shipments) {
+            if (shipment.getItemNo() == null) {
+                merged.add(shipment);
+            }
+        }
+
+        return merged;
     }
 
     public Workbook generateExportExcel(ExportOrder exportOrder) throws IOException {

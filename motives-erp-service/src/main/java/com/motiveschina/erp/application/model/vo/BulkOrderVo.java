@@ -42,6 +42,9 @@ public class BulkOrderVo {
     @Schema(description = "款式 ID")
     private Long styleId;
 
+    @Schema(description = "款式信息")
+    private StyleVo style;
+
     @Size(max = 500, message = "款描述长度不能超过 500 个字符")
     @Schema(description = "款描述")
     private String styleDescription;

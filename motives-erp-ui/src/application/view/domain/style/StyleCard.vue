@@ -2,12 +2,24 @@
   <div class="size-full space-y-2 rounded flex flex-col justify-between">
     <div class="flex-1 min-w-0 space-y-1 text-sm">
       <div class="flex items-center">
-        <span class="text-gray-500 w-18 shrink-0">款号：</span>
-        <span class="font-medium text-gray-800 truncate">{{ style?.styleNo ?? '-' }}</span>
+        <span class="text-gray-500 w-18 shrink-0">大货款号：</span>
+        <span class="font-medium text-gray-800 truncate">{{ style?.bulkStyleNo ?? '-' }}</span>
+      </div>
+      <div v-if="style?.devStyleNo" class="flex items-center">
+        <span class="text-gray-500 w-18 shrink-0">开发款号：</span>
+        <span class="font-medium text-gray-800 truncate">{{ style?.devStyleNo ?? '-' }}</span>
       </div>
       <div class="flex items-center">
         <span class="text-gray-500 w-18 shrink-0">款名：</span>
         <span class="font-medium text-gray-800 truncate">{{ style?.styleName ?? '-' }}</span>
+      </div>
+      <div v-if="style?.productNameCn" class="flex items-center">
+        <span class="text-gray-500 w-18 shrink-0">品名（中）：</span>
+        <span class="font-medium text-gray-800 truncate">{{ style?.productNameCn ?? '-' }}</span>
+      </div>
+      <div v-if="style?.productNameEn" class="flex items-center">
+        <span class="text-gray-500 w-18 shrink-0">品名（英）：</span>
+        <span class="font-medium text-gray-800 truncate">{{ style?.productNameEn ?? '-' }}</span>
       </div>
       <div class="flex items-center">
         <span class="text-gray-500 w-18 shrink-0">季节：</span>

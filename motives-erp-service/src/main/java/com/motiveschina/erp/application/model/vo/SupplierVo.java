@@ -120,6 +120,9 @@ public class SupplierVo {
     @Schema(description = "是否需要预付定金")
     private Boolean requiresAdvancePayment;
 
+    @Schema(description = "预付比例（百分比，如30表示30%）")
+    private BigDecimal advancePaymentRatio;
+
     @Schema(description = "备注")
     private String remark;
 

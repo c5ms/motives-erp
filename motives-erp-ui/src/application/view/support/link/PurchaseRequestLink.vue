@@ -11,7 +11,7 @@
           <app-dict-render :dictionary="SysDictionary.PurchaseRequestStatus" :value="orderDetail.data.status" />
         </el-descriptions-item>
         <el-descriptions-item label="客户">{{ orderDetail.data.customer?.shortName }}</el-descriptions-item>
-        <el-descriptions-item label="款式">{{ orderDetail.data.style?.styleNo || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="款式">{{ orderDetail.data.style?.bulkStyleNo || '-' }}</el-descriptions-item>
         <el-descriptions-item label="物料类型">
           <app-dict-render :dictionary="bizDictionary.MaterialCategory" :value="orderDetail.data.category" />
         </el-descriptions-item>

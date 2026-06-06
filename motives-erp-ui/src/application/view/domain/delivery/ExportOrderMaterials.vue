@@ -43,7 +43,7 @@
         <template #default="{ row }">{{ row.item.bulkOrder?.no ?? '-' }}</template>
       </el-table-column>
       <el-table-column label="款式" width="100" show-overflow-tooltip>
-        <template #default="{ row }">{{ row.item.style?.styleNo ?? '-' }}</template>
+        <template #default="{ row }">{{ row.item.style?.bulkStyleNo ?? '-' }}</template>
       </el-table-column>
       <el-table-column label="合同" width="120" show-overflow-tooltip>
         <template #default="{ row }">{{ row.item.purchaseOrder?.no ?? '-' }}</template>

@@ -205,7 +205,7 @@ public class ProductionContractGenerator {
         private final ProductionSchedule schedule;
         private final BulkOrder bulkOrder;
         private final BulkBom bulkBom;
-        private final String styleNo;
+        private final String bulkStyleNo;
         private final String season;
         private final Customer customer;
         private final LocalDate deliveryDate;
@@ -230,7 +230,7 @@ public class ProductionContractGenerator {
             this.bulkOrder = bulkOrder;
             this.bulkBom = bulkBom;
             var style = bulkOrder != null ? bulkOrder.getStyle() : null;
-            this.styleNo = style != null ? style.getStyleNo() : null;
+            this.bulkStyleNo = style != null ? style.getBulkStyleNo() : null;
             this.season = style != null ? style.getStyleSeason() : null;
             this.customer = bulkOrder != null ? bulkOrder.getCustomer() : null;
             this.deliveryDate = schedule != null ? schedule.getDeliveryDate() : null;
@@ -243,7 +243,7 @@ public class ProductionContractGenerator {
             this.totalAmountWithFee = totalAmountWithFee;
             this.orderNo = bulkOrder != null && bulkOrder.getNo() != null ? bulkOrder.getNo().toString() : null;
             this.po = bulkOrder != null ? bulkOrder.getPo() : null;
-            this.productName = style != null ? (StringUtils.isNotBlank(style.getStyleName()) ? style.getStyleName() : style.getStyleNo()) : null;
+            this.productName = style != null ? (StringUtils.isNotBlank(style.getStyleName()) ? style.getStyleName() : style.getBulkStyleNo()) : null;
         }
     }
 

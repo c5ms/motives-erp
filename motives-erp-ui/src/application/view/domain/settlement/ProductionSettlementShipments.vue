@@ -23,7 +23,7 @@
       <el-table-column :formatter="appGridFormatter.date(SystemConsts.format_date)" label="出货日期" prop="shipDate" width="100" />
       <el-table-column label="款号" width="100">
         <template #default="{ row }">
-          {{ row.style?.styleNo || '-' }}
+          {{ row.style?.bulkStyleNo || '-' }}
         </template>
       </el-table-column>
       <el-table-column align="right" label="出货数量" prop="shipQuantity" width="80" />
@@ -97,7 +97,7 @@
         <el-table-column label="出货单号" prop="no" min-width="130" />
         <el-table-column label="款号" width="100">
           <template #default="{ row }">
-            {{ row.style?.styleNo }}
+            {{ row.style?.bulkStyleNo }}
           </template>
         </el-table-column>
         <el-table-column :formatter="appGridFormatter.date(SystemConsts.format_date)" label="出货日期" prop="shipDate" width="100" />

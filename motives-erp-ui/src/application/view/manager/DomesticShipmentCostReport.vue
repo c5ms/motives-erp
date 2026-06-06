@@ -75,7 +75,7 @@
             <el-table-column label="走货往来账户" prop="settlementCompanyName" width="100"/>
             <el-table-column label="客户" prop="customerShortName" width="100"/>
             <el-table-column label="出口发票号" prop="invoiceNo" width="140"/>
-            <el-table-column label="款号" prop="styleNo" width="100"/>
+            <el-table-column label="大货款号" prop="bulkStyleNo" width="100"/>
             <el-table-column label="订单PO号" prop="orderPo" width="120"/>
             <el-table-column label="船期" prop="shipDate" width="100" align="center" :formatter="appGridFormatter.date(SystemConsts.format_date)"/>
             <el-table-column label="海关手册号" prop="emlHead" width="120"/>

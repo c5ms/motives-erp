@@ -88,10 +88,6 @@ public class PurchaseSettlement extends AbstractDomainRoot {
     @Column(name = "settlement_date")
     private LocalDate settlementDate;
 
-    // 结算人
-    @Column(name = "settler", length = 50)
-    private String settler;
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "payment_request_id")
     private PaymentRequest paymentRequest;

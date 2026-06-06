@@ -8,9 +8,6 @@
       </el-button-group>
     </template>
     <el-form ref="formRef" :disabled="!isEditing" :model="form" class="pt-3 pr-6 grid grid-cols-3" label-width="7em">
-      <el-form-item label="结算人" prop="settler">
-        <el-input v-model.trim="form.settler" clearable maxlength="30" placeholder="请输入结算人" />
-      </el-form-item>
       <el-form-item label="结算日期" prop="settlementDate">
         <el-date-picker v-model="form.settlementDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="请选择结算日期" />
       </el-form-item>
@@ -54,7 +51,6 @@ const saving = ref(false);
 const buildFormFromProps = () => {
   const s = props.settlement;
   return {
-    settler: s?.settler ?? '',
     settlementDate: s?.settlementDate ,
     remark: s?.remark ?? '',
     invoiceRemark: s?.invoiceRemark ?? '',
@@ -71,7 +67,7 @@ watch(
     form.value = buildFormFromProps();
     originalForm.value = { ...form.value };
 
-    const isCreate = !s?.settler && !s?.settlementDate && !s?.remark;
+    const isCreate = !s?.settlementDate && !s?.remark;
     if (!didAutoStartEdit.value && isCreate && props.canEdit) {
       isEditing.value = true;
       didAutoStartEdit.value = true;
@@ -98,7 +94,6 @@ const handleSave = async () => {
     saving.value = true;
     await productionSettlementApi.save({
       id: settlementId,
-      settler: form.value.settler,
       settlementDate: form.value.settlementDate,
       remark: form.value.remark,
       invoiceRemark: form.value.invoiceRemark,

@@ -57,7 +57,7 @@
         <el-table-column v-slot="{ row }" label="客户订单号" width="130">
           <span>{{ row.po + '' + (row.poItem ? '-' + row.poItem : '') }}</span>
         </el-table-column>
-        <el-table-column label="款号" prop="style.styleNo" width="100" />
+        <el-table-column label="大货款号" prop="style.bulkStyleNo" width="100" />
         <el-table-column label="颜色" prop="color" />
         <el-table-column label="接单工厂" width="120">
           <template #default="{ row }">

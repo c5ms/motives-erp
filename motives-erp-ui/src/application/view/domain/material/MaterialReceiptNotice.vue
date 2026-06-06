@@ -76,7 +76,7 @@
                   <td class="border border-black px-1 py-1 text-center wrap-break-word">{{ row.factoryName || '-' }}</td>
                   <td class="border border-black px-1 py-1 text-center wrap-break-word">{{ row.bulkOrderNo || '-' }}</td>
                   <td class="border border-black px-1 py-1 text-center wrap-break-word">{{ row.po || '-' }}</td>
-                  <td class="border border-black px-1 py-1 text-center wrap-break-word">{{ row.styleNo || '-' }}</td>
+                  <td class="border border-black px-1 py-1 text-center wrap-break-word">{{ row.bulkStyleNo || '-' }}</td>
                   <td class="border border-black px-1 py-1 text-center wrap-break-word">{{ row.supplierArticle || '-' }}</td>
                   <td class="border border-black px-1 py-1 wrap-break-word">{{ row.invoiceName || '-' }}</td>
                   <td class="border border-black px-1 py-1 text-center wrap-break-word">{{ row.specification || '-' }}</td>
@@ -161,7 +161,7 @@
                     <td class="border border-black px-1 py-1 text-center wrap-break-word">{{ row.composition || '-' }}</td>
                     <td class="border border-black px-1 py-1 text-center wrap-break-word">{{ row.unit || '-' }}</td>
                     <td class="border border-black px-1 py-1 text-center wrap-break-word">{{ row.bulkOrderNo || '-' }}</td>
-                    <td class="border border-black px-1 py-1 text-center wrap-break-word">{{ row.styleNo || '-' }}</td>
+                    <td class="border border-black px-1 py-1 text-center wrap-break-word">{{ row.bulkStyleNo || '-' }}</td>
                     <td class="border border-black px-1 py-1 text-right wrap-break-word">{{ fmtNum(row.expectedQty) }}</td>
                   </tr>
                   <tr class="summary-row">
@@ -216,7 +216,7 @@ interface SupplierNoticeRow {
   factoryName: string;
   bulkOrderNo: string;
   po: string;
-  styleNo: string;
+  bulkStyleNo: string;
   supplierArticle: string;
   invoiceName: string;
   specification: string;
@@ -241,7 +241,7 @@ interface FactoryNoticeRow {
   composition: string;
   unit: string;
   bulkOrderNo: string;
-  styleNo: string;
+  bulkStyleNo: string;
   expectedQty: number;
 }
 
@@ -297,7 +297,7 @@ const supplierGroups = computed<SupplierNoticeGroup[]>(() => {
       factoryName,
       bulkOrderNo: s(item.bulkOrder?.no),
       po: s(item.bulkOrder?.po),
-      styleNo: s(item.style?.styleNo),
+      bulkStyleNo: s(item.style?.bulkStyleNo),
       supplierArticle: s(item.material?.supplierArticle),
       invoiceName: s(item.material?.invoiceName),
       specification: s(item.material?.specification),
@@ -333,7 +333,7 @@ const factoryGroups = computed<FactoryNoticeGroup[]>(() => {
       composition: s(item.material?.composition),
       unit,
       bulkOrderNo: s(item.bulkOrder?.no),
-      styleNo: s(item.style?.styleNo),
+      bulkStyleNo: s(item.style?.bulkStyleNo),
       expectedQty: n(item.expectedQty),
     });
     group.totalQty += n(item.expectedQty);

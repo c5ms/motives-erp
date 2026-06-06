@@ -39,7 +39,7 @@
       <el-table-column label="工厂" prop="factory.shortName" width="70"/>
       <el-table-column label="大货订单" prop="bulkOrder.no" width="110"/>
       <el-table-column label="客户PO" prop="bulkOrder.po" width="100"/>
-      <el-table-column label="款式" prop="style.styleNo" width="90"/>
+      <el-table-column label="款式" prop="style.bulkStyleNo" width="90"/>
       <el-table-column label="需求对比" width="120" align="right">
         <template #default="{row}">
           <div class="leading-tight">

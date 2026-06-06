@@ -73,9 +73,6 @@ public class LogisticsSettlementDto {
     @Schema(description = "结算日期")
     private LocalDate settlementDate;
 
-    @Schema(description = "结算人")
-    private String settler;
-
     @Schema(description = "付款申请ID")
     private Long paymentRequestId;
 

@@ -69,6 +69,7 @@ public class BulkOrderConverter {
         dto.setTakingFactory(Optional.ofNullable(bulkOrder.getTakingFactory()).map(f -> modelMapper.map(f, FactoryVo.class)).orElse(null));
         dto.setQuotationId(bulkOrder.getQuotation() != null ? bulkOrder.getQuotation().getId() : null);
         dto.setStyleId(bulkOrder.getStyle() != null ? bulkOrder.getStyle().getId() : null);
+        dto.setStyle(Optional.ofNullable(bulkOrder.getStyle()).map(s -> modelMapper.map(s, com.motiveschina.erp.application.model.vo.StyleVo.class)).orElse(null));
     }
 
     private void enrichScheduleSummary(BulkOrder bulkOrder, BulkOrderDto dto) {

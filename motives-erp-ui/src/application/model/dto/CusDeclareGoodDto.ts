@@ -21,7 +21,7 @@ export interface CusDeclareGoodDto {
   domesticSource?: string;
   type?: string;
   styleId?: number;
-  styleNo?: string;
+  bulkStyleNo?: string;
   styleName?: string;
   materialId?: number;
   materialCode?: string;

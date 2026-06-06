@@ -79,7 +79,7 @@
           </el-table-column>
           <el-table-column label="款号" width="150">
             <template #default="{ row }">
-              {{ row.item.stock?.style?.styleNo || '-' }}
+              {{ row.item.stock?.style?.bulkStyleNo || '-' }}
             </template>
           </el-table-column>
           <el-table-column label="颜色" width="100">

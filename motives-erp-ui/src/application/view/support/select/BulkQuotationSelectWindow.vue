@@ -29,7 +29,7 @@
             <el-table-column label="客户" prop="customer.shortName" />
             <el-table-column label="报价轮次" prop="quotationRound" width="80" />
             <el-table-column label="款季" prop="season" width="80" />
-            <el-table-column label="款号" prop="style.styleNo" width="110" />
+            <el-table-column label="大货款号" prop="style.bulkStyleNo" width="110" />
             <el-table-column label="颜色" prop="color" width="80" />
             <el-table-column label="数量" prop="qty" align="right" width="80" :formatter="appGridFormatter.number()" />
             <el-table-column label="单件报价" prop="unitPrice" align="right" width="100" :formatter="appGridFormatter.money()" />

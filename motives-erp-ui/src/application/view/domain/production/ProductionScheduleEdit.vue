@@ -4,7 +4,7 @@
       <template #meta>
         <span>{{ scheduleDetail.data?.factory?.shortName || '-' }}</span>
         <span>·</span>
-        <span>{{ scheduleDetail.data?.style?.styleNo || '-' }}</span>
+        <span>{{ scheduleDetail.data?.style?.bulkStyleNo || '-' }}</span>
         <span>·</span>
         <span>{{ scheduleDetail.data?.scheduleQty }} 件</span>
       </template>
@@ -313,9 +313,9 @@
                 <span v-if="scheduleDetail.data?.factory?.shortName" class="text-gray-500 ml-2">({{ scheduleDetail.data.factory.shortName }})</span>
               </div>
             </el-descriptions-item>
-            <el-descriptions-item label="款号">
+            <el-descriptions-item label="大货款号">
               <div>
-                <span class="font-medium">{{ scheduleDetail.data?.style?.styleNo || '-' }}</span>
+                <span class="font-medium">{{ scheduleDetail.data?.style?.bulkStyleNo || '-' }}</span>
                 <span v-if="scheduleDetail.data?.style?.styleName" class="text-gray-500 ml-2">{{ scheduleDetail.data.style.styleName }}</span>
               </div>
             </el-descriptions-item>

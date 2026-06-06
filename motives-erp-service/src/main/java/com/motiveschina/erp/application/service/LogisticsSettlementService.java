@@ -174,7 +174,6 @@ public class LogisticsSettlementService {
         AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可编辑");
 
         settlement.setSettlementDate(dto.getSettlementDate());
-        settlement.setSettler(dto.getSettler());
         settlement.setRemark(dto.getRemark());
         settlement.setInvoiceRemark(dto.getInvoiceRemark());
         settlementRepository.save(settlement);

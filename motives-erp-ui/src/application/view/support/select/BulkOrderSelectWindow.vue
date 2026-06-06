@@ -31,7 +31,7 @@
               </template>
             </el-table-column>
             <el-table-column label="客户" prop="customer.shortName" width="120" />
-            <el-table-column label="款号" prop="style.styleNo" width="100" />
+            <el-table-column label="大货款号" prop="style.bulkStyleNo" width="100" />
             <el-table-column label="客户订单号" width="140">
               <template #default="{ row }">{{ [row.po, row.poItem].filter(Boolean).join('-') || '–' }}</template>
             </el-table-column>

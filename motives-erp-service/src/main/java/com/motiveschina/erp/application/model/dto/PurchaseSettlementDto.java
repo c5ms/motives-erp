@@ -97,9 +97,6 @@ public class PurchaseSettlementDto {
     @Schema(description = "结算日期")
     private LocalDate settlementDate;
 
-    @Schema(description = "结算人")
-    private String settler;
-
     @Schema(description = "关联的收料单列表", accessMode = Schema.AccessMode.READ_ONLY)
     private List<MaterialReceiptVo> receipts;
 

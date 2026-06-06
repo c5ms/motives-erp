@@ -39,7 +39,6 @@
             </template>
           </el-table-column>
           <el-table-column label="结算日期" prop="settlementDate" align="center" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
-          <el-table-column label="结算人" prop="settler" min-width="90" />
           <el-table-column label="供应商" prop="supplier.shortName" min-width="120" />
           <el-table-column label="客户" min-width="100">
             <template #default="{ row }">

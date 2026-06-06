@@ -78,7 +78,7 @@
       </el-table-column>
       <el-table-column label="款号" width="80">
         <template #default="{ row }">
-          <span>{{ row.style?.styleNo || '-' }}</span>
+          <span>{{ row.style?.bulkStyleNo || '-' }}</span>
         </template>
       </el-table-column>
       <el-table-column label="款名" width="120">

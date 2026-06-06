@@ -123,6 +123,21 @@ public class PurchaseOrderDto {
     @Schema(description = "收料单ID")
     private Long receiptId;
 
+    @Schema(description = "是否需要预付定金")
+    private Boolean requiresAdvancePayment;
+
+    @Schema(description = "预付比例")
+    private BigDecimal advancePaymentRatio;
+
+    @Schema(description = "预付定金金额")
+    private BigDecimal advancePaymentAmount;
+
+    @Schema(description = "已付预付金额")
+    private BigDecimal paidAdvanceAmount;
+
+    @Schema(description = "剩余预付金额")
+    private BigDecimal remainingAdvanceAmount;
+
     // 一对多关系，如果是 NULL，表示是列表查询，不输出
     @Valid
     @Schema(description = "采购单条目列表", accessMode = Schema.AccessMode.READ_ONLY)

@@ -95,8 +95,8 @@ const visible = computed({
 });
 
 const dialogTitle = computed(() => {
-  const styleNo = props.shipment?.style?.styleNo || '出货单';
-  return props.readonly ? `扣补款明细 - ${styleNo}` : `扣补款 - ${styleNo}`;
+  const bulkStyleNo = props.shipment?.style?.bulkStyleNo || '出货单';
+  return props.readonly ? `扣补款明细 - ${bulkStyleNo}` : `扣补款 - ${bulkStyleNo}`;
 });
 
 const roundMoney = (n: number): number => Math.round(Number(n) * 100) / 100;

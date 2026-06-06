@@ -51,8 +51,8 @@ public class DomesticShipmentCostReportItemDto {
     @Schema(description = "款式ID")
     private Long styleId;
 
-    @Schema(description = "款号")
-    private String styleNo;
+    @Schema(description = "大货款号")
+    private String bulkStyleNo;
 
     @Schema(description = "发票号")
     private String invoiceNo;

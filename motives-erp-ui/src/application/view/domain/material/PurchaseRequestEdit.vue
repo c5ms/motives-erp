@@ -70,7 +70,7 @@
                   <style-select-v2 v-model="detail.data.styleId" class="w-full" clearable placeholder="请选择款式" />
                 </el-form-item>
                 <el-form-item label="款号">
-                  <span>{{ detail.data.style?.styleNo || '-' }}</span>
+                  <span>{{ detail.data.style?.bulkStyleNo || '-' }}</span>
                 </el-form-item>
               </div>
 

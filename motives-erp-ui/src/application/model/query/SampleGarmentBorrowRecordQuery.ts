@@ -1,7 +1,7 @@
 export interface SampleGarmentBorrowRecordQuery {
   borrowId?: number;
   borrowNoKeyword?: string;
-  styleNoKeyword?: string;
+  bulkStyleNoKeyword?: string;
   borrowerKeyword?: string;
   operationTimeFrom?: string;
   operationTimeTo?: string;

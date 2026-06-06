@@ -105,7 +105,7 @@
           </div>
           <div>
             <span class="text-gray-500">款式：</span>
-            <b class="text-gray-700">{{ bulkOrder.style?.styleNo || '-' }}</b>
+            <b class="text-gray-700">{{ bulkOrder.style?.bulkStyleNo || '-' }}</b>
           </div>
           <div>
             <span class="text-gray-500">PO：</span>

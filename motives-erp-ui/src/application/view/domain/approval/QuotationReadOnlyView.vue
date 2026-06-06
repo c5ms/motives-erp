@@ -15,14 +15,6 @@
           <span>{{ quotation.style?.styleName ?? '-' }}</span>
         </div>
         <div>
-          <span class="text-gray-500">季节：</span>
-          <span>{{ quotation.season ?? '-' }}</span>
-        </div>
-        <div>
-          <span class="text-gray-500">产品名称：</span>
-          <span>{{ quotation.productName ?? '-' }}</span>
-        </div>
-        <div>
           <span class="text-gray-500">颜色：</span>
           <span>{{ quotation.color ?? '-' }}</span>
         </div>

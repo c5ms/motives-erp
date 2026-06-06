@@ -17,7 +17,7 @@
               <template #default="{ row }">{{ row.bulkOrder?.no ?? '–' }}</template>
             </el-table-column>
             <el-table-column label="客户" prop="customer.shortName" width="110" />
-            <el-table-column label="款号" prop="style.styleNo" width="100" />
+            <el-table-column label="大货款号" prop="style.bulkStyleNo" width="100" />
             <el-table-column label="客户订单号" width="140">
               <template #default="{ row }">{{ [row.bulkOrder?.po, row.bulkOrder?.poItem].filter(Boolean).join('-') || '–' }}</template>
             </el-table-column>
@@ -74,7 +74,7 @@ function applyFilter() {
         s =>
           s.bulkOrder?.no?.toLowerCase().includes(k) ||
           s.customer?.shortName?.toLowerCase().includes(k) ||
-          s.style?.styleNo?.toLowerCase().includes(k) ||
+          s.style?.bulkStyleNo?.toLowerCase().includes(k) ||
           [s.bulkOrder?.po, s.bulkOrder?.poItem].filter(Boolean).join('-').toLowerCase().includes(k) ||
           s.factory?.shortName?.toLowerCase().includes(k) ||
           s.factory?.name?.toLowerCase().includes(k),

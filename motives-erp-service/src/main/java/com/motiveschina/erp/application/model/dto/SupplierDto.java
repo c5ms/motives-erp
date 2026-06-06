@@ -57,6 +57,9 @@ public class SupplierDto {
     @Schema(description = "是否需要预付定金")
     private Boolean requiresAdvancePayment;
 
+    @Schema(description = "预付比例（百分比，如30表示30%）")
+    private BigDecimal advancePaymentRatio;
+
     @Size(max = 100, message = "供应商性质长度不能超过100个字符")
     @Schema(description = "供应商性质")
     private String nature;

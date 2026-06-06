@@ -66,9 +66,6 @@ public class LogisticsSettlement extends AbstractDomainRoot {
     @Column(name = "settlement_date")
     private LocalDate settlementDate;
 
-    @Column(name = "settler", length = 50)
-    private String settler;
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "payment_request_id")
     private PaymentRequest paymentRequest;

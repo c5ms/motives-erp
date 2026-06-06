@@ -27,7 +27,7 @@
         </template>
       </el-table-column>
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="客户" prop="customer.shortName" width="100" />
-      <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="款号" prop="style.styleNo" width="100" />
+      <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="大货款号" prop="style.bulkStyleNo" width="100" />
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="款名" prop="style.styleName" width="120" />
       <el-table-column :formatter="appGridFormatter.date(SystemConsts.format_date)" align="center" label="走货船期" prop="shipDate" width="100" />
       <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="走货数量" prop="shipQuantity" width="90" />

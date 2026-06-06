@@ -63,6 +63,11 @@
           <el-form-item label="付款方式" prop="paymentMethod">
             <app-dict-select v-model="orderDetail.data.paymentMethod" :dictionary="bizDictionary.PaymentMethod" clearable placeholder="请选择付款方式" />
           </el-form-item>
+          <el-form-item v-if="supplierRequiresAdvancePayment" label="预付比例" prop="advancePaymentRatio">
+            <el-input v-model="orderDetail.data.advancePaymentRatio" :disabled="formDisabled" placeholder="无">
+              <template #suffix>%</template>
+            </el-input>
+          </el-form-item>
         </el-form>
       </app-panel>
       <el-tabs type="border-card">
@@ -117,6 +122,9 @@ const orderDetail = useDataDetail<PurchaseOrderDto>();
 const contractForm = useTemplateRef<FormInstance>('contractForm');
 const formDisabled = computed(() => !orderDetail.isEditing);
 const signingDateRules = computed(() => [{ required: true, message: '签订日期必填' }]);
+const supplierRequiresAdvancePayment = computed(() => {
+  return orderDetail.data?.supplier?.requiresAdvancePayment || false;
+});
 
 const loadContract = async () => {
   try {

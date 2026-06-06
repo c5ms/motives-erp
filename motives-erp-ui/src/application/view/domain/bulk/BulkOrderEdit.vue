@@ -5,7 +5,7 @@
         <div class="space-x-1">
           <span>{{ bulkOrderDetail.data!.customer?.shortName ?? '-' }}</span>
           <span>·</span>
-          <span>{{ bulkOrderDetail.data!.style?.styleNo ?? '-' }}</span>
+          <span>{{ bulkOrderDetail.data!.style?.bulkStyleNo ?? '-' }}</span>
           <span>·</span>
           <span>{{ bulkOrderDetail.data!.totalOrderQuantity ?? '-' }}</span>
         </div>
@@ -162,7 +162,7 @@ const bulkOrderForm = useTemplateRef<FormInstance>('bulkOrderForm');
 const showChangeStyleDialog = ref(false);
 
 const handleStyleChange = async (style: StyleDto | null) => {
-  await Notifier.messageConfirm(`您确定要变更款式为${style?.styleNo}?`);
+  await Notifier.messageConfirm(`您确定要变更款式为${style?.bulkStyleNo}?`);
   if (!style?.id || !bulkOrderDetail.data?.id) return;
   try {
     bulkOrderDetail.startWriting();

@@ -54,7 +54,7 @@ public class BulkBomGroup extends AbstractDomainRoot {
     private boolean isDefault = false;
 
     @OneToMany(mappedBy = "group", cascade = CascadeType.ALL)
-    @OrderBy("sortNum")
+    @OrderBy("category desc, id asc")
     private List<BulkMaterial> materials = new ArrayList<>();
 
     public BulkMaterial createNewMaterial() {

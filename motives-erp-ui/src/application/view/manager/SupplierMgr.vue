@@ -41,6 +41,11 @@
           <el-table-column label="面料" prop="isFabric" align="center" width="70" :formatter="appGridFormatter.onTrue('是', 'success')" />
           <el-table-column label="辅料" prop="isAccessory" align="center" width="70" :formatter="appGridFormatter.onTrue('是', 'success')" />
           <el-table-column label="预付定金" prop="requiresAdvancePayment" align="center" width="80" :formatter="appGridFormatter.onTrue('需要', 'success')" />
+          <el-table-column label="预付比例" prop="advancePaymentRatio" align="center" width="90">
+            <template #default="{ row }">
+              {{ row.advancePaymentRatio != null ? row.advancePaymentRatio.toFixed(2) + '%' : '-' }}
+            </template>
+          </el-table-column>
           <el-table-column label="GRS" prop="isGrsCertification" align="center" width="70" :formatter="appGridFormatter.onTrue('有', 'success')" />
           <el-table-column label="付款方式" prop="paymentMethod" width="100" :formatter="appGridFormatter.dict(bizDictionary.PaymentMethod)" />
           <el-table-column label="付款账期" prop="paymentTerm" width="100" show-overflow-tooltip />
@@ -182,7 +187,19 @@
                     <app-dict-select v-model="supplierEditor.data.settlementCurrency" :dictionary="bizDictionary.Currency" clearable placeholder="请选择" />
                   </el-form-item>
                   <el-form-item label="需要预付定金" prop="requiresAdvancePayment">
-                    <el-checkbox v-model="supplierEditor.data.requiresAdvancePayment" />
+                    <el-checkbox v-model="supplierEditor.data.requiresAdvancePayment" @change="handleRequiresAdvancePaymentChange" />
+                  </el-form-item>
+                  <el-form-item label="预付比例" prop="advancePaymentRatio">
+                    <el-input-number 
+                      v-model="supplierEditor.data.advancePaymentRatio"
+                      :disabled="!supplierEditor.data.requiresAdvancePayment"
+                      :min="0"
+                      :max="100"
+                      :precision="2"
+                      :step="1"
+                      style="width: 200px"
+                      placeholder="百分比（如30表示30%）"
+                    />
                   </el-form-item>
                   <el-form-item label="收款银行" prop="bank">
                     <el-input v-model.trim="supplierEditor.data.bank" clearable maxlength="200" />
@@ -277,6 +294,12 @@ const handleEditSupplier = async (supplier: SupplierDto) => {
   } catch (e) {
     supplierEditor.addError(e as Error);
     supplierEditor.close();
+  }
+};
+
+const handleRequiresAdvancePaymentChange = (value: boolean) => {
+  if (!value) {
+    supplierEditor.data.advancePaymentRatio = undefined;
   }
 };
 

@@ -13,7 +13,7 @@
         <div class="space-x-1">
           <span>{{ detail.data?.customer?.shortName }}</span>
           <span>·</span>
-          <span>{{ detail.data?.style?.styleNo ?? '-' }}</span>
+          <span>{{ detail.data?.style?.bulkStyleNo ?? '-' }}</span>
           <span>·</span>
           <span>{{ detail.data?.shipDate ?? '-' }}</span>
         </div>
@@ -46,7 +46,7 @@
           <el-descriptions-item label="订单编号">{{ detail.data?.bulkOrder?.no ?? '-' }}</el-descriptions-item>
           <el-descriptions-item label="客户订单号">{{ [detail.data?.bulkOrder?.po, detail.data?.bulkOrder?.poItem].filter(Boolean).join('-') || '-' }}</el-descriptions-item>
           <el-descriptions-item label="客户">{{ detail.data?.customer?.shortName ?? '-' }}</el-descriptions-item>
-          <el-descriptions-item label="款号">{{ detail.data?.style?.styleNo ?? '-' }}</el-descriptions-item>
+          <el-descriptions-item label="款号">{{ detail.data?.style?.bulkStyleNo ?? '-' }}</el-descriptions-item>
           <el-descriptions-item label="款名">{{ detail.data?.bulkOrder?.styleDescription ?? '-' }}</el-descriptions-item>
           <el-descriptions-item label="颜色">{{ detail.data?.bulkOrder?.color ?? '-' }}</el-descriptions-item>
           <el-descriptions-item label="尺码">{{ bulkOrder?.sizes?.join('/') ?? '-' }}</el-descriptions-item>

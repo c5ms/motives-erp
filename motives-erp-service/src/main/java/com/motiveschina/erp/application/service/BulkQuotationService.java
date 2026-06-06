@@ -50,8 +50,6 @@ public class BulkQuotationService {
 
         entity.setCustomer(customerRepository.require(dto.getCustomerId()));
         entity.setStyle(styleRepository.require(dto.getStyleId()));
-        entity.setSeason(dto.getSeason());
-        entity.setProductName(dto.getProductName());
         entity.setAttachment(dto.getAttachment());
         entity.setRemark(dto.getRemark());
         entity.setQuotationRound(dto.getQuotationRound());
@@ -118,8 +116,6 @@ public class BulkQuotationService {
         var spec = Specifications.query(BulkQuotation.class)
             .and(StringUtils.isNotBlank(query.getNo()), (r, q, b) -> b.like(r.get(BulkQuotation.Fields.no).as(String.class), "%" + query.getNo() + "%"))
             .and(Objects.nonNull(query.getCustomerId()), (r, q, b) -> b.equal(r.get(BulkQuotation.Fields.customer).get("id"), query.getCustomerId()))
-            .and(StringUtils.isNotBlank(query.getSeason()), (r, q, b) -> b.like(r.get(BulkQuotation.Fields.season), "%" + query.getSeason() + "%"))
-            .and(StringUtils.isNotBlank(query.getProductName()), (r, q, b) -> b.like(r.get(BulkQuotation.Fields.productName), "%" + query.getProductName() + "%"))
             .and(Objects.nonNull(query.getStatus()), (r, q, b) -> b.equal(r.get(BulkQuotation.Fields.status), query.getStatus()))
             .and(!deptScope.isEmpty(), (r, q, b) -> r.get(BulkQuotation.Fields.groupCode).in(deptScope))
             .getSpec();

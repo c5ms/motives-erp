@@ -14,7 +14,7 @@
   >
     <template #default="{ item }">
       <div class="flex items-center justify-center">
-        <span class="grow">{{ item.style?.styleNo }}/{{ item.color }}/{{ item.size }}</span>
+        <span class="grow">{{ item.style?.bulkStyleNo }}/{{ item.color }}/{{ item.size }}</span>
         <span class="text-gray-400 text-sm ml-1">{{ item.customer?.shortName || '-' }}</span>
       </div>
     </template>
@@ -86,7 +86,7 @@ const search = async (queryString: string, cb: (list: StockDto[]) => void) => {
   }
   try {
     loading.value = true;
-    const res = await stockApi.querySampleGarment({ styleNoKeyword: queryString.trim() }, { size: 20 });
+    const res = await stockApi.querySampleGarment({ bulkStyleNoKeyword: queryString.trim() }, { size: 20 });
     const list = res?.items ?? [];
     cb(list);
   } catch {
@@ -103,7 +103,7 @@ const select = (stock: StockDto | null) => {
   }
   modelValue.value = stock.id;
   selected.value = stock;
-  display.value = `${stock.style?.styleNo || '-'}/${stock.color || '-'}/${stock.size || '-'} (${stock.customer?.shortName || '-'})`;
+  display.value = `${stock.style?.bulkStyleNo || '-'}/${stock.color || '-'}/${stock.size || '-'} (${stock.customer?.shortName || '-'})`;
   emits('select', stock);
 };
 

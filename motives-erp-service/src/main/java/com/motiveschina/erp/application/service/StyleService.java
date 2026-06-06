@@ -37,10 +37,13 @@ public class StyleService {
     }
     @Transactional(readOnly = true)
     public Page<StyleDto> query(StyleQuery query, Pageable pageable) {
-        var spec = Specifications.query(Style.class)
+var spec = Specifications.query(Style.class)
                 .and(Objects.nonNull(query.getCustomerId()), (r, q, b) -> b.equal(r.get(Style.Fields.customer).get("id"), query.getCustomerId()))
-                .and(StringUtils.isNotBlank(query.getStyleNo()), (r, q, b) -> b.like(r.get(Style.Fields.styleNo), "%" + query.getStyleNo() + "%"))
+                .and(StringUtils.isNotBlank(query.getBulkStyleNo()), (r, q, b) -> b.like(r.get(Style.Fields.bulkStyleNo), "%" + query.getBulkStyleNo() + "%"))
+                .and(StringUtils.isNotBlank(query.getDevStyleNo()), (r, q, b) -> b.like(r.get(Style.Fields.devStyleNo), "%" + query.getDevStyleNo() + "%"))
                 .and(StringUtils.isNotBlank(query.getStyleName()), (r, q, b) -> b.like(r.get(Style.Fields.styleName), "%" + query.getStyleName() + "%"))
+                .and(StringUtils.isNotBlank(query.getProductNameCn()), (r, q, b) -> b.like(r.get(Style.Fields.productNameCn), "%" + query.getProductNameCn() + "%"))
+                .and(StringUtils.isNotBlank(query.getProductNameEn()), (r, q, b) -> b.like(r.get(Style.Fields.productNameEn), "%" + query.getProductNameEn() + "%"))
                 .and(StringUtils.isNotBlank(query.getStyleSeason()), (r, q, b) -> b.like(r.get(Style.Fields.styleSeason), "%" + query.getStyleSeason() + "%"))
                 .and(Objects.nonNull(query.getStyleYear()), (r, q, b) -> b.equal(r.get(Style.Fields.styleYear), query.getStyleYear()))
                 .and(Objects.nonNull(query.getStyleCategory()), (r, q, b) -> b.equal(r.get(Style.Fields.styleCategory), query.getStyleCategory()))
@@ -53,8 +56,11 @@ public class StyleService {
         var kw = "%" + keyword + "%";
         var spec = Specifications.query(Style.class)
                 .and((root, q, b) -> b.or(
-                        b.like(root.get(Style.Fields.styleNo), kw),
+                        b.like(root.get(Style.Fields.bulkStyleNo), kw),
+                        b.like(root.get(Style.Fields.devStyleNo), kw),
                         b.like(root.get(Style.Fields.styleName), kw),
+                        b.like(root.get(Style.Fields.productNameCn), kw),
+                        b.like(root.get(Style.Fields.productNameEn), kw),
                         b.like(root.get(Style.Fields.styleSeason), kw)))
                 .getSpec();
         return styleRepository.findAll(spec, pageable).map(styleConverter::toDto);
@@ -62,8 +68,11 @@ public class StyleService {
     @Transactional(rollbackFor = Exception.class)
     public StyleDto save(StyleDto dto) {
         var style = java.util.Optional.ofNullable(dto.getId()).map(styleRepository::require).orElseGet(Style::new);
-        style.setStyleNo(dto.getStyleNo());
+        style.setBulkStyleNo(dto.getBulkStyleNo());
+        style.setDevStyleNo(dto.getDevStyleNo());
         style.setStyleName(dto.getStyleName());
+        style.setProductNameCn(dto.getProductNameCn());
+        style.setProductNameEn(dto.getProductNameEn());
         style.setStyleSeason(dto.getStyleSeason());
         style.setStyleYear(dto.getStyleYear());
         style.setStyleCategory(dto.getStyleCategory());
@@ -74,7 +83,7 @@ public class StyleService {
         style.setStyleImageFile(dto.getStyleImageFileId() != null ? sysFileRepository.require(dto.getStyleImageFileId()) : null);
         if (style.isNew()) {
             style.setStatus(StyleStatus.DRAFT);
-            AssertionUtils.mustNot(styleRepository.findByCustomerIdAndStyleNoAndStyleSeasonAndStyleYear(dto.getCustomerId(), dto.getStyleNo(), dto.getStyleSeason(), dto.getStyleYear()).isPresent(), "该客户、款号、季节、年份的组合已存在，不能重复创建");
+            AssertionUtils.mustNot(styleRepository.findByCustomerIdAndBulkStyleNoAndStyleSeasonAndStyleYear(dto.getCustomerId(), dto.getBulkStyleNo(), dto.getStyleSeason(), dto.getStyleYear()).isPresent(), "该客户、大货款号、季节、年份的组合已存在，不能重复创建");
         }
         styleRepository.save(style);
         return styleConverter.toDto(style);

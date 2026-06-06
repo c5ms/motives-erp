@@ -17,7 +17,6 @@
           <app-tag v-else type="warning" text>未付款</app-tag>
         </hero-stat>
         <hero-stat label="结算日期">{{ detail.data?.settlementDate || '-' }}</hero-stat>
-        <hero-stat label="结算人">{{ detail.data?.settler || '-' }}</hero-stat>
         <hero-stat label="出货单数">{{ detail.data?.shipmentCount ?? 0 }}</hero-stat>
         <hero-stat label="总金额">{{ utils.formatter.money(detail.data?.totalAmount, { currency: detail.data?.currency }) }}</hero-stat>
       </template>

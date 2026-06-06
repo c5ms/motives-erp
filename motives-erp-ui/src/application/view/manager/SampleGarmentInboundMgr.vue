@@ -41,7 +41,7 @@
           </el-table-column>
           <el-table-column label="款号" width="150">
             <template #default="{ row }">
-              {{ row.style?.styleNo || '-' }}
+              {{ row.style?.bulkStyleNo || '-' }}
             </template>
           </el-table-column>
           <el-table-column label="客户" width="150">

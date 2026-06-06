@@ -35,8 +35,12 @@ public class StyleDto {
     private CustomerVo customer;
 
     @Size(max = 100)
-    @Schema(description = "款号")
-    private String styleNo;
+    @Schema(description = "大货款号")
+    private String bulkStyleNo;
+
+    @Size(max = 100)
+    @Schema(description = "开发款号")
+    private String devStyleNo;
 
     @NotBlank(message = "款式季节不能为空")
     @Size(max = 50)
@@ -47,10 +51,18 @@ public class StyleDto {
     @Schema(description = "款式年份")
     private Integer styleYear;
 
-    @NotBlank(message = "款式名称不能为空")
+    @NotBlank(message = "款名不能为空")
     @Size(max = 200)
-    @Schema(description = "款式名称")
+    @Schema(description = "款名")
     private String styleName;
+
+    @Size(max = 200)
+    @Schema(description = "品名（中）")
+    private String productNameCn;
+
+    @Size(max = 200)
+    @Schema(description = "品名（英）")
+    private String productNameEn;
 
     @Size(max = 20)
     @Schema(description = "成衣单位")

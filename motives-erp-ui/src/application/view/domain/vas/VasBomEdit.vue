@@ -11,7 +11,7 @@
         <div class="space-x-1">
           <span>{{ detail.data?.customer?.shortName }}</span>
           <span>·</span>
-          <span>{{ detail.data?.style?.styleNo }}</span>
+          <span>{{ detail.data?.style?.bulkStyleNo }}</span>
           <span>·</span>
           <span>{{ detail.data?.style?.styleName }}</span>
         </div>

@@ -58,7 +58,7 @@
           <span>{{ row.bulkOrder?.po ?? '-' }}</span>
         </el-table-column>
         <el-table-column label="款式编号" min-width="80" v-slot="{ row }">
-          <span>{{ row.style?.styleNo ?? '-' }}</span>
+          <span>{{ row.style?.bulkStyleNo ?? '-' }}</span>
         </el-table-column>
         <el-table-column label="收料工厂" min-width="70" v-slot="{ row }">
           <span>{{ row.receiveFactory?.shortName ?? '-' }}</span>

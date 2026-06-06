@@ -11,6 +11,7 @@ export interface SupplierDto {
   isBulk?: boolean;
   isSample?: boolean;
   requiresAdvancePayment?: boolean;
+  advancePaymentRatio?: number;
   nature?: string;
   legalRepresentative?: string;
   phone?: string;

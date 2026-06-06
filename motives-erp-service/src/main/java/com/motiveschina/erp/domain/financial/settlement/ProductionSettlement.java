@@ -110,9 +110,6 @@ public class ProductionSettlement extends AbstractDomainRoot {
     @Column(name = "settlement_date")
     private LocalDate settlementDate;
 
-    @Column(name = "settler", length = 50)
-    private String settler;
-
     @OneToMany(mappedBy = "productionSettlement", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ProductionSettlementFee> settlementFees = new ArrayList<>();
 

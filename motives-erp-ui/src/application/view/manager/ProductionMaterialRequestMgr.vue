@@ -42,7 +42,7 @@
           </el-table-column>
           <el-table-column label="客户订单号" prop="bulkOrder.po" min-width="100" />
           <el-table-column label="订单数量" prop="bulkOrder.totalOrderQuantity" align="right" min-width="80" :formatter="appGridFormatter.number(0)" />
-          <el-table-column label="款号" prop="style.styleNo" min-width="100" />
+          <el-table-column label="大货款号" prop="style.bulkStyleNo" min-width="100" />
           <el-table-column label="季节" prop="style.styleSeason" min-width="60" />
           <el-table-column label="年份" prop="style.styleYear" min-width="60" />
           <el-table-column label="加工厂" prop="factory.shortName" min-width="80" />

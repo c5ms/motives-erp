@@ -13,7 +13,7 @@ import static jakarta.persistence.FetchType.LAZY;
 
 @Entity
 @Table(name = "sys_style", uniqueConstraints = {
-    @UniqueConstraint(name = "uk_customer_style_season_year", columnNames = {"customer_id", "style_no", "style_season", "style_year"})
+    @UniqueConstraint(name = "uk_customer_bulk_style_season_year", columnNames = {"customer_id", "bulk_style_no", "style_season", "style_year"})
 })
 @Getter
 @Setter
@@ -24,8 +24,11 @@ public class Style extends AbstractDomainRoot {
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
-    @Column(name = "style_no", length = 100)
-    private String styleNo;
+    @Column(name = "bulk_style_no", length = 100)
+    private String bulkStyleNo;
+
+    @Column(name = "dev_style_no", length = 100)
+    private String devStyleNo;
 
     @Column(name = "style_season", length = 50)
     private String styleSeason;
@@ -35,6 +38,12 @@ public class Style extends AbstractDomainRoot {
 
     @Column(name = "style_name", length = 200)
     private String styleName;
+
+    @Column(name = "product_name_cn", length = 200)
+    private String productNameCn;
+
+    @Column(name = "product_name_en", length = 200)
+    private String productNameEn;
 
     @Column(name = "garment_unit", length = 20)
     private String garmentUnit;

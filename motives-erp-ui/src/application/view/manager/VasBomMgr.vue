@@ -32,7 +32,7 @@
           <el-table-column label="物料需求" align="center" width="110" :formatter="appGridFormatter.yesOrNo('需重新计算', '已计算', true)" />
           <el-table-column label="计算时间" prop="mrpCalculatedAt" width="160" :formatter="appGridFormatter.date(SystemConsts.format_datetime)" />
           <el-table-column label="客户" prop="customer.shortName" width="120" />
-          <el-table-column label="款号" prop="style.styleNo" width="120" />
+          <el-table-column label="大货款号" prop="style.bulkStyleNo" width="120" />
           <el-table-column label="款名" prop="style.styleName" width="180" />
           <el-table-column label="订单数" prop="orderCount" align="center" width="80" />
           <el-table-column label="备注" prop="remark" />

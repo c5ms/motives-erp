@@ -44,14 +44,14 @@
 <el-table :data="shipmentGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <!-- 核心标识 -->
           <el-table-column :formatter="appGridFormatter.link(handleOpen)" label="发票号" prop="invoiceNo" width="140" fixed="left" />
-          
+
           <!-- 状态（精简为2个核心状态） -->
           <el-table-column label="走货状态" prop="isShipped" align="center" width="85" fixed="left" :formatter="appGridFormatter.yesOrNo('已走货', '待走货')" />
           <el-table-column label="结算状态" prop="isSettled" align="center" width="85" fixed="left" :formatter="appGridFormatter.yesOrNo('已结算', '未结算')" />
-          
+
           <!-- 业务信息 -->
           <el-table-column label="客户" prop="customer.shortName" width="100" />
-          <el-table-column label="款号" prop="style.styleNo" width="100" />
+          <el-table-column label="大货款号" prop="style.bulkStyleNo" width="100" />
           <el-table-column label="款名" prop="style.styleName" width="120" />
           <el-table-column label="客户订单号" width="120" v-slot="{ row }">
             {{ [row.bulkOrder?.po, row.bulkOrder?.poItem].filter(Boolean).join('-') }}
@@ -59,17 +59,17 @@
           <el-table-column label="大货单号" width="130" v-slot="{ row }">
             <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no" />
           </el-table-column>
-          
+
           <!-- 计划信息 -->
           <el-table-column label="计划走货日期" prop="shipDate" width="110" align="center" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
           <el-table-column label="计划走货数量" prop="shipQuantity" width="110" align="right" :formatter="appGridFormatter.number(0)" />
           <el-table-column label="出货工厂" prop="outboundFactory.shortName" width="100" />
           <el-table-column label="最后一批" prop="isFinal" align="center" width="85" :formatter="appGridFormatter.yesOrNo('最后一批', '分批出货')" />
-          
+
           <!-- 辅助信息 -->
           <el-table-column label="付款方式" prop="paymentMethod" width="90" :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)" />
           <el-table-column label="运输方式" prop="transportType" width="90" :formatter="appGridFormatter.dict(SysDictionary.TransportType)" />
-          
+
           <!-- 成本信息 -->
           <el-table-column label="成本单号" prop="bulkCost.no" width="130" />
           <el-table-column label="成本状态" width="100" align="center">
@@ -77,7 +77,7 @@
               {{ row.bulkCost?.status ? SysDictionary.BulkCostStatus.findLabel(row.bulkCost.status) : '未做成本' }}
             </template>
           </el-table-column>
-          
+
           <!-- 执行单据 -->
           <el-table-column label="出口单号" width="130" v-slot="{ row }">
             <el-link v-if="row.exportOrder?.id" type="primary" @click="handleOpenExportOrder(row)">{{ row.exportOrder?.no }}</el-link>
@@ -122,7 +122,7 @@
                   </div>
                   <div>
                     <span class="text-gray-500">款式：</span>
-                    <span class="font-medium">{{ selectedSchedule?.style?.styleNo ?? '-' }}</span>
+                    <span class="font-medium">{{ selectedSchedule?.style?.bulkStyleNo ?? '-' }}</span>
                   </div>
                   <div>
                     <span class="text-gray-500">款描：</span>

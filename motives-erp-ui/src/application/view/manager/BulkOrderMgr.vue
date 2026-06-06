@@ -41,7 +41,7 @@
           <el-table-column label="客户订单号" prop="po" v-slot="{ row }" width="140">
             <span>{{ row.po + '' + (row.poItem ? '-' + row.poItem : '') }}</span>
           </el-table-column>
-          <el-table-column label="款号" prop="style.styleNo" width="120" />
+          <el-table-column label="大货款号" prop="style.bulkStyleNo" width="120" />
           <el-table-column label="款名" prop="style.styleName" width="100" />
           <el-table-column label="款描" prop="styleDescription" />
           <el-table-column label="主面料" prop="mainFabric" width="100" />

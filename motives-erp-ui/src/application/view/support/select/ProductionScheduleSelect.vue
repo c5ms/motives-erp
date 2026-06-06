@@ -8,7 +8,7 @@
         </div>
         <div class="flex items-center gap-3 mt-1 text-xs text-gray-500">
           <span v-if="item.customer?.shortName">{{ item.customer.shortName }}</span>
-          <span v-if="item.style?.styleNo">{{ item.style.styleNo }}</span>
+          <span v-if="item.style?.bulkStyleNo">{{ item.style.bulkStyleNo }}</span>
           <span v-if="item.factory?.shortName">{{ item.factory.shortName }}</span>
         </div>
         <div class="flex items-center gap-3 mt-1 text-xs">
@@ -103,7 +103,7 @@ const search = async (queryString: string, cb: (list: ProductionScheduleDto[]) =
     }
     const k = queryString.trim().toLowerCase();
     const filtered = cachedList.value.filter(
-      s => s.bulkOrder?.no?.toLowerCase().includes(k) || s.customer?.shortName?.toLowerCase().includes(k) || s.style?.styleNo?.toLowerCase().includes(k) || [s.bulkOrder?.po, s.bulkOrder?.poItem].filter(Boolean).join('-').toLowerCase().includes(k) || s.factory?.shortName?.toLowerCase().includes(k),
+      s => s.bulkOrder?.no?.toLowerCase().includes(k) || s.customer?.shortName?.toLowerCase().includes(k) || s.style?.bulkStyleNo?.toLowerCase().includes(k) || [s.bulkOrder?.po, s.bulkOrder?.poItem].filter(Boolean).join('-').toLowerCase().includes(k) || s.factory?.shortName?.toLowerCase().includes(k),
     );
     cb(filtered);
   } catch {
