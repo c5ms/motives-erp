@@ -49,12 +49,6 @@ public class BulkBomDto {
     @Schema(description = "备注")
     private String remark;
 
-    @Schema(description = "需要采购的数量", accessMode = Schema.AccessMode.READ_ONLY)
-    private BigDecimal demandQty;
-
-    @Schema(description = "已完成的数量", accessMode = Schema.AccessMode.READ_ONLY)
-    private BigDecimal completedQty;
-
     @Schema(description = "物料需求是否需重新计算", accessMode = Schema.AccessMode.READ_ONLY)
     private Boolean mrpDirty;
 

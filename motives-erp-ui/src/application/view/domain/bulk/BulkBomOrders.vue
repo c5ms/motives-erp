@@ -25,6 +25,18 @@
       </el-table-column>
       <el-table-column :formatter="appGridFormatter.number()" align="right" label="件数" prop="totalOrderQuantity" width="60" />
       <el-table-column label="颜色" prop="color" width="90" />
+      <el-table-column label="接单工厂" width="120">
+        <template #default="{ row }">
+          <span v-if="row.takingFactory?.shortName">{{ row.takingFactory.shortName }}</span>
+          <span v-else class="text-gray-400">-</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="生产工厂" width="120">
+        <template #default="{ row }">
+          <span v-if="row.productionFactory?.shortName">{{ row.productionFactory.shortName }}</span>
+          <span v-else class="text-gray-400">-</span>
+        </template>
+      </el-table-column>
       <el-table-column :formatter="appGridFormatter.date(SystemConsts.format_date)" align="center" label="交期" prop="deliveryDate" width="100" />
       <el-table-column label="备注" min-width="200" prop="remark" />
       <el-table-column align="center" fixed="right" label="操作" width="100">
@@ -47,6 +59,18 @@
         </el-table-column>
         <el-table-column label="款号" prop="style.styleNo" width="100" />
         <el-table-column label="颜色" prop="color" />
+        <el-table-column label="接单工厂" width="120">
+          <template #default="{ row }">
+            <span v-if="row.takingFactory?.shortName">{{ row.takingFactory.shortName }}</span>
+            <span v-else class="text-gray-400">-</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="生产工厂" width="120">
+          <template #default="{ row }">
+            <span v-if="row.productionFactory?.shortName">{{ row.productionFactory.shortName }}</span>
+            <span v-else class="text-gray-400">-</span>
+          </template>
+        </el-table-column>
         <el-table-column :formatter="appGridFormatter.number()" align="right" label="件数" prop="totalOrderQuantity" width="60" />
         <el-table-column :formatter="appGridFormatter.dict(SysDictionary.BulkOrderStatus)" label="状态" prop="status" width="80" />
         <el-table-column :formatter="appGridFormatter.date(SystemConsts.format_date)" label="来单日期" prop="orderDate" width="100" />

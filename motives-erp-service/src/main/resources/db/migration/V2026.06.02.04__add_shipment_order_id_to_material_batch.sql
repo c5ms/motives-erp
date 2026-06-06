@@ -1,1 +1,0 @@
-ALTER TABLE material_batch ADD COLUMN shipment_order_id BIGINT;

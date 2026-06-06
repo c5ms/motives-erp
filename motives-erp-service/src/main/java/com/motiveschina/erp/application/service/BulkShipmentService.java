@@ -33,6 +33,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -81,7 +82,6 @@ public class BulkShipmentService {
             var schedule = productionScheduleRepository.findById(dto.getProductionScheduleId()).orElseThrow(() -> BusinessException.of("排产不存在"));
             BulkOrder bulkOrder = schedule.getBulkOrder();
 
-            shipment.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_BULK_SHIPMENT));
             shipment.setStyle(bulkOrder.getStyle());
             shipment.setCustomer(schedule.getCustomer());
             shipment.setEmlHead(schedule.getEmlHead());
@@ -132,7 +132,6 @@ public class BulkShipmentService {
     @Transactional(readOnly = true)
     public Page<BulkShipmentDto> query(BulkShipmentQuery query, Pageable pageable) {
         var spec = Specifications.query(BulkShipment.class)
-            .and(StringUtils.isNotBlank(query.getNo()), (root, q, b) -> b.like(root.get("no").as(String.class), "%" + query.getNo().trim() + "%"))
             .and(Objects.nonNull(query.getCustomerId()), (root, q, b) -> b.equal(root.get("customer").get("id"), query.getCustomerId()))
             .and(StringUtils.isNotBlank(query.getInvoiceNo()), (root, q, b) -> b.like(root.get("invoiceNo"), "%" + query.getInvoiceNo().trim() + "%"))
             .and(Objects.nonNull(query.getStatus()), (root, q, b) -> b.equal(root.get("status"), query.getStatus()))
@@ -226,6 +225,7 @@ public class BulkShipmentService {
         }
 
         shipment.tidy();
+        shipment.setUpdateAt(LocalDateTime.now());
         bulkShipmentRepository.save(shipment);
         return saved;
     }

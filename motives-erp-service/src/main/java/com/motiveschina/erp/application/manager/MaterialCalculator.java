@@ -538,6 +538,7 @@ public class MaterialCalculator {
             var existing = existingMap.get(materialId);
             if (existing != null) {
                 existing.setItems(items);
+                existing.setPurchasePosition(bulkMaterial.getPurchasePosition());
                 savedRequests.add(materialRequestRepository.save(existing));
             } else {
                 var material = items.get(0).getMaterial();
@@ -550,6 +551,7 @@ public class MaterialCalculator {
                 request.setStyle(order.getStyle());
                 request.setCustomer(order.getCustomer());
                 request.setBulkMaterial(bulkMaterial);
+                request.setPurchasePosition(bulkMaterial.getPurchasePosition());
                 request.setCategory(MaterialRequestCategory.BULK);
                 request.setItems(items);
                 savedRequests.add(materialRequestRepository.save(request));

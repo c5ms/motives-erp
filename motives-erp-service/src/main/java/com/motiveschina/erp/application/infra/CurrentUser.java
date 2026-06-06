@@ -1,5 +1,6 @@
 package com.motiveschina.erp.application.infra;
 
+import com.motiveschina.erp.domain.core.model.PartnerType;
 import com.motiveschina.erp.domain.sys.user.User;
 import com.motiveschina.erp.framework.core.TraceUser;
 import lombok.Builder;
@@ -27,6 +28,17 @@ public class CurrentUser implements TraceUser, Serializable {
     private final Set<String> deptScope;
     private final String deptCode;
 
+    @Builder.Default
+    private final boolean isCollaborator = false;
+    @Builder.Default
+    private final Long collaboratorId = null;
+    @Builder.Default
+    private final Long partnerId = null;
+    @Builder.Default
+    private final PartnerType partnerType = null;
+    @Builder.Default
+    private final String partnerName = null;
+
     private final Set<Long> purchasePositions = new HashSet<>();
     private final Set<String> permissions = new HashSet<>();
     private final Set<Long> menuIds = new HashSet<>();
@@ -53,21 +65,33 @@ public class CurrentUser implements TraceUser, Serializable {
 
     @Override
     public Long getId() {
+        if (isCollaborator) {
+            return collaboratorId;
+        }
         return user.getId();
     }
 
 
     public Long getDingDeptId() {
+        if (isCollaborator) {
+            return null;
+        }
         return user.getDingDeptId();
     }
 
 
     public String getDingUserId() {
+        if (isCollaborator) {
+            return null;
+        }
         return user.getDingUserId();
     }
 
 
     public String getName() {
+        if (isCollaborator) {
+            return partnerName;
+        }
         return user.getName();
     }
 

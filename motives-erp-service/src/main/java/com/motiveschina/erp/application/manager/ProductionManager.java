@@ -328,26 +328,26 @@ public class ProductionManager {
      * </p>
      */
     public void startMaterialReturn(ProductionSchedule schedule, ProductionMaterialReturn returnDoc) {
-        // 规则：排产核料状态为待核料才可发起
         AssertionUtils.must(schedule.getMaterialCheckProgress() == MaterialCheckProgress.PENDING, "该排产已核料，不可再次发起");
 
         var requests = materialRequestRepository.findByProductionSchedule_Id(schedule.getId());
-        AssertionUtils.mustNot(requests.isEmpty(), "该排产无物料需求，无法核料");
 
-        boolean hasValidRequest = false;
-        for (var request : requests) {
-            if (request.getReceivedQty() == null || request.getReceivedQty().compareTo(BigDecimal.ZERO) <= 0) {
-                continue;
+        if (!requests.isEmpty()) {
+            boolean hasValidRequest = false;
+            for (var request : requests) {
+                if (request.getReceivedQty() == null || request.getReceivedQty().compareTo(BigDecimal.ZERO) <= 0) {
+                    continue;
+                }
+                hasValidRequest = true;
+                request.setReturnDoc(returnDoc);
+                var expectedConsumeQty = materialCalculator.calculateExpectedConsumeQty(request);
+                request.setExpectedConsumeQty(expectedConsumeQty);
+                request.setExpectedRemainQty(request.getReceivedQty().subtract(expectedConsumeQty).max(BigDecimal.ZERO));
             }
-            hasValidRequest = true;
-            request.setReturnDoc(returnDoc);
-            var expectedConsumeQty = materialCalculator.calculateExpectedConsumeQty(request);
-            request.setExpectedConsumeQty(expectedConsumeQty);
-            request.setExpectedRemainQty(request.getReceivedQty().subtract(expectedConsumeQty).max(BigDecimal.ZERO));
+            if (hasValidRequest) {
+                materialRequestRepository.saveAll(requests);
+            }
         }
-        AssertionUtils.must(hasValidRequest, "该排产无已收料物料，无法核料");
-
-        materialRequestRepository.saveAll(requests);
 
         schedule.setMaterialCheckProgress(MaterialCheckProgress.ONGOING);
         productionScheduleRepository.save(schedule);

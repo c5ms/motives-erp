@@ -3,6 +3,7 @@ package com.motiveschina.erp.application.controller;
 import com.motiveschina.erp.application.model.command.CreateProductionMaterialReturnCommand;
 import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
 import com.motiveschina.erp.application.model.dto.ProductionMaterialReturnDto;
+import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.ProductionMaterialReturnQuery;
 import com.motiveschina.erp.application.service.ProductionMaterialReturnService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -82,5 +83,11 @@ public class ProductionMaterialReturnController {
     @Transactional(rollbackFor = Exception.class)
     public ProductionMaterialReturnDto revoke(@Parameter(description = "核料单ID") @RequestParam Long id) {
         return productionMaterialReturnService.revoke(id);
+    }
+
+    @Operation(summary = "获取可核料的排产列表")
+    @GetMapping("productionMaterialReturn.listAvailableSchedules")
+    public List<ProductionScheduleDto> listAvailableSchedulesForMaterialReturn() {
+        return productionMaterialReturnService.listAvailableSchedulesForMaterialReturn();
     }
 }

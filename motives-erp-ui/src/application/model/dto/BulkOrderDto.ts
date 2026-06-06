@@ -7,6 +7,7 @@ import type { BulkQuotationDto } from '@/application/model/dto/BulkQuotationDto.
 import type { BulkTechnicDto } from '@/application/model/dto/BulkTechnicDto.ts';
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
+import type { ProductionScheduleVo } from '@/application/model/dto/ProductionScheduleVo.ts';
 import type { StyleDto } from '@/application/model/dto/StyleDto.ts';
 import type { VasBomDto } from '@/application/model/dto/VasBomDto.ts';
 
@@ -66,5 +67,6 @@ export interface BulkOrderDto {
   budgetProgress?: string;
 
   productionScheduleId?: number;
+  productionSchedule?: Partial<ProductionScheduleVo>;
   scheduleSummary?: Partial<BulkOrderScheduleSummaryDto>;
 }

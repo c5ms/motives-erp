@@ -19,6 +19,7 @@
       </template>
 
       <template #buttons>
+        <el-button :icon="Plus" type="primary" @click="showSelectSchedule = true">新建</el-button>
         <el-button :icon="Search" type="primary" @click="queryOrder()">查询</el-button>
         <el-button :icon="RefreshLeft" type="primary" @click="queryOrder(true)">重置</el-button>
       </template>
@@ -40,12 +41,15 @@
     </app-grid-view>
   </app-page>
   <production-material-return-edit v-if="id" :id="id" @deleted="backToList" />
+  <production-schedule-select-for-material-return v-model="showSelectSchedule" @change="handleCreateMaterialReturn" />
 </template>
 
 <script lang="ts" setup>
-import { Document, List, RefreshLeft, Search } from '@element-plus/icons-vue';
+import { ref } from 'vue';
+import { Plus, Document, List, RefreshLeft, Search } from '@element-plus/icons-vue';
 import productionMaterialReturnApi from '@/application/api/productionMaterialReturnApi.ts';
 import type { ProductionMaterialReturnDto } from '@/application/model/dto/ProductionMaterialReturnDto';
+import type { ProductionScheduleDto } from '@/application/model/dto/ProductionScheduleDto';
 import type { ProductionMaterialReturnQuery } from '@/application/model/query/ProductionMaterialReturnQuery.ts';
 import useDataGrid from '@/framework/util/useDataGrid.ts';
 import AppGridView from '@/framework/component/AppGridView.vue';
@@ -61,10 +65,13 @@ import { useOpenById } from '@/framework/util/useOpenById.ts';
 import AppDictSelect from '@/framework/component/AppDictSelect.vue';
 import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.vue';
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
+import ProductionScheduleSelectForMaterialReturn from '@/application/view/support/select/ProductionScheduleSelectForMaterialReturn.vue';
+import Notifier from '@/framework/util/Notifier.ts';
 
 const orderGrid = useDataGrid<ProductionMaterialReturnDto>();
 const orderGridQuery = useDataGridParams<ProductionMaterialReturnQuery>({});
 const { id, backToList, openById, onBackToList } = useOpenById();
+const showSelectSchedule = ref(false);
 
 const queryOrder = async (reset: boolean = false) => {
   try {
@@ -79,6 +86,19 @@ const queryOrder = async (reset: boolean = false) => {
 
 const handleOpenOrder = (row: ProductionMaterialReturnDto) => {
   openById(row.id);
+};
+
+const handleCreateMaterialReturn = async (schedule: ProductionScheduleDto | null) => {
+  if (!schedule?.id) return;
+  try {
+    orderGrid.startLoading();
+    const returnDoc = await productionMaterialReturnApi.create({ productionScheduleId: schedule.id });
+    await queryOrder();
+    Notifier.messageSuccess('核料单已创建');
+    openById(returnDoc.id);
+  } finally {
+    orderGrid.finishLoading();
+  }
 };
 
 onBackToList(() => queryOrder());

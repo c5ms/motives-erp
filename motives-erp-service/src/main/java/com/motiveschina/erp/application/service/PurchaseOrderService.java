@@ -19,6 +19,8 @@ import com.motiveschina.erp.domain.purchase.order.*;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseSchedule;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleRepository;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleStatus;
+import com.motiveschina.erp.domain.inventory.stock.StockRepository;
+import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.domain.material.request.MaterialRequestStatus;
@@ -52,6 +54,8 @@ public class PurchaseOrderService {
     private final ClauseRepository clauseRepository;
     private final PurchaseOrderRepository materialPurchaseContractRepository;
     private final PurchaseScheduleRepository materialPurchaseScheduleRepository;
+    private final StockRepository stockRepository;
+    private final MaterialBatchRepository materialBatchRepository;
     private final PurchaseOrderEntryRepository materialPurchaseContractEntryRepository;
     private final MaterialShipmentRepository materialShipmentRepository;
     private final MaterialRequestRepository materialRequestRepository;
@@ -213,8 +217,24 @@ public class PurchaseOrderService {
     @Transactional(rollbackFor = Exception.class)
     public void delete(Long id) {
         var contract = materialPurchaseContractRepository.require(id);
+
+        // 1. 校验合同状态是否允许删除
         AssertionUtils.must(contract.canDelete(), "只有草稿或撤销状态的合同可以删除");
+
+        // 2. 校验合同是否已有出运
         AssertionUtils.must(!materialShipmentRepository.existsByPurchaseOrder_Id(contract.getId()), "合同关联的物料已出运，无法删除");
+
+        // 3. 校验合同是否已产生收料
+        AssertionUtils.must(!materialBatchRepository.existsByPurchaseOrderEntry_PurchaseOrder_Id(contract.getId()), "合同下存在收料记录，无法删除");
+
+        // 4. 校验采购计划是否已有下游数据
+        var schedules = materialPurchaseScheduleRepository.findByPurchaseOrder_Id(contract.getId());
+        for (var schedule : schedules) {
+            AssertionUtils.must(!stockRepository.existsByPurchaseSchedule_Id(schedule.getId()), "采购计划已生成库存记录，无法删除");
+            AssertionUtils.must(!materialBatchRepository.existsByPurchaseSchedule_Id(schedule.getId()), "采购计划已关联收料批次，无法删除");
+            AssertionUtils.must(!materialShipmentRepository.existsByPurchaseScheduleId(schedule.getId()), "采购计划已关联出运记录，无法删除");
+        }
+
         purchaseManager.deleteContract(contract);
     }
 

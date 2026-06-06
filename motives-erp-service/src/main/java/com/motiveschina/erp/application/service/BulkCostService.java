@@ -403,7 +403,7 @@ public class BulkCostService {
             AssertionUtils.must(shipment.getBulkCost() == null, "出货单已关联其他成本单: " + shipment.getId());
             AssertionUtils.must(shipment.getCustomer() != null && shipment.getCustomer().getId().equals(cost.getCustomer().getId()), "出货单客户不匹配: " + shipment.getId());
             AssertionUtils.must(shipment.getStyle() != null && shipment.getStyle().getId().equals(cost.getStyle().getId()), "出货单款式不匹配: " + shipment.getId());
-            AssertionUtils.must(Boolean.TRUE.equals(shipment.getIsSettled()), "出货单尚未完成加工费结算: " + shipment.getNo());
+            AssertionUtils.must(Boolean.TRUE.equals(shipment.getIsSettled()), "出货单尚未完成加工费结算: " + shipment.getId());
         }
     }
 

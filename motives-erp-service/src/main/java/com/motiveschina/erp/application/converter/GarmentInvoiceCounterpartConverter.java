@@ -36,7 +36,6 @@ public class GarmentInvoiceCounterpartConverter {
 
         if (entity.getShipment() != null) {
             dto.setShipmentId(entity.getShipment().getId());
-            dto.setShipmentNo(entity.getShipment().getNo() != null ? entity.getShipment().getNo().toString() : null);
             dto.setInvoiceNo(entity.getShipment().getInvoiceNo());
             dto.setShipDate(entity.getShipment().getShipDate());
             dto.setShipQuantity(entity.getShipment().getShipQuantity());

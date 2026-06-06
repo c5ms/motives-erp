@@ -169,11 +169,12 @@ public class PurchaseManager {
     }
 
     /**
-     * 删除合同及其关联关系
-     * 1. 获取受影响的采购计划和物料需求（清理前）
-     * 2. 清理采购计划的合同关联
-     * 3. 同步物料需求状态（回退采购完成状态）
-     * 4. 删除合同
+     * 删除合同，同时物理删除关联的采购计划
+     * 1. 根据合同 ID 查到对应的采购计划列表
+     * 2. 找出获取影响的物料需求列表
+     * 3. 删除采购计划（物理删除）
+     * 4. 更新物料需求状态，重新计算采购量
+     * 5. 删除合同
      */
     public void deleteContract(PurchaseOrder contract) {
         var purchaseSchedules = purchaseScheduleRepository.findByPurchaseOrder_Id(contract.getId());
@@ -184,8 +185,7 @@ public class PurchaseManager {
             .distinct()
             .toList();
 
-        purchaseSchedules.forEach(PurchaseSchedule::clearContract);
-        purchaseScheduleRepository.saveAll(purchaseSchedules);
+        purchaseScheduleRepository.deleteAll(purchaseSchedules);
 
         for (MaterialRequest request : affectedRequests) {
             var allPurchaseSchedules = purchaseScheduleRepository.findByRequestId(request.getId());
@@ -355,24 +355,7 @@ public class PurchaseManager {
 
     // ==================== 采购进度刷新 ====================
 
-    /**
-     * 刷新大货 BOM 的采购进度统计
-     * <p>
-     * 场景：物料需求计算完成、采购计划变更时，更新采购进度显示
-     * <br>
-     * 公式：demandQty = 物料需求条数，completedQty = 已采购条数
-     * </p>
-     */
-    public void refreshBulkBomPurchaseProgress(BulkBom bulkBom) {
-        List<MaterialRequest> requests = materialRequestRepository.findByBulkBom_Id(bulkBom.getId());
-        long demandCount = requests.size();
-        long completedCount = requests.stream().filter(MaterialRequest::getIsPurchased).count();
-        bulkBom.setDemandQty(BigDecimal.valueOf(demandCount));
-        bulkBom.setCompletedQty(BigDecimal.valueOf(completedCount));
-        bulkBomRepository.save(bulkBom);
-    }
-
-    // ==================== 物料需求状态 ====================
+// ==================== 物料需求状态 ====================
 
     /**
      * 标记物料需求采购完成，联动更新大货物料/BOM 进度
@@ -395,9 +378,6 @@ public class PurchaseManager {
                 bomMaterial.setProgress(BulkMaterialProgress.COMPLETED);
                 bulkMaterialRepository.save(bomMaterial);
             }
-        }
-        if (request.getBulkBom() != null) {
-            refreshBulkBomPurchaseProgress(request.getBulkBom());
         }
         if (request.getVasBom() != null) {
             refreshVasBomPurchaseProgress(request);
@@ -426,9 +406,6 @@ public class PurchaseManager {
                 bomMaterial.setProgress(BulkMaterialProgress.PENDING);
             }
             bulkMaterialRepository.save(bomMaterial);
-        }
-        if (request.getBulkBom() != null) {
-            refreshBulkBomPurchaseProgress(request.getBulkBom());
         }
         if (request.getCategory() == MaterialRequestCategory.VAS) {
             refreshVasBomPurchaseProgress(request);

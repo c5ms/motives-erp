@@ -210,6 +210,9 @@ public class BulkOrderDto {
     @Schema(description = "排产 ID")
     private Long productionScheduleId;
 
+    @Schema(description = "排产信息")
+    private ProductionScheduleVo productionSchedule;
+
     @Schema(description = "排产汇总")
     private BulkOrderScheduleSummaryDto scheduleSummary;
 }

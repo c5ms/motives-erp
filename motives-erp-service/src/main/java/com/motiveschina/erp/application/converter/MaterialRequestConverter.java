@@ -23,6 +23,9 @@ public class MaterialRequestConverter {
                 .map(this::toBatchDto)
                 .toList());
         }
+        if (plan.getPurchasePosition() != null) {
+            dto.setPurchasePositionId(plan.getPurchasePosition().getId());
+        }
         return dto;
     }
 

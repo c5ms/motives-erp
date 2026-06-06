@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
 import java.util.Optional;
 
 @RestController
@@ -63,8 +64,15 @@ public class CollaboratorAccountController {
     @Operation(summary = "根据合作方获取")
     @GetMapping("collaboratorAccount.getByPartner")
     public Optional<CollaboratorAccountDto> getByPartner(@Parameter(description = "合作方ID") @RequestParam Long partnerId,
-                                                         @Parameter(description = "合作方类型") @RequestParam PartnerType partnerType) {
+                                                          @Parameter(description = "合作方类型") @RequestParam PartnerType partnerType) {
         return collaboratorAccountService.getByPartner(partnerId, partnerType);
+    }
+
+    @Operation(summary = "根据合作方批量获取")
+    @GetMapping("collaboratorAccount.listByPartners")
+    public List<CollaboratorAccountDto> listByPartners(@Parameter(description = "合作方类型") @RequestParam PartnerType partnerType,
+                                                       @Parameter(description = "合作方ID列表") @RequestParam List<Long> partnerIds) {
+        return collaboratorAccountService.listByPartnerIds(partnerType, partnerIds);
     }
 
     @Operation(summary = "分页查询")

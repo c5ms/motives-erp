@@ -13,8 +13,6 @@ public class TariffSettlementFeeConverter {
         dto.setVersion(fee.getVersion());
         dto.setTariffSettlementId(fee.getTariffSettlement() != null ? fee.getTariffSettlement().getId() : null);
         dto.setShipmentId(fee.getShipment() != null ? fee.getShipment().getId() : null);
-        dto.setShipmentNo(fee.getShipment() != null && fee.getShipment().getNo() != null
-            ? fee.getShipment().getNo().toString() : null);
         dto.setFeeType(fee.getFeeType());
         dto.setAmount(fee.getAmount());
         dto.setRemark(fee.getRemark());

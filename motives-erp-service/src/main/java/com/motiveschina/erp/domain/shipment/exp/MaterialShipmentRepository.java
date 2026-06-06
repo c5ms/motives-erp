@@ -1,6 +1,8 @@
 package com.motiveschina.erp.domain.shipment.exp;
 
 import com.motiveschina.erp.framework.core.DomainRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -27,4 +29,7 @@ public interface MaterialShipmentRepository extends DomainRepository<MaterialShi
     List<MaterialShipment> findByExportOrderIdAndMaterial_Id(Long exportOrderId, Long materialId);
 
     MaterialShipment findByPurchaseScheduleId(Long purchaseScheduleId);
+
+    @Query("SELECT CASE WHEN COUNT(m) > 0 THEN true ELSE false END FROM MaterialShipment m WHERE m.purchaseScheduleId = :scheduleId")
+    boolean existsByPurchaseScheduleId(@Param("scheduleId") Long scheduleId);
 }

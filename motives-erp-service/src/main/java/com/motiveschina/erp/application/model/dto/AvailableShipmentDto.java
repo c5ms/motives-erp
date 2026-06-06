@@ -17,9 +17,6 @@ public class AvailableShipmentDto {
     @Schema(description = "走货单ID")
     private Long id;
 
-    @Schema(description = "走货单号")
-    private String no;
-
     @Schema(description = "发票号")
     private String invoiceNo;
 

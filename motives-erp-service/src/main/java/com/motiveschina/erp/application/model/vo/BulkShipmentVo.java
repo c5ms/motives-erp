@@ -14,9 +14,6 @@ public class BulkShipmentVo {
     @Schema(description = "ID")
     private Long id;
 
-    @Schema(description = "出货单号")
-    private OrderNo no;
-
     @Schema(description = "发票号")
     private String invoiceNo;
 

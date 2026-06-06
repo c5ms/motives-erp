@@ -47,9 +47,6 @@
               <app-tag v-for="color in row.colors" :key="color.color">{{ color.color }}</app-tag>
             </div>
           </el-table-column>
-          <el-table-column label="采购进度2" v-slot="{ row }" width="100">
-            <progress-line :total="row.demandQty ?? 0" :value="row.completedQty ?? 0" />
-          </el-table-column>
           <el-table-column label="备注" prop="remark" />
           <el-table-column label="操作" v-slot="{ row }" align="center" fixed="right" width="130">
             <el-button-group>

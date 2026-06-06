@@ -11,7 +11,8 @@ import java.util.List;
 @Repository
 public interface BulkShipmentRepository extends DomainRepository<BulkShipment, Long> {
 
-    List<BulkShipment> findByExportOrderId(Long exportOrderId);
+    @Query("SELECT s FROM BulkShipment s WHERE s.exportOrderId = :id ORDER BY s.shipDate DESC, s.invoiceNo ASC")
+    List<BulkShipment> findByExportOrderId(@Param("id") Long exportOrderId);
 
     List<BulkShipment> findByExportOrderIdIn(List<Long> exportOrderIds);
 

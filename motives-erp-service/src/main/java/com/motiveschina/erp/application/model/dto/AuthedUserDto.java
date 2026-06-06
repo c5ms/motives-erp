@@ -48,4 +48,16 @@ public class AuthedUserDto {
 
     @Schema(description = "用户被授权的系统组织架构编号集合")
     private Set<String> deptScope;
+
+    @Schema(description = "是否是协同账号")
+    private boolean collaborator;
+
+    @Schema(description = "合作方ID")
+    private Long partnerId;
+
+    @Schema(description = "合作方类型")
+    private String partnerType;
+
+    @Schema(description = "合作方名称")
+    private String partnerName;
 }

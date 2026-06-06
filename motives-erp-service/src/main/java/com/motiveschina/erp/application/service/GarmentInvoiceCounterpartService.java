@@ -322,7 +322,7 @@ public class GarmentInvoiceCounterpartService {
             return;
         }
         AssertionUtils.must(counterpart.canDelete(),
-            "出货单 " + (shipment.getNo() != null ? shipment.getNo().toString() : shipment.getId()) + " 已存在生效的对开记录，请先撤销对开");
+            "出货单 " + shipment.getId() + " 已存在生效的对开记录，请先撤销对开");
         repository.delete(counterpart);
     }
 

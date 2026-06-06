@@ -113,7 +113,7 @@ public class PurchaseScheduleService {
         purchaseSchedule.setStyle(request.getStyle());
         purchaseSchedule.setIsCustomerSpecified(Boolean.TRUE.equals(request.getIsCustomerSpecified()));
         if (request.getBulkMaterial() != null) {
-            purchaseSchedule.setPurchasePosition(request.getBulkMaterial().getPurchasePosition());
+            purchaseSchedule.setPurchasePosition(request.getPurchasePosition());
         }
         purchaseSchedule.setMaterial(material);
         purchaseSchedule.setMaterialPrice(materialPrice);

@@ -11,4 +11,8 @@ export interface AuthedUserDto {
   anonymous?: boolean;
   deptCode?: string;
   deptScope?: Array<string>;
+  collaborator?: boolean;
+  partnerId?: number;
+  partnerType?: string;
+  partnerName?: string;
 }

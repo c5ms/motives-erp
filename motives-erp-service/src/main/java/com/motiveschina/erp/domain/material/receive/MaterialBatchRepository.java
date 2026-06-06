@@ -84,4 +84,10 @@ public interface MaterialBatchRepository extends DomainRepository<MaterialBatch,
      */
     @Query("SELECT CASE WHEN COUNT(i) > 0 THEN true ELSE false END FROM MaterialBatch i WHERE i.material.id = :materialId")
     boolean existsByMaterialId(@Param("materialId") Long materialId);
+
+    @Query("SELECT CASE WHEN COUNT(i) > 0 THEN true ELSE false END FROM MaterialBatch i WHERE i.purchaseSchedule.id = :scheduleId")
+    boolean existsByPurchaseSchedule_Id(@Param("scheduleId") Long scheduleId);
+
+    @Query("SELECT CASE WHEN COUNT(i) > 0 THEN true ELSE false END FROM MaterialBatch i WHERE i.purchaseOrderEntry.purchaseOrder.id = :contractId")
+    boolean existsByPurchaseOrderEntry_PurchaseOrder_Id(@Param("contractId") Long contractId);
 }

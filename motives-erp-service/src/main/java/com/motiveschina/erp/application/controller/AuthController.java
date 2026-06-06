@@ -57,6 +57,16 @@ public class AuthController {
         authService.logout(request,response);
     }
 
+    @Operation(summary = "协同账号登录")
+    @PostMapping("auth.loginCollaborator")
+    public LoginResult loginCollaborator(@Parameter(description = "用户名") @RequestParam String username,
+                                         @Parameter(description = "密码") @RequestParam String password,
+                                         HttpServletRequest request,
+                                         HttpServletResponse response) {
+        authService.loginCollaborator(username, password, request, response);
+        return LoginResult.ok();
+    }
+
 
     @Operation(summary = "获取当前用户")
     @GetMapping("auth.current")

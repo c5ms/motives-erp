@@ -102,6 +102,12 @@ public class MaterialRequestDto {
     @Schema(description = "是否齐料")
     private Boolean isReady;
 
+    @Schema(description = "采购岗位 ID")
+    private Long purchasePositionId;
+
+    @Schema(description = "采购岗位", accessMode = Schema.AccessMode.READ_ONLY)
+    private PurchasePositionVo purchasePosition;
+
     @Valid
     @Schema(description = "需求明细")
     private List<MaterialRequestItemDto> items;

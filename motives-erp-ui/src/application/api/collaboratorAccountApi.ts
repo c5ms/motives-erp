@@ -12,6 +12,15 @@ const collaboratorAccountApi = {
     return client.get<CollaboratorAccountDto>(`collaboratorAccount.getById?id=${id}`);
   },
 
+  getByPartner(partnerId: number, partnerType: string) {
+    return client.get<CollaboratorAccountDto>(`collaboratorAccount.getByPartner?partnerId=${partnerId}&partnerType=${partnerType}`);
+  },
+
+  listByPartners(partnerType: string, partnerIds: number[]) {
+    const idsParam = partnerIds.map(id => `partnerIds=${id}`).join('&');
+    return client.get<CollaboratorAccountDto[]>(`collaboratorAccount.listByPartners?partnerType=${partnerType}&${idsParam}`);
+  },
+
   save(dto: CollaboratorAccountDto) {
     return client.post<CollaboratorAccountDto>('collaboratorAccount.save', dto);
   },
@@ -28,8 +37,8 @@ const collaboratorAccountApi = {
     return client.post<CollaboratorAccountDto>(`collaboratorAccount.disable?id=${id}`);
   },
 
-  resetPassword(id: number, password: string) {
-    return client.post(`collaboratorAccount.resetPassword?id=${id}&password=${encodeURIComponent(password)}`);
+  resetPassword(id: number, newPassword: string) {
+    return client.post(`collaboratorAccount.resetPassword?id=${id}&newPassword=${encodeURIComponent(newPassword)}`);
   },
 };
 

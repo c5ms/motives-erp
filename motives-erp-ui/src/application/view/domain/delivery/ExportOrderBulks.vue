@@ -73,31 +73,28 @@
       <el-table-column :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)" label="付款方式" prop="paymentMethod" width="90" />
       <el-table-column :formatter="appGridFormatter.dict(SysDictionary.TransportType)" align="center" label="运输方式" prop="transportType" width="90" />
       <el-table-column :formatter="appGridFormatter.dict(SysDictionary.Incoterms)" label="价格条款" prop="incoterms" width="90" />
-      <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="走货数量" prop="shipQuantity" width="85" />
-      <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="单件毛重" prop="grossWeight" width="90" />
-      <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="单件净重" prop="netWeight" width="90" />
-      <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="总毛重" prop="totalGrossWeight" width="90" />
-      <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="总净重" prop="totalNetWeight" width="90" />
-      <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="总体积" prop="totalVolume" width="80" />
-      <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="报关单价" prop="customsUnitPrice" width="95" />
-      <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="清关单价" prop="clearanceUnitPrice" width="95" />
-      <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="挂法" prop="hangingMethod" width="90" />
-      <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="纸箱箱型" prop="cartonType" width="90" />
-      <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="纸箱数量" prop="cartonQuantity" width="85" />
-      <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="总价" prop="totalAmount" width="95" />
-      <el-table-column align="right" label="运输成本" width="95">
+      <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="走货数量(件)" prop="shipQuantity" width="85" />
+      <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="总毛重(KG)" prop="totalGrossWeight" width="90" />
+      <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="总净重(KG)" prop="totalNetWeight" width="90" />
+      <el-table-column :formatter="appGridFormatter.number(3)" align="right" label="总体积(m³)" prop="totalVolume" width="80" />
+      <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="报关单价(USD)" prop="customsUnitPrice" width="95" />
+      <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="清关单价(USD)" prop="clearanceUnitPrice" width="95" />
+      <el-table-column :formatter="appGridFormatter.number(0)" align="right" label="纸箱数量(箱)" prop="cartonQuantity" width="85" />
+      <el-table-column :formatter="appGridFormatter.number(2)" align="right" label="总价(USD)" prop="totalAmount" width="95" />
+      <el-table-column align="right" label="运输成本(USD)" prop="shippingCost" width="95">
         <template #default="{ row }">
-          <span v-if="row.shippingCost != null && row.shippingCost > 0">{{ utils.formatter.number(row.shippingCost, {digits: 2}) }}</span>
-          <span v-else>--</span>
+          <span>{{ row.shippingCost != null && row.shippingCost > 0 ? utils.formatter.number(row.shippingCost, {digits: 2}) : '-' }}</span>
         </template>
       </el-table-column>
       <el-table-column align="right" label="税率(%)" width="80">
         <template #default="{ row }">
-          <span>{{ row.tariffRate != null ? (row.tariffRate * 100).toFixed(2) : '--' }}</span>
+          <span>{{ row.tariffRate != null ? (row.tariffRate * 100).toFixed(2) : '-' }}</span>
         </template>
       </el-table-column>
-      <el-table-column align="right" label="税金(USD)" width="95">
-        <template #default="{ row }">{{ row.tariffAmount != null ? utils.formatter.money(row.tariffAmount, {currency: 'USD', digits: 2}) : '--' }}</template>
+      <el-table-column align="right" label="税金(USD)" prop="tariffAmount" width="95">
+        <template #default="{ row }">
+          <span>{{ row.tariffAmount != null ? utils.formatter.money(row.tariffAmount, {currency: 'USD', digits: 2}) : '-' }}</span>
+        </template>
       </el-table-column>
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="包装方式" prop="packing" width="90" />
       <el-table-column :formatter="appGridFormatter.onEmpty('-')" label="备注" min-width="100" prop="remark" show-overflow-tooltip />

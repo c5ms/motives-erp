@@ -92,6 +92,9 @@ public interface StockRepository extends DomainRepository<Stock, Long> {
         "AND ((:customerId IS NULL AND s.customer IS NULL) OR (s.customer.id = :customerId))")
     Optional<Stock> findSampleGarmentByStyleIdAndCustomerId(@Param("styleId") Long styleId, @Param("customerId") Long customerId);
 
+    @Query("SELECT CASE WHEN COUNT(s) > 0 THEN true ELSE false END FROM Stock s WHERE s.purchaseSchedule.id = :scheduleId")
+    boolean existsByPurchaseSchedule_Id(@Param("scheduleId") Long scheduleId);
+
     /**
      * 大货物料：按大货单+工厂查正常状态库存（工厂核料单创建时用）
      */

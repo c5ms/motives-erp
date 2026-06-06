@@ -1,6 +1,7 @@
 import client from '@/framework/util/apiClient.ts';
 import type { ProductionMaterialReturnDto } from '@/application/model/dto/ProductionMaterialReturnDto';
 import type { MaterialRequestDto } from '@/application/model/dto/MaterialRequestDto';
+import type { ProductionScheduleDto } from '@/application/model/dto/ProductionScheduleDto';
 import type { ProductionMaterialReturnQuery } from '@/application/model/query/ProductionMaterialReturnQuery.ts';
 import type { CreateProductionMaterialReturnCommand } from '@/application/model/command/CreateProductionMaterialReturnCommand.ts';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
@@ -30,6 +31,10 @@ const productionMaterialReturnApi = {
 
   revoke(id: number) {
     return client.post<ProductionMaterialReturnDto>(`productionMaterialReturn.revoke?id=${id}`);
+  },
+
+  listAvailableSchedulesForMaterialReturn() {
+    return client.get<ProductionScheduleDto[]>('productionMaterialReturn.listAvailableSchedules');
   },
 };
 

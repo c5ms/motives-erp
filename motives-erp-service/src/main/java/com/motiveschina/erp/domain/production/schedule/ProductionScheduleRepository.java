@@ -1,5 +1,6 @@
 package com.motiveschina.erp.domain.production.schedule;
 
+import com.motiveschina.erp.domain.core.model.MaterialCheckProgress;
 import com.motiveschina.erp.framework.core.DomainRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -23,6 +24,12 @@ public interface ProductionScheduleRepository extends DomainRepository<Productio
     List<ProductionSchedule> findByStatus(ProductionScheduleStatus status);
 
     List<ProductionSchedule> findByStatusAndIsShipped(ProductionScheduleStatus status, Boolean isShipped);
+
+    List<ProductionSchedule> findByStatusAndIsShippedAndMaterialCheckProgress(
+        ProductionScheduleStatus status, 
+        Boolean isShipped, 
+        MaterialCheckProgress materialCheckProgress
+    );
 
     @Query("SELECT COUNT(s) FROM ProductionSchedule s WHERE s.emlHead.id = :emlHeadId")
     long countByEmlHeadId(@Param("emlHeadId") Long emlHeadId);

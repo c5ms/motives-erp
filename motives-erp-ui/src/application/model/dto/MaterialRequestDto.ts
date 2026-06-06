@@ -41,6 +41,8 @@ export interface MaterialRequestDto {
   productionDemandQty?: number;
   receivedQty?: number;
   isReady?: boolean;
+  purchasePositionId?: number;
+  purchasePosition?: Partial<PurchasePositionDto>;
   expectedConsumeQty?: number;
   expectedRemainQty?: number;
   actualRemainQty?: number;

@@ -71,10 +71,7 @@
           </el-table-column>
           <el-table-column label="核料状态" width="140">
             <template #default="{ row }">
-              <div class="flex items-center space-x-1">
-                <app-dict-render :dictionary="SysDictionary.MaterialCheckProgress" :value="row.materialCheckProgress" />
-                <el-button :disabled="!row.$action?.createMaterialReturn" :icon="Cpu" type="primary" @click="handleCreateMaterialReturn(row)" link>去核料</el-button>
-              </div>
+              <app-dict-render :dictionary="SysDictionary.MaterialCheckProgress" :value="row.materialCheckProgress" />
             </template>
           </el-table-column>
           <el-table-column label="出运状态" width="80" align="center">
@@ -144,7 +141,7 @@
 
 <script lang="ts" setup>
 import { ref } from 'vue';
-import { Calendar, Cpu, Document, RefreshLeft, Search } from '@element-plus/icons-vue';
+import { Calendar, Document, RefreshLeft, Search } from '@element-plus/icons-vue';
 import Notifier from '@/framework/util/Notifier.ts';
 import AppPage from '@/framework/layout/AppPage.vue';
 import AppGridView from '@/framework/component/AppGridView.vue';
@@ -164,7 +161,6 @@ import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import { SystemConsts } from '@/application/common/SystemConsts';
 import { SystemPages } from '@/application/common/SystemPages';
 import utils from '@/framework/util/Utils.ts';
-import productionMaterialReturnApi from '@/application/api/productionMaterialReturnApi.ts';
 import AppDictSelect from '@/framework/component/AppDictSelect.vue';
 import { putQuickActions } from '@/framework/util/QuickActions.ts';
 import ProductionContractCell from '@/application/view/support/cell/ProductionContractCell.vue';
@@ -212,19 +208,6 @@ const handleCreateContract = (schedule: ProductionScheduleDto) => {
     scheduleId: schedule.id,
   });
   router.push({ name: SystemPages.ProductionContractMgr });
-};
-
-const handleCreateMaterialReturn = async (row: ProductionScheduleDto) => {
-  if (!row.id) return;
-  try {
-    scheduleGrid.startLoading();
-    const returnDoc = await productionMaterialReturnApi.create({ productionScheduleId: row.id });
-    await querySchedules();
-    Notifier.messageSuccess('核料单已创建');
-    await router.push({ name: SystemPages.ProductionMaterialReturnMgr, query: { id: returnDoc.id } });
-  } finally {
-    scheduleGrid.finishLoading();
-  }
 };
 
 querySchedules();

@@ -5,6 +5,7 @@ import com.motiveschina.erp.application.model.dto.BulkOrderDto;
 import com.motiveschina.erp.application.model.dto.BulkOrderItemDto;
 import com.motiveschina.erp.application.model.dto.BulkOrderScheduleSummaryDto;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
+import com.motiveschina.erp.application.model.vo.ProductionScheduleVo;
 import com.motiveschina.erp.application.model.vo.VasBomVo;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
@@ -73,6 +74,10 @@ public class BulkOrderConverter {
     private void enrichScheduleSummary(BulkOrder bulkOrder, BulkOrderDto dto) {
         productionScheduleRepository.findByBulkOrderId(bulkOrder.getId())
             .ifPresent(schedule -> {
+                // 规则：将排产信息转换为 VO
+                dto.setProductionSchedule(modelMapper.map(schedule, ProductionScheduleVo.class));
+                dto.setProductionScheduleId(schedule.getId());
+
                 var summary = new BulkOrderScheduleSummaryDto();
                 summary.setTotalScheduleQty(schedule.getScheduleQty() != null ? schedule.getScheduleQty() : 0);
                 summary.setTotalProducedQty(schedule.getProducedQty() != null ? schedule.getProducedQty() : 0);

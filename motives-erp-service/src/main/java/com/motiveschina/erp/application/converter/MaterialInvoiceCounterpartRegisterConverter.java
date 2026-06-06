@@ -138,7 +138,6 @@ public class MaterialInvoiceCounterpartRegisterConverter {
         }
         var dto = new AvailableShipmentDto();
         dto.setId(shipment.getId());
-        dto.setNo(shipment.getNo() != null ? shipment.getNo().toString() : null);
         dto.setInvoiceNo(shipment.getInvoiceNo());
         dto.setShipDate(shipment.getShipDate());
         dto.setShipQuantity(shipment.getShipQuantity());

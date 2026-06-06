@@ -14,6 +14,7 @@ import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.domain.sys.style.Style;
+import com.motiveschina.erp.domain.sys.user.PurchasePosition;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -107,6 +108,12 @@ public class MaterialRequest extends AbstractDomainRoot {
     // 是否客供料，来源：BOM 明细的客供标识
     @Column(name = "is_customer_specified", columnDefinition = "boolean default false")
     private Boolean isCustomerSpecified = false;
+
+    // 采购岗位，来源于 BOM 明细，用于数据权限过滤
+    // 来源：备料计算时从 BulkMaterial 固化
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "position_id")
+    private PurchasePosition purchasePosition;
 
 
     // ==================== 采购维度数量字段 ====================

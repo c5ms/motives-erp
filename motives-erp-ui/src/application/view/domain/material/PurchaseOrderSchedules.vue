@@ -96,7 +96,7 @@
         <el-button :icon="RefreshLeft" @click="resetQueryParams">重置</el-button>
       </div>
     </div>
-    <el-table ref="requestTable" height="460" :data="requestGrid.rows" border empty-text="暂无可选择的物料需求" row-key="id" native-scrollbar show-overflow-tooltip @selection-change="(selection: MaterialRequestDto[]) => requestGrid.select(selection)" @row-click="handleRequestRowClick">
+    <el-table ref="requestTable" height="460" :data="requestGrid.rows" border empty-text="暂无可选择的物料需求" row-key="id" native-scrollbar show-overflow-tooltip @selection-change="(selection: MaterialRequestDto[]) => requestGrid.select(selection)">
       <el-table-column align="center" type="selection" width="55"  fixed="left"/>
       <el-table-column label="大货订单" min-width="140" v-slot="{ row }">
         <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no" />
@@ -333,10 +333,6 @@ const resetQueryParams = () => {
   queryParams.styleId = undefined;
   queryParams.factoryId = undefined;
   loadMaterialRequestsForSelector();
-};
-
-const handleRequestRowClick = (row: MaterialRequestDto) => {
-  get(requestTable)?.toggleRowSelection(row);
 };
 
 const handleQuantityChange = (row: MaterialRequestDto) => {

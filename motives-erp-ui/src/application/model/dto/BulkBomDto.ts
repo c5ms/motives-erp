@@ -18,8 +18,6 @@ export interface BulkBomDto {
   style?: Partial<StyleDto>;
   status?: string;
   remark?: string;
-  demandQty?: number;
-  completedQty?: number;
   mrpDirty?: boolean;
   mrpCalculatedAt?: string;
   sizes?: Array<BulkBomSizeDto>;

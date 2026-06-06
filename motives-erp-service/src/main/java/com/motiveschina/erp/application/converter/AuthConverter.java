@@ -59,6 +59,18 @@ public class AuthConverter {
                 .setAnonymous(true);
         }
 
+        if (userDetails.isCollaborator()) {
+            return new AuthedUserDto()
+                .setId(userDetails.getId())
+                .setNick(userDetails.getName())
+                .setCollaborator(true)
+                .setPartnerId(userDetails.getPartnerId())
+                .setPartnerType(userDetails.getPartnerType() != null ? userDetails.getPartnerType().name() : null)
+                .setPartnerName(userDetails.getPartnerName())
+                .setPermissions(userDetails.getPermissions())
+                .setAnonymous(false);
+        }
+
         var user = userRepository.require(userDetails.getId());
         var dto = this.toAuthedUserDto(user);
         dto.setPermissions(userDetails.getPermissions());

@@ -9,6 +9,10 @@ export default {
     return client.get<LoginResult>(`auth.loginByDingDing?authCode=${authCode}`);
   },
 
+  loginCollaborator(username: string, password: string) {
+    return client.post<LoginResult>(`auth.loginCollaborator?username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`);
+  },
+
   getDingLoginSetting() {
     const redirect = encodeURIComponent(window.location.toString());
     return client.get<DIngLoginSettingDto>(`auth.getDingLoginSetting?redirect=${redirect}`);

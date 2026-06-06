@@ -24,7 +24,6 @@ public class SinosureBulkShipmentConverter {
     public SinosureBulkShipmentDto toDto(BulkShipment shipment) {
         var dto = new SinosureBulkShipmentDto();
         dto.setId(shipment.getId());
-        dto.setNo(shipment.getNo() != null ? shipment.getNo().toString() : null);
         dto.setInvoiceNo(shipment.getInvoiceNo());
         dto.setCurrency(shipment.getCurrency());
         dto.setHsCode(shipment.getHsCode());

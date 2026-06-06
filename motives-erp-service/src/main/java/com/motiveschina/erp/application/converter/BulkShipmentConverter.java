@@ -47,12 +47,8 @@ public class BulkShipmentConverter {
 
         var bulkOrder = shipment.getBulkOrder();
         if (bulkOrder != null) {
-            var bulkOrderVo = new BulkOrderVo();
-            bulkOrderVo.setId(bulkOrder.getId());
-            bulkOrderVo.setNo(bulkOrder.getNo());
-            bulkOrderVo.setPo(bulkOrder.getPo());
-            bulkOrderVo.setPoItem(bulkOrder.getPoItem());
-            bulkOrderVo.setColor(bulkOrder.getColor());
+            dto.setBulkOrderId(bulkOrder.getId());
+            var bulkOrderVo = BeanUtil.copyProperties(bulkOrder, BulkOrderVo.class, "items", "customer", "style", "takingFactory", "productionFactory");
             dto.setBulkOrder(bulkOrderVo);
         }
 
@@ -149,7 +145,6 @@ public class BulkShipmentConverter {
         if (shipment == null) return null;
         var dto = new BulkShipmentDto();
         dto.setId(shipment.getId());
-        dto.setNo(shipment.getNo());
         dto.setShipDate(shipment.getShipDate());
         dto.setShipQuantity(shipment.getShipQuantity());
         dto.setSettlementId(shipment.getSettlementId());

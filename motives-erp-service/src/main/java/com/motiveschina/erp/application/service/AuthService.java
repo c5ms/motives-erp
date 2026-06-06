@@ -10,8 +10,16 @@ import com.motiveschina.erp.application.infra.ErpAuthentication;
 import com.motiveschina.erp.application.model.dto.DeptDto;
 import com.motiveschina.erp.application.model.dto.MenuDto;
 import com.motiveschina.erp.application.service.support.UserSyncer;
+import com.motiveschina.erp.domain.core.model.PartnerType;
+import com.motiveschina.erp.domain.sys.collaborator.CollaboratorAccount;
+import com.motiveschina.erp.domain.sys.collaborator.CollaboratorAccountRepository;
+import com.motiveschina.erp.domain.sys.collaborator.CollaboratorAccountStatus;
+import com.motiveschina.erp.domain.sys.collaborator.PartnerMenuRepository;
 import com.motiveschina.erp.domain.sys.menu.Menu;
 import com.motiveschina.erp.domain.sys.menu.MenuRepository;
+import com.motiveschina.erp.domain.sys.partner.Factory;
+import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
+import com.motiveschina.erp.domain.sys.partner.SupplierRepository;
 import com.motiveschina.erp.domain.sys.user.*;
 import com.motiveschina.erp.framework.core.Permission;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
@@ -21,6 +29,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -47,6 +56,12 @@ public class AuthService {
     private final UserDeptRepository userDeptRepository;
     private final DeptRepository deptRepository;
     private final DeptConverter deptConverter;
+
+    private final CollaboratorAccountRepository collaboratorAccountRepository;
+    private final PartnerMenuRepository partnerMenuRepository;
+    private final FactoryRepository factoryRepository;
+    private final SupplierRepository supplierRepository;
+    private final PasswordEncoder passwordEncoder;
 
     private final HttpSessionSecurityContextRepository securityContextRepository;
 
@@ -125,6 +140,36 @@ public class AuthService {
     public void logout(HttpServletRequest request, HttpServletResponse response) {
         SecurityContextHolder.clearContext();
         securityContextRepository.saveContext(SecurityContextHolder.getContext(), request,response);
+    }
+
+    /**
+     * 协同账号登录
+     * <p>
+     * 业务含义：工厂通过用户名密码登录，建立工厂身份上下文
+     * <p>
+     * 业务流程：
+     * 1. 验证用户名密码
+     * 2. 校验账号状态
+     * 3. 加载合作方信息
+     * 4. 建立工厂身份上下文
+     */
+    @Transactional(readOnly = true)
+    public void loginCollaborator(String username, String password, HttpServletRequest request, HttpServletResponse response) {
+        // 1. 验证用户名存在
+        var account = collaboratorAccountRepository.findByUsername(username)
+            .orElseThrow(() -> new IllegalArgumentException("用户名不存在"));
+
+        // 2. 校验账号状态
+        AssertionUtils.must(account.getStatus() == CollaboratorAccountStatus.ENABLED, "账号已禁用，无法登录");
+
+        // 3. 校验密码
+        AssertionUtils.must(passwordEncoder.matches(password, account.getPassword()), "密码错误");
+
+        // 4. 加载合作方信息
+        var partnerName = loadPartnerName(account.getPartnerId(), account.getPartnerType());
+
+        // 5. 建立工厂身份上下文
+        establishCollaboratorIdentityContext(account, partnerName, request, response);
     }
 
     /**
@@ -369,6 +414,67 @@ public class AuthService {
 
         // 规则：业务部门只能看自己部门数据
         return Collections.singleton(dept.getDeptCode());
+    }
+
+    /**
+     * 建立协同账号身份上下文
+     * <p>
+     * 业务含义：针对协同账号，在 ERP 系统中进行认证授权
+     * <p>
+     * 业务流程：
+     * 1. 构建 CurrentUser（工厂身份）
+     * 2. 添加基础权限
+     * 3. 设置安全上下文
+     */
+    private void establishCollaboratorIdentityContext(CollaboratorAccount account, String partnerName, HttpServletRequest request, HttpServletResponse response) {
+        // 1. 构建 CurrentUser（工厂身份）
+        var currentUser = CurrentUser.builder()
+            .user(null)
+            .isCollaborator(true)
+            .collaboratorId(account.getId())
+            .partnerId(account.getPartnerId())
+            .partnerType(account.getPartnerType())
+            .partnerName(partnerName)
+            .isAnonymous(false)
+            .isAdmin(false)
+            .deptScope(new HashSet<>())
+            .deptCode("")
+            .build();
+
+        // 2. 添加基础权限
+        currentUser.addPermission("ROLE_collaborator");
+
+        // 3. 加载合作方菜单
+        var partnerMenus = partnerMenuRepository.findByPartnerIdAndPartnerType(account.getPartnerId(), account.getPartnerType());
+        for (var pm : partnerMenus) {
+            currentUser.addMenuId(pm.getMenuId());
+        }
+
+        // 4. 设置安全上下文（共用 ErpAuthentication）
+        var authentication = new ErpAuthentication(currentUser);
+        var context = SecurityContextHolder.createEmptyContext();
+        context.setAuthentication(authentication);
+        SecurityContextHolder.setContext(context);
+        securityContextRepository.saveContext(context, request, response);
+    }
+
+    /**
+     * 加载合作方名称
+     */
+    private String loadPartnerName(Long partnerId, PartnerType partnerType) {
+        if (partnerId == null || partnerType == null) {
+            return "未知合作方";
+        }
+        if (partnerType == PartnerType.FACTORY) {
+            return factoryRepository.findById(partnerId)
+                .map(f -> f.getName())
+                .orElse("未知工厂");
+        } else if (partnerType == PartnerType.SUPPLIER) {
+            return supplierRepository.findById(partnerId)
+                .map(s -> s.getName())
+                .orElse("未知供应商");
+        }
+        return "未知合作方";
     }
 
 }

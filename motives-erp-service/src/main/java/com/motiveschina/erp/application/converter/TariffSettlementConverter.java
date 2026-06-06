@@ -158,7 +158,6 @@ dto.setIsPaid(settlement.getIsPaid());
         var dto = new BulkShipmentDto();
         dto.setId(shipment.getId());
         dto.setVersion(shipment.getVersion());
-        dto.setNo(shipment.getNo());
         dto.setInvoiceNo(shipment.getInvoiceNo());
         dto.setShipDate(shipment.getShipDate());
         dto.setShipQuantity(shipment.getShipQuantity());

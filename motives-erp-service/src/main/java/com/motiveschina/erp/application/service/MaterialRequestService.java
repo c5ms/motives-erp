@@ -66,14 +66,14 @@ public class MaterialRequestService {
             .and(StringUtils.isNotBlank(query.getBulkOrderNo()), (root, q, b) -> b.like(root.get(MaterialRequest.Fields.bulkOrder).get("no"), "%" + query.getBulkOrderNo().trim() + "%"))
             .and(Objects.nonNull(query.getStyleId()), (root, q, b) -> b.equal(root.get("style").get("id"), query.getStyleId()))
             .and(Objects.nonNull(query.getSupplierId()), (root, q, b) -> b.equal(root.get("supplier").get("id"), query.getSupplierId()))
-            .and(query.getPositionIds() != null && !query.getPositionIds().isEmpty(), (root, q, b) -> root.get(MaterialRequest.Fields.bulkMaterial).get("purchasePosition").get("id").in(query.getPositionIds()))
+            .and(query.getPositionIds() != null && !query.getPositionIds().isEmpty(), (root, q, b) -> root.get(MaterialRequest.Fields.purchasePosition).get("id").in(query.getPositionIds()))
             .and(currentUser.hasPurchasePositionRestriction(), (root, q, b) -> {
                 if (purchasePositions == null || purchasePositions.isEmpty()) {
-                    return b.isNull(root.get(MaterialRequest.Fields.bulkMaterial).get("purchasePosition"));
+                    return b.isNull(root.get(MaterialRequest.Fields.purchasePosition));
                 }
                 return b.or(
-                    b.isNull(root.get(MaterialRequest.Fields.bulkMaterial).get("purchasePosition")),
-                    root.get(MaterialRequest.Fields.bulkMaterial).get("purchasePosition").get("id").in(purchasePositions)
+                    b.isNull(root.get(MaterialRequest.Fields.purchasePosition)),
+                    root.get(MaterialRequest.Fields.purchasePosition).get("id").in(purchasePositions)
                 );
             })
             .and(Objects.nonNull(query.getFactoryId()), (root, q, b) -> b.equal(root.get(MaterialRequest.Fields.factory).get("id"), query.getFactoryId()))

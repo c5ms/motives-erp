@@ -39,11 +39,6 @@ public class BulkShipment extends AbstractDomainRoot {
 
     // ====== 基本信息 ======
 
-    // 出货单号
-    @Convert(converter = OrderNoJpaConverter.class)
-    @Column(name = "no", length = 50)
-    private OrderNo no;
-
     // 客户
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id")

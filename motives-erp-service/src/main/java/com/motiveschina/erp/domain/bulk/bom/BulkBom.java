@@ -47,12 +47,6 @@ public class BulkBom extends AbstractDomainRoot {
     @Column(name = "remark")
     private String remark;
 
-    @Column(name = "demand_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal demandQty = BigDecimal.ZERO;
-
-    @Column(name = "completed_qty", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
-    private BigDecimal completedQty = BigDecimal.ZERO;
-
     @Column(name = "mrp_dirty")
     private Boolean mrpDirty = Boolean.TRUE;
 

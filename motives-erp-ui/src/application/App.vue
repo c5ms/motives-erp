@@ -27,31 +27,38 @@
         </template>
         <template #menuUser>
           <div class="flex space-x-2 justify-center items-center hover:text-stone-200">
-            <div class="font-medium flex justify-center items-center space-x-2 text-sm" v-if="!auth.isAnonymous">
-              <el-avatar :src="auth.displayAvatar" shape="square" :size="24"/>
-              <div class="text-center">
+            <template v-if="auth.user.collaborator">
+              <div class="font-medium flex justify-center items-center space-x-2 text-sm">
                 <p class="text-xs">{{ auth.displayName }}</p>
-                <el-dropdown v-if="auth.deptList.length > 1" trigger="click" @command="handleSwitchDept">
-                  <span class="text-xs text-gray-400 cursor-pointer hover:text-white">
-                    {{ auth.displayDeptName }} <el-icon class="el-icon--right"><ArrowDown /></el-icon>
-                  </span>
-                  <template #dropdown>
-                    <el-dropdown-menu>
-                      <el-dropdown-item
-                        v-for="dept in auth.deptList"
-                        :key="dept.deptCode"
-                        :command="dept.deptCode"
-                        :disabled="dept.deptCode === auth.deptCode"
-                      >
-                        {{ dept.name }}
-                        <el-tag v-if="dept.deptCode === auth.deptCode" size="small" type="success" class="ml-1">当前</el-tag>
-                      </el-dropdown-item>
-                    </el-dropdown-menu>
-                  </template>
-                </el-dropdown>
-                <p class="text-xs text-gray-400" v-else>{{ auth.displayDeptName }}</p>
               </div>
-            </div>
+            </template>
+            <template v-else-if="!auth.isAnonymous">
+              <div class="font-medium flex justify-center items-center space-x-2 text-sm">
+                <el-avatar :src="auth.displayAvatar" shape="square" :size="24"/>
+                <div class="text-center">
+                  <p class="text-xs">{{ auth.displayName }}</p>
+                  <el-dropdown v-if="auth.deptList.length > 1" trigger="click" @command="handleSwitchDept">
+                    <span class="text-xs text-gray-400 cursor-pointer hover:text-white">
+                      {{ auth.displayDeptName }} <el-icon class="el-icon--right"><ArrowDown /></el-icon>
+                    </span>
+                    <template #dropdown>
+                      <el-dropdown-menu>
+                        <el-dropdown-item
+                          v-for="dept in auth.deptList"
+                          :key="dept.deptCode"
+                          :command="dept.deptCode"
+                          :disabled="dept.deptCode === auth.deptCode"
+                        >
+                          {{ dept.name }}
+                          <el-tag v-if="dept.deptCode === auth.deptCode" size="small" type="success" class="ml-1">当前</el-tag>
+                        </el-dropdown-item>
+                      </el-dropdown-menu>
+                    </template>
+                  </el-dropdown>
+                  <p class="text-xs text-gray-400" v-else>{{ auth.displayDeptName }}</p>
+                </div>
+              </div>
+            </template>
             <div v-if="!auth.isAnonymous">
               <el-button link type="primary" size="small" @click="handleLogout">登出</el-button>
             </div>

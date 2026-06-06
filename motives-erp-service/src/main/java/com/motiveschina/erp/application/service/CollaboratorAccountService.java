@@ -19,6 +19,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -82,6 +83,14 @@ public class CollaboratorAccountService {
     @Transactional(readOnly = true)
     public Optional<CollaboratorAccountDto> getByPartner(Long partnerId, PartnerType partnerType) {
         return collaboratorAccountRepository.findByPartnerIdAndPartnerType(partnerId, partnerType).map(collaboratorAccountConverter::toDto);
+    }
+
+    @Transactional(readOnly = true)
+    public List<CollaboratorAccountDto> listByPartnerIds(PartnerType partnerType, List<Long> partnerIds) {
+        return collaboratorAccountRepository.findByPartnerTypeAndPartnerIdIn(partnerType, partnerIds)
+            .stream()
+            .map(collaboratorAccountConverter::toDto)
+            .toList();
     }
 
     @Transactional(readOnly = true)

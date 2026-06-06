@@ -16,9 +16,6 @@ public class SinosureBulkShipmentDto {
     @Schema(description = "ID")
     private Long id;
 
-    @Schema(description = "成衣走货计划号")
-    private String no;
-
     @Schema(description = "客户信息")
     private CustomerVo customerVo;
 

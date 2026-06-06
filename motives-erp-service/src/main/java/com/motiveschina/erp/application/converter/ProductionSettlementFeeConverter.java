@@ -18,9 +18,6 @@ public class ProductionSettlementFeeConverter {
         }
         if (fee.getShipment() != null) {
             dto.setShipmentId(fee.getShipment().getId());
-            if (fee.getShipment().getNo() != null) {
-                dto.setShipmentNo(fee.getShipment().getNo().toString());
-            }
         }
         return dto;
     }

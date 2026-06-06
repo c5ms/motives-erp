@@ -1,9 +1,11 @@
 package com.motiveschina.erp.application.service;
 
 import com.motiveschina.erp.application.converter.ProductionMaterialReturnConverter;
+import com.motiveschina.erp.application.converter.ProductionScheduleConverter;
 import com.motiveschina.erp.application.model.command.CreateProductionMaterialReturnCommand;
 import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
 import com.motiveschina.erp.application.model.dto.ProductionMaterialReturnDto;
+import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.ProductionMaterialReturnQuery;
 import com.motiveschina.erp.application.manager.ProductionManager;
 import com.motiveschina.erp.application.manager.StockManager;
@@ -13,7 +15,9 @@ import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturnRepository;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturnStatus;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
+import com.motiveschina.erp.domain.production.schedule.ProductionScheduleStatus;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.model.MaterialCheckProgress;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
@@ -35,6 +39,7 @@ public class ProductionMaterialReturnService {
     private final ProductionScheduleRepository productionScheduleRepository;
     private final MaterialRequestRepository materialRequestRepository;
     private final ProductionMaterialReturnConverter productionMaterialReturnConverter;
+    private final ProductionScheduleConverter productionScheduleConverter;
     private final ProductionManager productionManager;
     private final StockManager stockManager;
 
@@ -167,6 +172,18 @@ public class ProductionMaterialReturnService {
     public List<MaterialRequestDto> getRequests(Long returnId) {
         return materialRequestRepository.findByReturnDoc_Id(returnId).stream()
             .map(productionMaterialReturnConverter::toRequestDto)
+            .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProductionScheduleDto> listAvailableSchedulesForMaterialReturn() {
+        var schedules = productionScheduleRepository.findByStatusAndIsShippedAndMaterialCheckProgress(
+            ProductionScheduleStatus.CONTRACTED,
+            true,
+            MaterialCheckProgress.PENDING
+        );
+        return schedules.stream()
+            .map(productionScheduleConverter::toDto)
             .toList();
     }
 }

@@ -19,9 +19,6 @@ public class BulkShipmentDto {
     @Schema(description = "ID")
     private Long id;
 
-    @Schema(description = "出货单号")
-    private OrderNo no;
-
     @Schema(description = "版本", accessMode = Schema.AccessMode.READ_ONLY)
     private Long version;
 

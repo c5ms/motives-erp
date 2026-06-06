@@ -82,9 +82,32 @@
           <el-table-column label="客户要求出厂日" prop="customerRequestedFactoryDate" width="110" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
           <el-table-column label="客户要求离港日" prop="customerRequestedDepartureDate" width="110" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
           <el-table-column label="客户要求到港日" prop="customerRequestedArrivalDate" width="110" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
-          <el-table-column label="排产工厂" width="120" v-slot="{ row }">
-            <span v-if="row.scheduleSummary?.factories?.length">{{ row.scheduleSummary.factories[0].factoryName }}</span>
+          <el-table-column label="排产状态" width="100" v-slot="{ row }">
+            <app-dict-render v-if="row.productionSchedule?.status" :dictionary="SysDictionary.ProductionScheduleStatus" :value="row.productionSchedule.status" />
             <span v-else class="text-gray-400">未排产</span>
+          </el-table-column>
+          <el-table-column label="排产工厂" width="120" v-slot="{ row }">
+            <span v-if="row.productionSchedule?.factoryName">{{ row.productionSchedule.factoryName }}</span>
+            <span v-else class="text-gray-400">-</span>
+          </el-table-column>
+          <el-table-column label="工厂交期" width="100" v-slot="{ row }">
+            <span v-if="row.productionSchedule?.deliveryDate" :class="{ 'font-bold text-red-600': isDelayed(row) }">
+              {{ Utils.formatter.date(row.productionSchedule.deliveryDate, SystemConsts.format_date) }}
+              <span v-if="isDelayed(row)" class="text-red-600 ml-1">⚠️</span>
+            </span>
+            <span v-else class="text-gray-400">-</span>
+          </el-table-column>
+          <el-table-column label="生产进度" width="120" v-slot="{ row }">
+            <progress-line v-if="row.productionSchedule?.scheduleQty" :total="row.productionSchedule.scheduleQty || 0" :value="row.productionSchedule.producedQty || 0" warning-if-overflow />
+            <span v-else class="text-gray-400">-</span>
+          </el-table-column>
+          <el-table-column label="出运进度" width="120" v-slot="{ row }">
+            <progress-line v-if="row.productionSchedule?.scheduleQty" :total="row.productionSchedule.scheduleQty || 0" :value="row.productionSchedule.deliveredQty || 0" warning-if-overflow />
+            <span v-else class="text-gray-400">-</span>
+          </el-table-column>
+          <el-table-column label="核料状态" width="80" v-slot="{ row }">
+            <app-dict-render v-if="row.productionSchedule?.materialCheckProgress" :dictionary="SysDictionary.MaterialCheckProgress" :value="row.productionSchedule.materialCheckProgress" />
+            <span v-else class="text-gray-400">-</span>
           </el-table-column>
           <el-table-column label="操作" align="center" fixed="right" width="140" v-slot="{ row }">
             <el-button-group>
@@ -205,6 +228,8 @@ import AppPage from '@/framework/layout/AppPage.vue';
 import { putQuickActions } from '@/framework/util/QuickActions.ts';
 import { useRouter } from 'vue-router';
 import VasBomLink from '@/application/view/support/link/VasBomLink.vue';
+import ProgressLine from '@/application/view/common/ProgressLine.vue';
+import AppDictRender from '@/framework/component/AppDictRender.vue';
 
 const bulkOrderCreateForm = useTemplateRef<FormInstance>('bulkOrderCreateForm');
 const bulkOrderCreator = useDataEditor<BulkOrderDto>();
@@ -212,6 +237,12 @@ const bulkOrderGrid = useDataGrid<BulkOrderDto>();
 const bulkOrderGridParams = useDataGridParams<BulkOrderQuery>({});
 const { id, backToList, openById, onBackToList } = useOpenById();
 const router = useRouter();
+
+// 规则：工厂交期晚于客户交期视为延迟
+const isDelayed = (row: BulkOrderDto) => {
+  if (!row.productionSchedule?.deliveryDate || !row.deliveryDate) return false;
+  return row.productionSchedule.deliveryDate > row.deliveryDate;
+};
 
 const queryBulkOrder = async (reset: boolean = false) => {
   try {
