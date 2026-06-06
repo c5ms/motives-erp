@@ -7,7 +7,7 @@
       <el-button :disabled="!props.purchaseOrder?.$action?.edit" :icon="Plus" :loading="loading.isLoading" type="success" @click="handleAddFromMaterialRequest()">从物料需求创建</el-button>
       <el-button :disabled="!props.purchaseOrder?.$action?.edit" :icon="Calendar" :loading="loading.isLoading" type="primary" @click="handleAddSchedule()">添加采购计划</el-button>
     </template>
-    <el-table :data="items" border empty-text="暂无合同项目" row-key="id" show-overflow-tooltip native-scrollbar>
+    <el-table :data="items" border empty-text="暂无合同项目" row-key="id" show-overflow-tooltip native-scrollbar show-summary :summary-method="getSummaries">
       <el-table-column label="计划编号" prop="id" align="center" width="70" />
       <el-table-column v-if="!isPreparePurchase" label="大货订单" min-width="140" v-slot="{ row }">
         <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no" />
@@ -34,9 +34,8 @@
       <el-table-column v-slot="{ row }" align="center" fixed="right" label="操作" width="80">
         <el-button :disabled="!props.purchaseOrder?.$action?.edit" :icon="Delete" :loading="loading.isLoading" type="danger" @click="handleDeleteItem(row)">删除</el-button>
       </el-table-column>
-    </el-table>
-    <purchase-order-item-stat-line :currency="props.purchaseOrder?.currency" :items="items" />
-  </app-panel>
+</el-table>
+</app-panel>
   <el-dialog v-model="showScheduleSelector" :close-on-click-modal="false" title="选择采购计划" width="1360px" align-center>
     <div class="mb-4">
       <el-button :icon="Refresh" :loading="scheduleGrid.isLoading" type="primary" @click="loadSchedulesForSelector">刷新</el-button>
@@ -164,16 +163,14 @@ import type { MaterialPriceDto } from '@/application/model/dto/MaterialPriceDto'
 import type { CreateScheduleFromRequestCommandDto } from '@/application/model/command/CreateScheduleFromRequestCommandDto';
 import type { AvailableMaterialRequestQuery } from '@/application/model/query/AvailableMaterialRequestQuery';
 import { get } from '@vueuse/core';
-import BizDictionary from '@/application/dictionary/BizDictionary.ts';
-import utils from '@/framework/util/Utils.ts';
 import BulkOrderLink from '@/application/view/support/link/BulkOrderLink.vue';
-import PurchaseOrderItemStatLine from './PurchaseOrderSchedulesStatLine.vue';
 import type { PurchaseOrderDto } from '@/application/model/dto/PurchaseOrderDto.ts';
 import PurchaseOrderLink from "@/application/view/support/link/PurchaseOrderLink.vue";
 import PurchasePurpose from '@/application/model/enums/PurchasePurpose.ts';
 import MaterialPriceSelect from '@/application/view/support/select/MaterialPriceSelect.vue';
 import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.vue';
 import StyleSelectV2 from '@/application/view/support/select/StyleSelectV2.vue';
+import utils from '@/framework/util/Utils.ts';
 
 const props = defineProps<{
   purchaseOrder?: PurchaseOrderDto;
@@ -416,4 +413,48 @@ watch(
 );
 
 watch(() => props.purchaseOrder?.version, loadItems, { immediate: true });
+
+const getSummaries = (param: any) => {
+  const { columns, data } = param;
+  const sums: string[] = [];
+
+  columns.forEach((column: any, index: number) => {
+    // 第一列显示"合计"
+    if (index === 0) {
+      sums[index] = '合计';
+      return;
+    }
+
+    // 数量列显示数量合计（使用 label 判断）
+    if (column.label === '采购数量') {
+      if (!data || data.length === 0) {
+        sums[index] = '';
+        return;
+      }
+      const values = data.map((item: PurchaseScheduleDto) => Number(item.purchaseQuantity) || 0);
+      const sum = values.reduce((prev: number, curr: number) => prev + curr, 0);
+      sums[index] = utils.formatter.number(sum, { digits: 2 });
+    }
+    // 单价列显示空（单价不应该合计）
+    else if (column.label === '单价') {
+      sums[index] = '';
+    }
+    // 金额列显示金额合计（使用 label 判断）
+    else if (column.label === '金额') {
+      if (!data || data.length === 0) {
+        sums[index] = '';
+        return;
+      }
+      const values = data.map((item: PurchaseScheduleDto) => Number(item.purchaseAmount) || 0);
+      const sum = values.reduce((prev: number, curr: number) => prev + curr, 0);
+      sums[index] = utils.formatter.money(sum, { currency: props.purchaseOrder?.currency || 'CNY' });
+    }
+    else {
+      // 其他列显示空
+      sums[index] = '';
+    }
+  });
+
+  return sums;
+};
 </script>

@@ -40,4 +40,9 @@ public interface ShipmentFeeAllocationRepository extends DomainRepository<Shipme
     @Query("UPDATE ShipmentFeeAllocation a SET a.bulkShipmentCostId = NULL WHERE a.bulkShipmentCostId = :costId")
     void releaseByBulkShipmentCostId(@Param("costId") Long costId);
 
+    @Query("SELECT CASE WHEN COUNT(a) > 0 THEN true ELSE false END " +
+           "FROM ShipmentFeeAllocation a " +
+           "WHERE a.shipmentFeeId IN :feeIds")
+    boolean existsByShipmentFeeIdIn(@Param("feeIds") List<Long> feeIds);
+
 }

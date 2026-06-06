@@ -5,6 +5,7 @@ import type { ShipmentFeeDto } from '@/application/model/dto/ShipmentFeeDto';
 import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
 import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto';
 import type { MaterialPackingDto } from '@/application/model/dto/MaterialPackingDto';
+import type { LogisticsFeeAllocationDto } from '@/application/model/dto/LogisticsFeeAllocationDto';
 import type { ArrangeWarehouseCommand } from '@/application/model/command/ArrangeWarehouseCommand';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
@@ -115,6 +116,10 @@ const shipmentBookingApi = {
 
   allocateFees(bookingId: number) {
     return client.post<void>(`shipmentBooking.allocateFees?id=${bookingId}`);
+  },
+
+  listFeeAllocations(bookingId: number) {
+    return client.get<LogisticsFeeAllocationDto[]>(`shipmentBooking.listFeeAllocations?id=${bookingId}`);
   },
 };
 

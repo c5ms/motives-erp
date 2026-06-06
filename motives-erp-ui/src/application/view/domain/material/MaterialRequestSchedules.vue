@@ -66,6 +66,12 @@
           <span v-else class="text-gray-400">-</span>
         </template>
       </el-table-column>
+      <el-table-column label="币种" width="80" align="center">
+        <template #default="{ row }">
+          <span v-if="row.currency">{{ BizDictionary.Currency.findLabel(row.currency) }}</span>
+          <span v-else class="text-gray-400">-</span>
+        </template>
+      </el-table-column>
       <el-table-column label="金额" width="100" align="right">
         <template #default="{ row }">
           <span v-if="row.amount">{{ formatMoney(row.amount, row.currency) }}</span>

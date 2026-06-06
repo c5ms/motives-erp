@@ -12,6 +12,7 @@ import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.query.ProductionContractQuery;
 import com.motiveschina.erp.domain.production.schedule.*;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.core.model.Money;
 import com.motiveschina.erp.domain.sys.clause.ClauseRepository;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
@@ -109,10 +110,21 @@ public class ProductionContractService {
         contract.setClauseContent(dto.getClauseContent());
         contract.setSigningPlace(dto.getSigningPlace());
         contract.setSigningDate(dto.getSigningDate());
-        contract.setTaxRate(dto.getTaxRate() != null ? dto.getTaxRate() : BigDecimal.ZERO);
         contract.setPaymentMethod(dto.getPaymentMethod());
         contract.setPaymentCurrency(dto.getPaymentCurrency());
         contract.setPaymentTerm(dto.getPaymentTerm());
+        // 1. 根据币种设置税率默认值（新增时）
+        if (contract.isNew() && dto.getTaxRate() == null) {
+            if (Money.isRmb(dto.getPaymentCurrency())) {
+                contract.setTaxRate(BigDecimal.valueOf(13));
+            } else {
+                contract.setTaxRate(BigDecimal.ZERO);
+            }
+        } else {
+            contract.setTaxRate(dto.getTaxRate() != null ? dto.getTaxRate() : BigDecimal.ZERO);
+        }
+        // 2. 校验币种+税率匹配
+        contract.validateTaxRate();
 
         return productionContractConverter.toDto(productionContractRepository.save(contract));
     }

@@ -71,6 +71,7 @@ public class PurchaseOrderGenerator {
         private final List<ItemFeeViewModel> itemFees;
         private final List<FactoryDeliveryDetailViewModel> factoryDeliveryDetails;
         private final BigDecimal totalQuantity;
+        private final BigDecimal totalEntriesAmountWithTax;
         private final BigDecimal totalAmountWithoutTax;
         private final BigDecimal taxAmount;
         private final BigDecimal totalAmountWithTax;
@@ -85,7 +86,6 @@ public class PurchaseOrderGenerator {
         private final String supplierPhone;
         private final String supplierBank;
         private final String supplierBankAccount;
-        private final BigDecimal averageUnitPrice;
         private final BigDecimal totalFeeAmount;
         private final String signingDateDisplay;
         private final DictionaryReader dictionaryReader;
@@ -104,14 +104,18 @@ public class PurchaseOrderGenerator {
             this.totalQuantity = contractEntries.stream()
                 .map(e -> e.getPurchaseQty() != null ? e.getPurchaseQty() : BigDecimal.ZERO)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
+            
+            // 公式：货物明细含税金额总和（不含费用）
+            this.totalEntriesAmountWithTax = contractEntries.stream()
+                .map(e -> e.getContractAmount() != null ? e.getContractAmount().getTotalAmountWithTax() : BigDecimal.ZERO)
+                .map(AmountUtil::roundMoney)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+            
             var contractAmount = contract.getAmount();
             this.totalAmountWithoutTax = contractAmount.getTotalAmount() != null ? contractAmount.getTotalAmount() : BigDecimal.ZERO;
             this.taxAmount = contractAmount.getTaxAmount() != null ? contractAmount.getTaxAmount() : BigDecimal.ZERO;
             this.totalAmountWithTax = contractAmount.getTotalAmountWithTax() != null ? contractAmount.getTotalAmountWithTax() : BigDecimal.ZERO;
 
-            this.averageUnitPrice = totalQuantity.compareTo(BigDecimal.ZERO) > 0
-                ? totalAmountWithTax.divide(totalQuantity, 2, RoundingMode.HALF_UP)
-                : BigDecimal.ZERO;
             this.totalFeeAmount = itemFees.stream()
                 .map(fee -> AmountUtil.roundMoney(fee.getAmount() != null ? fee.getAmount() : BigDecimal.ZERO))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -169,14 +173,13 @@ public class PurchaseOrderGenerator {
                 .filter(schedule -> schedule.getBulkOrder() != null)
                 // 规则：必须有物料
                 .filter(schedule -> schedule.getMaterial() != null)
-                // 规则：必须有工厂
-                .filter(schedule -> getFactory(schedule) != null)
                 .collect(Collectors.groupingBy(
                     schedule -> {
                         var factory = getFactory(schedule);
                         var material = schedule.getMaterial();
                         var color = material.getColor() != null ? material.getColor() : "";
-                        return factory.getId() + "_" + material.getId() + "_" + color;
+                        var factoryKey = factory != null ? factory.getId().toString() : "待定";
+                        return factoryKey + "_" + material.getId() + "_" + color;
                     },
                     Collectors.toList()
                 ))
@@ -254,7 +257,9 @@ public class PurchaseOrderGenerator {
         FactoryDeliveryDetailViewModel(com.motiveschina.erp.domain.sys.partner.Factory factory,
                                        com.motiveschina.erp.domain.sys.material.Material material,
                                        BigDecimal quantity) {
-            this.factoryName = factory.getName() != null ? factory.getName() : "-";
+            this.factoryName = factory != null
+                ? (factory.getName() != null ? factory.getName() : "-")
+                : "待定";
             this.materialName = material.getInvoiceName() != null && !material.getInvoiceName().isEmpty()
                 ? material.getInvoiceName()
                 : (material.getCode() != null ? material.getCode() : "-");

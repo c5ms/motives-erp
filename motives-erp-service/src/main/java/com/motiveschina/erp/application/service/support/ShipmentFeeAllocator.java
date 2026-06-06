@@ -117,6 +117,7 @@ public class ShipmentFeeAllocator {
                 var allocation = new ShipmentFeeAllocation();
                 allocation.setShipmentOrderId(shipmentOrderId);
                 allocation.setShipmentFee(fee);
+                allocation.setShipmentFeeId(fee.getId());
                 allocation.setBulkShipment(shipment);
                 allocation.setCurrency(fee.getCurrency());
                 allocation.setAllocatedAmount(share);
@@ -181,6 +182,7 @@ public class ShipmentFeeAllocator {
                 var allocation = new ShipmentFeeAllocation();
                 allocation.setShipmentOrderId(shipmentOrderId);
                 allocation.setShipmentFee(fee);
+                allocation.setShipmentFeeId(fee.getId());
                 allocation.setMaterialShipment(shipment);
                 allocation.setCurrency(fee.getCurrency());
                 allocation.setAllocatedAmount(share);

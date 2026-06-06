@@ -2,6 +2,7 @@ package com.motiveschina.erp.domain.production.schedule;
 
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.ContractAmount;
+import com.motiveschina.erp.domain.core.model.Money;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.sys.clause.Clause;
@@ -169,6 +170,17 @@ public class ProductionContract extends AbstractDomainRoot {
     public void setAdvancePaymentAmount(BigDecimal advancePaymentAmount) {
         this.advancePaymentAmount = advancePaymentAmount;
         this.remainingAdvanceAmount = advancePaymentAmount.subtract(this.paidAdvanceAmount);
+    }
+
+    public void validateTaxRate() {
+        // 规则：人民币税率必须 > 0，非人民币税率必须 = 0
+        if (Money.isRmb(this.paymentCurrency)) {
+            AssertionUtils.must(this.taxRate != null && this.taxRate.compareTo(BigDecimal.ZERO) > 0, 
+                "人民币税率不能为0");
+        } else if (this.paymentCurrency != null) {
+            AssertionUtils.must(this.taxRate != null && this.taxRate.compareTo(BigDecimal.ZERO) == 0, 
+                "非人民币税率必须为0");
+        }
     }
 
 }
