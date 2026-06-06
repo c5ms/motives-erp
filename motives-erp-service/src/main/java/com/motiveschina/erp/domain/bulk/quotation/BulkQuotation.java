@@ -34,12 +34,6 @@ public class BulkQuotation extends AbstractDomainRoot {
     @JoinColumn(name = "style_id")
     private Style style;
 
-    @Column(name = "season", length = 50)
-    private String season;
-
-    @Column(name = "product_name", length = 100)
-    private String productName;
-
     @Column(name = "attachment", length = 500)
     private String attachment;
 

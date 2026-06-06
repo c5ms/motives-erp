@@ -39,14 +39,6 @@ public class BulkQuotationDto {
     @Schema(description = "款式信息", accessMode = Schema.AccessMode.READ_ONLY)
     private StyleVo style;
 
-    @Size(max = 50, message = "季节长度不能超过 50 个字符")
-    @Schema(description = "季节")
-    private String season;
-
-    @Size(max = 100, message = "品名长度不能超过 100 个字符")
-    @Schema(description = "品名")
-    private String productName;
-
     @Size(max = 500, message = "附件长度不能超过500个字符")
     @Schema(description = "附件")
     private String attachment;
