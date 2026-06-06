@@ -163,6 +163,7 @@ public class DeptService {
         userRepository.require(userId);
         AssertionUtils.must(userDeptRepository.existsByDeptIdAndUserId(deptId, userId), "用户不在该部门中");
         userRoleRepository.deleteByUserIdAndDeptId(userId, deptId);
+        userRoleRepository.flush();
         for (Long roleId : roleIds) {
             UserRole userRole = new UserRole();
             userRole.setUserId(userId);
@@ -187,6 +188,7 @@ public class DeptService {
         userRepository.require(userId);
         AssertionUtils.must(userDeptRepository.existsByDeptIdAndUserId(deptId, userId), "用户不在该部门中");
         purchaseResponsibilityRepository.deleteByUserIdAndDeptId(userId, deptId);
+        purchaseResponsibilityRepository.flush();
         for (Long positionId : positionIds) {
             PurchaseResponsibility responsibility = new PurchaseResponsibility();
             responsibility.setUserId(userId);

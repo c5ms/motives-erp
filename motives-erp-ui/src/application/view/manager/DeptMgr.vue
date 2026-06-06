@@ -66,13 +66,14 @@
                 <el-form-item label="钉钉部门" prop="dingDeptId">
                   <DingDeptSelect
                     v-model="editingData.dingDeptId"
+                    :disabled="!editingInfo"
                     clearable
                     placeholder="选择钉钉部门"
                     @select="handleDingDeptSelect"
                   />
                 </el-form-item>
                 <el-form-item label="部门类型" prop="type" :rules="[{ required: true, message: '部门类型必填' }]">
-                  <app-dict-select v-model="editingData.type" :dictionary="SysDictionary.DeptType" placeholder="选择部门类型" />
+                  <app-dict-select v-model="editingData.type" :disabled="!editingInfo" :dictionary="SysDictionary.DeptType" placeholder="选择部门类型" />
                 </el-form-item>
                 <el-form-item label="状态" prop="active">
                   <el-select v-model="editingData.active" placeholder="选择状态">
@@ -287,7 +288,7 @@ const queryDepts = async () => {
   try {
     deptGrid.startLoading();
     const items = await deptApi.list();
-    deptGrid.updatePage({ items, totalElements: items.length });
+    deptGrid.updatePage({ items, total: items.length });
     await loadUserCounts(items);
   } finally {
     deptGrid.finishLoading();

@@ -61,7 +61,7 @@ export const SystemPages = {
   PurchaseOrderMgr: 'PurchaseOrderMgr',
   PurchasePositionMgr: 'PurchasePositionMgr',
   PurchaseRequestMgr: 'PurchaseRequestMgr',
-  PurchaseRoleAuthMgr: 'PurchaseRoleAuthMgr',
+  
   PurchaseSampleApplicationMgr: 'PurchaseSampleApplicationMgr',
   PurchaseScheduleMgr: 'PurchaseScheduleMgr',
   PurchaseSettlementMgr: 'PurchaseSettlementMgr',

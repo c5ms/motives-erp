@@ -39,7 +39,7 @@ import UserMgr from "@/application/view/manager/UserMgr.vue";
 import DeptMgr from "@/application/view/manager/DeptMgr.vue";
 import RoleMgr from "@/application/view/manager/RoleMgr.vue";
 import PurchasePositionMgr from "@/application/view/manager/PurchasePositionMgr.vue";
-import PurchaseRoleAuthMgr from "@/application/view/manager/PurchaseRoleAuthMgr.vue";
+
 import MaterialStockMgr from "@/application/view/manager/MaterialStockMgr.vue";
 import GarmentStockMgr from "@/application/view/manager/GarmentStockMgr.vue";
 import SampleGarmentStockMgr from "@/application/view/manager/SampleGarmentStockMgr.vue";
@@ -116,7 +116,7 @@ export default createApplication({
         {label: "部门", name: SystemPages.DeptMgr, component: DeptMgr},
         {label: "角色", name: SystemPages.RoleMgr, component: RoleMgr},
         {label: "采购岗位", name: SystemPages.PurchasePositionMgr, component: PurchasePositionMgr},
-        {label: "采购岗位授权", name: SystemPages.PurchaseRoleAuthMgr, component: PurchaseRoleAuthMgr},
+        
         {label: "客户", name: SystemPages.CustomerMgr, component: CustomerMgr},
         {label: "供应商", name: SystemPages.SupplierMgr, component: SupplierMgr},
         {label: "加工厂", name: SystemPages.FactoryMgr, component: FactoryMgr},

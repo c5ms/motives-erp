@@ -238,7 +238,7 @@ const selectAndUploadImage = async () => {
     const files = await utils.files.select({ accept: 'image/*' });
     const file = files[0];
     if (!file) return;
-    const result = await sysFileApi.upload(STYLE_IMAGE_DIRECTORY, file).await();
+    const result = await sysFileApi.upload(STYLE_IMAGE_DIRECTORY, undefined, file).await();
     if (result?.id != null) {
       styleEditor.data.styleImageFileId = result.id;
       styleEditor.data.styleImageFile = result;

@@ -186,33 +186,6 @@ public class UserService {
         }
     }
 
-    @Transactional(rollbackFor = Exception.class)
-    public void saveUserPurchasePositions(Long userId, List<Long> positionIds) {
-        userRepository.require(userId);
-        purchaseResponsibilityRepository.deleteByUserId(userId);
-        if (CollectionUtils.isEmpty(positionIds)) {
-            return;
-        }
-        var positions = purchasePositionRepository.findAllById(positionIds);
-
-        var disabledPositions = positions.stream()
-            .filter(position -> position.getStatus() != PurchasePositionStatus.ENABLED)
-            .toList();
-        AssertionUtils.must(disabledPositions.isEmpty(),
-            "采购岗位 [" + disabledPositions.stream()
-                .map(PurchasePosition::getName)
-                .collect(Collectors.joining(",")) + "] 未启用，无法分配");
-        var responsibilities = positions.stream()
-            .map(position -> {
-                PurchaseResponsibility responsibility = new PurchaseResponsibility();
-                responsibility.setUserId(userId);
-                responsibility.setPositionId(position.getId());
-                return responsibility;
-            })
-            .collect(Collectors.toList());
-        purchaseResponsibilityRepository.saveAll(responsibilities);
-    }
-
     private User syncUser(DingUserImportDto rc) {
         var dingUser = userRepository.findByDingUserId(rc.getUserId()).orElseGet(User::new);
 

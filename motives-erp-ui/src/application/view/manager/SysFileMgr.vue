@@ -244,7 +244,7 @@ const handleConfirmUpload = async () => {
   try {
     uploading.value = true;
     await sysFileApi
-      .upload(uploadFormData.value.directory || undefined, uploadFormData.value.file, uploadFormData.value.name || undefined)
+      .upload(uploadFormData.value.directory!, undefined, uploadFormData.value.file, uploadFormData.value.name)
       .onProgress(precent => {
         precentVal.value = precent;
       })

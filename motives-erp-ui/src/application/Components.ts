@@ -55,7 +55,7 @@ export default {
   'PurchaseOrderMgr': () => import("@/application/view/manager/PurchaseOrderMgr.vue"),
   'PurchasePositionMgr': () => import("@/application/view/manager/PurchasePositionMgr.vue"),
   'PurchaseRequestMgr': () => import("@/application/view/manager/PurchaseRequestMgr.vue"),
-  'PurchaseRoleAuthMgr': () => import("@/application/view/manager/PurchaseRoleAuthMgr.vue"),
+  
   'PurchaseSampleApplicationMgr': () => import("@/application/view/manager/PurchaseSampleApplicationMgr.vue"),
   'PurchaseScheduleMgr': () => import("@/application/view/manager/PurchaseScheduleMgr.vue"),
   'PurchaseSettlementMgr': () => import("@/application/view/manager/PurchaseSettlementMgr.vue"),

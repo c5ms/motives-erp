@@ -54,12 +54,6 @@ public class UserController {
         userService.saveUserRoles(userId, roleIds);
     }
 
-    @Operation(summary = "保存用户采购职责")
-    @PostMapping("user.saveUserPurchasePositions")
-    public void saveUserPurchasePositions(@RequestParam Long userId, @RequestBody List<Long> positionIds) {
-        userService.saveUserPurchasePositions(userId, positionIds);
-    }
-
     @Operation(summary = "分页查询用户")
     @GetMapping("user.query")
     public PageResult<UserDto> query(@ParameterObject UserQuery query,

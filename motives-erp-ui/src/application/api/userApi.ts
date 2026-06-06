@@ -21,10 +21,6 @@ export default {
     return client.post(`user.saveUserRoles?userId=${userId}`, roleIds);
   },
 
-  saveUserPurchasePositions(userId: number, positionIds: number[]) {
-    return client.post(`user.saveUserPurchasePositions?userId=${userId}`, positionIds);
-  },
-
   syncByUserId(userId: string) {
     return client.get<UserDto>('user.syncByUserId', { userId });
   },
