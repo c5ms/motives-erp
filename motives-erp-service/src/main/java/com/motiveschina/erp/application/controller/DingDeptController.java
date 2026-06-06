@@ -29,19 +29,19 @@ public class DingDeptController {
     private final DingDeptService dingDeptService;
 
     @Operation(summary = "查询部门")
-    @GetMapping("dept.search")
+    @GetMapping("dingDept.search")
     public List<DingDeptDto> searchDept(@ParameterObject DingDeptQuery qo, @ParameterObject @SortDefault(sort = "id", direction = Direction.ASC) Sort sort) {
         return dingDeptService.search(qo, sort).stream().map(dingDeptConvertor::toDto).toList();
     }
 
     @Operation(summary = "查询所有部门列表（树状结构）")
-    @GetMapping("dept.list")
+    @GetMapping("dingDept.list")
     public List<DingDeptDto> list() {
         return dingDeptService.listTree();
     }
 
     @Operation(summary = "同步所有部门")
-    @PostMapping("dept.sync")
+    @PostMapping("dingDept.sync")
     public int sync() {
         return dingDeptService.syncAllDepartments();
     }
