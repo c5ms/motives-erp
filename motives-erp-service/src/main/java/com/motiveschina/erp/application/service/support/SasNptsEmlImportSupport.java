@@ -207,11 +207,12 @@ public class SasNptsEmlImportSupport {
         if (head == null || head.getId() == null || data == null || data.length == 0) return;
         try {
             var category = SystemConstants.FILE_CATEGORY_CUSTOMS_EML;
+            var bizId = head.getId();
             String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
             String fileName = timestamp + "_" + originalFileName;
 
             SasInvtHeadFileHistory history = new SasInvtHeadFileHistory();
-            SysFile sysFile = fileManager.store(category, fileName, data);
+            SysFile sysFile = fileManager.store(category, bizId, fileName, data);
             history.setSysFile(sysFile);
             history.setSasNptsEmlHead(head);
             head.getFileHistorys().add(history);

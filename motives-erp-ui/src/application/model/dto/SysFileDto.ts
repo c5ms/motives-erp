@@ -7,6 +7,7 @@ export interface SysFileDto {
   size?: number;
   extension?: string;
   category?: string;
+  bizId?: number;
   contentType?: string;
   hash?: string;
   originalName?: string;

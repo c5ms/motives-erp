@@ -115,9 +115,17 @@
 
       <material-receipt-items v-if="detail.data" :receipt="detail.data" @saved="handleItemsSaved"/>
 
+<FileListPanel
+        v-if="detail.data?.id"
+        category="MaterialReceipt"
+        :bizId="detail.data.id"
+        :editable="detail.data.status === 'DRAFT'"
+        @change="handleAttachmentsChanged"
+      />
+
       <app-panel v-if="detail.data?.deliveryInfos?.length" :icon="Document" title="发货信息">
         <template #buttons>
-          <el-button :icon="Edit" type="primary" @click="handleOpenDeliveryDialog">编辑</el-button>
+          <el-button :disabled="!canEdit" :icon="Edit" type="primary" @click="handleOpenDeliveryDialog">编辑</el-button>
         </template>
         <el-table :data="detail.data.deliveryInfos" border size="small">
           <el-table-column label="收货工厂" prop="factoryName" width="150"/>
@@ -169,10 +177,7 @@ import MaterialReceiptDeliveryDialog from "./MaterialReceiptDeliveryDialog.vue";
 import useDataDetail from "@/framework/util/useDataDetail";
 import useDataGrid from "@/framework/util/useDataGrid";
 import materialReceiptApi from "@/application/api/materialReceiptApi";
-import purchaseOrderApi from "@/application/api/purchaseOrderApi";
-import Notifier from "@/framework/util/Notifier";
-import utils from "@/framework/util/Utils";
-import appGridFormatter from "@/framework/component/AppGridFormatter";
+import FileListPanel from "@/application/view/domain/file/FileListPanel.vue";
 import SysDictionary from "@/application/dictionary/SysDictionary";
 import BizDictionary from "@/application/dictionary/BizDictionary";
 import type {MaterialReceiptDto} from "@/application/model/dto/MaterialReceiptDto";
@@ -180,6 +185,9 @@ import type {PurchaseOrderDto} from "@/application/model/dto/PurchaseOrderDto";
 import type {PurchaseOrderEntryDto} from "@/application/model/dto/PurchaseOrderEntryDto";
 import MaterialReceiptStatus from "@/application/model/enums/MaterialReceiptStatus";
 import MaterialBatchStatus from "@/application/model/enums/MaterialBatchStatus.ts";
+import purchaseOrderApi from '@/application/api/purchaseOrderApi.ts';
+import Notifier from '@/framework/util/Notifier.ts';
+import utils from '@/framework/util/Utils.ts';
 
 const props = defineProps<{id: number}>();
 const emits = defineEmits(['saved', 'deleted']);
@@ -275,6 +283,10 @@ const loadEntries = async () => {
 
 const handleItemsSaved = async () => {
   await load();
+};
+
+const handleAttachmentsChanged = () => {
+  emits('saved');
 };
 
 watch(

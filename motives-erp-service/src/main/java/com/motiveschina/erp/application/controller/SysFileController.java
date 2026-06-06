@@ -38,7 +38,8 @@ public class SysFileController {
 
     @Operation(summary = "上传文件")
     @PostMapping("sysFile.upload")
-    public SysFileDto upload(@Parameter(description = "业务分类") @RequestParam String category,
+    public SysFileDto upload(@Parameter(description = "业务单据类型") @RequestParam String category,
+                              @Parameter(description = "业务单据ID") @RequestParam(required = false) Long bizId,
                               @Parameter(description = "名称") @RequestParam(required = false) String name,
                               @Parameter(description = "文件类型") @RequestParam(required = false) String fileType,
                               @Parameter(description = "显示名称") @RequestParam(required = false) String displayName,
@@ -50,7 +51,7 @@ public class SysFileController {
         if (name == null) {
             name = originalName;
         }
-        return sysFileService.upload(category, name, originalName, file.getInputStream(), fileType, displayName);
+        return sysFileService.upload(category, bizId, name, originalName, file.getInputStream(), fileType, displayName);
     }
 
     @Operation(summary = "根据ID获取")
@@ -104,6 +105,13 @@ public class SysFileController {
     @PostMapping("sysFile.listByIds")
     public List<SysFileDto> listByIds(@RequestBody List<Long> ids) {
         return sysFileService.listByIds(ids);
+    }
+
+    @Operation(summary = "根据业务单据查询附件")
+    @GetMapping("sysFile.listByBiz")
+    public List<SysFileDto> listByBiz(@Parameter(description = "业务单据类型") @RequestParam String category,
+                                       @Parameter(description = "业务单据ID") @RequestParam Long bizId) {
+        return sysFileService.listByBiz(category, bizId);
     }
 
 }

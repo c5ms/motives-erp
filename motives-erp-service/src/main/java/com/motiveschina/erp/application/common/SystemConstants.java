@@ -26,9 +26,10 @@ public final class SystemConstants {
 
     // ========== 文件管理常量 ==========
 
-    public final static String FILE_CATEGORY_CONTRACT_PRODUCTION = "CONTRACT_PRODUCTION";
-    public final static String FILE_CATEGORY_CONTRACT_PURCHASE = "CONTRACT_PURCHASE";
-    public final static String FILE_CATEGORY_CUSTOMS_EML = "CUSTOMS_EML";
+    public final static String FILE_CATEGORY_CONTRACT_PRODUCTION = "ProductionContract";
+    public final static String FILE_CATEGORY_CONTRACT_PURCHASE = "PurchaseOrder";
+    public final static String FILE_CATEGORY_CUSTOMS_EML = "CustomsEml";
+    public final static String FILE_CATEGORY_MATERIAL_RECEIPT = "MaterialReceipt";
 
     public final static long FILE_MAX_SIZE = 100 * 1024 * 1024;
 

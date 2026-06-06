@@ -14,7 +14,8 @@ import com.motiveschina.erp.domain.core.model.PartnerType;
 import com.motiveschina.erp.domain.sys.collaborator.CollaboratorAccount;
 import com.motiveschina.erp.domain.sys.collaborator.CollaboratorAccountRepository;
 import com.motiveschina.erp.domain.sys.collaborator.CollaboratorAccountStatus;
-import com.motiveschina.erp.domain.sys.collaborator.PartnerMenuRepository;
+import com.motiveschina.erp.domain.sys.collaborator.PartnerRole;
+import com.motiveschina.erp.domain.sys.collaborator.PartnerRoleRepository;
 import com.motiveschina.erp.domain.sys.menu.Menu;
 import com.motiveschina.erp.domain.sys.menu.MenuRepository;
 import com.motiveschina.erp.domain.sys.partner.Factory;
@@ -58,7 +59,7 @@ public class AuthService {
     private final DeptConverter deptConverter;
 
     private final CollaboratorAccountRepository collaboratorAccountRepository;
-    private final PartnerMenuRepository partnerMenuRepository;
+    private final PartnerRoleRepository partnerRoleRepository;
     private final FactoryRepository factoryRepository;
     private final SupplierRepository supplierRepository;
     private final PasswordEncoder passwordEncoder;
@@ -421,8 +422,9 @@ public class AuthService {
      * <p>
      * 业务流程：
      * 1. 构建 CurrentUser（工厂身份）
-     * 2. 添加基础权限
-     * 3. 设置安全上下文
+     * 2. 加载合作方角色
+     * 3. 通过角色获得权限和菜单
+     * 4. 设置安全上下文
      */
     private void establishCollaboratorIdentityContext(CollaboratorAccount account, String partnerName, HttpServletRequest request, HttpServletResponse response) {
         // 1. 构建 CurrentUser（工厂身份）
@@ -439,16 +441,23 @@ public class AuthService {
             .deptCode("")
             .build();
 
-        // 2. 添加基础权限
-        currentUser.addPermission("ROLE_collaborator");
+        // 2. 加载合作方角色
+        var partnerRoles = partnerRoleRepository.findByPartnerIdAndPartnerType(account.getPartnerId(), account.getPartnerType());
+        if (!partnerRoles.isEmpty()) {
+            var roleIds = partnerRoles.stream().map(PartnerRole::getRoleId).toList();
 
-        // 3. 加载合作方菜单
-        var partnerMenus = partnerMenuRepository.findByPartnerIdAndPartnerType(account.getPartnerId(), account.getPartnerType());
-        for (var pm : partnerMenus) {
-            currentUser.addMenuId(pm.getMenuId());
+            // 3. 通过角色获得权限
+            roleRepository.findAllById(roleIds).stream()
+                .flatMap(r -> (r.getPermissions() != null ? r.getPermissions() : java.util.List.<String>of()).stream())
+                .forEach(currentUser::addPermission);
+
+            // 4. 通过角色获得菜单
+            roleMenuRepository.findByRoleIdIn(roleIds).stream()
+                .map(RoleMenu::getMenuId)
+                .forEach(currentUser::addMenuId);
         }
 
-        // 4. 设置安全上下文（共用 ErpAuthentication）
+        // 5. 设置安全上下文（共用 ErpAuthentication）
         var authentication = new ErpAuthentication(currentUser);
         var context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(authentication);

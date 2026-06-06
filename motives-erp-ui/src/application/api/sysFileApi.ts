@@ -13,13 +13,12 @@ const sysFileApi = {
     return client.get<SysFileDto>(`sysFile.getById?id=${id}`);
   },
 
-  upload(directory: string | undefined, file: File, name?: string, fileType?: string, displayName?: string): HttpProgress<SysFileDto> {
+  upload(category: string, bizId: number | undefined, file: File, name?: string, fileType?: string, displayName?: string): HttpProgress<SysFileDto> {
     const formData = new FormData();
     formData.append('file', file);
-    if (directory) {
-      formData.append('category', directory);
-    } else {
-      formData.append('category', 'DEFAULT');
+    formData.append('category', category);
+    if (bizId) {
+      formData.append('bizId', bizId.toString());
     }
     if (name) {
       formData.append('name', name);
@@ -31,6 +30,10 @@ const sysFileApi = {
       formData.append('displayName', displayName);
     }
     return client.upload('sysFile.upload', formData);
+  },
+  
+  listByBiz(category: string, bizId: number): Promise<SysFileDto[]> {
+    return client.get<SysFileDto[]>(`sysFile.listByBiz?category=${category}&bizId=${bizId}`);
   },
 
   download(id: number) {

@@ -109,9 +109,9 @@ const emits = defineEmits<{
 
 const loading = useLoading();
 
-const canEdit = computed(() => props.receipt?.id && MaterialReceiptService.canEdit(props.receipt));
+const canEdit = computed(() => props.receipt?.$action?.edit);
 
-const canEditReceiveQty = computed(() => props.receipt?.id && MaterialReceiptService.canEditReceiveQty(props.receipt));
+const canEditReceiveQty = computed(() => props.receipt?.$action?.edit);
 
 const currency = computed(() => props.receipt?.purchaseOrder?.currency || 'CNY');
 

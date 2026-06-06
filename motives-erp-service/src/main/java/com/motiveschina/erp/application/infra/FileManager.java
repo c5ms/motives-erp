@@ -12,6 +12,7 @@ import org.springframework.stereotype.Component;
 
 import java.io.*;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -24,6 +25,7 @@ import java.util.UUID;
  * - 被SysFileService和业务系统共同调用
  * - 文件存储使用UUID命名，避免冲突
  * - 计算文件内容MD5哈希，用于完整性校验
+ * - category作为业务单据类型，bizId作为业务单据ID
  */
 @Slf4j
 @Component
@@ -36,12 +38,13 @@ public class FileManager {
     /**
      * 存储文件（File版本）。
      *
-     * @param category      业务分类（由调用方决定）
+     * @param category      业务单据类型（如PurchaseOrder、MaterialReceipt）
+     * @param bizId         业务单据ID
      * @param originalName  原始文件名
      * @param file          文件对象
      * @return SysFile实体
      */
-    public SysFile store(String category, String originalName, File file) throws IOException {
+    public SysFile store(String category, Long bizId, String originalName, File file) throws IOException {
         long size = file.length();
         String extension = FileUtil.extName(originalName);
         String uniqueFileName = UUID.randomUUID().toString().replace("-", "");
@@ -61,6 +64,7 @@ public class FileManager {
         sysFile.setType(FileUtil.getType(file));
         sysFile.setExtension(StringUtils.isNotBlank(extension) ? extension : "");
         sysFile.setCategory(category);
+        sysFile.setBizId(bizId);
         sysFile.setStorePath(storePath.toString());
         sysFile.setHash(contentHash);
 
@@ -70,16 +74,17 @@ public class FileManager {
     /**
      * 存储文件（InputStream版本）。
      *
-     * @param category      业务分类
+     * @param category      业务单据类型
+     * @param bizId         业务单据ID
      * @param originalName  原始文件名
      * @param inputStream   文件流
      * @return SysFile实体
      */
-    public SysFile store(String category, String originalName, InputStream inputStream) throws IOException {
+    public SysFile store(String category, Long bizId, String originalName, InputStream inputStream) throws IOException {
         var tmp = FileUtil.createTempFile();
         try {
             FileUtil.writeFromStream(inputStream, tmp);
-            return store(category, originalName, tmp);
+            return store(category, bizId, originalName, tmp);
         } finally {
             FileUtil.del(tmp);
         }
@@ -88,13 +93,38 @@ public class FileManager {
     /**
      * 存储文件（byte[]版本）。
      *
-     * @param category      业务分类
+     * @param category      业务单据类型
+     * @param bizId         业务单据ID
      * @param originalName  原始文件名
      * @param data          文件内容
      * @return SysFile实体
      */
-    public SysFile store(String category, String originalName, byte[] data) throws IOException {
-        return store(category, originalName, new ByteArrayInputStream(data));
+    public SysFile store(String category, Long bizId, String originalName, byte[] data) throws IOException {
+        return store(category, bizId, originalName, new ByteArrayInputStream(data));
+    }
+
+    /**
+     * 根据业务单据查询附件列表。
+     *
+     * @param category  业务单据类型
+     * @param bizId     业务单据ID
+     * @return 文件列表
+     */
+    public List<SysFile> listByBiz(String category, Long bizId) {
+        return sysFileRepository.findByCategoryAndBizId(category, bizId);
+    }
+
+    /**
+     * 删除业务单据的所有附件（孤儿文件清理）。
+     *
+     * @param category  业务单据类型
+     * @param bizId     业务单据ID
+     */
+    public void deleteByBiz(String category, Long bizId) throws IOException {
+        List<SysFile> files = listByBiz(category, bizId);
+        for (SysFile file : files) {
+            remove(file);
+        }
     }
 
     /**

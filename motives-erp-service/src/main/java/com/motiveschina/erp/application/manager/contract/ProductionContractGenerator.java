@@ -47,8 +47,9 @@ public class ProductionContractGenerator {
     public SysFile generateContract(ProductionContract contract) throws IOException {
         var fileName = String.format("生产加工合同-%s.html", contract.getNo().toString());
         var category = SystemConstants.FILE_CATEGORY_CONTRACT_PRODUCTION;
+        var bizId = contract.getId();
         var content = buildContractContent(contract);
-        return fileManager.store(category, fileName, content.getBytes(StandardCharsets.UTF_8));
+        return fileManager.store(category, bizId, fileName, content.getBytes(StandardCharsets.UTF_8));
     }
 
     private String buildContractContent(ProductionContract contract) {

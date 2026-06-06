@@ -193,6 +193,10 @@ public class MaterialCalculator {
                 existing.setProductionSchedule(schedule);
                 existing.setFactory(schedule.getFactory());
                 existing.setProductionDemandQty(productionDemandQty);
+                // 回填核料明细的大货单耗
+                for (var item : existing.getItems()) {
+                    item.setProductionConsumption(bulkMaterial.getProductionConsumption());
+                }
                 materialRequestRepository.save(existing);
             }
         }
@@ -424,7 +428,8 @@ public class MaterialCalculator {
             }
 
             Integer deliveredQty = bulkOrderItem.getDeliveredQty();
-            BigDecimal consumption = item.getProductionConsumption();
+            var bulkMaterial = item.getBulkMaterial();
+            BigDecimal consumption = bulkMaterial != null ? bulkMaterial.getProductionConsumption() : null;
 
             if (deliveredQty == null || deliveredQty <= 0 || consumption == null) {
                 continue;

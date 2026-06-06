@@ -107,103 +107,82 @@ interface FileItem {
 
 interface Props {
   title?: string;
-  fileIds?: number[];
-  directory?: string;
+  category: string;
+  bizId: number;
   accept?: string;
   maxSize?: number;
   editable?: boolean;
-  canDelete?: boolean;
   fileTypeOptions?: string[];
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  fileIds: () => [],
-  directory: '/',
+  title: '附件列表',
   accept: undefined,
   maxSize: 0,
   editable: true,
-  canDelete: undefined,
   fileTypeOptions: undefined,
 });
 
 const emits = defineEmits<{
-  'update:fileIds': [value: number[]];
-  change: [fileIds: number[]];
+  change: [];
 }>();
 
 const isDragOver = ref(false);
 const uploading = ref(false);
 const pendingFiles = ref<FileItem[]>([]);
-const uploadedFiles = ref<Map<number, FileItem>>(new Map());
+const uploadedFiles = ref<SysFileDto[]>([]);
 const previewDialogVisible = ref(false);
 const previewFile = ref<SysFileDto | null>(null);
 const previewUrl = ref<string>('');
 
 const tableData = computed(() => {
-  return [...pendingFiles.value, ...Array.from(uploadedFiles.value.values())];
+  const uploadedItems = uploadedFiles.value.map(file => ({
+    ...file,
+    key: `uploaded-${file.id}`,
+    status: 'success' as const,
+    fileId: file.id,
+  }));
+  return [...pendingFiles.value, ...uploadedItems];
 });
 
 const canDeleteFile = computed(() => {
-  if (props.canDelete !== undefined) {
-    return props.canDelete;
-  }
   return props.editable;
 });
 
-const displayFileName = (row: FileItem): string => {
-  if (row.displayName) {
+const displayFileName = (row: FileItem | SysFileDto): string => {
+  if ('displayName' in row && row.displayName) {
     return row.displayName;
   }
-  if (row.sysFile?.displayName) {
+  if ('sysFile' in row && row.sysFile?.displayName) {
     return row.sysFile.displayName;
   }
-  if (row.sysFile?.originalName) {
-    return row.sysFile.originalName;
+  if ('originalName' in row && row.originalName) {
+    return row.originalName;
   }
-  return row.name;
+  return 'name' in row ? (row.name ?? '未命名文件') : '未命名文件';
+};
+
+const getFileId = (row: FileItem | SysFileDto): number | undefined => {
+  if ('fileId' in row) return row.fileId;
+  if ('id' in row) return row.id;
+  return undefined;
 };
 
 const loadUploadedFiles = async () => {
-  if (!props.fileIds || props.fileIds.length === 0) {
-    uploadedFiles.value.clear();
+  if (!props.category || !props.bizId) {
+    uploadedFiles.value = [];
     return;
   }
-
+  
   try {
-    const sysFiles = await sysFileApi.listByIds(props.fileIds);
-    const fileMap = new Map<number, SysFileDto>();
-    for (const sysFile of sysFiles) {
-      if (sysFile.id) {
-        fileMap.set(sysFile.id, sysFile);
-      }
-    }
-
-    for (const fileId of props.fileIds) {
-      const sysFile = fileMap.get(fileId);
-      if (sysFile) {
-        uploadedFiles.value.set(fileId, {
-          key: `uploaded-${fileId}`,
-          name: sysFile.name || sysFile.originalName || `文件${fileId}`,
-          size: sysFile.size,
-          fileId: fileId,
-          status: 'success',
-          sysFile: sysFile,
-        });
-      }
-    }
+    uploadedFiles.value = await sysFileApi.listByBiz(props.category, props.bizId);
   } catch (e) {
-    console.error('批量加载文件失败:', e);
-  }
-
-  const currentFileIds = new Set(props.fileIds);
-  for (const [fileId] of uploadedFiles.value.entries()) {
-    if (!currentFileIds.has(fileId)) {
-      uploadedFiles.value.delete(fileId);
-    }
+    console.error('加载附件列表失败:', e);
+    uploadedFiles.value = [];
   }
 };
 
-watch(() => props.fileIds, loadUploadedFiles, { immediate: true });
+watch(() => [props.category, props.bizId], loadUploadedFiles, { immediate: true });
 
 const handleSelectFiles = async () => {
   if (!props.editable) return;
@@ -278,7 +257,6 @@ const handleUploadAll = async () => {
   }
 
   uploading.value = true;
-  const uploadedFileIds: number[] = [];
 
   for (const fileItem of filesToUpload) {
     if (!fileItem.file) continue;
@@ -288,7 +266,7 @@ const handleUploadAll = async () => {
       fileItem.progress = 0;
 
       const result = await sysFileApi
-        .upload(props.directory || undefined, fileItem.file, fileItem.name, fileItem.fileType, fileItem.displayName)
+        .upload(props.category, props.bizId, fileItem.file, fileItem.name, fileItem.fileType, fileItem.displayName)
         .onProgress(percent => {
           fileItem.progress = percent;
         })
@@ -298,12 +276,11 @@ const handleUploadAll = async () => {
         fileItem.status = 'success';
         fileItem.fileId = result.id;
         fileItem.sysFile = result;
-        uploadedFileIds.push(result.id);
 
         const index = pendingFiles.value.findIndex(f => f.key === fileItem.key);
         if (index >= 0) {
           pendingFiles.value.splice(index, 1);
-          uploadedFiles.value.set(result.id, fileItem);
+          uploadedFiles.value.push(result);
         }
       }
     } catch (e) {
@@ -314,39 +291,33 @@ const handleUploadAll = async () => {
   }
 
   uploading.value = false;
-
-  if (uploadedFileIds.length > 0) {
-    const newFileIds = [...props.fileIds, ...uploadedFileIds];
-    emits('update:fileIds', newFileIds);
-    emits('change', newFileIds);
-    Notifier.messageSuccess(`成功上传 ${uploadedFileIds.length} 个文件`);
-  }
+  emits('change');
+  Notifier.messageSuccess(`上传完成`);
 };
 
-const handleRemove = async (row: FileItem) => {
+const handleRemove = async (row: FileItem | SysFileDto) => {
   if (!props.editable) return;
-  if (row.status === 'uploading') {
+  if ('status' in row && row.status === 'uploading') {
     Notifier.messageWarning('文件正在上传中，无法删除');
     return;
   }
 
-  if (row.fileId) {
-    await Notifier.messageConfirm('确定要删除该文件吗？');
-    try {
-      await sysFileApi.delete(row.fileId);
-      uploadedFiles.value.delete(row.fileId);
-      const newFileIds = props.fileIds.filter(id => id !== row.fileId);
-      emits('update:fileIds', newFileIds);
-      emits('change', newFileIds);
+  await Notifier.messageConfirm('确定要删除该文件吗？');
+  try {
+    const fileId = getFileId(row);
+    if (fileId) {
+      await sysFileApi.delete(fileId);
+      uploadedFiles.value = uploadedFiles.value.filter(f => f.id !== fileId);
+      emits('change');
       Notifier.messageSuccess('文件已删除');
-    } catch (e) {
-      Notifier.messageError('文件删除失败');
+    } else if ('key' in row) {
+      const index = pendingFiles.value.findIndex(f => f.key === row.key);
+      if (index >= 0) {
+        pendingFiles.value.splice(index, 1);
+      }
     }
-  } else {
-    const index = pendingFiles.value.findIndex(f => f.key === row.key);
-    if (index >= 0) {
-      pendingFiles.value.splice(index, 1);
-    }
+  } catch (e) {
+    Notifier.messageError('文件删除失败');
   }
 };
 
@@ -381,19 +352,13 @@ const isTextFile = (file: SysFileDto): boolean => {
   return !!(ext && textExtensions.includes(ext)) || !!(contentType && textContentTypes.some(type => contentType.startsWith(type)));
 };
 
-const handlePreview = (row: FileItem) => {
-  if (!row.sysFile && row.fileId) {
-    sysFileApi.getById(row.fileId).then(file => {
-      if (file) {
-        row.sysFile = file;
-        previewFile.value = file;
-        previewUrl.value = sysFileApi.getPreviewUrl(row.fileId!);
-        previewDialogVisible.value = true;
-      }
-    });
-  } else if (row.sysFile) {
-    previewFile.value = row.sysFile;
-    previewUrl.value = sysFileApi.getPreviewUrl(row.fileId!);
+const handlePreview = (row: FileItem | SysFileDto) => {
+  const sysFile = 'sysFile' in row ? row.sysFile : row;
+  const fileId = getFileId(row);
+  
+  if (sysFile && fileId) {
+    previewFile.value = sysFile;
+    previewUrl.value = sysFileApi.getPreviewUrl(fileId);
     previewDialogVisible.value = true;
   }
 };

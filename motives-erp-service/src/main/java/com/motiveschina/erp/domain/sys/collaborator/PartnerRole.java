@@ -15,18 +15,18 @@ import lombok.Setter;
 import lombok.experimental.FieldNameConstants;
 
 /**
- * 合作方-菜单授权实体。
- * 表示合作方（工厂/供应商）被授权访问的菜单，用于菜单级别的权限控制。
- * 通过 partnerId + partnerType 确定唯一合作方。
+ * 合作方-角色授权实体。
+ * 表示合作方（工厂/供应商）被授予的功能角色，通过角色间接获得菜单和权限。
+ * 一个合作方可授予多个角色。
  */
 @Entity
-@Table(name = "sys_partner_menu", uniqueConstraints = {
-    @UniqueConstraint(name = "uk_partner_menu", columnNames = {"partner_id", "partner_type", "menu_id"})
+@Table(name = "sys_partner_role", uniqueConstraints = {
+    @UniqueConstraint(name = "uk_partner_role", columnNames = {"partner_id", "partner_type", "role_id"})
 })
 @Getter
 @Setter
 @FieldNameConstants
-public class PartnerMenu {
+public class PartnerRole {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -40,6 +40,6 @@ public class PartnerMenu {
     @Column(name = "partner_type", length = 20, nullable = false)
     private PartnerType partnerType;
 
-    @Column(name = "menu_id", nullable = false)
-    private Long menuId;
+    @Column(name = "role_id", nullable = false)
+    private Long roleId;
 }

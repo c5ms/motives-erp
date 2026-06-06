@@ -8,8 +8,8 @@ import lombok.Data;
 import java.util.List;
 
 @Data
-@Schema(description = "合作方菜单授权保存命令")
-public class PartnerMenuSaveCommand {
+@Schema(description = "合作方角色授权保存命令")
+public class PartnerRoleSaveCommand {
 
     @NotNull
     @Schema(description = "合作方ID")
@@ -19,6 +19,6 @@ public class PartnerMenuSaveCommand {
     @Schema(description = "合作方类型")
     private PartnerType partnerType;
 
-    @Schema(description = "菜单ID列表")
-    private List<Long> menuIds;
+    @Schema(description = "角色ID列表")
+    private List<Long> roleIds;
 }

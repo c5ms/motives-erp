@@ -44,7 +44,8 @@ public class SysFileService {
      * - 文件名不含非法字符（"..", "/", "\\"）
      * - 文件名长度不超过500字符
      *
-     * @param category      业务分类
+     * @param category      业务单据类型（如PurchaseOrder、MaterialReceipt）
+     * @param bizId         业务单据ID
      * @param name          文件名（如为空则使用originalName）
      * @param originalName  原始文件名
      * @param inputStream   文件流
@@ -54,6 +55,7 @@ public class SysFileService {
      */
     @Transactional(rollbackFor = Exception.class)
     public SysFileDto upload(String category,
+                              Long bizId,
                               String name,
                               String originalName,
                               InputStream inputStream,
@@ -73,7 +75,7 @@ public class SysFileService {
         var tmp = FileUtil.createTempFile();
         try {
             FileUtil.writeFromStream(inputStream, tmp);
-            var sysFile = fileManager.store(category, originalName, tmp);
+            var sysFile = fileManager.store(category, bizId, originalName, tmp);
             sysFile.setName(name);
             sysFile.setFileType(fileType);
             sysFile.setDisplayName(displayName);
@@ -159,6 +161,13 @@ public class SysFileService {
             return Collections.emptyList();
         }
         return sysFileRepository.findAllById(ids).stream()
+            .map(sysFileConverter::toDto)
+            .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<SysFileDto> listByBiz(String category, Long bizId) {
+        return fileManager.listByBiz(category, bizId).stream()
             .map(sysFileConverter::toDto)
             .toList();
     }

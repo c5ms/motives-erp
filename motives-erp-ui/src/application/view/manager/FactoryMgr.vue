@@ -235,89 +235,62 @@
                 </el-form>
               </el-tab-pane>
 
-              <el-tab-pane :disabled="!factoryEditor.data.id" label="账号管理" name="account">
-                <div v-loading="loadingAccount" class="space-y-1 pr-24">
+              <el-tab-pane :disabled="!factoryEditor.data.id" label="账号与授权" name="account">
+                <div class="pr-24 space-y-4">
                   <template v-if="!accountInfo">
-                    <el-divider content-position="left">开通协同账号</el-divider>
-                    <el-form ref="accountForm" label-width="8em" @submit.prevent>
-                      <el-form-item :rules="[{ required: true, message: '用户名必填' }]" label="用户名" prop="username">
-                        <el-input v-model="createUsername" clearable maxlength="50" placeholder="工厂登录用户名" />
-                      </el-form-item>
-                      <el-form-item label="密码">
-                        <el-input v-model="createPassword" clearable maxlength="50" placeholder="至少6位" show-password type="password" />
-                      </el-form-item>
-                      <el-form-item label="确认密码">
-                        <el-input v-model="confirmPassword" clearable maxlength="50" placeholder="与密码一致" show-password type="password" />
-                      </el-form-item>
-                      <el-form-item>
-                        <el-button :icon="Plus" :loading="savingAccount" type="primary" @click="createAccount">开通账号</el-button>
-                      </el-form-item>
-                    </el-form>
+                    <app-panel title="协同账号">
+                      <el-form ref="accountForm" @submit.prevent>
+                        <div class="flex gap-6 items-end">
+                          <el-form-item :rules="[{ required: true, message: '用户名必填' }]" label="用户名" label-width="6em" prop="username">
+                            <el-input v-model="createUsername" clearable maxlength="50" />
+                          </el-form-item>
+                          <el-form-item label="登录密码" label-width="6em">
+                            <el-input v-model="createPassword" clearable maxlength="50" show-password type="password" />
+                          </el-form-item>
+                          <el-form-item label="确认密码" label-width="6em">
+                            <el-input v-model="confirmPassword" clearable maxlength="50" show-password type="password" />
+                          </el-form-item>
+                        </div>
+                        <div class="flex justify-end">
+                          <el-button :icon="Plus" :loading="savingAccount" type="primary" @click="createAccount">开通账号</el-button>
+                        </div>
+                      </el-form>
+                    </app-panel>
                   </template>
                   <template v-else>
-                    <el-divider content-position="left">账号信息</el-divider>
-                    <div class="grid grid-cols-2">
-                      <el-form-item label="用户名">
-                        <el-input :model-value="accountInfo.username" disabled />
-                      </el-form-item>
-                      <el-form-item label="状态">
-                        <app-tag v-if="accountInfo.status === CollaboratorAccountStatus.ENABLED.name" type="success">启用</app-tag>
-                        <app-tag v-else type="danger">禁用</app-tag>
-                      </el-form-item>
-                    </div>
-                    <el-divider content-position="left">账号操作</el-divider>
-                    <div class="flex gap-2">
-                      <el-button v-if="accountInfo.status === CollaboratorAccountStatus.ENABLED.name" :icon="CircleClose" :loading="savingAccount" type="danger" @click="disableAccount">禁用账号</el-button>
-                      <el-button v-else :icon="CircleCheck" :loading="savingAccount" type="success" @click="enableAccount">启用账号</el-button>
-                    </div>
-                    <el-form-item class="mt-4" label="重置密码">
-                      <el-input v-model="resetPassword" clearable maxlength="50" placeholder="填写则重置密码" show-password type="password" style="width: 200px" />
-                      <el-button :disabled="!resetPassword || resetPassword.length < 6" :loading="savingAccount" class="ml-2" type="warning" @click="resetAccountPassword">重置</el-button>
-                    </el-form-item>
+                    <app-panel title="账号状态">
+                      <div class="space-y-3">
+                        <div class="flex gap-6">
+                          <el-form-item label="用户名" label-width="6em">
+                            <div class="leading-8">{{ accountInfo.username }}</div>
+                          </el-form-item>
+                          <el-form-item label="状态" label-width="6em">
+                            <app-tag v-if="accountInfo.status === CollaboratorAccountStatus.ENABLED.name" type="success">已启用</app-tag>
+                            <app-tag v-else type="danger">已停用</app-tag>
+                          </el-form-item>
+                          <el-button v-if="accountInfo.status === CollaboratorAccountStatus.ENABLED.name" :icon="CircleClose" :loading="savingAccount" type="danger" @click="disableAccount">停用</el-button>
+                          <el-button v-else :icon="CircleCheck" :loading="savingAccount" type="success" @click="enableAccount">启用</el-button>
+                        </div>
+                        <div class="flex gap-6 items-end">
+                          <el-form-item label="重置密码" label-width="6em">
+                            <el-input v-model="resetPassword" clearable maxlength="50" show-password type="password" style="width: 220px" />
+                          </el-form-item>
+                          <el-button :disabled="!resetPassword || resetPassword.length < 6" :loading="savingAccount" type="warning" @click="resetAccountPassword">重置</el-button>
+                        </div>
+                      </div>
+                    </app-panel>
+                    <app-panel title="角色授权">
+                      <el-checkbox-group v-model="authorizedRoleIds">
+                        <div class="flex flex-wrap gap-x-6 gap-y-2">
+                          <el-checkbox v-for="r in allRoles" :key="r.id" :value="r.id!">{{ r.name }}</el-checkbox>
+                        </div>
+                      </el-checkbox-group>
+                      <div class="flex justify-end mt-3">
+                        <el-button :icon="Check" :loading="savingRoles" type="primary" @click="savePartnerRoles">保存</el-button>
+                      </div>
+                    </app-panel>
                   </template>
                 </div>
-              </el-tab-pane>
-
-              <el-tab-pane :disabled="!factoryEditor.data.id" label="菜单授权" name="menus">
-                <div class="flex justify-end mb-2">
-                  <el-button :disabled="!factoryEditor.data.id" :icon="Check" :loading="savingMenus" type="primary" @click="savePartnerMenus">保存</el-button>
-                </div>
-                <el-table
-                  ref="menuTableRef"
-                  v-loading="loadingMenus || loadingMenuTree"
-                  :data="menuTree"
-                  :default-expand-all="true"
-                  :tree-props="{ children: 'children' }"
-                  border
-                  height="100%"
-                  row-key="id"
-                  show-overflow-tooltip
-                  @selection-change="handleMenuSelectionChange"
-                >
-                  <el-table-column type="selection" width="55" align="center" />
-                  <el-table-column label="菜单名称" min-width="150" prop="name" />
-                  <el-table-column label="类型" width="80" prop="type" align="center">
-                    <template #default="{ row }">
-                      <app-tag v-if="row.type === 'MENU' && !row.path" type="primary">目录</app-tag>
-                      <app-tag v-else-if="row.type === 'MENU'" type="success">菜单</app-tag>
-                      <app-tag v-else-if="row.type === 'BUTTON'" type="warning">按钮</app-tag>
-                      <span v-else>-</span>
-                    </template>
-                  </el-table-column>
-                  <el-table-column label="状态" width="70" prop="status" align="center">
-                    <template #default="{ row }">
-                      <app-tag v-if="row.status === 'ACTIVE'" type="success">启用</app-tag>
-                      <app-tag v-else-if="row.status === 'DISABLED'" type="danger">禁用</app-tag>
-                      <span v-else>-</span>
-                    </template>
-                  </el-table-column>
-                  <el-table-column label="路径" min-width="120" prop="path">
-                    <template #default="{ row }">{{ row.path || '-' }}</template>
-                  </el-table-column>
-                  <el-table-column label="权限标识" min-width="120" prop="perms">
-                    <template #default="{ row }">{{ row.perms || '-' }}</template>
-                  </el-table-column>
-                </el-table>
               </el-tab-pane>
             </el-tabs>
           </div>
@@ -330,7 +303,7 @@
 <script lang="ts" setup>
 import { onMounted, ref, useTemplateRef, watch } from 'vue';
 import { Check, CircleCheck, CircleClose, CopyDocument, Delete, Plus, RefreshLeft, Search } from '@element-plus/icons-vue';
-import type { FormInstance, TableInstance } from 'element-plus';
+import type { FormInstance } from 'element-plus';
 import AppPage from '@/framework/layout/AppPage.vue';
 import useDataEditor from '@/framework/util/useDataEditor.ts';
 import factoryApi from '@/application/api/factoryApi.ts';
@@ -344,6 +317,7 @@ import AppGridParam from '@/framework/component/AppGridParam.vue';
 import XEUtils from 'xe-utils/ctor';
 import AppEditorWindow from '@/framework/component/AppEditorWindow.vue';
 import AppEditorView from '@/framework/component/AppEditorView.vue';
+import AppPanel from '@/framework/component/AppPanel.vue';
 import AppTag from '@/framework/component/AppTag.vue';
 import useDataGridParams from '@/framework/util/useDataGridParams.ts';
 import FactoryService from '@/application/service/FactoryService.ts';
@@ -355,13 +329,12 @@ import PartnerType from '@/application/model/enums/PartnerType.ts';
 import CollaboratorAccountStatus from '@/application/model/enums/CollaboratorAccountStatus.ts';
 import collaboratorAccountApi from '@/application/api/collaboratorAccountApi.ts';
 import type { CollaboratorAccountDto } from '@/application/model/dto/CollaboratorAccountDto';
-import partnerMenuApi from '@/application/api/partnerMenuApi.ts';
-import menuApi from '@/application/api/menuApi.ts';
-import type { MenuDto } from '@/application/model/dto/MenuDto.ts';
+import partnerRoleApi from '@/application/api/partnerRoleApi.ts';
+import roleApi from '@/application/api/roleApi.ts';
+import type { RoleDto } from '@/application/model/dto/RoleDto.ts';
 
 const factoryForm = useTemplateRef<FormInstance>('factoryForm');
 const accountForm = useTemplateRef<FormInstance>('accountForm');
-const menuTableRef = useTemplateRef<TableInstance>('menuTableRef');
 const factoryEditor = useDataEditor<FactoryDto>();
 const factoryGrid = useDataGrid<FactoryDto>();
 const factoryGridParams = useDataGridParams<FactoryQuery>({});
@@ -381,12 +354,11 @@ const createPassword = ref('');
 const confirmPassword = ref('');
 const resetPassword = ref('');
 
-// 4. 菜单授权状态
-const menuTree = ref<MenuDto[]>([]);
-const authorizedMenuIds = ref<Set<number>>(new Set());
-const loadingMenuTree = ref(false);
-const loadingMenus = ref(false);
-const savingMenus = ref(false);
+// 4. 角色授权状态
+const allRoles = ref<RoleDto[]>([]);
+const authorizedRoleIds = ref<number[]>([]);
+const loadingRoles = ref(false);
+const savingRoles = ref(false);
 
 const queryFactory = async (reset: boolean = false) => {
   try {
@@ -631,62 +603,41 @@ const resetAccountPassword = async () => {
   }
 };
 
-// 6. 菜单授权逻辑
-const loadMenuTree = async () => {
-  loadingMenuTree.value = true;
+// 6. 角色授权逻辑
+const loadAllRoles = async () => {
+  loadingRoles.value = true;
   try {
-    menuTree.value = await menuApi.tree();
+    allRoles.value = await roleApi.list();
   } finally {
-    loadingMenuTree.value = false;
+    loadingRoles.value = false;
   }
 };
 
-const loadAuthorizedMenus = async (factoryId: number) => {
-  loadingMenus.value = true;
+const loadAuthorizedRoles = async (factoryId: number) => {
   try {
-    const ids = await partnerMenuApi.getByPartner(factoryId, PartnerType.FACTORY.name);
-    authorizedMenuIds.value = new Set(ids ?? []);
-    // 勾选已授权的菜单
-    menuTableRef.value?.clearSelection();
-    const selectRows = findMenuRows(menuTree.value, authorizedMenuIds.value);
-    selectRows.forEach(row => menuTableRef.value?.toggleRowSelection(row, true));
-  } finally {
-    loadingMenus.value = false;
+    const ids = await partnerRoleApi.getByPartner(factoryId, PartnerType.FACTORY.name);
+    authorizedRoleIds.value = ids ?? [];
+  } catch {
+    authorizedRoleIds.value = [];
   }
 };
 
-const findMenuRows = (tree: MenuDto[], ids: Set<number>): MenuDto[] => {
-  const result: MenuDto[] = [];
-  const walk = (nodes: MenuDto[]) => {
-    nodes.forEach(node => {
-      if (node.id && ids.has(node.id)) result.push(node);
-      if (node.children) walk(node.children);
-    });
-  };
-  walk(tree);
-  return result;
-};
-
-const handleMenuSelectionChange = (selection: MenuDto[]) => {
-  authorizedMenuIds.value = new Set(selection.map(s => s.id!).filter(Boolean));
-};
-
-const savePartnerMenus = async () => {
+const savePartnerRoles = async () => {
   if (!factoryEditor.data.id) return;
   try {
-    savingMenus.value = true;
-    await partnerMenuApi.save(factoryEditor.data.id!, PartnerType.FACTORY.name, [...authorizedMenuIds.value]);
-    Notifier.messageSuccess('菜单授权已保存');
+    savingRoles.value = true;
+    await partnerRoleApi.save(factoryEditor.data.id!, PartnerType.FACTORY.name, authorizedRoleIds.value);
+    Notifier.messageSuccess('角色授权已保存');
   } finally {
-    savingMenus.value = false;
+    savingRoles.value = false;
   }
 };
 
-// 切换到菜单授权 Tab 时加载数据
-watch(activeTab, (tab) => {
-  if (tab === 'menus' && factoryEditor.data.id) {
-    loadMenuTree();
-    loadAuthorizedMenus(factoryEditor.data.id!);
+// 切换到账号与授权 Tab 时加载数据
+watch(activeTab, async (tab) => {
+  if (tab === 'account' && factoryEditor.data.id && accountInfo.value) {
+    await loadAllRoles();
+    await loadAuthorizedRoles(factoryEditor.data.id!);
   }
 });
 

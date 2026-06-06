@@ -4,6 +4,8 @@ import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.application.converter.MaterialBatchConverter;
 import com.motiveschina.erp.application.converter.MaterialReceiptConverter;
 import com.motiveschina.erp.application.converter.MaterialRequestConverter;
+import com.motiveschina.erp.application.common.SystemConstants;
+import com.motiveschina.erp.application.infra.FileManager;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.manager.ProductionManager;
 import com.motiveschina.erp.application.manager.MaterialCalculator;
@@ -31,6 +33,7 @@ import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import jakarta.persistence.criteria.JoinType;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
@@ -40,14 +43,17 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.io.IOException;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class MaterialReceiptService {
 
+    private final FileManager fileManager;
     private final PurchaseManager purchaseManager;
     private final MaterialCalculator materialCalculator;
     private final StockManager stockManager;
@@ -159,7 +165,14 @@ public class MaterialReceiptService {
             }
         }
 
-        // 2. 删除收料单
+        // 2. 清理附件（避免孤儿文件）
+        try {
+            fileManager.deleteByBiz(SystemConstants.FILE_CATEGORY_MATERIAL_RECEIPT, receipt.getId());
+        } catch (IOException e) {
+            log.warn("清理收料单附件失败: {}", receipt.getId(), e);
+        }
+
+        // 3. 删除收料单
         materialReceiptRepository.delete(receipt);
     }
 
@@ -171,6 +184,11 @@ public class MaterialReceiptService {
         AssertionUtils.must(receipt.getMaterialCategory() != null, "收料单必须指定物料类别");
         AssertionUtils.must(receipt.getItems() != null && !receipt.getItems().isEmpty(), "收料单必须有明细");
         AssertionUtils.must(receipt.getItems().stream().allMatch(item -> item.getExpectedQty() != null && item.getExpectedQty().compareTo(BigDecimal.ZERO) > 0), "预计数量必须大于 0");
+        
+        // 规则：提交前必须上传至少1个附件
+        var attachments = fileManager.listByBiz(SystemConstants.FILE_CATEGORY_MATERIAL_RECEIPT, receipt.getId());
+        AssertionUtils.must(!attachments.isEmpty(), "收料单必须上传附件才能提交");
+        
         for (var item : receipt.getItems()) {
             if (item.getPurchaseOrderEntry() != null && item.getPurchaseOrderEntry().isPrepareMaterial()) {
                 AssertionUtils.must(item.getReceiveFactory() != null, "备料物料必须指定收料工厂");

@@ -35,8 +35,11 @@ public class SysFileDto {
     @Schema(description = "扩展名")
     private String extension;
 
-    @Schema(description = "业务分类")
+    @Schema(description = "业务单据类型")
     private String category;
+
+    @Schema(description = "业务单据ID")
+    private Long bizId;
 
     @Schema(description = "内容类型")
     private String contentType;
