@@ -134,6 +134,14 @@ const getFeeAllocations = (bulkShipmentId: number) => {
   return feeAllocations.value.filter(a => a.bulkShipmentId === bulkShipmentId);
 };
 
+const refreshFeeAllocations = async () => {
+  await loadFeeAllocations();
+};
+
+defineExpose({
+  refreshFeeAllocations,
+});
+
 onMounted(async () => {
   await loadBulks();
   await loadFeeAllocations();
