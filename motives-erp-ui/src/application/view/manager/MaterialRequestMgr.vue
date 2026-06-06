@@ -174,6 +174,12 @@
               <span v-else class="text-gray-400">0</span>
             </template>
           </el-table-column>
+          <el-table-column label="余料数量" width="90" align="right">
+            <template #default="{ row }">
+              <span v-if="row.remainingQty" class="text-orange-600">{{ utils.formatter.number(row.remainingQty || 0, { digits: 2 }) }}</span>
+              <span v-else class="text-gray-400">0</span>
+            </template>
+          </el-table-column>
           <el-table-column label="料差数量" width="90" align="right">
             <template #default="{ row }">
               <span v-if="getMaterialDiff(row) > 0" class="text-green-500 font-semibold">+{{ utils.formatter.number(Math.abs(getMaterialDiff(row)), { digits: 2 }) }}</span>
