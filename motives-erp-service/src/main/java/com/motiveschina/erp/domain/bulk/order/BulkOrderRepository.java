@@ -43,10 +43,6 @@ public interface BulkOrderRepository extends DomainRepository<BulkOrder, Long> {
     @Query("SELECT s FROM BulkOrder s WHERE s.customer.id = :customerId AND s.status IN :statuses AND (:styleId IS NULL OR s.style.id = :styleId) AND s.bom IS NULL")
     List<BulkOrder> findAvailableOrdersForBom(@Param("customerId") Long customerId, @Param("styleId") Long styleId, @Param("statuses") List<BulkOrderStatus> statuses);
 
-    // 找可用于工艺书的有效订单
-    @Query("SELECT s FROM BulkOrder s WHERE s.customer.id = :customerId AND s.status IN :statuses AND (:styleId IS NULL OR s.style.id = :styleId) AND s.technicId IS NULL")
-    List<BulkOrder> findAvailableOrdersForTechnic(@Param("customerId") Long customerId, @Param("styleId") Long styleId, @Param("statuses") List<BulkOrderStatus> statuses);
-
     @Query("SELECT s FROM BulkOrder s WHERE s.bom.id = :bomId")
     List<BulkOrder> findByBulkBomId(@Param("bomId") Long bomId);
 
@@ -66,9 +62,6 @@ public interface BulkOrderRepository extends DomainRepository<BulkOrder, Long> {
     @Modifying
     @Query("UPDATE BulkOrder o SET o.vasBom = NULL WHERE o.id IN :orderIds")
     void unbindOrdersFromVasBom(@Param("orderIds") List<Long> orderIds);
-
-    @Query("SELECT s FROM BulkOrder s WHERE s.technicId = :technicId")
-    List<BulkOrder> findByBulkTechnicId(@Param("technicId") Long technicId);
 
     @Query("SELECT b FROM BulkOrder b WHERE b.style.id = :styleId ORDER BY b.createAt DESC LIMIT 1")
     Optional<BulkOrder> findFirstByStyleIdOrderByCreateAtDesc(@Param("styleId") Long styleId);

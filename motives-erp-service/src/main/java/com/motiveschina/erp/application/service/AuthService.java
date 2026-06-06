@@ -235,13 +235,13 @@ public class AuthService {
         var isAdmin = isAdmin(user);
 
         // 4. 加载用户权限
-        var permissions = loadPermissions(user.getId(), isAdmin);
+        var permissions = loadPermissions(user.getId(), dept.getId(), isAdmin);
 
         // 5. 加载用户采购岗位
         var purchasePositions = loadPurchasePositions(user.getId(), isAdmin);
 
         // 6. 加载用户菜单
-        var menuIds = loadUserMenuIds(user.getId(), isAdmin);
+        var menuIds = loadUserMenuIds(user.getId(), dept.getId(), isAdmin);
 
         // 7. 计算数据权限范围
         var dataScope = loadDataScope(dept);
@@ -282,24 +282,22 @@ public class AuthService {
      * <p>
      * 规则：管理员获得所有权限，普通用户按角色分配权限
      */
-    private Set<String> loadPermissions(Long userId, boolean isAdmin) {
-        var userRoles = userRoleRepository.findByUserId(userId);
+    private Set<String> loadPermissions(Long userId, Long deptId, boolean isAdmin) {
+        if (isAdmin) {
+            var allPrivileges = loadAllPrivileges();
+            allPrivileges.add("ROLE_admin");
+            log.info("Admin role and all privileges granted to user: {}", userId);
+            return allPrivileges;
+        }
+        var userRoles = userRoleRepository.findByUserIdAndDeptId(userId, deptId);
         if (userRoles.isEmpty()) {
             return new HashSet<>();
         }
 
         var roleIds = userRoles.stream().map(UserRole::getRoleId).toList();
-        var permissions = roleRepository.findAllById(roleIds).stream()
+        return roleRepository.findAllById(roleIds).stream()
             .flatMap(r -> (r.getPermissions() != null ? r.getPermissions() : java.util.List.<String>of()).stream())
             .collect(Collectors.toCollection(HashSet::new));
-
-        if (isAdmin) {
-            permissions.add("ROLE_admin");
-            permissions.addAll(loadAllPrivileges());
-            log.info("Admin role and all privileges granted to user: {}", userId);
-        }
-
-        return permissions;
     }
 
     /**
@@ -352,13 +350,13 @@ public class AuthService {
      * <p>
      * 规则：管理员获得所有菜单，普通用户按角色分配获得菜单
      */
-    private Set<Long> loadUserMenuIds(Long userId, boolean isAdmin) {
+    private Set<Long> loadUserMenuIds(Long userId, Long deptId, boolean isAdmin) {
         if (isAdmin) {
             return menuRepository.findAll().stream()
                 .map(Menu::getId)
                 .collect(Collectors.toSet());
         }
-        var roleIds = userRoleRepository.findByUserId(userId)
+        var roleIds = userRoleRepository.findByUserIdAndDeptId(userId, deptId)
             .stream().map(UserRole::getRoleId).toList();
         if (roleIds.isEmpty()) {
             return new HashSet<>();

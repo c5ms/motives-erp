@@ -40,6 +40,8 @@ public class SysFileController {
     @PostMapping("sysFile.upload")
     public SysFileDto upload(@Parameter(description = "业务分类") @RequestParam String category,
                               @Parameter(description = "名称") @RequestParam(required = false) String name,
+                              @Parameter(description = "文件类型") @RequestParam(required = false) String fileType,
+                              @Parameter(description = "显示名称") @RequestParam(required = false) String displayName,
                               @Parameter(description = "文件") @RequestParam("file") MultipartFile file) throws IOException {
         String originalName = file.getOriginalFilename();
         if (originalName == null) {
@@ -48,7 +50,7 @@ public class SysFileController {
         if (name == null) {
             name = originalName;
         }
-        return sysFileService.upload(category, name, originalName, file.getInputStream());
+        return sysFileService.upload(category, name, originalName, file.getInputStream(), fileType, displayName);
     }
 
     @Operation(summary = "根据ID获取")

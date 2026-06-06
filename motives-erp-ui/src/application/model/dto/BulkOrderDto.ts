@@ -4,7 +4,6 @@ import type { BulkBudgetItemDto } from '@/application/model/dto/BulkBudgetItemDt
 import type { BulkOrderItemDto } from '@/application/model/dto/BulkOrderItemDto.ts';
 import type { BulkOrderScheduleSummaryDto } from '@/application/model/dto/BulkOrderScheduleSummaryDto.ts';
 import type { BulkQuotationDto } from '@/application/model/dto/BulkQuotationDto.ts';
-import type { BulkTechnicDto } from '@/application/model/dto/BulkTechnicDto.ts';
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
 import type { ProductionScheduleVo } from '@/application/model/dto/ProductionScheduleVo.ts';
@@ -30,10 +29,9 @@ export interface BulkOrderDto {
   po?: string;
   poItem?: string;
   unitPrice?: number;
-  deliveryDate?: string;
-  customerRequestedFactoryDate?: string;
-  customerRequestedDepartureDate?: string;
-  customerRequestedArrivalDate?: string;
+  requiredFactoryDate?: string;
+  requiredDepartureDate?: string;
+  requiredArrivalDate?: string;
   deliveryAddress?: string;
   customerId?: number;
   customer?: Partial<CustomerDto>;
@@ -45,8 +43,6 @@ export interface BulkOrderDto {
   vasBom?: Partial<VasBomDto>;
   budget?: Partial<BulkBudgetDto>;
   budgetItem?: Partial<BulkBudgetItemDto>;
-  technicId?: number;
-  technic?: Partial<BulkTechnicDto>;
   currency?: string;
   sizes?: Array<string>;
   color?: string;

@@ -62,17 +62,14 @@
             <el-form-item :rules="[{ required: true, message: '来单日期必填' }]" label="来单日期" prop="orderDate">
               <el-date-picker v-model="bulkOrderDetail.data.orderDate" clearable format="YYYY-MM-DD" placeholder="选择日期" type="date" value-format="YYYY-MM-DD" />
             </el-form-item>
-            <el-form-item :rules="[{ required: true, message: '大货交期必填' }]" label="大货交期" prop="deliveryDate">
-              <el-date-picker v-model="bulkOrderDetail.data.deliveryDate" clearable format="YYYY-MM-DD" placeholder="选择日期" type="date" value-format="YYYY-MM-DD" />
+            <el-form-item :rules="[{ required: true, message: '要求出厂日必填' }]" label="要求出厂日" prop="requiredFactoryDate">
+              <el-date-picker v-model="bulkOrderDetail.data.requiredFactoryDate" clearable format="YYYY-MM-DD" placeholder="选择日期" type="date" value-format="YYYY-MM-DD" />
             </el-form-item>
-            <el-form-item label="客户要求出厂日" prop="customerRequestedFactoryDate">
-              <el-date-picker v-model="bulkOrderDetail.data.customerRequestedFactoryDate" clearable format="YYYY-MM-DD" placeholder="选择日期" type="date" value-format="YYYY-MM-DD" />
+            <el-form-item label="要求离港日" prop="requiredDepartureDate">
+              <el-date-picker v-model="bulkOrderDetail.data.requiredDepartureDate" clearable format="YYYY-MM-DD" placeholder="选择日期" type="date" value-format="YYYY-MM-DD" />
             </el-form-item>
-            <el-form-item label="客户要求离港日" prop="customerRequestedDepartureDate">
-              <el-date-picker v-model="bulkOrderDetail.data.customerRequestedDepartureDate" clearable format="YYYY-MM-DD" placeholder="选择日期" type="date" value-format="YYYY-MM-DD" />
-            </el-form-item>
-            <el-form-item label="客户要求到港日" prop="customerRequestedArrivalDate">
-              <el-date-picker v-model="bulkOrderDetail.data.customerRequestedArrivalDate" clearable format="YYYY-MM-DD" placeholder="选择日期" type="date" value-format="YYYY-MM-DD" />
+            <el-form-item label="要求到港日" prop="requiredArrivalDate">
+              <el-date-picker v-model="bulkOrderDetail.data.requiredArrivalDate" clearable format="YYYY-MM-DD" placeholder="选择日期" type="date" value-format="YYYY-MM-DD" />
             </el-form-item>
             <el-form-item :rules="[{ required: true, message: '成衣单价必填' }]" label="成衣单价" prop="unitPrice">
               <el-input v-model="bulkOrderDetail.data.unitPrice" :controls="false" :min="0" :precision="2" :step="1" align="left" placeholder="单价" type="number" />

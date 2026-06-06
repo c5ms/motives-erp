@@ -11,6 +11,8 @@ import com.motiveschina.erp.domain.sys.user.Dept;
 import com.motiveschina.erp.domain.sys.user.DeptRepository;
 import com.motiveschina.erp.domain.sys.user.UserDept;
 import com.motiveschina.erp.domain.sys.user.UserDeptRepository;
+import com.motiveschina.erp.domain.sys.user.UserRole;
+import com.motiveschina.erp.domain.sys.user.UserRoleRepository;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import com.motiveschina.erp.framework.core.Specifications;
 import lombok.RequiredArgsConstructor;
@@ -32,6 +34,7 @@ public class DeptService {
     private final DeptConverter deptConverter;
     private final UserDeptRepository userDeptRepository;
     private final UserRepository userRepository;
+    private final UserRoleRepository userRoleRepository;
 
     @Transactional(rollbackFor = Exception.class)
     public DeptDto save(DeptDto dto) {
@@ -137,6 +140,32 @@ public class DeptService {
         deptRepository.require(deptId);
         userRepository.require(userId);
         userDeptRepository.deleteByDeptIdAndUserId(deptId, userId);
+        // 规则：移除用户时同步清除该用户在该部门的角色授权
+        userRoleRepository.deleteByUserIdAndDeptId(userId, deptId);
+    }
+
+    // 规则：设置在部门中的角色
+    @Transactional(rollbackFor = Exception.class)
+    public void setUserRoles(Long deptId, Long userId, List<Long> roleIds) {
+        deptRepository.require(deptId);
+        userRepository.require(userId);
+        AssertionUtils.must(userDeptRepository.existsByDeptIdAndUserId(deptId, userId), "用户不在该部门中");
+        userRoleRepository.deleteByUserIdAndDeptId(userId, deptId);
+        for (Long roleId : roleIds) {
+            UserRole userRole = new UserRole();
+            userRole.setUserId(userId);
+            userRole.setDeptId(deptId);
+            userRole.setRoleId(roleId);
+            userRoleRepository.save(userRole);
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public List<Long> getUserRoles(Long deptId, Long userId) {
+        return userRoleRepository.findByUserIdAndDeptId(userId, deptId)
+            .stream()
+            .map(UserRole::getRoleId)
+            .toList();
     }
 
     private DeptUserDto toDeptUserDto(User user) {

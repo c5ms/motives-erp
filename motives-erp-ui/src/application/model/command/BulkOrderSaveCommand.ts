@@ -6,10 +6,9 @@ export interface BulkOrderSaveCommand {
   po?: string;
   poItem?: string;
   unitPrice?: number;
-  deliveryDate?: string;
-  customerRequestedFactoryDate?: string;
-  customerRequestedDepartureDate?: string;
-  customerRequestedArrivalDate?: string;
+  requiredFactoryDate?: string;
+  requiredDepartureDate?: string;
+  requiredArrivalDate?: string;
   deliveryAddress?: string;
   customerId?: number;
   quotationId?: number;

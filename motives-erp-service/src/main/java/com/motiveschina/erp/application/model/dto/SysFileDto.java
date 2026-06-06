@@ -47,4 +47,10 @@ public class SysFileDto {
     @Schema(description = "原始文件名")
     private String originalName;
 
+    @Schema(description = "文件类型")
+    private String fileType;
+
+    @Schema(description = "显示名称")
+    private String displayName;
+
 }

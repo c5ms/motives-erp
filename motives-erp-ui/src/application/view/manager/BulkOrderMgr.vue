@@ -78,10 +78,9 @@
           <!--            <bulk-technic-link v-if="row.technic?.id && row.technic?.no" :id="row.technic.id" :display="row.technic.no"/>-->
           <!--          </el-table-column>-->
           <el-table-column label="来单日期" prop="orderDate" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
-          <el-table-column label="下单交期" prop="deliveryDate" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
-          <el-table-column label="客户要求出厂日" prop="customerRequestedFactoryDate" width="110" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
-          <el-table-column label="客户要求离港日" prop="customerRequestedDepartureDate" width="110" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
-          <el-table-column label="客户要求到港日" prop="customerRequestedArrivalDate" width="110" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
+          <el-table-column label="要求出厂日" prop="requiredFactoryDate" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
+          <el-table-column label="要求离港日" prop="requiredDepartureDate" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
+          <el-table-column label="要求到港日" prop="requiredArrivalDate" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
           <el-table-column label="排产状态" width="100" v-slot="{ row }">
             <app-dict-render v-if="row.productionSchedule?.status" :dictionary="SysDictionary.ProductionScheduleStatus" :value="row.productionSchedule.status" />
             <span v-else class="text-gray-400">未排产</span>
@@ -135,17 +134,14 @@
           <el-form-item :rules="[{ required: true, message: '订单日期必填' }]" label="来单日期" prop="orderDate">
             <el-date-picker v-model="bulkOrderCreator.data.orderDate" :format="SystemConsts.format_date" :value-format="SystemConsts.format_date" clearable placeholder="选择日期" type="date" />
           </el-form-item>
-          <el-form-item :rules="[{ required: true, message: '大货交期必填' }]" label="大货交期" prop="deliveryDate">
-            <el-date-picker v-model="bulkOrderCreator.data.deliveryDate" :format="SystemConsts.format_date" :value-format="SystemConsts.format_date" clearable placeholder="选择日期" type="date" />
+          <el-form-item :rules="[{ required: true, message: '要求出厂日必填' }]" label="要求出厂日" prop="requiredFactoryDate">
+            <el-date-picker v-model="bulkOrderCreator.data.requiredFactoryDate" :format="SystemConsts.format_date" :value-format="SystemConsts.format_date" clearable placeholder="选择日期" type="date" />
           </el-form-item>
-          <el-form-item label="客户要求出厂日" prop="customerRequestedFactoryDate">
-            <el-date-picker v-model="bulkOrderCreator.data.customerRequestedFactoryDate" :format="SystemConsts.format_date" :value-format="SystemConsts.format_date" clearable placeholder="选择日期" type="date" />
+          <el-form-item label="要求离港日" prop="requiredDepartureDate">
+            <el-date-picker v-model="bulkOrderCreator.data.requiredDepartureDate" :format="SystemConsts.format_date" :value-format="SystemConsts.format_date" clearable placeholder="选择日期" type="date" />
           </el-form-item>
-          <el-form-item label="客户要求离港日" prop="customerRequestedDepartureDate">
-            <el-date-picker v-model="bulkOrderCreator.data.customerRequestedDepartureDate" :format="SystemConsts.format_date" :value-format="SystemConsts.format_date" clearable placeholder="选择日期" type="date" />
-          </el-form-item>
-          <el-form-item label="客户要求到港日" prop="customerRequestedArrivalDate">
-            <el-date-picker v-model="bulkOrderCreator.data.customerRequestedArrivalDate" :format="SystemConsts.format_date" :value-format="SystemConsts.format_date" clearable placeholder="选择日期" type="date" />
+          <el-form-item label="要求到港日" prop="requiredArrivalDate">
+            <el-date-picker v-model="bulkOrderCreator.data.requiredArrivalDate" :format="SystemConsts.format_date" :value-format="SystemConsts.format_date" clearable placeholder="选择日期" type="date" />
           </el-form-item>
           <el-form-item :rules="[{ required: true, message: '客户订单号必填' }]" label="客户订单号" prop="po">
             <el-input v-model.trim="bulkOrderCreator.data.po" clearable maxlength="50" placeholder="请输入客户订单号" />
@@ -210,7 +206,6 @@ import bizDictionary from '@/application/dictionary/BizDictionary.ts';
 import { useOpenById } from '@/framework/util/useOpenById.ts';
 import BulkOrderEdit from '@/application/view/domain/bulk/BulkOrderEdit.vue';
 import BulkBudgetLink from '@/application/view/support/link/BulkBudgetLink.vue';
-import BulkTechnicLink from '@/application/view/support/link/BulkTechnicLink.vue';
 import { get } from '@vueuse/core';
 import BulkOrderStatus from '@/application/model/enums/BulkOrderStatus.ts';
 import { SystemConsts } from '@/application/common/SystemConsts';
@@ -238,10 +233,10 @@ const bulkOrderGridParams = useDataGridParams<BulkOrderQuery>({});
 const { id, backToList, openById, onBackToList } = useOpenById();
 const router = useRouter();
 
-// 规则：工厂交期晚于客户交期视为延迟
+// 规则：工厂交期晚于要求出厂日视为延迟
 const isDelayed = (row: BulkOrderDto) => {
-  if (!row.productionSchedule?.deliveryDate || !row.deliveryDate) return false;
-  return row.productionSchedule.deliveryDate > row.deliveryDate;
+  if (!row.productionSchedule?.deliveryDate || !row.requiredFactoryDate) return false;
+  return row.productionSchedule.deliveryDate > row.requiredFactoryDate;
 };
 
 const queryBulkOrder = async (reset: boolean = false) => {

@@ -55,7 +55,6 @@ import MaterialBatchStatus from '@/application/model/enums/MaterialBatchStatus.t
 import MaterialRegisterOrderStatus from '@/application/model/enums/MaterialRegisterOrderStatus.ts';
 import MaterialNature from '@/application/model/enums/MaterialNature.ts';
 import BulkBudgetStatus from '@/application/model/enums/BulkBudgetStatus.ts';
-import BulkTechnicStatus from '@/application/model/enums/BulkTechnicStatus.ts';
 import TransportType from '@/application/model/enums/TransportType.ts';
 import ProductionMaterialReturnStatus from '@/application/model/enums/ProductionMaterialReturnStatus.ts';
 import WarehouseType from '@/application/model/enums/WarehouseType.ts';
@@ -189,7 +188,6 @@ export default {
   MaterialBatchStatus: Dictionary.fromObject(MaterialBatchStatus),
   MaterialRegisterOrderStatus: Dictionary.fromObject(MaterialRegisterOrderStatus),
   BulkBudgetStatus: Dictionary.fromObject(BulkBudgetStatus),
-  BulkTechnicStatus: Dictionary.fromObject(BulkTechnicStatus),
   TransportType: Dictionary.fromObject(TransportType),
   ProductionMaterialReturnStatus: Dictionary.fromObject(ProductionMaterialReturnStatus),
   WarehouseType: Dictionary.fromObject(WarehouseType),

@@ -70,21 +70,17 @@ public class BulkOrder extends AbstractDomainRoot {
     @Column(name = "unit_price", precision = DomainConstants.DECIMAL_PRECISION, scale = DomainConstants.DECIMAL_SCALE)
     private BigDecimal unitPrice;
 
-    // 大货交期日期
-    @Column(name = "delivery_date")
-    private LocalDate deliveryDate;
+    // 要求出厂日
+    @Column(name = "required_factory_date")
+    private LocalDate requiredFactoryDate;
 
-    // 客户要求出厂日
-    @Column(name = "customer_requested_factory_date")
-    private LocalDate customerRequestedFactoryDate;
+    // 要求离港日
+    @Column(name = "required_departure_date")
+    private LocalDate requiredDepartureDate;
 
-    // 客户要求离港日
-    @Column(name = "customer_requested_departure_date")
-    private LocalDate customerRequestedDepartureDate;
-
-    // 客户要求到港日
-    @Column(name = "customer_requested_arrival_date")
-    private LocalDate customerRequestedArrivalDate;
+    // 要求到港日
+    @Column(name = "required_arrival_date")
+    private LocalDate requiredArrivalDate;
 
     // 交货地址
     @Column(name = "delivery_address")
@@ -133,10 +129,6 @@ public class BulkOrder extends AbstractDomainRoot {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "vas_bom_id")
     private VasBom vasBom;
-
-    // 工艺书ID
-    @Column(name = "technic_id")
-    private Long technicId;
 
     // 币种 (人民币、美元等)
     @Column(name = "currency", length = 20)

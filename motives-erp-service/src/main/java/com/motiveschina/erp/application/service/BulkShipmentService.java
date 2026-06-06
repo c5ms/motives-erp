@@ -75,6 +75,7 @@ public class BulkShipmentService {
         shipment.setPacking(dto.getPacking());
         shipment.setRemark(dto.getRemark());
         shipment.setShippingUnitPrice(dto.getShippingUnitPrice());
+        shipment.setTariffRate(dto.getTariffRate());
         shipment.setHsCode(dto.getHsCode());
 
 
@@ -240,8 +241,9 @@ public class BulkShipmentService {
         shipment.setPacking(command.getPacking());
         shipment.setBrand(command.getBrand());
         shipment.setInlandOrigin(command.getInlandOrigin());
-        shipment.setHsCode(command.getHsCode());
-        shipment.setRemark(command.getRemark());
+          shipment.setHsCode(command.getHsCode());
+          shipment.setTariffRate(command.getTariffRate());
+          shipment.setRemark(command.getRemark());
         bulkShipmentRepository.save(shipment);
         return bulkShipmentConverter.toDto(shipment);
     }

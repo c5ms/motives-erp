@@ -1,4 +1,4 @@
-package com.motiveschina.erp.application.common;
+package com.motiveschina.erp.application.service.support;
 
 import cn.afterturn.easypoi.excel.export.styler.ExcelExportStylerDefaultImpl;
 import org.apache.poi.ss.usermodel.*;
@@ -13,15 +13,15 @@ public class SinosureExportStyleHandler extends ExcelExportStylerDefaultImpl {
     public CellStyle getHeaderStyle(short color) {
         CellStyle style = workbook.createCellStyle();
         Font font = workbook.createFont();
-        
+
         font.setBold(true);
         font.setFontHeightInPoints((short) 11);
         font.setColor(IndexedColors.BLACK.getIndex());
-        
+
         style.setFont(font);
         style.setAlignment(HorizontalAlignment.CENTER);
         style.setVerticalAlignment(VerticalAlignment.CENTER);
-        
+
         style.setBorderTop(BorderStyle.THIN);
         style.setBorderBottom(BorderStyle.THIN);
         style.setBorderLeft(BorderStyle.THIN);
@@ -30,7 +30,7 @@ public class SinosureExportStyleHandler extends ExcelExportStylerDefaultImpl {
         style.setBottomBorderColor(IndexedColors.BLACK.getIndex());
         style.setLeftBorderColor(IndexedColors.BLACK.getIndex());
         style.setRightBorderColor(IndexedColors.BLACK.getIndex());
-        
+
         return style;
     }
 
@@ -38,16 +38,16 @@ public class SinosureExportStyleHandler extends ExcelExportStylerDefaultImpl {
     public CellStyle getTitleStyle(short color) {
         CellStyle style = workbook.createCellStyle();
         Font font = workbook.createFont();
-        
+
         font.setBold(true);
         font.setFontHeightInPoints((short) 11);
         font.setColor(IndexedColors.BLACK.getIndex());
-        
+
         style.setFont(font);
         style.setAlignment(HorizontalAlignment.CENTER);
         style.setVerticalAlignment(VerticalAlignment.CENTER);
         style.setWrapText(true);
-        
+
         style.setBorderTop(BorderStyle.THIN);
         style.setBorderBottom(BorderStyle.THIN);
         style.setBorderLeft(BorderStyle.THIN);
@@ -56,7 +56,7 @@ public class SinosureExportStyleHandler extends ExcelExportStylerDefaultImpl {
         style.setBottomBorderColor(IndexedColors.BLACK.getIndex());
         style.setLeftBorderColor(IndexedColors.BLACK.getIndex());
         style.setRightBorderColor(IndexedColors.BLACK.getIndex());
-        
+
         return style;
     }
 }

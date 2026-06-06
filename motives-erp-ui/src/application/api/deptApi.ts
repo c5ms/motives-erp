@@ -40,6 +40,15 @@ const deptApi = {
   removeUser(deptId: number, userId: number) {
     return client.post(`dept.removeUser?deptId=${deptId}&userId=${userId}`);
   },
+
+  setUserRoles(deptId: number, userId: number, roleIds: number[]) {
+    const idsParam = roleIds.map(id => `roleIds=${id}`).join('&');
+    return client.post(`dept.setUserRoles?deptId=${deptId}&userId=${userId}&${idsParam}`);
+  },
+
+  getUserRoles(deptId: number, userId: number) {
+    return client.get<number[]>(`dept.getUserRoles?deptId=${deptId}&userId=${userId}`);
+  },
 };
 
 export default deptApi;

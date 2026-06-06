@@ -42,7 +42,6 @@ public class ProductionContractGenerator {
     private final ProductionScheduleRepository productionScheduleRepository;
     private final DictionaryReader dictionaryReader;
     private final BulkOrderRepository bulkOrderRepository;
-    private final BulkBomRepository bulkBomRepository;
 
     @Transactional(rollbackFor = Exception.class)
     public SysFile generateContract(ProductionContract contract) throws IOException {

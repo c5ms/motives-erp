@@ -10,4 +10,6 @@ export interface SysFileDto {
   contentType?: string;
   hash?: string;
   originalName?: string;
+  fileType?: string;
+  displayName?: string;
 }

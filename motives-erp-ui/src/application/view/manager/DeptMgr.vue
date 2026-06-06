@@ -100,8 +100,17 @@
                   <app-tag v-else type="danger">禁用</app-tag>
                 </template>
               </el-table-column>
-              <el-table-column label="操作" align="center" width="80">
+              <el-table-column label="角色" min-width="150">
                 <template #default="{ row }">
+                  <template v-if="userRoleMap[row.id!]?.length">
+                    <app-tag v-for="rid in userRoleMap[row.id!]" :key="rid" plain class="mr-1">{{ roleNameMap[rid] || rid }}</app-tag>
+                  </template>
+                  <span v-else class="text-gray-400">未授权</span>
+                </template>
+              </el-table-column>
+              <el-table-column label="操作" align="center" width="130">
+                <template #default="{ row }">
+                  <el-button type="primary" link @click="openRoleDialog(row)">设置角色</el-button>
                   <el-button :loading="row.removing" type="danger" link @click="handleRemoveUser(row)">移除</el-button>
                 </template>
               </el-table-column>
@@ -155,6 +164,28 @@
         <el-button @click="showAddUserDialog = false">取消</el-button>
       </template>
     </el-dialog>
+
+    <el-dialog v-model="roleDialogVisible" append-to-body title="设置用户角色" width="500px" @open="loadRoleList">
+      <el-form label-width="6em">
+        <el-form-item label="用户">
+          <el-input :model-value="roleDialogUserName" disabled />
+        </el-form-item>
+        <el-form-item label="部门">
+          <el-input :model-value="selectedDept?.name" disabled />
+        </el-form-item>
+      </el-form>
+      <el-checkbox-group v-model="roleDialogChecked" class="ml-16">
+        <div v-for="role in roleList" :key="role.id" class="mb-2">
+          <el-checkbox :value="role.id">{{ role.name }}</el-checkbox>
+        </div>
+      </el-checkbox-group>
+      <el-empty v-if="!roleList.length" description="暂无可用角色" />
+
+      <template #footer>
+        <el-button :loading="savingRoles" type="primary" @click="saveUserRoles">保存</el-button>
+        <el-button @click="roleDialogVisible = false">取消</el-button>
+      </template>
+    </el-dialog>
   </app-page>
 </template>
 
@@ -169,8 +200,10 @@ import AppDictSelect from '@/framework/component/AppDictSelect.vue';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import useDataGrid from '@/framework/util/useDataGrid.ts';
 import deptApi from '@/application/api/deptApi.ts';
+import roleApi from '@/application/api/roleApi.ts';
 import type { DeptDto } from '@/application/model/dto/DeptDto.ts';
 import type { DeptUserDto } from '@/application/model/dto/DeptUserDto.ts';
+import type { RoleDto } from '@/application/model/dto/RoleDto.ts';
 import DingDeptSelect from '@/application/view/support/select/DingDeptSelect.vue';
 import type { DingDeptDto } from '@/application/model/dto/DingDeptDto.ts';
 import Notifier from '@/framework/util/Notifier.ts';
@@ -198,6 +231,15 @@ const availableUsers = ref<DeptUserDto[]>([]);
 const selectedUsers = ref<DeptUserDto[]>([]);
 const addingUsers = ref(false);
 const availableUserTableRef = useTemplateRef<TableInstance>('availableUserTableRef');
+
+const roleDialogVisible = ref(false);
+const roleDialogUserId = ref<number | null>(null);
+const roleDialogUserName = ref('');
+const roleDialogChecked = ref<number[]>([]);
+const roleList = ref<RoleDto[]>([]);
+const roleNameMap = ref<Record<number, string>>({});
+const userRoleMap = ref<Record<number, number[]>>({});
+const savingRoles = ref(false);
 
 const queryDepts = async () => {
   try {
@@ -238,9 +280,21 @@ const loadDeptUsers = async (deptId: number) => {
   try {
     loadingUsers.value = true;
     deptUsers.value = await deptApi.listUsers(deptId);
+    await loadDeptUserRoles(deptId);
   } finally {
     loadingUsers.value = false;
   }
+};
+
+const loadDeptUserRoles = async (deptId: number) => {
+  const map: Record<number, number[]> = {};
+  for (const user of deptUsers.value) {
+    if (user.id) {
+      const roleIds = await deptApi.getUserRoles(deptId, user.id);
+      map[user.id] = roleIds ?? [];
+    }
+  }
+  userRoleMap.value = map;
 };
 
 const handleCreate = () => {
@@ -376,6 +430,34 @@ const handleRemoveUser = async (row: DeptUserDto & { removing?: boolean }) => {
     Notifier.messageError((e as Error).message);
   } finally {
     row.removing = false;
+  }
+};
+
+const loadRoleList = async () => {
+  const roles = await roleApi.list();
+  roleList.value = roles;
+  roleNameMap.value = roles.reduce((acc, r) => { if (r.id) acc[r.id] = r.name ?? ''; return acc; }, {} as Record<number, string>);
+};
+
+const openRoleDialog = async (user: DeptUserDto) => {
+  if (!selectedDept.value?.id || !user.id) return;
+  roleDialogUserId.value = user.id;
+  roleDialogUserName.value = user.name ?? '';
+  const roleIds = await deptApi.getUserRoles(selectedDept.value.id, user.id);
+  roleDialogChecked.value = roleIds ?? [];
+  roleDialogVisible.value = true;
+};
+
+const saveUserRoles = async () => {
+  if (!selectedDept.value?.id || !roleDialogUserId.value) return;
+  try {
+    savingRoles.value = true;
+    await deptApi.setUserRoles(selectedDept.value.id, roleDialogUserId.value, roleDialogChecked.value);
+    Notifier.messageSuccess('角色授权已保存');
+    roleDialogVisible.value = false;
+    await loadDeptUserRoles(selectedDept.value.id);
+  } finally {
+    savingRoles.value = false;
   }
 };
 

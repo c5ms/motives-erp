@@ -31,7 +31,6 @@
           <el-descriptions-item label="成衣颜色">{{ bulkOrderDetail.data.color || '-' }}</el-descriptions-item>
           <el-descriptions-item label="大货件数">{{ bulkOrderDetail.data.totalOrderQuantity ?? '-' }}</el-descriptions-item>
           <el-descriptions-item label="来单日期">{{ bulkOrderDetail.data.orderDate || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="大货交期">{{ bulkOrderDetail.data.deliveryDate || '-' }}</el-descriptions-item>
           <el-descriptions-item label="成衣尺码">
             <div v-if="bulkOrderDetail.data.sizes?.length" class="flex flex-wrap gap-1">
               <app-tag v-for="(size, index) in bulkOrderDetail.data.sizes" :key="index">{{ size }}</app-tag>
@@ -76,10 +75,6 @@
           </el-descriptions-item>
           <el-descriptions-item label="预算单">
             <bulk-budget-link v-if="bulkOrderDetail.data.budget?.id && bulkOrderDetail.data.budget?.no" :id="bulkOrderDetail.data.budget.id" :no="bulkOrderDetail.data.budget.no" />
-            <span v-else>-</span>
-          </el-descriptions-item>
-          <el-descriptions-item label="工艺书">
-            <bulk-technic-link v-if="bulkOrderDetail.data.technic?.id && bulkOrderDetail.data.technic?.no" :id="bulkOrderDetail.data.technic.id" :no="bulkOrderDetail.data.technic.no" />
             <span v-else>-</span>
           </el-descriptions-item>
         </el-descriptions>
@@ -156,7 +151,6 @@ import { SystemConsts } from '@/application/common/SystemConsts';
 import AppWindow from '@/framework/component/AppWindow.vue';
 import BulkBomLink from '@/application/view/support/link/BulkBomLink.vue';
 import BulkBudgetLink from '@/application/view/support/link/BulkBudgetLink.vue';
-import BulkTechnicLink from '@/application/view/support/link/BulkTechnicLink.vue';
 
 const props = defineProps<{
   no?: string;

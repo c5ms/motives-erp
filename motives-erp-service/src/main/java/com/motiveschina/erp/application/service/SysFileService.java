@@ -48,13 +48,17 @@ public class SysFileService {
      * @param name          文件名（如为空则使用originalName）
      * @param originalName  原始文件名
      * @param inputStream   文件流
+     * @param fileType      文件类型（列表级文件管理时使用）
+     * @param displayName   显示名称（用户自定义）
      * @return 文件DTO
      */
     @Transactional(rollbackFor = Exception.class)
     public SysFileDto upload(String category,
                               String name,
                               String originalName,
-                              InputStream inputStream) throws IOException {
+                              InputStream inputStream,
+                              String fileType,
+                              String displayName) throws IOException {
         if (StringUtils.isBlank(name)) {
             name = originalName;
         }
@@ -71,6 +75,8 @@ public class SysFileService {
             FileUtil.writeFromStream(inputStream, tmp);
             var sysFile = fileManager.store(category, originalName, tmp);
             sysFile.setName(name);
+            sysFile.setFileType(fileType);
+            sysFile.setDisplayName(displayName);
             sysFileRepository.save(sysFile);
             return sysFileConverter.toDto(sysFile);
         } finally {

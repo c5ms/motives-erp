@@ -13,14 +13,22 @@ const sysFileApi = {
     return client.get<SysFileDto>(`sysFile.getById?id=${id}`);
   },
 
-  upload(directory: string | undefined, file: File, name?: string): HttpProgress<SysFileDto> {
+  upload(directory: string | undefined, file: File, name?: string, fileType?: string, displayName?: string): HttpProgress<SysFileDto> {
     const formData = new FormData();
     formData.append('file', file);
     if (directory) {
-      formData.append('directory', directory);
+      formData.append('category', directory);
+    } else {
+      formData.append('category', 'DEFAULT');
     }
     if (name) {
       formData.append('name', name);
+    }
+    if (fileType) {
+      formData.append('fileType', fileType);
+    }
+    if (displayName) {
+      formData.append('displayName', displayName);
     }
     return client.upload('sysFile.upload', formData);
   },

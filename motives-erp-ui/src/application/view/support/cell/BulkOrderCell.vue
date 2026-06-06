@@ -12,7 +12,7 @@
       </div>
       <div class="text-xs">
         <span class="text-gray-400">交期：</span>
-        <span class="text-black">{{ props.bulkOrder?.deliveryDate ? utils.formatter.date(props.bulkOrder.deliveryDate, SystemConsts.format_date) : '' }}</span>
+        <span class="text-black">{{ props.bulkOrder?.requiredFactoryDate ? utils.formatter.date(props.bulkOrder.requiredFactoryDate, SystemConsts.format_date) : '' }}</span>
       </div>
       <div class="text-xs">
         <span class="text-gray-400">颜色：</span>

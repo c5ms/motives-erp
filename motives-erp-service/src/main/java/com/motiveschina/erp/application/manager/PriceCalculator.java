@@ -13,17 +13,13 @@ import com.motiveschina.erp.domain.sys.exchange.ExchangeRateList;
 import com.motiveschina.erp.domain.sys.exchange.ExchangeRateProvider;
 import com.motiveschina.erp.domain.sys.profit.ProfitRate;
 import com.motiveschina.erp.domain.sys.profit.ProfitRateRepository;
-import com.motiveschina.erp.domain.sys.tariff.TariffRateList;
-import com.motiveschina.erp.domain.sys.tariff.TariffRateProvider;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import com.motiveschina.erp.framework.utils.AmountUtil;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.LocalDate;
 import java.util.*;
 
 /**
@@ -40,7 +36,7 @@ import java.util.*;
  *   <li>公式：报关单价（美元） = 成本单价（原币） ÷ 汇率 ÷ 成本率</li>
  *   <li>公式：成本单价（美元）= 物料成本（美元）+ 加工费（美元）</li>
  *   <li>公式：物料成本（美元/件）= Σ(单价去税 × 单耗 ÷ 转换率 ÷ 汇率)</li>
- *   <li>公式：关税税率 = Σ(tariffRate.rate)</li>
+ *   <li>公式：关税税率 = 用户输入</li>
  *   <li>公式：关税税金 = 清关单价 × 出运数量 × 关税税率</li>
  *   <li>规则：开票单价优先，合同单价兜底</li>
  *   <li>规则：物料出运必须关联采购合同；合同税率为空或零时不去税</li>
@@ -50,10 +46,9 @@ import java.util.*;
  *
  * <h3>方法结构</h3>
  * <ul>
- *   <li>recalculateAllPricesForExportOrder：唯一公共入口，获取利润率+关税税率表+汇率列表，下发到 private 方法</li>
+ *   <li>recalculateAllPricesForExportOrder：唯一公共入口，获取利润率+汇率列表，下发到 private 方法</li>
  *   <li>findExchangeRate：获取汇率列表（物料币种 + 加工费币种）</li>
  *   <li>findProfitRate：获取利润率配置（只依赖 ExportOrder）</li>
- *   <li>findTariffRateList：获取关税税率表（只依赖 ExportOrder）</li>
  *   <li>calculateBulkShipmentAllPrices：计算大货出货单所有价格（接收已获取的数据）</li>
  *   <li>calculateMaterialShipmentAllPrices：计算物料出运所有价格（接收已获取的数据+汇率列表）</li>
  * </ul>
@@ -71,7 +66,6 @@ public class PriceCalculator {
 
     private final ProfitRateRepository profitRateRepository;
     private final PurchaseScheduleRepository purchaseScheduleRepository;
-    private final TariffRateProvider tariffRateProvider;
     private final ExchangeRateProvider exchangeRateProvider;
 
     /**
@@ -79,7 +73,7 @@ public class PriceCalculator {
      * <p>
      * 场景：ExportOrder 保存、添加出货单、手动触发重算
      * <br>
-     * 业务含义：获取利润率+关税税率表+汇率列表，遍历所有出货单计算完整价格
+     * 业务含义：获取利润率+汇率列表，遍历所有出货单计算完整价格
      * </p>
      */
     public void recalculateAllPricesForExportOrder(ExportOrder order, List<BulkShipment> bulkShipments, List<MaterialShipment> materialShipments) {
@@ -94,17 +88,14 @@ public class PriceCalculator {
         // 2. 获取利润率（只查询一次）
         var profitRate = findProfitRate(order);
 
-        // 3. 获取关税税率表（只查询一次）
-        var taxRateList = findTariffRateList(order);
-
-        // 4. 遍历大货出货单，计算完整价格
+        // 3. 遍历大货出货单，计算完整价格
         for (var shipment : bulkShipments) {
-            calculateBulkShipmentAllPrices(shipment, profitRate, taxRateList, exchangeRateList);
+            calculateBulkShipmentAllPrices(shipment, profitRate, exchangeRateList);
         }
 
-        // 5. 遍历物料出运，计算完整价格
+        // 4. 遍历物料出运，计算完整价格
         for (var shipment : materialShipments) {
-            calculateMaterialShipmentAllPrices(shipment, profitRate, taxRateList, exchangeRateList);
+            calculateMaterialShipmentAllPrices(shipment, profitRate, exchangeRateList);
         }
     }
 
@@ -173,20 +164,6 @@ public class PriceCalculator {
     }
 
     /**
-     * 查找关税税率表
-     * <p>
-     * 公式：根据出口日期和目的港查找关税税率
-     * <br>
-     * 规则：目的港为空时返回 null
-     * </p>
-     */
-    private TariffRateList findTariffRateList(ExportOrder order) {
-        if (order == null || StringUtils.isBlank(order.getDestinationCountry())) return null;
-        var businessDate = order.getExportDate() != null ? order.getExportDate() : LocalDate.now();
-        return tariffRateProvider.get(businessDate, order.getDestinationCountry());
-    }
-
-    /**
      * 计算大货出货单的所有价格
      * <p>
      * 业务含义：计算成本单价、清关单价、报关单价、关税税率、关税税金
@@ -196,7 +173,6 @@ public class PriceCalculator {
      */
     private void calculateBulkShipmentAllPrices(BulkShipment shipment,
                                                 ProfitRate profitRate,
-                                                TariffRateList taxRateList,
                                                 ExchangeRateList exchangeRateList) {
 
         AssertionUtils.mustNotNull(shipment, "出货单不能为空");
@@ -231,13 +207,13 @@ public class PriceCalculator {
             }
         }
 
-        // 3. 使用关税税率表计算关税
-        if (taxRateList != null && NumberUtil.isGreater(shipment.getClearanceUnitPrice(), BigDecimal.ZERO)
+        // 3. 使用用户输入的税率计算关税税金
+        // 规则：税率由用户输入，不为空且有清关单价和出运数量时计算税金
+        if (shipment.getTariffRate() != null && NumberUtil.isGreater(shipment.getClearanceUnitPrice(), BigDecimal.ZERO)
             && shipment.getShipQuantity() != null && shipment.getShipQuantity() > 0) {
-            shipment.setTariffRate(taxRateList.getTotalRate());
-            // 公式：税金 = 清关单价 × 出运数量 × 总税率
+            // 公式：税金 = 清关单价 × 出运数量 × 税率
             var amount = shipment.getClearanceUnitPrice().multiply(BigDecimal.valueOf(shipment.getShipQuantity()));
-            shipment.setTariffAmount(taxRateList.calculateTaxAmount(amount));
+            shipment.setTariffAmount(amount.multiply(shipment.getTariffRate()).setScale(DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP));
         }
     }
 
@@ -249,7 +225,7 @@ public class PriceCalculator {
      * 规则：使用传入的利润率、关税税率表、汇率列表计算
      * </p>
      */
-    private void calculateMaterialShipmentAllPrices(MaterialShipment shipment, ProfitRate profitRate, TariffRateList taxRateList, ExchangeRateList exchangeRateList) {
+    private void calculateMaterialShipmentAllPrices(MaterialShipment shipment, ProfitRate profitRate, ExchangeRateList exchangeRateList) {
         AssertionUtils.mustNotNull(shipment, "物料出运不能为空");
 
         // 1. 计算成本单价（原币）
@@ -295,10 +271,7 @@ public class PriceCalculator {
             shipment.setCostRate(costRate);
         }
 
-        // 4. 使用关税税率表计算关税（物料出运只设置税率，不计算税金）
-        if (taxRateList != null) {
-            shipment.setTariffRate(taxRateList.getTotalRate());
-        }
+        // 4. 物料出运不设置税率，税率由用户手动输入
     }
 
     /**

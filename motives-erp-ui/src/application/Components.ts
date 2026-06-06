@@ -76,7 +76,6 @@ export default {
   'StyleMgr': () => import("@/application/view/manager/StyleMgr.vue"),
   'SupplierMgr': () => import("@/application/view/manager/SupplierMgr.vue"),
   'SysFileMgr': () => import("@/application/view/manager/SysFileMgr.vue"),
-  'TariffRateMgr': () => import("@/application/view/manager/TariffRateMgr.vue"),
   'ThirdCompanyMgr': () => import("@/application/view/manager/ThirdCompanyMgr.vue"),
   'VasBomMgr': () => import("@/application/view/manager/VasBomMgr.vue"),
   'WarehouseMgr': () => import("@/application/view/manager/WarehouseMgr.vue"),

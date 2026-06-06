@@ -67,4 +67,12 @@ public class SysFile extends AbstractDomainRoot {
     @Column(name = "original_name", length = 500)
     private String originalName;
 
+    @Schema(description = "文件类型（列表级文件管理时使用，如报关单、发票等）")
+    @Column(name = "file_type", length = 50)
+    private String fileType;
+
+    @Schema(description = "显示名称（用户自定义，便于识别）")
+    @Column(name = "display_name", length = 500)
+    private String displayName;
+
 }

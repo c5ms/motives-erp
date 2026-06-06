@@ -17,4 +17,5 @@ public class UpdateBulkShipmentCommand {
     private String inlandOrigin;
     private String hsCode;
     private String remark;
+    private BigDecimal tariffRate;
 }

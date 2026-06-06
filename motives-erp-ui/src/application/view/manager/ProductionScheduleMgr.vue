@@ -49,9 +49,9 @@
               {{ row.bulkOrder?.po }}{{ row.bulkOrder?.poItem ? '-' + row.bulkOrder.poItem : '' }}
             </template>
           </el-table-column>
-          <el-table-column label="客户交期" width="100">
+          <el-table-column label="要求出厂日" width="100">
             <template #default="{ row }">
-              {{ row.bulkOrder?.deliveryDate ? utils.formatter.date(row.bulkOrder.deliveryDate, SystemConsts.format_date) : '-' }}
+              {{ row.bulkOrder?.requiredFactoryDate ? utils.formatter.date(row.bulkOrder.requiredFactoryDate, SystemConsts.format_date) : '-' }}
             </template>
           </el-table-column>
           <el-table-column label="工厂交期" width="120">
@@ -172,8 +172,8 @@ import AppTag from '@/framework/component/AppTag.vue';
 const formatScheduleMoney = (amount: number, currency?: string) => utils.formatter.money(amount, { currency: currency || 'CNY', digits: 2 });
 
 const isDelayed = (row: ProductionScheduleDto) => {
-  if (!row.deliveryDate || !row.bulkOrder?.deliveryDate) return false;
-  return row.deliveryDate > row.bulkOrder.deliveryDate;
+  if (!row.deliveryDate || !row.bulkOrder?.requiredFactoryDate) return false;
+  return row.deliveryDate > row.bulkOrder.requiredFactoryDate;
 };
 
 const router = useRouter();

@@ -35,7 +35,7 @@
               <el-icon v-else-if="row.status === 'error'" class="text-red-500">
                 <Close />
               </el-icon>
-              <span>{{ row.name }}</span>
+              <span>{{ displayFileName(row) }}</span>
             </div>
           </template>
         </el-table-column>
@@ -57,7 +57,7 @@
           <template #default="{ row }">
             <el-button-group>
               <el-button :disabled="row.status !== 'success' || !row.fileId" :icon="View" size="small" @click="handlePreview(row)">预览</el-button>
-              <el-button v-if="editable" :icon="Delete" size="small" type="danger" @click="handleRemove(row)">删除</el-button>
+              <el-button v-if="canDeleteFile" :icon="Delete" size="small" type="danger" @click="handleRemove(row)">删除</el-button>
             </el-button-group>
           </template>
         </el-table-column>
@@ -97,6 +97,8 @@ interface FileItem {
   size?: number;
   file?: File;
   fileId?: number;
+  fileType?: string;
+  displayName?: string;
   status: 'pending' | 'uploading' | 'success' | 'error';
   progress?: number;
   errorMessage?: string;
@@ -110,6 +112,8 @@ interface Props {
   accept?: string;
   maxSize?: number;
   editable?: boolean;
+  canDelete?: boolean;
+  fileTypeOptions?: string[];
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -118,6 +122,8 @@ const props = withDefaults(defineProps<Props>(), {
   accept: undefined,
   maxSize: 0,
   editable: true,
+  canDelete: undefined,
+  fileTypeOptions: undefined,
 });
 
 const emits = defineEmits<{
@@ -136,6 +142,26 @@ const previewUrl = ref<string>('');
 const tableData = computed(() => {
   return [...pendingFiles.value, ...Array.from(uploadedFiles.value.values())];
 });
+
+const canDeleteFile = computed(() => {
+  if (props.canDelete !== undefined) {
+    return props.canDelete;
+  }
+  return props.editable;
+});
+
+const displayFileName = (row: FileItem): string => {
+  if (row.displayName) {
+    return row.displayName;
+  }
+  if (row.sysFile?.displayName) {
+    return row.sysFile.displayName;
+  }
+  if (row.sysFile?.originalName) {
+    return row.sysFile.originalName;
+  }
+  return row.name;
+};
 
 const loadUploadedFiles = async () => {
   if (!props.fileIds || props.fileIds.length === 0) {
@@ -262,7 +288,7 @@ const handleUploadAll = async () => {
       fileItem.progress = 0;
 
       const result = await sysFileApi
-        .upload(props.directory || undefined, fileItem.file, fileItem.name)
+        .upload(props.directory || undefined, fileItem.file, fileItem.name, fileItem.fileType, fileItem.displayName)
         .onProgress(percent => {
           fileItem.progress = percent;
         })

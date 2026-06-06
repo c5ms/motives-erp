@@ -83,4 +83,19 @@ public class DeptController {
                           @Parameter(description = "用户ID") @RequestParam Long userId) {
         deptService.removeUser(deptId, userId);
     }
+
+    @Operation(summary = "设置在部门的角色")
+    @PostMapping("dept.setUserRoles")
+    public void setUserRoles(@Parameter(description = "部门ID") @RequestParam Long deptId,
+                              @Parameter(description = "用户ID") @RequestParam Long userId,
+                              @Parameter(description = "角色ID列表") @RequestParam List<Long> roleIds) {
+        deptService.setUserRoles(deptId, userId, roleIds);
+    }
+
+    @Operation(summary = "获取用户在部门的角色")
+    @GetMapping("dept.getUserRoles")
+    public List<Long> getUserRoles(@Parameter(description = "部门ID") @RequestParam Long deptId,
+                                   @Parameter(description = "用户ID") @RequestParam Long userId) {
+        return deptService.getUserRoles(deptId, userId);
+    }
 }

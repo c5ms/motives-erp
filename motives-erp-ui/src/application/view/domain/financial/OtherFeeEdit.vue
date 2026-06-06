@@ -121,7 +121,7 @@
           </div>
           <div>
             <span class="text-gray-500">交期：</span>
-            <b class="text-gray-700">{{ bulkOrder.deliveryDate || '-' }}</b>
+            <b class="text-gray-700">{{ bulkOrder.requiredFactoryDate || '-' }}</b>
           </div>
           <div>
             <span class="text-gray-500">下单数量：</span>

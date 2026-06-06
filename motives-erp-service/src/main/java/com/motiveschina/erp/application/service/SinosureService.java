@@ -3,7 +3,7 @@ package com.motiveschina.erp.application.service;
 import cn.afterturn.easypoi.excel.ExcelExportUtil;
 import cn.afterturn.easypoi.excel.entity.ExportParams;
 import cn.hutool.core.collection.CollectionUtil;
-import com.motiveschina.erp.application.common.SinosureExportStyleHandler;
+import com.motiveschina.erp.application.service.support.SinosureExportStyleHandler;
 import com.motiveschina.erp.application.converter.SinosureConverter;
 import com.motiveschina.erp.application.converter.SinosureBulkShipmentConverter;
 import com.motiveschina.erp.application.infra.ServiceUtils;
@@ -14,7 +14,6 @@ import com.motiveschina.erp.application.model.dto.SinosureBulkShipmentDto;
 import com.motiveschina.erp.application.model.query.SinosureQuery;
 import com.motiveschina.erp.application.model.vo.SinosureBulkShipmentExportVo;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
-import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
 import com.motiveschina.erp.domain.shipment.sinosure.Sinosure;
 import com.motiveschina.erp.domain.shipment.sinosure.SinosureRepository;
@@ -193,7 +192,7 @@ public class SinosureService {
         exportParams.setStyle(SinosureExportStyleHandler.class);
 
         Workbook workbook = ExcelExportUtil.exportExcel(exportParams, SinosureBulkShipmentExportVo.class, exportList);
-        
+
         // 给所有单元格添加边框
         for (int i = 0; i < workbook.getNumberOfSheets(); i++) {
             Sheet sheet = workbook.getSheetAt(i);

@@ -47,8 +47,8 @@
               <el-descriptions-item label="客户订单号">{{ scheduleDetail.data?.bulkOrder?.po || '-' }}{{ scheduleDetail.data?.bulkOrder?.poItem ? '-' + scheduleDetail.data.bulkOrder.poItem : '' }}</el-descriptions-item>
               <el-descriptions-item label="客户">{{ scheduleDetail.data?.customer?.shortName || '-' }}</el-descriptions-item>
               <el-descriptions-item label="订单数量">{{ utils.formatter.number(scheduleDetail.data?.bulkOrder?.totalOrderQuantity || 0) }} 件</el-descriptions-item>
-              <el-descriptions-item label="订单交期">
-                {{ scheduleDetail.data?.bulkOrder?.deliveryDate ? utils.formatter.date(scheduleDetail.data.bulkOrder.deliveryDate, SystemConsts.format_date) : '-' }}
+              <el-descriptions-item label="要求出厂日">
+                {{ scheduleDetail.data?.bulkOrder?.requiredFactoryDate ? utils.formatter.date(scheduleDetail.data.bulkOrder.requiredFactoryDate, SystemConsts.format_date) : '-' }}
               </el-descriptions-item>
 
               <el-descriptions-item label="加工厂">{{ scheduleDetail.data?.factory?.shortName || '-' }}</el-descriptions-item>
@@ -91,7 +91,7 @@
                 <el-descriptions-item label="客户">{{ scheduleDetail.data?.customer?.shortName || '-' }}</el-descriptions-item>
                 <el-descriptions-item label="订单数量">{{ utils.formatter.number(scheduleDetail.data?.bulkOrder?.totalOrderQuantity || 0) }} 件</el-descriptions-item>
                 <el-descriptions-item label="订单交期">
-                  {{ scheduleDetail.data?.bulkOrder?.deliveryDate ? utils.formatter.date(scheduleDetail.data.bulkOrder.deliveryDate, SystemConsts.format_date) : '-' }}
+                  {{ scheduleDetail.data?.bulkOrder?.requiredFactoryDate ? utils.formatter.date(scheduleDetail.data.bulkOrder.requiredFactoryDate, SystemConsts.format_date) : '-' }}
                 </el-descriptions-item>
                 <el-descriptions-item label="合同状态">
                   <app-dict-render :dictionary="SysDictionary.ProductionContractStatus" :value="scheduleDetail.data?.contract?.status" />
@@ -337,7 +337,7 @@
               <span class="font-medium">{{ utils.formatter.number(scheduleDetail.data?.bulkOrder?.totalOrderQuantity || 0) }} 件</span>
             </el-descriptions-item>
             <el-descriptions-item label="订单交期">
-              <span class="font-medium">{{ scheduleDetail.data?.bulkOrder?.deliveryDate ? utils.formatter.date(scheduleDetail.data.bulkOrder.deliveryDate, SystemConsts.format_date) : '-' }}</span>
+              <span class="font-medium">{{ scheduleDetail.data?.bulkOrder?.requiredFactoryDate ? utils.formatter.date(scheduleDetail.data.bulkOrder.requiredFactoryDate, SystemConsts.format_date) : '-' }}</span>
             </el-descriptions-item>
           </el-descriptions>
 

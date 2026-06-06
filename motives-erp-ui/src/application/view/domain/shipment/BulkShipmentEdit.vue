@@ -61,13 +61,8 @@
             <app-dict-render v-if="detail.data?.bulkOrder?.paymentMethod" :dictionary="BizDictionary.PaymentMethod" :value="detail.data.bulkOrder.paymentMethod" />
             <span v-else>-</span>
           </el-descriptions-item>
-          <el-descriptions-item label="大货交期">
-            <span :class="deliveryDateClass">{{ bulkOrder?.deliveryDate ? utils.formatter.date(bulkOrder.deliveryDate, SystemConsts.format_date) : '-' }}</span>
-            <span v-if="daysToDelivery !== null && daysToDelivery < 0" class="text-xs text-red-500 ml-1">已逾期{{ Math.abs(daysToDelivery) }}天</span>
-            <span v-else-if="isNearDelivery" class="text-xs text-orange-500 ml-1">剩余{{ daysToDelivery }}天</span>
-          </el-descriptions-item>
-          <el-descriptions-item label="要求出厂日">{{ bulkOrder?.customerRequestedFactoryDate ? utils.formatter.date(bulkOrder.customerRequestedFactoryDate, SystemConsts.format_date) : '-' }}</el-descriptions-item>
-          <el-descriptions-item label="要求离港日">{{ bulkOrder?.customerRequestedDepartureDate ? utils.formatter.date(bulkOrder.customerRequestedDepartureDate, SystemConsts.format_date) : '-' }}</el-descriptions-item>
+          <el-descriptions-item label="要求出厂日">{{ bulkOrder?.requiredFactoryDate ? utils.formatter.date(bulkOrder.requiredFactoryDate, SystemConsts.format_date) : '-' }}</el-descriptions-item>
+          <el-descriptions-item label="要求离港日">{{ bulkOrder?.requiredDepartureDate ? utils.formatter.date(bulkOrder.requiredDepartureDate, SystemConsts.format_date) : '-' }}</el-descriptions-item>
           <el-descriptions-item label="交货地址">{{ bulkOrder?.deliveryAddress ?? '-' }}</el-descriptions-item>
           <el-descriptions-item label="接单工厂">{{ detail.data?.takingFactory?.shortName ?? '-' }}</el-descriptions-item>
           <el-descriptions-item label="生产工厂">{{ bulkOrder?.productionFactory?.shortName ?? '-' }}</el-descriptions-item>
@@ -119,6 +114,14 @@
 
             <el-form-item :rules="[{ required: true, message: '请输入出货价格' }]" label="出货价格" prop="shippingUnitPrice">
               <el-input type="number" v-model="detail.data!.shippingUnitPrice" :min="0" :precision="2" controls-position="right" :disabled="!detail.isEditing"/>
+            </el-form-item>
+            <el-form-item label="关税税率" prop="tariffRate">
+              <el-input-number v-model="detail.data!.tariffRate" :min="0" :max="1" :precision="4" :step="0.01" controls-position="right" :disabled="!detail.isEditing"/>
+              <span v-if="!detail.isEditing && detail.data?.tariffRate != null" class="ml-2">{{ (detail.data.tariffRate * 100).toFixed(2) }}%</span>
+              <span v-if="detail.isEditing" class="ml-2 text-xs text-gray-500">如 0.13 表示 13%</span>
+            </el-form-item>
+            <el-form-item label="关税税金">
+              <span class="text-primary font-semibold">{{ tariffAmountDisplay }}</span>
             </el-form-item>
             <el-form-item label="备注" prop="remark">
               <el-input v-model.trim="detail.data!.remark" clearable maxlength="1000" placeholder="备注信息" />
@@ -210,29 +213,12 @@ const totalShipQuantity = computed(() => {
   return items.reduce((sum: number, item: BulkShipmentItemDto) => sum + (item.shipQuantity ?? 0), 0);
 });
 
-const deliveryDate = computed(() => {
-  return bulkOrder.value?.deliveryDate;
-});
-
-const daysToDelivery = computed(() => {
-  if (!deliveryDate.value) return null;
-  const today = new Date();
-  const delivery = new Date(deliveryDate.value);
-  const diffTime = delivery.getTime() - today.getTime();
-  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-  return diffDays;
-});
-
-const isNearDelivery = computed(() => {
-  return daysToDelivery.value !== null && daysToDelivery.value > 0 && daysToDelivery.value <= 7;
-});
-
-const deliveryDateClass = computed(() => {
-  if (!deliveryDate.value) return '';
-  if (daysToDelivery.value === null) return '';
-  if (daysToDelivery.value < 0) return 'text-red-600 font-bold';
-  if (daysToDelivery.value <= 7) return 'text-orange-600 font-bold';
-  return '';
+const tariffAmountDisplay = computed(() => {
+  if (!detail.data?.clearanceUnitPrice || !detail.data?.tariffRate || !totalShipQuantity.value) {
+    return '-';
+  }
+  const amount = detail.data.clearanceUnitPrice * detail.data.tariffRate * totalShipQuantity.value;
+  return `${amount.toFixed(2)} USD`;
 });
 
 function canEdit(row: BulkShipmentDto | undefined) {

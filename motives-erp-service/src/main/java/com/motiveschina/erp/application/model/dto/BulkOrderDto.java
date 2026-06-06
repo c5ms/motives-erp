@@ -72,18 +72,14 @@ public class BulkOrderDto {
     @Schema(description = "成衣单价")
     private BigDecimal unitPrice;
 
+    @Schema(description = "要求出厂日")
+    private LocalDate requiredFactoryDate;
 
-    @Schema(description = "大货交期日期")
-    private LocalDate deliveryDate;
+    @Schema(description = "要求离港日")
+    private LocalDate requiredDepartureDate;
 
-    @Schema(description = "客户要求出厂日")
-    private LocalDate customerRequestedFactoryDate;
-
-    @Schema(description = "客户要求离港日")
-    private LocalDate customerRequestedDepartureDate;
-
-    @Schema(description = "客户要求到港日")
-    private LocalDate customerRequestedArrivalDate;
+    @Schema(description = "要求到港日")
+    private LocalDate requiredArrivalDate;
 
     @Schema(description = "交货地址")
     private String deliveryAddress;
@@ -124,15 +120,6 @@ public class BulkOrderDto {
 
     @Schema(description = "订单预算明细")
     private BulkBudgetItemVo budgetItem;
-
-
-    @Schema(description = "工艺书 ID")
-    private Long technicId;
-
-
-    @Schema(description = "大货工艺书信息")
-    private BulkTechnicVo technic;
-
 
     @Schema(description = "币种")
     private String currency;

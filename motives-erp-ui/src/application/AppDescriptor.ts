@@ -88,7 +88,6 @@ import GarmentInvoiceCounterpartMgr from "@/application/view/manager/GarmentInvo
 import ExchangeRateMgr from "@/application/view/manager/ExchangeRateMgr.vue";
 import ProfitRateMgr from "@/application/view/manager/ProfitRateMgr.vue";
 import PurchaseTestingFeeReport from "@/application/view/manager/PurchaseTestingFeeReport.vue";
-import TariffRateMgr from "@/application/view/manager/TariffRateMgr.vue";
 import PurchaseSampleApplicationMgr from "@/application/view/manager/PurchaseSampleApplicationMgr.vue";
 import MenuMgr from "@/application/view/manager/MenuMgr.vue";
 import FactoryLogin from "@/application/view/auth/FactoryLogin.vue";
@@ -126,7 +125,6 @@ export default createApplication({
         {label: "三方公司", name: SystemPages.ThirdCompanyMgr, component: ThirdCompanyMgr},
         {label: "往来账户", name: SystemPages.CompanyMgr, component: CompanyMgr},
         {label: "条款", name: SystemPages.ClauseMgr, component: ClauseMgr},
-        {label: "关税税率", name: SystemPages.TariffRateMgr, component: TariffRateMgr},
         {label: "汇率", name: SystemPages.ExchangeRateMgr, component: ExchangeRateMgr},
         {label: "利润率", name: SystemPages.ProfitRateMgr, component: ProfitRateMgr},
         {label: "业务字典", name: SystemPages.BizDictMgr, component: BizDictMgr},
