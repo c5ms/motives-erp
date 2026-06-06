@@ -65,6 +65,10 @@ public class ShipmentFeeAllocator {
         for (var shipmentOrder : shipmentOrders) {
             feeAllocationRepository.deleteByShipmentOrderId(shipmentOrder.getId());
 
+            // 1. 通过 ExportOrder 查询并分摊（完整路径）
+            List<Long> allocatedBulkIds = new ArrayList<>();
+            List<Long> allocatedMaterialIds = new ArrayList<>();
+            
             var exportOrders = exportOrderRepository.findByShipmentOrderId(shipmentOrder.getId());
             for (var exportOrder : exportOrders) {
                 List<BulkShipment> bulkShipments = bulkShipmentRepository.findByExportOrderId(exportOrder.getId());
@@ -72,10 +76,32 @@ public class ShipmentFeeAllocator {
 
                 if (!bulkShipments.isEmpty()) {
                     allocateForBulkShipments(shipmentOrder.getId(), fees, bulkShipments, method);
+                    allocatedBulkIds.addAll(bulkShipments.stream().map(BulkShipment::getId).toList());
                 }
                 if (!materialShipments.isEmpty()) {
                     allocateForMaterialShipments(shipmentOrder.getId(), fees, materialShipments, method);
+                    allocatedMaterialIds.addAll(materialShipments.stream().map(MaterialShipment::getId).toList());
                 }
+            }
+
+            // 2. 直接通过 ShipmentOrder 查询并分摊（直接路径）
+            // 过滤掉已分摊的，避免重复
+            List<BulkShipment> directBulkShipments = bulkShipmentRepository.findByShipmentOrderId(shipmentOrder.getId());
+            var unallocatedBulkShipments = directBulkShipments.stream()
+                .filter(b -> !allocatedBulkIds.contains(b.getId()))
+                .toList();
+            
+            if (!unallocatedBulkShipments.isEmpty()) {
+                allocateForBulkShipments(shipmentOrder.getId(), fees, unallocatedBulkShipments, method);
+            }
+
+            List<MaterialShipment> directMaterialShipments = materialShipmentRepository.findByShipmentOrderId(shipmentOrder.getId());
+            var unallocatedMaterialShipments = directMaterialShipments.stream()
+                .filter(m -> !allocatedMaterialIds.contains(m.getId()))
+                .toList();
+            
+            if (!unallocatedMaterialShipments.isEmpty()) {
+                allocateForMaterialShipments(shipmentOrder.getId(), fees, unallocatedMaterialShipments, method);
             }
         }
     }
@@ -213,6 +239,7 @@ public class ShipmentFeeAllocator {
     private void clearAllShippingCosts(ShipmentBooking booking) {
         var shipmentOrders = shipmentOrderRepository.findByBookingId(booking.getId());
         for (var shipmentOrder : shipmentOrders) {
+            // 1. 通过 ExportOrder 清理（完整路径）
             var exportOrders = exportOrderRepository.findByShipmentOrderId(shipmentOrder.getId());
             for (var exportOrder : exportOrders) {
                 var bulkShipments = bulkShipmentRepository.findByExportOrderId(exportOrder.getId());
@@ -229,6 +256,22 @@ public class ShipmentFeeAllocator {
                 }
                 materialShipmentRepository.saveAll(materialShipments);
             }
+
+            // 2. 直接通过 ShipmentOrder 清理（直接路径）
+            var directBulkShipments = bulkShipmentRepository.findByShipmentOrderId(shipmentOrder.getId());
+            for (var shipment : directBulkShipments) {
+                shipment.setShippingCost(BigDecimal.ZERO);
+                shipment.setShippingCostUsd(BigDecimal.ZERO);
+            }
+            bulkShipmentRepository.saveAll(directBulkShipments);
+
+            var directMaterialShipments = materialShipmentRepository.findByShipmentOrderId(shipmentOrder.getId());
+            for (var shipment : directMaterialShipments) {
+                shipment.setAllocatedShippingCost(BigDecimal.ZERO);
+                shipment.setAllocatedShippingCostUsd(BigDecimal.ZERO);
+            }
+            materialShipmentRepository.saveAll(directMaterialShipments);
+
             feeAllocationRepository.deleteByShipmentOrderId(shipmentOrder.getId());
         }
     }

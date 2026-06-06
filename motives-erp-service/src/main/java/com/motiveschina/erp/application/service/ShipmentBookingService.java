@@ -723,6 +723,7 @@ public class ShipmentBookingService {
         
         var shipmentOrders = shipmentOrderRepository.findByBookingId(bookingId);
         
+        // 1. 通过 ExportOrder 查询（完整路径）
         List<Long> exportOrderIds = new ArrayList<>();
         for (var order : shipmentOrders) {
             var exportOrders = exportOrderRepository.findByShipmentOrderId(order.getId());
@@ -733,6 +734,16 @@ public class ShipmentBookingService {
         for (var exportOrderId : exportOrderIds) {
             var bulkShipments = bulkShipmentRepository.findByExportOrderId(exportOrderId);
             bulkShipmentIds.addAll(bulkShipments.stream().map(BulkShipment::getId).toList());
+        }
+        
+        // 2. 直接通过 ShipmentOrder 查询（直接路径）
+        for (var shipmentOrder : shipmentOrders) {
+            var directBulkShipments = bulkShipmentRepository.findByShipmentOrderId(shipmentOrder.getId());
+            for (var bulk : directBulkShipments) {
+                if (!bulkShipmentIds.contains(bulk.getId())) {
+                    bulkShipmentIds.add(bulk.getId());
+                }
+            }
         }
         
         if (bulkShipmentIds.isEmpty()) {

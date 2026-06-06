@@ -163,7 +163,7 @@
 
       <shipment-booking-material-packing v-if="detail.data?.id && detail.data?.goodType === 'MATERIAL'" :booking-id="detail.data.id" :editable="canEditMaterialPacking" @updated="load" />
 
-      <shipment-booking-bulks v-if="detail.data?.id && detail.data?.goodType === 'BULK'" :booking-id="detail.data.id" :booking="detail.data" />
+      <shipment-booking-bulks v-if="detail.data?.id && detail.data?.goodType === 'BULK'" ref="bulksRef" :booking-id="detail.data.id" :booking="detail.data" />
 
       <shipment-booking-fees v-if="detail.data?.id" :booking="detail.data" @updated="load" />
 
@@ -214,6 +214,7 @@ const emit = defineEmits<{ deleted: [] }>();
 
 const formRef = useTemplateRef<FormInstance>('formRef');
 const printContentRef = ref<InstanceType<typeof ShipmentBookingPrintContent> | null>(null);
+const bulksRef = ref<InstanceType<typeof ShipmentBookingBulks> | null>(null);
 const arrangeWarehouseFormRef = useTemplateRef<FormInstance>('arrangeWarehouseFormRef');
 const detail = useDataDetail<ShipmentBookingDto>();
 const isDeleting = ref(false);
@@ -257,6 +258,11 @@ const load = async () => {
     detail.startLoading();
     const data = await shipmentBookingApi.getById(props.id);
     detail.load(data);
+    
+    // 刷新成衣走货计划的分摊明细
+    if (bulksRef.value) {
+      await bulksRef.value.refreshFeeAllocations();
+    }
   } finally {
     detail.finishLoading();
   }
