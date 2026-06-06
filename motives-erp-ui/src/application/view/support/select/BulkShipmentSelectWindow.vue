@@ -37,7 +37,7 @@
               </template>
             </el-table-column>
             <el-table-column label="客户" prop="customer.shortName" width="100" />
-            <el-table-column label="款号" prop="style.styleNo" width="100" />
+            <el-table-column label="大货款号" prop="style.bulkStyleNo" width="100" />
             <el-table-column label="走货日期" prop="shipDate" width="100" align="center" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
             <el-table-column label="走货数量" prop="shipQuantity" width="100" align="right" :formatter="appGridFormatter.number(0)" />
             <el-table-column label="最后走货" prop="isFinal" align="center" width="85" :formatter="appGridFormatter.onTrue('是', 'success')" />

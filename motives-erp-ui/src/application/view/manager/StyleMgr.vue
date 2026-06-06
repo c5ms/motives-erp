@@ -5,12 +5,17 @@
         <app-grid-param label="客户">
           <customer-select-v2 v-model="styleGridParams.query.customerId" clearable placeholder="全部" />
         </app-grid-param>
-        <app-grid-param label="款号">
-          <el-input v-model="styleGridParams.query.styleNo" clearable>
+        <app-grid-param label="大货款号">
+          <el-input v-model="styleGridParams.query.bulkStyleNo" clearable>
             <template #prepend>包含</template>
           </el-input>
         </app-grid-param>
-        <app-grid-param label="款式名称">
+        <app-grid-param label="开发款号">
+          <el-input v-model="styleGridParams.query.devStyleNo" clearable>
+            <template #prepend>包含</template>
+          </el-input>
+        </app-grid-param>
+        <app-grid-param label="款名">
           <el-input v-model="styleGridParams.query.styleName" clearable>
             <template #prepend>包含</template>
           </el-input>
@@ -43,7 +48,7 @@
         <div class="flex flex-wrap gap-2">
           <app-panel class="w-90" v-for="style in styleGrid.rows" :key="style.id" interactive @click="() => handleEditStyle(style)">
             <template #title>
-              <span class="truncate">{{ style.styleName || style.styleNo || '未命名款式' }}</span>
+              <span class="truncate">{{ style.styleName || style.bulkStyleNo || '未命名款式' }}</span>
             </template>
             <template #buttons>
               <el-button v-if="StyleService.canSubmit(style)" :icon="CircleCheck" circle type="success" @click.stop="() => handleSubmit(style)" />
@@ -59,8 +64,12 @@
                   <span class="font-medium text-gray-800 truncate">{{ style.customer?.shortName }}</span>
                 </div>
                 <div class="flex items-center gap-1">
-                  <span class="text-gray-500 w-18 shrink-0">款号：</span>
-                  <span class="font-medium text-gray-800 truncate">{{ style.styleNo || '-' }}</span>
+                  <span class="text-gray-500 w-18 shrink-0">大货款号：</span>
+                  <span class="font-medium text-gray-800 truncate">{{ style.bulkStyleNo || '-' }}</span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <span class="text-gray-500 w-18 shrink-0">开发款号：</span>
+                  <span class="font-medium text-gray-800 truncate">{{ style.devStyleNo || '-' }}</span>
                 </div>
                 <div class="flex items-center gap-1">
                   <span class="text-gray-500 w-18 shrink-0">季节/年份：</span>
@@ -111,8 +120,11 @@
               <el-form-item label="客户" prop="customerId">
                 <customer-select-v2 v-model="styleEditor.data.customerId" placeholder="请选择客户" />
               </el-form-item>
-              <el-form-item label="款号" prop="styleNo">
-                <el-input v-model.trim="styleEditor.data.styleNo" clearable maxlength="100" />
+              <el-form-item label="大货款号" prop="bulkStyleNo">
+                <el-input v-model.trim="styleEditor.data.bulkStyleNo" clearable maxlength="100" />
+              </el-form-item>
+              <el-form-item label="开发款号" prop="devStyleNo">
+                <el-input v-model.trim="styleEditor.data.devStyleNo" clearable maxlength="100" />
               </el-form-item>
               <el-form-item :rules="[{ required: true, message: '款式季节必填' }]" label="款式季节" prop="styleSeason">
                 <el-input v-model.trim="styleEditor.data.styleSeason" clearable maxlength="50" />
@@ -123,8 +135,14 @@
               <el-form-item :rules="[{ required: true, message: '款式分类必填' }]" label="款式分类" prop="styleCategory">
                 <app-dict-select v-model="styleEditor.data.styleCategory" :dictionary="SysDictionary.StyleCategory" placeholder="请选择款式分类" />
               </el-form-item>
-              <el-form-item :rules="[{ required: true, message: '款式名称必填' }]" label="款式名称" prop="styleName" >
+              <el-form-item :rules="[{ required: true, message: '款名必填' }]" label="款名" prop="styleName" >
                 <el-input v-model.trim="styleEditor.data.styleName" clearable maxlength="200" />
+              </el-form-item>
+              <el-form-item label="品名（中）" prop="productNameCn">
+                <el-input v-model.trim="styleEditor.data.productNameCn" clearable maxlength="200" />
+              </el-form-item>
+              <el-form-item label="品名（英）" prop="productNameEn">
+                <el-input v-model.trim="styleEditor.data.productNameEn" clearable maxlength="200" />
               </el-form-item>
               <el-form-item label="成衣单位" prop="garmentUnit">
                 <app-dict-select v-model="styleEditor.data.garmentUnit" :dictionary="bizDictionary.GarmentUnit" clearable placeholder="请选择成衣单位" />

@@ -75,7 +75,7 @@ const handleSelect = (row: SampleOrderDto) => {
   visible.value = false;
 };
 
-const fmtStyleDisplay = (row: SampleOrderDto) => row.style?.styleName ?? row.style?.styleNo ?? '';
+const fmtStyleDisplay = (row: SampleOrderDto) => row.style?.styleName ?? row.style?.bulkStyleNo ?? '';
 
 const handleClose = () => {
   visible.value = false;

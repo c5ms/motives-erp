@@ -9,8 +9,7 @@
           <el-descriptions-item label="供应商">{{ detail.data.supplier?.shortName || '-' }}</el-descriptions-item>
           <el-descriptions-item label="客户">{{ detail.data.customer?.shortName || '-' }}</el-descriptions-item>
           <el-descriptions-item label="加工厂">{{ detail.data.factory?.shortName || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="款号">{{ detail.data.style?.styleNo || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="款号">{{ detail.data.style?.styleNo || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="大货款号">{{ detail.data.style?.bulkStyleNo || '-' }}</el-descriptions-item>
           <el-descriptions-item label="款式名称">{{ detail.data.style?.styleName || '-' }}</el-descriptions-item>
           <el-descriptions-item label="季节">{{ detail.data.style?.styleSeason || '-' }}</el-descriptions-item>
           <el-descriptions-item label="年份">{{ detail.data.style?.styleYear || '-' }}</el-descriptions-item>

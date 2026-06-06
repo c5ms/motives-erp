@@ -34,7 +34,7 @@
         <template #default="{ row }">{{ row.customer?.shortName || '-' }}</template>
       </el-table-column>
       <el-table-column label="款式" min-width="100">
-        <template #default="{ row }">{{ row.style?.styleNo || '-' }}</template>
+        <template #default="{ row }">{{ row.style?.bulkStyleNo || '-' }}</template>
       </el-table-column>
       <el-table-column align="right" label="走货数量" prop="shipQuantity" width="80" />
       <el-table-column align="right" label="总价" width="100">

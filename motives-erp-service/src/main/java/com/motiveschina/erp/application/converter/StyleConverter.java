@@ -36,7 +36,7 @@ public class StyleConverter {
         var dto = new MissingDeclarationElementDto();
         dto.setType(GoodType.BULK);
         dto.setEntityId(style.getId());
-        dto.setEntityCode(style.getStyleNo());
+        dto.setEntityCode(style.getBulkStyleNo());
         dto.setEntityName(style.getStyleName());
         dto.setHsCode(style.getHsCode());
         dto.setGdsModelDesc(style.getGdsModelDesc());

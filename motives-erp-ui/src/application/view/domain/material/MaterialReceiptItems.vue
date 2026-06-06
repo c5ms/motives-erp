@@ -30,7 +30,7 @@
           {{ row.item.bulkOrder?.po || '-' }}干
         </template>
       </el-table-column>
-      <el-table-column label="款式编号" prop="item.style.styleNo" width="80" />
+      <el-table-column label="款式编号" prop="item.style.bulkStyleNo" width="80" />
       <el-table-column label="收料工厂" prop="item.receiveFactory.shortName" width="70" />
       <el-table-column label="采购需求" prop="item.materialRequest.demandQty" width="80" align="right" :formatter="appGridFormatter.number(2)" />
       <el-table-column label="预计数量" width="100" align="right" class-name="editable-column">

@@ -23,7 +23,7 @@
       </el-descriptions-item>
       <el-descriptions-item>
         <template #label><b>款号</b></template>
-        {{ bulkOrder?.style?.styleNo ?? '-' }}
+        {{ bulkOrder?.style?.bulkStyleNo ?? '-' }}
       </el-descriptions-item>
       <el-descriptions-item>
         <template #label><b>款名</b></template>

@@ -31,7 +31,7 @@
           <el-table-column label="库存类型" v-slot="{ row }" width="100">
             <app-dict-render :dictionary="SysDictionary.StockType" :value="row.stockType" />
           </el-table-column>
-          <el-table-column label="款号" prop="style.styleNo" width="120" show-overflow-tooltip />
+          <el-table-column label="大货款号" prop="style.bulkStyleNo" width="120" show-overflow-tooltip />
           <el-table-column label="客户" v-slot="{ row }" width="100" show-overflow-tooltip>
             {{ row.customer?.shortName ?? '-' }}
           </el-table-column>

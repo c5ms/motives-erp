@@ -23,6 +23,6 @@ public interface StyleRepository extends DomainRepository<Style, Long> {
     @Query("SELECT s FROM Style s WHERE s.id = :id")
     Optional<Style> findByIdWithStyleImageFile(@Param("id") Long id);
 
-    Optional<Style> findByCustomerIdAndStyleNoAndStyleSeasonAndStyleYear(Long customerId, String styleNo, String styleSeason, Integer styleYear);
+    Optional<Style> findByCustomerIdAndBulkStyleNoAndStyleSeasonAndStyleYear(Long customerId, String bulkStyleNo, String styleSeason, Integer styleYear);
 
 }

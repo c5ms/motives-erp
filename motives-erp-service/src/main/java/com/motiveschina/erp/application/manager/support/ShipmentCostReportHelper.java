@@ -167,7 +167,7 @@ public class ShipmentCostReportHelper {
         }
         if (shipment.getStyle() != null) {
             target.setStyleId(shipment.getStyle().getId());
-            target.setStyleNo(shipment.getStyle().getStyleNo());
+            target.setBulkStyleNo(shipment.getStyle().getBulkStyleNo());
         }
         var factoryName = getFactoryName(shipment);
         if (factoryName != null) target.setFactoryName(factoryName);
@@ -224,7 +224,7 @@ public class ShipmentCostReportHelper {
         void setCustomerId(Long customerId);
         void setCustomerShortName(String customerShortName);
         void setStyleId(Long styleId);
-        void setStyleNo(String styleNo);
+        void setBulkStyleNo(String bulkStyleNo);
         void setFactoryName(String factoryName);
         void setSettlementCompanyName(String settlementCompanyName);
         void setBudgetId(Long budgetId);

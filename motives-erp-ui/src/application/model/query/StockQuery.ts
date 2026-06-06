@@ -8,6 +8,6 @@ export interface StockQuery {
   status?: string;
   locked?: boolean;
   stockTypes?: Array<string>;
-  styleNoKeyword?: string;
+  bulkStyleNoKeyword?: string;
   customerId?: number;
 }

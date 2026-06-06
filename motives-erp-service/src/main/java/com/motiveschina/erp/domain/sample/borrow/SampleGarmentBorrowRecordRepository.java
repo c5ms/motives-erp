@@ -30,7 +30,7 @@ public interface SampleGarmentBorrowRecordRepository extends DomainRepository<Sa
         "JOIN Stock s ON l.stock.id = s.id " +
         "WHERE (:borrowId IS NULL OR r.borrowId = :borrowId) " +
         "AND (:borrowNoKeyword IS NULL OR b.no LIKE '%' || :borrowNoKeyword || '%') " +
-        "AND (:styleNoKeyword IS NULL OR s.style.styleNo LIKE '%' || :styleNoKeyword || '%') " +
+        "AND (:styleNoKeyword IS NULL OR s.style.bulkStyleNo LIKE '%' || :styleNoKeyword || '%') " +
         "AND (:borrowerKeyword IS NULL OR b.borrower LIKE '%' || :borrowerKeyword || '%') " +
         "AND (:operationTimeFrom IS NULL OR r.operationTime >= :operationTimeFrom) " +
         "AND (:operationTimeTo IS NULL OR r.operationTime <= :operationTimeTo) " +

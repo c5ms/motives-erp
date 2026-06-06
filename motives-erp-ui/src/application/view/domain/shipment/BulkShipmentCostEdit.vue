@@ -14,7 +14,7 @@
         <div class="space-x-1">
           <span>{{ detail.data?.customer?.shortName ?? '-' }}</span>
           <span>·</span>
-          <span>{{ detail.data?.style?.styleNo ?? '-' }}</span>
+          <span>{{ detail.data?.style?.bulkStyleNo ?? '-' }}</span>
         </div>
       </template>
       <template #stats>
@@ -37,7 +37,7 @@
         <el-descriptions :column="4" border label-width="8em">
           <el-descriptions-item label="成本单编号">{{ detail.data?.no ?? '-' }}</el-descriptions-item>
           <el-descriptions-item label="客户">{{ detail.data?.customer?.shortName ?? '-' }}</el-descriptions-item>
-          <el-descriptions-item label="款号">{{ detail.data?.style?.styleNo ?? '-' }}</el-descriptions-item>
+          <el-descriptions-item label="大货款号">{{ detail.data?.style?.bulkStyleNo ?? '-' }}</el-descriptions-item>
           <el-descriptions-item label="款描">{{ detail.data?.style?.styleDescription ?? '-' }}</el-descriptions-item>
           <el-descriptions-item label="发票号">{{ invoiceNosSummary }}</el-descriptions-item>
           <el-descriptions-item label="创建时间">{{ detail.data?.createAt ? utils.formatter.date(detail.data.createAt, SystemConsts.format_datetime) : '-' }}</el-descriptions-item>
@@ -390,7 +390,7 @@
             <template #default="{row}">{{ [row.bulkOrder?.po, row.bulkOrder?.poItem].filter(Boolean).join('-') || '-' }}</template>
           </el-table-column>
           <el-table-column label="款号" width="90">
-            <template #default="{row}">{{ row.style?.styleNo ?? '-' }}</template>
+            <template #default="{row}">{{ row.style?.bulkStyleNo ?? '-' }}</template>
           </el-table-column>
           <el-table-column label="款名" min-width="150">
             <template #default="{row}">{{ row.style?.styleDescription ?? '-' }}</template>

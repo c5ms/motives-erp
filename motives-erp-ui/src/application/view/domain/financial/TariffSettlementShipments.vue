@@ -40,7 +40,7 @@
       </el-table-column>
       <el-table-column label="款号" prop="style" min-width="100">
         <template #default="{ row }">
-          {{ row.style?.styleNo || '-' }}
+          {{ row.style?.bulkStyleNo || '-' }}
         </template>
       </el-table-column>
       <el-table-column label="PO号" prop="bulkOrder" min-width="100">
@@ -129,7 +129,7 @@
         </el-table-column>
         <el-table-column label="款号" prop="style" min-width="100">
           <template #default="{ row }">
-            {{ row.style?.styleNo || '-' }}
+            {{ row.style?.bulkStyleNo || '-' }}
           </template>
         </el-table-column>
         <el-table-column label="PO号" prop="bulkOrder" min-width="100">

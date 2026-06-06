@@ -4,7 +4,7 @@
       <app-grid-view :grid="stockGrid" pagination query-form-label-width="5em" show-query-form @query="queryStocks">
         <template #form>
           <app-grid-param label="款号">
-            <el-input v-model.trim="stockGridParams.query.styleNoKeyword" clearable placeholder="按款号筛选" @keyup.enter="queryStocks()" />
+            <el-input v-model.trim="stockGridParams.query.bulkStyleNoKeyword" clearable placeholder="按大货款号筛选" @keyup.enter="queryStocks()" />
           </app-grid-param>
           <app-grid-param label="客户">
             <customer-select-v2 v-model="stockGridParams.query.customerId" clearable placeholder="全部" />
@@ -20,7 +20,7 @@
           <el-table ref="tableRef" :data="stockGrid.rows" border height="100%" row-key="id" highlight-current-row @row-click="handleRowClick" @selection-change="(selection: StockDto[]) => (selectedRows = selection)">
             <el-table-column type="selection" width="55" align="center" />
             <el-table-column label="ID" prop="id" width="70" align="center" />
-            <el-table-column label="款号" prop="style.styleNo" width="120" show-overflow-tooltip />
+            <el-table-column label="大货款号" prop="style.bulkStyleNo" width="120" show-overflow-tooltip />
             <el-table-column label="颜色" prop="color" width="100" show-overflow-tooltip />
             <el-table-column label="尺码" prop="size" width="100" show-overflow-tooltip />
             <el-table-column label="客户" width="150" show-overflow-tooltip>

@@ -3,7 +3,7 @@
     <hero-header :title="detail.data?.no ?? '样衣入库单'">
       <template #meta>
         <div class="space-x-1">
-          <span>{{ detail.data?.style?.styleNo || '-' }}</span>
+          <span>{{ detail.data?.style?.bulkStyleNo || '-' }}</span>
           <span>·</span>
           <span>{{ detail.data?.customer?.shortName || '-' }}</span>
           <span>·</span>

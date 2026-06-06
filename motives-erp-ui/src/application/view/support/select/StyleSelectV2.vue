@@ -14,7 +14,7 @@
   >
     <template #default="{ item }">
       <div class="flex items-center justify-center">
-        <span class="grow">{{ item.styleNo + ' - ' + item.styleSeason + ' - ' + item.styleYear }}</span>
+        <span class="grow">{{ item.bulkStyleNo + ' - ' + item.styleSeason + ' - ' + item.styleYear }}</span>
         <span class="text-gray-400 text-sm ml-1">{{ item.styleName || '-' }}</span>
       </div>
     </template>
@@ -103,7 +103,7 @@ const select = (style: StyleDto | null) => {
   }
   modelValue.value = style.id;
   selected.value = style;
-  display.value = ` ${style.styleNo + '/' + style.styleYear + '/' + style.styleSeason} (${style.styleName}) `;
+  display.value = ` ${style.bulkStyleNo + '/' + style.styleYear + '/' + style.styleSeason} (${style.styleName}) `;
   emits('select', style);
 };
 

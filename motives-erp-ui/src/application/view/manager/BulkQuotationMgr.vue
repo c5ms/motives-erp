@@ -28,7 +28,7 @@
           <el-table-column label="状态" prop="status" width="90" :formatter="appGridFormatter.dict(SysDictionary.BulkQuotationStatus)" />
           <el-table-column label="部门" prop="deptName" width="100" />
           <el-table-column label="客户" prop="customer.shortName" />
-          <el-table-column label="款号" prop="style.styleNo" width="110" />
+          <el-table-column label="大货款号" prop="style.bulkStyleNo" width="110" />
           <el-table-column label="款名" prop="style.styleName" width="150" />
           <el-table-column label="报价轮次" prop="quotationRound" />
           <el-table-column label="颜色" prop="color" width="80" />

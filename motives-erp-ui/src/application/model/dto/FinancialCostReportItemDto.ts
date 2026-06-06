@@ -14,7 +14,7 @@ export interface FinancialCostReportItemDto {
   customerId?: number;
   customerShortName?: string;
   styleId?: number;
-  styleNo?: string;
+  bulkStyleNo?: string;
   shipmentId?: number;
   invoiceNo?: string;
   orderPo?: string;

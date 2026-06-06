@@ -57,7 +57,7 @@
             </template>
           </el-table-column>
           <el-table-column label="客户" prop="customer.shortName" width="100" />
-          <el-table-column label="款号" prop="style.styleNo" width="100" />
+          <el-table-column label="大货款号" prop="style.bulkStyleNo" width="100" />
           <el-table-column label="款名" prop="style.styleName" width="120" />
           <el-table-column label="出货日期" prop="shipDate" width="100" align="center" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
           <el-table-column label="出货数量" prop="shipQuantity" width="90" align="right" :formatter="appGridFormatter.number(0)" />
@@ -115,7 +115,7 @@
                   </div>
                   <div>
                     <span class="text-gray-500">款式：</span>
-                    <span class="font-medium">{{ selectedSchedule?.style?.styleNo ?? '-' }}</span>
+                    <span class="font-medium">{{ selectedSchedule?.style?.bulkStyleNo ?? '-' }}</span>
                   </div>
                   <div>
                     <span class="text-gray-500">款描：</span>

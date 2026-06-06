@@ -12,7 +12,7 @@ export interface OverseasShipmentCostReportItemDto {
   customerId?: number;
   customerShortName?: string;
   styleId?: number;
-  styleNo?: string;
+  bulkStyleNo?: string;
   invoiceNo?: string;
   orderPo?: string;
   shipDate?: string;

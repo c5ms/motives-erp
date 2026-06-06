@@ -30,7 +30,7 @@
           <el-table-column label="预算编号" prop="no" width="130" :formatter="appGridFormatter.link(handleOpenBudget)" />
           <el-table-column label="状态" prop="status" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.BulkBudgetStatus)" />
           <el-table-column label="客户" prop="customer.shortName" width="130" />
-          <el-table-column label="款号" prop="style.styleNo" width="100" />
+          <el-table-column label="大货款号" prop="style.bulkStyleNo" width="100" />
           <el-table-column label="款名" prop="style.styleName" width="150" />
           <el-table-column label="面料费" prop="fabricFee" align="right" width="100">
             <template #default="{ row }">

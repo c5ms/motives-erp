@@ -13,8 +13,8 @@
             <span>{{ cost.customer?.shortName ?? '-' }}</span>
           </div>
           <div>
-            <span class="text-gray-500">款号：</span>
-            <span>{{ cost.style?.styleNo ?? '-' }}</span>
+            <span class="text-gray-500">大货款号：</span>
+            <span>{{ cost.style?.bulkStyleNo ?? '-' }}</span>
           </div>
           <div>
             <span class="text-gray-500">款描：</span>

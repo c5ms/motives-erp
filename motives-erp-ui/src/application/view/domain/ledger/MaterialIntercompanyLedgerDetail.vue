@@ -9,7 +9,7 @@
           <el-descriptions-item label="供应商">{{ detail.data.supplier?.shortName || '-' }}</el-descriptions-item>
           <el-descriptions-item label="客户">{{ detail.data.customer?.shortName || '-' }}</el-descriptions-item>
           <el-descriptions-item label="加工厂">{{ detail.data.factory?.shortName || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="款号">{{ detail.data.style?.styleNo || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="大货款号">{{ detail.data.style?.bulkStyleNo || '-' }}</el-descriptions-item>
           <el-descriptions-item label="卖方公司">{{ detail.data.seller?.shortName || '-' }}</el-descriptions-item>
           <el-descriptions-item label="买方公司">{{ detail.data.buyer?.shortName || '-' }}</el-descriptions-item>
           <el-descriptions-item label="供应商品号">{{ detail.data.material?.supplierArticle || '-' }}</el-descriptions-item>

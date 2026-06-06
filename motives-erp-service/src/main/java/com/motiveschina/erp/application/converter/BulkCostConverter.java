@@ -61,7 +61,7 @@ public class BulkCostConverter {
             dto.setStyleId(entity.getStyle().getId());
             var styleVo = new StyleVo();
             styleVo.setId(entity.getStyle().getId());
-            styleVo.setStyleNo(entity.getStyle().getStyleNo());
+            styleVo.setBulkStyleNo(entity.getStyle().getBulkStyleNo());
             styleVo.setStyleDescription(entity.getStyle().getStyleDescription());
             dto.setStyle(styleVo);
         }

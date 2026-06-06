@@ -8,10 +8,13 @@ export interface StyleDto {
   updateAt?: string;
   customerId?: number;
   customer?: Partial<CustomerDto>;
-  styleNo?: string;
+  bulkStyleNo?: string;
+  devStyleNo?: string;
   styleSeason?: string;
   styleYear?: number;
   styleName?: string;
+  productNameCn?: string;
+  productNameEn?: string;
   garmentUnit?: string;
   styleCategory?: string;
   status?: string;

@@ -28,7 +28,7 @@
           <el-table-column label="状态" prop="status" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.PurchaseRequestStatus)" />
           <el-table-column label="客户" prop="customer.shortName" width="130" />
           <el-table-column label="款名" prop="style.styleName" width="150" />
-          <el-table-column label="款号" prop="style.styleNo" width="130" />
+          <el-table-column label="大货款号" prop="style.bulkStyleNo" width="130" />
           <el-table-column label="物料类型" prop="category" align="center" width="100" :formatter="appGridFormatter.dict(SysDictionary.MaterialCategory)" />
           <el-table-column label="计划排产工厂" min-width="120" show-overflow-tooltip>
             <template #default="{ row }">{{ row.planFactory?.shortName ?? row.planFactory?.name ?? '-' }}</template>

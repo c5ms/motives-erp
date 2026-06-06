@@ -12,11 +12,20 @@ public class StyleQuery {
     @Schema(description = "客户ID")
     private Long customerId;
 
-    @Schema(description = "款号")
-    private String styleNo;
+    @Schema(description = "大货款号")
+    private String bulkStyleNo;
 
-    @Schema(description = "款式名称")
+    @Schema(description = "开发款号")
+    private String devStyleNo;
+
+    @Schema(description = "款名")
     private String styleName;
+
+    @Schema(description = "品名（中）")
+    private String productNameCn;
+
+    @Schema(description = "品名（英）")
+    private String productNameEn;
 
     @Schema(description = "款式季节")
     private String styleSeason;

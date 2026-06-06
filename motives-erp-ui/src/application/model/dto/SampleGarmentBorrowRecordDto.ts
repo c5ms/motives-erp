@@ -3,7 +3,7 @@ export interface SampleGarmentBorrowRecordDto {
   borrowId?: number;
   borrowLineId?: number;
   stockId?: number;
-  styleNo?: string;
+  bulkStyleNo?: string;
   color?: string;
   size?: string;
   operationType?: string;

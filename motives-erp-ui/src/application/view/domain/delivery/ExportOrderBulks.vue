@@ -29,7 +29,7 @@
       </el-table-column>
       <el-table-column label="款式" width="100">
         <template #default="{ row }">
-          <span>{{ row.style?.styleNo ?? '-' }}</span>
+          <span>{{ row.style?.bulkStyleNo ?? '-' }}</span>
         </template>
       </el-table-column>
       <el-table-column label="款式名称" width="120">

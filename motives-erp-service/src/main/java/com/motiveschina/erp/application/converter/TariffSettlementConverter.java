@@ -178,7 +178,7 @@ dto.setIsPaid(settlement.getIsPaid());
             dto.setStyleId(shipment.getStyle().getId());
             var styleVo = new StyleVo();
             styleVo.setId(shipment.getStyle().getId());
-            styleVo.setStyleNo(shipment.getStyle().getStyleNo());
+            styleVo.setBulkStyleNo(shipment.getStyle().getBulkStyleNo());
             dto.setStyle(styleVo);
         }
 

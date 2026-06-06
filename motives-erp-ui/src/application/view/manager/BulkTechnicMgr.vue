@@ -30,7 +30,7 @@
           <el-table-column label="编号" prop="no" width="130" :formatter="appGridFormatter.link(handleOpenBulkTechnic)" />
           <el-table-column label="状态" prop="status" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.BulkTechnicStatus)" />
           <el-table-column label="客户" prop="customer.shortName" width="130" />
-          <el-table-column label="款号" prop="style.styleNo" width="100" />
+          <el-table-column label="大货款号" prop="style.bulkStyleNo" width="100" />
           <el-table-column label="款名" prop="style.styleName" width="150" />
           <el-table-column label="备注" prop="remark" min-width="200" />
           <el-table-column label="创建时间" prop="createAt" width="160" :formatter="appGridFormatter.date(SystemConsts.format_datetime)" />

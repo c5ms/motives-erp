@@ -111,7 +111,7 @@
           </el-table-column>
           <el-table-column label="客户简称" prop="customer.shortName" width="120" />
           <el-table-column label="客户编码" prop="customer.code" width="100" />
-          <el-table-column label="款号" prop="style.styleNo" width="120" />
+          <el-table-column label="大货款号" prop="style.bulkStyleNo" width="120" />
           <el-table-column label="季节" prop="style.styleSeason" width="80" />
           <el-table-column label="年份" prop="style.styleYear" width="60" align="center" />
           <el-table-column label="供应商简称" prop="supplier.shortName" width="120" />

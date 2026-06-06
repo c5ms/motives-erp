@@ -33,7 +33,7 @@
           <el-table-column label="状态" prop="status" width="90" align="center" fixed="left" :formatter="appGridFormatter.dict(SysDictionary.BulkShipmentCostStatus)" />
           <el-table-column label="编号" prop="no" width="150" fixed="left" :formatter="appGridFormatter.link(handleOpen)" />
           <el-table-column label="客户" prop="customer.shortName" width="120" />
-          <el-table-column label="款号" prop="style.styleNo" width="100" />
+          <el-table-column label="大货款号" prop="style.bulkStyleNo" width="100" />
           <el-table-column label="出货单数" width="90" align="center">
             <template #default="{ row }">{{ row.shipments?.length ?? 0 }}</template>
           </el-table-column>

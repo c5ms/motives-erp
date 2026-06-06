@@ -90,7 +90,7 @@
           </el-table-column>
           <el-table-column label="款式" min-width="100">
             <template #default="{ row }">
-              {{ row.style?.styleNo || '' }}
+              {{ row.style?.bulkStyleNo || '' }}
             </template>
           </el-table-column>
           <el-table-column label="出货工厂" min-width="100">

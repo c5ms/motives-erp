@@ -5,7 +5,7 @@
         <div class="space-x-1">
           <span>{{ planDetail.data!.customer?.shortName }}</span>
           <span>·</span>
-          <span>{{ planDetail.data!.style?.styleNo ?? '-' }}</span>
+          <span>{{ planDetail.data!.style?.bulkStyleNo ?? '-' }}</span>
           <span>·</span>
           <span>{{ planDetail.data!.style?.styleName ?? '-' }}</span>
         </div>

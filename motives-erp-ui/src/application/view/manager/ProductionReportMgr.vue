@@ -40,7 +40,7 @@
           </el-table-column>
           <el-table-column label="客户订单号" v-slot="{ row }" width="150">{{ row.bulkOrder?.po || '-' }}{{ row.bulkOrder?.poItem ? '-' + row.bulkOrder.poItem : '' }}</el-table-column>
           <el-table-column label="客户" prop="customer.shortName" width="100" />
-          <el-table-column label="款号" prop="style.styleNo" width="100" />
+          <el-table-column label="大货款号" prop="style.bulkStyleNo" width="100" />
           <el-table-column label="颜色" prop="color" show-overflow-tooltip width="100" />
           <el-table-column label="生产班组" prop="productionTeam" show-overflow-tooltip width="100" />
           <el-table-column label="下单数量" prop="bulkOrder.totalOrderQuantity" v-slot="{ row }" align="right" width="100">

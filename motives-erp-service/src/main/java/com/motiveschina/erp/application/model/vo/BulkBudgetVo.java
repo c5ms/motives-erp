@@ -18,10 +18,10 @@ public class BulkBudgetVo {
     @Schema(description = "款式 ID")
     private Long styleId;
 
-    @Schema(description = "款号")
-    private String styleNo;
+    @Schema(description = "大货款号")
+    private String bulkStyleNo;
 
-    @Schema(description = "款式名称")
+    @Schema(description = "款名")
     private String styleName;
 
     @Schema(description = "状态")

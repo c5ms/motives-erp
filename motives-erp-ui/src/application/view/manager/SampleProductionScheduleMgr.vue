@@ -32,7 +32,7 @@
         <el-table :data="scheduleGrid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column label="打样单号" prop="sampleOrder.no" width="130" :formatter="appGridFormatter.onEmpty('-')" />
           <el-table-column label="客户" prop="sampleOrder.customer.shortName" width="120" :formatter="appGridFormatter.onEmpty('-')" />
-          <el-table-column label="款号" prop="sampleOrder.style.styleNo" width="120" :formatter="appGridFormatter.onEmpty('-')" />
+          <el-table-column label="大货款号" prop="sampleOrder.style.bulkStyleNo" width="120" :formatter="appGridFormatter.onEmpty('-')" />
           <el-table-column label="款式名称" prop="sampleOrder.style.styleName" width="150" :formatter="appGridFormatter.onEmpty('-')" />
           <el-table-column label="款式季节" prop="sampleOrder.style.styleSeason" width="90" :formatter="appGridFormatter.onEmpty('-')" />
           <el-table-column label="款式年份" prop="sampleOrder.style.styleYear" align="center" width="90" :formatter="appGridFormatter.onEmpty('-')" />

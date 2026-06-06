@@ -27,7 +27,7 @@ public class SampleGarmentBorrowRecordConverter {
             dto.setColor(stock.getSampleSpec() != null ? stock.getSampleSpec().getColor() : null);
             dto.setSize(stock.getSampleSpec() != null ? stock.getSampleSpec().getSize() : null);
             Style style = stock.getStyle();
-            dto.setStyleNo(style != null ? style.getStyleNo() : null);
+            dto.setBulkStyleNo(style != null ? style.getBulkStyleNo() : null);
         }
 
         return dto;

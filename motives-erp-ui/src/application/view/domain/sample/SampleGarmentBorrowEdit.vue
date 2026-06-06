@@ -100,7 +100,7 @@
           </el-table-column>
           <el-table-column label="款号" width="120">
             <template #default="{ row }">
-              {{ row.item.stock?.style?.styleNo || '-' }}
+              {{ row.item.stock?.style?.bulkStyleNo || '-' }}
             </template>
           </el-table-column>
           <el-table-column label="颜色" width="100">
@@ -163,9 +163,9 @@
               {{ row.id }}
             </template>
           </el-table-column>
-          <el-table-column label="款号" width="120">
+          <el-table-column label="大货款号" width="120">
             <template #default="{ row }">
-              {{ row.styleNo || '-' }}
+              {{ row.bulkStyleNo || '-' }}
             </template>
           </el-table-column>
           <el-table-column label="颜色" width="100">

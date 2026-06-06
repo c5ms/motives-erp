@@ -273,8 +273,8 @@
                   <el-table-column label="走货发票号" prop="invoiceNo" min-width="120">
                     <template #default="{ row: s }">{{ s.invoiceNo || '-' }}</template>
                   </el-table-column>
-                  <el-table-column label="款号" min-width="100">
-                    <template #default="{ row: s }">{{ s.style?.styleNo || '-' }}</template>
+                  <el-table-column label="大货款号" min-width="100">
+                    <template #default="{ row: s }">{{ s.style?.bulkStyleNo || '-' }}</template>
                   </el-table-column>
                   <el-table-column label="PO号" min-width="100">
                     <template #default="{ row: s }">{{ s.bulkOrder?.po || '-' }}</template>

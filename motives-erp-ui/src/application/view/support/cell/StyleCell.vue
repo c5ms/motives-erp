@@ -1,7 +1,7 @@
 <template>
   <div :class="{ 'rich-cell-box': border }">
     <div class="font-semibold">
-      <span>{{ props.style?.styleNo }}</span>
+      <span>{{ props.style?.bulkStyleNo }}</span>
     </div>
     <div class="text-xs text-gray-500 space-x-2 flex flex-wrap">
       <div>

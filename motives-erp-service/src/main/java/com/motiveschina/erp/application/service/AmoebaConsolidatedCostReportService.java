@@ -80,7 +80,7 @@ public class AmoebaConsolidatedCostReportService {
         }
         if (shipment.getStyle() != null) {
             item.setStyleId(shipment.getStyle().getId());
-            item.setStyleNo(shipment.getStyle().getStyleNo());
+            item.setBulkStyleNo(shipment.getStyle().getBulkStyleNo());
         }
         var factoryName = helper.getFactoryName(shipment);
         if (factoryName != null) item.setFactoryName(factoryName);
