@@ -52,9 +52,6 @@ public class TariffSettlement extends AbstractDomainRoot {
     @Column(name = "settlement_date")
     private LocalDate settlementDate;
 
-    @Column(name = "settler", length = 50)
-    private String settler;
-
     @Column(name = "shipment_count")
     private Integer shipmentCount = 0;
 

@@ -1,11 +1,10 @@
-﻿<template>
+<template>
   <el-dialog v-model="visible" title="选择采购费结算单" width="1100px" :close-on-click-modal="false">
     <el-table ref="tableRef" :data="settlements" v-loading="loading" border height="400px" row-key="id" @selection-change="handleSelectionChange" @row-click="handleRowClick">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="结算单编号" prop="no" min-width="130" />
       <el-table-column label="状态" prop="status" align="center" width="80" :formatter="appGridFormatter.dict(SysDictionary.PurchaseSettlementStatus)" />
       <el-table-column label="结算日期" prop="settlementDate" align="center" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
-      <el-table-column label="结算人" prop="settler" align="center" width="80" />
       <el-table-column label="供应商" prop="supplier.shortName" min-width="120" />
       <el-table-column label="币种" prop="purchaseOrder.currency" align="center" width="72" :formatter="appGridFormatter.dict(BizDictionary.Currency)" />
       <el-table-column label="合同编号" prop="purchaseOrder.no" min-width="120" />

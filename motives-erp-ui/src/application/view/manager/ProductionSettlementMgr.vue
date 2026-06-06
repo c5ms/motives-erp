@@ -44,7 +44,6 @@
           <el-table-column align="right" label="合同费用" min-width="120" prop="totalContractFeeAmount" :formatter="appGridFormatter.money()" />
           <el-table-column align="right" label="扣补款" min-width="120" prop="totalSettlementFeeAmount" :formatter="appGridFormatter.money()" />
           <el-table-column align="right" label="总金额" min-width="120" prop="totalAmount" :formatter="appGridFormatter.money()" />
-          <el-table-column label="结算人" prop="settler" min-width="90" />
           <el-table-column label="结算日期" prop="settlementDate" align="center" width="100" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
           <el-table-column label="创建时间" prop="createAt" align="center" width="150" :formatter="appGridFormatter.date(SystemConsts.format_datetime)" />
           <el-table-column label="更新时间" prop="updateAt" align="center" width="150" :formatter="appGridFormatter.date(SystemConsts.format_datetime)" />

@@ -38,7 +38,6 @@ public class TariffSettlementConverter {
         dto.setCurrency(settlement.getCurrency());
         dto.setStatus(settlement.getStatus());
         dto.setSettlementDate(settlement.getSettlementDate());
-        dto.setSettler(settlement.getSettler());
         dto.setShipmentCount(settlement.getShipmentCount());
         dto.setTotalAmount(settlement.getTotalAmount());
         dto.setTotalFeeAmount(settlement.getTotalFeeAmount());
@@ -108,7 +107,6 @@ dto.setIsPaid(settlement.getIsPaid());
         dto.setCurrency(settlement.getCurrency());
         dto.setStatus(settlement.getStatus());
         dto.setSettlementDate(settlement.getSettlementDate());
-        dto.setSettler(settlement.getSettler());
         dto.setShipmentCount(settlement.getShipmentCount());
         dto.setTotalAmount(settlement.getTotalAmount());
         dto.setIsPaid(settlement.getIsPaid());

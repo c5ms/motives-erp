@@ -103,7 +103,7 @@ const basicFieldsDirty = () => {
   const d = detail.data;
   const o = detail.original;
   if (!d || !o) return false;
-  return d.remark !== o.remark || d.invoiceRemark !== o.invoiceRemark || d.settler !== o.settler || d.settlementDate !== o.settlementDate;
+  return d.remark !== o.remark || d.invoiceRemark !== o.invoiceRemark || d.settlementDate !== o.settlementDate;
 };
 
 const handleCancelBasicEdit = async () => {
@@ -113,7 +113,6 @@ const handleCancelBasicEdit = async () => {
   if (detail.data && detail.original) {
     detail.data.remark = detail.original.remark;
     detail.data.invoiceRemark = detail.original.invoiceRemark;
-    detail.data.settler = detail.original.settler;
     detail.data.settlementDate = detail.original.settlementDate;
   }
   detail.endEdit();
@@ -322,7 +321,6 @@ const handleCreatePaymentRequest = async () => {
           <app-tag v-else type="warning" text>未付款</app-tag>
         </hero-stat>
         <hero-stat label="结算日期">{{ settlementDateDisplay }}</hero-stat>
-        <hero-stat label="结算人">{{ detail.data?.settler || '-' }}</hero-stat>
         <hero-stat label="总金额">{{ utils.formatter.money(detail.data?.totalAmount, { currency: detail.data?.currency }) }}</hero-stat>
         <hero-stat label="币种">{{ BizDictionary.Currency.findLabel(detail.data?.currency!) }}</hero-stat>
       </template>
@@ -362,9 +360,6 @@ const handleCreatePaymentRequest = async () => {
             </el-form-item>
             <el-form-item label="结算日期" prop="settlementDate">
               <el-date-picker v-model="detail.data!.settlementDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="请选择结算日期" style="width: 100%" clearable />
-            </el-form-item>
-            <el-form-item label="结算人" prop="settler">
-              <el-input v-model.trim="detail.data!.settler" clearable maxlength="50" placeholder="请输入结算人" />
             </el-form-item>
           </div>
           <el-row :gutter="20">

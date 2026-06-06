@@ -44,7 +44,6 @@ public class TariffSettlementDto {
     private TariffSettlementStatus status;
 
     private LocalDate settlementDate;
-    private String settler;
 
     private Integer shipmentCount;
     private BigDecimal totalAmount;
