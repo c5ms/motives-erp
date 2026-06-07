@@ -3,7 +3,7 @@ import type { CustomerVo } from '@/application/model/vo/CustomerVo';
 import type { ShipmentBookingVo } from '@/application/model/vo/ShipmentBookingVo.ts';
 import type { ExportOrderVo } from '@/application/model/vo/ExportOrderVo.ts';
 
-export interface ShipmentOrderDto {
+export interface BulkShipmentOrderDto {
   id?: number;
   version?: number;
   no?: string;
@@ -26,7 +26,6 @@ export interface ShipmentOrderDto {
   exportProgress?: string;
   bookingVo?: Partial<ShipmentBookingVo>;
   exportOrderVo?: Partial<ExportOrderVo>;
-  goods?: MaterialPackingDto[];
   status?: string;
   $action?: {
     edit?: boolean;
@@ -37,5 +36,7 @@ export interface ShipmentOrderDto {
     editBulks?: boolean;
     createBooking?: boolean;
     createExportOrder?: boolean;
+    activateBooking?: boolean;
+    activateExport?: boolean;
   };
 }

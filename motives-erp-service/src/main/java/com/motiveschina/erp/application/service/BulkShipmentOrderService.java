@@ -97,6 +97,8 @@ public class BulkShipmentOrderService {
             order.setStatus(BulkShipmentOrderStatus.PROCESSING);
         } else {
             AssertionUtils.must(order.getStatus() == BulkShipmentOrderStatus.PROCESSING, "只有出货中可编辑");
+            // 规则：提交出运委托或报关委托后不可编辑，必须两者都退单才能恢复编辑
+            AssertionUtils.must(order.canEdit(), "已提交出运委托或报关委托，不可编辑");
         }
 
         order.setOverseasBuyerCompany(dto.getOverseasBuyerCompanyId() != null ? companyRepository.require(dto.getOverseasBuyerCompanyId()) : null);
@@ -120,7 +122,7 @@ public class BulkShipmentOrderService {
         var order = bulkShipmentOrderRepository.require(id);
         AssertionUtils.must(order.canDelete(), "已完成或已关联出口单/订舱单不可删除");
 
-        var bulks = bulkShipmentRepository.findByShipmentOrderId(id);
+        var bulks = bulkShipmentRepository.findByBulkShipmentOrderId(id);
         if (!bulks.isEmpty()) bulkShipmentRepository.deleteAll(bulks);
 
         bulkShipmentOrderRepository.delete(order);
@@ -132,7 +134,7 @@ public class BulkShipmentOrderService {
         AssertionUtils.must(order.getStatus() == BulkShipmentOrderStatus.PROCESSING, "仅出货中可完成");
         order.complete();
 
-        var bulkShipments = bulkShipmentRepository.findByShipmentOrderId(id);
+        var bulkShipments = bulkShipmentRepository.findByBulkShipmentOrderId(id);
         bulkShipments.forEach(bulk -> {
             bulk.markShipped();
             bulkShipmentRepository.save(bulk);
@@ -148,7 +150,7 @@ public class BulkShipmentOrderService {
         var order = bulkShipmentOrderRepository.require(id);
         AssertionUtils.must(order.getStatus() == BulkShipmentOrderStatus.COMPLETED, "只有已完成可撤销");
 
-        var bulkShipments = bulkShipmentRepository.findByShipmentOrderId(id);
+        var bulkShipments = bulkShipmentRepository.findByBulkShipmentOrderId(id);
         bulkShipments.forEach(bulk -> {
             bulk.revokeShipment();
             bulkShipmentRepository.save(bulk);
@@ -165,7 +167,7 @@ public class BulkShipmentOrderService {
         var shipmentOrder = bulkShipmentOrderRepository.require(shipmentOrderId);
         AssertionUtils.must(shipmentOrder.getStatus() == BulkShipmentOrderStatus.PROCESSING, "只有出货中状态的出货单才能创建出口单");
 
-        var existingExportOrders = exportOrderRepository.findByShipmentOrderId(shipmentOrderId);
+        var existingExportOrders = exportOrderRepository.findByBulkShipmentOrderId(shipmentOrderId);
         AssertionUtils.must(existingExportOrders.isEmpty(), "该出货单已存在出口单，不能重复创建");
 
         var exportOrder = new ExportOrder();
@@ -186,7 +188,7 @@ public class BulkShipmentOrderService {
         exportOrder.setRemark(command.getRemark());
         var saved = exportOrderRepository.save(exportOrder);
 
-        var bulkShipments = bulkShipmentRepository.findByShipmentOrderId(shipmentOrderId);
+        var bulkShipments = bulkShipmentRepository.findByBulkShipmentOrderId(shipmentOrderId);
         for (var bulk : bulkShipments) {
             bulk.setExportOrderId(saved.getId());
         }
@@ -200,7 +202,7 @@ public class BulkShipmentOrderService {
 
     @Transactional(readOnly = true)
     public List<BulkShipmentDto> listBulkShipments(Long shipmentOrderId) {
-        return bulkShipmentRepository.findByShipmentOrderId(shipmentOrderId).stream().map(bulkShipmentConverter::toDto).toList();
+        return bulkShipmentRepository.findByBulkShipmentOrderId(shipmentOrderId).stream().map(bulkShipmentConverter::toDto).toList();
     }
 
     @Transactional(readOnly = true)
@@ -208,7 +210,7 @@ public class BulkShipmentOrderService {
         var order = bulkShipmentOrderRepository.require(shipmentOrderId);
         AssertionUtils.must(order.getCustomer() != null, "出货单客户不能为空");
         AssertionUtils.must(order.getShipmentDate() != null, "出货单出货日期不能为空");
-        var bulks = bulkShipmentRepository.findAvailableForShipmentOrder(order.getCustomer().getId(), order.getShipmentDate());
+        var bulks = bulkShipmentRepository.findAvailableForBulkShipmentOrder(order.getCustomer().getId(), order.getShipmentDate());
         return bulks.stream().map(bulkShipmentConverter::toDto).toList();
     }
 
@@ -216,20 +218,22 @@ public class BulkShipmentOrderService {
     public BulkShipmentOrderDto addBulkShipments(Long shipmentOrderId, List<Long> bulkIds) {
         var order = bulkShipmentOrderRepository.require(shipmentOrderId);
         AssertionUtils.must(order.getStatus() == BulkShipmentOrderStatus.PROCESSING, "只有出货中状态可添加走货计划");
+        // 规则：提交出运委托或报关委托后不可编辑，必须两者都退单才能恢复编辑
+        AssertionUtils.must(order.canEdit(), "已提交出运委托或报关委托，不可编辑");
         AssertionUtils.must(order.getCustomer() != null, "出货单客户不能为空");
         AssertionUtils.must(order.getShipmentDate() != null, "出货单出货日期不能为空");
 
         var bulks = bulkShipmentRepository.findAllById(bulkIds);
         for (var bulk : bulks) {
             AssertionUtils.must(bulk.getStatus() == BulkShipmentStatus.EFFECTIVE, "只能选择已确认状态的走货计划");
-            AssertionUtils.must(bulk.getShipmentOrderId() == null, "只能选择未绑定出货单的走货计划");
+            AssertionUtils.must(bulk.getBulkShipmentOrderId() == null, "只能选择未绑定出货单的走货计划");
             AssertionUtils.must(bulk.getCustomer().getId().equals(order.getCustomer().getId()), "走货计划客户与出货单客户不匹配");
             AssertionUtils.must(bulk.getShipDate().equals(order.getShipmentDate()), "走货计划走货日期与出货单出货日期不匹配");
-            bulk.setShipmentOrderId(shipmentOrderId);
+            bulk.setBulkShipmentOrderId(shipmentOrderId);
         }
         bulkShipmentRepository.saveAll(bulks);
 
-        var allBulks = bulkShipmentRepository.findByShipmentOrderId(shipmentOrderId);
+        var allBulks = bulkShipmentRepository.findByBulkShipmentOrderId(shipmentOrderId);
         order.updateInvoiceNoFromBulkShipments(allBulks);
         bulkShipmentOrderRepository.save(order);
 
@@ -240,13 +244,15 @@ public class BulkShipmentOrderService {
     public BulkShipmentOrderDto removeBulkShipment(Long shipmentOrderId, Long bulkId) {
         var order = bulkShipmentOrderRepository.require(shipmentOrderId);
         AssertionUtils.must(order.getStatus() == BulkShipmentOrderStatus.PROCESSING, "只有出货中状态可移除走货计划");
+        // 规则：提交出运委托或报关委托后不可编辑，必须两者都退单才能恢复编辑
+        AssertionUtils.must(order.canEdit(), "已提交出运委托或报关委托，不可编辑");
         var bulk = bulkShipmentRepository.require(bulkId);
-        AssertionUtils.must(bulk.getShipmentOrderId() != null && bulk.getShipmentOrderId().equals(shipmentOrderId), "走货计划不属于当前出货单");
+        AssertionUtils.must(bulk.getBulkShipmentOrderId() != null && bulk.getBulkShipmentOrderId().equals(shipmentOrderId), "走货计划不属于当前出货单");
         AssertionUtils.must(bulk.getExportOrderId() == null, "已创建出口单的走货计划不能移除，请先在出口单中移除");
-        bulk.setShipmentOrderId(null);
+        bulk.setBulkShipmentOrderId(null);
         bulkShipmentRepository.save(bulk);
 
-        var allBulks = bulkShipmentRepository.findByShipmentOrderId(shipmentOrderId);
+        var allBulks = bulkShipmentRepository.findByBulkShipmentOrderId(shipmentOrderId);
         order.updateInvoiceNoFromBulkShipments(allBulks);
         bulkShipmentOrderRepository.save(order);
 

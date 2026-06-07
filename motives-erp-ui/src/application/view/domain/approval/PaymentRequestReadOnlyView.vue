@@ -149,7 +149,7 @@
           <span>{{ SysDictionary.LogisticsSettlementStatus.findLabel(row.status) ?? '-' }}</span>
         </el-table-column>
         <el-table-column label="订舱单号" min-width="120" v-slot="{ row }">
-          <span>{{ row.shipmentOrder?.bookingVo?.no ?? '-' }}</span>
+          <span>{{ row.bulkShipmentOrder?.bookingVo?.no ?? '-' }}</span>
         </el-table-column>
         <el-table-column label="付款方" min-width="120" v-slot="{ row }">
           <span>{{ row.payer?.shortName ?? '-' }}</span>

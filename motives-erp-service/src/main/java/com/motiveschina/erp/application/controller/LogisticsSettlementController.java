@@ -30,11 +30,11 @@ public class LogisticsSettlementController {
     @Operation(summary = "创建结算单")
     @PostMapping("logisticsSettlement.create")
     public LogisticsSettlementDto create(
-        @Parameter(description = "出运单ID") @RequestParam Long shipmentOrderId,
+        @Parameter(description = "出运单ID") @RequestParam Long bulkShipmentOrderId,
         @Parameter(description = "付款方ID（公司抬头）") @RequestParam Long payerId,
         @Parameter(description = "收款方ID（货代）") @RequestParam Long payeeId,
         @Parameter(description = "币种") @RequestParam String currency) {
-        return service.create(shipmentOrderId, payerId, payeeId, currency);
+        return service.create(bulkShipmentOrderId, payerId, payeeId, currency);
     }
 
     @Operation(summary = "查询可添加的费用")

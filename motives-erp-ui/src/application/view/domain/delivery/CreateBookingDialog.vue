@@ -60,11 +60,11 @@ import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import BizDictionary from '@/application/dictionary/BizDictionary.ts';
 import shipmentBookingApi from '@/application/api/shipmentBookingApi.ts';
 import type { ShipmentBookingDto } from '@/application/model/dto/ShipmentBookingDto';
-import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
+import type { BulkShipmentOrderDto } from '@/application/model/dto/BulkShipmentOrderDto';
 
 const props = defineProps<{
-  shipmentOrderId?: number;
-  shipmentOrder?: ShipmentOrderDto;
+  bulkShipmentOrderId?: number;
+  shipmentOrder?: BulkShipmentOrderDto;
 }>();
 
 const emit = defineEmits<{
@@ -130,7 +130,7 @@ const handleSubmit = async () => {
   try {
     loading.value = true;
     const result = await shipmentBookingApi.createFromShipmentOrder({
-      shipmentOrderId: props.shipmentOrderId!,
+      bulkShipmentOrderId: props.bulkShipmentOrderId!,
       bookingInstruction: form.value.bookingInstruction,
       containerType: form.value.containerType,
       containerQuantity: form.value.containerQuantity,

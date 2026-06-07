@@ -128,7 +128,7 @@ public class MaterialExportOrderController {
     @Operation(summary = "创建订舱委托")
     @PostMapping("materialExportOrder.createBooking")
     public ShipmentBookingDto createBooking(@RequestBody CreateBookingFromBulkShipmentOrderCommand command) {
-        return materialExportOrderService.createBooking(command.getShipmentOrderId(), command);
+        return materialExportOrderService.createBooking(command.getBulkShipmentOrderId(), command);
     }
 
     @Operation(summary = "申请报关")

@@ -314,7 +314,7 @@ public class BulkCostConverter {
             .flatMap(exportOrderRepository::findById)
             .map(d -> BeanUtil.copyProperties(d, ExportOrderVo.class))
             .orElse(null));
-        dto.setShipmentOrder(Optional.ofNullable(entity.getShipmentOrderId())
+        dto.setBulkShipmentOrder(Optional.ofNullable(entity.getBulkShipmentOrderId())
             .flatMap(bulkShipmentOrderRepository::findById)
             .map(d -> BeanUtil.copyProperties(d, BulkShipmentOrderVo.class))
             .orElse(null));

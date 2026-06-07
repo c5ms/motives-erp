@@ -9,7 +9,7 @@
       <el-table-column label="出运单号" width="140" prop="no"/>
       <el-table-column label="状态" prop="status" width="100" align="center">
         <template #default="{ row }">
-          <app-dict-render :dictionary="SysDictionary.ShipmentOrderStatus" :value="row.status" />
+          <app-dict-render :dictionary="SysDictionary.BulkShipmentOrderStatus" :value="row.status" />
         </template>
       </el-table-column>
       <el-table-column label="买方" width="180">
@@ -49,7 +49,7 @@
         <el-table-column label="出运单号" prop="no" width="140" />
         <el-table-column label="状态" prop="status" width="100" align="center">
           <template #default="{ row }">
-            <app-dict-render :dictionary="SysDictionary.ShipmentOrderStatus" :value="row.status" />
+            <app-dict-render :dictionary="SysDictionary.BulkShipmentOrderStatus" :value="row.status" />
           </template>
         </el-table-column>
         <el-table-column label="买方" width="180">
@@ -95,7 +95,7 @@ import AppDictRender from '@/framework/component/AppDictRender.vue';
 import SysDictionary from '@/application/dictionary/SysDictionary';
 import shipmentBookingApi from '@/application/api/shipmentBookingApi';
 import notifier from '@/framework/util/Notifier';
-import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
+import type { BulkShipmentOrderDto } from '@/application/model/dto/BulkShipmentOrderDto';
 import type { ShipmentBookingDto } from '@/application/model/dto/ShipmentBookingDto';
 
 const props = defineProps<{
@@ -105,9 +105,9 @@ const props = defineProps<{
 
 const emits = defineEmits<{ (e: 'changed'): void }>();
 
-const shipmentOrders = ref<ShipmentOrderDto[]>([]);
+const shipmentOrders = ref<BulkShipmentOrderDto[]>([]);
 const showSelector = ref(false);
-const availableOrders = ref<ShipmentOrderDto[]>([]);
+const availableOrders = ref<BulkShipmentOrderDto[]>([]);
 const availableTableRef = ref<any>(null);
 const selectedOrderIds = ref<number[]>([]);
 const loadingAvailable = ref(false);
@@ -128,11 +128,11 @@ const loadAvailable = async () => {
   }
 };
 
-const handleSelectionChange = (selection: ShipmentOrderDto[]) => {
+const handleSelectionChange = (selection: BulkShipmentOrderDto[]) => {
   selectedOrderIds.value = selection.map(r => r.id!);
 };
 
-const handleAvailableRowClick = (row: ShipmentOrderDto) => {
+const handleAvailableRowClick = (row: BulkShipmentOrderDto) => {
   availableTableRef.value?.toggleRowSelection?.(row);
 };
 

@@ -11,9 +11,9 @@
           <span>{{ row.item.warehouseNo || '-' }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="出运单编号" prop="shipmentOrderNo" width="140">
+      <el-table-column label="出运单编号" prop="bulkShipmentOrderNo" width="140">
         <template #default="{ row }">
-          {{ row.item.shipmentOrderNo  }}
+          {{ row.item.bulkShipmentOrderNo  }}
         </template>
       </el-table-column>
 

@@ -64,6 +64,18 @@ public class ShipmentBookingController {
         shipmentBookingService.delete(bookingId);
     }
 
+    @Operation(summary = "退单（→已退单）")
+    @PostMapping("shipmentBooking.cancel")
+    public void cancel(@Parameter(description = "订舱单ID") @RequestParam Long bookingId) {
+        shipmentBookingService.cancel(bookingId);
+    }
+
+    @Operation(summary = "激活（已退单→待订舱）")
+    @PostMapping("shipmentBooking.activate")
+    public void activate(@Parameter(description = "订舱单ID") @RequestParam Long bookingId) {
+        shipmentBookingService.activate(bookingId);
+    }
+
     @Operation(summary = "安排进仓（待订舱→待进仓）")
     @PostMapping("shipmentBooking.arrangeWarehouse")
     public ShipmentBookingDto arrangeWarehouse(@Parameter(description = "订舱单ID") @RequestParam Long bookingId,

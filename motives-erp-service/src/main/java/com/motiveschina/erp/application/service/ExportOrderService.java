@@ -19,6 +19,7 @@ import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialReceiptRepository;
 import com.motiveschina.erp.domain.shipment.exp.*;
 import com.motiveschina.erp.domain.shipment.logistics.BulkShipmentOrderRepository;
+import com.motiveschina.erp.domain.shipment.logistics.MaterialExportOrderRepository;
 import com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlHeadRepository;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
@@ -46,6 +47,7 @@ public class ExportOrderService {
 
     private final ExportOrderRepository shipmentOrderRepository;
     private final BulkShipmentOrderRepository exportBulkShipmentOrderRepository;
+    private final MaterialExportOrderRepository materialExportOrderRepository;
 
     private final BulkShipmentRepository bulkShipmentRepository;
     private final MaterialExportRepository materialExportRepository;
@@ -139,6 +141,46 @@ public class ExportOrderService {
         materialExportRepository.saveAll(materialExports);
 
         shipmentOrderRepository.delete(order);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void cancel(Long orderId) {
+        var order = shipmentOrderRepository.require(orderId);
+        AssertionUtils.must(order.canCancel(), "已完成或已退单不可退单");
+
+        // 规则：退单不拆 BulkShipment/MaterialExport 链接，仅改状态 + 重置父单出口进展
+        var shipmentOrder = order.getBulkShipmentOrder();
+        if (shipmentOrder != null) {
+            shipmentOrder.updateExportProgress(ExportProgress.CANCELLED);
+            exportBulkShipmentOrderRepository.save(shipmentOrder);
+        }
+        var materialExportOrder = order.getMaterialExportOrder();
+        if (materialExportOrder != null) {
+            materialExportOrder.updateExportProgress(ExportProgress.CANCELLED);
+            materialExportOrderRepository.save(materialExportOrder);
+        }
+        order.cancel();
+        shipmentOrderRepository.save(order);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void activate(Long orderId) {
+        var order = shipmentOrderRepository.require(orderId);
+        AssertionUtils.must(order.canActivate(), "只有已退单可激活");
+
+        // 规则：链接完好，恢复父单出口进展 + 状态
+        var shipmentOrder = order.getBulkShipmentOrder();
+        if (shipmentOrder != null) {
+            shipmentOrder.updateExportProgress(ExportProgress.PROCESSING);
+            exportBulkShipmentOrderRepository.save(shipmentOrder);
+        }
+        var materialExportOrder = order.getMaterialExportOrder();
+        if (materialExportOrder != null) {
+            materialExportOrder.updateExportProgress(ExportProgress.PROCESSING);
+            materialExportOrderRepository.save(materialExportOrder);
+        }
+        order.activate();
+        shipmentOrderRepository.save(order);
     }
 
     @Transactional(rollbackFor = Exception.class)

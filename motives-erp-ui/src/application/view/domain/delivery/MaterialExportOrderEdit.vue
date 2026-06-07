@@ -11,6 +11,9 @@
         <hero-stat label="订舱进展">
           <app-dict-render :dictionary="SysDictionary.BookingProgress" :value="detail.data?.bookingProgress" />
         </hero-stat>
+        <hero-stat label="报关进展">
+          <app-dict-render :dictionary="SysDictionary.ExportProgress" :value="detail.data?.exportProgress" />
+        </hero-stat>
       </template>
     </hero-header>
     <template #buttons>
@@ -21,8 +24,10 @@
       </el-button-group>
       <el-button-group>
         <el-button :disabled="!canApplyForCustoms" :icon="DocumentAdd" :loading="isApplyingForCustoms" type="primary" @click="handleApplyForCustoms">申请报关</el-button>
-        <el-button :disabled="!canCreateBooking" :icon="DocumentAdd" type="primary" @click="handleCreateBooking">出运订舱</el-button>
+        <el-button :disabled="!canCreateBooking" :icon="DocumentAdd" type="primary" @click="handleCreateBooking">申请订舱</el-button>
         <el-button :disabled="!canCreateReceipt" :icon="DocumentAdd" :loading="isGeneratingReceipts" type="primary" @click="handleCreateReceipt">生成收料单</el-button>
+        <el-button :disabled="!canActivateBooking" :icon="RefreshLeft" :loading="isActivatingBooking" type="warning" @click="handleActivateBooking">重新激活订舱</el-button>
+        <el-button :disabled="!canActivateExport" :icon="RefreshLeft" :loading="isActivatingExport" type="warning" @click="handleActivateExport">重新激活报关</el-button>
       </el-button-group>
     </template>
     <div class="space-y-2">
@@ -87,6 +92,32 @@
           <el-descriptions-item label="订舱状态">
             <app-dict-render :dictionary="SysDictionary.ShipmentBookingStatus" :value="detail.data.bookingVo.status" />
           </el-descriptions-item>
+          <el-descriptions-item label="启运港">
+            <app-dict-render v-if="detail.data.bookingVo.portOfLoading" :dictionary="BizDictionary.Port" :value="detail.data.bookingVo.portOfLoading" />
+            <span v-else>-</span>
+          </el-descriptions-item>
+          <el-descriptions-item label="目的港">
+            <app-dict-render v-if="detail.data.bookingVo.portOfDestination" :dictionary="BizDictionary.Port" :value="detail.data.bookingVo.portOfDestination" />
+            <span v-else>-</span>
+          </el-descriptions-item>
+          <el-descriptions-item label="运输方式">
+            <app-dict-render v-if="detail.data.bookingVo.transportType" :dictionary="SysDictionary.TransportType" :value="detail.data.bookingVo.transportType" />
+            <span v-else>-</span>
+          </el-descriptions-item>
+          <el-descriptions-item label="箱型/箱量">
+            {{ [detail.data.bookingVo.containerType, detail.data.bookingVo.containerQuantity].filter(Boolean).join(' × ') || '-' }}
+          </el-descriptions-item>
+        </el-descriptions>
+      </app-panel>
+      <app-panel v-if="detail.data?.exportOrderVo" title="关联出口单信息">
+        <el-descriptions :column="4" border label-width="8em">
+          <el-descriptions-item label="委托编号">{{ detail.data.exportOrderVo.no ?? '-' }}</el-descriptions-item>
+          <el-descriptions-item label="出口状态">
+            <app-dict-render :dictionary="SysDictionary.ExportOrderStatus" :value="detail.data.exportOrderVo.status" />
+          </el-descriptions-item>
+          <el-descriptions-item label="船期">{{ detail.data.exportOrderVo.shipDate ?? '-' }}</el-descriptions-item>
+          <el-descriptions-item label="总毛重">{{ detail.data.exportOrderVo.totalGrossWeight ? utils.formatter.number(detail.data.exportOrderVo.totalGrossWeight, {digits: 3}) + ' KG' : '-' }}</el-descriptions-item>
+          <el-descriptions-item label="总体积">{{ detail.data.exportOrderVo.totalVolume ? utils.formatter.number(detail.data.exportOrderVo.totalVolume, {digits: 3}) + ' M³' : '-' }}</el-descriptions-item>
         </el-descriptions>
       </app-panel>
       <material-export-order-materials v-if="detail.data?.id" :order-id="detail.data.id" :order="detail.data" @updated="load" />
@@ -144,7 +175,7 @@
 
 <script lang="ts" setup>
 import { computed, onMounted, ref, useTemplateRef } from 'vue';
-import { Check, Close, Delete, DocumentAdd, Edit, RefreshLeft, Upload } from '@element-plus/icons-vue';
+import { Check, Close, Delete, DocumentAdd, Edit, RefreshLeft } from '@element-plus/icons-vue';
 import type { FormInstance, FormRules } from 'element-plus';
 import AppPage from '@/framework/layout/AppPage.vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
@@ -159,7 +190,10 @@ import useDataDetail from '@/framework/util/useDataDetail.ts';
 import notifier from '@/framework/util/Notifier.ts';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import BizDictionary from '@/application/dictionary/BizDictionary.ts';
+import utils from '@/framework/util/Utils.ts';
 import materialExportOrderApi from '@/application/api/materialExportOrderApi.ts';
+import shipmentBookingApi from '@/application/api/shipmentBookingApi.ts';
+import exportOrderApi from '@/application/api/exportOrderApi.ts';
 import MaterialExportOrderMaterials from '@/application/view/domain/delivery/MaterialExportOrderMaterials.vue';
 import MaterialExportOrderPacking from '@/application/view/domain/delivery/MaterialExportOrderPacking.vue';
 import type { MaterialExportOrderDto } from '@/application/model/dto/MaterialExportOrderDto';
@@ -185,6 +219,10 @@ const canComplete = computed(() => !!detail.data?.$action?.complete);
 const canRevoke = computed(() => !!detail.data?.$action?.revoke);
 const canCreateBooking = computed(() => !!detail.data?.$action?.createBooking);
 const canCreateReceipt = computed(() => !!detail.data?.$action?.createReceipt);
+const canActivateBooking = computed(() => !!detail.data?.$action?.activateBooking);
+const canActivateExport = computed(() => !!detail.data?.$action?.activateExport);
+const isActivatingBooking = ref(false);
+const isActivatingExport = ref(false);
 
 const bookingForm = ref({
   portOfLoading: undefined as string | undefined,
@@ -196,11 +234,11 @@ const bookingForm = ref({
   containerType: undefined as string | undefined,
   containerQuantity: undefined as number | undefined,
   containerMode: undefined as string | undefined,
-  bookingInstruction: '',
+  bookingInstruction: ''
 });
 
 const bookingRules: FormRules = {
-  bookingInstruction: [{ required: true, message: '请输入订舱说明', trigger: 'blur' }],
+  bookingInstruction: [{ required: true, message: '请输入订舱说明', trigger: 'blur' }]
 };
 
 const load = async () => {
@@ -279,7 +317,7 @@ const handleCreateBooking = () => {
     containerType: undefined,
     containerQuantity: undefined,
     containerMode: undefined,
-    bookingInstruction: '',
+    bookingInstruction: ''
   };
   fillConsigneeDefaults();
   bookingDialogVisible.value = true;
@@ -308,7 +346,7 @@ const handleBookingSubmit = async () => {
   try {
     isBookingCreating.value = true;
     const result = await materialExportOrderApi.createBooking({
-      shipmentOrderId: props.id,
+      bulkShipmentOrderId: props.id,
       bookingInstruction: bookingForm.value.bookingInstruction,
       containerType: bookingForm.value.containerType,
       containerQuantity: bookingForm.value.containerQuantity,
@@ -318,7 +356,7 @@ const handleBookingSubmit = async () => {
       consignee: bookingForm.value.consignee,
       consigneeEn: bookingForm.value.consigneeEn,
       consigneeAddress: bookingForm.value.consigneeAddress,
-      notifier: bookingForm.value.notifier,
+      notifier: bookingForm.value.notifier
     });
     detail.merge({ bookingVo: { id: result.id, no: result.no, status: result.status } as any });
     bookingDialogVisible.value = false;
@@ -343,5 +381,30 @@ const handleCreateReceipt = async () => {
     isGeneratingReceipts.value = false;
   }
 };
+
+const handleActivateBooking = async () => {
+  if (!detail.data?.bookingId) return;
+  try {
+    isActivatingBooking.value = true;
+    await shipmentBookingApi.activate(detail.data.bookingId);
+    notifier.messageSuccess('订舱已重新激活');
+    await load();
+  } finally {
+    isActivatingBooking.value = false;
+  }
+};
+
+const handleActivateExport = async () => {
+  if (!detail.data?.exportOrderVo?.id) return;
+  try {
+    isActivatingExport.value = true;
+    await exportOrderApi.activate(detail.data.exportOrderVo.id);
+    notifier.messageSuccess('报关已重新激活');
+    await load();
+  } finally {
+    isActivatingExport.value = false;
+  }
+};
+
 onMounted(load);
 </script>

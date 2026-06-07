@@ -21,8 +21,8 @@ public class ExportInvoice {
     // 发票号 / Invoice No
     private String invoiceNo;
 
-    // 关联出货单ID / Shipment Order ID
-    private Long shipmentOrderId;
+    // 关联出运单ID / Bulk Shipment Order ID
+    private Long bulkShipmentOrderId;
 
     // 发票日期 / Invoice Date
     private LocalDate invoiceDate;

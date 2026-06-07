@@ -11,7 +11,7 @@ import java.util.List;
 @Repository
 public interface ShipmentFeeAllocationRepository extends DomainRepository<ShipmentFeeAllocation, Long> {
 
-    void deleteByShipmentOrderId(Long shipmentOrderId);
+    void deleteByBulkShipmentOrderId(Long bulkShipmentOrderId);
 
     @Query("SELECT a FROM ShipmentFeeAllocation a " +
         "LEFT JOIN FETCH a.shipmentFee f " +

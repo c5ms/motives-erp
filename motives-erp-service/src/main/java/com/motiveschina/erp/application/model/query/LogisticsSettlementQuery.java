@@ -22,10 +22,10 @@ public class LogisticsSettlementQuery {
     private Long payeeId;
 
     @Schema(description = "出运单ID")
-    private Long shipmentOrderId;
+    private Long bulkShipmentOrderId;
 
     @Schema(description = "出运单号")
-    private String shipmentOrderNo;
+    private String bulkShipmentOrderNo;
 
     @Schema(description = "币种")
     private String currency;

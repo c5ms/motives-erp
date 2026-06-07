@@ -59,11 +59,11 @@ public class MaterialReceiptDto {
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @Schema(description = "来源出运单ID", accessMode = Schema.AccessMode.READ_ONLY)
-    private Long shipmentOrderId;
+    private Long bulkShipmentOrderId;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @Schema(description = "来源出运单编号", accessMode = Schema.AccessMode.READ_ONLY)
-    private String shipmentOrderNo;
+    private String bulkShipmentOrderNo;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @Schema(description = "来源进口单ID", accessMode = Schema.AccessMode.READ_ONLY)

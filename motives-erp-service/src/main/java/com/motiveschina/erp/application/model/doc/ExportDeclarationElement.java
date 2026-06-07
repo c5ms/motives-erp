@@ -11,7 +11,7 @@ import java.util.List;
 @FieldNameConstants
 public class ExportDeclarationElement {
 
-    private Long shipmentOrderId;
+    private Long bulkShipmentOrderId;
 
     private String no;
 

@@ -3,8 +3,8 @@ import type { SupplierVo } from '../vo/SupplierVo';
 export interface MaterialPackingDto {
   id?: number;
   version?: number;
-  shipmentOrderId?: number;
-  shipmentOrderNo?: string;
+  bulkShipmentOrderId?: number;
+  bulkShipmentOrderNo?: string;
   shipmentBookingId?: number;
   packingUnit?: string;
   estimatedQty?: number;

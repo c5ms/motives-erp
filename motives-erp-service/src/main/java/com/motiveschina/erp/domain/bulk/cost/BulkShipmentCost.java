@@ -61,8 +61,8 @@ public class BulkShipmentCost extends AbstractDomainRoot {
     @Column(name = "logistics_fee_id")
     private Long logisticsFeeId;
 
-    @Column(name = "shipment_order_id")
-    private Long shipmentOrderId;
+    @Column(name = "bulk_shipment_order_id")
+    private Long bulkShipmentOrderId;
 
     @Column(name = "shipment_fee_id")
     private Long shipmentFeeId;

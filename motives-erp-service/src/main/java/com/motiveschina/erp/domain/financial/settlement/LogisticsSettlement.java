@@ -33,7 +33,7 @@ public class LogisticsSettlement extends AbstractDomainRoot {
     private OrderNo no;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "shipment_order_id")
+    @JoinColumn(name = "bulk_shipment_order_id")
     private BulkShipmentOrder bulkShipmentOrder;
 
     @ManyToOne(fetch = FetchType.LAZY)

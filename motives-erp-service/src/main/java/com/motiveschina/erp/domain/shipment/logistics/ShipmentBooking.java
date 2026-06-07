@@ -225,6 +225,26 @@ public class ShipmentBooking extends AbstractDomainRoot {
         return this.status.isCompleted();
     }
 
+    // 规则：退单 → CANCELLED，不清除关联的出运单链接
+    public void cancel() {
+        AssertionUtils.must(!this.status.isCompleted() && !this.status.isCancelled(), "已完成或已退单不可重复退单");
+        this.status = ShipmentBookingStatus.CANCELLED;
+    }
+
+    // 规则：激活 → 回到 PENDING，关联的出运单自动重锁
+    public void activate() {
+        AssertionUtils.must(this.status.isCancelled(), "只有已退单可激活");
+        this.status = ShipmentBookingStatus.PENDING;
+    }
+
+    public boolean canCancel() {
+        return !this.status.isCompleted() && !this.status.isCancelled();
+    }
+
+    public boolean canActivate() {
+        return this.status.isCancelled();
+    }
+
     @PrePersist
     @PreUpdate
     public void tidy() {

@@ -8,7 +8,7 @@ import type { FactoryDto } from '@/application/model/dto/FactoryDto';
 import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto';
 import type { CompanyDto } from '@/application/model/dto/CompanyDto';
 import type { SasNptsEmlHeadDto } from '@/application/model/dto/SasNptsEmlHeadDto';
-import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
+import type { BulkShipmentOrderDto } from '@/application/model/dto/BulkShipmentOrderDto';
 
 export interface MaterialExportDto {
   id?: number;
@@ -16,8 +16,8 @@ export interface MaterialExportDto {
   createAt?: string;
   updateAt?: string;
   exportOrderId?: number;
-  shipmentOrderId?: number;
-  shipmentOrder?: Partial<ShipmentOrderDto>;
+  bulkShipmentOrderId?: number;
+  bulkShipmentOrder?: Partial<BulkShipmentOrderDto>;
   materialBatchId?: number;
   materialBatch?: Partial<MaterialBatchDto>;
   contractId?: number;

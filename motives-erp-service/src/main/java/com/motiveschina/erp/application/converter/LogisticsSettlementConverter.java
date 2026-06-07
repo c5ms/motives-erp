@@ -35,10 +35,10 @@ public class LogisticsSettlementConverter {
             LogisticsSettlement.Fields.payee,
             LogisticsSettlement.Fields.settlementFees);
 
-        dto.setShipmentOrderId(Optional.ofNullable(settlement.getBulkShipmentOrder())
+        dto.setBulkShipmentOrderId(Optional.ofNullable(settlement.getBulkShipmentOrder())
             .map(DomainRoot::getId).orElse(null));
-        dto.setShipmentOrder(Optional.ofNullable(settlement.getBulkShipmentOrder())
-            .map(this::toShipmentOrderVo)
+        dto.setBulkShipmentOrder(Optional.ofNullable(settlement.getBulkShipmentOrder())
+            .map(this::toBulkShipmentOrderVo)
             .orElse(null));
 
         dto.setPayerId(Optional.ofNullable(settlement.getPayer())
@@ -83,7 +83,7 @@ public class LogisticsSettlementConverter {
         return dto;
     }
 
-    private BulkShipmentOrderVo toShipmentOrderVo(BulkShipmentOrder b) {
+    private BulkShipmentOrderVo toBulkShipmentOrderVo(BulkShipmentOrder b) {
         var vo = new BulkShipmentOrderVo();
         vo.setId(b.getId());
         vo.setNo(b.getNo() != null ? b.getNo().toString() : null);

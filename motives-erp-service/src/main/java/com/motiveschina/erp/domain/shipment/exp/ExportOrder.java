@@ -55,7 +55,7 @@ public class ExportOrder extends AbstractDomainRoot {
 
     // 关联出货单
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "shipment_order_id")
+    @JoinColumn(name = "bulk_shipment_order_id")
     private BulkShipmentOrder bulkShipmentOrder;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -292,5 +292,25 @@ public class ExportOrder extends AbstractDomainRoot {
 
     public boolean isCompleted() {
         return this.status.isCompleted();
+    }
+
+    // 规则：退单 → CANCELLED，保留关联的出货单链接
+    public void cancel() {
+        AssertionUtils.must(!this.status.isCompleted() && !this.status.isCancelled(), "已完成或已退单不可重复退单");
+        this.status = ExportOrderStatus.CANCELLED;
+    }
+
+    // 规则：激活 → PENDING，关联的出货单自动重锁
+    public void activate() {
+        AssertionUtils.must(this.status.isCancelled(), "只有已退单可激活");
+        this.status = ExportOrderStatus.PENDING;
+    }
+
+    public boolean canCancel() {
+        return !this.status.isCompleted() && !this.status.isCancelled();
+    }
+
+    public boolean canActivate() {
+        return this.status.isCancelled();
     }
 }

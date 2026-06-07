@@ -146,7 +146,7 @@ public class MaterialReceiptService {
         AssertionUtils.must(receipt.getSettlementProgress() == SettlementProgress.PENDING, "收料单已结算，不可删除");
 
         // 规则：从出运单创建的收料单禁止删除
-        AssertionUtils.mustNull(receipt.getShipmentOrderId(), 
+        AssertionUtils.mustNull(receipt.getBulkShipmentOrderId(), 
             "该收料单来源于出运单，不可删除。如需删除，请先撤销出运单完成状态。");
 
         if (receipt.getItems() != null && !receipt.getItems().isEmpty()) {

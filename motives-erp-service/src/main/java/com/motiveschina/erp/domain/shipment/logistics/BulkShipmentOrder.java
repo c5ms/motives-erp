@@ -25,7 +25,7 @@ import java.util.stream.Collectors;
  * 成衣走货单
  * 定位：领域层核心实体，承载着大货走货的执行责任
  */
-@Table(name = "shipment_order")
+@Table(name = "bulk_shipment_order")
 @Entity
 @Getter
 @Setter
@@ -107,6 +107,24 @@ public class BulkShipmentOrder extends AbstractDomainRoot {
         return true;
     }
 
+    // 规则：提交出运委托或报关委托后不可编辑，必须两者都退单才能恢复编辑
+    public boolean canEdit() {
+        if (this.status != BulkShipmentOrderStatus.PROCESSING) return false;
+        // 规则：booking 不为空且未退单时锁定
+        if (this.booking != null && !this.booking.getStatus().isCancelled()) return false;
+        // 规则：exportProgress 不为 NONE 且不为 CANCELLED 时锁定（CANCELLED 表示已退单，允许编辑）
+        if (this.exportProgress != ExportProgress.NONE && this.exportProgress != ExportProgress.CANCELLED) return false;
+        return true;
+    }
+
+    public boolean canActivateBooking() {
+        return this.booking != null && this.booking.getStatus().isCancelled();
+    }
+
+    public boolean canActivateExport() {
+        return this.exportProgress == ExportProgress.CANCELLED;
+    }
+
     public void complete() {
         AssertionUtils.must(this.status == BulkShipmentOrderStatus.PROCESSING, "只有出货中可完成");
         this.status = BulkShipmentOrderStatus.COMPLETED;
@@ -136,6 +154,7 @@ public class BulkShipmentOrder extends AbstractDomainRoot {
             case WAREHOUSING -> BookingProgress.WAREHOUSE_ARRANGING;
             case WAREHOUSED -> BookingProgress.WAREHOUSED;
             case COMPLETED -> BookingProgress.COMPLETED;
+            case CANCELLED -> BookingProgress.NONE;
         };
     }
 

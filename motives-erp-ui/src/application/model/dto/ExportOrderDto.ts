@@ -1,7 +1,7 @@
 import type { CompanyDto } from '@/application/model/dto/CompanyDto.ts';
 import type { CustomerDto } from '@/application/model/dto/CustomerDto.ts';
 import type { FactoryDto } from '@/application/model/dto/FactoryDto.ts';
-import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto.ts';
+import type { BulkShipmentOrderDto } from '@/application/model/dto/BulkShipmentOrderDto.ts';
 
 export interface ExportOrderDto {
   id?: number;
@@ -46,12 +46,13 @@ export interface ExportOrderDto {
   customsAcceptanceId?: number;
   customsAcceptanceNo?: string;
   status?: string;
-  shipmentOrderId?: number;
-  shipmentOrderVo?: Partial<ShipmentOrderDto>;
+  bulkShipmentOrderId?: number;
+  bulkShipmentOrderVo?: Partial<BulkShipmentOrderDto>;
   $action?: {
     delete?: boolean;
     complete?: boolean;
     editWarehouseFields?: boolean;
     revoke?: boolean;
+    cancel?: boolean;
   };
 }

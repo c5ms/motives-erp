@@ -15,9 +15,9 @@ import java.util.List;
 @Schema(description = "从采购合同添加物料出货命令")
 public class AddMaterialFromContractCommand {
 
-    @NotNull(message = "出货单ID不能为空")
-    @Schema(description = "出货单ID")
-    private Long shipmentOrderId;
+    @NotNull(message = "出运单ID不能为空")
+    @Schema(description = "出运单ID")
+    private Long bulkShipmentOrderId;
 
     @Valid
     @NotEmpty(message = "物料列表不能为空")

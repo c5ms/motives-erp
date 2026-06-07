@@ -6,7 +6,8 @@ public enum ShipmentBookingStatus implements DomainEnum {
     PENDING,
     WAREHOUSING,
     WAREHOUSED,
-    COMPLETED;
+    COMPLETED,
+    CANCELLED;
 
     public boolean isPending() {
         return this == PENDING;
@@ -22,5 +23,9 @@ public enum ShipmentBookingStatus implements DomainEnum {
 
     public boolean isCompleted() {
         return this == COMPLETED;
+    }
+
+    public boolean isCancelled() {
+        return this == CANCELLED;
     }
 }

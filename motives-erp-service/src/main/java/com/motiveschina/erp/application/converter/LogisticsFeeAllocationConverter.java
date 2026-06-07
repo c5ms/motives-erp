@@ -20,7 +20,7 @@ public class LogisticsFeeAllocationConverter {
 
         var dto = new LogisticsFeeAllocationDto();
         dto.setId(entity.getId());
-        dto.setLogisticsAcceptanceId(entity.getShipmentOrderId());
+        dto.setLogisticsAcceptanceId(entity.getBulkShipmentOrderId());
         dto.setLogisticsFeeId(entity.getShipmentFeeId());
         dto.setBulkShipmentId(entity.getBulkShipmentId());
         dto.setMaterialExportId(entity.getMaterialExportId());

@@ -270,8 +270,8 @@ const portOfDestinationLabel = computed(() => {
 });
 
 const transportTypeLabel = computed(() => {
-  if (!props.exportOrder?.shipmentOrderVo?.transportType) return '-';
-  return SysDictionary.TransportType.findLabel(props.exportOrder.shipmentOrderVo.transportType) || props.exportOrder.shipmentOrderVo.transportType;
+  if (!props.exportOrder?.bulkShipmentOrderVo?.transportType) return '-';
+  return SysDictionary.TransportType.findLabel(props.exportOrder.bulkShipmentOrderVo.transportType) || props.exportOrder.bulkShipmentOrderVo.transportType;
 });
 
 const incotermsLabel = computed(() => {
@@ -288,8 +288,8 @@ const buyerInfo = computed(() => {
 });
 
 const paymentMethodLabel = computed(() => {
-  if (!props.exportOrder?.shipmentOrderVo?.paymentMethod) return '-';
-  return props.exportOrder.shipmentOrderVo.paymentMethod;
+  if (!props.exportOrder?.bulkShipmentOrderVo?.paymentMethod) return '-';
+  return props.exportOrder.bulkShipmentOrderVo.paymentMethod;
 });
 
 const packageTypeLabel = computed(() => {

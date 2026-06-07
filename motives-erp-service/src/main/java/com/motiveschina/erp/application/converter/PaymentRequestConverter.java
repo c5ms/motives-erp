@@ -704,7 +704,7 @@ public class PaymentRequestConverter {
         dto.setEmlFactoryId(emlFactory != null ? emlFactory.getId() : null);
         dto.setEmlFactory(Optional.ofNullable(emlFactory).map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null));
         dto.setExportOrder(Optional.ofNullable(shipment.getExportOrderId()).flatMap(exportOrderRepository::findById).map(d -> BeanUtil.copyProperties(d, ExportOrderVo.class)).orElse(null));
-        dto.setShipmentOrder(Optional.ofNullable(shipment.getShipmentOrderId()).flatMap(bulkShipmentOrderRepository::findById).map(d -> BeanUtil.copyProperties(d, BulkShipmentOrderVo.class)).orElse(null));
+        dto.setBulkShipmentOrder(Optional.ofNullable(shipment.getBulkShipmentOrderId()).flatMap(bulkShipmentOrderRepository::findById).map(d -> BeanUtil.copyProperties(d, BulkShipmentOrderVo.class)).orElse(null));
 
         var schedule = shipment.getProductionSchedule();
         if (schedule != null) {
@@ -783,10 +783,10 @@ public class PaymentRequestConverter {
             LogisticsSettlement.Fields.settlementFees);
 
         if (entity.getBulkShipmentOrder() != null) {
-            dto.setShipmentOrderId(entity.getBulkShipmentOrder().getId());
+            dto.setBulkShipmentOrderId(entity.getBulkShipmentOrder().getId());
             var vo = new BulkShipmentOrderVo();
             BeanUtil.copyProperties(entity.getBulkShipmentOrder(), vo);
-            dto.setShipmentOrder(vo);
+            dto.setBulkShipmentOrder(vo);
         }
 
         var fees = logisticsAcceptanceSettlementFeeRepository.findBySettlement_Id(entity.getId());

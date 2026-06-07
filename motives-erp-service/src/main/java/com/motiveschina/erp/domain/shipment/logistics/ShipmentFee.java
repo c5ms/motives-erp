@@ -36,8 +36,8 @@ public class ShipmentFee extends AbstractDomainRoot {
 
     // 兼容过渡期：所属出运单ID
     @Deprecated
-    @Column(name = "shipment_order_id", insertable = false, updatable = false)
-    private Long shipmentOrderId;
+    @Column(name = "bulk_shipment_order_id", insertable = false, updatable = false)
+    private Long bulkShipmentOrderId;
 
     // 用户输入 公司
     @ManyToOne(fetch = FetchType.LAZY)

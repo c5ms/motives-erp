@@ -34,10 +34,10 @@ public class MaterialExportDto {
     private Long purchaseScheduleId;
 
     @Schema(description = "出运单ID")
-    private Long shipmentOrderId;
+    private Long bulkShipmentOrderId;
 
     @Schema(description = "出运单", accessMode = Schema.AccessMode.READ_ONLY)
-    private BulkShipmentOrderVo shipmentOrder;
+    private BulkShipmentOrderVo bulkShipmentOrder;
 
     @Schema(description = "收料条目ID")
     private Long materialBatchId;

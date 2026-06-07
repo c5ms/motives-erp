@@ -1,5 +1,5 @@
 export interface AddMaterialFromContractCommand {
-  shipmentOrderId?: number;
+  bulkShipmentOrderId?: number;
   items?: Array<MaterialItem>;
 }
 

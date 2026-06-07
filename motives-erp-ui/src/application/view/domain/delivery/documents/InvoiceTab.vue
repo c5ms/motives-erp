@@ -196,8 +196,8 @@ const portOfDestinationLabel = computed(() => {
 });
 
 const transportTypeLabel = computed(() => {
-  if (!props.exportOrder?.shipmentOrderVo?.transportType) return '-';
-  return SysDictionary.TransportType.findLabel(props.exportOrder.shipmentOrderVo.transportType) || props.exportOrder.shipmentOrderVo.transportType;
+  if (!props.exportOrder?.bulkShipmentOrderVo?.transportType) return '-';
+  return SysDictionary.TransportType.findLabel(props.exportOrder.bulkShipmentOrderVo.transportType) || props.exportOrder.bulkShipmentOrderVo.transportType;
 });
 
 const incotermsLabel = computed(() => {

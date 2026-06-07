@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.motiveschina.erp.application.actions.ShipmentOrderAction;
+import com.motiveschina.erp.application.actions.BulkShipmentOrderAction;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.ExportOrderVo;
@@ -96,7 +96,7 @@ public class BulkShipmentOrderDto {
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY, value = "$action")
     @Schema(description = "操作权限", accessMode = Schema.AccessMode.READ_ONLY)
-    private ShipmentOrderAction action;
+    private BulkShipmentOrderAction action;
 
     @Schema(description = "关联出口单信息", accessMode = Schema.AccessMode.READ_ONLY)
     private ExportOrderVo exportOrderVo;

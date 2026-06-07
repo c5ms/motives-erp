@@ -19,15 +19,15 @@ public interface BulkShipmentRepository extends DomainRepository<BulkShipment, L
 
     List<BulkShipment> findByShipmentBookingId(Long shipmentBookingId);
 
-    List<BulkShipment> findByShipmentOrderId(Long shipmentOrderId);
+    List<BulkShipment> findByBulkShipmentOrderId(Long bulkShipmentOrderId);
 
     // 规则：可用于出货单的走货计划：同客户、同走货日期、已确认、未绑定出货单
     @Query("SELECT s FROM BulkShipment s " +
         "WHERE s.customer.id = :customerId " +
         "AND s.shipDate = :shipDate " +
         "AND s.status = 'EFFECTIVE' " +
-        "AND s.shipmentOrderId IS NULL")
-    List<BulkShipment> findAvailableForShipmentOrder(@Param("customerId") Long customerId, @Param("shipDate") LocalDate shipDate);
+        "AND s.bulkShipmentOrderId IS NULL")
+    List<BulkShipment> findAvailableForBulkShipmentOrder(@Param("customerId") Long customerId, @Param("shipDate") LocalDate shipDate);
 
     // 找可用于出口单的走货计划：同客户、未提出口单、已确认
     @Query("SELECT s FROM BulkShipment s " +

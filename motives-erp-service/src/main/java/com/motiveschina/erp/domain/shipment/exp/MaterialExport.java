@@ -34,8 +34,8 @@ public class MaterialExport extends AbstractDomainRoot {
     private Long exportOrderId;
 
     // 规则：出运单ID必填，物料出运必须关联出运单
-    @Column(name = "shipment_order_id")
-    private Long shipmentOrderId;
+    @Column(name = "bulk_shipment_order_id")
+    private Long bulkShipmentOrderId;
 
     @Column(name = "material_export_order_id")
     private Long materialExportOrderId;

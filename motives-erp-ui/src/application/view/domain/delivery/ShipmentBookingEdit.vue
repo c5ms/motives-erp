@@ -28,6 +28,7 @@
         <el-button :disabled="!canConfirmWarehoused" :icon="Check" :loading="isConfirmingWarehoused" type="primary" @click="handleConfirmWarehoused">已进仓</el-button>
         <el-button :disabled="!canComplete" :icon="Check" :loading="isCompleting" type="success" @click="handleComplete">完成</el-button>
         <el-button :disabled="!canRevoke" :icon="RefreshLeft" :loading="isRevoking" type="warning" @click="handleRevoke">撤销</el-button>
+        <el-button :disabled="!canCancel" :icon="Close" :loading="isCancelling" type="danger" @click="handleCancel">退单</el-button>
         <el-button :icon="Printer" @click="handlePrint">打印</el-button>
       </el-button-group>
     </template>
@@ -221,6 +222,7 @@ const isDeleting = ref(false);
 const isConfirmingWarehoused = ref(false);
 const isCompleting = ref(false);
 const isRevoking = ref(false);
+const isCancelling = ref(false);
 const isArrangingWarehouse = ref(false);
 const isEditingWarehouseFields = ref(false);
 const arrangeWarehouseDialogVisible = ref(false);
@@ -239,6 +241,7 @@ const canRevoke = computed(() => !!detail.data?.$action?.revoke);
 const canArrangeWarehouse = computed(() => !!detail.data?.$action?.arrangeWarehouse);
 const canLinkShipmentOrders = computed(() => !!detail.data?.$action?.linkShipmentOrders);
 const canEditWarehouseFields = computed(() => !!detail.data?.$action?.editWarehouseFields);
+const canCancel = computed(() => !!detail.data?.$action?.cancel);
 const canEditMaterialPacking = computed(() => {
   const status = detail.data?.status;
   return status === 'WAREHOUSING' || status === 'WAREHOUSED' || status === 'COMPLETED';
@@ -334,6 +337,20 @@ const handleRevoke = async () => {
     notifier.messageSuccess('撤销成功');
   } finally {
     isRevoking.value = false;
+  }
+};
+
+const handleCancel = async () => {
+  await notifier.messageConfirm('确定退单？退单后出运单将可重新编辑。');
+  try {
+    isCancelling.value = true;
+    await shipmentBookingApi.cancel(props.id);
+    notifier.messageSuccess('已退单');
+    await load();
+  } catch (e) {
+    notifier.messageError((e as Error)?.message || '退单失败');
+  } finally {
+    isCancelling.value = false;
   }
 };
 

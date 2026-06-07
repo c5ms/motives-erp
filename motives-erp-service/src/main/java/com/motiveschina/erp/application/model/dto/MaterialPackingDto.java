@@ -19,11 +19,11 @@ public class MaterialPackingDto {
     @Schema(description = "版本", accessMode = Schema.AccessMode.READ_ONLY)
     private Long version;
 
-    @Schema(description = "出货单ID")
-    private Long shipmentOrderId;
+    @Schema(description = "出运单ID")
+    private Long bulkShipmentOrderId;
 
-    @Schema(description = "出货单编号")
-    private String shipmentOrderNo;
+    @Schema(description = "出运单编号")
+    private String bulkShipmentOrderNo;
 
     @Schema(description = "订舱单ID")
     private Long shipmentBookingId;

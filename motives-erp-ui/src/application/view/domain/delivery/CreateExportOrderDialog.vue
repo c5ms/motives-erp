@@ -17,13 +17,13 @@
 import { ref, useTemplateRef } from 'vue';
 import type { FormInstance } from 'element-plus';
 import Notifier from '@/framework/util/Notifier.ts';
-import shipmentOrderApi from '@/application/api/shipmentOrderApi.ts';
+import bulkShipmentOrderApi from '@/application/api/bulkShipmentOrderApi.ts';
 import type { ExportOrderDto } from '@/application/model/dto/ExportOrderDto';
-import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
+import type { BulkShipmentOrderDto } from '@/application/model/dto/BulkShipmentOrderDto';
 
 const props = defineProps<{
-  shipmentOrderId?: number;
-  shipmentOrder?: ShipmentOrderDto;
+  bulkShipmentOrderId?: number;
+  shipmentOrder?: BulkShipmentOrderDto;
 }>();
 
 const emit = defineEmits<{
@@ -53,7 +53,7 @@ const handleClose = () => {
 const handleSubmit = async () => {
   try {
     loading.value = true;
-    const result = await shipmentOrderApi.createExportOrder(props.shipmentOrderId!, form.value.remark || undefined);
+    const result = await bulkShipmentOrderApi.createExportOrder(props.bulkShipmentOrderId!, form.value.remark || undefined);
     Notifier.messageSuccess('创建出口单成功');
     emit('success', result);
     handleClose();

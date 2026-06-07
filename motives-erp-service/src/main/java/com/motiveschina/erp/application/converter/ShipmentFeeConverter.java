@@ -19,7 +19,7 @@ public class ShipmentFeeConverter {
         dto.setId(entity.getId());
         dto.setVersion(entity.getVersion());
         dto.setBookingId(entity.getBookingId());
-        dto.setShipmentOrderId(entity.getShipmentOrderId());
+        dto.setBulkShipmentOrderId(entity.getBulkShipmentOrderId());
         dto.setCompanyId(entity.getCompanyId());
         if (entity.getCompany() != null) {
             var vo = new CompanyVo();

@@ -24,6 +24,7 @@
           <el-table-column label="业务类型" width="120"><template #default="{ row }"><app-dict-render :dictionary="SysDictionary.BusinessMode" :value="row.businessMode" /></template></el-table-column>
           <el-table-column label="出货日期" prop="shipmentDate" width="100" />
           <el-table-column label="订舱进展" width="100"><template #default="{ row }"><app-dict-render :dictionary="SysDictionary.BookingProgress" :value="row.bookingProgress" /></template></el-table-column>
+          <el-table-column label="报关进展" width="100"><template #default="{ row }"><app-dict-render :dictionary="SysDictionary.ExportProgress" :value="row.exportProgress" /></template></el-table-column>
           <el-table-column label="状态" width="100"><template #default="{ row }"><app-dict-render :dictionary="SysDictionary.MaterialExportOrderStatus" :value="row.status" /></template></el-table-column>
         </el-table>
       </template>
@@ -96,7 +97,7 @@ import MaterialExportBiz from '@/application/model/enums/MaterialExportBiz.ts';
 import MaterialExportOrderEdit from '@/application/view/domain/delivery/MaterialExportOrderEdit.vue';
 import materialExportOrderApi from '@/application/api/materialExportOrderApi.ts';
 import type { MaterialExportOrderDto } from '@/application/model/dto/MaterialExportOrderDto';
-import type { ShipmentOrderQuery } from '@/application/model/query/ShipmentOrderQuery';
+import type { BulkShipmentOrderQuery } from '@/application/model/query/BulkShipmentOrderQuery';
 import notifier from '@/framework/util/Notifier.ts';
 
 // 物料出口单的两种业务模式配置
@@ -114,7 +115,7 @@ const CONFIG: Record<string, { buyerType: string; consigneeType: string }> = {
 const formRef = useTemplateRef<FormInstance>('formRef');
 const { id, backToList, openById, onBackToList } = useOpenById();
 const grid = useDataGrid<MaterialExportOrderDto>();
-const params = useDataGridParams<ShipmentOrderQuery>({});
+const params = useDataGridParams<BulkShipmentOrderQuery>({});
 const creator = useDataEditor<MaterialExportOrderDto>();
 
 const derivedBuyerType = computed(() => { const mode = creator.data?.businessMode; return mode ? CONFIG[mode]?.buyerType : undefined; });

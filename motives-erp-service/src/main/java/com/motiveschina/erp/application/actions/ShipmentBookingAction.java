@@ -33,6 +33,8 @@ public class ShipmentBookingAction implements Action {
 
     private Allow linkShipmentOrders = Allow.deny();
 
+    private Allow cancel = Allow.deny();
+
     @Component
     public static class ShipmentBookingActionChecker extends AbstractActionChecker<ShipmentBooking, ShipmentBookingAction> {
 
@@ -55,7 +57,8 @@ public class ShipmentBookingAction implements Action {
                 .setRevoke(Allow.allowWhen(canRevoke, "只有待进仓/已进仓/已完成可撤销"))
                 .setEditFees(Allow.allowWhen(canEditWarehouseFields, "只有待进仓/已进仓/已完成可编辑费用"))
                 .setEditWarehouseFields(Allow.allowWhen(canEditWarehouseFields, "只有待进仓/已进仓/已完成可编辑船务字段"))
-                .setLinkShipmentOrders(Allow.allowWhen(isPending, "只有待订舱可关联出运单"));
+                .setLinkShipmentOrders(Allow.allowWhen(isPending, "只有待订舱可关联出运单"))
+                .setCancel(Allow.allowWhen(!isCompleted && !status.isCancelled(), "只有处理中可退单"));
         }
     }
 }

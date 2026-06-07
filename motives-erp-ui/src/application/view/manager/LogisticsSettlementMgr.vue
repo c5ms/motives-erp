@@ -7,7 +7,7 @@
             <el-input v-model="params.query.no" clearable placeholder="请输入结算编号" style="width: 200px"/>
           </app-grid-param>
           <app-grid-param label="出运单号">
-            <el-input v-model="params.query.shipmentOrderNo" clearable placeholder="请输入出运单号" style="width: 200px"/>
+            <el-input v-model="params.query.bulkShipmentOrderNo" clearable placeholder="请输入出运单号" style="width: 200px"/>
           </app-grid-param>
           <app-grid-param label="付款方">
             <company-select v-model="params.query.payerId" clearable placeholder="全部" style="width: 200px"/>
@@ -41,15 +41,15 @@
           <el-table-column label="收款方" prop="payee.shortName" min-width="120"/>
           <el-table-column label="出运单号" min-width="120">
             <template #default="{ row }">
-              {{ row.shipmentOrder?.no ?? '' }}
+              {{ row.bulkShipmentOrder?.no ?? '' }}
             </template>
           </el-table-column>
           <el-table-column label="货物类型" align="center" width="80">
             <template #default="{ row }">
-              <app-tag v-if="row.shipmentOrder?.goodType"
-                       :type="SysDictionary.DeliveryType.findEntry(row.shipmentOrder.goodType)?.type"
+              <app-tag v-if="row.bulkShipmentOrder?.goodType"
+                       :type="SysDictionary.DeliveryType.findEntry(row.bulkShipmentOrder.goodType)?.type"
                        size="small">
-                {{ SysDictionary.DeliveryType.findLabel(row.shipmentOrder.goodType) }}
+                {{ SysDictionary.DeliveryType.findLabel(row.bulkShipmentOrder.goodType) }}
               </app-tag>
             </template>
           </el-table-column>
@@ -66,8 +66,8 @@
   <app-editor-window :editor="createEditor" title="创建船务费结算单" width="600px">
     <app-editor-view :editor="createEditor" @save="saveCreate">
       <el-form ref="createForm" :model="createEditor.data" label-width="7em" class="p-4 pr-6">
-        <el-form-item :rules="[{required:true,message:'请选择出运单'}]" label="出运单" prop="shipmentOrderId">
-          <logistics-acceptance-select-window v-model:id="createEditor.data.shipmentOrderId" style="width: 100%"/>
+        <el-form-item :rules="[{required:true,message:'请选择出运单'}]" label="出运单" prop="bulkShipmentOrderId">
+          <logistics-acceptance-select-window v-model:id="createEditor.data.bulkShipmentOrderId" style="width: 100%"/>
         </el-form-item>
         <el-form-item :rules="[{required:true,message:'请选择付款方'}]" label="付款方" prop="payerId">
           <company-select v-model="createEditor.data.payerId" placeholder="请选择付款方（公司抬头）" style="width: 100%"/>
@@ -117,7 +117,7 @@ import AppGridParam from '@/framework/component/AppGridParam.vue';
 
 const createForm = ref<FormInstance>()
 const grid = useDataGrid<LogisticsSettlementDto>()
-const createEditor = useDataEditor<{ shipmentOrderId?: number, payerId?: number, payeeId?: number, currency?: string }>()
+const createEditor = useDataEditor<{ bulkShipmentOrderId?: number, payerId?: number, payeeId?: number, currency?: string }>()
 const params = useDataGridParams<LogisticsSettlementQuery>({})
 
 const { id, backToList, openById, onBackToList } = useOpenById()
@@ -150,7 +150,7 @@ const saveCreate = async () => {
   try {
     createEditor.startWriting()
     const saved = await logisticsSettlementApi.create(
-      createEditor.data!.shipmentOrderId!,
+      createEditor.data!.bulkShipmentOrderId!,
       createEditor.data!.payerId!,
       createEditor.data!.payeeId!,
       createEditor.data!.currency!

@@ -63,7 +63,7 @@ import MaterialImportOrderMgr from "@/application/view/manager/MaterialImportOrd
 import MaterialImportMgr from "@/application/view/manager/MaterialImportMgr.vue";
 import MaterialExportOrderMgr from "@/application/view/manager/MaterialExportOrderMgr.vue";
 import ExportOrderMgr from "@/application/view/manager/ExportOrderMgr.vue";
-import ShipmentOrderMgr from "@/application/view/manager/ShipmentOrderMgr.vue";
+import BulkShipmentOrderMgr from "@/application/view/manager/BulkShipmentOrderMgr.vue";
 import ShipmentBookingMgr from "@/application/view/manager/ShipmentBookingMgr.vue";
 import TransportOrderMgr from "@/application/view/manager/TransportOrderMgr.vue";
 import SinosureMgr from "@/application/view/manager/SinosureMgr.vue";
@@ -154,7 +154,7 @@ export default createApplication({
         {label: "物料清单", name: SystemPages.BulkBomMgr, component: BulkBomMgr},
         {label: "随单物料", name: SystemPages.VasBomMgr, component: VasBomMgr},
         {label: "成衣走货计划", name: SystemPages.BulkShipmentMgr, component: BulkShipmentMgr},
-        {label: "成衣走货单", name: SystemPages.ShipmentOrderMgr, component: ShipmentOrderMgr},
+        {label: "成衣走货单", name: SystemPages.BulkShipmentOrderMgr, component: BulkShipmentOrderMgr},
       ]
     },
     {

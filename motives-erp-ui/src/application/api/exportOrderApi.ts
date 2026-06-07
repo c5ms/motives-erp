@@ -51,6 +51,14 @@ const exportOrderApi = {
     return client.post<void>(`exportOrder.delete?orderId=${orderId}`);
   },
 
+  cancel(orderId: number) {
+    return client.post<void>(`exportOrder.cancel?orderId=${orderId}`);
+  },
+
+  activate(orderId: number) {
+    return client.post<void>(`exportOrder.activate?orderId=${orderId}`);
+  },
+
   updateActualPackingNo(orderId: number, actualPackingNo?: string) {
     const value = actualPackingNo ?? '';
     return client.post<ExportOrderDto>(`exportOrder.updateActualPackingNo?orderId=${orderId}&actualPackingNo=${encodeURIComponent(value)}`);

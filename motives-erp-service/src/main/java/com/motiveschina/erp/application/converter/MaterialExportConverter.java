@@ -49,10 +49,10 @@ public class MaterialExportConverter {
             }).orElse(null))
             .setBulkOrderNo(shipment.getBulkOrder() != null && shipment.getBulkOrder().getNo() != null
                 ? shipment.getBulkOrder().getNo().toString() : null)
-            .setShipmentOrderId(shipment.getShipmentOrderId())
-            .setShipmentOrder(Optional.ofNullable(shipment.getShipmentOrderId())
+            .setBulkShipmentOrderId(shipment.getBulkShipmentOrderId())
+            .setBulkShipmentOrder(Optional.ofNullable(shipment.getBulkShipmentOrderId())
                 .flatMap(bulkShipmentOrderRepository::findById)
-                .map(this::toShipmentOrderVo)
+                .map(this::toBulkShipmentOrderVo)
                 .orElse(null));
 
         if (shipment.getEmlHead() != null) {
@@ -109,7 +109,7 @@ public class MaterialExportConverter {
         return dto;
     }
 
-    private BulkShipmentOrderVo toShipmentOrderVo(BulkShipmentOrder bulkShipmentOrder) {
+    private BulkShipmentOrderVo toBulkShipmentOrderVo(BulkShipmentOrder bulkShipmentOrder) {
         var vo = new BulkShipmentOrderVo();
         vo.setId(bulkShipmentOrder.getId());
         vo.setNo(bulkShipmentOrder.getNo() != null ? bulkShipmentOrder.getNo().toString() : null);

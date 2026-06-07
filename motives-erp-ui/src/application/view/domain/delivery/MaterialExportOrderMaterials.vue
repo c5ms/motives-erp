@@ -1,8 +1,8 @@
 <template>
   <app-panel title="物料出货明细">
     <template #buttons>
-      <el-button :disabled="!canAdd" :icon="Plus" type="primary" size="small" @click="handleOpenContractDialog">添加物料</el-button>
-      <el-button :disabled="!canAdd" :icon="Plus" type="primary" size="small" @click="handleOpenImportDialog">添加进口物料</el-button>
+      <el-button :disabled="!canAdd" :icon="Plus" type="primary" size="small" @click="handleOpenContractDialog">添加一般贸易物料</el-button>
+      <el-button :disabled="!canAdd" :icon="Plus" type="primary" size="small" @click="handleOpenImportDialog">添加复出口物料</el-button>
     </template>
     <div class="mb-2 p-3 bg-blue-50 rounded text-sm"><span class="text-gray-600">已添加</span><span class="text-blue-600 font-medium mx-1">{{ materials.length }}</span><span class="text-gray-600">条物料出货</span><span class="mx-2 text-gray-300">|</span><span class="text-gray-600">合计出货数量</span><span class="text-blue-600 font-medium mx-1">{{ formatNumber(totalExportQuantity) }}</span><span
       class="mx-2 text-gray-300">|</span><span class="text-gray-600">合计毛重</span><span class="text-blue-600 font-medium mx-1">{{ formatNumber(totalGrossWeight) }} KG</span></div>
@@ -11,7 +11,9 @@
         <template #default="{ row }"><span>{{ row.purchaseOrder?.no || '-' }}</span></template>
       </el-table-column>
       <el-table-column label="来源" width="80" align="center">
-        <template #default="{ row }"><app-dict-render :dictionary="SysDictionary.MaterialExportType" :value="row.exportType" /></template>
+        <template #default="{ row }">
+          <app-dict-render :dictionary="SysDictionary.MaterialExportType" :value="row.exportType" />
+        </template>
       </el-table-column>
       <el-table-column label="物料" width="140">
         <template #default="{ row }"><span>{{ row.material?.invoiceName || '-' }}</span></template>
@@ -185,7 +187,7 @@ const handleCloseImportDialog = () => {
 const handleConfirmAdd = async (items: MaterialItem[]) => {
   try {
     isAdding.value = true;
-    await materialExportOrderApi.addMaterialsFromContract({ shipmentOrderId: props.orderId, items });
+    await materialExportOrderApi.addMaterialsFromContract({ bulkShipmentOrderId: props.orderId, items });
     await load();
     addDialogVisible.value = false;
     notifier.messageSuccess('添加成功');
@@ -198,7 +200,7 @@ const handleConfirmAdd = async (items: MaterialItem[]) => {
 const handleConfirmImportAdd = async (items: ImportItem[]) => {
   try {
     isAddingImport.value = true;
-    await materialExportOrderApi.addMaterialsFromImport({ shipmentOrderId: props.orderId, items });
+    await materialExportOrderApi.addMaterialsFromImport({ bulkShipmentOrderId: props.orderId, items });
     await load();
     importDialogVisible.value = false;
     notifier.messageSuccess('添加成功');

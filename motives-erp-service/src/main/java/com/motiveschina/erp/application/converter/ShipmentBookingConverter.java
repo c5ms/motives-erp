@@ -91,7 +91,7 @@ public class ShipmentBookingConverter {
     public ShipmentFeeDto toFeeDto(ShipmentFee fee) {
         if (fee == null) return null;
         var dto = modelMapper.map(fee, ShipmentFeeDto.class);
-        dto.setShipmentOrderId(fee.getBookingId());
+        dto.setBulkShipmentOrderId(fee.getBookingId());
         if (fee.getForwarder() != null) {
             dto.setForwarderId(fee.getForwarder().getId());
             dto.setForwarderVo(modelMapper.map(fee.getForwarder(), com.motiveschina.erp.application.model.vo.ForwarderVo.class));

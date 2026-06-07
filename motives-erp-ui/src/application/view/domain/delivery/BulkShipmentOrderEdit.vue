@@ -10,7 +10,7 @@
       </template>
       <template #stats>
         <hero-stat label="状态">
-          <app-dict-render :dictionary="SysDictionary.ShipmentOrderStatus" :value="detail.data?.status" />
+          <app-dict-render :dictionary="SysDictionary.BulkShipmentOrderStatus" :value="detail.data?.status" />
         </hero-stat>
         <hero-stat label="订舱进展">
           <app-dict-render :dictionary="SysDictionary.BookingProgress" :value="detail.data?.bookingProgress" />
@@ -30,6 +30,8 @@
       <el-button-group>
         <el-button :disabled="!canCreateBooking" :icon="DocumentAdd" type="primary" @click="handleCreateBooking">出运订舱</el-button>
         <el-button :disabled="!canCreateExportOrder" :icon="DocumentAdd" type="primary" @click="handleCreateExportOrder">出口报关</el-button>
+        <el-button :disabled="!canActivateBooking" :icon="RefreshLeft" :loading="isActivatingBooking" type="warning" @click="handleActivateBooking">重新激活订舱</el-button>
+        <el-button :disabled="!canActivateExport" :icon="RefreshLeft" :loading="isActivatingExport" type="warning" @click="handleActivateExport">重新激活报关</el-button>
       </el-button-group>
     </template>
 
@@ -79,7 +81,7 @@
       </app-panel>
 
       <app-panel v-if="detail.data?.bookingVo" title="关联订舱单信息">
-        <el-descriptions :column="12" border label-width="8em" direction="vertical">
+        <el-descriptions :column="4" border label-width="8em" direction="vertical">
           <el-descriptions-item label="订舱委托号">
             {{ detail.data.bookingVo.no }}
           </el-descriptions-item>
@@ -98,55 +100,38 @@
             <app-dict-render v-if="detail.data.bookingVo.transportType" :dictionary="SysDictionary.TransportType" :value="detail.data.bookingVo.transportType" />
             <span v-else>-</span>
           </el-descriptions-item>
-          <el-descriptions-item label="箱型">{{ detail.data.bookingVo.containerType ?? '-' }}</el-descriptions-item>
-          <el-descriptions-item label="箱量">{{ detail.data.bookingVo.containerQuantity ?? '-' }}</el-descriptions-item>
-          <el-descriptions-item label="到仓日期">{{ detail.data.bookingVo.warehouseDate ?? '-' }}</el-descriptions-item>
-          <el-descriptions-item label="进仓编号">{{ detail.data.bookingVo.warehouseNo ?? '-' }}</el-descriptions-item>
-          <el-descriptions-item label="进仓地址" :span="2">{{ detail.data.bookingVo.warehouseAddress ?? '-' }}</el-descriptions-item>
+          <el-descriptions-item label="箱型/箱量">
+            {{ [detail.data.bookingVo.containerType, detail.data.bookingVo.containerQuantity].filter(Boolean).join(' × ') || '-' }}
+          </el-descriptions-item>
         </el-descriptions>
       </app-panel>
 
       <app-panel v-if="detail.data?.exportOrderVo" title="关联出口单信息">
-        <el-descriptions :column="12" border label-width="8em" direction="vertical">
+        <el-descriptions :column="4" border label-width="8em" direction="vertical">
           <el-descriptions-item label="委托编号">
             {{ detail.data.exportOrderVo.no ?? '-' }}
           </el-descriptions-item>
           <el-descriptions-item label="出口状态">
             <app-dict-render :dictionary="SysDictionary.ExportOrderStatus" :value="detail.data.exportOrderVo.status" />
           </el-descriptions-item>
-          <el-descriptions-item label="货物类型">
-            <app-dict-render :dictionary="SysDictionary.DeliveryType" :value="detail.data.exportOrderVo.goodType" />
-          </el-descriptions-item>
           <el-descriptions-item label="船期">
             {{ detail.data.exportOrderVo.shipDate ?? '-' }}
           </el-descriptions-item>
-          <el-descriptions-item label="相关发票" :span="2">
-            {{ detail.data.exportOrderVo.invoiceNos?.join('/') ?? '-' }}
-          </el-descriptions-item>
           <el-descriptions-item label="总毛重">
-            {{ detail.data.exportOrderVo.totalGrossWeight ? utils.formatter.number(detail.data.exportOrderVo.totalGrossWeight, {digits: 3}) : '-' }}
-          </el-descriptions-item>
-          <el-descriptions-item label="总净重">
-            {{ detail.data.exportOrderVo.totalNetWeight ? utils.formatter.number(detail.data.exportOrderVo.totalNetWeight, {digits: 3}) : '-' }}
-          </el-descriptions-item>
-          <el-descriptions-item label="总箱数">
-            {{ detail.data.exportOrderVo.totalCarton ?? '-' }}
+            {{ detail.data.exportOrderVo.totalGrossWeight ? utils.formatter.number(detail.data.exportOrderVo.totalGrossWeight, {digits: 3}) + ' KG' : '-' }}
           </el-descriptions-item>
           <el-descriptions-item label="总体积">
-            {{ detail.data.exportOrderVo.totalVolume ? utils.formatter.number(detail.data.exportOrderVo.totalVolume, {digits: 3}) : '-' }}
-          </el-descriptions-item>
-          <el-descriptions-item label="总价值">
-            {{ detail.data.exportOrderVo.totalValue ? utils.formatter.number(detail.data.exportOrderVo.totalValue, {digits: 2}) : '-' }}
+            {{ detail.data.exportOrderVo.totalVolume ? utils.formatter.number(detail.data.exportOrderVo.totalVolume, {digits: 3}) + ' M³' : '-' }}
           </el-descriptions-item>
         </el-descriptions>
       </app-panel>
 
-      <shipment-order-bulks v-if="detail.data?.id" :order-id="detail.data.id" :order="detail.data" :can-edit="canEditBulks" @updated="(dto: ShipmentOrderDto) => detail.merge(dto)" />
+      <bulk-shipment-order-bulks v-if="detail.data?.id" :order-id="detail.data.id" :order="detail.data" :can-edit="canEditBulks" @updated="(dto: BulkShipmentOrderDto) => detail.merge(dto)" />
     
     </div>
 
-    <create-booking-dialog ref="createBookingDialogRef" :shipment-order-id="detail.data?.id" :shipment-order="detail.data" @success="handleCreateBookingSuccess" />
-    <create-export-order-dialog ref="createExportOrderDialogRef" :shipment-order-id="detail.data?.id" :shipment-order="detail.data" @success="handleCreateExportOrderSuccess" />
+    <create-booking-dialog ref="createBookingDialogRef" :bulk-shipment-order-id="detail.data?.id" :shipment-order="detail.data" @success="handleCreateBookingSuccess" />
+    <create-export-order-dialog ref="createExportOrderDialogRef" :bulk-shipment-order-id="detail.data?.id" :shipment-order="detail.data" @success="handleCreateExportOrderSuccess" />
   </app-page>
 </template>
 
@@ -162,7 +147,7 @@ import HeroHeader from '@/application/view/common/HeroHeader.vue';
 import HeroStat from '@/application/view/common/HeroStat.vue';
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
 import CompanySelect from '@/application/view/support/select/CompanySelect.vue';
-import ShipmentOrderBulks from '@/application/view/domain/delivery/ShipmentOrderBulks.vue';
+import BulkShipmentOrderBulks from '@/application/view/domain/delivery/BulkShipmentOrderBulks.vue';
 import CreateBookingDialog from '@/application/view/domain/delivery/CreateBookingDialog.vue';
 import CreateExportOrderDialog from '@/application/view/domain/delivery/CreateExportOrderDialog.vue';
 import useDataDetail from '@/framework/util/useDataDetail.ts';
@@ -170,8 +155,10 @@ import utils from '@/framework/util/Utils.ts';
 import notifier from '@/framework/util/Notifier.ts';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import BizDictionary from '@/application/dictionary/BizDictionary.ts';
-import shipmentOrderApi from '@/application/api/shipmentOrderApi.ts';
-import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
+import bulkShipmentOrderApi from '@/application/api/bulkShipmentOrderApi.ts';
+import shipmentBookingApi from '@/application/api/shipmentBookingApi.ts';
+import exportOrderApi from '@/application/api/exportOrderApi.ts';
+import type { BulkShipmentOrderDto } from '@/application/model/dto/BulkShipmentOrderDto';
 
 const props = defineProps<{ id: number }>();
 const emit = defineEmits<{ deleted: [] }>();
@@ -179,7 +166,7 @@ const emit = defineEmits<{ deleted: [] }>();
 const formRef = useTemplateRef<FormInstance>('formRef');
 const createBookingDialogRef = useTemplateRef<InstanceType<typeof CreateBookingDialog>>('createBookingDialogRef');
 const createExportOrderDialogRef = useTemplateRef<InstanceType<typeof CreateExportOrderDialog>>('createExportOrderDialogRef');
-const detail = useDataDetail<ShipmentOrderDto>();
+const detail = useDataDetail<BulkShipmentOrderDto>();
 const isDeleting = ref(false);
 const isCompleting = ref(false);
 const isRevoking = ref(false);
@@ -190,11 +177,15 @@ const canEditBulks = computed(() => !!detail.data?.$action?.editBulks);
 const canComplete = computed(() => !!detail.data?.$action?.complete);
 const canCreateBooking = computed(() => !!detail.data?.$action?.createBooking);
 const canCreateExportOrder = computed(() => !!detail.data?.$action?.createExportOrder);
+const canActivateBooking = computed(() => !!detail.data?.$action?.activateBooking);
+const canActivateExport = computed(() => !!detail.data?.$action?.activateExport);
+const isActivatingBooking = ref(false);
+const isActivatingExport = ref(false);
 
 const load = async () => {
   try {
     detail.startLoading();
-    const data = await shipmentOrderApi.getById(props.id);
+    const data = await bulkShipmentOrderApi.getById(props.id);
     detail.load(data);
   } finally {
     detail.finishLoading();
@@ -205,7 +196,7 @@ const handleSave = async () => {
   await formRef.value?.validate();
   try {
     detail.startWriting();
-    const saved = await shipmentOrderApi.save(detail.data!);
+    const saved = await bulkShipmentOrderApi.save(detail.data!);
     detail.merge(saved);
     detail.endEdit();
     notifier.messageSuccess('保存成功');
@@ -222,7 +213,7 @@ const handleDelete = async () => {
   await notifier.messageConfirm('确定删除？');
   try {
     isDeleting.value = true;
-    await shipmentOrderApi.delete(props.id);
+    await bulkShipmentOrderApi.delete(props.id);
     notifier.messageSuccess('删除成功');
     emit('deleted');
   } finally {
@@ -234,7 +225,7 @@ const handleComplete = async () => {
   await notifier.messageConfirm('确定完成？');
   try {
     isCompleting.value = true;
-    const result = await shipmentOrderApi.complete(props.id);
+    const result = await bulkShipmentOrderApi.complete(props.id);
     detail.merge(result);
     notifier.messageSuccess('完成成功');
   } finally {
@@ -246,7 +237,7 @@ const handleRevoke = async () => {
   await notifier.messageConfirm('确定撤销？');
   try {
     isRevoking.value = true;
-    const result = await shipmentOrderApi.revoke(props.id);
+    const result = await bulkShipmentOrderApi.revoke(props.id);
     detail.merge(result);
     notifier.messageSuccess('撤销成功');
   } finally {
@@ -268,6 +259,30 @@ const handleCreateExportOrder = () => {
 
 const handleCreateExportOrderSuccess = async () => {
   await load();
+};
+
+const handleActivateBooking = async () => {
+  if (!detail.data?.bookingId) return;
+  try {
+    isActivatingBooking.value = true;
+    await shipmentBookingApi.activate(detail.data.bookingId);
+    notifier.messageSuccess('订舱已重新激活');
+    await load();
+  } finally {
+    isActivatingBooking.value = false;
+  }
+};
+
+const handleActivateExport = async () => {
+  if (!detail.data?.exportOrderVo?.id) return;
+  try {
+    isActivatingExport.value = true;
+    await exportOrderApi.activate(detail.data.exportOrderVo.id);
+    notifier.messageSuccess('报关已重新激活');
+    await load();
+  } finally {
+    isActivatingExport.value = false;
+  }
 };
 
 onMounted(load);

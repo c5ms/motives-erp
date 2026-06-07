@@ -169,7 +169,7 @@ public class ProductionManager {
      * 3. 更新排产交付状态和订单状态
      */
     public void syncLogisticsStatus(BulkShipmentOrder acceptance) {
-        for (BulkShipment bulkShipment : bulkShipmentRepository.findByShipmentOrderId(acceptance.getId())) {
+        for (BulkShipment bulkShipment : bulkShipmentRepository.findByBulkShipmentOrderId(acceptance.getId())) {
             var scheduleRef = bulkShipment.getProductionSchedule();
             if (scheduleRef == null) {
                 continue;

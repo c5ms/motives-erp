@@ -5,8 +5,10 @@ import com.motiveschina.erp.application.actions.MaterialExportOrderAction;
 import com.motiveschina.erp.application.model.dto.MaterialExportOrderDto;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
+import com.motiveschina.erp.application.model.vo.ExportOrderVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.ShipmentBookingVo;
+import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
 import com.motiveschina.erp.domain.shipment.logistics.MaterialExportOrder;
 import com.motiveschina.erp.framework.core.DomainRoot;
 import com.motiveschina.erp.framework.core.action.ActionManager;
@@ -20,10 +22,20 @@ import java.util.Optional;
 public class MaterialExportOrderConverter {
 
     private final ActionManager actionManager;
+    private final ExportOrderRepository exportOrderRepository;
 
     public MaterialExportOrderDto toDto(MaterialExportOrder entity) {
         if (entity == null) return null;
         var dto = new MaterialExportOrderDto();
+        fillBase(entity, dto);
+        var exportOrders = exportOrderRepository.findByMaterialExportOrderId(entity.getId());
+        dto.setExportOrderVo(exportOrders.isEmpty() ? null
+            : BeanUtil.copyProperties(exportOrders.get(0), ExportOrderVo.class));
+        dto.setAction(actionManager.getPermission(entity, MaterialExportOrderAction.class));
+        return dto;
+    }
+
+    private void fillBase(MaterialExportOrder entity, MaterialExportOrderDto dto) {
         dto.setId(entity.getId());
         dto.setVersion(entity.getVersion());
         dto.setCreateAt(entity.getCreateAt());
@@ -39,6 +51,7 @@ public class MaterialExportOrderConverter {
         dto.setRemark(entity.getRemark());
         dto.setStatus(entity.getStatus());
         dto.setBookingProgress(entity.getBookingProgress());
+        dto.setExportProgress(entity.getExportProgress());
 
         dto.setCompanyId(Optional.ofNullable(entity.getCompany()).map(DomainRoot::getId).orElse(null));
         dto.setCompanyVo(Optional.ofNullable(entity.getCompany()).map(c -> BeanUtil.copyProperties(c, CompanyVo.class)).orElse(null));
@@ -58,7 +71,5 @@ public class MaterialExportOrderConverter {
         dto.setConsigneeFactoryVo(Optional.ofNullable(entity.getConsigneeFactory()).map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null));
         dto.setBookingId(Optional.ofNullable(entity.getBooking()).map(DomainRoot::getId).orElse(null));
         dto.setBookingVo(Optional.ofNullable(entity.getBooking()).map(b -> BeanUtil.copyProperties(b, ShipmentBookingVo.class)).orElse(null));
-        dto.setAction(actionManager.getPermission(entity, MaterialExportOrderAction.class));
-        return dto;
     }
 }

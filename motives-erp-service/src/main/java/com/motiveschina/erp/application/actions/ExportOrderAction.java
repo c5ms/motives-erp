@@ -23,6 +23,8 @@ public class ExportOrderAction implements Action {
 
     private Allow revoke = Allow.deny();
 
+    private Allow cancel = Allow.deny();
+
     @Component
     public static class ExportOrderActionChecker extends AbstractActionChecker<ExportOrder, ExportOrderAction> {
 
@@ -36,7 +38,8 @@ public class ExportOrderAction implements Action {
                 .setDelete(Allow.allowWhen(!isCompleted, "已完成不可删除"))
                 .setComplete(Allow.allowWhen(isPending, "只有待处理可完成"))
                 .setEditWarehouseFields(Allow.allowWhen(isPending, "只有待处理可编辑受理信息"))
-                .setRevoke(Allow.allowWhen(isCompleted, "只有已完成可撤销"));
+                .setRevoke(Allow.allowWhen(isCompleted, "只有已完成可撤销"))
+                .setCancel(Allow.allowWhen(!isCompleted && !status.isCancelled(), "只有处理中可退单"));
         }
     }
 }

@@ -20,8 +20,8 @@ public class ExportContract {
     // 合同号 / CONTRACT NO.
     private String contractNo;
 
-    // 关联出货单ID / Shipment Order ID
-    private Long shipmentOrderId;
+    // 关联出运单ID / Bulk Shipment Order ID
+    private Long bulkShipmentOrderId;
 
     // 签署日期 / Date
     private LocalDate contractDate;

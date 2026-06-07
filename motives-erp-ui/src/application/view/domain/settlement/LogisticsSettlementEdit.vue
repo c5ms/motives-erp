@@ -383,60 +383,60 @@ const handleCreatePaymentRequest = async () => {
             <div class="text-gray-500 text-sm">基本信息</div>
             <div class="text-sm">
               <span class="text-gray-400">订舱编号：</span>
-              {{ detail.data?.shipmentOrder?.bookingVo?.no ?? '-' }}
+              {{ detail.data?.bulkShipmentOrder?.bookingVo?.no ?? '-' }}
             </div>
             <div class="text-sm">
               <span class="text-gray-400">货物类型：</span>
-              <app-dict-render :dictionary="SysDictionary.DeliveryType" :value="detail.data?.shipmentOrder?.bookingVo?.goodType" />
+              <app-dict-render :dictionary="SysDictionary.DeliveryType" :value="detail.data?.bulkShipmentOrder?.bookingVo?.goodType" />
             </div>
             <div class="text-sm">
               <span class="text-gray-400">状态：</span>
-              <app-dict-render :dictionary="SysDictionary.ShipmentBookingStatus" :value="detail.data?.shipmentOrder?.bookingVo?.status" />
+              <app-dict-render :dictionary="SysDictionary.ShipmentBookingStatus" :value="detail.data?.bulkShipmentOrder?.bookingVo?.status" />
             </div>
           </div>
           <div class="space-y-2">
             <div class="text-gray-500 text-sm">运输信息</div>
             <div class="text-sm">
               <span class="text-gray-400">装运港：</span>
-              {{ detail.data?.shipmentOrder?.bookingVo?.portOfLoading ?? '-' }}
+              {{ detail.data?.bulkShipmentOrder?.bookingVo?.portOfLoading ?? '-' }}
             </div>
             <div class="text-sm">
               <span class="text-gray-400">目的港：</span>
-              {{ detail.data?.shipmentOrder?.bookingVo?.portOfDestination ?? '-' }}
+              {{ detail.data?.bulkShipmentOrder?.bookingVo?.portOfDestination ?? '-' }}
             </div>
             <div class="text-sm">
               <span class="text-gray-400">运输方式：</span>
-              <app-dict-render :dictionary="SysDictionary.TransportType" :value="detail.data?.shipmentOrder?.bookingVo?.transportType" />
+              <app-dict-render :dictionary="SysDictionary.TransportType" :value="detail.data?.bulkShipmentOrder?.bookingVo?.transportType" />
             </div>
             <div class="text-sm">
               <span class="text-gray-400">箱型：</span>
-              {{ detail.data?.shipmentOrder?.bookingVo?.containerType ?? '-' }}
+              {{ detail.data?.bulkShipmentOrder?.bookingVo?.containerType ?? '-' }}
             </div>
             <div class="text-sm">
               <span class="text-gray-400">箱量：</span>
-              {{ detail.data?.shipmentOrder?.bookingVo?.containerQuantity ?? '-' }}
+              {{ detail.data?.bulkShipmentOrder?.bookingVo?.containerQuantity ?? '-' }}
             </div>
           </div>
           <div class="space-y-2">
             <div class="text-gray-500 text-sm">进仓信息</div>
             <div class="text-sm">
               <span class="text-gray-400">到仓日期：</span>
-              {{ detail.data?.shipmentOrder?.bookingVo?.warehouseDate ?? '-' }}
+              {{ detail.data?.bulkShipmentOrder?.bookingVo?.warehouseDate ?? '-' }}
             </div>
             <div class="text-sm">
               <span class="text-gray-400">进仓编号：</span>
-              {{ detail.data?.shipmentOrder?.bookingVo?.warehouseNo ?? '-' }}
+              {{ detail.data?.bulkShipmentOrder?.bookingVo?.warehouseNo ?? '-' }}
             </div>
             <div class="text-sm">
               <span class="text-gray-400">进仓地址：</span>
-              {{ detail.data?.shipmentOrder?.bookingVo?.warehouseAddress ?? '-' }}
+              {{ detail.data?.bulkShipmentOrder?.bookingVo?.warehouseAddress ?? '-' }}
             </div>
           </div>
           <div class="space-y-2">
             <div class="text-gray-500 text-sm">客户信息</div>
             <div class="text-sm">
               <span class="text-gray-400">客户：</span>
-              {{ detail.data?.shipmentOrder?.bookingVo?.customerShortName ?? '-' }}
+              {{ detail.data?.bulkShipmentOrder?.bookingVo?.customerShortName ?? '-' }}
             </div>
           </div>
         </div>

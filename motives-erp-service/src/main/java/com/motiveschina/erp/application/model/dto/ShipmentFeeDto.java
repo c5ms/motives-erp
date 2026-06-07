@@ -26,7 +26,7 @@ public class ShipmentFeeDto {
     private LocalDateTime updateAt;
 
     @Schema(description = "订舱ID", accessMode = Schema.AccessMode.READ_ONLY)
-    private Long shipmentOrderId;
+    private Long bulkShipmentOrderId;
 
     @Schema(description = "订舱单ID", accessMode = Schema.AccessMode.READ_ONLY)
     private Long bookingId;

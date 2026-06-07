@@ -67,7 +67,7 @@
       </el-table-column>
     </el-table>
 
-    <add-bulk-shipment-dialog ref="addDialogRef" :shipment-order-id="orderId" :shipment-order="order" @success="handleAddSuccess" />
+    <add-bulk-shipment-dialog ref="addDialogRef" :bulk-shipment-order-id="orderId" :shipment-order="order" @success="handleAddSuccess" />
     <edit-bulk-shipment-dialog ref="editDialogRef" :bulk-shipment="editingRow" @success="handleEditSuccess" />
   </app-panel>
 </template>
@@ -80,24 +80,24 @@ import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import BizDictionary from '@/application/dictionary/BizDictionary.ts';
 import { SystemConsts } from '@/application/common/SystemConsts.ts';
-import shipmentOrderApi from '@/application/api/shipmentOrderApi.ts';
+import bulkShipmentOrderApi from '@/application/api/bulkShipmentOrderApi.ts';
 import BulkShipmentLink from '@/application/view/support/link/BulkShipmentLink.vue';
 import BulkOrderLink from '@/application/view/support/link/BulkOrderLink.vue';
 import AddBulkShipmentDialog from '@/application/view/domain/delivery/AddBulkShipmentDialog.vue';
 import EditBulkShipmentDialog from '@/application/view/domain/shipment/EditBulkShipmentDialog.vue';
 import Notifier from '@/framework/util/Notifier.ts';
 import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto.ts';
-import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto.ts';
+import type { BulkShipmentOrderDto } from '@/application/model/dto/BulkShipmentOrderDto.ts';
 import { useLoading } from '@/framework/util/UseLoading.ts';
 
 const props = defineProps<{
   orderId: number;
-  order?: ShipmentOrderDto;
+  order?: BulkShipmentOrderDto;
   canEdit?: boolean;
 }>();
 
 const emit = defineEmits<{
-  updated: [order: ShipmentOrderDto];
+  updated: [order: BulkShipmentOrderDto];
 }>();
 
 const { isLoading, startLoading, finishLoading } = useLoading();
@@ -111,7 +111,7 @@ const canEdit = computed(() => props.canEdit ?? false);
 const loadBulks = async () => {
   try {
     startLoading();
-    bulks.value = await shipmentOrderApi.listBulkShipments(props.orderId);
+    bulks.value = await bulkShipmentOrderApi.listBulkShipments(props.orderId);
   } finally {
     finishLoading();
   }
@@ -121,7 +121,7 @@ const handleAdd = () => {
   addDialogRef.value?.open();
 };
 
-const handleAddSuccess = async (order: ShipmentOrderDto) => {
+const handleAddSuccess = async (order: BulkShipmentOrderDto) => {
   await loadBulks();
   emit('updated', order);
 };
@@ -143,7 +143,7 @@ const handleRemove = async (row: BulkShipmentDto) => {
   try {
     await Notifier.messageConfirm('确认从出货单移除该走货计划？');
     startLoading();
-    const saved = await shipmentOrderApi.removeBulkShipment(props.orderId, row.id);
+    const saved = await bulkShipmentOrderApi.removeBulkShipment(props.orderId, row.id);
     Notifier.messageSuccess('已移除');
     await loadBulks();
     emit('updated', saved);

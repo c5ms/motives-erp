@@ -63,9 +63,9 @@ import AppPanel from '@/framework/component/AppPanel.vue';
 import AppArrayEditorState from '@/framework/component/AppArrayEditorState.vue';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
 import AppDictSelect from '@/framework/component/AppDictSelect.vue';
-import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
+import type { BulkShipmentOrderDto } from '@/application/model/dto/BulkShipmentOrderDto';
 import type { ShipmentFeeDto } from '@/application/model/dto/ShipmentFeeDto';
-import shipmentOrderApi from '@/application/api/shipmentOrderApi.ts';
+import bulkShipmentOrderApi from '@/application/api/bulkShipmentOrderApi.ts';
 import notifier from '@/framework/util/Notifier.ts';
 import { useLoading } from '@/framework/util/UseLoading.ts';
 import { EditableItem, useArrayEditor } from '@/framework/util/useArrayEditor.ts';
@@ -74,10 +74,10 @@ import CompanySelect from '@/application/view/support/select/CompanySelect.vue';
 import ForwarderSelectV2 from '@/application/view/support/select/ForwarderSelectV2.vue';
 
 const props = defineProps<{
-  order: ShipmentOrderDto | null;
+  order: BulkShipmentOrderDto | null;
 }>();
 
-const emits = defineEmits<{ (e: 'updated', updated?: ShipmentOrderDto): void }>();
+const emits = defineEmits<{ (e: 'updated', updated?: BulkShipmentOrderDto): void }>();
 
 const loading = useLoading();
 
@@ -99,7 +99,7 @@ watch(
   () => [props.order?.id],
   async () => {
     if (props.order?.id) {
-      const fees = await shipmentOrderApi.findFees(props.order.id);
+      const fees = await bulkShipmentOrderApi.findFees(props.order.id);
       initial(fees && fees.length ? [...fees] : []);
     } else {
       initial([]);
@@ -117,7 +117,7 @@ async function cancelEdit() {
 
 function handleAdd() {
   addItem({
-    shipmentOrderId: props.order?.id,
+    bulkShipmentOrderId: props.order?.id,
     companyId: undefined,
     forwarderId: undefined,
     feeType: undefined,
@@ -150,7 +150,7 @@ async function saveAll() {
   const payload = validItems.map((e: EditableItem<ShipmentFeeDto>) => e.item);
   try {
     loading.startLoading();
-    await shipmentOrderApi.saveFees(props.order.id, payload);
+    await bulkShipmentOrderApi.saveFees(props.order.id, payload);
     merge();
     notifier.messageSuccess('已保存');
     emits('updated');

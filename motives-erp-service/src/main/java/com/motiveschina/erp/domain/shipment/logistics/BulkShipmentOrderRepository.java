@@ -13,10 +13,10 @@ public interface BulkShipmentOrderRepository extends DomainRepository<BulkShipme
 
     Optional<BulkShipmentOrder> findByNo(OrderNo no);
 
-    @EntityGraph(attributePaths = {"company", "overseasBuyerCompany", "customer", "outboundFactory", "booking"})
+    @EntityGraph(attributePaths = {"company", "overseasBuyerCompany", "customer", "booking"})
     Optional<BulkShipmentOrder> findById(Long id);
 
-    @EntityGraph(attributePaths = {"company", "overseasBuyerCompany", "customer", "outboundFactory"})
+    @EntityGraph(attributePaths = {"company", "overseasBuyerCompany", "customer"})
     List<BulkShipmentOrder> findByBookingId(Long bookingId);
 
     List<BulkShipmentOrder> findByBookingIdIn(List<Long> bookingIds);

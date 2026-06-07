@@ -478,7 +478,7 @@ public class BulkCostService {
 
     private void collectBookingFeeCurrencies(Set<String> currencies, List<BulkShipment> shipments) {
         Set<Long> acceptanceIds = shipments.stream()
-            .map(BulkShipment::getShipmentOrderId)
+            .map(BulkShipment::getBulkShipmentOrderId)
             .filter(Objects::nonNull)
             .collect(Collectors.toSet());
 
@@ -486,7 +486,7 @@ public class BulkCostService {
             return;
         }
 
-        var fees = shipmentFeeRepository.findByShipmentOrderIdIn(new ArrayList<>(acceptanceIds));
+        var fees = shipmentFeeRepository.findByBulkShipmentOrderIdIn(new ArrayList<>(acceptanceIds));
         for (var fee : fees) {
             if (fee.getCurrency() != null && !Money.USD.equals(fee.getCurrency())) {
                 currencies.add(fee.getCurrency());
@@ -691,7 +691,7 @@ public class BulkCostService {
         for (var allocation : allocations) {
             var shipment = shipmentMap.get(allocation.getBulkShipmentId());
             var fee = feeMap.get(allocation.getShipmentFeeId());
-            var booking = bookingMap.get(allocation.getShipmentOrderId());
+            var booking = bookingMap.get(allocation.getBulkShipmentOrderId());
 
             if (shipment == null || fee == null || booking == null) continue;
 
@@ -714,7 +714,7 @@ public class BulkCostService {
             detail.setBulkCost(cost);
             detail.setBulkShipment(shipment);
             detail.setBulkShipmentId(shipment.getId());
-            detail.setShipmentOrderId(booking.getId());
+            detail.setBulkShipmentOrderId(booking.getId());
             detail.setAcceptanceNo(booking.getNo() != null ? booking.getNo().toString() : null);
             detail.setShipmentFeeId(fee.getId());
             detail.setFeeType(fee.getFeeType());

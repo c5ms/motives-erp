@@ -9,7 +9,8 @@ import lombok.Getter;
 public enum ExportProgress implements DomainEnum {
     NONE("未报关"),
     PROCESSING("报关中"),
-    COMPLETED("已报关");
+    COMPLETED("已报关"),
+    CANCELLED("已退关");
 
     private final String label;
 

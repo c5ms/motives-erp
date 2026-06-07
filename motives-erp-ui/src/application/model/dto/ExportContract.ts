@@ -3,7 +3,7 @@ import type { ExportContractItem } from '@/application/model/dto/ExportContractI
 export interface ExportContract {
   id?: number;
   contractNo?: string;
-  shipmentOrderId?: number;
+  bulkShipmentOrderId?: number;
   contractDate?: string;
   seller?: string;
   buyer?: string;

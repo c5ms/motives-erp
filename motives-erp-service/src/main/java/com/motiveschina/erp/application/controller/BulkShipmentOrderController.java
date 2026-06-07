@@ -29,19 +29,19 @@ public class BulkShipmentOrderController {
     private final BulkShipmentOrderService bulkShipmentOrderService;
 
     @Operation(summary = "搜索成衣走货单")
-    @GetMapping("shipmentOrder.search")
+    @GetMapping("bulkShipmentOrder.search")
     public List<BulkShipmentOrderDto> search(@Parameter(description = "关键词") @RequestParam String keyword) {
         return bulkShipmentOrderService.search(keyword);
     }
 
     @Operation(summary = "根据ID获取成衣走货单")
-    @GetMapping("shipmentOrder.getById")
+    @GetMapping("bulkShipmentOrder.getById")
     public Optional<BulkShipmentOrderDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
         return Optional.ofNullable(bulkShipmentOrderService.getById(id));
     }
 
     @Operation(summary = "分页查询成衣走货单")
-    @GetMapping("shipmentOrder.query")
+    @GetMapping("bulkShipmentOrder.query")
     public PageResult<BulkShipmentOrderDto> query(@ParameterObject BulkShipmentOrderQuery query,
                                                   @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         var page = bulkShipmentOrderService.query(query, pageable);
@@ -49,25 +49,25 @@ public class BulkShipmentOrderController {
     }
 
     @Operation(summary = "保存成衣走货单（新建或更新）")
-    @PostMapping("shipmentOrder.save")
+    @PostMapping("bulkShipmentOrder.save")
     public BulkShipmentOrderDto save(@RequestBody BulkShipmentOrderDto dto) {
         return bulkShipmentOrderService.save(dto);
     }
 
     @Operation(summary = "删除成衣走货单")
-    @PostMapping("shipmentOrder.delete")
+    @PostMapping("bulkShipmentOrder.delete")
     public void delete(@Parameter(description = "成衣走货单ID") @RequestParam Long orderId) {
         bulkShipmentOrderService.delete(orderId);
     }
 
     @Operation(summary = "完成成衣走货单（出货中→已完成）")
-    @PostMapping("shipmentOrder.complete")
+    @PostMapping("bulkShipmentOrder.complete")
     public BulkShipmentOrderDto complete(@Parameter(description = "成衣走货单ID") @RequestParam Long id) {
         return bulkShipmentOrderService.complete(id);
     }
 
     @Operation(summary = "撤销成衣走货单（已完成→出货中）")
-    @PostMapping("shipmentOrder.revoke")
+    @PostMapping("bulkShipmentOrder.revoke")
     public BulkShipmentOrderDto revoke(@Parameter(description = "成衣走货单ID") @RequestParam Long orderId) {
         return bulkShipmentOrderService.revoke(orderId);
     }
@@ -82,28 +82,28 @@ public class BulkShipmentOrderController {
     }
 
     @Operation(summary = "查询关联的走货计划列表")
-    @GetMapping("shipmentOrder.listBulkShipments")
-    public List<BulkShipmentDto> listBulkShipments(@Parameter(description = "成衣走货单ID") @RequestParam Long shipmentOrderId) {
-        return bulkShipmentOrderService.listBulkShipments(shipmentOrderId);
+    @GetMapping("bulkShipmentOrder.listBulkShipments")
+    public List<BulkShipmentDto> listBulkShipments(@Parameter(description = "成衣走货单ID") @RequestParam Long bulkShipmentOrderId) {
+        return bulkShipmentOrderService.listBulkShipments(bulkShipmentOrderId);
     }
 
     @Operation(summary = "查询可添加的走货计划列表")
-    @GetMapping("shipmentOrder.listAvailableBulkShipments")
-    public List<BulkShipmentDto> listAvailableBulkShipments(@Parameter(description = "成衣走货单ID") @RequestParam Long shipmentOrderId) {
-        return bulkShipmentOrderService.listAvailableBulkShipments(shipmentOrderId);
+    @GetMapping("bulkShipmentOrder.listAvailableBulkShipments")
+    public List<BulkShipmentDto> listAvailableBulkShipments(@Parameter(description = "成衣走货单ID") @RequestParam Long bulkShipmentOrderId) {
+        return bulkShipmentOrderService.listAvailableBulkShipments(bulkShipmentOrderId);
     }
 
     @Operation(summary = "批量添加走货计划")
-    @PostMapping("shipmentOrder.addBulkShipments")
-    public BulkShipmentOrderDto addBulkShipments(@Parameter(description = "成衣走货单ID") @RequestParam Long shipmentOrderId,
+    @PostMapping("bulkShipmentOrder.addBulkShipments")
+    public BulkShipmentOrderDto addBulkShipments(@Parameter(description = "成衣走货单ID") @RequestParam Long bulkShipmentOrderId,
                                                  @RequestBody List<Long> bulkIds) {
-        return bulkShipmentOrderService.addBulkShipments(shipmentOrderId, bulkIds);
+        return bulkShipmentOrderService.addBulkShipments(bulkShipmentOrderId, bulkIds);
     }
 
     @Operation(summary = "移除走货计划")
-    @PostMapping("shipmentOrder.removeBulkShipment")
-    public BulkShipmentOrderDto removeBulkShipment(@Parameter(description = "成衣走货单ID") @RequestParam Long shipmentOrderId,
-                                                   @Parameter(description = "走货计划ID") @RequestParam Long bulkId) {
-        return bulkShipmentOrderService.removeBulkShipment(shipmentOrderId, bulkId);
+    @PostMapping("bulkShipmentOrder.removeBulkShipment")
+    public BulkShipmentOrderDto removeBulkShipment(@Parameter(description = "成衣走货单ID") @RequestParam Long bulkShipmentOrderId,
+                                                    @Parameter(description = "走货计划ID") @RequestParam Long bulkId) {
+        return bulkShipmentOrderService.removeBulkShipment(bulkShipmentOrderId, bulkId);
     }
 }

@@ -72,7 +72,7 @@ export default {
   'SasInvtHeadMgr': () => import("@/application/view/manager/SasInvtHeadMgr.vue"),
   'SasNptsEmlMgr': () => import("@/application/view/manager/SasNptsEmlMgr.vue"),
   'ShipmentBookingMgr': () => import("@/application/view/manager/ShipmentBookingMgr.vue"),
-  'ShipmentOrderMgr': () => import("@/application/view/manager/ShipmentOrderMgr.vue"),
+  'BulkShipmentOrderMgr': () => import("@/application/view/manager/BulkShipmentOrderMgr.vue"),
   'StockCollateOrderMgr': () => import("@/application/view/manager/StockCollateOrderMgr.vue"),
   'StockTransferOrderMgr': () => import("@/application/view/manager/StockTransferOrderMgr.vue"),
   'StyleMgr': () => import("@/application/view/manager/StyleMgr.vue"),

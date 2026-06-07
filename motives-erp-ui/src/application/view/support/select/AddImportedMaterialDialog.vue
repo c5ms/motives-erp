@@ -39,77 +39,67 @@
         <el-table-column label="复出口数量" width="100">
           <template #default="{ row }">
             <el-input
-              v-if="row.materialImportId && selectedIds.includes(row.materialImportId)"
               v-model="row.exportQuantity"
               type="number"
-              :disabled="!row.materialImportId || !selectedIds.includes(row.materialImportId)"
+              :disabled="!isSelected(row)"
+              :min="0"
+              :max="row.availableQty"
               size="small"
               style="width: 100%"
             />
-            <span v-else class="text-gray-400">-</span>
           </template>
         </el-table-column>
         <el-table-column label="毛重(KG)" width="80">
           <template #default="{ row }">
             <el-input
-              v-if="row.materialImportId && selectedIds.includes(row.materialImportId)"
               v-model="row.totalGrossWeight"
               type="number"
-              :disabled="!row.materialImportId || !selectedIds.includes(row.materialImportId)"
+              :disabled="!isSelected(row)"
               size="small"
               style="width: 100%"
             />
-            <span v-else class="text-gray-400">-</span>
           </template>
         </el-table-column>
         <el-table-column label="净重(KG)" width="80">
           <template #default="{ row }">
             <el-input
-              v-if="row.materialImportId && selectedIds.includes(row.materialImportId)"
               v-model="row.totalNetWeight"
               type="number"
-              :disabled="!row.materialImportId || !selectedIds.includes(row.materialImportId)"
+              :disabled="!isSelected(row)"
               size="small"
               style="width: 100%"
             />
-            <span v-else class="text-gray-400">-</span>
           </template>
         </el-table-column>
         <el-table-column label="体积(M³)" width="80">
           <template #default="{ row }">
             <el-input
-              v-if="row.materialImportId && selectedIds.includes(row.materialImportId)"
               v-model="row.totalVolume"
               type="number"
-              :disabled="!row.materialImportId || !selectedIds.includes(row.materialImportId)"
+              :disabled="!isSelected(row)"
               size="small"
               style="width: 100%"
             />
-            <span v-else class="text-gray-400">-</span>
           </template>
         </el-table-column>
         <el-table-column label="件数" width="80">
           <template #default="{ row }">
             <el-input
-              v-if="row.materialImportId && selectedIds.includes(row.materialImportId)"
               v-model="row.totalPackages"
               type="number"
-              :disabled="!row.materialImportId || !selectedIds.includes(row.materialImportId)"
+              :disabled="!isSelected(row)"
               size="small"
               style="width: 100%"
             />
-            <span v-else class="text-gray-400">-</span>
           </template>
         </el-table-column>
         <el-table-column label="包装方式" width="100">
           <template #default="{ row }">
             <el-input
-              v-if="row.materialImportId && selectedIds.includes(row.materialImportId)"
               v-model="row.packagingMethod"
-              :disabled="!row.materialImportId || !selectedIds.includes(row.materialImportId)"
+              :disabled="!isSelected(row)"
               size="small"
             />
-            <span v-else class="text-gray-400">-</span>
           </template>
         </el-table-column>
       </el-table>
@@ -123,7 +113,7 @@
 
     <template #footer>
       <el-button @click="handleCancel">取消</el-button>
-      <el-button :disabled="selectedItems.length === 0" :loading="submitting" type="primary" @click="handleConfirm">确认添加</el-button>
+      <el-button :disabled="selectedItems.length === 0" :loading="loading" type="primary" @click="handleConfirm">确认添加</el-button>
     </template>
   </el-dialog>
 </template>
@@ -162,7 +152,6 @@ const tableRef = useTemplateRef<TableInstance>('tableRef');
 const allRows = ref<RowData[]>([]);
 const selectedItems = ref<RowData[]>([]);
 const selectedIds = ref<number[]>([]);
-const submitting = ref(false);
 
 const queryParams = ref({
   importOrderNo: '',
@@ -209,8 +198,6 @@ const handleSelectionChange = (items: RowData[]) => {
 const handleConfirm = () => {
   if (selectedItems.value.length === 0) return;
 
-  submitting.value = true;
-
   const items: ImportItem[] = selectedItems.value.map(row => ({
     materialImportId: row.materialImportId!,
     exportQuantity: row.exportQuantity ?? row.availableQty ?? 0,
@@ -224,6 +211,8 @@ const handleConfirm = () => {
   emits('confirm', items);
 };
 
+const isSelected = (row: RowData) => row.materialImportId != null && selectedIds.value.includes(row.materialImportId);
+
 const handleCancel = () => {
   visible.value = false;
   emits('cancel');
@@ -233,7 +222,6 @@ const handleClose = () => {
   allRows.value = [];
   selectedItems.value = [];
   selectedIds.value = [];
-  submitting.value = false;
   queryParams.value = {
     importOrderNo: '',
     materialName: '',

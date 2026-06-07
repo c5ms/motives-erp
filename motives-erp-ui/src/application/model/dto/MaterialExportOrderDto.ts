@@ -1,5 +1,6 @@
 import type { CompanyVo } from '@/application/model/vo/CompanyVo';
 import type { CustomerVo } from '@/application/model/vo/CustomerVo';
+import type { ExportOrderVo } from '@/application/model/vo/ExportOrderVo.ts';
 import type { FactoryVo } from '@/application/model/vo/FactoryVo';
 import type { MaterialPackingDto } from '@/application/model/dto/MaterialPackingDto.ts';
 import type { ShipmentBookingVo } from '@/application/model/vo/ShipmentBookingVo.ts';
@@ -34,7 +35,9 @@ export interface MaterialExportOrderDto {
   remark?: string;
   bookingId?: number;
   bookingProgress?: string;
+  exportProgress?: string;
   bookingVo?: Partial<ShipmentBookingVo>;
+  exportOrderVo?: Partial<ExportOrderVo>;
   goods?: MaterialPackingDto[];
   status?: string;
   $action?: {
@@ -47,5 +50,7 @@ export interface MaterialExportOrderDto {
     applyForCustoms?: boolean;
     createBooking?: boolean;
     createReceipt?: boolean;
+    activateBooking?: boolean;
+    activateExport?: boolean;
   };
 }

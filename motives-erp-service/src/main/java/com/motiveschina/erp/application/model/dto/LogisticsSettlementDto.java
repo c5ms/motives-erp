@@ -35,10 +35,10 @@ public class LogisticsSettlementDto {
     private OrderNo no;
 
     @Schema(description = "出运单ID")
-    private Long shipmentOrderId;
+    private Long bulkShipmentOrderId;
 
     @Schema(description = "出运单信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private BulkShipmentOrderVo shipmentOrder;
+    private BulkShipmentOrderVo bulkShipmentOrder;
 
     @Schema(description = "付款方ID（公司抬头）")
     private Long payerId;

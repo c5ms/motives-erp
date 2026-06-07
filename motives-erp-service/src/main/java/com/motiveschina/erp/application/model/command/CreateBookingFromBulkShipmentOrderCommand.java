@@ -10,9 +10,9 @@ import lombok.Data;
 @Schema(description = "从出货单创建订舱委托命令")
 public class CreateBookingFromBulkShipmentOrderCommand {
 
-    @NotNull(message = "出货单ID必填")
-    @Schema(description = "出货单ID", requiredMode = Schema.RequiredMode.REQUIRED)
-    private Long shipmentOrderId;
+    @NotNull(message = "出运单ID必填")
+    @Schema(description = "出运单ID", requiredMode = Schema.RequiredMode.REQUIRED)
+    private Long bulkShipmentOrderId;
 
     @NotBlank(message = "订舱说明必填")
     @Schema(description = "订舱说明", requiredMode = Schema.RequiredMode.REQUIRED)

@@ -206,15 +206,29 @@ public class ShipmentBookingService {
             order.setBooking(null);
             order.updateBookingProgress();
             bulkShipmentOrderRepository.save(order);
-
-            var packings = materialPackingRepository.findByShipmentOrderId(order.getId());
-            packings.forEach(packing -> {
-                packing.setShipmentBooking(null);
-                materialPackingRepository.save(packing);
-            });
         });
 
         shipmentBookingRepository.delete(booking);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void cancel(Long id) {
+        var booking = shipmentBookingRepository.require(id);
+        AssertionUtils.must(booking.canCancel(), "已完成或已退单不可退单");
+
+        // 规则：不退链接，仅改状态，BulkShipmentOrder.canEdit() 自动识别退单状态解锁
+        booking.cancel();
+        shipmentBookingRepository.save(booking);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void activate(Long id) {
+        var booking = shipmentBookingRepository.require(id);
+        AssertionUtils.must(booking.canActivate(), "只有已退单可激活");
+
+        // 规则：链接仍在，激活后 BulkShipmentOrder 自动重锁
+        booking.activate();
+        shipmentBookingRepository.save(booking);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -313,13 +327,7 @@ public class ShipmentBookingService {
             order.updateBookingProgress();
             bulkShipmentOrderRepository.save(order);
 
-            var packings = materialPackingRepository.findByShipmentOrderId(orderId);
-            packings.forEach(packing -> {
-                packing.setShipmentBooking(booking);
-                materialPackingRepository.save(packing);
-            });
-
-            var bulkShipments = bulkShipmentRepository.findByShipmentOrderId(orderId);
+            var bulkShipments = bulkShipmentRepository.findByBulkShipmentOrderId(orderId);
             bulkShipments.forEach(bulk -> {
                 bulk.setShipmentBookingId(bookingId);
                 bulkShipmentRepository.save(bulk);
@@ -341,13 +349,7 @@ public class ShipmentBookingService {
             order.updateBookingProgress();
             bulkShipmentOrderRepository.save(order);
 
-            var packings = materialPackingRepository.findByShipmentOrderId(orderId);
-            packings.forEach(packing -> {
-                packing.setShipmentBooking(null);
-                materialPackingRepository.save(packing);
-            });
-
-            var bulkShipments = bulkShipmentRepository.findByShipmentOrderId(orderId);
+            var bulkShipments = bulkShipmentRepository.findByBulkShipmentOrderId(orderId);
             bulkShipments.forEach(bulk -> {
                 bulk.setShipmentBookingId(null);
                 bulkShipmentRepository.save(bulk);
@@ -382,9 +384,7 @@ public class ShipmentBookingService {
                 .toList();
             booking.setInvoiceNos(invoiceNos);
 
-            var allPackings = linkedOrders.stream()
-                .flatMap(order -> materialPackingRepository.findByShipmentOrderId(order.getId()).stream())
-                .toList();
+            var allPackings = List.<MaterialPacking>of();
 
             booking.setTotalEstimatedQty(allPackings.stream()
                 .map(MaterialPacking::getEstimatedQty)
@@ -606,7 +606,7 @@ public class ShipmentBookingService {
 
     @Transactional(rollbackFor = Exception.class)
     public ShipmentBookingDto createFromShipmentOrder(CreateBookingFromBulkShipmentOrderCommand command) {
-        var order = bulkShipmentOrderRepository.require(command.getShipmentOrderId());
+        var order = bulkShipmentOrderRepository.require(command.getBulkShipmentOrderId());
 
         AssertionUtils.must(order.getStatus().isProcessing(), "只有出货中状态可创建订舱委托");
         AssertionUtils.must(order.getBooking() == null, "出货单已关联订舱单");
@@ -642,13 +642,7 @@ public class ShipmentBookingService {
         order.updateBookingProgress();
         bulkShipmentOrderRepository.save(order);
 
-        var packings = materialPackingRepository.findByShipmentOrderId(command.getShipmentOrderId());
-        packings.forEach(packing -> {
-            packing.setShipmentBooking(savedBooking);
-            materialPackingRepository.save(packing);
-        });
-
-        var bulkShipments = bulkShipmentRepository.findByShipmentOrderId(command.getShipmentOrderId());
+        var bulkShipments = bulkShipmentRepository.findByBulkShipmentOrderId(command.getBulkShipmentOrderId());
         bulkShipments.forEach(bulk -> {
             bulk.setShipmentBookingId(savedBooking.getId());
             bulkShipmentRepository.save(bulk);
@@ -710,7 +704,7 @@ public class ShipmentBookingService {
     private void clearOldFeeAllocations(ShipmentBooking booking) {
         var shipmentOrders = bulkShipmentOrderRepository.findByBookingId(booking.getId());
         for (var order : shipmentOrders) {
-            feeAllocationRepository.deleteByShipmentOrderId(order.getId());
+            feeAllocationRepository.deleteByBulkShipmentOrderId(order.getId());
         }
     }
 
@@ -723,7 +717,7 @@ public class ShipmentBookingService {
         // 1. 通过 ExportOrder 查询（完整路径）
         List<Long> exportOrderIds = new ArrayList<>();
         for (var order : shipmentOrders) {
-            var exportOrders = exportOrderRepository.findByShipmentOrderId(order.getId());
+            var exportOrders = exportOrderRepository.findByBulkShipmentOrderId(order.getId());
             exportOrderIds.addAll(exportOrders.stream().map(ExportOrder::getId).toList());
         }
 
@@ -735,7 +729,7 @@ public class ShipmentBookingService {
 
         // 2. 直接通过 ShipmentOrder 查询（直接路径）
         for (var shipmentOrder : shipmentOrders) {
-            var directBulkShipments = bulkShipmentRepository.findByShipmentOrderId(shipmentOrder.getId());
+            var directBulkShipments = bulkShipmentRepository.findByBulkShipmentOrderId(shipmentOrder.getId());
             for (var bulk : directBulkShipments) {
                 if (!bulkShipmentIds.contains(bulk.getId())) {
                     bulkShipmentIds.add(bulk.getId());

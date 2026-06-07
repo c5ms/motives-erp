@@ -38,19 +38,19 @@ import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import BizDictionary from '@/application/dictionary/BizDictionary.ts';
 import { SystemConsts } from '@/application/common/SystemConsts.ts';
-import shipmentOrderApi from '@/application/api/shipmentOrderApi.ts';
+import bulkShipmentOrderApi from '@/application/api/bulkShipmentOrderApi.ts';
 import BulkOrderLink from '@/application/view/support/link/BulkOrderLink.vue';
 import Notifier from '@/framework/util/Notifier.ts';
 import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto.ts';
-import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto.ts';
+import type { BulkShipmentOrderDto } from '@/application/model/dto/BulkShipmentOrderDto.ts';
 
 const props = defineProps<{
-  shipmentOrderId?: number;
-  shipmentOrder?: ShipmentOrderDto;
+  bulkShipmentOrderId?: number;
+  shipmentOrder?: BulkShipmentOrderDto;
 }>();
 
 const emit = defineEmits<{
-  success: [order: ShipmentOrderDto];
+  success: [order: BulkShipmentOrderDto];
   close: [];
 }>();
 
@@ -74,10 +74,10 @@ const handleClose = () => {
 };
 
 const loadAvailableBulks = async () => {
-  if (!props.shipmentOrderId) return;
+  if (!props.bulkShipmentOrderId) return;
   loading.value = true;
   try {
-    availableBulks.value = await shipmentOrderApi.listAvailableBulkShipments(props.shipmentOrderId);
+    availableBulks.value = await bulkShipmentOrderApi.listAvailableBulkShipments(props.bulkShipmentOrderId);
   } finally {
     loading.value = false;
   }
@@ -88,12 +88,12 @@ const handleRowClick = (row: BulkShipmentDto) => {
 };
 
 const handleSubmit = async () => {
-  if (!props.shipmentOrderId) return;
+  if (!props.bulkShipmentOrderId) return;
   const ids = selectedBulks.value.filter(s => s.id != null).map(s => s.id!);
   if (!ids.length) return;
   submitting.value = true;
   try {
-    const saved = await shipmentOrderApi.addBulkShipments(props.shipmentOrderId, ids);
+    const saved = await bulkShipmentOrderApi.addBulkShipments(props.bulkShipmentOrderId, ids);
     Notifier.messageSuccess(`已添加 ${ids.length} 个走货计划`);
     emit('success', saved);
     handleClose();

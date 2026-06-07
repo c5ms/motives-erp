@@ -4,6 +4,7 @@ import com.motiveschina.erp.domain.core.model.BookingProgress;
 import com.motiveschina.erp.domain.core.model.BuyerType;
 import com.motiveschina.erp.domain.core.model.BusinessMode;
 import com.motiveschina.erp.domain.core.model.ConsigneeType;
+import com.motiveschina.erp.domain.core.model.ExportProgress;
 import com.motiveschina.erp.domain.core.model.Incoterms;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
@@ -104,6 +105,10 @@ public class MaterialExportOrder extends AbstractDomainRoot {
     @Column(name = "booking_progress", length = 20)
     private BookingProgress bookingProgress = BookingProgress.NONE;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "export_progress", length = 20)
+    private ExportProgress exportProgress = ExportProgress.NONE;
+
     public void complete() {
         AssertionUtils.must(this.status == MaterialExportOrderStatus.DRAFT, "只有草稿可完成");
         this.status = MaterialExportOrderStatus.COMPLETED;
@@ -121,7 +126,27 @@ public class MaterialExportOrder extends AbstractDomainRoot {
     }
 
     public boolean canEditGoods() {
-        return this.status == MaterialExportOrderStatus.DRAFT;
+        // 规则：提交订舱后不可编辑装箱明细，退单后恢复
+        if (this.status != MaterialExportOrderStatus.DRAFT) return false;
+        if (this.booking != null && !this.booking.getStatus().isCancelled()) return false;
+        return true;
+    }
+
+    // 规则：提交报关后不可编辑物料出货，退单后恢复
+    public boolean canEditMaterialExports() {
+        return this.exportProgress == ExportProgress.NONE || this.exportProgress == ExportProgress.CANCELLED;
+    }
+
+    public boolean canActivateBooking() {
+        return this.booking != null && this.booking.getStatus().isCancelled();
+    }
+
+    public boolean canActivateExport() {
+        return this.exportProgress == ExportProgress.CANCELLED;
+    }
+
+    public void updateExportProgress(ExportProgress exportProgress) {
+        this.exportProgress = exportProgress;
     }
 
     // 规则：物料外销时最终客户为空；生产用料出口时最终客户必填
@@ -170,6 +195,7 @@ public class MaterialExportOrder extends AbstractDomainRoot {
             case WAREHOUSING -> BookingProgress.WAREHOUSE_ARRANGING;
             case WAREHOUSED -> BookingProgress.WAREHOUSED;
             case COMPLETED -> BookingProgress.COMPLETED;
+            case CANCELLED -> BookingProgress.NONE;
         };
     }
 

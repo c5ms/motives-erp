@@ -47,12 +47,12 @@ public class LogisticsSettlementService {
     private final ShipmentFeeConverter shipmentFeeConverter;
 
     @Transactional(rollbackFor = Exception.class)
-    public LogisticsSettlementDto create(Long shipmentOrderId, Long payerId, Long payeeId, String currency) {
-        var shipmentOrder = bulkShipmentOrderRepository.require(shipmentOrderId);
+    public LogisticsSettlementDto create(Long bulkShipmentOrderId, Long payerId, Long payeeId, String currency) {
+        var bulkShipmentOrder = bulkShipmentOrderRepository.require(bulkShipmentOrderId);
         var payer = companyRepository.require(payerId);
         var payee = forwarderRepository.require(payeeId);
 
-        var settlement = LogisticsSettlement.create(shipmentOrder, payer, payee, currency);
+        var settlement = LogisticsSettlement.create(bulkShipmentOrder, payer, payee, currency);
         settlement.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_LOGISTICS_SETTLEMENT));
         settlementRepository.save(settlement);
 
@@ -64,8 +64,8 @@ public class LogisticsSettlementService {
         var settlement = settlementRepository.require(settlementId);
         AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可编辑");
 
-        var shipmentOrder = settlement.getBulkShipmentOrder();
-        var booking = shipmentOrder != null ? shipmentOrder.getBooking() : null;
+        var bulkShipmentOrder = settlement.getBulkShipmentOrder();
+        var booking = bulkShipmentOrder != null ? bulkShipmentOrder.getBooking() : null;
         var bookingId = booking != null ? booking.getId() : null;
         var payeeId = settlement.getPayee().getId();
         var currency = settlement.getCurrency();
@@ -86,8 +86,8 @@ public class LogisticsSettlementService {
         var settlement = settlementRepository.require(settlementId);
         AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可编辑");
 
-        var shipmentOrder = settlement.getBulkShipmentOrder();
-        var booking = shipmentOrder != null ? shipmentOrder.getBooking() : null;
+        var bulkShipmentOrder2 = settlement.getBulkShipmentOrder();
+        var booking = bulkShipmentOrder2 != null ? bulkShipmentOrder2.getBooking() : null;
         var bookingId = booking != null ? booking.getId() : null;
 
         var fees = shipmentFeeRepository.findAllById(feeIds);
@@ -274,11 +274,11 @@ public class LogisticsSettlementService {
         var spec = Specifications.query(LogisticsSettlement.class)
             .and(Objects.nonNull(query.getNo()),
                 (root, q, b) -> b.equal(root.get(LogisticsSettlement.Fields.no), query.getNo()))
-            .and(StrUtil.isNotBlank(query.getShipmentOrderNo()),
+            .and(StrUtil.isNotBlank(query.getBulkShipmentOrderNo()),
                 (root, q, b) -> {
                     var join = root.join(LogisticsSettlement.Fields.bulkShipmentOrder, JoinType.LEFT);
                     return b.like(join.get("no").as(String.class),
-                        "%" + query.getShipmentOrderNo() + "%");
+                        "%" + query.getBulkShipmentOrderNo() + "%");
                 })
             .and(Objects.nonNull(query.getStatus()),
                 (root, q, b) -> b.equal(root.get(LogisticsSettlement.Fields.status), query.getStatus()))
@@ -288,9 +288,9 @@ public class LogisticsSettlementService {
             .and(Objects.nonNull(query.getPayeeId()),
                 (root, q, b) -> b.equal(root.get(LogisticsSettlement.Fields.payee).get("id"),
                     query.getPayeeId()))
-            .and(Objects.nonNull(query.getShipmentOrderId()),
+            .and(Objects.nonNull(query.getBulkShipmentOrderId()),
                 (root, q, b) -> b.equal(root.get(LogisticsSettlement.Fields.bulkShipmentOrder).get("id"),
-                    query.getShipmentOrderId()))
+                    query.getBulkShipmentOrderId()))
             .and(StrUtil.isNotBlank(query.getCurrency()),
                 (root, q, b) -> b.equal(root.get(LogisticsSettlement.Fields.currency), query.getCurrency()))
             .getSpec();

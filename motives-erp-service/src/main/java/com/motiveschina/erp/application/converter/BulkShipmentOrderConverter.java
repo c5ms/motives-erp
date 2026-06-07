@@ -11,7 +11,9 @@ import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.shipment.logistics.BulkShipmentOrder;
 import com.motiveschina.erp.domain.shipment.logistics.MaterialPacking;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
-import com.motiveschina.erp.application.actions.ShipmentOrderAction;
+import com.motiveschina.erp.application.actions.BulkShipmentOrderAction;
+
+
 import com.motiveschina.erp.framework.core.DomainRoot;
 import com.motiveschina.erp.framework.core.action.ActionManager;
 import lombok.RequiredArgsConstructor;
@@ -29,17 +31,17 @@ public class BulkShipmentOrderConverter {
     public BulkShipmentOrderDto toQueryResult(BulkShipmentOrder entity) {
         if (entity == null) return null;
         var dto = fillBase(entity, new BulkShipmentOrderDto());
-        dto.setAction(actionManager.getPermission(entity, ShipmentOrderAction.class));
+        dto.setAction(actionManager.getPermission(entity, BulkShipmentOrderAction.class));
         return dto;
     }
 
     public BulkShipmentOrderDto toDto(BulkShipmentOrder order) {
         if (order == null) return null;
         var dto = fillBase(order, new BulkShipmentOrderDto());
-        var exportOrders = exportOrderRepository.findByShipmentOrderId(order.getId());
+        var exportOrders = exportOrderRepository.findByBulkShipmentOrderId(order.getId());
         dto.setExportOrderVo(exportOrders.isEmpty() ? null
             : BeanUtil.copyProperties(exportOrders.get(0), ExportOrderVo.class));
-        dto.setAction(actionManager.getPermission(order, ShipmentOrderAction.class));
+        dto.setAction(actionManager.getPermission(order, BulkShipmentOrderAction.class));
         return dto;
     }
 

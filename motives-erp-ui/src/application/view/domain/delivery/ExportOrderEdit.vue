@@ -23,6 +23,7 @@
         <el-button :disabled="!canDelete" :icon="Delete" :loading="isDeleting" type="danger" @click="handleDelete">删除</el-button>
         <el-button :disabled="!canRevoke" :icon="RefreshLeft" :loading="isRevoking" type="warning" @click="handleRevoke">撤销</el-button>
         <el-button :disabled="!canComplete" :icon="Check" :loading="isCompleting" type="success" @click="handleComplete">完成</el-button>
+        <el-button :disabled="!canCancel" :icon="Close" :loading="isCancelling" type="danger" @click="handleCancel">退单</el-button>
       </el-button-group>
     </template>
 
@@ -155,12 +156,14 @@ const detail = useDataDetail<ExportOrderDto>();
 const isDeleting = ref(false);
 const isCompleting = ref(false);
 const isRevoking = ref(false);
+const isCancelling = ref(false);
 const isEditingWarehouseFields = ref(false);
 
 const canDelete = computed(() => !!detail.data?.$action?.delete);
 const canComplete = computed(() => !!detail.data?.$action?.complete);
 const canRevoke = computed(() => !!detail.data?.$action?.revoke);
 const canEditWarehouseFields = computed(() => !!detail.data?.$action?.editWarehouseFields);
+const canCancel = computed(() => !!detail.data?.$action?.cancel);
 
 async function load() {
   if (!props.id) return;
@@ -242,6 +245,21 @@ async function handleRevoke() {
     notifier.messageError((e as Error)?.message || '撤销失败');
   } finally {
     isRevoking.value = false;
+  }
+};
+
+async function handleCancel() {
+  if (!props.id) return;
+  try {
+    await notifier.messageConfirm('确认退单？退单后出货单将可重新编辑。');
+    isCancelling.value = true;
+    await exportOrderApi.cancel(props.id);
+    notifier.messageSuccess('已退单');
+    await load();
+  } catch (e) {
+    notifier.messageError((e as Error)?.message || '退单失败');
+  } finally {
+    isCancelling.value = false;
   }
 }
 

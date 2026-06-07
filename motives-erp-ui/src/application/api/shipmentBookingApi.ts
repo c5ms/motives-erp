@@ -2,7 +2,7 @@ import client from '@/framework/util/apiClient.ts';
 import type { ShipmentBookingDto } from '@/application/model/dto/ShipmentBookingDto';
 import type { ShipmentBookingQuery } from '@/application/model/query/ShipmentBookingQuery';
 import type { ShipmentFeeDto } from '@/application/model/dto/ShipmentFeeDto';
-import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
+import type { BulkShipmentOrderDto } from '@/application/model/dto/BulkShipmentOrderDto';
 import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto';
 import type { MaterialPackingDto } from '@/application/model/dto/MaterialPackingDto';
 import type { LogisticsFeeAllocationDto } from '@/application/model/dto/LogisticsFeeAllocationDto';
@@ -30,6 +30,14 @@ const shipmentBookingApi = {
     return client.post<void>(`shipmentBooking.delete?bookingId=${id}`);
   },
 
+  cancel(bookingId: number) {
+    return client.post<void>(`shipmentBooking.cancel?bookingId=${bookingId}`);
+  },
+
+  activate(bookingId: number) {
+    return client.post<void>(`shipmentBooking.activate?bookingId=${bookingId}`);
+  },
+
   confirmWarehoused(id: number) {
     return client.post<ShipmentBookingDto>(`shipmentBooking.confirmWarehoused?id=${id}`);
   },
@@ -43,11 +51,11 @@ const shipmentBookingApi = {
   },
 
   listAvailableShipmentOrders(bookingId: number) {
-    return client.get<ShipmentOrderDto[]>(`shipmentBooking.listAvailableShipmentOrders?bookingId=${bookingId}`);
+    return client.get<BulkShipmentOrderDto[]>(`shipmentBooking.listAvailableShipmentOrders?bookingId=${bookingId}`);
   },
 
   listShipmentOrders(bookingId: number) {
-    return client.get<ShipmentOrderDto[]>(`shipmentBooking.listShipmentOrders?bookingId=${bookingId}`);
+    return client.get<BulkShipmentOrderDto[]>(`shipmentBooking.listShipmentOrders?bookingId=${bookingId}`);
   },
 
   listBulkShipments(bookingId: number) {
@@ -95,7 +103,7 @@ const shipmentBookingApi = {
   },
 
   createFromShipmentOrder(command: {
-    shipmentOrderId: number;
+    bulkShipmentOrderId: number;
     bookingInstruction: string;
     containerType?: string;
     containerQuantity?: number;

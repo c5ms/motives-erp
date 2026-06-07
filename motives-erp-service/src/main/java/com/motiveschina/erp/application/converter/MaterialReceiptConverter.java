@@ -53,11 +53,11 @@ public class MaterialReceiptConverter {
         if (receipt.getPurchaseSettlement() != null) {
             dto.setPurchaseSettlement(BeanUtil.copyProperties(receipt.getPurchaseSettlement(), PurchaseSettlementVo.class));
         }
-        dto.setShipmentOrderId(receipt.getShipmentOrderId());
-        if (receipt.getShipmentOrderId() != null) {
-            var shipmentOrder = bulkShipmentOrderRepository.findById(receipt.getShipmentOrderId()).orElse(null);
-            dto.setShipmentOrderNo(shipmentOrder != null && shipmentOrder.getNo() != null
-                ? shipmentOrder.getNo().toString() : null);
+        dto.setBulkShipmentOrderId(receipt.getBulkShipmentOrderId());
+        if (receipt.getBulkShipmentOrderId() != null) {
+            var bulkShipmentOrder = bulkShipmentOrderRepository.findById(receipt.getBulkShipmentOrderId()).orElse(null);
+            dto.setBulkShipmentOrderNo(bulkShipmentOrder != null && bulkShipmentOrder.getNo() != null
+                ? bulkShipmentOrder.getNo().toString() : null);
         }
         dto.setImportOrderId(receipt.getImportOrderId());
         if (receipt.getImportOrderId() != null) {

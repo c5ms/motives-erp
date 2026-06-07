@@ -24,7 +24,7 @@
             <el-table-column label="进舱编号" prop="loadingNo" width="130" />
             <el-table-column label="卖方" prop="companyVo.name" width="150" />
             <el-table-column label="货物类型" prop="goodType" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.DeliveryType)" />
-            <el-table-column label="状态" prop="status" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.ShipmentOrderStatus)" />
+            <el-table-column label="状态" prop="status" width="80" align="center" :formatter="appGridFormatter.dict(SysDictionary.BulkShipmentOrderStatus)" />
             <el-table-column label="出货日期" prop="shipmentDate" width="110" align="center" :formatter="appGridFormatter.date('YYYY-MM-DD')" />
           </el-table>
         </template>
@@ -48,9 +48,9 @@ import useDataGridParams from '@/framework/util/useDataGridParams.ts';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
 import CompanySelect from '@/application/view/support/select/CompanySelect.vue';
-import shipmentOrderApi from '@/application/api/shipmentOrderApi.ts';
-import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
-import type { ShipmentOrderQuery } from '@/application/model/query/ShipmentOrderQuery';
+import bulkShipmentOrderApi from '@/application/api/bulkShipmentOrderApi.ts';
+import type { BulkShipmentOrderDto } from '@/application/model/dto/BulkShipmentOrderDto';
+import type { BulkShipmentOrderQuery } from '@/application/model/query/BulkShipmentOrderQuery';
 
 const props = withDefaults(
   defineProps<{
@@ -61,35 +61,35 @@ const props = withDefaults(
   },
 );
 
-const emits = defineEmits<{ change: [item: ShipmentOrderDto | null] }>();
+const emits = defineEmits<{ change: [item: BulkShipmentOrderDto | null] }>();
 const visible = defineModel<boolean>({ required: true });
 
-const grid = useDataGrid<ShipmentOrderDto>();
-const params = useDataGridParams<ShipmentOrderQuery>({});
-const selected = ref<ShipmentOrderDto | null>(null);
+const grid = useDataGrid<BulkShipmentOrderDto>();
+const params = useDataGridParams<BulkShipmentOrderQuery>({});
+const selected = ref<BulkShipmentOrderDto | null>(null);
 
 const query = async (reset = false) => {
   try {
     if (reset) params.reset();
     grid.startLoading();
-    const queryParams: ShipmentOrderQuery = {
+    const queryParams: BulkShipmentOrderQuery = {
       ...params.query,
     };
     if (props.effectiveOnly) {
       queryParams.statuses = ['BOOKING', 'BOOKED'];
     }
-    const result = await shipmentOrderApi.query(queryParams, grid.pagination);
+    const result = await bulkShipmentOrderApi.query(queryParams, grid.pagination);
     grid.updatePage(result);
   } finally {
     grid.finishLoading();
   }
 };
 
-const handleCurrentChange = (row: ShipmentOrderDto | null) => {
+const handleCurrentChange = (row: BulkShipmentOrderDto | null) => {
   selected.value = row;
 };
 
-const handleSelectRow = (row: ShipmentOrderDto) => {
+const handleSelectRow = (row: BulkShipmentOrderDto) => {
   selected.value = row;
   confirm();
 };

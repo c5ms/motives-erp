@@ -33,11 +33,11 @@ public class ShipmentFeeAllocation extends AbstractDomainRoot {
     @JoinColumn(name = "material_export_id")
     private MaterialExport materialExport;
 
-    @Column(name = "shipment_order_id")
-    private Long shipmentOrderId;
+    @Column(name = "bulk_shipment_order_id")
+    private Long bulkShipmentOrderId;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "shipment_order_id", insertable = false, updatable = false)
+    @JoinColumn(name = "bulk_shipment_order_id", insertable = false, updatable = false)
     private BulkShipmentOrder bulkShipmentOrder;
 
     @Column(name = "shipment_fee_id")

@@ -26,7 +26,7 @@ import BulkShipmentStatus from '@/application/model/enums/BulkShipmentStatus.ts'
 import BulkShipmentMaterialRemainStatus from '@/application/model/enums/BulkShipmentMaterialRemainStatus.ts';
 
 import ExportOrderStatus from '@/application/model/enums/ExportOrderStatus.ts';
-import ShipmentOrderStatus from '@/application/model/enums/ShipmentOrderStatus.ts';
+import BulkShipmentOrderStatus from '@/application/model/enums/BulkShipmentOrderStatus.ts';
 import ShipmentBookingStatus from '@/application/model/enums/ShipmentBookingStatus.ts';
 import SinosureStatus from '@/application/model/enums/SinosureStatus.ts';
 import SinosurePolicyNo from '@/application/model/enums/SinosurePolicyNo.ts';
@@ -170,7 +170,7 @@ export default {
   BulkShipmentMaterialRemainStatus: Dictionary.fromObject(BulkShipmentMaterialRemainStatus),
   
   ExportOrderStatus: Dictionary.fromObject(ExportOrderStatus),
-  ShipmentOrderStatus: Dictionary.fromObject(ShipmentOrderStatus),
+  BulkShipmentOrderStatus: Dictionary.fromObject(BulkShipmentOrderStatus),
   ShipmentBookingStatus: Dictionary.fromObject(ShipmentBookingStatus),
   DeliveryType: Dictionary.fromObject(DeliveryType),
   CustomsType: Dictionary.fromObject(CustomsType),

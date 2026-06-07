@@ -12,7 +12,7 @@
           <company-select v-model="params.query.companyId" clearable />
         </app-grid-param>
         <app-grid-param label="状态">
-          <app-dict-select v-model="params.query.status" :dictionary="SysDictionary.ShipmentOrderStatus" clearable />
+          <app-dict-select v-model="params.query.status" :dictionary="SysDictionary.BulkShipmentOrderStatus" clearable />
         </app-grid-param>
         <app-grid-param label="船期" label-width="4em"> 
           <el-date-picker
@@ -34,10 +34,10 @@
       </template>
 
       <template #data>
-        <el-table :data="grid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip @selection-change="(rows: ShipmentOrderDto[]) => grid.select(rows)">
+        <el-table :data="grid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip @selection-change="(rows: BulkShipmentOrderDto[]) => grid.select(rows)">
           <el-table-column type="selection" width="55" align="center" />
           <el-table-column label="编号" prop="no" width="130" fixed="left" :formatter="appGridFormatter.link(handleOpen)" />
-          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.ShipmentOrderStatus)" />
+          <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.BulkShipmentOrderStatus)" />
           <el-table-column label="出货日期" prop="shipmentDate" width="110" align="center">
             <template #default="{ row }">
               <span :class="getShipmentDateClass(row.shipmentDate)">
@@ -109,7 +109,7 @@
     </app-editor-window>
   </app-page>
 
-  <shipment-order-edit v-if="id" :id="id" @deleted="backToList" />
+  <bulk-shipment-order-edit v-if="id" :id="id" @deleted="backToList" />
 </template>
 
 <script lang="ts" setup>
@@ -132,10 +132,10 @@ import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import BizDictionary from '@/application/dictionary/BizDictionary.ts';
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
 import CompanySelect from '@/application/view/support/select/CompanySelect.vue';
-import shipmentOrderApi from '@/application/api/shipmentOrderApi.ts';
-import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
-import type { ShipmentOrderQuery } from '@/application/model/query/ShipmentOrderQuery';
-import ShipmentOrderEdit from '@/application/view/domain/delivery/ShipmentOrderEdit.vue';
+import bulkShipmentOrderApi from '@/application/api/bulkShipmentOrderApi.ts';
+import type { BulkShipmentOrderDto } from '@/application/model/dto/BulkShipmentOrderDto';
+import type { BulkShipmentOrderQuery } from '@/application/model/query/BulkShipmentOrderQuery';
+import BulkShipmentOrderEdit from '@/application/view/domain/delivery/BulkShipmentOrderEdit.vue';
 
 const BUSINESS_MODE_CONFIG: Record<string, { buyerType: string; consigneeType: string }> = {
   OVERSEAS_BULK_DELIVERY: { buyerType: 'CUSTOMER', consigneeType: 'CUSTOMER' },
@@ -143,10 +143,10 @@ const BUSINESS_MODE_CONFIG: Record<string, { buyerType: string; consigneeType: s
 };
 
 const formRef = useTemplateRef<FormInstance>('formRef');
-const grid = useDataGrid<ShipmentOrderDto>();
-const params = useDataGridParams<ShipmentOrderQuery>({});
+const grid = useDataGrid<BulkShipmentOrderDto>();
+const params = useDataGridParams<BulkShipmentOrderQuery>({});
 const { id, backToList, openById, onBackToList } = useOpenById();
-const creator = useDataEditor<ShipmentOrderDto>();
+const creator = useDataEditor<BulkShipmentOrderDto>();
 
 
 
@@ -178,13 +178,13 @@ const shipmentD = new Date(shipmentDate);
   return '';
 };
 
-const getBuyerName = (row: ShipmentOrderDto): string => {
+const getBuyerName = (row: BulkShipmentOrderDto): string => {
   if (row.overseasBuyerCompanyVo?.shortName) return row.overseasBuyerCompanyVo.shortName;
   if (row.customerVo?.shortName) return row.customerVo.shortName;
   return '-';
 };
 
-const getConsigneeName = (row: ShipmentOrderDto): string => {
+const getConsigneeName = (row: BulkShipmentOrderDto): string => {
   return row.customerVo?.shortName || '-';
 };
 
@@ -195,14 +195,14 @@ const query = async (reset: boolean = false) => {
       shipmentDateRange.value = null;
     }
     grid.startLoading();
-    const result = await shipmentOrderApi.query(params.query, grid.pagination);
+    const result = await bulkShipmentOrderApi.query(params.query, grid.pagination);
     grid.updatePage(result);
   } finally {
     grid.finishLoading();
   }
 };
 
-function handleOpen(row: ShipmentOrderDto) {
+function handleOpen(row: BulkShipmentOrderDto) {
   if (row?.id) openById(row.id);
 }
 
@@ -218,7 +218,7 @@ async function save() {
   await formRef.value?.validate();
   try {
     creator.startWriting();
-    const saved = await shipmentOrderApi.save(creator.data);
+    const saved = await bulkShipmentOrderApi.save(creator.data);
     creator.close();
     openById(saved.id!);
     await query();

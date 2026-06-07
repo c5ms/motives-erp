@@ -42,7 +42,7 @@ public class BulkShipmentConverter {
         dto.setEmlFactoryId(emlFactory != null ? emlFactory.getId() : null);
         dto.setEmlFactory(Optional.ofNullable(emlFactory).map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null));
         dto.setExportOrder(Optional.ofNullable(shipment.getExportOrderId()).flatMap(exportOrderRepository::findById).map(d -> BeanUtil.copyProperties(d, ExportOrderVo.class)).orElse(null));
-        dto.setShipmentOrder(Optional.ofNullable(shipment.getShipmentOrderId()).flatMap(bulkShipmentOrderRepository::findById).map(d -> BeanUtil.copyProperties(d, BulkShipmentOrderVo.class)).orElse(null));
+        dto.setBulkShipmentOrder(Optional.ofNullable(shipment.getBulkShipmentOrderId()).flatMap(bulkShipmentOrderRepository::findById).map(d -> BeanUtil.copyProperties(d, BulkShipmentOrderVo.class)).orElse(null));
 
         var bulkOrder = shipment.getBulkOrder();
         if (bulkOrder != null) {

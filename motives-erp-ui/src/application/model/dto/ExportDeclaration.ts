@@ -3,7 +3,7 @@ import type { ExportDeclarationItem } from '@/application/model/dto/ExportDeclar
 export interface ExportDeclaration {
   id?: number;
   no?: string;
-  shipmentOrderId?: number;
+  bulkShipmentOrderId?: number;
   preEntryNo?: string;
   customsNo?: string;
   domesticSender?: string;

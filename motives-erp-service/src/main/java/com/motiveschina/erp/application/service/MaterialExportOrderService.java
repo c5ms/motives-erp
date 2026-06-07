@@ -23,6 +23,7 @@ import com.motiveschina.erp.application.model.query.BulkShipmentOrderQuery;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.BuyerType;
 import com.motiveschina.erp.domain.core.model.ConsigneeType;
+import com.motiveschina.erp.domain.core.model.ExportProgress;
 import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.core.model.MaterialBatchStatus;
 import com.motiveschina.erp.domain.material.receive.MaterialBatch;
@@ -205,7 +206,7 @@ public class MaterialExportOrderService {
     public ExportOrderDto applyForCustoms(Long id) {
         // 1. 校验可申请报关
         var order = materialExportOrderRepository.require(id);
-        AssertionUtils.must(order.getStatus() == MaterialExportOrderStatus.COMPLETED, "仅已完成可申请报关");
+        AssertionUtils.must(order.getStatus() == MaterialExportOrderStatus.DRAFT, "仅草稿可申请报关");
         var existing = exportOrderRepository.findByMaterialExportOrderId(id);
         AssertionUtils.must(existing.isEmpty(), "该出口单已存在出口委托");
 
@@ -234,6 +235,10 @@ public class MaterialExportOrderService {
         }
         materialExportRepository.saveAll(materialExports);
 
+        // 4. 更新出口进展
+        order.updateExportProgress(ExportProgress.PROCESSING);
+        materialExportOrderRepository.save(order);
+
         return exportOrderConverter.toDto(saved);
     }
 
@@ -247,8 +252,10 @@ public class MaterialExportOrderService {
     // 规则：只有草稿可添加物料出货
     @Transactional(rollbackFor = Exception.class)
     public List<MaterialExportDto> addMaterialsFromContract(AddMaterialFromContractCommand command) {
-        var order = materialExportOrderRepository.require(command.getShipmentOrderId());
+        var order = materialExportOrderRepository.require(command.getBulkShipmentOrderId());
         AssertionUtils.must(order.getStatus() == MaterialExportOrderStatus.DRAFT, "只有草稿可添加物料");
+        // 规则：已提交报关的物料出口单不可添加物料出货
+        AssertionUtils.must(order.canEditMaterialExports(), "已提交报关，不可添加物料出货");
 
         final Long bookingIdToInherit = order.getBooking() != null ? order.getBooking().getId() : null;
 
@@ -287,8 +294,10 @@ public class MaterialExportOrderService {
     // 公式：可复出口数量 = 进口数量 - 已复出口数量
     @Transactional(rollbackFor = Exception.class)
     public List<MaterialExportDto> addMaterialsFromImport(AddMaterialFromImportCommand command) {
-        var order = materialExportOrderRepository.require(command.getShipmentOrderId());
+        var order = materialExportOrderRepository.require(command.getBulkShipmentOrderId());
         AssertionUtils.must(order.getStatus() == MaterialExportOrderStatus.DRAFT, "只有草稿可添加物料");
+        // 规则：已提交报关的物料出口单不可添加复出口物料
+        AssertionUtils.must(order.canEditMaterialExports(), "已提交报关，不可添加复出口物料");
 
         final Long bookingIdToInherit = order.getBooking() != null ? order.getBooking().getId() : null;
 
@@ -329,6 +338,7 @@ public class MaterialExportOrderService {
     @Transactional(rollbackFor = Exception.class)
     public void removeMaterial(Long materialExportId) {
         var shipment = materialExportRepository.require(materialExportId);
+        // 规则：已报关的物料出口不可移除
         AssertionUtils.must(shipment.getExportOrderId() == null, "已报关的物料出货不能移除");
         var batch = shipment.getMaterialBatch();
         if (batch != null) materialBatchRepository.delete(batch);
@@ -343,6 +353,8 @@ public class MaterialExportOrderService {
     @Transactional(rollbackFor = Exception.class)
     public MaterialExportDto updateMaterialExports(UpdateMaterialExportCommand command) {
         var shipment = materialExportRepository.require(command.getId());
+        // 规则：已提交报关的物料出货不可编辑
+        AssertionUtils.must(shipment.getExportOrderId() == null, "已报关的物料出货不可编辑");
         if (command.getItemNo() != null) shipment.setItemNo(command.getItemNo());
         if (command.getExportQuantity() != null) shipment.setExportQuantity(command.getExportQuantity());
         if (command.getTotalGrossWeight() != null) shipment.setTotalGrossWeight(command.getTotalGrossWeight());
@@ -485,7 +497,7 @@ public class MaterialExportOrderService {
             receipt.setPurpose(purchaseOrder.getPurpose());
             receipt.setStatus(MaterialReceiptStatus.DRAFT);
             receipt.setBatchDate(java.time.LocalDate.now());
-            receipt.setShipmentOrderId(orderId);
+            receipt.setBulkShipmentOrderId(orderId);
             for (var shipment : entry.getValue()) {
                 var schedule = purchaseScheduleRepository.require(shipment.getPurchaseScheduleId());
                 var materialRequest = schedule.getRequest();

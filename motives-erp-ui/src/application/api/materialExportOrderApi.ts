@@ -9,7 +9,7 @@ import type { AvailableImportDto } from '@/application/model/dto/AvailableImport
 import type { AddMaterialFromContractCommand } from '@/application/model/command/AddMaterialFromContractCommand';
 import type { AddMaterialFromImportCommand } from '@/application/model/command/AddMaterialFromImportCommand';
 import type { UpdateMaterialExportCommand } from '@/application/model/command/UpdateMaterialExportCommand';
-import type { ShipmentOrderQuery } from '@/application/model/query/ShipmentOrderQuery';
+import type { BulkShipmentOrderQuery } from '@/application/model/query/BulkShipmentOrderQuery';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 const materialExportOrderApi = {
@@ -19,7 +19,7 @@ const materialExportOrderApi = {
   getById(id: number) {
     return client.get<MaterialExportOrderDto>(`materialExportOrder.getById?id=${id}`);
   },
-  query(query: ShipmentOrderQuery, page: PageQuery) {
+  query(query: BulkShipmentOrderQuery, page: PageQuery) {
     return client.get<PageResult<MaterialExportOrderDto>>('materialExportOrder.query', { ...query, ...page });
   },
   save(dto: MaterialExportOrderDto) {

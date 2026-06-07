@@ -57,8 +57,8 @@ public class ExportOrderDto {
     @Schema(description = "征免性质（征免性质代码，如101一般征税）")
     private String exemptionNature;
 
-    @Schema(description = "出货单ID")
-    private Long shipmentOrderId;
+    @Schema(description = "出运单ID")
+    private Long bulkShipmentOrderId;
 
     @Schema(description = "出货单", accessMode = Schema.AccessMode.READ_ONLY)
     private BulkShipmentOrderVo bulkShipmentOrderVo;

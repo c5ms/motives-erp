@@ -75,6 +75,18 @@ public class ExportOrderController {
         exportOrderService.delete(orderId);
     }
 
+    @Operation(summary = "退单（→已退单），重置父单出口进展")
+    @PostMapping("exportOrder.cancel")
+    public void cancel(@Parameter(description = "出口单ID") @RequestParam Long orderId) {
+        exportOrderService.cancel(orderId);
+    }
+
+    @Operation(summary = "激活（已退单→待处理），恢复父单出口进展")
+    @PostMapping("exportOrder.activate")
+    public void activate(@Parameter(description = "出口单ID") @RequestParam Long orderId) {
+        exportOrderService.activate(orderId);
+    }
+
     @Operation(summary = "出口单下的大货列表（走货计划明细）")
     @GetMapping("exportOrder.listBulks")
     public List<BulkShipmentDto> listBulks(@Parameter(description = "出口单ID") @RequestParam Long orderId) {

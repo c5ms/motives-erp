@@ -20,8 +20,8 @@ public class ExportDeclaration {
     // 报关单编号 / Customs No
     private String no;
 
-    // 关联出货单ID / Shipment Order ID
-    private Long shipmentOrderId;
+    // 关联出运单ID / Bulk Shipment Order ID
+    private Long bulkShipmentOrderId;
 
     // 预录入编号 / Pre-entry No
     private String preEntryNo;

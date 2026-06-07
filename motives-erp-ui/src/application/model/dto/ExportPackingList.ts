@@ -3,7 +3,7 @@ import type { ExportPackingListItem } from '@/application/model/dto/ExportPackin
 export interface ExportPackingList {
   id?: number;
   packingListNo?: string;
-  shipmentOrderId?: number;
+  bulkShipmentOrderId?: number;
   invoiceNo?: string;
   invoiceDate?: string;
   invoiceCurrency?: string;

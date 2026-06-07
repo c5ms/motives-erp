@@ -25,15 +25,15 @@ public class ExportOrderConverter {
 
     public ExportOrderDto toDto(ExportOrder exportOrder) {
         if (exportOrder == null) return null;
-        var shipmentOrder = exportOrder.getBulkShipmentOrder();
-        var booking = shipmentOrder != null ? shipmentOrder.getBooking() : null;
-        var invoiceNo = shipmentOrder != null ? shipmentOrder.getInvoiceNo() : null;
+        var bulkShipmentOrder = exportOrder.getBulkShipmentOrder();
+        var booking = bulkShipmentOrder != null ? bulkShipmentOrder.getBooking() : null;
+        var invoiceNo = bulkShipmentOrder != null ? bulkShipmentOrder.getInvoiceNo() : null;
         var portOfLoading = booking != null ? booking.getPortOfLoading() : null;
         var portOfDestination = booking != null ? booking.getPortOfDestination() : null;
         return modelMapper.map(exportOrder, ExportOrderDto.class)
             .setDeliveryType(exportOrder.getGoodType())
-            .setShipmentOrderId(shipmentOrder != null ? shipmentOrder.getId() : null)
-            .setBulkShipmentOrderVo(buildShipmentOrderVo(shipmentOrder, booking))
+            .setBulkShipmentOrderId(bulkShipmentOrder != null ? bulkShipmentOrder.getId() : null)
+            .setBulkShipmentOrderVo(buildBulkShipmentOrderVo(bulkShipmentOrder, booking))
             .setNo(exportOrder.getNo() != null ? exportOrder.getNo().toString() : null)
             .setInvoiceNo(invoiceNo)
             .setExportDate(exportOrder.getExportDate())
@@ -56,7 +56,7 @@ public class ExportOrderConverter {
             .setAction(actionManager.getPermission(exportOrder, ExportOrderAction.class));
     }
 
-    private BulkShipmentOrderVo buildShipmentOrderVo(BulkShipmentOrder bulkShipmentOrder, ShipmentBooking booking) {
+    private BulkShipmentOrderVo buildBulkShipmentOrderVo(BulkShipmentOrder bulkShipmentOrder, ShipmentBooking booking) {
         if (bulkShipmentOrder == null) return null;
         BulkShipmentOrderVo vo = new BulkShipmentOrderVo();
         vo.setId(bulkShipmentOrder.getId());

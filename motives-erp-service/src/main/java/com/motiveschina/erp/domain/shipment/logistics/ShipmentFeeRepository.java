@@ -14,9 +14,9 @@ public interface ShipmentFeeRepository extends DomainRepository<ShipmentFee, Lon
 
     void deleteByBookingId(Long bookingId);
 
-    List<ShipmentFee> findByShipmentOrderId(Long shipmentOrderId);
+    List<ShipmentFee> findByBulkShipmentOrderId(Long bulkShipmentOrderId);
 
-    List<ShipmentFee> findByShipmentOrderIdIn(List<Long> shipmentOrderIds);
+    List<ShipmentFee> findByBulkShipmentOrderIdIn(List<Long> bulkShipmentOrderIds);
 
-    void deleteByShipmentOrderId(Long shipmentOrderId);
+    void deleteByBulkShipmentOrderId(Long bulkShipmentOrderId);
 }

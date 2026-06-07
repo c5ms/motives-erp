@@ -1,5 +1,5 @@
 <template>
-  <el-dialog v-model="visible" append-to-body title="添加物料出货" width="90%" @close="handleClose">
+  <el-dialog v-model="visible" append-to-body title="从采购单中添加" width="90%" @close="handleClose">
     <div class="p-2">
       <div class="mb-4 flex items-center gap-4">
         <el-input v-model="queryParams.contractNo" clearable placeholder="合同编号" style="width: 150px" />
@@ -47,85 +47,79 @@
             <span>{{ row.factoryName || '-' }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="采购数量" prop="purchaseQuantity" width="80" align="right">
+          <el-table-column label="采购数量" prop="purchaseQuantity" width="80" align="right">
           <template #default="{ row }">
             <span>{{ formatNumber(row.purchaseQuantity) }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="合同单价" width="90" align="right">
+          <template #default="{ row }">
+            <span>{{ row.contractUnitPrice ? utils.formatter.money(row.contractUnitPrice, { currency: row.currency }) : '-' }}</span>
           </template>
         </el-table-column>
         <el-table-column label="出货数量" width="100">
           <template #default="{ row }">
             <el-input
-              v-if="row.scheduleId && selectedIds.includes(row.scheduleId)"
               v-model="row.exportQuantity"
               type="number"
-              :disabled="!row.scheduleId || !selectedIds.includes(row.scheduleId)"
+              :disabled="!isSelected(row)"
+              :min="0"
               size="small"
               style="width: 100%"
             />
-            <span v-else class="text-gray-400">-</span>
           </template>
         </el-table-column>
         <el-table-column label="毛重(KG)" width="80">
           <template #default="{ row }">
             <el-input
-              v-if="row.scheduleId && selectedIds.includes(row.scheduleId)"
               v-model="row.totalGrossWeight"
               type="number"
-              :disabled="!row.scheduleId || !selectedIds.includes(row.scheduleId)"
+              :disabled="!isSelected(row)"
               size="small"
               style="width: 100%"
             />
-            <span v-else class="text-gray-400">-</span>
           </template>
         </el-table-column>
         <el-table-column label="净重(KG)" width="80">
           <template #default="{ row }">
             <el-input
-              v-if="row.scheduleId && selectedIds.includes(row.scheduleId)"
               v-model="row.totalNetWeight"
               type="number"
-              :disabled="!row.scheduleId || !selectedIds.includes(row.scheduleId)"
+              :disabled="!isSelected(row)"
               size="small"
               style="width: 100%"
             />
-            <span v-else class="text-gray-400">-</span>
           </template>
         </el-table-column>
         <el-table-column label="体积(M³)" width="80">
           <template #default="{ row }">
             <el-input
-              v-if="row.scheduleId && selectedIds.includes(row.scheduleId)"
               v-model="row.totalVolume"
               type="number"
-              :disabled="!row.scheduleId || !selectedIds.includes(row.scheduleId)"
+              :disabled="!isSelected(row)"
               size="small"
               style="width: 100%"
             />
-            <span v-else class="text-gray-400">-</span>
           </template>
         </el-table-column>
         <el-table-column label="件数" width="80">
           <template #default="{ row }">
             <el-input
-              v-if="row.scheduleId && selectedIds.includes(row.scheduleId)"
               v-model="row.totalPackages"
               type="number"
-              :disabled="!row.scheduleId || !selectedIds.includes(row.scheduleId)"
+              :disabled="!isSelected(row)"
               size="small"
               style="width: 100%"
             />
-            <span v-else class="text-gray-400">-</span>
           </template>
         </el-table-column>
         <el-table-column label="包装方式" width="100">
           <template #default="{ row }">
             <el-input
-              v-if="row.scheduleId && selectedIds.includes(row.scheduleId)"
               v-model="row.packagingMethod"
-              :disabled="!row.scheduleId || !selectedIds.includes(row.scheduleId)"
+              :disabled="!isSelected(row)"
               size="small"
             />
-            <span v-else class="text-gray-400">-</span>
           </template>
         </el-table-column>
       </el-table>
@@ -150,7 +144,7 @@
 
     <template #footer>
       <el-button @click="handleCancel">取消</el-button>
-      <el-button :disabled="selectedItems.length === 0" :loading="submitting" type="primary" @click="handleConfirm">确认添加</el-button>
+      <el-button :disabled="selectedItems.length === 0" :loading="loading" type="primary" @click="handleConfirm">确认添加</el-button>
     </template>
   </el-dialog>
 </template>
@@ -184,7 +178,6 @@ const grid = useDataGrid<AvailableScheduleDto>({ pageNumber: 1, pageSize: 50 });
 const selectedItems = ref<AvailableScheduleDto[]>([]);
 const selectedIds = ref<number[]>([]);
 const supplierOptions = ref<SupplierDto[]>([]);
-const submitting = ref(false);
 
 const queryParams = ref({
   contractNo: '',
@@ -250,11 +243,7 @@ const handleSelectionChange = (items: AvailableScheduleDto[]) => {
 };
 
 const handleConfirm = () => {
-  if (selectedItems.value.length === 0) {
-    return;
-  }
-
-  submitting.value = true;
+  if (selectedItems.value.length === 0) return;
 
   const items: MaterialItem[] = selectedItems.value.map(schedule => ({
     purchaseScheduleId: schedule.scheduleId!,
@@ -269,6 +258,8 @@ const handleConfirm = () => {
   emits('confirm', items);
 };
 
+const isSelected = (row: AvailableScheduleDto) => row.scheduleId != null && selectedIds.value.includes(row.scheduleId);
+
 const handleCancel = () => {
   visible.value = false;
   emits('cancel');
@@ -278,7 +269,6 @@ const handleClose = () => {
   grid.clear();
   selectedItems.value = [];
   selectedIds.value = [];
-  submitting.value = false;
   queryParams.value = {
     contractNo: '',
     materialName: '',
