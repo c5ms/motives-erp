@@ -32,11 +32,6 @@
         @selection-change="handleSelectionChange"
       >
         <el-table-column type="selection" width="55" :selectable="canSelectEntry" />
-        <el-table-column label="物料编码" prop="material.code" width="120">
-          <template #default="{ row }">
-            <span>{{ row.material?.code || '-' }}</span>
-          </template>
-        </el-table-column>
         <el-table-column label="物料名称" prop="material.name" width="150">
           <template #default="{ row }">
             <span>{{ row.material?.name || '-' }}</span>

@@ -1,8 +1,10 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.command.AddMaterialFromContractCommand;
+import com.motiveschina.erp.application.model.command.AddMaterialFromImportCommand;
 import com.motiveschina.erp.application.model.command.CreateExportOrderFromShipmentOrderCommand;
 import com.motiveschina.erp.application.model.command.UpdateMaterialShipmentCommand;
+import com.motiveschina.erp.application.model.dto.AvailableImportDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.ExportOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialShipmentDto;
@@ -101,6 +103,18 @@ public class ShipmentOrderController {
     @PostMapping("shipmentOrder.addMaterialsFromContract")
     public List<MaterialShipmentDto> addMaterialsFromContract(@RequestBody AddMaterialFromContractCommand command) {
         return shipmentOrderService.addMaterialsFromContract(command);
+    }
+
+    @Operation(summary = "查询可复出口的进口物料列表")
+    @GetMapping("shipmentOrder.listAvailableMaterialImports")
+    public List<AvailableImportDto> listAvailableMaterialImports() {
+        return shipmentOrderService.listAvailableMaterialImports();
+    }
+
+    @Operation(summary = "从进口物料添加复出口")
+    @PostMapping("shipmentOrder.addMaterialsFromImport")
+    public List<MaterialShipmentDto> addMaterialsFromImport(@RequestBody AddMaterialFromImportCommand command) {
+        return shipmentOrderService.addMaterialsFromImport(command);
     }
 
     @Operation(summary = "移除物料出货")

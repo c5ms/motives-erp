@@ -9,7 +9,9 @@ import type { ShipmentBookingDto } from '@/application/model/dto/ShipmentBooking
 import type { ExportOrderDto } from '@/application/model/dto/ExportOrderDto';
 import type { MaterialReceiptDto } from '@/application/model/dto/MaterialReceiptDto';
 import type { AddMaterialFromContractCommand } from '@/application/model/command/AddMaterialFromContractCommand';
+import type { AddMaterialFromImportCommand } from '@/application/model/command/AddMaterialFromImportCommand';
 import type { UpdateMaterialShipmentCommand } from '@/application/model/command/UpdateMaterialShipmentCommand';
+import type { AvailableImportDto } from '@/application/model/dto/AvailableImportDto';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 const shipmentOrderApi = {
@@ -63,6 +65,14 @@ const shipmentOrderApi = {
 
   addMaterialsFromContract(command: AddMaterialFromContractCommand) {
     return client.post<MaterialShipmentDto[]>('shipmentOrder.addMaterialsFromContract', command);
+  },
+
+  listAvailableMaterialImports() {
+    return client.get<AvailableImportDto[]>('shipmentOrder.listAvailableMaterialImports');
+  },
+
+  addMaterialsFromImport(command: AddMaterialFromImportCommand) {
+    return client.post<MaterialShipmentDto[]>('shipmentOrder.addMaterialsFromImport', command);
   },
 
   removeMaterial(materialShipmentId: number) {

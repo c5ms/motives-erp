@@ -151,7 +151,7 @@ function calculatePrices() {
 }
 
 function handleMaterialSelect(material: MaterialDto | null) {
-  form.value.materialVo = material ? { id: material.id, code: material.code, name: material.invoiceName } : undefined;
+  form.value.materialVo = material ? { id: material.id, code: material.code, invoiceName: material.invoiceName } : undefined;
 }
 
 function handleSupplierSelect(supplier: SupplierDto | null) {

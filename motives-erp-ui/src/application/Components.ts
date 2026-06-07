@@ -29,6 +29,7 @@ export default {
   'TariffSettlementMgr': () => import("@/application/view/manager/TariffSettlementMgr.vue"),
   'MaterialBatchMgr': () => import("@/application/view/manager/MaterialBatchMgr.vue"),
   'MaterialDevOrderMgr': () => import("@/application/view/manager/MaterialDevOrderMgr.vue"),
+  'MaterialImportMgr': () => import("@/application/view/manager/MaterialImportMgr.vue"),
   'MaterialInboundLedgerMgr': () => import("@/application/view/manager/MaterialInboundLedgerMgr.vue"),
   'MaterialIntercompanyLedgerMgr': () => import("@/application/view/manager/MaterialIntercompanyLedgerMgr.vue"),
   'MaterialMgr': () => import("@/application/view/manager/MaterialMgr.vue"),

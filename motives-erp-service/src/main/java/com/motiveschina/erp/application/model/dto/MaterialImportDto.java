@@ -24,6 +24,9 @@ public class MaterialImportDto {
     @Schema(description = "进口单ID")
     private Long importOrderId;
 
+    @Schema(description = "进口单号", accessMode = Schema.AccessMode.READ_ONLY)
+    private String importOrderNo;
+
     @Schema(description = "采购排产ID")
     private Long purchaseScheduleId;
 
@@ -98,6 +101,12 @@ public class MaterialImportDto {
 
     @Schema(description = "是否入库", accessMode = Schema.AccessMode.READ_ONLY)
     private Boolean isStocked;
+
+    @Schema(description = "已复出口数量（= SUM 关联的 MaterialShipment.exportQuantity）", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal reExportedQty;
+
+    @Schema(description = "可复出口数量（= importQty - reExportedQty）", accessMode = Schema.AccessMode.READ_ONLY)
+    private BigDecimal availableReExportQty;
 
     @Schema(description = "是否已入利润账", accessMode = Schema.AccessMode.READ_ONLY)
     private Boolean isProfitLedgered;

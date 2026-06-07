@@ -2,6 +2,7 @@ package com.motiveschina.erp.domain.shipment.exp;
 
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
+import com.motiveschina.erp.domain.shipment.imp.MaterialImport;
 import com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlHead;
 import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
@@ -43,6 +44,11 @@ public class MaterialShipment extends AbstractDomainRoot {
     // 采购排产ID（来源），用于后续生成 MaterialBatch 时关联
     @Column(name = "purchase_schedule_id")
     private Long purchaseScheduleId;
+
+    // 来源进口物料（保税复出口场景），非空时表示此物料来自进口而非采购排产
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "material_import_id")
+    private MaterialImport materialImport;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_batch_id")

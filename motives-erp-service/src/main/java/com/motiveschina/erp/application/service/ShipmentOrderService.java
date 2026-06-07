@@ -5,8 +5,10 @@ import com.motiveschina.erp.application.converter.*;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.manager.ProductionManager;
 import com.motiveschina.erp.application.model.command.AddMaterialFromContractCommand;
+import com.motiveschina.erp.application.model.command.AddMaterialFromImportCommand;
 import com.motiveschina.erp.application.model.command.CreateExportOrderFromShipmentOrderCommand;
 import com.motiveschina.erp.application.model.command.UpdateMaterialShipmentCommand;
+import com.motiveschina.erp.application.model.dto.AvailableImportDto;
 import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.ShipmentOrderQuery;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
@@ -17,6 +19,8 @@ import com.motiveschina.erp.domain.purchase.order.PurchaseOrderEntryRepository;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderStatus;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleRepository;
 import com.motiveschina.erp.domain.shipment.exp.*;
+import com.motiveschina.erp.domain.shipment.imp.MaterialImport;
+import com.motiveschina.erp.domain.shipment.imp.MaterialImportRepository;
 import com.motiveschina.erp.domain.shipment.logistics.*;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
@@ -33,6 +37,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -53,6 +58,7 @@ public class ShipmentOrderService {
     private final MaterialReceiptRepository materialReceiptRepository;
     private final PurchaseOrderEntryRepository purchaseOrderEntryRepository;
     private final PurchaseScheduleRepository purchaseScheduleRepository;
+    private final MaterialImportRepository materialImportRepository;
     private final ShipmentOrderConverter shipmentOrderConverter;
     private final MaterialShipmentConverter materialShipmentConverter;
     private final ExportOrderConverter exportOrderConverter;
@@ -350,6 +356,93 @@ public class ShipmentOrderService {
                 shipment.setPackagingMethod(item.getPackagingMethod());
                 shipment.setContractUnitPrice(schedule.getUnitPrice());
                 shipment.setPurchaseCurrency(schedule.getCurrency());
+                var savedShipment = materialShipmentRepository.save(shipment);
+
+                return materialShipmentConverter.toDto(savedShipment);
+            })
+            .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<AvailableImportDto> listAvailableMaterialImports() {
+        var rows = materialImportRepository.findAvailableForReExport();
+        var list = new java.util.ArrayList<AvailableImportDto>();
+        for (Object[] row : rows) {
+            var miId = (Long) row[0];
+            var importOrderNo = row[1] != null ? row[1].toString() : null;
+            var materialCode = (String) row[2];
+            var materialName = (String) row[3];
+            var supplierShortName = (String) row[4];
+            var importQty = (BigDecimal) row[5];
+            var reExportedQty = (BigDecimal) row[6];
+            list.add(new AvailableImportDto()
+                .setMaterialImportId(miId)
+                .setImportOrderNo(importOrderNo)
+                .setMaterialCode(materialCode)
+                .setMaterialName(materialName)
+                .setSupplierShortName(supplierShortName)
+                .setImportQty(importQty)
+                .setReExportedQty(reExportedQty)
+                .setAvailableQty(importQty.subtract(reExportedQty)));
+        }
+        return list;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public List<MaterialShipmentDto> addMaterialsFromImport(AddMaterialFromImportCommand command) {
+        var shipmentOrder = shipmentOrderRepository.require(command.getShipmentOrderId());
+
+        // 规则：只有出货中可添加物料
+        AssertionUtils.must(shipmentOrder.getStatus() == ShipmentOrderStatus.PROCESSING, "只有出货中可添加进口物料");
+
+        // 规则：未关联已完成出口单则禁止添加；待处理则继承关联
+        var existingExportOrders = exportOrderRepository.findByShipmentOrderId(shipmentOrder.getId());
+        final Long exportOrderIdToInherit;
+        if (!existingExportOrders.isEmpty()) {
+            var exportOrder = existingExportOrders.get(0);
+            AssertionUtils.must(exportOrder.getStatus() == ExportOrderStatus.PENDING, "出口单已完成，禁止添加进口物料，请联系关务退单");
+            exportOrderIdToInherit = exportOrder.getId();
+        } else {
+            exportOrderIdToInherit = null;
+        }
+
+        // 规则：继承出货单已关联的订舱单
+        final Long bookingIdToInherit = shipmentOrder.getBooking() != null ? shipmentOrder.getBooking().getId() : null;
+
+        return CollectionUtil.emptyIfNull(command.getItems()).stream()
+            .map(item -> {
+                var materialImport = materialImportRepository.require(item.getMaterialImportId());
+
+                // 规则：校验可复出口量
+                var reExportedQty = materialImportRepository.sumReExportedQtyByMaterialImportId(materialImport.getId());
+                var availableQty = materialImport.getImportQty().subtract(reExportedQty);
+                AssertionUtils.must(availableQty.compareTo(item.getExportQuantity()) >= 0,
+                    "进口物料可复出口数量不足，可复出口: " + availableQty + ", 需求: " + item.getExportQuantity());
+
+                var shipment = new MaterialShipment();
+                shipment.setShipmentOrderId(shipmentOrder.getId());
+                shipment.setExportOrderId(exportOrderIdToInherit);
+                shipment.setBookingId(bookingIdToInherit);
+                shipment.setMaterialImport(materialImport);
+                shipment.setMaterial(materialImport.getMaterial());
+                shipment.setSupplier(materialImport.getSupplier());
+                shipment.setReceiveFactory(materialImport.getReceiveFactory());
+                shipment.setCompany(materialImport.getCompany());
+                shipment.setCustomer(materialImport.getCustomer());
+                shipment.setStyle(materialImport.getStyle());
+                shipment.setBulkOrder(materialImport.getBulkOrder());
+                shipment.setExportQuantity(item.getExportQuantity());
+                shipment.setTotalGrossWeight(item.getTotalGrossWeight());
+                shipment.setTotalNetWeight(item.getTotalNetWeight());
+                shipment.setTotalVolume(item.getTotalVolume());
+                shipment.setTotalPackages(item.getTotalPackages());
+                shipment.setPackagingMethod(item.getPackagingMethod());
+                shipment.setContractUnitPrice(materialImport.getContractUnitPrice());
+                shipment.setPurchaseCurrency(materialImport.getPurchaseCurrency());
+                shipment.setPurchaseOrder(materialImport.getPurchaseOrder());
+                if (materialImport.getPurchaseSchedule() != null) {
+                    shipment.setPurchaseScheduleId(materialImport.getPurchaseSchedule().getId());
+                }
                 var savedShipment = materialShipmentRepository.save(shipment);
 
                 return materialShipmentConverter.toDto(savedShipment);

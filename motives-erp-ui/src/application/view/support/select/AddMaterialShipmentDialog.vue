@@ -30,7 +30,6 @@
       >
         <el-table-column type="selection" width="40" align="center" />
         <el-table-column label="合同编号" prop="contractNo" width="100" />
-        <el-table-column label="物料编码" prop="materialCode" width="100" />
         <el-table-column label="物料名称" prop="materialName" width="120" />
         <el-table-column label="供应商" prop="supplierShortName" width="100" />
         <el-table-column label="款式" prop="styleName" width="80">

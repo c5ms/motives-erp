@@ -2,6 +2,7 @@
   <app-panel title="物料出货明细">
     <template #buttons>
       <el-button :disabled="!canAdd" :icon="Plus" type="primary" size="small" @click="handleOpenContractDialog">添加物料</el-button>
+      <el-button :disabled="!canAdd" :icon="Plus" type="primary" size="small" @click="handleOpenImportDialog">添加进口物料</el-button>
     </template>
 
     <el-alert v-if="hasExportOrder" type="warning" :closable="false" class="mb-2">
@@ -171,6 +172,7 @@
   </app-panel>
 
   <add-material-shipment-dialog v-model="addDialogVisible" :loading="isAdding" @confirm="handleConfirmAdd" @cancel="handleCloseAddDialog" />
+  <add-imported-material-dialog v-model="importDialogVisible" :loading="isAddingImport" @confirm="handleConfirmImportAdd" @cancel="handleCloseImportDialog" />
 </template>
 
 <script lang="ts" setup>
@@ -178,6 +180,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { Plus } from '@element-plus/icons-vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import AddMaterialShipmentDialog from '@/application/view/support/select/AddMaterialShipmentDialog.vue';
+import AddImportedMaterialDialog from '@/application/view/support/select/AddImportedMaterialDialog.vue';
 import utils from '@/framework/util/Utils';
 import notifier from '@/framework/util/Notifier';
 import { useLoading } from '@/framework/util/UseLoading';
@@ -185,6 +188,7 @@ import shipmentOrderApi from '@/application/api/shipmentOrderApi';
 import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
 import type { MaterialShipmentDto } from '@/application/model/dto/MaterialShipmentDto';
 import type { AddMaterialFromContractCommand, MaterialItem } from '@/application/model/command/AddMaterialFromContractCommand';
+import type { AddMaterialFromImportCommand, ImportItem } from '@/application/model/command/AddMaterialFromImportCommand';
 import type { UpdateMaterialShipmentCommand } from '@/application/model/command/UpdateMaterialShipmentCommand';
 
 const props = defineProps<{
@@ -198,9 +202,11 @@ const emits = defineEmits<{
 
 const loading = useLoading();
 const isAdding = ref(false);
+const isAddingImport = ref(false);
 
 const materials = ref<MaterialShipmentDto[]>([]);
 const addDialogVisible = ref(false);
+const importDialogVisible = ref(false);
 const editingIds = ref<number[]>([]);
 const originalData = ref<Map<number, MaterialShipmentDto>>(new Map());
 
@@ -251,6 +257,33 @@ const handleOpenContractDialog = () => {
 
 const handleCloseAddDialog = () => {
   addDialogVisible.value = false;
+};
+
+const handleOpenImportDialog = () => {
+  importDialogVisible.value = true;
+};
+
+const handleCloseImportDialog = () => {
+  importDialogVisible.value = false;
+};
+
+const handleConfirmImportAdd = async (items: ImportItem[]) => {
+  const command: AddMaterialFromImportCommand = {
+    shipmentOrderId: props.orderId,
+    items,
+  };
+
+  try {
+    isAddingImport.value = true;
+    await shipmentOrderApi.addMaterialsFromImport(command);
+    await load();
+    importDialogVisible.value = false;
+    notifier.messageSuccess('添加成功');
+  } catch (error) {
+    notifier.messageError('添加失败: ' + (error as Error).message);
+  } finally {
+    isAddingImport.value = false;
+  }
 };
 
 const handleConfirmAdd = async (items: MaterialItem[]) => {

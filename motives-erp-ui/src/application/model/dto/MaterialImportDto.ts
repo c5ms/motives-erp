@@ -1,9 +1,11 @@
 import type { MaterialBondedDto } from './MaterialBondedDto';
+import type { MaterialVo } from '@/application/model/vo/MaterialVo';
 
 export interface MaterialImportDto {
   id?: number;
   version?: number;
   importOrderId?: number;
+  importOrderNo?: string;
   purchaseScheduleId?: number;
   purchaseOrderId?: number;
   bulkOrderId?: number;
@@ -30,13 +32,9 @@ export interface MaterialImportDto {
   isProfitLedgered?: boolean;
   assignedQty?: number;
   remainingQty?: number;
+  reExportedQty?: number;
+  availableReExportQty?: number;
   materialBondeds?: MaterialBondedDto[];
-}
-
-export interface MaterialVo {
-  id?: number;
-  code?: string;
-  name?: string;
 }
 
 export interface SupplierVo {

@@ -4,6 +4,8 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
+import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
+import com.motiveschina.erp.domain.shipment.exp.MaterialShipmentRepository;
 import com.motiveschina.erp.domain.shipment.imp.MaterialBondedRepository;
 import com.motiveschina.erp.domain.shipment.singwindow.*;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +26,7 @@ public class CustomsManager {
 
     private final MaterialBondedRepository materialBondedRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
+    private final MaterialShipmentRepository materialShipmentRepository;
 
     // ==================== 幂等重算入口 ====================
 
@@ -117,34 +120,54 @@ public class CustomsManager {
     }
 
     /**
-     * 公式：expConsumeQtyMap[料件序号] = SUM(已完成出口单中每票走货数量 × 该成品项号对应单耗)
+     * 公式：expConsumeQtyMap[料件序号] = SUM(已完成出口单走货 × 单耗) + SUM(已完成料件复出运数量)
      */
     private Map<Integer, BigDecimal> loadExpConsumeQtyMap(SasNptsEmlHead handbook) {
         Map<Integer, BigDecimal> map = new HashMap<>();
         if (handbook.getId() == null) return map;
 
+        // 3a. 成品消耗：SUM(已完成出口单中每票走货数量 × 该成品项号对应单耗)
         List<BulkShipment> completedShipments = bulkShipmentRepository.findCompletedByEmlHead(handbook.getId());
-        if (completedShipments.isEmpty()) return map;
+        if (!completedShipments.isEmpty()) {
+            List<SasNptsEmlConsume> consumes = CollUtil.emptyIfNull(handbook.getSasNptsEmlConsumes());
+            if (!consumes.isEmpty()) {
+                for (BulkShipment shipment : completedShipments) {
+                    Integer emlItemNo = shipment.getEmlItemNo();
+                    Integer shipQty = shipment.getShipQuantity();
+                    if (emlItemNo == null || shipQty == null || shipQty == 0) continue;
 
-        List<SasNptsEmlConsume> consumes = CollUtil.emptyIfNull(handbook.getSasNptsEmlConsumes());
-        if (consumes.isEmpty()) return map;
+                    for (SasNptsEmlConsume consume : consumes) {
+                        if (!emlItemNo.equals(consume.getEndprdSeqNo())) continue;
+                        if (consume.getMtpckSeqNo() == null || consume.getMtpckUcnsQty() == null) continue;
 
-        for (BulkShipment shipment : completedShipments) {
-            Integer emlItemNo = shipment.getEmlItemNo();
-            Integer shipQty = shipment.getShipQuantity();
-            if (emlItemNo == null || shipQty == null || shipQty == 0) continue;
+                        // 公式：消耗数量 = 单耗 × 走货数量（四舍五入到2位小数）
+                        BigDecimal consumeQty = NumberUtil.mul(consume.getMtpckUcnsQty(), BigDecimal.valueOf(shipQty));
+                        consumeQty = NumberUtil.round(consumeQty, 2);
 
-            for (SasNptsEmlConsume consume : consumes) {
-                if (!emlItemNo.equals(consume.getEndprdSeqNo())) continue;
-                if (consume.getMtpckSeqNo() == null || consume.getMtpckUcnsQty() == null) continue;
-
-                // 公式：消耗数量 = 单耗 × 走货数量（四舍五入到2位小数）
-                BigDecimal consumeQty = NumberUtil.mul(consume.getMtpckUcnsQty(), BigDecimal.valueOf(shipQty));
-                consumeQty = NumberUtil.round(consumeQty, 2);
-
-                map.merge(consume.getMtpckSeqNo(), consumeQty, BigDecimal::add);
+                        map.merge(consume.getMtpckSeqNo(), consumeQty, BigDecimal::add);
+                    }
+                }
             }
         }
+
+        // 3b. 料件复出运：SUM(已完成出口单中料件出运的 exportQuantity)
+        // 公式：消耗数量 = 复出运数量（料件本身即是消耗，无需 × 单耗）
+        List<MaterialShipment> materialShipments = materialShipmentRepository
+            .findCompletedMaterialImportShipmentsByEmlHead(handbook.getId());
+        if (!materialShipments.isEmpty()) {
+            for (MaterialShipment ms : materialShipments) {
+                Integer emlItemNo = ms.getEmlItemNo();
+                BigDecimal exportQty = ms.getExportQuantity();
+                if (emlItemNo == null || exportQty == null || exportQty.compareTo(BigDecimal.ZERO) <= 0) continue;
+
+                // 找到该手册料件（通过 gdsSeqNo）
+                SasNptsEmlImg img = indexImgByGdsSeqNo(handbook).get(emlItemNo);
+                if (img == null || img.getGdsSeqNo() == null) continue;
+
+                map.merge(img.getGdsSeqNo(), exportQty, BigDecimal::add);
+            }
+        }
+
         return map;
     }
 

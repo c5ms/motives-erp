@@ -522,6 +522,11 @@ public class ImportOrderService {
             AssertionUtils.must(purchaseSchedule.getRequest().getFactory() != null, "物料需求必须有收货工厂，无法进口");
             materialImport.setReceiveFactory(purchaseSchedule.getRequest().getFactory());
 
+            // 从采购排产继承客户、款式、大货订单（后续复出口到 MaterialShipment 时用到）
+            materialImport.setCustomer(purchaseSchedule.getCustomer());
+            materialImport.setStyle(purchaseSchedule.getStyle());
+            materialImport.setBulkOrder(purchaseSchedule.getBulkOrder());
+
             materialImport.tidy();
             materialImportRepository.save(materialImport);
         }

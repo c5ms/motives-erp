@@ -67,6 +67,7 @@ public class ImportOrderConverter {
         }
         return modelMapper.map(materialImport, MaterialImportDto.class)
             .setImportOrderId(materialImport.getImportOrder() != null ? materialImport.getImportOrder().getId() : null)
+            .setImportOrderNo(materialImport.getImportOrder() != null ? materialImport.getImportOrder().getNo().toString() : null)
             .setPurchaseScheduleId(materialImport.getPurchaseSchedule() != null ? materialImport.getPurchaseSchedule().getId() : null)
             .setPurchaseOrderId(materialImport.getPurchaseOrder() != null ? materialImport.getPurchaseOrder().getId() : null)
             .setBulkOrderId(materialImport.getBulkOrder() != null ? materialImport.getBulkOrder().getId() : null)

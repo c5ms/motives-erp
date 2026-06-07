@@ -32,4 +32,14 @@ public interface MaterialShipmentRepository extends DomainRepository<MaterialShi
 
     @Query("SELECT CASE WHEN COUNT(m) > 0 THEN true ELSE false END FROM MaterialShipment m WHERE m.purchaseScheduleId = :scheduleId")
     boolean existsByPurchaseScheduleId(@Param("scheduleId") Long scheduleId);
+
+    /**
+     * 查询已完成出口单中指向指定手册的料件复出运记录
+     */
+    @Query("SELECT ms FROM MaterialShipment ms " +
+           "JOIN ExportOrder eo ON eo.id = ms.exportOrderId " +
+           "WHERE ms.materialImport IS NOT NULL " +
+           "AND ms.emlHead.id = :emlHeadId " +
+           "AND eo.status = 'COMPLETED'")
+    List<MaterialShipment> findCompletedMaterialImportShipmentsByEmlHead(@Param("emlHeadId") Long emlHeadId);
 }

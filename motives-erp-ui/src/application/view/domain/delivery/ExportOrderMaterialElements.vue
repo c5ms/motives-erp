@@ -1,15 +1,16 @@
 <template>
   <app-panel :icon="Document" title="物料申报要素" :isLoading="loading">
+
+    <template #title>
+      <span>物料申报要素</span>
+      <span class="text-xs text-orange-600">(修改的信息将保存到物料主数据，并同步更新出口物料的海关编码，后续报关自动使用)</span>
+    </template>
     <template #buttons>
       <el-button v-if="!isAnyEditing" :icon="Edit" type="primary" @click="startEditAll()">编辑</el-button>
       <el-button v-if="isAnyEditing" :icon="Check" :loading="saving" type="success" @click="handleSave">保存</el-button>
       <el-button v-if="isAnyEditing" :icon="Close" type="warning" @click="handleCancel">取消</el-button>
       <el-button :icon="Refresh" @click="load">刷新</el-button>
     </template>
-
-    <el-alert type="info" :closable="false" class="mb-2">
-      修改的信息将保存到物料主数据，并同步更新出口物料的海关编码，后续报关自动使用。
-    </el-alert>
 
     <el-table :data="editableItems" border max-height="400" :row-class-name="getRowClass">
       <el-table-column label="类型" width="70" align="center">
