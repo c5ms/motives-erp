@@ -140,13 +140,6 @@ const isSaving = ref(false);
 
 const { markChanged, markDeleted, startEdit, addItem, getChangedItems, merge, restore, initial, editableItems, isAnyEditing, isAnyChange } = useArrayEditor<MaterialPackingDto>([]);
 
-const goodTypeOptions = computed(() => {
-  return [
-    { value: 'BULK', label: '大货' },
-    { value: 'MATERIAL', label: '物料' },
-  ];
-});
-
 const formatNumber = (val?: number | null) => (val != null ? utils.formatter.number(val, { digits: 2 }) : '-');
 
 const getRowClass = ({ row }: { row: EditableItem<MaterialPackingDto> }) => {
