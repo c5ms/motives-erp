@@ -33,6 +33,11 @@ public interface MaterialShipmentRepository extends DomainRepository<MaterialShi
     @Query("SELECT CASE WHEN COUNT(m) > 0 THEN true ELSE false END FROM MaterialShipment m WHERE m.purchaseScheduleId = :scheduleId")
     boolean existsByPurchaseScheduleId(@Param("scheduleId") Long scheduleId);
 
+    List<MaterialShipment> findByMaterialExportOrderId(Long materialExportOrderId);
+
+    @Query("SELECT DISTINCT ms.emlHead FROM MaterialShipment ms WHERE ms.materialExportOrderId = :orderId AND ms.emlHead IS NOT NULL")
+    List<com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlHead> findDistinctEmlHeadsByMaterialExportOrderId(@Param("orderId") Long orderId);
+
     /**
      * 查询已完成出口单中指向指定手册的料件复出运记录
      */

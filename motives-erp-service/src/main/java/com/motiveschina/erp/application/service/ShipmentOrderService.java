@@ -217,7 +217,6 @@ public class ShipmentOrderService {
                     .map(materialPackingRepository::require)
                     .orElseGet(MaterialPacking::new);
                 good.setShipmentOrder(order);
-                good.setGoodType(dto.getGoodType() != null ? dto.getGoodType() : order.getGoodType());
                 good.setPackingUnit(dto.getPackingUnit());
                 good.setEstimatedQty(dto.getEstimatedQty());
                 good.setEstimatedWeight(dto.getEstimatedWeight());
@@ -356,6 +355,7 @@ public class ShipmentOrderService {
                 shipment.setPackagingMethod(item.getPackagingMethod());
                 shipment.setContractUnitPrice(schedule.getUnitPrice());
                 shipment.setPurchaseCurrency(schedule.getCurrency());
+                shipment.setExportType(com.motiveschina.erp.domain.shipment.exp.MaterialExportType.GENERAL_TRADE);
                 var savedShipment = materialShipmentRepository.save(shipment);
 
                 return materialShipmentConverter.toDto(savedShipment);
@@ -439,6 +439,7 @@ public class ShipmentOrderService {
                 shipment.setPackagingMethod(item.getPackagingMethod());
                 shipment.setContractUnitPrice(materialImport.getContractUnitPrice());
                 shipment.setPurchaseCurrency(materialImport.getPurchaseCurrency());
+                shipment.setExportType(com.motiveschina.erp.domain.shipment.exp.MaterialExportType.RE_EXPORT);
                 shipment.setPurchaseOrder(materialImport.getPurchaseOrder());
                 if (materialImport.getPurchaseSchedule() != null) {
                     shipment.setPurchaseScheduleId(materialImport.getPurchaseSchedule().getId());

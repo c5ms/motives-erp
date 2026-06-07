@@ -10,6 +10,8 @@ public interface MaterialPackingRepository extends DomainRepository<MaterialPack
 
     List<MaterialPacking> findByShipmentOrderId(Long shipmentOrderId);
 
+    List<MaterialPacking> findByMaterialExportOrderId(Long materialExportOrderId);
+
     List<MaterialPacking> findByShipmentBookingId(Long bookingId);
 
     List<MaterialPacking> findByShipmentOrderIdIn(List<Long> orderIds);

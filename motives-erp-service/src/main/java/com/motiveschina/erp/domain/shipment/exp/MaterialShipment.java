@@ -34,8 +34,11 @@ public class MaterialShipment extends AbstractDomainRoot {
     private Long exportOrderId;
 
     // 规则：出运单ID必填，物料出运必须关联出运单
-    @Column(name = "shipment_order_id", nullable = false)
+    @Column(name = "shipment_order_id")
     private Long shipmentOrderId;
+
+    @Column(name = "material_export_order_id")
+    private Long materialExportOrderId;
 
     // 订舱单ID，从出货单继承
     @Column(name = "booking_id")
@@ -49,6 +52,10 @@ public class MaterialShipment extends AbstractDomainRoot {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_import_id")
     private MaterialImport materialImport;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "export_type", length = 20)
+    private MaterialExportType exportType = MaterialExportType.GENERAL_TRADE;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_batch_id")

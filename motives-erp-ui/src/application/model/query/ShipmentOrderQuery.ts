@@ -6,6 +6,7 @@ export interface ShipmentOrderQuery {
   consigneeType?: string;
   finalCustomerId?: number;
   goodType?: string;
+  businessMode?: string;
   status?: string;
   statuses?: string[];
   shipmentDateFrom?: string;

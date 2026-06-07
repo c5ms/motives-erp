@@ -6,7 +6,6 @@ export interface MaterialPackingDto {
   shipmentOrderId?: number;
   shipmentOrderNo?: string;
   shipmentBookingId?: number;
-  goodType?: string;
   packingUnit?: string;
   estimatedQty?: number;
   estimatedWeight?: number;

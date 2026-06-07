@@ -2,7 +2,6 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
-import com.motiveschina.erp.domain.core.model.GoodType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -28,9 +27,6 @@ public class MaterialPackingDto {
 
     @Schema(description = "订舱单ID")
     private Long shipmentBookingId;
-
-    @Schema(description = "货物类型")
-    private GoodType goodType;
 
     @Schema(description = "包装单位")
     private String packingUnit;

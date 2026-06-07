@@ -29,12 +29,6 @@
           <span v-else>{{ row.item.supplierVo?.shortName || row.item.supplierVo?.name || '-' }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="类型" prop="goodType" width="80" align="center">
-        <template #default="{ row }">
-          <rich-cell-editor v-if="canEditEstimated" v-model="row.item.goodType" :is-editing="row.isEditing" type="select" :options="goodTypeOptions" @change="markChanged(row)" />
-          <span v-else>{{ SysDictionary.DeliveryType.findLabel(row.item.goodType) }}</span>
-        </template>
-      </el-table-column>
       <el-table-column label="包装单位" prop="packingUnit" width="100">
         <template #default="{ row }">
           <rich-cell-editor v-if="canEditEstimated" v-model="row.item.packingUnit" :is-editing="row.isEditing" type="text" @change="markChanged(row)" />
@@ -178,7 +172,6 @@ const load = async () => {
 
 const handleAdd = () => {
   addItem({
-    goodType: props.order?.goodType,
     packingUnit: undefined,
     estimatedQty: undefined,
     estimatedWeight: undefined,

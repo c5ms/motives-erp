@@ -1,7 +1,6 @@
 package com.motiveschina.erp.domain.shipment.logistics;
 
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
-import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
@@ -20,8 +19,12 @@ import java.time.LocalDate;
 public class MaterialPacking extends AbstractDomainRoot {
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "shipment_order_id", nullable = false)
+    @JoinColumn(name = "shipment_order_id")
     private ShipmentOrder shipmentOrder;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "material_export_order_id")
+    private MaterialExportOrder materialExportOrder;
 
     @Column(name = "shipment_booking_id", insertable = false, updatable = false)
     private Long shipmentBookingId;
@@ -29,10 +32,6 @@ public class MaterialPacking extends AbstractDomainRoot {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "shipment_booking_id")
     private ShipmentBooking shipmentBooking;
-
-    @Enumerated(EnumType.STRING)
-    @Column(name = "good_type", length = 20)
-    private GoodType goodType;
 
     @Column(name = "packing_unit", length = 50)
     private String packingUnit;
@@ -88,9 +87,6 @@ public class MaterialPacking extends AbstractDomainRoot {
         }
         if (this.isWarehouseFeeOnSite == null) {
             this.isWarehouseFeeOnSite = false;
-        }
-        if (this.shipmentOrder != null && this.goodType == null) {
-            this.goodType = this.shipmentOrder.getGoodType();
         }
     }
 }

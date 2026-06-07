@@ -184,7 +184,6 @@ public class ShipmentOrderConverter {
         dto.setShipmentOrderNo(good.getShipmentOrder() != null && good.getShipmentOrder().getNo() != null 
             ? good.getShipmentOrder().getNo().toString() : null);
         dto.setShipmentBookingId(good.getShipmentBookingId());
-        dto.setGoodType(good.getGoodType());
         dto.setPackingUnit(good.getPackingUnit());
         dto.setEstimatedQty(good.getEstimatedQty());
         dto.setEstimatedWeight(good.getEstimatedWeight());

@@ -27,6 +27,11 @@
           <span>{{ row.purchaseOrder?.no || '-' }}</span>
         </template>
       </el-table-column>
+      <el-table-column label="来源" width="80" align="center">
+        <template #default="{ row }">
+          <app-dict-render :dictionary="SysDictionary.MaterialExportType" :value="row.exportType" />
+        </template>
+      </el-table-column>
       <el-table-column label="物料" width="140">
         <template #default="{ row }">
           <span>{{ row.material?.invoiceName || '-' }}</span>
@@ -179,10 +184,12 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { Plus } from '@element-plus/icons-vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
+import AppDictRender from '@/framework/component/AppDictRender.vue';
 import AddMaterialShipmentDialog from '@/application/view/support/select/AddMaterialShipmentDialog.vue';
 import AddImportedMaterialDialog from '@/application/view/support/select/AddImportedMaterialDialog.vue';
 import utils from '@/framework/util/Utils';
 import notifier from '@/framework/util/Notifier';
+import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import { useLoading } from '@/framework/util/UseLoading';
 import shipmentOrderApi from '@/application/api/shipmentOrderApi';
 import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';

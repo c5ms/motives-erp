@@ -1,0 +1,51 @@
+import type { CompanyVo } from '@/application/model/vo/CompanyVo';
+import type { CustomerVo } from '@/application/model/vo/CustomerVo';
+import type { FactoryVo } from '@/application/model/vo/FactoryVo';
+import type { MaterialPackingDto } from '@/application/model/dto/MaterialPackingDto.ts';
+import type { ShipmentBookingVo } from '@/application/model/vo/ShipmentBookingVo.ts';
+
+export interface MaterialExportOrderDto {
+  id?: number;
+  version?: number;
+  no?: string;
+  loadingNo?: string;
+  companyId?: number;
+  companyVo?: Partial<CompanyVo>;
+  buyerType?: string;
+  buyerCustomerId?: number;
+  buyerCustomerVo?: Partial<CustomerVo>;
+  buyerCompanyId?: number;
+  buyerCompanyVo?: Partial<CompanyVo>;
+  buyerFactoryId?: number;
+  buyerFactoryVo?: Partial<FactoryVo>;
+  consigneeType?: string;
+  consigneeCustomerId?: number;
+  consigneeCustomerVo?: Partial<CustomerVo>;
+  consigneeFactoryId?: number;
+  consigneeFactoryVo?: Partial<FactoryVo>;
+  finalCustomerId?: number | null;
+  finalCustomerVo?: CustomerVo | null;
+  businessMode?: string;
+  invoiceNo?: string;
+  shipmentDate?: string;
+  transportType?: string;
+  paymentMethod?: string;
+  incoterms?: string;
+  remark?: string;
+  bookingId?: number;
+  bookingProgress?: string;
+  bookingVo?: Partial<ShipmentBookingVo>;
+  goods?: MaterialPackingDto[];
+  status?: string;
+  $action?: {
+    edit?: boolean;
+    delete?: boolean;
+    submit?: boolean;
+    complete?: boolean;
+    revoke?: boolean;
+    editGoods?: boolean;
+    editMaterials?: boolean;
+    createBooking?: boolean;
+    createReceipt?: boolean;
+  };
+}

@@ -36,6 +36,7 @@ export const SystemPages = {
   MaterialInboundLedgerMgr: 'MaterialInboundLedgerMgr',
   MaterialIntercompanyLedgerMgr: 'MaterialIntercompanyLedgerMgr',
   MaterialImportMgr: 'MaterialImportMgr',
+  MaterialExportOrderMgr: 'MaterialExportOrderMgr',
   MaterialMgr: 'MaterialMgr',
   MaterialPriceMgr: 'MaterialPriceMgr',
   MaterialReceiptMgr: 'MaterialReceiptMgr',

@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.*;
+import com.motiveschina.erp.domain.shipment.exp.MaterialExportType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -171,4 +172,7 @@ public class MaterialShipmentDto {
 
     @Schema(description = "供应商自报关，true表示供应商自行报关，该物料不在出口委托中展示")
     private Boolean isSupplierSelfDeclaration;
+
+    @Schema(description = "物料出口类型：GENERAL_TRADE=一般贸易, RE_EXPORT=复出口")
+    private MaterialExportType exportType;
 }
