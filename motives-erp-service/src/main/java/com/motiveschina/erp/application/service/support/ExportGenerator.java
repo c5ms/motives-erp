@@ -110,7 +110,7 @@ public class ExportGenerator {
 
         invoice.setTotalAmount(calculateBulkTotalAmount(shipments));
         invoice.setItems(generateBulkInvoiceItems(mergedShipments));
-        invoice.setConsigneeCustomer(shipmentOrder != null ? shipmentOrder.getConsigneeCustomer() : null);
+        invoice.setConsigneeCustomer(shipmentOrder != null ? shipmentOrder.getCustomer() : null);
         invoice.setShipDate(shipmentOrder != null ? shipmentOrder.getShipmentDate() : null);
         invoice.setBuyer(getBuyerName(exportOrder));
         invoice.setConsignmentPlace(exportOrder.getDepartureCountry());
@@ -301,7 +301,7 @@ public class ExportGenerator {
         packingList.setFinalDestination(exportOrder.getDestinationCountry());
         packingList.setShipmentMode(shipmentOrder != null ? shipmentOrder.getTransportType() : null);
         packingList.setShipDate(shipmentOrder != null ? shipmentOrder.getShipmentDate() : null);
-        packingList.setConsigneeCustomer(shipmentOrder != null ? shipmentOrder.getConsigneeCustomer() : null);
+        packingList.setConsigneeCustomer(shipmentOrder != null ? shipmentOrder.getCustomer() : null);
 
         packingList.setTotalNetWeight(calculateBulkTotalNetWeight(shipments));
         packingList.setTotalGrossWeight(calculateBulkTotalGrossWeight(shipments));
@@ -734,11 +734,7 @@ public class ExportGenerator {
 
     private String getConsigneeName(ExportOrder exportOrder) {
         ShipmentOrder shipmentOrder = exportOrder.getShipmentOrder();
-        if (shipmentOrder == null || shipmentOrder.getConsigneeType() == null) return null;
-        return switch (shipmentOrder.getConsigneeType()) {
-            case CUSTOMER -> shipmentOrder.getConsigneeCustomer() != null ? shipmentOrder.getConsigneeCustomer().getName() : null;
-            case FACTORY -> shipmentOrder.getConsigneeFactory() != null ? shipmentOrder.getConsigneeFactory().getName() : null;
-        };
+        return shipmentOrder != null && shipmentOrder.getCustomer() != null ? shipmentOrder.getCustomer().getName() : null;
     }
 
     private String getInvoiceNo(ExportOrder exportOrder) {

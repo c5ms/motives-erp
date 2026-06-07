@@ -3,7 +3,6 @@ package com.motiveschina.erp.application.controller;
 import com.motiveschina.erp.application.model.command.CreateExportOrderFromShipmentOrderCommand;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.ExportOrderDto;
-import com.motiveschina.erp.application.model.dto.MaterialPackingDto;
 import com.motiveschina.erp.application.model.dto.ShipmentOrderDto;
 import com.motiveschina.erp.application.model.query.ShipmentOrderQuery;
 import com.motiveschina.erp.application.service.ShipmentOrderService;
@@ -22,25 +21,26 @@ import java.util.List;
 import java.util.Optional;
 
 @RestController
-@Tag(name = "出货单", description = "出货单查询、创建、保存接口")
+@Tag(name = "成衣走货单", description = "成衣走货单查询、创建、保存接口")
+
 @RequiredArgsConstructor
 public class ShipmentOrderController {
 
     private final ShipmentOrderService shipmentOrderService;
 
-    @Operation(summary = "搜索出货单")
+    @Operation(summary = "搜索成衣走货单")
     @GetMapping("shipmentOrder.search")
     public List<ShipmentOrderDto> search(@Parameter(description = "关键词") @RequestParam String keyword) {
         return shipmentOrderService.search(keyword);
     }
 
-    @Operation(summary = "根据ID获取出货单")
+    @Operation(summary = "根据ID获取成衣走货单")
     @GetMapping("shipmentOrder.getById")
     public Optional<ShipmentOrderDto> getById(@Parameter(description = "ID") @RequestParam Long id) {
         return Optional.ofNullable(shipmentOrderService.getById(id));
     }
 
-    @Operation(summary = "分页查询出货单")
+    @Operation(summary = "分页查询成衣走货单")
     @GetMapping("shipmentOrder.query")
     public PageResult<ShipmentOrderDto> query(@ParameterObject ShipmentOrderQuery query,
                                                 @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
@@ -48,54 +48,33 @@ public class ShipmentOrderController {
         return PageResult.of(page.getContent(), page.getTotalElements());
     }
 
-    @Operation(summary = "保存出货单（新建或更新）")
+    @Operation(summary = "保存成衣走货单（新建或更新）")
     @PostMapping("shipmentOrder.save")
     public ShipmentOrderDto save(@RequestBody ShipmentOrderDto dto) {
         return shipmentOrderService.save(dto);
     }
 
-    @Operation(summary = "删除出货单")
+    @Operation(summary = "删除成衣走货单")
     @PostMapping("shipmentOrder.delete")
-    public void delete(@Parameter(description = "出货单ID") @RequestParam Long orderId) {
+    public void delete(@Parameter(description = "成衣走货单ID") @RequestParam Long orderId) {
         shipmentOrderService.delete(orderId);
     }
 
-    @Operation(summary = "批量保存物料装箱明细")
-    @PostMapping("shipmentOrder.saveGoods")
-    public List<MaterialPackingDto> saveGoods(@Parameter(description = "出货单ID") @RequestParam Long orderId,
-                                                @RequestBody List<MaterialPackingDto> goods) {
-        return shipmentOrderService.saveGoods(orderId, goods);
-    }
-
-    @Operation(summary = "批量删除货物明细")
-    @PostMapping("shipmentOrder.deleteGoods")
-    public void deleteGoods(@Parameter(description = "出货单ID") @RequestParam Long orderId,
-                              @RequestBody List<Long> goodIds) {
-        shipmentOrderService.deleteGoods(orderId, goodIds);
-    }
-
-    @Operation(summary = "完成出货单（出货中→已完成）")
+    @Operation(summary = "完成成衣走货单（出货中→已完成）")
     @PostMapping("shipmentOrder.complete")
-    public ShipmentOrderDto complete(@Parameter(description = "出货单ID") @RequestParam Long id) {
+    public ShipmentOrderDto complete(@Parameter(description = "成衣走货单ID") @RequestParam Long id) {
         return shipmentOrderService.complete(id);
     }
 
-    @Operation(summary = "撤销出货单（已完成→出货中）")
+    @Operation(summary = "撤销成衣走货单（已完成→出货中）")
     @PostMapping("shipmentOrder.revoke")
-    public ShipmentOrderDto revoke(@Parameter(description = "出货单ID") @RequestParam Long orderId) {
+    public ShipmentOrderDto revoke(@Parameter(description = "成衣走货单ID") @RequestParam Long orderId) {
         return shipmentOrderService.revoke(orderId);
     }
 
-    @Operation(summary = "标记商品到仓")
-    @PostMapping("shipmentOrder.markGoodStocked")
-    public void markGoodStocked(@Parameter(description = "商品明细ID") @RequestParam Long goodId,
-                                 @Parameter(description = "是否已到仓") @RequestParam Boolean isStocked) {
-        shipmentOrderService.markGoodStocked(goodId, isStocked);
-    }
-
-    @Operation(summary = "从出货单创建出口单")
+    @Operation(summary = "从成衣走货单创建出口单")
     @PostMapping("shipment-orders/{id}/export-order")
-    public ExportOrderDto createExportOrder(@Parameter(description = "出货单ID") @PathVariable Long id,
+    public ExportOrderDto createExportOrder(@Parameter(description = "成衣走货单ID") @PathVariable Long id,
                                              @Parameter(description = "备注") @RequestParam(required = false) String remark) {
         var command = new CreateExportOrderFromShipmentOrderCommand();
         command.setRemark(remark);
@@ -104,26 +83,26 @@ public class ShipmentOrderController {
 
     @Operation(summary = "查询关联的走货计划列表")
     @GetMapping("shipmentOrder.listBulkShipments")
-    public List<BulkShipmentDto> listBulkShipments(@Parameter(description = "出货单ID") @RequestParam Long shipmentOrderId) {
+    public List<BulkShipmentDto> listBulkShipments(@Parameter(description = "成衣走货单ID") @RequestParam Long shipmentOrderId) {
         return shipmentOrderService.listBulkShipments(shipmentOrderId);
     }
 
     @Operation(summary = "查询可添加的走货计划列表")
     @GetMapping("shipmentOrder.listAvailableBulkShipments")
-    public List<BulkShipmentDto> listAvailableBulkShipments(@Parameter(description = "出货单ID") @RequestParam Long shipmentOrderId) {
+    public List<BulkShipmentDto> listAvailableBulkShipments(@Parameter(description = "成衣走货单ID") @RequestParam Long shipmentOrderId) {
         return shipmentOrderService.listAvailableBulkShipments(shipmentOrderId);
     }
 
     @Operation(summary = "批量添加走货计划")
     @PostMapping("shipmentOrder.addBulkShipments")
-    public ShipmentOrderDto addBulkShipments(@Parameter(description = "出货单ID") @RequestParam Long shipmentOrderId,
+    public ShipmentOrderDto addBulkShipments(@Parameter(description = "成衣走货单ID") @RequestParam Long shipmentOrderId,
                                               @RequestBody List<Long> bulkIds) {
         return shipmentOrderService.addBulkShipments(shipmentOrderId, bulkIds);
     }
 
     @Operation(summary = "移除走货计划")
     @PostMapping("shipmentOrder.removeBulkShipment")
-    public ShipmentOrderDto removeBulkShipment(@Parameter(description = "出货单ID") @RequestParam Long shipmentOrderId,
+    public ShipmentOrderDto removeBulkShipment(@Parameter(description = "成衣走货单ID") @RequestParam Long shipmentOrderId,
                                                 @Parameter(description = "走货计划ID") @RequestParam Long bulkId) {
         return shipmentOrderService.removeBulkShipment(shipmentOrderId, bulkId);
     }

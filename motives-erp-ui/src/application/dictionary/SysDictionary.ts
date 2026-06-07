@@ -91,6 +91,8 @@ import MaterialReceiptInvoiceStatus from '@/application/model/enums/MaterialRece
 import BulkShipmentCostStatus from '@/application/model/enums/BulkShipmentCostStatus.ts';
 import BulkCostStatus from '@/application/model/enums/BulkCostStatus.ts';
 import BusinessMode from '@/application/model/enums/BusinessMode.ts';
+import BulkShipmentBiz from '@/application/model/enums/BulkShipmentBiz.ts';
+import MaterialExportBiz from '@/application/model/enums/MaterialExportBiz.ts';
 import ProductionSettlementStatus from '@/application/model/enums/ProductionSettlementStatus.ts';
 import LogisticsSettlementStatus from '@/application/model/enums/LogisticsSettlementStatus.ts';
 import TariffSettlementStatus from '@/application/model/enums/TariffSettlementStatus.ts';
@@ -225,6 +227,8 @@ export default {
   BulkShipmentCostStatus: Dictionary.fromObject(BulkShipmentCostStatus),
   BulkCostStatus: Dictionary.fromObject(BulkCostStatus),
   BusinessMode: Dictionary.fromObject(BusinessMode),
+  BulkShipmentBiz: Dictionary.fromObject(BulkShipmentBiz),
+  MaterialExportBiz: Dictionary.fromObject(MaterialExportBiz),
   PaymentRequestStatus: Dictionary.fromObject(PaymentRequestStatus),
   PaymentRequestBiz: Dictionary.fromObject(PaymentRequestBiz),
   PurchaseSampleApplicationStatus: Dictionary.fromObject(PurchaseSampleApplicationStatus),

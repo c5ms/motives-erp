@@ -31,7 +31,7 @@ public class MaterialExportOrderConverter {
         dto.setNo(entity.getNo());
         dto.setInvoiceNo(entity.getInvoiceNo());
         dto.setLoadingNo(entity.getLoadingNo());
-        dto.setBusinessMode(entity.getBusinessMode());
+        dto.setBusinessMode(entity.getBiz().toBusinessMode());
         dto.setPaymentMethod(entity.getPaymentMethod());
         dto.setIncoterms(entity.getIncoterms());
         dto.setTransportType(entity.getTransportType());

@@ -71,7 +71,7 @@ public class MaterialExportOrder extends AbstractDomainRoot {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "business_mode", length = 30)
-    private BusinessMode businessMode;
+    private MaterialExportBiz biz;
 
     @Column(name = "invoice_no", length = 100)
     private String invoiceNo;
@@ -126,7 +126,7 @@ public class MaterialExportOrder extends AbstractDomainRoot {
 
     // 规则：物料外销时最终客户为空；生产用料出口时最终客户必填
     public void validateFinalCustomer() {
-        if (this.businessMode == BusinessMode.MATERIAL_EXPORT_FOR_SALE) {
+        if (this.biz == MaterialExportBiz.MATERIAL_EXPORT_FOR_SALE) {
             AssertionUtils.must(this.finalCustomer == null, "物料外销时最终客户应为空");
         } else {
             AssertionUtils.must(this.finalCustomer != null, "最终客户必填");

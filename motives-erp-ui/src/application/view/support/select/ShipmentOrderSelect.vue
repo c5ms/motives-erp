@@ -107,10 +107,8 @@ const select = (shipmentOrder: ShipmentOrderDto | null) => {
 };
 
 const getBuyerName = (row: ShipmentOrderDto): string => {
-  if (!row.buyerType) return '-';
-  if (row.buyerType === 'CUSTOMER') return row.buyerCustomerVo?.shortName || '-';
-  if (row.buyerType === 'COMPANY') return row.buyerCompanyVo?.shortName || '-';
-  if (row.buyerType === 'FACTORY') return row.buyerFactoryVo?.shortName || '-';
+  if (row.overseasBuyerCompanyVo?.shortName) return row.overseasBuyerCompanyVo.shortName;
+  if (row.customerVo?.shortName) return row.customerVo.shortName;
   return '-';
 };
 

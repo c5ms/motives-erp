@@ -2,16 +2,9 @@ import client from '@/framework/util/apiClient.ts';
 import type { BulkShipmentDto } from '@/application/model/dto/BulkShipmentDto';
 import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
 import type { ShipmentOrderQuery } from '@/application/model/query/ShipmentOrderQuery';
-import type { MaterialPackingDto } from '@/application/model/dto/MaterialPackingDto';
 import type { ShipmentFeeDto } from '@/application/model/dto/ShipmentFeeDto';
-import type { MaterialExportDto } from '@/application/model/dto/MaterialExportDto';
 import type { ShipmentBookingDto } from '@/application/model/dto/ShipmentBookingDto';
 import type { ExportOrderDto } from '@/application/model/dto/ExportOrderDto';
-import type { MaterialReceiptDto } from '@/application/model/dto/MaterialReceiptDto';
-import type { AddMaterialFromContractCommand } from '@/application/model/command/AddMaterialFromContractCommand';
-import type { AddMaterialFromImportCommand } from '@/application/model/command/AddMaterialFromImportCommand';
-import type { UpdateMaterialExportCommand } from '@/application/model/command/UpdateMaterialExportCommand';
-import type { AvailableImportDto } from '@/application/model/dto/AvailableImportDto';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 const shipmentOrderApi = {
@@ -39,14 +32,6 @@ const shipmentOrderApi = {
     return client.post<ShipmentOrderDto>(`shipmentOrder.revoke?orderId=${id}`);
   },
 
-  saveGoods(orderId: number, goods: MaterialPackingDto[]) {
-    return client.post<ShipmentOrderDto>(`shipmentOrder.saveGoods?orderId=${orderId}`, goods);
-  },
-
-  deleteGoods(orderId: number, goodIds: number[]) {
-    return client.post<void>(`shipmentOrder.deleteGoods?orderId=${orderId}`, goodIds);
-  },
-
   markBooked(id: number, loadingNo: string) {
     return client.post<ShipmentOrderDto>(`shipmentOrder.markBooked?id=${id}&loadingNo=${encodeURIComponent(loadingNo)}`);
   },
@@ -61,30 +46,6 @@ const shipmentOrderApi = {
 
   saveFees(orderId: number, fees: ShipmentFeeDto[]) {
     return client.post<ShipmentFeeDto[]>(`shipmentOrder.saveFees?orderId=${orderId}`, fees);
-  },
-
-  addMaterialsFromContract(command: AddMaterialFromContractCommand) {
-    return client.post<MaterialExportDto[]>('shipmentOrder.addMaterialsFromContract', command);
-  },
-
-  listAvailableMaterialImports() {
-    return client.get<AvailableImportDto[]>('shipmentOrder.listAvailableMaterialImports');
-  },
-
-  addMaterialsFromImport(command: AddMaterialFromImportCommand) {
-    return client.post<MaterialExportDto[]>('shipmentOrder.addMaterialsFromImport', command);
-  },
-
-  removeMaterial(materialShipmentId: number) {
-    return client.post<void>(`shipmentOrder.removeMaterial?materialShipmentId=${materialShipmentId}`);
-  },
-
-  listMaterials(shipmentOrderId: number) {
-    return client.get<MaterialExportDto[]>(`shipmentOrder.listMaterials?shipmentOrderId=${shipmentOrderId}`);
-  },
-
-  updateMaterialExports(command: UpdateMaterialExportCommand) {
-    return client.post<MaterialExportDto>('shipmentOrder.updateMaterialExports', command);
   },
 
   createExportOrder(id: number, remark?: string) {
@@ -106,10 +67,6 @@ const shipmentOrderApi = {
 
   removeBulkShipment(shipmentOrderId: number, bulkId: number) {
     return client.post<ShipmentOrderDto>(`shipmentOrder.removeBulkShipment?shipmentOrderId=${shipmentOrderId}&bulkId=${bulkId}`);
-  },
-
-  generateReceipts(id: number) {
-    return client.post<MaterialReceiptDto[]>(`shipmentOrder.generateReceipts?id=${id}`);
   },
 };
 

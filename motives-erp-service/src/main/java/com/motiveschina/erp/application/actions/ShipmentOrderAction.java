@@ -20,7 +20,6 @@ public class ShipmentOrderAction implements Action {
     private Allow delete = Allow.deny();
     private Allow complete = Allow.deny();
     private Allow revoke = Allow.deny();
-    private Allow editGoods = Allow.deny();
     private Allow editFees = Allow.deny();
     private Allow editBulks = Allow.deny();
     private Allow createBooking = Allow.deny();
@@ -38,7 +37,6 @@ public class ShipmentOrderAction implements Action {
             boolean canDelete = shipmentOrder.canDelete();
             boolean hasBooking = shipmentOrder.getBooking() != null;
             boolean canCreateExportOrder = isProcessing && shipmentOrder.getExportProgress() == ExportProgress.NONE;
-            boolean canEditGoods = shipmentOrder.canEditGoods();
             boolean canEditBulks = isProcessing;
 
             return new ShipmentOrderAction()
@@ -46,7 +44,6 @@ public class ShipmentOrderAction implements Action {
                 .setDelete(Allow.allowWhen(canDelete, "已完成或已关联出口单/订舱单不可删除"))
                 .setComplete(Allow.allowWhen(isProcessing, "只有出货中可完成"))
                 .setRevoke(Allow.allowWhen(canRevoke, "只有已完成可撤销"))
-                .setEditGoods(Allow.allowWhen(canEditGoods, "只有出货中且订舱未完成可编辑货物明细"))
                 .setEditFees(Allow.allowWhen(isProcessing, "只有出货中可编辑费用"))
                 .setEditBulks(Allow.allowWhen(canEditBulks, "只有出货中的大货类型出货单可编辑走货计划"))
                 .setCreateBooking(Allow.allowWhen(isProcessing && !hasBooking, "只有出货中且未关联订舱单可创建订舱委托"))

@@ -7,7 +7,7 @@
       <template #form>
         <app-grid-param label="出口单号"><el-input v-model="params.query.no" clearable placeholder="出口单号" /></app-grid-param>
         <app-grid-param label="卖方"><company-select v-model="params.query.companyId" clearable placeholder="全部" /></app-grid-param>
-        <app-grid-param label="业务类型"><app-dict-select v-model="params.query.businessMode" :dictionary="materialBusinessModeDict" clearable placeholder="全部" /></app-grid-param>
+        <app-grid-param label="业务类型"><app-dict-select v-model="params.query.businessMode" :dictionary="SysDictionary.MaterialExportBiz" clearable placeholder="全部" /></app-grid-param>
         <app-grid-param label="状态"><app-dict-select v-model="params.query.status" :dictionary="SysDictionary.MaterialExportOrderStatus" clearable placeholder="全部" /></app-grid-param>
       </template>
       <template #buttons>
@@ -37,7 +37,7 @@
             <div class="space-y-6">
               <div class="border-l-4 border-blue-500 pl-4">
                 <div class="flex items-center gap-2 mb-3"><span class="w-6 h-6 bg-blue-500 text-white rounded-full flex items-center justify-center text-sm font-medium">1</span><span class="font-medium text-gray-700">选择出货类型</span></div>
-                <el-form-item :rules="[{ required: true, message: '请选择出货类型' }]" label="出货类型" prop="businessMode"><app-dict-select v-model="creator.data.businessMode" :dictionary="materialBusinessModeDict" @change="onBusinessModeChange" /></el-form-item>
+                <el-form-item :rules="[{ required: true, message: '请选择出货类型' }]" label="出货类型" prop="businessMode"><app-dict-select v-model="creator.data.businessMode" :dictionary="SysDictionary.MaterialExportBiz" @change="onBusinessModeChange" /></el-form-item>
               </div>
               <div class="border-l-4 border-green-500 pl-4">
                 <div class="flex items-center gap-2 mb-3"><span class="w-6 h-6 bg-green-500 text-white rounded-full flex items-center justify-center text-sm font-medium">2</span><span class="font-medium text-gray-700">填写交易主体</span></div>
@@ -91,9 +91,8 @@ import AppEditorView from '@/framework/component/AppEditorView.vue';
 import CompanySelect from '@/application/view/support/select/CompanySelect.vue';
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
 import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.vue';
-import { Dictionary } from '@/framework/util/Dictionary.ts';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
-import BusinessMode from '@/application/model/enums/BusinessMode.ts';
+import MaterialExportBiz from '@/application/model/enums/MaterialExportBiz.ts';
 import MaterialExportOrderEdit from '@/application/view/domain/delivery/MaterialExportOrderEdit.vue';
 import materialExportOrderApi from '@/application/api/materialExportOrderApi.ts';
 import type { MaterialExportOrderDto } from '@/application/model/dto/MaterialExportOrderDto';
@@ -101,15 +100,9 @@ import type { ShipmentOrderQuery } from '@/application/model/query/ShipmentOrder
 import notifier from '@/framework/util/Notifier.ts';
 
 // 物料出口单的两种业务模式配置
-const PRODUCTION_MODE = BusinessMode.MATERIAL_EXPORT_FOR_PRODUCTION.name;
-const SALE_MODE = BusinessMode.MATERIAL_EXPORT_FOR_SALE.name;
+const PRODUCTION_MODE = MaterialExportBiz.MATERIAL_EXPORT_FOR_PRODUCTION.name;
+const SALE_MODE = MaterialExportBiz.MATERIAL_EXPORT_FOR_SALE.name;
 
-// 仅物料线可用的业务模式字典
-const materialBusinessModeDict = Dictionary.fromEntries(
-  SysDictionary.BusinessMode.entries.filter(
-    (item: { code: string }) => item.code === PRODUCTION_MODE || item.code === SALE_MODE
-  )
-);
 // 买家/收货方类型键常量
 const BusinessModeKeys = { CUSTOMER: 'CUSTOMER', COMPANY: 'COMPANY', FACTORY: 'FACTORY' };
 

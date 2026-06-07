@@ -13,10 +13,10 @@ public interface ShipmentOrderRepository extends DomainRepository<ShipmentOrder,
 
     Optional<ShipmentOrder> findByNo(OrderNo no);
 
-    @EntityGraph(attributePaths = {"buyerCustomer", "buyerCompany", "buyerFactory", "consigneeCustomer", "consigneeFactory", "booking"})
+    @EntityGraph(attributePaths = {"company", "overseasBuyerCompany", "customer", "outboundFactory", "booking"})
     Optional<ShipmentOrder> findById(Long id);
 
-    @EntityGraph(attributePaths = {"buyerCustomer", "buyerCompany", "buyerFactory", "consigneeCustomer", "consigneeFactory"})
+    @EntityGraph(attributePaths = {"company", "overseasBuyerCompany", "customer", "outboundFactory"})
     List<ShipmentOrder> findByBookingId(Long bookingId);
 
     List<ShipmentOrder> findByBookingIdIn(List<Long> bookingIds);

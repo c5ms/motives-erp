@@ -27,6 +27,7 @@ import com.motiveschina.erp.domain.shipment.logistics.ShipmentFee;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentFeeAllocationRepository;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentFeeRepository;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
+import com.motiveschina.erp.domain.shipment.logistics.BulkShipmentBiz;
 import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrder;
@@ -614,7 +615,7 @@ public class ShipmentBookingService {
         var booking = new ShipmentBooking();
         booking.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_SHIPMENT_BOOKING));
         booking.setCompany(order.getCompany());
-        booking.setBusinessMode(order.getBusinessMode());
+        booking.setBusinessMode(order.deriveBiz().toBusinessMode());
         booking.setGoodType(GoodType.BULK);
         booking.setStatus(ShipmentBookingStatus.PENDING);
         booking.setBookingInstruction(command.getBookingInstruction());
@@ -628,13 +629,9 @@ public class ShipmentBookingService {
         booking.setPortOfLoading(command.getPortOfLoading());
         booking.setPortOfDestination(command.getPortOfDestination());
 
-        booking.setConsigneeType(order.getConsigneeType());
-        if (order.getConsigneeType() == com.motiveschina.erp.domain.core.model.ConsigneeType.CUSTOMER) {
-            booking.setConsigneeCustomer(order.getConsigneeCustomer());
-        } else if (order.getConsigneeType() == com.motiveschina.erp.domain.core.model.ConsigneeType.FACTORY) {
-            booking.setConsigneeFactory(order.getConsigneeFactory());
-        }
-        booking.setFinalCustomer(order.getFinalCustomer());
+        booking.setConsigneeType(com.motiveschina.erp.domain.core.model.ConsigneeType.CUSTOMER);
+        booking.setConsigneeCustomer(order.getCustomer());
+        booking.setFinalCustomer(order.getCustomer());
         booking.setConsignee(command.getConsignee());
         booking.setConsigneeEn(command.getConsigneeEn());
         booking.setConsigneeAddress(command.getConsigneeAddress());

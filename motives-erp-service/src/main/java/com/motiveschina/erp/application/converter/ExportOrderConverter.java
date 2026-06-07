@@ -63,26 +63,13 @@ public class ExportOrderConverter {
         vo.setLoadingNo(shipmentOrder.getLoadingNo());
         vo.setCompanyId(shipmentOrder.getCompany() != null ? shipmentOrder.getCompany().getId() : null);
         vo.setCompanyShortName(shipmentOrder.getCompany() != null ? shipmentOrder.getCompany().getShortName() : null);
-        vo.setBuyerType(shipmentOrder.getBuyerType());
-        vo.setBuyerCustomerId(shipmentOrder.getBuyerCustomer() != null ? shipmentOrder.getBuyerCustomer().getId() : null);
-        vo.setBuyerCustomerShortName(shipmentOrder.getBuyerCustomer() != null ? shipmentOrder.getBuyerCustomer().getShortName() : null);
-        vo.setBuyerCompanyId(shipmentOrder.getBuyerCompany() != null ? shipmentOrder.getBuyerCompany().getId() : null);
-        vo.setBuyerCompanyShortName(shipmentOrder.getBuyerCompany() != null ? shipmentOrder.getBuyerCompany().getShortName() : null);
-        vo.setBuyerFactoryId(shipmentOrder.getBuyerFactory() != null ? shipmentOrder.getBuyerFactory().getId() : null);
-        vo.setBuyerFactoryName(shipmentOrder.getBuyerFactory() != null ? shipmentOrder.getBuyerFactory().getName() : null);
-        vo.setConsigneeType(shipmentOrder.getConsigneeType());
-        vo.setConsigneeCustomerId(shipmentOrder.getConsigneeCustomer() != null ? shipmentOrder.getConsigneeCustomer().getId() : null);
-        vo.setConsigneeCustomerShortName(shipmentOrder.getConsigneeCustomer() != null ? shipmentOrder.getConsigneeCustomer().getShortName() : null);
-        vo.setConsigneeFactoryId(shipmentOrder.getConsigneeFactory() != null ? shipmentOrder.getConsigneeFactory().getId() : null);
-        vo.setConsigneeFactoryName(shipmentOrder.getConsigneeFactory() != null ? shipmentOrder.getConsigneeFactory().getName() : null);
+        vo.setOverseasBuyerCompanyId(shipmentOrder.getOverseasBuyerCompany() != null ? shipmentOrder.getOverseasBuyerCompany().getId() : null);
+        vo.setOverseasBuyerCompanyShortName(shipmentOrder.getOverseasBuyerCompany() != null ? shipmentOrder.getOverseasBuyerCompany().getShortName() : null);
+        vo.setCustomerId(shipmentOrder.getCustomer() != null ? shipmentOrder.getCustomer().getId() : null);
+        vo.setCustomerShortName(shipmentOrder.getCustomer() != null ? shipmentOrder.getCustomer().getShortName() : null);
         vo.setInvoiceNo(shipmentOrder.getInvoiceNo());
-        vo.setExportDate(shipmentOrder.getShipmentDate());
+        vo.setShipmentDate(shipmentOrder.getShipmentDate());
         vo.setStatus(shipmentOrder.getStatus());
-        if (booking != null) {
-            vo.setPortOfLoading(booking.getPortOfLoading());
-            vo.setPortOfDestination(booking.getPortOfDestination());
-            vo.setTransportType(booking.getTransportType());
-        }
         return vo;
     }
 }

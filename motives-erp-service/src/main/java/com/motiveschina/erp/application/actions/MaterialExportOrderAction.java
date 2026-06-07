@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.actions;
 
 import com.motiveschina.erp.domain.core.model.BusinessMode;
+import com.motiveschina.erp.domain.shipment.logistics.MaterialExportBiz;
 import com.motiveschina.erp.domain.shipment.logistics.MaterialExportOrder;
 import com.motiveschina.erp.domain.shipment.logistics.MaterialExportOrderStatus;
 import com.motiveschina.erp.framework.core.action.AbstractActionChecker;
@@ -36,7 +37,7 @@ public class MaterialExportOrderAction implements Action {
             boolean isDraft = status == MaterialExportOrderStatus.DRAFT;
             boolean isCompleted = status == MaterialExportOrderStatus.COMPLETED;
             boolean canCreateReceipt = isCompleted
-                && order.getBusinessMode() == BusinessMode.MATERIAL_EXPORT_FOR_PRODUCTION;
+                && order.getBiz() == MaterialExportBiz.MATERIAL_EXPORT_FOR_PRODUCTION;
 
             return new MaterialExportOrderAction()
                 .setEdit(Allow.allowWhen(isDraft, "只有草稿可编辑"))

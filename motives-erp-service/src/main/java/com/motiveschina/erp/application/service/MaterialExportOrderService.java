@@ -38,6 +38,7 @@ import com.motiveschina.erp.domain.shipment.exp.ExportOrderStatus;
 import com.motiveschina.erp.domain.shipment.exp.MaterialExport;
 import com.motiveschina.erp.domain.shipment.exp.MaterialExportRepository;
 import com.motiveschina.erp.domain.shipment.imp.MaterialImportRepository;
+import com.motiveschina.erp.domain.shipment.logistics.MaterialExportBiz;
 import com.motiveschina.erp.domain.shipment.logistics.MaterialExportOrder;
 import com.motiveschina.erp.domain.shipment.logistics.MaterialExportOrderRepository;
 import com.motiveschina.erp.domain.shipment.logistics.MaterialExportOrderStatus;
@@ -128,7 +129,7 @@ public class MaterialExportOrderService {
             AssertionUtils.must(dto.getCompanyId() != null, "卖方必填");
             order.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_SHIPMENT_ORDER));
             order.setCompany(companyRepository.require(dto.getCompanyId()));
-            order.setBusinessMode(dto.getBusinessMode());
+            order.setBiz(MaterialExportBiz.valueOf(dto.getBusinessMode().name()));
         } else {
             // 2b. 编辑时校验可编辑
             AssertionUtils.must(order.getStatus() == MaterialExportOrderStatus.DRAFT, "只有草稿可编辑");
@@ -215,7 +216,7 @@ public class MaterialExportOrderService {
         exportOrder.setStatus(ExportOrderStatus.PENDING);
         exportOrder.setMaterialExportOrder(order);
         exportOrder.setSeller(order.getCompany());
-        exportOrder.setBusinessMode(order.getBusinessMode());
+        exportOrder.setBusinessMode(order.getBiz().toBusinessMode());
         exportOrder.setBuyerType(order.getBuyerType());
         exportOrder.setBuyerCustomer(order.getBuyerCustomer());
         exportOrder.setBuyerCompany(order.getBuyerCompany());
@@ -420,7 +421,7 @@ public class MaterialExportOrderService {
         var booking = new ShipmentBooking();
         booking.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_SHIPMENT_BOOKING));
         booking.setCompany(order.getCompany());
-        booking.setBusinessMode(order.getBusinessMode());
+        booking.setBusinessMode(order.getBiz().toBusinessMode());
         booking.setGoodType(GoodType.MATERIAL);
         booking.setStatus(ShipmentBookingStatus.PENDING);
         booking.setBookingInstruction(command.getBookingInstruction());

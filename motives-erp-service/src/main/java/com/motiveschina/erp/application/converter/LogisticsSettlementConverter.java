@@ -9,6 +9,7 @@ import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.ShipmentOrderVo;
 import com.motiveschina.erp.application.model.vo.ForwarderVo;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
+import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.financial.settlement.LogisticsSettlement;
 import com.motiveschina.erp.domain.financial.settlement.LogisticsSettlementFee;
 import com.motiveschina.erp.domain.sys.partner.Customer;
@@ -85,23 +86,15 @@ public class LogisticsSettlementConverter {
     }
 
     private ShipmentOrderVo toShipmentOrderVo(ShipmentOrder b) {
-        var vo = BeanUtil.copyProperties(b, ShipmentOrderVo.class,
-            ShipmentOrder.Fields.buyerCustomer,
-            ShipmentOrder.Fields.buyerCompany,
-            ShipmentOrder.Fields.buyerFactory,
-            ShipmentOrder.Fields.consigneeCustomer,
-            ShipmentOrder.Fields.consigneeFactory);
-
-        vo.setBuyerCustomerId(Optional.ofNullable(b.getBuyerCustomer())
-            .map(DomainRoot::getId).orElse(null));
-        vo.setBuyerCustomerShortName(Optional.ofNullable(b.getBuyerCustomer())
-            .map(Customer::getShortName).orElse(null));
-
-        vo.setConsigneeFactoryId(Optional.ofNullable(b.getConsigneeFactory())
-            .map(DomainRoot::getId).orElse(null));
-        vo.setConsigneeFactoryName(Optional.ofNullable(b.getConsigneeFactory())
-            .map(Factory::getName).orElse(null));
-
+        var vo = new ShipmentOrderVo();
+        vo.setId(b.getId());
+        vo.setNo(b.getNo() != null ? b.getNo().toString() : null);
+        vo.setLoadingNo(b.getLoadingNo());
+        vo.setCompanyId(Optional.ofNullable(b.getCompany()).map(DomainRoot::getId).orElse(null));
+        vo.setCompanyShortName(Optional.ofNullable(b.getCompany()).map(Company::getShortName).orElse(null));
+        vo.setInvoiceNo(b.getInvoiceNo());
+        vo.setShipmentDate(b.getShipmentDate());
+        vo.setStatus(b.getStatus());
         return vo;
     }
 }

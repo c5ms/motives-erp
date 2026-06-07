@@ -41,28 +41,16 @@
           <el-button v-if="detail.isEditing" :icon="Close" @click="handleCancelEdit">取消</el-button>
         </template>
 
-        <el-form ref="formRef" :model="detail.data" class="pr-24" label-width="8em">
+          <el-form ref="formRef" :model="detail.data" class="pr-24" label-width="8em">
             <div class="grid grid-cols-4 ">
               <el-form-item label="出货账户" prop="companyId">
                 <company-select v-model="detail.data!.companyId" :disabled="!detail.isEditing || !canEdit" />
               </el-form-item>
-              <el-form-item v-if="detail.data?.buyerType === 'CUSTOMER'" label="买方客户" prop="buyerCustomerId">
-                <customer-select-v2 v-model="detail.data!.buyerCustomerId" :disabled="!detail.isEditing || !canEdit" />
+              <el-form-item label="国外买方" prop="overseasBuyerCompanyId">
+                <company-select v-model="detail.data!.overseasBuyerCompanyId" :disabled="!detail.isEditing || !canEdit" clearable />
               </el-form-item>
-              <el-form-item v-if="detail.data?.buyerType === 'COMPANY'" label="买方主体" prop="buyerCompanyId">
-                <company-select v-model="detail.data!.buyerCompanyId" :disabled="!detail.isEditing || !canEdit" />
-              </el-form-item>
-              <el-form-item v-if="detail.data?.buyerType === 'FACTORY'" label="买方工厂" prop="buyerFactoryId">
-                <factory-select-v2 v-model="detail.data!.buyerFactoryId" :disabled="!detail.isEditing || !canEdit" />
-              </el-form-item>
-              <el-form-item v-if="detail.data?.consigneeType === 'CUSTOMER'" label="收货客户" prop="consigneeCustomerId">
-                <customer-select-v2 v-model="detail.data!.consigneeCustomerId" :disabled="!detail.isEditing || !canEdit" />
-              </el-form-item>
-              <el-form-item v-if="detail.data?.consigneeType === 'FACTORY'" label="收货工厂" prop="consigneeFactoryId">
-                <factory-select-v2 v-model="detail.data!.consigneeFactoryId" :disabled="!detail.isEditing || !canEdit" />
-              </el-form-item>
-              <el-form-item label="最终客户" prop="finalCustomerId">
-                <customer-select-v2 v-model="detail.data!.finalCustomerId" :disabled="!detail.isEditing || !canEdit" />
+              <el-form-item label="客户" prop="customerId">
+                <customer-select-v2 v-model="detail.data!.customerId" :disabled="!detail.isEditing || !canEdit" />
               </el-form-item>
               <el-form-item label="贸易条款" prop="incoterms">
                 <app-dict-select v-model="detail.data!.incoterms" :dictionary="SysDictionary.Incoterms" clearable :disabled="!detail.isEditing || !canEdit" />
@@ -153,9 +141,8 @@
         </el-descriptions>
       </app-panel>
 
-      <shipment-order-goods v-if="detail.data?.id" :can-edit-estimated="canEditGoods" :order="detail.data" :order-id="detail.data.id" @updated="(dto: ShipmentOrderDto) => detail.merge(dto)" />
-
       <shipment-order-bulks v-if="detail.data?.id" :order-id="detail.data.id" :order="detail.data" :can-edit="canEditBulks" @updated="(dto: ShipmentOrderDto) => detail.merge(dto)" />
+    
     </div>
 
     <create-booking-dialog ref="createBookingDialogRef" :shipment-order-id="detail.data?.id" :shipment-order="detail.data" @success="handleCreateBookingSuccess" />
@@ -174,9 +161,7 @@ import AppDictRender from '@/framework/component/AppDictRender.vue';
 import HeroHeader from '@/application/view/common/HeroHeader.vue';
 import HeroStat from '@/application/view/common/HeroStat.vue';
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
-import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.vue';
 import CompanySelect from '@/application/view/support/select/CompanySelect.vue';
-import ShipmentOrderGoods from '@/application/view/domain/delivery/ShipmentOrderMaterialPacking.vue';
 import ShipmentOrderBulks from '@/application/view/domain/delivery/ShipmentOrderBulks.vue';
 import CreateBookingDialog from '@/application/view/domain/delivery/CreateBookingDialog.vue';
 import CreateExportOrderDialog from '@/application/view/domain/delivery/CreateExportOrderDialog.vue';
@@ -198,12 +183,9 @@ const detail = useDataDetail<ShipmentOrderDto>();
 const isDeleting = ref(false);
 const isCompleting = ref(false);
 const isRevoking = ref(false);
-const isGeneratingReceipts = ref(false);
-
 const canEdit = computed(() => !!detail.data?.$action?.edit);
 const canDelete = computed(() => !!detail.data?.$action?.delete);
 const canRevoke = computed(() => !!detail.data?.$action?.revoke);
-const canEditGoods = computed(() => !!detail.data?.$action?.editGoods);
 const canEditBulks = computed(() => !!detail.data?.$action?.editBulks);
 const canComplete = computed(() => !!detail.data?.$action?.complete);
 const canCreateBooking = computed(() => !!detail.data?.$action?.createBooking);
@@ -269,17 +251,6 @@ const handleRevoke = async () => {
     notifier.messageSuccess('撤销成功');
   } finally {
     isRevoking.value = false;
-  }
-};
-
-const handleCreateReceipt = async () => {
-  await notifier.messageConfirm('确定从当前出货单生成物料收料单？');
-  try {
-    isGeneratingReceipts.value = true;
-    const result = await shipmentOrderApi.generateReceipts(props.id);
-    notifier.messageSuccess(`已生成 ${result.length} 张收料单`);
-  } finally {
-    isGeneratingReceipts.value = false;
   }
 };
 

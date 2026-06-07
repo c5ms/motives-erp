@@ -1,7 +1,5 @@
 import type { CompanyVo } from '@/application/model/vo/CompanyVo';
 import type { CustomerVo } from '@/application/model/vo/CustomerVo';
-import type { FactoryVo } from '@/application/model/vo/FactoryVo';
-import type { MaterialPackingDto } from '@/application/model/dto/MaterialPackingDto.ts';
 import type { ShipmentBookingVo } from '@/application/model/vo/ShipmentBookingVo.ts';
 import type { ExportOrderVo } from '@/application/model/vo/ExportOrderVo.ts';
 
@@ -12,31 +10,14 @@ export interface ShipmentOrderDto {
   loadingNo?: string;
   companyId?: number;
   companyVo?: Partial<CompanyVo>;
-  buyerType?: string;
-  buyerCustomerId?: number;
-  buyerCustomerVo?: Partial<CustomerVo>;
-  buyerCompanyId?: number;
-  buyerCompanyVo?: Partial<CompanyVo>;
-  buyerFactoryId?: number;
-  buyerFactoryVo?: Partial<FactoryVo>;
-  consigneeType?: string;
-  consigneeCustomerId?: number;
-  consigneeCustomerVo?: Partial<CustomerVo>;
-  consigneeFactoryId?: number;
-  consigneeFactoryVo?: Partial<FactoryVo>;
-  finalCustomerId?: number | null;
-  finalCustomerVo?: CustomerVo | null;
-  goodType?: string;
+  overseasBuyerCompanyId?: number;
+  overseasBuyerCompanyVo?: Partial<CompanyVo>;
+  customerId?: number;
+  customerVo?: Partial<CustomerVo>;
   businessMode?: string;
   invoiceNo?: string;
   shipmentDate?: string;
-  portOfLoading?: string;
-  portOfDestination?: string;
   transportType?: string;
-  containerType?: string;
-  containerQuantity?: number;
-  productName?: string;
-  productNameEn?: string;
   paymentMethod?: string;
   incoterms?: string;
   remark?: string;
@@ -52,11 +33,9 @@ export interface ShipmentOrderDto {
     delete?: boolean;
     complete?: boolean;
     revoke?: boolean;
-    editGoods?: boolean;
     editFees?: boolean;
     editBulks?: boolean;
     createBooking?: boolean;
     createExportOrder?: boolean;
-    createReceipt?: boolean;
-};
+  };
 }
