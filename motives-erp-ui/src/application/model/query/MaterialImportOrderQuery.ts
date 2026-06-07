@@ -1,4 +1,4 @@
-export interface ImportOrderQuery {
+export interface MaterialImportOrderQuery {
   no?: string;
   goodType?: string;
   status?: string;

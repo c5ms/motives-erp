@@ -1,13 +1,13 @@
 package com.motiveschina.erp.application.model.vo;
 
 import com.motiveschina.erp.domain.core.model.GoodType;
-import com.motiveschina.erp.domain.shipment.imp.ImportOrderStatus;
+import com.motiveschina.erp.domain.shipment.imp.MaterialImportOrderStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 @Data
 @Schema(description = "进口单简要信息")
-public class ImportOrderVo {
+public class MaterialImportOrderVo {
 
     @Schema(description = "ID")
     private Long id;
@@ -22,5 +22,5 @@ public class ImportOrderVo {
     private String remark;
 
     @Schema(description = "状态")
-    private ImportOrderStatus status;
+    private MaterialImportOrderStatus status;
 }

@@ -13,7 +13,7 @@ public class UpdateCustomsInfoCommand {
     private List<BulkShipmentCustomsInfo> bulkShipments;
 
     @Schema(description = "物料出货单报关信息")
-    private List<MaterialShipmentCustomsInfo> materialShipments;
+    private List<MaterialExportCustomsInfo> materialExports;
 
     @Data
     @Schema(description = "大货出货单报关信息")
@@ -33,7 +33,7 @@ public class UpdateCustomsInfoCommand {
 
     @Data
     @Schema(description = "物料出货单报关信息")
-    public static class MaterialShipmentCustomsInfo {
+    public static class MaterialExportCustomsInfo {
         @Schema(description = "物料出货单ID", required = true)
         private Long id;
 

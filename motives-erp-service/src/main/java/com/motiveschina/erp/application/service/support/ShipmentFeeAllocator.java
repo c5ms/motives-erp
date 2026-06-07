@@ -4,7 +4,7 @@ import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.FeeAllocationMethod;
 import com.motiveschina.erp.domain.core.model.Money;
 import com.motiveschina.erp.domain.shipment.exp.*;
-import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
+import com.motiveschina.erp.domain.shipment.exp.MaterialExport;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentBooking;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentFeeAllocation;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentFeeAllocationRepository;
@@ -45,7 +45,7 @@ public class ShipmentFeeAllocator {
     private final ShipmentOrderRepository shipmentOrderRepository;
     private final ExportOrderRepository exportOrderRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
-    private final MaterialShipmentRepository materialShipmentRepository;
+    private final MaterialExportRepository materialExportRepository;
     private final ExchangeRateRepository exchangeRateRepository;
 
     @Transactional(rollbackFor = Exception.class)
@@ -72,15 +72,15 @@ public class ShipmentFeeAllocator {
             var exportOrders = exportOrderRepository.findByShipmentOrderId(shipmentOrder.getId());
             for (var exportOrder : exportOrders) {
                 List<BulkShipment> bulkShipments = bulkShipmentRepository.findByExportOrderId(exportOrder.getId());
-                List<MaterialShipment> materialShipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId());
+                List<MaterialExport> materialExports = materialExportRepository.findByExportOrderId(exportOrder.getId());
 
                 if (!bulkShipments.isEmpty()) {
                     allocateForBulkShipments(shipmentOrder.getId(), fees, bulkShipments, method);
                     allocatedBulkIds.addAll(bulkShipments.stream().map(BulkShipment::getId).toList());
                 }
-                if (!materialShipments.isEmpty()) {
-                    allocateForMaterialShipments(shipmentOrder.getId(), fees, materialShipments, method);
-                    allocatedMaterialIds.addAll(materialShipments.stream().map(MaterialShipment::getId).toList());
+                if (!materialExports.isEmpty()) {
+                    allocateForMaterialExports(shipmentOrder.getId(), fees, materialExports, method);
+                    allocatedMaterialIds.addAll(materialExports.stream().map(MaterialExport::getId).toList());
                 }
             }
 
@@ -95,13 +95,13 @@ public class ShipmentFeeAllocator {
                 allocateForBulkShipments(shipmentOrder.getId(), fees, unallocatedBulkShipments, method);
             }
 
-            List<MaterialShipment> directMaterialShipments = materialShipmentRepository.findByShipmentOrderId(shipmentOrder.getId());
-            var unallocatedMaterialShipments = directMaterialShipments.stream()
+            List<MaterialExport> directMaterialExports = materialExportRepository.findByShipmentOrderId(shipmentOrder.getId());
+            var unallocatedMaterialExports = directMaterialExports.stream()
                 .filter(m -> !allocatedMaterialIds.contains(m.getId()))
                 .toList();
             
-            if (!unallocatedMaterialShipments.isEmpty()) {
-                allocateForMaterialShipments(shipmentOrder.getId(), fees, unallocatedMaterialShipments, method);
+            if (!unallocatedMaterialExports.isEmpty()) {
+                allocateForMaterialExports(shipmentOrder.getId(), fees, unallocatedMaterialExports, method);
             }
         }
     }
@@ -171,10 +171,10 @@ public class ShipmentFeeAllocator {
         bulkShipmentRepository.saveAll(shipments);
     }
 
-    private void allocateForMaterialShipments(
+    private void allocateForMaterialExports(
             Long shipmentOrderId,
             List<ShipmentFee> fees,
-            List<MaterialShipment> shipments,
+            List<MaterialExport> shipments,
             FeeAllocationMethod method) {
         var weights = shipments.stream()
             .map(e -> getMaterialAllocationWeight(e, method))
@@ -209,7 +209,7 @@ public class ShipmentFeeAllocator {
                 allocation.setShipmentOrderId(shipmentOrderId);
                 allocation.setShipmentFee(fee);
                 allocation.setShipmentFeeId(fee.getId());
-                allocation.setMaterialShipment(shipment);
+                allocation.setMaterialExport(shipment);
                 allocation.setCurrency(fee.getCurrency());
                 allocation.setAllocatedAmount(share);
                 allocations.add(allocation);
@@ -233,7 +233,7 @@ public class ShipmentFeeAllocator {
             shipment.setAllocatedShippingCost(cost);
             shipment.setAllocatedShippingCostUsd(costUsd);
         }
-        materialShipmentRepository.saveAll(shipments);
+        materialExportRepository.saveAll(shipments);
     }
 
     private void clearAllShippingCosts(ShipmentBooking booking) {
@@ -249,12 +249,12 @@ public class ShipmentFeeAllocator {
                 }
                 bulkShipmentRepository.saveAll(bulkShipments);
 
-                var materialShipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId());
-                for (var shipment : materialShipments) {
+                var materialExports = materialExportRepository.findByExportOrderId(exportOrder.getId());
+                for (var shipment : materialExports) {
                     shipment.setAllocatedShippingCost(BigDecimal.ZERO);
                     shipment.setAllocatedShippingCostUsd(BigDecimal.ZERO);
                 }
-                materialShipmentRepository.saveAll(materialShipments);
+                materialExportRepository.saveAll(materialExports);
             }
 
             // 2. 直接通过 ShipmentOrder 清理（直接路径）
@@ -265,12 +265,12 @@ public class ShipmentFeeAllocator {
             }
             bulkShipmentRepository.saveAll(directBulkShipments);
 
-            var directMaterialShipments = materialShipmentRepository.findByShipmentOrderId(shipmentOrder.getId());
-            for (var shipment : directMaterialShipments) {
+            var directMaterialExports = materialExportRepository.findByShipmentOrderId(shipmentOrder.getId());
+            for (var shipment : directMaterialExports) {
                 shipment.setAllocatedShippingCost(BigDecimal.ZERO);
                 shipment.setAllocatedShippingCostUsd(BigDecimal.ZERO);
             }
-            materialShipmentRepository.saveAll(directMaterialShipments);
+            materialExportRepository.saveAll(directMaterialExports);
 
             feeAllocationRepository.deleteByShipmentOrderId(shipmentOrder.getId());
         }
@@ -297,7 +297,7 @@ public class ShipmentFeeAllocator {
         };
     }
 
-    private BigDecimal getMaterialAllocationWeight(MaterialShipment export, FeeAllocationMethod method) {
+    private BigDecimal getMaterialAllocationWeight(MaterialExport export, FeeAllocationMethod method) {
         return switch (method) {
             case QUANTITY -> export.getExportQuantity() != null
                 ? export.getExportQuantity() : BigDecimal.ZERO;

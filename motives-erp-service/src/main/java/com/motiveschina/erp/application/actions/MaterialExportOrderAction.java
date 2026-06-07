@@ -25,6 +25,7 @@ public class MaterialExportOrderAction implements Action {
     private Allow editMaterials = Allow.deny();
     private Allow createBooking = Allow.deny();
     private Allow createReceipt = Allow.deny();
+    private Allow applyForCustoms = Allow.deny();
 
     @Component
     public static class MaterialExportOrderActionChecker extends AbstractActionChecker<MaterialExportOrder, MaterialExportOrderAction> {
@@ -33,7 +34,6 @@ public class MaterialExportOrderAction implements Action {
         protected MaterialExportOrderAction doAuthorize(MaterialExportOrder order) {
             var status = order.getStatus();
             boolean isDraft = status == MaterialExportOrderStatus.DRAFT;
-            boolean isSubmitted = status == MaterialExportOrderStatus.SUBMITTED;
             boolean isCompleted = status == MaterialExportOrderStatus.COMPLETED;
             boolean canCreateReceipt = isCompleted
                 && order.getBusinessMode() == BusinessMode.MATERIAL_EXPORT_FOR_PRODUCTION;
@@ -41,13 +41,13 @@ public class MaterialExportOrderAction implements Action {
             return new MaterialExportOrderAction()
                 .setEdit(Allow.allowWhen(isDraft, "只有草稿可编辑"))
                 .setDelete(Allow.allowWhen(order.canDelete(), "已完成或已关联订舱单不可删除"))
-                .setSubmit(Allow.allowWhen(isDraft, "只有草稿可提交"))
-                .setComplete(Allow.allowWhen(isSubmitted, "只有已提交可完成"))
+                .setComplete(Allow.allowWhen(isDraft, "只有草稿可完成"))
                 .setRevoke(Allow.allowWhen(isCompleted, "只有已完成可撤销"))
                 .setEditGoods(Allow.allowWhen(order.canEditGoods(), "只有草稿可编辑装箱明细"))
                 .setEditMaterials(Allow.allowWhen(isDraft, "只有草稿可编辑物料出货"))
                 .setCreateBooking(Allow.allowWhen(isDraft, "只有草稿可创建订舱"))
-                .setCreateReceipt(Allow.allowWhen(canCreateReceipt, "仅已完成的生产用料出口可生成收料单"));
+                .setCreateReceipt(Allow.allowWhen(canCreateReceipt, "仅已完成的生产用料出口可生成收料单"))
+                .setApplyForCustoms(Allow.allowWhen(isCompleted, "仅已完成可申请报关"));
         }
     }
 }

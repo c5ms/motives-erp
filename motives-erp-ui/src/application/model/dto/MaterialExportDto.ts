@@ -10,7 +10,7 @@ import type { CompanyDto } from '@/application/model/dto/CompanyDto';
 import type { SasNptsEmlHeadDto } from '@/application/model/dto/SasNptsEmlHeadDto';
 import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
 
-export interface MaterialShipmentDto {
+export interface MaterialExportDto {
   id?: number;
   version?: number;
   createAt?: string;

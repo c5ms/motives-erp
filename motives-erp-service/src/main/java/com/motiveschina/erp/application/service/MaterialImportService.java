@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.service;
 
 import cn.hutool.core.util.StrUtil;
-import com.motiveschina.erp.application.converter.ImportOrderConverter;
+import com.motiveschina.erp.application.converter.MaterialImportOrderConverter;
 import com.motiveschina.erp.application.model.dto.MaterialImportDto;
 import com.motiveschina.erp.application.model.query.MaterialImportQuery;
 import com.motiveschina.erp.domain.shipment.imp.MaterialImport;
@@ -25,13 +25,13 @@ import java.util.stream.Collectors;
 public class MaterialImportService {
 
     private final MaterialImportRepository materialImportRepository;
-    private final ImportOrderConverter importOrderConverter;
+    private final MaterialImportOrderConverter importOrderConverter;
 
     @Transactional(readOnly = true)
     public Page<MaterialImportDto> query(MaterialImportQuery query, Pageable pageable) {
         var spec = Specifications.query(MaterialImport.class)
             .and(StrUtil.isNotBlank(query.getImportOrderNo()),
-                (root, q, b) -> b.like(root.get("importOrder").get("no"), "%" + query.getImportOrderNo().trim() + "%"))
+                (root, q, b) -> b.like(root.get("materialImportOrder").get("no"), "%" + query.getImportOrderNo().trim() + "%"))
             .and(Objects.nonNull(query.getMaterialId()),
                 (root, q, b) -> b.equal(root.get("material").get("id"), query.getMaterialId()))
             .and(Objects.nonNull(query.getSupplierId()),
@@ -40,10 +40,10 @@ public class MaterialImportService {
                 (root, q, b) -> b.equal(root.get("company").get("id"), query.getCompanyId()))
             .and(Objects.nonNull(query.getReceiveFactoryId()),
                 (root, q, b) -> b.equal(root.get("receiveFactory").get("id"), query.getReceiveFactoryId()))
-            .and(Objects.nonNull(query.getImportOrderStatus()),
-                (root, q, b) -> b.equal(root.get("importOrder").get("status"), query.getImportOrderStatus()))
+            .and(Objects.nonNull(query.getMaterialImportOrderStatus()),
+                (root, q, b) -> b.equal(root.get("materialImportOrder").get("status"), query.getMaterialImportOrderStatus()))
             .and(Objects.nonNull(query.getGoodType()),
-                (root, q, b) -> b.equal(root.get("importOrder").get("goodType"), query.getGoodType()))
+                (root, q, b) -> b.equal(root.get("materialImportOrder").get("goodType"), query.getGoodType()))
             .getSpec();
 
         var page = materialImportRepository.findAll(spec, pageable);

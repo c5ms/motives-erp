@@ -3,9 +3,9 @@ import { computed, reactive, ref, watch } from 'vue';
 import { Delete, Edit, List, Plus, Refresh, Search } from '@element-plus/icons-vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import AppTag from '@/framework/component/AppTag.vue';
-import type { ImportOrderDto, MaterialBondedDto, MaterialImportDto } from '@/application/model/dto/ImportOrderDto';
+import type { MaterialImportOrderDto, MaterialBondedDto, MaterialImportDto } from '@/application/model/dto/MaterialImportOrderDto';
 import type { AvailableEmlImgDto } from '@/application/model/dto/AvailableEmlImgDto';
-import importOrderApi from '@/application/api/importOrderApi';
+import materialImportOrderApi from '@/application/api/materialImportOrderApi';
 import sasNptsEmlApi from '@/application/api/sasNptsEmlApi';
 import notifier from '@/framework/util/Notifier';
 import utils from '@/framework/util/Utils.ts';
@@ -13,7 +13,7 @@ import { useLoading } from '@/framework/util/UseLoading';
 import MaterialImportEdit from '@/application/view/domain/shipment/MaterialImportEdit.vue';
 import AddMaterialImportDialog from '@/application/view/support/select/AddMaterialImportDialog.vue';
 
-const props = defineProps<{ importOrder: ImportOrderDto }>();
+const props = defineProps<{ importOrder: MaterialImportOrderDto }>();
 const emit = defineEmits<{ saved: [] }>();
 
 const loading = useLoading();
@@ -101,7 +101,7 @@ const loadList = async () => {
   }
   try {
     loading.startLoading();
-    const result = await importOrderApi.getById(props.importOrder.id);
+    const result = await materialImportOrderApi.getById(props.importOrder.id);
     materialImports.value = result.materialImports || [];
   } catch (e) {
     notifier.messageError((e as Error)?.message || '加载失败');
@@ -112,7 +112,7 @@ const loadList = async () => {
 
 const refreshMaterialImportRow = async (materialImportId: number) => {
   try {
-    const result = await importOrderApi.getById(props.importOrder.id!);
+    const result = await materialImportOrderApi.getById(props.importOrder.id!);
     const updatedRow = result.materialImports?.find(mi => mi.id === materialImportId);
 
     if (updatedRow) {
@@ -140,9 +140,9 @@ function handleEditMaterialImport(row: MaterialImportDto) {
 async function handleSaveMaterialImport(dto: MaterialImportDto) {
   try {
     if (dto.id) {
-      await importOrderApi.updateMaterialImport(props.importOrder.id!, dto.id, dto);
+      await materialImportOrderApi.updateMaterialImport(props.importOrder.id!, dto.id, dto);
     } else {
-      await importOrderApi.addMaterialImport(props.importOrder.id!, dto);
+      await materialImportOrderApi.addMaterialImport(props.importOrder.id!, dto);
     }
     showMaterialImportDialog.value = false;
     emit('saved');
@@ -154,7 +154,7 @@ async function handleSaveMaterialImport(dto: MaterialImportDto) {
 
 async function handleConfirmAddMaterialImports(items: any[]) {
   try {
-    await importOrderApi.addMaterialImports(props.importOrder.id!, items);
+    await materialImportOrderApi.addMaterialImports(props.importOrder.id!, items);
     showAddDialog.value = false;
     emit('saved');
     notifier.messageSuccess('添加成功');
@@ -167,7 +167,7 @@ async function handleDeleteMaterialImport(row: MaterialImportDto) {
   if (!row.id) return;
   try {
     await notifier.messageConfirm('确认删除该物料进口明细？删除后关联的保税物料也将被删除。');
-    await importOrderApi.deleteMaterialImport(props.importOrder.id!, row.id);
+    await materialImportOrderApi.deleteMaterialImport(props.importOrder.id!, row.id);
     emit('saved');
     notifier.messageSuccess('已删除');
   } catch (e) {
@@ -270,9 +270,9 @@ async function handleSaveMaterialBonded() {
     };
 
     if (dto.id) {
-      await importOrderApi.updateMaterialBonded(props.importOrder.id!, currentMaterialImportForBonded.value.id, dto.id, dto);
+      await materialImportOrderApi.updateMaterialBonded(props.importOrder.id!, currentMaterialImportForBonded.value.id, dto.id, dto);
     } else {
-      await importOrderApi.addMaterialBonded(props.importOrder.id!, currentMaterialImportForBonded.value.id, dto);
+      await materialImportOrderApi.addMaterialBonded(props.importOrder.id!, currentMaterialImportForBonded.value.id, dto);
     }
 
     showMaterialBondedDialog.value = false;
@@ -290,7 +290,7 @@ async function handleDeleteMaterialBonded(materialImport: MaterialImportDto, bon
   if (!materialImport.id || !bonded.id) return;
   try {
     await notifier.messageConfirm('确认删除该保税物料？');
-    await importOrderApi.deleteMaterialBonded(props.importOrder.id!, materialImport.id, bonded.id);
+    await materialImportOrderApi.deleteMaterialBonded(props.importOrder.id!, materialImport.id, bonded.id);
     await refreshMaterialImportRow(materialImport.id);
     emit('saved');
     notifier.messageSuccess('已删除');

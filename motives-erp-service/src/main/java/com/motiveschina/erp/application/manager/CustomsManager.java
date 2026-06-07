@@ -4,8 +4,8 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
-import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
-import com.motiveschina.erp.domain.shipment.exp.MaterialShipmentRepository;
+import com.motiveschina.erp.domain.shipment.exp.MaterialExport;
+import com.motiveschina.erp.domain.shipment.exp.MaterialExportRepository;
 import com.motiveschina.erp.domain.shipment.imp.MaterialBondedRepository;
 import com.motiveschina.erp.domain.shipment.singwindow.*;
 import lombok.RequiredArgsConstructor;
@@ -26,7 +26,7 @@ public class CustomsManager {
 
     private final MaterialBondedRepository materialBondedRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
-    private final MaterialShipmentRepository materialShipmentRepository;
+    private final MaterialExportRepository materialExportRepository;
 
     // ==================== 幂等重算入口 ====================
 
@@ -152,10 +152,10 @@ public class CustomsManager {
 
         // 3b. 料件复出运：SUM(已完成出口单中料件出运的 exportQuantity)
         // 公式：消耗数量 = 复出运数量（料件本身即是消耗，无需 × 单耗）
-        List<MaterialShipment> materialShipments = materialShipmentRepository
+        List<MaterialExport> materialExports = materialExportRepository
             .findCompletedMaterialImportShipmentsByEmlHead(handbook.getId());
-        if (!materialShipments.isEmpty()) {
-            for (MaterialShipment ms : materialShipments) {
+        if (!materialExports.isEmpty()) {
+            for (MaterialExport ms : materialExports) {
                 Integer emlItemNo = ms.getEmlItemNo();
                 BigDecimal exportQty = ms.getExportQuantity();
                 if (emlItemNo == null || exportQty == null || exportQty.compareTo(BigDecimal.ZERO) <= 0) continue;
@@ -196,7 +196,7 @@ public class CustomsManager {
         if (mark == null || headListType == null) return;
 
         if (mark == SasInvtHeadImpexpType.EXPORT && headListType == SasInvtHeadListType.MATERIAL) {
-            syncMaterialShipmentUsage(head, rollback);
+            syncMaterialExportUsage(head, rollback);
         }
     }
 
@@ -206,7 +206,7 @@ public class CustomsManager {
      * 场景：核注清单为料件出口（EXPORT + MATERIAL）
      * </p>
      */
-    private void syncMaterialShipmentUsage(SasInvtHead head, boolean rollback) {
+    private void syncMaterialExportUsage(SasInvtHead head, boolean rollback) {
         if (head == null) return;
         List<SasInvtList> invtLists = CollUtil.emptyIfNull(head.getSasInvtLists());
         if (invtLists.isEmpty()) return;

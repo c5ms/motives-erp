@@ -55,7 +55,7 @@ public class ExportDeclarationElementItem {
 
     private String domesticSource;
 
-    private Long materialShipmentId;
+    private Long materialExportId;
 
     private Long bulkShipmentId;
 

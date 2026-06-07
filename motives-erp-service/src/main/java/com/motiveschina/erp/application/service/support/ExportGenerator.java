@@ -24,7 +24,7 @@ import java.util.*;
 @RequiredArgsConstructor
 public class ExportGenerator {
 
-    private final MaterialShipmentRepository materialShipmentRepository;
+    private final MaterialExportRepository materialExportRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
 
     public ExportInvoice generateExportInvoice(ExportOrder exportOrder) {
@@ -38,12 +38,12 @@ public class ExportGenerator {
 
     private ExportInvoice generateMaterialExportInvoice(ExportOrder exportOrder) {
         ShipmentOrder shipmentOrder = exportOrder.getShipmentOrder();
-        List<MaterialShipment> shipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId()).stream()
+        List<MaterialExport> shipments = materialExportRepository.findByExportOrderId(exportOrder.getId()).stream()
             .filter(s -> !Boolean.TRUE.equals(s.getIsSupplierSelfDeclaration()))
-            .sorted(Comparator.comparing(MaterialShipment::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())))
+            .sorted(Comparator.comparing(MaterialExport::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())))
             .toList();
 
-        List<MaterialShipment> mergedShipments = mergeByItemNo(shipments);
+        List<MaterialExport> mergedShipments = mergeByItemNo(shipments);
 
         ExportInvoice invoice = new ExportInvoice();
         invoice.setShipmentOrderId(shipmentOrder != null ? shipmentOrder.getId() : null);
@@ -119,10 +119,10 @@ public class ExportGenerator {
         return invoice;
     }
 
-    private List<ExportInvoiceItem> generateMaterialInvoiceItems(List<MaterialShipment> shipments) {
+    private List<ExportInvoiceItem> generateMaterialInvoiceItems(List<MaterialExport> shipments) {
         return shipments.stream().map(shipment -> {
             ExportInvoiceItem item = new ExportInvoiceItem();
-            item.setMaterialShipmentId(shipment.getId());
+            item.setMaterialExportId(shipment.getId());
             item.setItemNo(shipment.getItemNo());
 
             String descriptionEn = null;
@@ -223,12 +223,12 @@ public class ExportGenerator {
 
     private ExportPackingList generateMaterialExportPackingList(ExportOrder exportOrder) {
         ShipmentOrder shipmentOrder = exportOrder.getShipmentOrder();
-        List<MaterialShipment> shipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId()).stream()
+        List<MaterialExport> shipments = materialExportRepository.findByExportOrderId(exportOrder.getId()).stream()
             .filter(s -> !Boolean.TRUE.equals(s.getIsSupplierSelfDeclaration()))
-            .sorted(Comparator.comparing(MaterialShipment::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())))
+            .sorted(Comparator.comparing(MaterialExport::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())))
             .toList();
 
-        List<MaterialShipment> mergedShipments = mergeByItemNo(shipments);
+        List<MaterialExport> mergedShipments = mergeByItemNo(shipments);
 
         ExportPackingList packingList = new ExportPackingList();
         packingList.setShipmentOrderId(shipmentOrder != null ? shipmentOrder.getId() : null);
@@ -314,10 +314,10 @@ public class ExportGenerator {
         return packingList;
     }
 
-    private List<ExportPackingListItem> generateMaterialPackingListItems(List<MaterialShipment> shipments) {
+    private List<ExportPackingListItem> generateMaterialPackingListItems(List<MaterialExport> shipments) {
         return shipments.stream().map(shipment -> {
             ExportPackingListItem item = new ExportPackingListItem();
-            item.setMaterialShipmentId(shipment.getId());
+            item.setMaterialExportId(shipment.getId());
             item.setItemNo(shipment.getItemNo());
 
             String descriptionEn = null;
@@ -397,12 +397,12 @@ public class ExportGenerator {
 
     private ExportContract generateMaterialExportContract(ExportOrder exportOrder) {
         ShipmentOrder shipmentOrder = exportOrder.getShipmentOrder();
-        List<MaterialShipment> shipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId()).stream()
+        List<MaterialExport> shipments = materialExportRepository.findByExportOrderId(exportOrder.getId()).stream()
             .filter(s -> !Boolean.TRUE.equals(s.getIsSupplierSelfDeclaration()))
-            .sorted(Comparator.comparing(MaterialShipment::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())))
+            .sorted(Comparator.comparing(MaterialExport::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())))
             .toList();
 
-        List<MaterialShipment> mergedShipments = mergeByItemNo(shipments);
+        List<MaterialExport> mergedShipments = mergeByItemNo(shipments);
 
         ExportContract contract = new ExportContract();
         contract.setShipmentOrderId(shipmentOrder != null ? shipmentOrder.getId() : null);
@@ -455,10 +455,10 @@ public class ExportGenerator {
         return contract;
     }
 
-    private List<ExportContractItem> generateMaterialContractItems(List<MaterialShipment> shipments) {
+    private List<ExportContractItem> generateMaterialContractItems(List<MaterialExport> shipments) {
         return shipments.stream().map(shipment -> {
             ExportContractItem item = new ExportContractItem();
-            item.setMaterialShipmentId(shipment.getId());
+            item.setMaterialExportId(shipment.getId());
             item.setItemNo(shipment.getItemNo());
 
             String itemDescription = null;
@@ -528,12 +528,12 @@ public class ExportGenerator {
 
     private ExportDeclaration generateMaterialExportDeclaration(ExportOrder exportOrder) {
         ShipmentOrder shipmentOrder = exportOrder.getShipmentOrder();
-        List<MaterialShipment> shipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId()).stream()
+        List<MaterialExport> shipments = materialExportRepository.findByExportOrderId(exportOrder.getId()).stream()
             .filter(s -> !Boolean.TRUE.equals(s.getIsSupplierSelfDeclaration()))
-            .sorted(Comparator.comparing(MaterialShipment::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())))
+            .sorted(Comparator.comparing(MaterialExport::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())))
             .toList();
 
-        List<MaterialShipment> mergedShipments = mergeByItemNo(shipments);
+        List<MaterialExport> mergedShipments = mergeByItemNo(shipments);
 
         ExportDeclaration declaration = new ExportDeclaration();
         declaration.setShipmentOrderId(shipmentOrder != null ? shipmentOrder.getId() : null);
@@ -612,10 +612,10 @@ public class ExportGenerator {
         return declaration;
     }
 
-    private List<ExportDeclarationItem> generateMaterialDeclarationItems(List<MaterialShipment> shipments) {
+    private List<ExportDeclarationItem> generateMaterialDeclarationItems(List<MaterialExport> shipments) {
         return shipments.stream().map(shipment -> {
             ExportDeclarationItem item = new ExportDeclarationItem();
-            item.setMaterialShipmentId(shipment.getId());
+            item.setMaterialExportId(shipment.getId());
             item.setItemNo(shipment.getItemNo());
 
             String hsCode = null;
@@ -751,9 +751,9 @@ public class ExportGenerator {
         return null;
     }
 
-    private BigDecimal calculateMaterialTotalNetWeight(List<MaterialShipment> shipments) {
+    private BigDecimal calculateMaterialTotalNetWeight(List<MaterialExport> shipments) {
         return shipments.stream()
-            .map(MaterialShipment::getTotalNetWeight)
+            .map(MaterialExport::getTotalNetWeight)
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
@@ -765,9 +765,9 @@ public class ExportGenerator {
             .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
-    private BigDecimal calculateMaterialTotalGrossWeight(List<MaterialShipment> shipments) {
+    private BigDecimal calculateMaterialTotalGrossWeight(List<MaterialExport> shipments) {
         return shipments.stream()
-            .map(MaterialShipment::getTotalGrossWeight)
+            .map(MaterialExport::getTotalGrossWeight)
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
@@ -779,9 +779,9 @@ public class ExportGenerator {
             .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
-    private Integer calculateMaterialTotalPackages(List<MaterialShipment> shipments) {
+    private Integer calculateMaterialTotalPackages(List<MaterialExport> shipments) {
         return shipments.stream()
-            .map(MaterialShipment::getTotalPackages)
+            .map(MaterialExport::getTotalPackages)
             .filter(Objects::nonNull)
             .reduce(0, Integer::sum);
     }
@@ -793,9 +793,9 @@ public class ExportGenerator {
             .reduce(0, Integer::sum);
     }
 
-    private BigDecimal calculateMaterialTotalVolume(List<MaterialShipment> shipments) {
+    private BigDecimal calculateMaterialTotalVolume(List<MaterialExport> shipments) {
         return shipments.stream()
-            .map(MaterialShipment::getTotalVolume)
+            .map(MaterialExport::getTotalVolume)
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
@@ -807,9 +807,9 @@ public class ExportGenerator {
             .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
-    private BigDecimal calculateMaterialTotalAmount(List<MaterialShipment> shipments) {
+    private BigDecimal calculateMaterialTotalAmount(List<MaterialExport> shipments) {
         return shipments.stream()
-            .map(MaterialShipment::getTotalAmount)
+            .map(MaterialExport::getTotalAmount)
             .filter(Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
@@ -817,8 +817,8 @@ public class ExportGenerator {
     // 合并相同项号的物料
     // 规则：null项号不合并，相同项号合并成一条
     // 公式：数量求和、单价加权平均、金额求和、重量求和、体积求和、件数求和
-    private List<MaterialShipment> mergeByItemNo(List<MaterialShipment> shipments) {
-        Map<Integer, List<MaterialShipment>> grouped = new LinkedHashMap<>();
+    private List<MaterialExport> mergeByItemNo(List<MaterialExport> shipments) {
+        Map<Integer, List<MaterialExport>> grouped = new LinkedHashMap<>();
 
         for (var shipment : shipments) {
             Integer itemNo = shipment.getItemNo();
@@ -828,14 +828,14 @@ public class ExportGenerator {
             grouped.computeIfAbsent(itemNo, k -> new ArrayList<>()).add(shipment);
         }
 
-        List<MaterialShipment> merged = new ArrayList<>();
+        List<MaterialExport> merged = new ArrayList<>();
 
         for (var entry : grouped.entrySet()) {
-            List<MaterialShipment> group = entry.getValue();
+            List<MaterialExport> group = entry.getValue();
             if (group.isEmpty()) continue;
 
-            MaterialShipment first = group.get(0);
-            MaterialShipment mergedShipment = new MaterialShipment();
+            MaterialExport first = group.get(0);
+            MaterialExport mergedShipment = new MaterialExport();
 
             mergedShipment.setId(first.getId());
             mergedShipment.setItemNo(entry.getKey());
@@ -849,7 +849,7 @@ public class ExportGenerator {
 
             // 公式：数量求和 = Σ exportQuantity
             BigDecimal totalQuantity = group.stream()
-                .map(MaterialShipment::getExportQuantity)
+                .map(MaterialExport::getExportQuantity)
                 .filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
             mergedShipment.setExportQuantity(totalQuantity);
@@ -867,34 +867,34 @@ public class ExportGenerator {
 
             // 公式：金额求和 = Σ totalAmount
             BigDecimal totalAmount = group.stream()
-                .map(MaterialShipment::getTotalAmount)
+                .map(MaterialExport::getTotalAmount)
                 .filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
             mergedShipment.setTotalAmount(totalAmount);
 
             // 公式：重量求和 = Σ 毛重、Σ 净重
             BigDecimal totalGrossWeight = group.stream()
-                .map(MaterialShipment::getTotalGrossWeight)
+                .map(MaterialExport::getTotalGrossWeight)
                 .filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
             mergedShipment.setTotalGrossWeight(totalGrossWeight);
 
             BigDecimal totalNetWeight = group.stream()
-                .map(MaterialShipment::getTotalNetWeight)
+                .map(MaterialExport::getTotalNetWeight)
                 .filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
             mergedShipment.setTotalNetWeight(totalNetWeight);
 
             // 公式：体积求和 = Σ volume
             BigDecimal totalVolume = group.stream()
-                .map(MaterialShipment::getTotalVolume)
+                .map(MaterialExport::getTotalVolume)
                 .filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
             mergedShipment.setTotalVolume(totalVolume);
 
             // 公式：件数求和 = Σ packages
             Integer totalPackages = group.stream()
-                .map(MaterialShipment::getTotalPackages)
+                .map(MaterialExport::getTotalPackages)
                 .filter(Objects::nonNull)
                 .reduce(0, Integer::sum);
             mergedShipment.setTotalPackages(totalPackages);
@@ -1159,9 +1159,9 @@ public class ExportGenerator {
 
     private ExportDeclarationElement generateMaterialDeclarationElement(ExportOrder exportOrder) {
         ShipmentOrder shipmentOrder = exportOrder.getShipmentOrder();
-        List<MaterialShipment> shipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId()).stream()
+        List<MaterialExport> shipments = materialExportRepository.findByExportOrderId(exportOrder.getId()).stream()
             .filter(s -> !Boolean.TRUE.equals(s.getIsSupplierSelfDeclaration()))
-            .sorted(Comparator.comparing(MaterialShipment::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())))
+            .sorted(Comparator.comparing(MaterialExport::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())))
             .toList();
 
         ExportDeclarationElement element = new ExportDeclarationElement();
@@ -1211,10 +1211,10 @@ public class ExportGenerator {
         return element;
     }
 
-    private List<ExportDeclarationElementItem> generateMaterialDeclarationElementItems(List<MaterialShipment> shipments) {
+    private List<ExportDeclarationElementItem> generateMaterialDeclarationElementItems(List<MaterialExport> shipments) {
         return shipments.stream().map(shipment -> {
             ExportDeclarationElementItem item = new ExportDeclarationElementItem();
-            item.setMaterialShipmentId(shipment.getId());
+            item.setMaterialExportId(shipment.getId());
             item.setItemNo(shipment.getItemNo());
 
             if (shipment.getMaterial() != null) {

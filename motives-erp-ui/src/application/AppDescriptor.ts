@@ -59,7 +59,7 @@ import PaymentApprovalMgr from "@/application/view/manager/PaymentApprovalMgr.vu
 import CostApprovalMgr from "@/application/view/manager/CostApprovalMgr.vue";
 import BulkShipmentMgr from "@/application/view/manager/BulkShipmentMgr.vue";
 
-import ImportOrderMgr from "@/application/view/manager/ImportOrderMgr.vue";
+import MaterialImportOrderMgr from "@/application/view/manager/MaterialImportOrderMgr.vue";
 import MaterialImportMgr from "@/application/view/manager/MaterialImportMgr.vue";
 import MaterialExportOrderMgr from "@/application/view/manager/MaterialExportOrderMgr.vue";
 import ExportOrderMgr from "@/application/view/manager/ExportOrderMgr.vue";
@@ -179,7 +179,7 @@ export default createApplication({
         {label: "采购下单", name: SystemPages.PurchaseOrderMgr, component: PurchaseOrderMgr},
         {label: "采购收料", name: SystemPages.MaterialReceiptMgr, component: MaterialReceiptMgr},
         {label: "采购收料一览", name: SystemPages.MaterialBatchMgr, component: MaterialBatchMgr},
-        {label: "物料进口", name: SystemPages.ImportOrderMgr, component: ImportOrderMgr},
+        {label: "物料进口", name: SystemPages.MaterialImportOrderMgr, component: MaterialImportOrderMgr},
         {label: "物料进口一览", name: SystemPages.MaterialImportMgr, component: MaterialImportMgr},
         {label: "物料出口", name: SystemPages.MaterialExportOrderMgr, component: MaterialExportOrderMgr},
       ]

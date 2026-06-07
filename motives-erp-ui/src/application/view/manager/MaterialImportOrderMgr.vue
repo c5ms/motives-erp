@@ -6,7 +6,7 @@
           <el-input v-model="params.query.no" clearable placeholder="进口单号" />
         </app-grid-param>
         <app-grid-param label="状态">
-          <app-dict-select v-model="params.query.status" :dictionary="SysDictionary.ImportOrderStatus" clearable placeholder="全部" />
+          <app-dict-select v-model="params.query.status" :dictionary="SysDictionary.MaterialImportOrderStatus" clearable placeholder="全部" />
         </app-grid-param>
         <app-grid-param label="货物类型">
           <app-dict-select v-model="params.query.goodType" :dictionary="SysDictionary.GoodType" clearable placeholder="全部" />
@@ -22,7 +22,7 @@
       <template #data>
         <el-table :data="grid.rows" border height="100%" highlight-current-row row-key="id" show-overflow-tooltip>
           <el-table-column label="进口单号" prop="no" width="140" fixed="left" :formatter="appGridFormatter.link(handleOpenDetail)" />
-          <el-table-column label="状态" prop="status" width="85" align="center" :formatter="appGridFormatter.dict(SysDictionary.ImportOrderStatus)" />
+          <el-table-column label="状态" prop="status" width="85" align="center" :formatter="appGridFormatter.dict(SysDictionary.MaterialImportOrderStatus)" />
           <el-table-column label="货物类型" prop="goodType" width="85" align="center" :formatter="appGridFormatter.dict(SysDictionary.GoodType)" />
           <el-table-column label="往来账户" prop="companyVo.shortName" width="120" :formatter="appGridFormatter.onEmpty('-')" />
           <el-table-column label="供应商" prop="supplierVo.shortName" width="120" :formatter="appGridFormatter.onEmpty('-')" />
@@ -37,7 +37,7 @@
     </app-grid-view>
   </app-page>
 
-  <import-order-edit v-if="!!id" :id="id" @deleted="backToList()" />
+  <material-import-order-edit v-if="!!id" :id="id" @deleted="backToList()" />
 
   <app-editor-window :editor="importOrderCreator"   title="新建进口单"   width="500px"  height="400px"  destroy-on-close  >
     <app-editor-view :editor="importOrderCreator" @save="saveImportOrder">
@@ -103,9 +103,9 @@
 <script lang="ts" setup>
 import { onMounted } from 'vue';
 import { Check, Plus, RefreshLeft, Search } from '@element-plus/icons-vue';
-import importOrderApi from '@/application/api/importOrderApi.ts';
-import type { ImportOrderDto } from '@/application/model/dto/ImportOrderDto';
-import type { ImportOrderQuery } from '@/application/model/query/ImportOrderQuery';
+import materialImportOrderApi from '@/application/api/materialImportOrderApi.ts';
+import type { MaterialImportOrderDto } from '@/application/model/dto/MaterialImportOrderDto';
+import type { MaterialImportOrderQuery } from '@/application/model/query/MaterialImportOrderQuery';
 import useDataGrid from '@/framework/util/useDataGrid.ts';
 import AppGridView from '@/framework/component/AppGridView.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
@@ -115,7 +115,7 @@ import useDataGridParams from '@/framework/util/useDataGridParams.ts';
 import { SystemConsts } from '@/application/common/SystemConsts';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import AppDictSelect from '@/framework/component/AppDictSelect.vue';
-import ImportOrderEdit from '@/application/view/domain/delivery/ImportOrderEdit.vue';
+import MaterialImportOrderEdit from '@/application/view/domain/delivery/MaterialImportOrderEdit.vue';
 import { useOpenById } from '@/framework/util/useOpenById.ts';
 import notifier from '@/framework/util/Notifier.ts';
 import useDataEditor from '@/framework/util/useDataEditor.ts';
@@ -125,23 +125,23 @@ import AppEditorWindow from '@/framework/component/AppEditorWindow.vue';
 import AppEditorView from '@/framework/component/AppEditorView.vue';
 import AppTag from '@/framework/component/AppTag.vue';
 
-const grid = useDataGrid<ImportOrderDto>();
-const params = useDataGridParams<ImportOrderQuery>({});
+const grid = useDataGrid<MaterialImportOrderDto>();
+const params = useDataGridParams<MaterialImportOrderQuery>({});
 const { id, backToList, openById, onBackToList } = useOpenById();
-const importOrderCreator = useDataEditor<ImportOrderDto>();
+const importOrderCreator = useDataEditor<MaterialImportOrderDto>();
 
 const query = async (reset: boolean = false) => {
   try {
     reset && params.reset();
     grid.startLoading();
-    const result = await importOrderApi.query(params.query, grid.page);
+    const result = await materialImportOrderApi.query(params.query, grid.page);
     grid.updatePage(result);
   } finally {
     grid.finishLoading();
   }
 };
 
-function handleOpenDetail(row: ImportOrderDto) {
+function handleOpenDetail(row: MaterialImportOrderDto) {
   if (row?.id) openById(row.id);
 }
 
@@ -152,7 +152,7 @@ function handleCreate() {
 async function saveImportOrder() {
   try {
     importOrderCreator.startWriting();
-    const result = await importOrderApi.create(importOrderCreator.data);
+    const result = await materialImportOrderApi.create(importOrderCreator.data);
     importOrderCreator.close();
     notifier.messageSuccess('创建成功');
     if (result?.id) openById(result.id);

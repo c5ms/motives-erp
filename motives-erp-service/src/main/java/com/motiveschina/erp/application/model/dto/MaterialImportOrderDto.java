@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.core.model.GoodType;
-import com.motiveschina.erp.domain.shipment.imp.ImportOrderStatus;
+import com.motiveschina.erp.domain.shipment.imp.MaterialImportOrderStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -13,7 +13,7 @@ import java.util.List;
 
 @Data
 @Schema(description = "进口单")
-public class ImportOrderDto {
+public class MaterialImportOrderDto {
 
     @Schema(description = "ID")
     private Long id;
@@ -52,13 +52,13 @@ public class ImportOrderDto {
     private String remark;
 
     @Schema(description = "状态")
-    private ImportOrderStatus status;
+    private MaterialImportOrderStatus status;
 
     @Schema(description = "物料进口明细列表", accessMode = Schema.AccessMode.READ_ONLY)
     private List<MaterialImportDto> materialImports;
 
     @Schema(description = "进口申报条目列表", accessMode = Schema.AccessMode.READ_ONLY)
-    private List<ImportEntryDto> importEntries;
+    private List<MaterialImportEntryDto> importEntries;
 
     @Schema(description = "物料数", accessMode = Schema.AccessMode.READ_ONLY)
     private Integer materialCount;

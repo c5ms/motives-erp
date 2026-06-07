@@ -4,13 +4,13 @@ import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto'
 import type { ShipmentOrderQuery } from '@/application/model/query/ShipmentOrderQuery';
 import type { MaterialPackingDto } from '@/application/model/dto/MaterialPackingDto';
 import type { ShipmentFeeDto } from '@/application/model/dto/ShipmentFeeDto';
-import type { MaterialShipmentDto } from '@/application/model/dto/MaterialShipmentDto';
+import type { MaterialExportDto } from '@/application/model/dto/MaterialExportDto';
 import type { ShipmentBookingDto } from '@/application/model/dto/ShipmentBookingDto';
 import type { ExportOrderDto } from '@/application/model/dto/ExportOrderDto';
 import type { MaterialReceiptDto } from '@/application/model/dto/MaterialReceiptDto';
 import type { AddMaterialFromContractCommand } from '@/application/model/command/AddMaterialFromContractCommand';
 import type { AddMaterialFromImportCommand } from '@/application/model/command/AddMaterialFromImportCommand';
-import type { UpdateMaterialShipmentCommand } from '@/application/model/command/UpdateMaterialShipmentCommand';
+import type { UpdateMaterialExportCommand } from '@/application/model/command/UpdateMaterialExportCommand';
 import type { AvailableImportDto } from '@/application/model/dto/AvailableImportDto';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
@@ -64,7 +64,7 @@ const shipmentOrderApi = {
   },
 
   addMaterialsFromContract(command: AddMaterialFromContractCommand) {
-    return client.post<MaterialShipmentDto[]>('shipmentOrder.addMaterialsFromContract', command);
+    return client.post<MaterialExportDto[]>('shipmentOrder.addMaterialsFromContract', command);
   },
 
   listAvailableMaterialImports() {
@@ -72,7 +72,7 @@ const shipmentOrderApi = {
   },
 
   addMaterialsFromImport(command: AddMaterialFromImportCommand) {
-    return client.post<MaterialShipmentDto[]>('shipmentOrder.addMaterialsFromImport', command);
+    return client.post<MaterialExportDto[]>('shipmentOrder.addMaterialsFromImport', command);
   },
 
   removeMaterial(materialShipmentId: number) {
@@ -80,11 +80,11 @@ const shipmentOrderApi = {
   },
 
   listMaterials(shipmentOrderId: number) {
-    return client.get<MaterialShipmentDto[]>(`shipmentOrder.listMaterials?shipmentOrderId=${shipmentOrderId}`);
+    return client.get<MaterialExportDto[]>(`shipmentOrder.listMaterials?shipmentOrderId=${shipmentOrderId}`);
   },
 
-  updateMaterialExports(command: UpdateMaterialShipmentCommand) {
-    return client.post<MaterialShipmentDto>('shipmentOrder.updateMaterialExports', command);
+  updateMaterialExports(command: UpdateMaterialExportCommand) {
+    return client.post<MaterialExportDto>('shipmentOrder.updateMaterialExports', command);
   },
 
   createExportOrder(id: number, remark?: string) {

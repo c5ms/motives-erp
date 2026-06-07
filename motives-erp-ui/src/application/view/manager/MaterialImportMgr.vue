@@ -22,7 +22,7 @@
           <factory-select-v2 v-model="queryParams.query.receiveFactoryId" clearable placeholder="全部" />
         </app-grid-param>
         <app-grid-param label="进口单状态">
-          <app-dict-select v-model="queryParams.query.importOrderStatus" :dictionary="SysDictionary.ImportOrderStatus" clearable placeholder="全部" />
+          <app-dict-select v-model="queryParams.query.importOrderStatus" :dictionary="SysDictionary.MaterialImportOrderStatus" clearable placeholder="全部" />
         </app-grid-param>
         <app-grid-param label="货物类型">
           <app-dict-select v-model="queryParams.query.goodType" :dictionary="SysDictionary.GoodType" clearable placeholder="全部" />
@@ -120,7 +120,7 @@ const queryParams = useDataGridParams<MaterialImportQuery>({})
 
 function openImportOrder(row: MaterialImportDto) {
   if (!row.importOrderId) return
-  router.push({ name: SystemPages.ImportOrderMgr, query: { id: row.importOrderId } })
+  router.push({ name: SystemPages.MaterialImportOrderMgr, query: { id: row.importOrderId } })
 }
 
 async function query(reset = false) {

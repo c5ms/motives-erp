@@ -21,12 +21,12 @@ import java.util.List;
  * <p>
  * 业务定位：负责公司进口报关业务的单据
  */
-@Table(name = "import_order")
+@Table(name = "material_import_order")
 @Entity
 @Getter
 @Setter
 @FieldNameConstants
-public class ImportOrder extends AbstractDomainRoot {
+public class MaterialImportOrder extends AbstractDomainRoot {
 
     // ==================== 基本信息 ====================
 
@@ -61,10 +61,10 @@ public class ImportOrder extends AbstractDomainRoot {
     // 状态机控制 只能通过方法修改
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
-    private ImportOrderStatus status = ImportOrderStatus.DRAFT;
+    private MaterialImportOrderStatus status = MaterialImportOrderStatus.DRAFT;
 
     // 下游关联 物料进口明细列表
-    @OneToMany(mappedBy = "importOrder", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "materialImportOrder", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<MaterialImport> materialImports = new ArrayList<>();
 
     // ==================== 汇总字段 ====================
@@ -82,29 +82,29 @@ public class ImportOrder extends AbstractDomainRoot {
 
     // 规则：仅草稿可提交
     public void submit() {
-        AssertionUtils.must(this.status == ImportOrderStatus.DRAFT, "仅草稿可提交");
-        this.status = ImportOrderStatus.SUBMITTED;
+        AssertionUtils.must(this.status == MaterialImportOrderStatus.DRAFT, "仅草稿可提交");
+        this.status = MaterialImportOrderStatus.SUBMITTED;
     }
 
     // 规则：仅已提交可完成
     public void complete() {
-        AssertionUtils.must(this.status == ImportOrderStatus.SUBMITTED, "仅已提交可完成");
-        this.status = ImportOrderStatus.COMPLETED;
+        AssertionUtils.must(this.status == MaterialImportOrderStatus.SUBMITTED, "仅已提交可完成");
+        this.status = MaterialImportOrderStatus.COMPLETED;
     }
 
     // 规则：已提交可撤销到草稿，已完成可撤销到已提交
     public void revoke() {
-        if (this.status == ImportOrderStatus.SUBMITTED) {
-            this.status = ImportOrderStatus.DRAFT;
-        } else if (this.status == ImportOrderStatus.COMPLETED) {
-            this.status = ImportOrderStatus.SUBMITTED;
+        if (this.status == MaterialImportOrderStatus.SUBMITTED) {
+            this.status = MaterialImportOrderStatus.DRAFT;
+        } else if (this.status == MaterialImportOrderStatus.COMPLETED) {
+            this.status = MaterialImportOrderStatus.SUBMITTED;
         } else {
             AssertionUtils.must(false, "只有已提交或已完成可撤销");
         }
     }
 
     public boolean canDelete() {
-        return this.status == ImportOrderStatus.DRAFT;
+        return this.status == MaterialImportOrderStatus.DRAFT;
     }
 
     public boolean isDraft() {

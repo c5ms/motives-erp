@@ -11,7 +11,7 @@ import com.motiveschina.erp.domain.financial.profit.ShipmentProfitLedger;
 import com.motiveschina.erp.domain.financial.profit.ShipmentProfitLedgerRepository;
 import com.motiveschina.erp.domain.core.model.ProfitType;
 import com.motiveschina.erp.domain.material.receive.MaterialBatch;
-import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
+import com.motiveschina.erp.domain.shipment.exp.MaterialExport;
 import com.motiveschina.erp.domain.core.model.BusinessMode;
 import com.motiveschina.erp.domain.core.model.BuyerType;
 import com.motiveschina.erp.domain.sys.partner.Factory;
@@ -68,7 +68,7 @@ import java.util.stream.Collectors;
  *   <li>公式：物料出口利润 = 出口物料报关总价 − 本次走货消耗物料成本</li>
  *   <li>场景：成本单生效时生成（物料跟随成衣）</li>
  *   <li>规则：不归属成衣出货单（shipment=null）</li>
- *   <li>规则：通过 materialShipmentId 关联物料出货单</li>
+ *   <li>规则：通过 materialExportId 关联物料出货单</li>
  *   <li>规则：成本来源为 BulkMaterialCost.consumeAmountUsd</li>
  * </ul>
  *
@@ -85,7 +85,7 @@ public class ProfitManager {
     private final ShipmentCostLedgerRepository costLedgerRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
     private final BulkMaterialCostRepository bulkMaterialCostRepository;
-    private final MaterialShipmentRepository materialShipmentRepository;
+    private final MaterialExportRepository materialExportRepository;
     private final ExportOrderRepository shipmentOrderRepository;
 
     /**
@@ -147,13 +147,13 @@ public class ProfitManager {
                 var receiptItem = mc.getMaterialBatch();
                 if (receiptItem == null) continue;
 
-                var materialShipment = findMaterialShipment(receiptItem);
-                if (materialShipment == null) continue;
+                var materialExport = findMaterialExport(receiptItem);
+                if (materialExport == null) continue;
 
-                if (Boolean.TRUE.equals(materialShipment.getIsProfitLedgered())) {
-                    profitLedgerRepository.deleteByMaterialShipmentId(materialShipment.getId());
-                    materialShipment.clearProfitLedgered();
-                    materialShipmentRepository.save(materialShipment);
+                if (Boolean.TRUE.equals(materialExport.getIsProfitLedgered())) {
+                    profitLedgerRepository.deleteByMaterialExportId(materialExport.getId());
+                    materialExport.clearProfitLedgered();
+                    materialExportRepository.save(materialExport);
                 }
             }
         }
@@ -170,7 +170,7 @@ public class ProfitManager {
      * <br>
      * 规则：从出口单获取 seller/buyer/businessMode
      * <br>
-     * 规则：通过 exportOrderId 查询关联的 BulkShipment 和 MaterialShipment
+     * 规则：通过 exportOrderId 查询关联的 BulkShipment 和 MaterialExport
      * <br>
      * 规则：生成 A段利润账（EXPORT）- seller=出口单卖方，buyer=出口单买方
      * <br>
@@ -216,18 +216,18 @@ public class ProfitManager {
         }
 
         // 2. 查询出口单关联的物料出货单
-        var materialShipments = materialShipmentRepository.findByExportOrderId(exportOrderId);
-        if (CollUtil.isNotEmpty(materialShipments)) {
-            for (var materialShipment : materialShipments) {
+        var materialExports = materialExportRepository.findByExportOrderId(exportOrderId);
+        if (CollUtil.isNotEmpty(materialExports)) {
+            for (var materialExport : materialExports) {
                 // 规则：入账前校验 canProfit()，防止重复入账
-                if (!materialShipment.canProfit()) continue;
+                if (!materialExport.canProfit()) continue;
 
                 // 规则：生成物料利润账（使用出口单的 seller/buyer）
-                var ledger = buildMaterialProfitLedgerForExportOrder(materialShipment, exportOrder, seller, buyerType, exportOrder.getBuyerCustomer(), exportOrder.getBuyerCompany(), exportOrder.getBuyerFactory());
+                var ledger = buildMaterialProfitLedgerForExportOrder(materialExport, exportOrder, seller, buyerType, exportOrder.getBuyerCustomer(), exportOrder.getBuyerCompany(), exportOrder.getBuyerFactory());
                 if (ledger != null) {
                     ledgers.add(ledger);
-                    materialShipment.markProfitLedgered();
-                    materialShipmentRepository.save(materialShipment);
+                    materialExport.markProfitLedgered();
+                    materialExportRepository.save(materialExport);
                 }
             }
         }
@@ -273,22 +273,22 @@ public class ProfitManager {
         }
 
         // 2. 查询出口单关联的物料出货单并撤销利润账
-        var materialShipments = materialShipmentRepository.findByExportOrderId(exportOrderId);
-        if (CollUtil.isNotEmpty(materialShipments)) {
-            var materialShipmentIds = materialShipments.stream()
+        var materialExports = materialExportRepository.findByExportOrderId(exportOrderId);
+        if (CollUtil.isNotEmpty(materialExports)) {
+            var materialExportIds = materialExports.stream()
                 .filter(s -> Boolean.TRUE.equals(s.getIsProfitLedgered()))
-                .map(MaterialShipment::getId)
+                .map(MaterialExport::getId)
                 .collect(Collectors.toList());
 
-            if (CollUtil.isNotEmpty(materialShipmentIds)) {
+            if (CollUtil.isNotEmpty(materialExportIds)) {
                 // 规则：删除物料利润账
-                profitLedgerRepository.deleteByMaterialShipmentIdIn(materialShipmentIds);
+                profitLedgerRepository.deleteByMaterialExportIdIn(materialExportIds);
 
                 // 规则：还原物料状态
-                for (var materialShipment : materialShipments) {
-                    if (Boolean.TRUE.equals(materialShipment.getIsProfitLedgered())) {
-                        materialShipment.clearProfitLedgered();
-                        materialShipmentRepository.save(materialShipment);
+                for (var materialExport : materialExports) {
+                    if (Boolean.TRUE.equals(materialExport.getIsProfitLedgered())) {
+                        materialExport.clearProfitLedgered();
+                        materialExportRepository.save(materialExport);
                     }
                 }
             }
@@ -495,18 +495,18 @@ public class ProfitManager {
      * 规则：关联到 exportOrderId
      * </p>
      */
-    private ShipmentProfitLedger buildMaterialProfitLedgerForExportOrder(MaterialShipment materialShipment, ExportOrder exportOrder, Company seller, BuyerType buyerType, Customer buyerCustomer, Company buyerCompany, Factory buyerFactory) {
+    private ShipmentProfitLedger buildMaterialProfitLedgerForExportOrder(MaterialExport materialExport, ExportOrder exportOrder, Company seller, BuyerType buyerType, Customer buyerCustomer, Company buyerCompany, Factory buyerFactory) {
         if (seller == null || buyerType == null) return null;
 
         // 公式：收入 = 出口物料报关总价
-        var incomeUsd = materialShipment.getTotalAmount();
+        var incomeUsd = materialExport.getTotalAmount();
         if (incomeUsd == null || NumberUtil.isLessOrEqual(incomeUsd, BigDecimal.ZERO)) return null;
 
         // 公式：成本 = 批次结算金额（汇率转换后转USD）
         var costUsd = BigDecimal.ZERO;
-        var materialBatch = materialShipment.getMaterialBatch();
+        var materialBatch = materialExport.getMaterialBatch();
         if (materialBatch != null && materialBatch.getSettledAmount() != null) {
-            var exchangeRate = materialShipment.getExchangeRate();
+            var exchangeRate = materialExport.getExchangeRate();
             if (exchangeRate != null && NumberUtil.isGreater(exchangeRate, BigDecimal.ZERO)) {
                 costUsd = materialBatch.getSettledAmount().divide(exchangeRate, 2, RoundingMode.HALF_UP);
             } else {
@@ -514,13 +514,13 @@ public class ProfitManager {
             }
         }
 
-        var quantity = materialShipment.getExportQuantity() != null ? materialShipment.getExportQuantity().intValue() : 0;
+        var quantity = materialExport.getExportQuantity() != null ? materialExport.getExportQuantity().intValue() : 0;
         var businessMode = exportOrder.getBusinessMode();
 
         var ledger = new ShipmentProfitLedger();
         ledger.setShipment(null);
         ledger.setExportOrderId(exportOrder.getId());
-        ledger.setMaterialShipmentId(materialShipment.getId());
+        ledger.setMaterialExportId(materialExport.getId());
         ledger.setBusinessMode(businessMode);
         ledger.setOwnerCompany(seller);
         ledger.setOwnerType(OwnerType.COMPANY);
@@ -545,7 +545,7 @@ public class ProfitManager {
         ledger.setGoodType(GoodType.MATERIAL);
         ledger.setIncomeUsd(incomeUsd);
         ledger.setCostUsd(costUsd);
-        ledger.setProfitDate(materialShipment.getIsStocked() != null ? LocalDate.now() : null);
+        ledger.setProfitDate(materialExport.getIsStocked() != null ? LocalDate.now() : null);
         ledger.setQuantity(quantity);
         ledger.calculateProfit();
 
@@ -634,9 +634,9 @@ public class ProfitManager {
      * <p>
      * 场景：成本单生效时，检查物料是否跟随成衣出口
      * <br>
-     * 规则：从 BulkMaterialCost 获取 MaterialShipment
+     * 规则：从 BulkMaterialCost 获取 MaterialExport
      * <br>
-     * 规则：检查 MaterialShipment 是否已入利润账
+     * 规则：检查 MaterialExport 是否已入利润账
      * <br>
      * 规则：只有 DOMESTIC_PURCHASE_EXPORT 才生成利润账
      * <br>
@@ -655,22 +655,22 @@ public class ProfitManager {
             if (receiptItem == null) continue;
 
             // 规则：找到物料出运记录
-            var materialShipment = findMaterialShipment(receiptItem);
-            if (materialShipment == null) continue;
+            var materialExport = findMaterialExport(receiptItem);
+            if (materialExport == null) continue;
 
             // 规则：检查是否已入账
-            if (!materialShipment.canProfit()) continue;
+            if (!materialExport.canProfit()) continue;
 
             // 规则：检查业务模式（只有国外生产物料出口才生成）
-            var shipmentOrder = findExportOrderByMaterialShipment(materialShipment);
+            var shipmentOrder = findExportOrderByMaterialExport(materialExport);
             if (shipmentOrder == null || shipmentOrder.getBusinessMode() != BusinessMode.MATERIAL_EXPORT_FOR_PRODUCTION) continue;
 
             // 规则：生成物料利润账
-            var ledger = buildMaterialProfitLedger(materialShipment, receiptItem, shipmentOrder, shipment.getShipDate());
+            var ledger = buildMaterialProfitLedger(materialExport, receiptItem, shipmentOrder, shipment.getShipDate());
             if (ledger != null) {
                 profitLedgerRepository.save(ledger);
-                materialShipment.markProfitLedgered();
-                materialShipmentRepository.save(materialShipment);
+                materialExport.markProfitLedgered();
+                materialExportRepository.save(materialExport);
             }
         }
     }
@@ -794,7 +794,7 @@ public class ProfitManager {
      * 规则：seller/buyer 从出口单获取
      * </p>
      */
-    private ShipmentProfitLedger buildMaterialProfitLedger(MaterialShipment materialShipment, MaterialBatch receiptItem, ExportOrder exportOrder, LocalDate profitDate) {
+    private ShipmentProfitLedger buildMaterialProfitLedger(MaterialExport materialExport, MaterialBatch receiptItem, ExportOrder exportOrder, LocalDate profitDate) {
         // 规则：seller/buyer 从出口单获取
         var seller = exportOrder.getSeller();
         var buyerType = exportOrder.getBuyerType();
@@ -802,13 +802,13 @@ public class ProfitManager {
         if (seller == null || buyerType != BuyerType.COMPANY || buyerCompany == null) return null;
 
         // 公式：收入 = 出口物料报关总价
-        var incomeUsd = materialShipment.getTotalAmount();
+        var incomeUsd = materialExport.getTotalAmount();
         if (incomeUsd == null || NumberUtil.isLessOrEqual(incomeUsd, BigDecimal.ZERO)) return null;
 
         // 公式：成本 = 批次结算金额（汇率转换后转USD）
         var costUsd = BigDecimal.ZERO;
         if (receiptItem != null && receiptItem.getSettledAmount() != null) {
-            var exchangeRate = materialShipment.getExchangeRate();
+            var exchangeRate = materialExport.getExchangeRate();
             if (exchangeRate != null && NumberUtil.isGreater(exchangeRate, BigDecimal.ZERO)) {
                 costUsd = receiptItem.getSettledAmount().divide(exchangeRate, 2, RoundingMode.HALF_UP);
             } else {
@@ -816,13 +816,13 @@ public class ProfitManager {
             }
         }
 
-        var quantity = materialShipment.getExportQuantity() != null ? materialShipment.getExportQuantity().intValue() : 0;
+        var quantity = materialExport.getExportQuantity() != null ? materialExport.getExportQuantity().intValue() : 0;
 
         var businessMode = exportOrder.getBusinessMode();
 
         var ledger = new ShipmentProfitLedger();
         ledger.setShipment(null);
-        ledger.setMaterialShipmentId(materialShipment.getId());
+        ledger.setMaterialExportId(materialExport.getId());
         ledger.setBusinessMode(businessMode);
         ledger.setOwnerCompany(seller);
         ledger.setOwnerType(OwnerType.COMPANY);
@@ -891,8 +891,8 @@ public class ProfitManager {
     /**
      * 查找出口单（物料）
      */
-    private ExportOrder findExportOrderByMaterialShipment(MaterialShipment materialShipment) {
-        var requestId = materialShipment.getExportOrderId();
+    private ExportOrder findExportOrderByMaterialExport(MaterialExport materialExport) {
+        var requestId = materialExport.getExportOrderId();
         if (requestId == null) return null;
         return shipmentOrderRepository.findById(requestId).orElse(null);
     }
@@ -900,8 +900,8 @@ public class ProfitManager {
     /**
      * 查找物料出运记录
      */
-    private MaterialShipment findMaterialShipment(MaterialBatch receiptItem) {
+    private MaterialExport findMaterialExport(MaterialBatch receiptItem) {
         if (receiptItem == null) return null;
-        return receiptItem.getMaterialShipment();
+        return receiptItem.getMaterialExport();
     }
 }

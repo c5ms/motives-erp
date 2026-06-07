@@ -37,8 +37,8 @@ public class MaterialImport extends AbstractDomainRoot {
 
     // 上游关联 进口单
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "import_order_id")
-    private ImportOrder importOrder;
+    @JoinColumn(name = "material_import_order_id")
+    private MaterialImportOrder materialImportOrder;
 
     // 上游关联 采购排产 来源
     @ManyToOne(fetch = FetchType.LAZY)

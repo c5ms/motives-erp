@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.query;
 
 import com.motiveschina.erp.domain.core.model.GoodType;
-import com.motiveschina.erp.domain.shipment.imp.ImportOrderStatus;
+import com.motiveschina.erp.domain.shipment.imp.MaterialImportOrderStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -25,7 +25,7 @@ public class MaterialImportQuery {
     private Long receiveFactoryId;
 
     @Schema(description = "进口单状态")
-    private ImportOrderStatus importOrderStatus;
+    private MaterialImportOrderStatus materialImportOrderStatus;
 
     @Schema(description = "货物类型")
     private GoodType goodType;

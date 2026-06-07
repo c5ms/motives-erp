@@ -15,7 +15,7 @@ public interface MaterialIntercompanyLedgerRepository extends DomainRepository<M
 
     Optional<MaterialIntercompanyLedger> findByMaterialBatchId(Long materialBatchId);
 
-    Optional<MaterialIntercompanyLedger> findByMaterialShipmentId(Long materialShipmentId);
+    Optional<MaterialIntercompanyLedger> findByMaterialExportId(Long materialExportId);
 
     List<MaterialIntercompanyLedger> findByPurchaseOrder_IdAndMaterialId(Long contractId, Long materialId);
 

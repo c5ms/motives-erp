@@ -120,7 +120,7 @@
       </el-table-column>
     </el-table>
   </app-panel>
-  <add-material-shipment-dialog v-model="addDialogVisible" :loading="isAdding" @confirm="handleConfirmAdd" @cancel="handleCloseAddDialog" />
+  <add-material-export-dialog v-model="addDialogVisible" :loading="isAdding" @confirm="handleConfirmAdd" @cancel="handleCloseAddDialog" />
   <add-imported-material-dialog v-model="importDialogVisible" :loading="isAddingImport" @confirm="handleConfirmImportAdd" @cancel="handleCloseImportDialog" />
 </template>
 
@@ -129,7 +129,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { Plus } from '@element-plus/icons-vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
-import AddMaterialShipmentDialog from '@/application/view/support/select/AddMaterialShipmentDialog.vue';
+import AddMaterialExportDialog from '@/application/view/support/select/AddMaterialExportDialog.vue';
 import AddImportedMaterialDialog from '@/application/view/support/select/AddImportedMaterialDialog.vue';
 import SasNptsEmlHeadSelectV2 from '@/application/view/support/select/SasNptsEmlHeadSelectV2.vue';
 import utils from '@/framework/util/Utils';
@@ -138,26 +138,26 @@ import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import { useLoading } from '@/framework/util/UseLoading';
 import materialExportOrderApi from '@/application/api/materialExportOrderApi';
 import type { MaterialExportOrderDto } from '@/application/model/dto/MaterialExportOrderDto';
-import type { MaterialShipmentDto } from '@/application/model/dto/MaterialShipmentDto';
+import type { MaterialExportDto } from '@/application/model/dto/MaterialExportDto';
 import type { MaterialItem } from '@/application/model/command/AddMaterialFromContractCommand';
 import type { ImportItem } from '@/application/model/command/AddMaterialFromImportCommand';
-import type { UpdateMaterialShipmentCommand } from '@/application/model/command/UpdateMaterialShipmentCommand';
+import type { UpdateMaterialExportCommand } from '@/application/model/command/UpdateMaterialExportCommand';
 
 const props = defineProps<{ orderId: number; order?: MaterialExportOrderDto }>();
 const emits = defineEmits<{ (e: 'updated'): void }>();
 const loading = useLoading();
 const isAdding = ref(false);
 const isAddingImport = ref(false);
-const materials = ref<MaterialShipmentDto[]>([]);
+const materials = ref<MaterialExportDto[]>([]);
 const addDialogVisible = ref(false);
 const importDialogVisible = ref(false);
 const editingIds = ref<number[]>([]);
-const originalData = ref<Map<number, MaterialShipmentDto>>(new Map());
+const originalData = ref<Map<number, MaterialExportDto>>(new Map());
 const canAdd = computed(() => !!(props.order?.$action?.editMaterials));
 const totalExportQuantity = computed(() => materials.value.reduce((sum, m) => sum + (m.exportQuantity || 0), 0));
 const totalGrossWeight = computed(() => materials.value.reduce((sum, m) => sum + (m.totalGrossWeight || 0), 0));
 const formatNumber = (val?: number | null) => (val != null ? utils.formatter.number(val, { digits: 2 }) : '-');
-const getRowClassName = ({ row }: { row: MaterialShipmentDto }) => row.exportOrderId != null ? 'bg-gray-100 text-gray-400' : '';
+const getRowClassName = ({ row }: { row: MaterialExportDto }) => row.exportOrderId != null ? 'bg-gray-100' : '';
 const load = async () => {
   if (!props.orderId) {
     materials.value = [];
@@ -208,11 +208,11 @@ const handleConfirmImportAdd = async (items: ImportItem[]) => {
     isAddingImport.value = false;
   }
 };
-const handleStartEdit = (m: MaterialShipmentDto) => {
+const handleStartEdit = (m: MaterialExportDto) => {
   originalData.value.set(m.id!, { ...m });
   editingIds.value = [...editingIds.value, m.id!];
 };
-const handleCancelEdit = (m: MaterialShipmentDto) => {
+const handleCancelEdit = (m: MaterialExportDto) => {
   const o = originalData.value.get(m.id!);
   if (o) {
     Object.assign(m, o);
@@ -220,8 +220,8 @@ const handleCancelEdit = (m: MaterialShipmentDto) => {
   }
   editingIds.value = editingIds.value.filter(id => id !== m.id);
 };
-const handleSave = async (m: MaterialShipmentDto) => {
-  const cmd: UpdateMaterialShipmentCommand = { id: m.id, exportQuantity: m.exportQuantity, brand: m.brand, inlandOrigin: m.inlandOrigin, totalGrossWeight: m.totalGrossWeight, totalNetWeight: m.totalNetWeight, totalVolume: m.totalVolume, totalPackages: m.totalPackages, packagingMethod: m.packagingMethod, isSupplierSelfDeclaration: m.isSupplierSelfDeclaration };
+const handleSave = async (m: MaterialExportDto) => {
+  const cmd: UpdateMaterialExportCommand = { id: m.id, exportQuantity: m.exportQuantity, brand: m.brand, inlandOrigin: m.inlandOrigin, totalGrossWeight: m.totalGrossWeight, totalNetWeight: m.totalNetWeight, totalVolume: m.totalVolume, totalPackages: m.totalPackages, packagingMethod: m.packagingMethod, isSupplierSelfDeclaration: m.isSupplierSelfDeclaration };
   try {
     (m as any)._saving = true;
     await materialExportOrderApi.updateMaterialExports(cmd);
@@ -237,7 +237,7 @@ const handleSave = async (m: MaterialShipmentDto) => {
     (m as any)._saving = false;
   }
 };
-const handleRemove = async (m: MaterialShipmentDto) => {
+const handleRemove = async (m: MaterialExportDto) => {
   await notifier.messageConfirm('确定移除该物料出货？');
   try {
     await materialExportOrderApi.removeMaterial(m.id!);

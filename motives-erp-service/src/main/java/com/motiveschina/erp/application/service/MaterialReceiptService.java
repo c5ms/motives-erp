@@ -20,7 +20,7 @@ import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.*;
 import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlementFeeRepository;
 import com.motiveschina.erp.domain.material.receive.*;
-import com.motiveschina.erp.domain.shipment.exp.MaterialShipmentRepository;
+import com.motiveschina.erp.domain.shipment.exp.MaterialExportRepository;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderEntryRepository;
@@ -62,7 +62,7 @@ public class MaterialReceiptService {
     private final PurchaseOrderRepository materialPurchaseContractRepository;
     private final MaterialReceiptRepository materialReceiptRepository;
     private final PurchaseScheduleRepository materialPurchaseScheduleRepository;
-    private final MaterialShipmentRepository materialShipmentRepository;
+    private final MaterialExportRepository materialExportRepository;
     private final MaterialRequestRepository materialRequestRepository;
     private final PurchaseSettlementFeeRepository purchaseSettlementFeeRepository;
     private final FactoryRepository factoryRepository;
@@ -156,11 +156,11 @@ public class MaterialReceiptService {
                 .findFirst();
             AssertionUtils.must(invoicedItem.isEmpty(), "物料批次已开票，不可删除");
 
-            // 1. 清理所有 MaterialShipment.materialBatch 关联
+            // 1. 清理所有 MaterialExport.materialBatch 关联
             for (var item : receipt.getItems()) {
-                if (item.getMaterialShipment() != null) {
-                    item.getMaterialShipment().setMaterialBatch(null);
-                    materialShipmentRepository.save(item.getMaterialShipment());
+                if (item.getMaterialExport() != null) {
+                    item.getMaterialExport().setMaterialBatch(null);
+                    materialExportRepository.save(item.getMaterialExport());
                 }
             }
         }
@@ -353,7 +353,7 @@ public class MaterialReceiptService {
         var batch = receipt.findItem(batchId).orElseThrow(() -> new IllegalArgumentException("批次不存在"));
         
         // 规则：从出运单创建的物料批次禁止删除
-        AssertionUtils.must(batch.getMaterialShipment() == null, 
+        AssertionUtils.must(batch.getMaterialExport() == null, 
             "该物料批次来源于出运单，不可删除。如需删除，请先撤销出运单完成状态。");
         
         // 4. 清理费用分摊

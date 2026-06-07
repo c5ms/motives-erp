@@ -176,7 +176,7 @@
     </el-table>
   </app-panel>
 
-  <add-material-shipment-dialog v-model="addDialogVisible" :loading="isAdding" @confirm="handleConfirmAdd" @cancel="handleCloseAddDialog" />
+  <add-material-export-dialog v-model="addDialogVisible" :loading="isAdding" @confirm="handleConfirmAdd" @cancel="handleCloseAddDialog" />
   <add-imported-material-dialog v-model="importDialogVisible" :loading="isAddingImport" @confirm="handleConfirmImportAdd" @cancel="handleCloseImportDialog" />
 </template>
 
@@ -185,7 +185,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { Plus } from '@element-plus/icons-vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
-import AddMaterialShipmentDialog from '@/application/view/support/select/AddMaterialShipmentDialog.vue';
+import AddMaterialExportDialog from '@/application/view/support/select/AddMaterialExportDialog.vue';
 import AddImportedMaterialDialog from '@/application/view/support/select/AddImportedMaterialDialog.vue';
 import utils from '@/framework/util/Utils';
 import notifier from '@/framework/util/Notifier';
@@ -193,10 +193,10 @@ import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import { useLoading } from '@/framework/util/UseLoading';
 import shipmentOrderApi from '@/application/api/shipmentOrderApi';
 import type { ShipmentOrderDto } from '@/application/model/dto/ShipmentOrderDto';
-import type { MaterialShipmentDto } from '@/application/model/dto/MaterialShipmentDto';
+import type { MaterialExportDto } from '@/application/model/dto/MaterialExportDto';
 import type { AddMaterialFromContractCommand, MaterialItem } from '@/application/model/command/AddMaterialFromContractCommand';
 import type { AddMaterialFromImportCommand, ImportItem } from '@/application/model/command/AddMaterialFromImportCommand';
-import type { UpdateMaterialShipmentCommand } from '@/application/model/command/UpdateMaterialShipmentCommand';
+import type { UpdateMaterialExportCommand } from '@/application/model/command/UpdateMaterialExportCommand';
 
 const props = defineProps<{
   orderId: number;
@@ -211,11 +211,11 @@ const loading = useLoading();
 const isAdding = ref(false);
 const isAddingImport = ref(false);
 
-const materials = ref<MaterialShipmentDto[]>([]);
+const materials = ref<MaterialExportDto[]>([]);
 const addDialogVisible = ref(false);
 const importDialogVisible = ref(false);
 const editingIds = ref<number[]>([]);
-const originalData = ref<Map<number, MaterialShipmentDto>>(new Map());
+const originalData = ref<Map<number, MaterialExportDto>>(new Map());
 
 const canAdd = computed(() => {
   if (props.order?.exportOrderVo?.id != null) {
@@ -238,9 +238,9 @@ const totalGrossWeight = computed(() => {
 
 const formatNumber = (val?: number | null) => (val != null ? utils.formatter.number(val, { digits: 2 }) : '-');
 
-const getRowClassName = ({ row }: { row: MaterialShipmentDto }) => {
+const getRowClassName = ({ row }: { row: MaterialExportDto }) => {
   if (row.exportOrderId != null) {
-    return 'row-exported';
+    return 'bg-gray-100';
   }
   return '';
 };
@@ -312,12 +312,12 @@ const handleConfirmAdd = async (items: MaterialItem[]) => {
   }
 };
 
-const handleStartEdit = (material: MaterialShipmentDto) => {
+const handleStartEdit = (material: MaterialExportDto) => {
   originalData.value.set(material.id!, { ...material });
   editingIds.value = [...editingIds.value, material.id!];
 };
 
-const handleCancelEdit = (material: MaterialShipmentDto) => {
+const handleCancelEdit = (material: MaterialExportDto) => {
   const original = originalData.value.get(material.id!);
   if (original) {
     Object.assign(material, original);
@@ -326,8 +326,8 @@ const handleCancelEdit = (material: MaterialShipmentDto) => {
   editingIds.value = editingIds.value.filter(id => id !== material.id);
 };
 
-const handleSave = async (material: MaterialShipmentDto) => {
-  const command: UpdateMaterialShipmentCommand = {
+const handleSave = async (material: MaterialExportDto) => {
+  const command: UpdateMaterialExportCommand = {
     id: material.id,
     exportQuantity: material.exportQuantity,
     brand: material.brand,
@@ -353,7 +353,7 @@ const handleSave = async (material: MaterialShipmentDto) => {
   }
 };
 
-const handleRemove = async (material: MaterialShipmentDto) => {
+const handleRemove = async (material: MaterialExportDto) => {
   await notifier.messageConfirm('确定移除该物料出货？');
   try {
     await shipmentOrderApi.removeMaterial(material.id!);

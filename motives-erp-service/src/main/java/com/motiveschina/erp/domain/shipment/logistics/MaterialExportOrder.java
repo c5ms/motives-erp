@@ -104,13 +104,8 @@ public class MaterialExportOrder extends AbstractDomainRoot {
     @Column(name = "booking_progress", length = 20)
     private BookingProgress bookingProgress = BookingProgress.NONE;
 
-    public void submit() {
-        AssertionUtils.must(this.status == MaterialExportOrderStatus.DRAFT, "只有草稿可提交");
-        this.status = MaterialExportOrderStatus.SUBMITTED;
-    }
-
     public void complete() {
-        AssertionUtils.must(this.status == MaterialExportOrderStatus.SUBMITTED, "只有已提交可完成");
+        AssertionUtils.must(this.status == MaterialExportOrderStatus.DRAFT, "只有草稿可完成");
         this.status = MaterialExportOrderStatus.COMPLETED;
     }
 

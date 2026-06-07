@@ -16,11 +16,11 @@
     <template #buttons>
       <el-button-group>
         <el-button :disabled="!canDelete" :icon="Delete" :loading="isDeleting" type="danger" @click="handleDelete">删除</el-button>
-        <el-button :disabled="!canSubmit" :icon="Upload" :loading="isSubmitting" type="primary" @click="handleSubmit">提交报关</el-button>
         <el-button :disabled="!canComplete" :icon="Check" :loading="isCompleting" type="success" @click="handleComplete">完成</el-button>
         <el-button :disabled="!canRevoke" :icon="RefreshLeft" :loading="isRevoking" type="warning" @click="handleRevoke">撤销</el-button>
       </el-button-group>
       <el-button-group>
+        <el-button :disabled="!canApplyForCustoms" :icon="DocumentAdd" :loading="isApplyingForCustoms" type="primary" @click="handleApplyForCustoms">申请报关</el-button>
         <el-button :disabled="!canCreateBooking" :icon="DocumentAdd" type="primary" @click="handleCreateBooking">出运订舱</el-button>
         <el-button :disabled="!canCreateReceipt" :icon="DocumentAdd" :loading="isGeneratingReceipts" type="primary" @click="handleCreateReceipt">生成收料单</el-button>
       </el-button-group>
@@ -170,17 +170,17 @@ const emit = defineEmits<{ deleted: [] }>();
 const formRef = ref<FormInstance>();
 const detail = useDataDetail<MaterialExportOrderDto>();
 const isDeleting = ref(false);
-const isSubmitting = ref(false);
 const isCompleting = ref(false);
 const isRevoking = ref(false);
 const isGeneratingReceipts = ref(false);
+const isApplyingForCustoms = ref(false);
 const isBookingCreating = ref(false);
 const bookingDialogVisible = ref(false);
 const bookingFormRef = useTemplateRef<FormInstance>('bookingFormRef');
 
 const canEdit = computed(() => !!detail.data?.$action?.edit);
 const canDelete = computed(() => !!detail.data?.$action?.delete);
-const canSubmit = computed(() => !!detail.data?.$action?.submit);
+const canApplyForCustoms = computed(() => !!detail.data?.$action?.applyForCustoms);
 const canComplete = computed(() => !!detail.data?.$action?.complete);
 const canRevoke = computed(() => !!detail.data?.$action?.revoke);
 const canCreateBooking = computed(() => !!detail.data?.$action?.createBooking);
@@ -235,14 +235,17 @@ const handleDelete = async () => {
     isDeleting.value = false;
   }
 };
-const handleSubmit = async () => {
-  await notifier.messageConfirm('确定提交报关？提交后将移交关务处理。');
+const handleApplyForCustoms = async () => {
+  await notifier.messageConfirm('确定申请报关？将创建出口委托移交关务处理。');
   try {
-    isSubmitting.value = true;
-    detail.merge(await materialExportOrderApi.submit(props.id));
-    notifier.messageSuccess('已提交');
+    isApplyingForCustoms.value = true;
+    await materialExportOrderApi.applyForCustoms(props.id);
+    notifier.messageSuccess('已申请报关，出口委托已创建');
+    load();
+  } catch (e) {
+    notifier.messageError((e as Error).message || '申请失败');
   } finally {
-    isSubmitting.value = false;
+    isApplyingForCustoms.value = false;
   }
 };
 const handleComplete = async () => {

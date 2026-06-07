@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.actions;
 
-import com.motiveschina.erp.domain.shipment.imp.ImportOrder;
-import com.motiveschina.erp.domain.shipment.imp.ImportOrderStatus;
+import com.motiveschina.erp.domain.shipment.imp.MaterialImportOrder;
+import com.motiveschina.erp.domain.shipment.imp.MaterialImportOrderStatus;
 import com.motiveschina.erp.framework.core.action.AbstractActionChecker;
 import com.motiveschina.erp.framework.core.action.Action;
 import com.motiveschina.erp.framework.core.action.Allow;
@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 @Getter
 @Setter
 @Accessors(chain = true)
-public class ImportOrderAction implements Action {
+public class MaterialImportOrderAction implements Action {
 
     private Allow edit = Allow.deny();
     private Allow submit = Allow.deny();
@@ -30,21 +30,21 @@ public class ImportOrderAction implements Action {
     private Allow generateReceipts = Allow.deny();
 
     @Component
-    public static class ImportOrderActionChecker extends AbstractActionChecker<ImportOrder, ImportOrderAction> {
+    public static class MaterialImportOrderActionChecker extends AbstractActionChecker<MaterialImportOrder, MaterialImportOrderAction> {
 
         @Override
-        protected ImportOrderAction doAuthorize(ImportOrder importOrder) {
-            ImportOrderStatus status = importOrder.getStatus();
-            boolean isDraft = status == ImportOrderStatus.DRAFT;
-            boolean isSubmitted = status == ImportOrderStatus.SUBMITTED;
-            boolean isCompleted = status == ImportOrderStatus.COMPLETED;
+        protected MaterialImportOrderAction doAuthorize(MaterialImportOrder materialImportOrder) {
+            MaterialImportOrderStatus status = materialImportOrder.getStatus();
+            boolean isDraft = status == MaterialImportOrderStatus.DRAFT;
+            boolean isSubmitted = status == MaterialImportOrderStatus.SUBMITTED;
+            boolean isCompleted = status == MaterialImportOrderStatus.COMPLETED;
 
-            return new ImportOrderAction()
+            return new MaterialImportOrderAction()
                 .setEdit(Allow.allowWhen(isDraft, "只有草稿可编辑"))
                 .setSubmit(Allow.allowWhen(isDraft, "只有草稿可提交"))
                 .setComplete(Allow.allowWhen(isSubmitted, "只有已提交可完成"))
                 .setRevoke(Allow.allowWhen(isSubmitted || isCompleted, "只有已提交或已完成可撤销"))
-                .setDelete(Allow.allowWhen(importOrder.canDelete(), "只有草稿可删除"))
+                .setDelete(Allow.allowWhen(materialImportOrder.canDelete(), "只有草稿可删除"))
                 .setAddMaterialImport(Allow.allowWhen(isDraft, "只有草稿可添加物料进口明细"))
                 .setEditMaterialImport(Allow.allowWhen(isDraft, "只有草稿可编辑物料进口明细"))
                 .setDeleteMaterialImport(Allow.allowWhen(isDraft, "只有草稿可删除物料进口明细"))

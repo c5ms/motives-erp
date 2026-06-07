@@ -2,7 +2,7 @@ package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.BulkMaterialCostFreightDto;
 import com.motiveschina.erp.domain.bulk.cost.BulkFreightCost;
-import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
+import com.motiveschina.erp.domain.shipment.exp.MaterialExport;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrder;
 import lombok.RequiredArgsConstructor;
@@ -22,7 +22,7 @@ public class BulkMaterialCostFreightConverter {
         var dto = new BulkMaterialCostFreightDto();
         dto.setId(entity.getId());
         dto.setMaterialCostId(entity.getMaterialCost() != null ? entity.getMaterialCost().getId() : null);
-        dto.setMaterialShipmentId(entity.getMaterialShipmentId());
+        dto.setMaterialExportId(entity.getMaterialExportId());
         dto.setLogisticsFeeId(entity.getLogisticsFeeId());
         dto.setFeeType(entity.getFeeType());
         dto.setCurrency(entity.getCurrency());
@@ -30,10 +30,10 @@ public class BulkMaterialCostFreightConverter {
         dto.setAllocatedAmountUsd(entity.getAllocatedAmountUsd());
         dto.setPayerId(entity.getPayerId());
 
-        MaterialShipment shipment = entity.getMaterialShipment();
+        MaterialExport shipment = entity.getMaterialExport();
         if (shipment != null) {
             if (shipment.getPurchaseOrder() != null && shipment.getPurchaseOrder().getNo() != null) {
-                dto.setMaterialShipmentNo(shipment.getPurchaseOrder().getNo().toString());
+                dto.setMaterialExportNo(shipment.getPurchaseOrder().getNo().toString());
             }
 
             Long exportOrderId = shipment.getExportOrderId();

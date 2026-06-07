@@ -8,7 +8,7 @@ import java.math.BigDecimal;
 
 @Data
 @Schema(description = "进口申报条目")
-public class ImportEntryDto {
+public class MaterialImportEntryDto {
 
     @Schema(description = "ID")
     private Long id;

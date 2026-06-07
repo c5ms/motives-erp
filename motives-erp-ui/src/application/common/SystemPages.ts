@@ -25,7 +25,7 @@ export const SystemPages = {
   GarmentInvoiceCounterpartMgr: 'GarmentInvoiceCounterpartMgr',
   GarmentStockMgr: 'GarmentStockMgr',
   DeptMgr: 'DeptMgr',
-  ImportOrderMgr: 'ImportOrderMgr',
+  MaterialImportOrderMgr: 'MaterialImportOrderMgr',
   InvoiceMatchRequestMgr: 'InvoiceMatchRequestMgr',
   InvoiceMgr: 'InvoiceMgr',
 

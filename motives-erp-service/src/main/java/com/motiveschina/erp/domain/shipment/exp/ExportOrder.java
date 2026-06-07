@@ -4,6 +4,7 @@ import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.*;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
+import com.motiveschina.erp.domain.shipment.logistics.MaterialExportOrder;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Customer;
@@ -56,6 +57,10 @@ public class ExportOrder extends AbstractDomainRoot {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "shipment_order_id")
     private ShipmentOrder shipmentOrder;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "material_export_order_id")
+    private MaterialExportOrder materialExportOrder;
 
     // 相关发票（来自走货计划汇总）
     @Type(JsonType.class)
@@ -207,8 +212,8 @@ public class ExportOrder extends AbstractDomainRoot {
             .toList();
     }
 
-    public void updateFromMaterialShipments(Collection<MaterialShipment> materialShipments) {
-        if (materialShipments == null || materialShipments.isEmpty()) {
+    public void updateFromMaterialExports(Collection<MaterialExport> materialExports) {
+        if (materialExports == null || materialExports.isEmpty()) {
             this.totalGrossWeight = BigDecimal.ZERO;
             this.totalNetWeight = BigDecimal.ZERO;
             this.totalCarton = null;
@@ -217,21 +222,21 @@ public class ExportOrder extends AbstractDomainRoot {
             this.invoiceNos = new ArrayList<>();
             return;
         }
-        this.totalGrossWeight = materialShipments.stream()
-            .map(MaterialShipment::getTotalGrossWeight)
+        this.totalGrossWeight = materialExports.stream()
+            .map(MaterialExport::getTotalGrossWeight)
             .filter(java.util.Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
-        this.totalNetWeight = materialShipments.stream()
-            .map(MaterialShipment::getTotalNetWeight)
+        this.totalNetWeight = materialExports.stream()
+            .map(MaterialExport::getTotalNetWeight)
             .filter(java.util.Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         this.totalCarton = null;
-        this.totalVolume = materialShipments.stream()
-            .map(MaterialShipment::getTotalVolume)
+        this.totalVolume = materialExports.stream()
+            .map(MaterialExport::getTotalVolume)
             .filter(java.util.Objects::nonNull)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
-        this.totalValue = materialShipments.stream()
-            .map(MaterialShipment::getTotalAmount)
+        this.totalValue = materialExports.stream()
+            .map(MaterialExport::getTotalAmount)
             .filter(java.util.Objects::nonNull)
             .map(AmountUtil::roundMoney)
             .reduce(BigDecimal.ZERO, BigDecimal::add);

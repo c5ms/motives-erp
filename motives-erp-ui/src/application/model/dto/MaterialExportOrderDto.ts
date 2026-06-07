@@ -40,11 +40,11 @@ export interface MaterialExportOrderDto {
   $action?: {
     edit?: boolean;
     delete?: boolean;
-    submit?: boolean;
     complete?: boolean;
     revoke?: boolean;
     editGoods?: boolean;
     editMaterials?: boolean;
+    applyForCustoms?: boolean;
     createBooking?: boolean;
     createReceipt?: boolean;
   };

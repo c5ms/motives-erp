@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.LogisticsFeeAllocationDto;
-import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
+import com.motiveschina.erp.domain.shipment.exp.MaterialExport;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentFee;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentFeeAllocation;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
@@ -23,7 +23,7 @@ public class LogisticsFeeAllocationConverter {
         dto.setLogisticsAcceptanceId(entity.getShipmentOrderId());
         dto.setLogisticsFeeId(entity.getShipmentFeeId());
         dto.setBulkShipmentId(entity.getBulkShipmentId());
-        dto.setMaterialShipmentId(entity.getMaterialShipmentId());
+        dto.setMaterialExportId(entity.getMaterialExportId());
         dto.setCurrency(entity.getCurrency());
         dto.setAllocatedAmount(entity.getAllocatedAmount());
 
@@ -47,10 +47,10 @@ public class LogisticsFeeAllocationConverter {
             dto.setInvoiceNo(shipment.getInvoiceNo());
         }
 
-        MaterialShipment materialShipment = entity.getMaterialShipment();
-        if (materialShipment != null) {
-            if (materialShipment.getPurchaseOrder() != null && materialShipment.getPurchaseOrder().getNo() != null) {
-                dto.setInvoiceNo(materialShipment.getPurchaseOrder().getNo().toString());
+        MaterialExport materialExport = entity.getMaterialExport();
+        if (materialExport != null) {
+            if (materialExport.getPurchaseOrder() != null && materialExport.getPurchaseOrder().getNo() != null) {
+                dto.setInvoiceNo(materialExport.getPurchaseOrder().getNo().toString());
             }
         }
 

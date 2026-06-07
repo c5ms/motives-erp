@@ -17,7 +17,7 @@ import com.motiveschina.erp.domain.financial.otherfee.OtherFeeCostStatus;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeRepository;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeSettlementFeeStatus;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeStatus;
-import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
+import com.motiveschina.erp.domain.shipment.exp.MaterialExport;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.Money;
 import com.motiveschina.erp.domain.core.model.PayeeType;
@@ -59,7 +59,7 @@ public class BulkCostService {
     private final ExchangeRateProvider exchangeRateProvider;
     private final ShipmentFeeRepository shipmentFeeRepository;
     private final ShipmentFeeAllocationRepository feeAllocationRepository;
-    private final MaterialShipmentRepository materialShipmentRepository;
+    private final MaterialExportRepository materialExportRepository;
     private final OtherFeeRepository otherFeeRepository;
     private final BulkOtherCostRepository costOtherFeeRepository;
     private final GarmentInvoiceCounterpartManager garmentInvoiceCounterpartManager;
@@ -263,7 +263,7 @@ public class BulkCostService {
         cost.setCommissionRate2(command.getCommissionRate2());
         cost.setCustomsAcceptanceDate(command.getCustomsAcceptanceDate());
         cost.setOtherCost(command.getOtherCost() != null ? command.getOtherCost() : BigDecimal.ZERO);
-        cost.setMaterialExportCostUsd(command.getMaterialShipmentCostUsd() != null ? command.getMaterialShipmentCostUsd() : BigDecimal.ZERO);
+        cost.setMaterialExportCostUsd(command.getMaterialExportCostUsd() != null ? command.getMaterialExportCostUsd() : BigDecimal.ZERO);
 
         var shipments = shipmentRepository.findByBulkCost_Id(command.getId());
         processUpdateCosts(cost, shipments);
@@ -376,7 +376,7 @@ public class BulkCostService {
             shipment.calculateProcessingCost();
         }
         allocateMaterialFreightCosts(cost, shipments);
-        calculateMaterialShipmentCost(cost);
+        calculateMaterialExportCost(cost);
         generateShippingCostDetails(cost, shipments);
         calculateUsdCosts(cost, shipments);
         calculateForeignExchangeAmount(cost, shipments);
@@ -879,7 +879,7 @@ public class BulkCostService {
      * 分摊物料出运费用到物料成本明细
      * <p>
      * 当物料出运产生船务费用（海运费、报关费、港杂费等）时，
-     * 这些费用已通过 ShipmentFeeAllocation 分摊到 MaterialShipment。
+     * 这些费用已通过 ShipmentFeeAllocation 分摊到 MaterialExport。
      * 大货出货时，物料消耗成本通过 BulkMaterialCost 记录（FIFO算法）。
      * 本方法将出运费用继续分摊到 BulkMaterialCost，作为物料成本的一部分。
      * </p>
@@ -915,36 +915,36 @@ public class BulkCostService {
         }
 
         // 2. 查询这些 receiptItem 对应的物料出口单
-        var materialShipments = materialShipmentRepository.findByMaterialBatch_IdIn(materialBatchIds);
-        if (materialShipments.isEmpty()) {
+        var materialExports = materialExportRepository.findByMaterialBatch_IdIn(materialBatchIds);
+        if (materialExports.isEmpty()) {
             return;
         }
 
-        var materialShipmentIds = materialShipments.stream()
-            .map(MaterialShipment::getId)
+        var materialExportIds = materialExports.stream()
+            .map(MaterialExport::getId)
             .filter(Objects::nonNull)
             .toList();
 
         // 3. 查询物料出运的运输成本分摊（过滤已占用或已被当前成本单占用）
-        var allocations = feeAllocationRepository.findByMaterialShipmentIdInWithFeeAndNotUsed(materialShipmentIds, cost.getId());
+        var allocations = feeAllocationRepository.findByMaterialExportIdInWithFeeAndNotUsed(materialExportIds, cost.getId());
         if (allocations.isEmpty()) {
             return;
         }
 
         // 4. 构建数据映射
-        var shipmentMap = materialShipments.stream()
-            .collect(Collectors.toMap(MaterialShipment::getId, s -> s));
+        var shipmentMap = materialExports.stream()
+            .collect(Collectors.toMap(MaterialExport::getId, s -> s));
 
         var rateMap = cost.getRateMap();
 
         // 5. 按 receiptItem 分组物料出口单
-        Map<Long, List<MaterialShipment>> shipmentsByReceiptItem = materialShipments.stream()
+        Map<Long, List<MaterialExport>> shipmentsByReceiptItem = materialExports.stream()
             .filter(s -> s.getMaterialBatch() != null)
             .collect(Collectors.groupingBy(s -> s.getMaterialBatch().getId()));
 
-        // 6. 按 materialShipmentId 分组运输成本分摊
+        // 6. 按 materialExportId 分组运输成本分摊
         Map<Long, List<ShipmentFeeAllocation>> allocationsByShipment = allocations.stream()
-            .collect(Collectors.groupingBy(ShipmentFeeAllocation::getMaterialShipmentId));
+            .collect(Collectors.groupingBy(ShipmentFeeAllocation::getMaterialExportId));
 
         // 7. 按 receiptItem + feeType 分组物料成本明细
         Map<Long, List<BulkMaterialCost>> mcByReceiptItem = cost.getMaterialCosts().stream()
@@ -963,7 +963,7 @@ public class BulkCostService {
 
             // 计算总出运数量
             BigDecimal totalShipmentQty = relatedShipments.stream()
-                .map(MaterialShipment::getExportQuantity)
+                .map(MaterialExport::getExportQuantity)
                 .filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
@@ -1035,7 +1035,7 @@ public class BulkCostService {
                         // 创建费用明细
                         var freight = new BulkFreightCost();
                         freight.setMaterialCost(mc);
-                        freight.setMaterialShipment(allocation.getMaterialShipment());
+                        freight.setMaterialExport(allocation.getMaterialExport());
                         freight.setShipmentFeeId(allocation.getShipmentFeeId());
                         freight.setFeeType(feeType);
 
@@ -1076,10 +1076,10 @@ public class BulkCostService {
 /**
      * 自动汇总物料出运运输成本分摊到物料出运成本
      *
-     * 将所有物料成本明细的出运运输成本分摊汇总，设置到 materialShipmentCostUsd 字段
+     * 将所有物料成本明细的出运运输成本分摊汇总，设置到 materialExportCostUsd 字段
      * </p>
      */
-    private void calculateMaterialShipmentCost(BulkCost cost) {
+    private void calculateMaterialExportCost(BulkCost cost) {
         if (cost.getMaterialCosts() == null || cost.getMaterialCosts().isEmpty()) {
             cost.setMaterialExportCostUsd(BigDecimal.ZERO);
             return;

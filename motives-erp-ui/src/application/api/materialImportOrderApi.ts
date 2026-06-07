@@ -1,10 +1,10 @@
 import client from '@/framework/util/apiClient.ts';
-import type { ImportOrderDto } from '@/application/model/dto/ImportOrderDto';
+import type { MaterialImportOrderDto } from '@/application/model/dto/MaterialImportOrderDto';
 import type { MaterialImportDto } from '@/application/model/dto/MaterialImportDto';
 import type { MaterialBondedDto } from '@/application/model/dto/MaterialBondedDto';
 import type { MaterialReceiptDto } from '@/application/model/dto/MaterialReceiptDto';
-import type { ImportEntryDto } from '@/application/model/dto/ImportEntryDto';
-import type { ImportOrderQuery } from '@/application/model/query/ImportOrderQuery';
+import type { MaterialImportEntryDto } from '@/application/model/dto/MaterialImportEntryDto';
+import type { MaterialImportOrderQuery } from '@/application/model/query/MaterialImportOrderQuery';
 import type { PageQuery, PageResult } from '@/framework/util/Query.ts';
 
 interface BondedItem {
@@ -17,31 +17,31 @@ interface BondedItem {
 
 const importOrderApi = {
   getById(id: number) {
-    return client.get<ImportOrderDto>(`importOrder.getById?id=${id}`);
+    return client.get<MaterialImportOrderDto>(`importOrder.getById?id=${id}`);
   },
 
-  query(query: ImportOrderQuery, page: PageQuery) {
-    return client.get<PageResult<ImportOrderDto>>('importOrder.query', { ...query, ...page });
+  query(query: MaterialImportOrderQuery, page: PageQuery) {
+    return client.get<PageResult<MaterialImportOrderDto>>('importOrder.query', { ...query, ...page });
   },
 
-  create(dto: ImportOrderDto) {
-    return client.post<ImportOrderDto>('importOrder.create', dto);
+  create(dto: MaterialImportOrderDto) {
+    return client.post<MaterialImportOrderDto>('importOrder.create', dto);
   },
 
-  update(id: number, dto: ImportOrderDto) {
-    return client.post<ImportOrderDto>(`importOrder.update?id=${id}`, dto);
+  update(id: number, dto: MaterialImportOrderDto) {
+    return client.post<MaterialImportOrderDto>(`importOrder.update?id=${id}`, dto);
   },
 
   submit(id: number) {
-    return client.post<ImportOrderDto>(`importOrder.submit?id=${id}`);
+    return client.post<MaterialImportOrderDto>(`importOrder.submit?id=${id}`);
   },
 
   complete(id: number) {
-    return client.post<ImportOrderDto>(`importOrder.complete?id=${id}`);
+    return client.post<MaterialImportOrderDto>(`importOrder.complete?id=${id}`);
   },
 
   revoke(id: number) {
-    return client.post<ImportOrderDto>(`importOrder.revoke?id=${id}`);
+    return client.post<MaterialImportOrderDto>(`importOrder.revoke?id=${id}`);
   },
 
   delete(id: number) {
@@ -73,15 +73,15 @@ const importOrderApi = {
   },
 
   addMaterialImports(importOrderId: number, items: any[]) {
-    return client.post<ImportOrderDto>('importOrder.addMaterialImports?importOrderId=' + importOrderId, { items });
+    return client.post<MaterialImportOrderDto>('importOrder.addMaterialImports?importOrderId=' + importOrderId, { items });
   },
 
 batchSaveBondeds(importOrderId: number, items: BondedItem[]) {
-    return client.post<ImportOrderDto>('importOrder.batchSaveBondeds', { importOrderId, items });
+    return client.post<MaterialImportOrderDto>('importOrder.batchSaveBondeds', { importOrderId, items });
   },
 
   updateImportEntryAmount(importOrderId: number, importEntryId: number, declaredTotalAmount: number) {
-    return client.post<ImportEntryDto>(
+    return client.post<MaterialImportEntryDto>(
       `importOrder.updateImportEntryAmount?importOrderId=${importOrderId}&importEntryId=${importEntryId}&declaredTotalAmount=${declaredTotalAmount}`
     );
   },

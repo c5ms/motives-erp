@@ -3,12 +3,13 @@ package com.motiveschina.erp.application.controller;
 import com.motiveschina.erp.application.model.command.AddMaterialFromContractCommand;
 import com.motiveschina.erp.application.model.command.AddMaterialFromImportCommand;
 import com.motiveschina.erp.application.model.command.CreateBookingFromShipmentOrderCommand;
-import com.motiveschina.erp.application.model.command.UpdateMaterialShipmentCommand;
+import com.motiveschina.erp.application.model.command.UpdateMaterialExportCommand;
+import com.motiveschina.erp.application.model.dto.ExportOrderDto;
 import com.motiveschina.erp.application.model.dto.AvailableImportDto;
 import com.motiveschina.erp.application.model.dto.MaterialExportOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialPackingDto;
 import com.motiveschina.erp.application.model.dto.MaterialReceiptDto;
-import com.motiveschina.erp.application.model.dto.MaterialShipmentDto;
+import com.motiveschina.erp.application.model.dto.MaterialExportDto;
 import com.motiveschina.erp.application.model.dto.ShipmentBookingDto;
 import com.motiveschina.erp.application.model.query.ShipmentOrderQuery;
 import com.motiveschina.erp.application.service.MaterialExportOrderService;
@@ -64,12 +65,6 @@ public class MaterialExportOrderController {
         materialExportOrderService.delete(orderId);
     }
 
-    @Operation(summary = "提交报关")
-    @PostMapping("materialExportOrder.submit")
-    public MaterialExportOrderDto submit(@Parameter(description = "ID") @RequestParam Long id) {
-        return materialExportOrderService.submit(id);
-    }
-
     @Operation(summary = "完成出口单")
     @PostMapping("materialExportOrder.complete")
     public MaterialExportOrderDto complete(@Parameter(description = "ID") @RequestParam Long id) {
@@ -84,38 +79,38 @@ public class MaterialExportOrderController {
 
     @Operation(summary = "从采购合同添加物料出货")
     @PostMapping("materialExportOrder.addMaterialsFromContract")
-    public List<MaterialShipmentDto> addMaterialsFromContract(@RequestBody AddMaterialFromContractCommand command) {
+    public List<MaterialExportDto> addMaterialsFromContract(@RequestBody AddMaterialFromContractCommand command) {
         return materialExportOrderService.addMaterialsFromContract(command);
     }
 
     @Operation(summary = "从进口物料添加复出口")
     @PostMapping("materialExportOrder.addMaterialsFromImport")
-    public List<MaterialShipmentDto> addMaterialsFromImport(@RequestBody AddMaterialFromImportCommand command) {
+    public List<MaterialExportDto> addMaterialsFromImport(@RequestBody AddMaterialFromImportCommand command) {
         return materialExportOrderService.addMaterialsFromImport(command);
     }
 
     @Operation(summary = "移除物料出货")
     @PostMapping("materialExportOrder.removeMaterial")
-    public void removeMaterial(@Parameter(description = "物料出货ID") @RequestParam Long materialShipmentId) {
-        materialExportOrderService.removeMaterial(materialShipmentId);
+    public void removeMaterial(@Parameter(description = "物料出货ID") @RequestParam Long materialExportId) {
+        materialExportOrderService.removeMaterial(materialExportId);
     }
 
     @Operation(summary = "查询物料出货列表")
     @GetMapping("materialExportOrder.listMaterials")
-    public List<MaterialShipmentDto> listMaterials(@Parameter(description = "出口单ID") @RequestParam Long orderId) {
+    public List<MaterialExportDto> listMaterials(@Parameter(description = "出口单ID") @RequestParam Long orderId) {
         return materialExportOrderService.listMaterials(orderId);
     }
 
     @Operation(summary = "更新物料出货信息")
     @PostMapping("materialExportOrder.updateMaterialExports")
-    public MaterialShipmentDto updateMaterialExports(@RequestBody UpdateMaterialShipmentCommand command) {
+    public MaterialExportDto updateMaterialExports(@RequestBody UpdateMaterialExportCommand command) {
         return materialExportOrderService.updateMaterialExports(command);
     }
 
     @Operation(summary = "关务分配手册项号")
     @PostMapping("materialExportOrder.updateMaterialCustoms")
-    public MaterialShipmentDto updateMaterialCustoms(@Parameter(description = "物料出货ID") @RequestParam Long materialShipmentId, @Parameter(description = "手册ID") @RequestParam Long emlHeadId, @Parameter(description = "手册项号") @RequestParam Integer emlItemNo) {
-        return materialExportOrderService.updateMaterialCustoms(materialShipmentId, emlHeadId, emlItemNo);
+    public MaterialExportDto updateMaterialCustoms(@Parameter(description = "物料出货ID") @RequestParam Long materialExportId, @Parameter(description = "手册ID") @RequestParam Long emlHeadId, @Parameter(description = "手册项号") @RequestParam Integer emlItemNo) {
+        return materialExportOrderService.updateMaterialCustoms(materialExportId, emlHeadId, emlItemNo);
     }
 
     @Operation(summary = "查询可复出口的进口物料列表")
@@ -134,6 +129,12 @@ public class MaterialExportOrderController {
     @PostMapping("materialExportOrder.createBooking")
     public ShipmentBookingDto createBooking(@RequestBody CreateBookingFromShipmentOrderCommand command) {
         return materialExportOrderService.createBooking(command.getShipmentOrderId(), command);
+    }
+
+    @Operation(summary = "申请报关")
+    @PostMapping("materialExportOrder.applyForCustoms")
+    public ExportOrderDto applyForCustoms(@Parameter(description = "ID") @RequestParam Long id) {
+        return materialExportOrderService.applyForCustoms(id);
     }
 
     @Operation(summary = "生成收料单")

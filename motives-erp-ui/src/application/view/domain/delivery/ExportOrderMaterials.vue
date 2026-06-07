@@ -144,7 +144,7 @@ import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import { useArrayEditor } from '@/framework/util/useArrayEditor.ts';
 import exportOrderApi from '@/application/api/exportOrderApi.ts';
 import type { ExportOrderDto } from '@/application/model/dto/ExportOrderDto';
-import type { MaterialShipmentDto } from '@/application/model/dto/MaterialShipmentDto.ts';
+import type { MaterialExportDto } from '@/application/model/dto/MaterialExportDto.ts';
 import BizDictionary from '@/application/dictionary/BizDictionary.ts';
 import ExportOrderStatus from '@/application/model/enums/ExportOrderStatus.ts';
 import notifier from '@/framework/util/Notifier.ts';
@@ -160,8 +160,8 @@ const props = defineProps<{
 const emit = defineEmits<{ (e: 'updated', dto: ExportOrderDto): void }>();
 
 const loading = useLoading();
-const materialsList = ref<MaterialShipmentDto[]>([]);
-const { editableItems, isAnyEditing, initial, startEditAll, markChanged, restore, merge } = useArrayEditor<MaterialShipmentDto>(materialsList);
+const materialsList = ref<MaterialExportDto[]>([]);
+const { editableItems, isAnyEditing, initial, startEditAll, markChanged, restore, merge } = useArrayEditor<MaterialExportDto>(materialsList);
 
 async function loadMaterials() {
   if (!props.orderId) return;
@@ -201,7 +201,7 @@ async function handleSave() {
       hsCode: row.item.hsCode,
       isSupplierSelfDeclaration: row.item.isSupplierSelfDeclaration,
     }));
-    await exportOrderApi.updateMaterialShipments(props.orderId, commands);
+    await exportOrderApi.updateMaterialExports(props.orderId, commands);
     merge();
     notifier.messageSuccess('保存成功');
     await loadMaterials();

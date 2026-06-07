@@ -5,10 +5,10 @@ import com.motiveschina.erp.application.model.dto.ExportDocumentsDto;
 import com.motiveschina.erp.application.model.dto.ExportOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialBatchDto;
 import com.motiveschina.erp.application.model.dto.MaterialDto;
-import com.motiveschina.erp.application.model.dto.MaterialShipmentDto;
+import com.motiveschina.erp.application.model.dto.MaterialExportDto;
 import com.motiveschina.erp.application.model.command.UpdateCustomsInfoCommand;
 import com.motiveschina.erp.application.model.command.UpdateMaterialCustomsCommand;
-import com.motiveschina.erp.application.model.command.UpdateMaterialShipmentCommand;
+import com.motiveschina.erp.application.model.command.UpdateMaterialExportCommand;
 import com.motiveschina.erp.application.model.query.ExportOrderQuery;
 import com.motiveschina.erp.application.service.ExportOrderService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -89,7 +89,7 @@ public class ExportOrderController {
 
     @Operation(summary = "出口单下的物料出运列表")
     @GetMapping("exportOrder.listMaterials")
-    public List<MaterialShipmentDto> listMaterials(@Parameter(description = "出口单ID") @RequestParam Long orderId) {
+    public List<MaterialExportDto> listMaterials(@Parameter(description = "出口单ID") @RequestParam Long orderId) {
         return exportOrderService.listMaterials(orderId);
     }
 
@@ -137,9 +137,9 @@ public class ExportOrderController {
     }
 
     @Operation(summary = "更新物料出运信息")
-    @PostMapping("exportOrder.updateMaterialShipments")
-    public void updateMaterialShipments(@Parameter(description = "出口单ID") @RequestParam Long orderId, @RequestBody List<UpdateMaterialShipmentCommand> commands) {
-        exportOrderService.updateMaterialShipments(orderId, commands);
+    @PostMapping("exportOrder.updateMaterialExports")
+    public void updateMaterialExports(@Parameter(description = "出口单ID") @RequestParam Long orderId, @RequestBody List<UpdateMaterialExportCommand> commands) {
+        exportOrderService.updateMaterialExports(orderId, commands);
     }
 
     @Operation(summary = "生成报关单据")

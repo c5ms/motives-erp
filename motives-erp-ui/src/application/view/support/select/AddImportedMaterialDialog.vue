@@ -13,7 +13,7 @@
         :data="filteredRows"
         border
         height="500px"
-        row-key="materialImportId"
+        :row-key="(row: any) => row.materialImportId"
         show-overflow-tooltip
         @selection-change="handleSelectionChange"
       >
@@ -133,7 +133,7 @@ import { computed, ref, useTemplateRef, watch } from 'vue';
 import { RefreshLeft, Search } from '@element-plus/icons-vue';
 import type { TableInstance } from 'element-plus';
 import utils from '@/framework/util/Utils';
-import shipmentOrderApi from '@/application/api/shipmentOrderApi';
+import materialExportOrderApi from '@/application/api/materialExportOrderApi';
 import type { AvailableImportDto } from '@/application/model/dto/AvailableImportDto';
 import type { ImportItem } from '@/application/model/command/AddMaterialFromImportCommand';
 
@@ -181,7 +181,8 @@ const formatNumber = (val?: number | null) => (val != null ? utils.formatter.num
 
 const handleQuery = async () => {
   try {
-    allRows.value = await shipmentOrderApi.listAvailableMaterialImports();
+    tableRef.value?.clearSelection();
+    allRows.value = await materialExportOrderApi.listAvailableImports();
   } catch {
     allRows.value = [];
   }

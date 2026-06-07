@@ -25,10 +25,10 @@ public interface ShipmentFeeAllocationRepository extends DomainRepository<Shipme
     @Query("SELECT a FROM ShipmentFeeAllocation a " +
         "LEFT JOIN FETCH a.shipmentFee f " +
         "LEFT JOIN FETCH f.company " +
-        "LEFT JOIN FETCH a.materialShipment m " +
-        "WHERE a.materialShipmentId IN :shipmentIds " +
+        "LEFT JOIN FETCH a.materialExport m " +
+        "WHERE a.materialExportId IN :shipmentIds " +
         "AND (a.bulkShipmentCostId IS NULL OR a.bulkShipmentCostId = :costId)")
-    List<ShipmentFeeAllocation> findByMaterialShipmentIdInWithFeeAndNotUsed(
+    List<ShipmentFeeAllocation> findByMaterialExportIdInWithFeeAndNotUsed(
         @Param("shipmentIds") List<Long> shipmentIds,
         @Param("costId") Long costId);
 

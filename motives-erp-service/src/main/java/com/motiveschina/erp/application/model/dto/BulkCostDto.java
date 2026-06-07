@@ -71,7 +71,7 @@ public class BulkCostDto {
     private BigDecimal otherCost;
 
     @Schema(description = "物料出运费用(USD)，自动汇总，分摊到出货单")
-    private BigDecimal materialShipmentCostUsd;
+    private BigDecimal materialExportCostUsd;
 
     @Schema(description = "收汇金额（美元）")
     private BigDecimal foreignExchangeAmount;

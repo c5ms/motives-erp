@@ -17,21 +17,21 @@ import java.math.BigDecimal;
  * 业务定位：领域层核心实体，汇总相同手册料件的保税物料，用于海关申报
  */
 @Entity
-@Table(name = "import_entry",
+@Table(name = "material_import_entry",
     uniqueConstraints = @UniqueConstraint(
-        name = "uk_import_order_eml_img",
-        columnNames = {"import_order_id", "eml_img_id"}))
+        name = "uk_material_import_order_eml_img",
+        columnNames = {"material_import_order_id", "eml_img_id"}))
 @Getter
 @Setter
 @FieldNameConstants
-public class ImportEntry extends AbstractDomainRoot {
+public class MaterialImportEntry extends AbstractDomainRoot {
 
     // ==================== 关联实体（身份域） ====================
 
     // 所属进口单
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "import_order_id", nullable = false)
-    private ImportOrder importOrder;
+    @JoinColumn(name = "material_import_order_id", nullable = false)
+    private MaterialImportOrder materialImportOrder;
 
     // 电子手册料件（多对一关联）
     @ManyToOne(fetch = FetchType.LAZY)

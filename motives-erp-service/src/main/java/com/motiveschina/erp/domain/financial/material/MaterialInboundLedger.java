@@ -264,7 +264,7 @@ public class MaterialInboundLedger extends AbstractDomainRoot {
      * 公式：出账金额（去税）= 出账数量 × 开票单价 ÷ (1 + taxRate/100)
      * </p>
      */
-    public void ledgerOut(MaterialInboundBizType bizType, BigDecimal qty, LocalDate businessDate, Long bulkMaterialCostId, Long materialShipmentId) {
+    public void ledgerOut(MaterialInboundBizType bizType, BigDecimal qty, LocalDate businessDate, Long bulkMaterialCostId, Long materialExportId) {
         var taxRate = NumberUtil.nullToZero(this.taxRate);
         var taxRateDecimal = taxRate.divide(BigDecimal.valueOf(100), DomainConstants.DECIMAL_SCALE, RoundingMode.HALF_UP);
         var unitPriceExcludingTax = taxRate.compareTo(BigDecimal.ZERO) > 0
@@ -273,7 +273,7 @@ public class MaterialInboundLedger extends AbstractDomainRoot {
         var amount = NumberUtil.mul(qty, unitPriceExcludingTax);
         var tx = MaterialInboundLedgerTransaction.out(bizType, qty, amount, businessDate);
         tx.setBulkMaterialCostId(bulkMaterialCostId);
-        tx.setMaterialShipmentId(materialShipmentId);
+        tx.setMaterialExportId(materialExportId);
         this.addTransaction(tx);
         this.recalculateBalance();
     }
@@ -286,11 +286,11 @@ public class MaterialInboundLedger extends AbstractDomainRoot {
      * 规则：指定物料出运才能撤销对应出账
      * </p>
      */
-    public void cancelInternalTransferOut(Long materialShipmentId) {
+    public void cancelInternalTransferOut(Long materialExportId) {
         var targetTx = this.transactions.stream()
             .filter(tx -> tx.getBizType() == MaterialInboundBizType.INTERNAL_TRANSFER)
             .filter(tx -> tx.getDirection() == MaterialLedgerDirection.OUT)
-            .filter(tx -> Objects.equals(tx.getMaterialShipmentId(), materialShipmentId))
+            .filter(tx -> Objects.equals(tx.getMaterialExportId(), materialExportId))
             .findFirst()
             .orElse(null);
         if (targetTx != null) {

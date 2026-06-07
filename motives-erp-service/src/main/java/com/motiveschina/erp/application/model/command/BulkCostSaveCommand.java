@@ -32,7 +32,7 @@ public class BulkCostSaveCommand {
     private BigDecimal otherCost;
 
     @Schema(description = "物料出运费用(USD)")
-    private BigDecimal materialShipmentCostUsd;
+    private BigDecimal materialExportCostUsd;
 
     @Schema(description = "关联其他费用ID列表")
     private List<Long> otherFeeIds;

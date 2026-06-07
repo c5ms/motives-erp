@@ -1,6 +1,6 @@
-import type { ImportEntryDto } from './ImportEntryDto';
+import type { MaterialImportEntryDto } from './MaterialImportEntryDto';
 
-export interface ImportOrderDto {
+export interface MaterialImportOrderDto {
   id?: number;
   version?: number;
   createAt?: string;
@@ -15,7 +15,7 @@ export interface ImportOrderDto {
   remark?: string;
   status?: string;
   materialImports?: MaterialImportDto[];
-  importEntries?: ImportEntryDto[];
+  importEntries?: MaterialImportEntryDto[];
   materialCount?: number;
   totalImportQty?: number;
   totalAmount?: number;

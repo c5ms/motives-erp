@@ -7,7 +7,7 @@ import com.motiveschina.erp.application.manager.ProductionManager;
 import com.motiveschina.erp.application.model.command.AddMaterialFromContractCommand;
 import com.motiveschina.erp.application.model.command.AddMaterialFromImportCommand;
 import com.motiveschina.erp.application.model.command.CreateExportOrderFromShipmentOrderCommand;
-import com.motiveschina.erp.application.model.command.UpdateMaterialShipmentCommand;
+import com.motiveschina.erp.application.model.command.UpdateMaterialExportCommand;
 import com.motiveschina.erp.application.model.dto.AvailableImportDto;
 import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.ShipmentOrderQuery;
@@ -53,14 +53,14 @@ public class ShipmentOrderService {
     private final FactoryRepository factoryRepository;
     private final SupplierRepository supplierRepository;
     private final ExportOrderRepository exportOrderRepository;
-    private final MaterialShipmentRepository materialShipmentRepository;
+    private final MaterialExportRepository materialExportRepository;
     private final MaterialBatchRepository materialBatchRepository;
     private final MaterialReceiptRepository materialReceiptRepository;
     private final PurchaseOrderEntryRepository purchaseOrderEntryRepository;
     private final PurchaseScheduleRepository purchaseScheduleRepository;
     private final MaterialImportRepository materialImportRepository;
     private final ShipmentOrderConverter shipmentOrderConverter;
-    private final MaterialShipmentConverter materialShipmentConverter;
+    private final MaterialExportConverter materialExportConverter;
     private final ExportOrderConverter exportOrderConverter;
     private final MaterialReceiptConverter materialReceiptConverter;
     private final ExportOrderService exportOrderService;
@@ -190,7 +190,7 @@ public class ShipmentOrderService {
         }
 
         // 2. 删除关联的物料出货明细及其批次
-        var shipments = materialShipmentRepository.findByShipmentOrderId(id);
+        var shipments = materialExportRepository.findByShipmentOrderId(id);
         if (!shipments.isEmpty()) {
             // 规则：未报关的物料出货才能删除
             shipments.forEach(shipment -> {
@@ -199,7 +199,7 @@ public class ShipmentOrderService {
                     materialBatchRepository.delete(shipment.getMaterialBatch());
                 }
             });
-            materialShipmentRepository.deleteAll(shipments);
+            materialExportRepository.deleteAll(shipments);
         }
 
         // 3. 删除出货单
@@ -267,9 +267,9 @@ public class ShipmentOrderService {
 
         var exportOrders = exportOrderRepository.findByShipmentOrderId(id);
         for (var exportOrder : exportOrders) {
-            var materialShipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId());
-            materialBatchRepository.saveAll(materialShipments.stream()
-                .map(MaterialShipment::getMaterialBatch)
+            var materialExports = materialExportRepository.findByExportOrderId(exportOrder.getId());
+            materialBatchRepository.saveAll(materialExports.stream()
+                .map(MaterialExport::getMaterialBatch)
                 .filter(Objects::nonNull)
                 .toList());
         }
@@ -309,7 +309,7 @@ public class ShipmentOrderService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public List<MaterialShipmentDto> addMaterialsFromContract(AddMaterialFromContractCommand command) {
+    public List<MaterialExportDto> addMaterialsFromContract(AddMaterialFromContractCommand command) {
         var shipmentOrder = shipmentOrderRepository.require(command.getShipmentOrderId());
 
         // 规则：检查出口单状态，已完成则拒绝添加；待处理则继承关联
@@ -334,7 +334,7 @@ public class ShipmentOrderService {
 
                 AssertionUtils.must(purchaseOrder != null && purchaseOrder.getStatus() == PurchaseOrderStatus.EFFECTIVE, "合同未生效");
 
-                var shipment = new MaterialShipment();
+                var shipment = new MaterialExport();
                 shipment.setShipmentOrderId(shipmentOrder.getId());
                 shipment.setExportOrderId(exportOrderIdToInherit);
                 shipment.setBookingId(bookingIdToInherit);
@@ -356,9 +356,9 @@ public class ShipmentOrderService {
                 shipment.setContractUnitPrice(schedule.getUnitPrice());
                 shipment.setPurchaseCurrency(schedule.getCurrency());
                 shipment.setExportType(com.motiveschina.erp.domain.shipment.exp.MaterialExportType.GENERAL_TRADE);
-                var savedShipment = materialShipmentRepository.save(shipment);
+                var savedShipment = materialExportRepository.save(shipment);
 
-                return materialShipmentConverter.toDto(savedShipment);
+                return materialExportConverter.toDto(savedShipment);
             })
             .toList();
     }
@@ -389,7 +389,7 @@ public class ShipmentOrderService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public List<MaterialShipmentDto> addMaterialsFromImport(AddMaterialFromImportCommand command) {
+    public List<MaterialExportDto> addMaterialsFromImport(AddMaterialFromImportCommand command) {
         var shipmentOrder = shipmentOrderRepository.require(command.getShipmentOrderId());
 
         // 规则：只有出货中可添加物料
@@ -419,7 +419,7 @@ public class ShipmentOrderService {
                 AssertionUtils.must(availableQty.compareTo(item.getExportQuantity()) >= 0,
                     "进口物料可复出口数量不足，可复出口: " + availableQty + ", 需求: " + item.getExportQuantity());
 
-                var shipment = new MaterialShipment();
+                var shipment = new MaterialExport();
                 shipment.setShipmentOrderId(shipmentOrder.getId());
                 shipment.setExportOrderId(exportOrderIdToInherit);
                 shipment.setBookingId(bookingIdToInherit);
@@ -444,16 +444,16 @@ public class ShipmentOrderService {
                 if (materialImport.getPurchaseSchedule() != null) {
                     shipment.setPurchaseScheduleId(materialImport.getPurchaseSchedule().getId());
                 }
-                var savedShipment = materialShipmentRepository.save(shipment);
+                var savedShipment = materialExportRepository.save(shipment);
 
-                return materialShipmentConverter.toDto(savedShipment);
+                return materialExportConverter.toDto(savedShipment);
             })
             .toList();
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public void removeMaterial(Long materialShipmentId) {
-        var shipment = materialShipmentRepository.require(materialShipmentId);
+    public void removeMaterial(Long materialExportId) {
+        var shipment = materialExportRepository.require(materialExportId);
         AssertionUtils.must(shipment.getExportOrderId() == null, "已报关的物料出货不能移除，请联系关务退单");
 
         var batch = shipment.getMaterialBatch();
@@ -461,20 +461,20 @@ public class ShipmentOrderService {
             materialBatchRepository.delete(batch);
         }
 
-        materialShipmentRepository.delete(shipment);
+        materialExportRepository.delete(shipment);
     }
 
     @Transactional(readOnly = true)
-    public List<MaterialShipmentDto> listMaterials(Long shipmentOrderId) {
-        var shipments = materialShipmentRepository.findByShipmentOrderId(shipmentOrderId);
+    public List<MaterialExportDto> listMaterials(Long shipmentOrderId) {
+        var shipments = materialExportRepository.findByShipmentOrderId(shipmentOrderId);
         return shipments.stream()
-            .map(materialShipmentConverter::toDto)
+            .map(materialExportConverter::toDto)
             .toList();
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public MaterialShipmentDto updateMaterialExports(UpdateMaterialShipmentCommand command) {
-        var shipment = materialShipmentRepository.require(command.getId());
+    public MaterialExportDto updateMaterialExports(UpdateMaterialExportCommand command) {
+        var shipment = materialExportRepository.require(command.getId());
 
         if (command.getItemNo() != null) {
             shipment.setItemNo(command.getItemNo());
@@ -515,8 +515,8 @@ public class ShipmentOrderService {
             shipment.setIsSupplierSelfDeclaration(command.getIsSupplierSelfDeclaration());
         }
 
-        var saved = materialShipmentRepository.save(shipment);
-        return materialShipmentConverter.toDto(saved);
+        var saved = materialExportRepository.save(shipment);
+        return materialExportConverter.toDto(saved);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -547,11 +547,11 @@ public class ShipmentOrderService {
         var saved = exportOrderRepository.save(exportOrder);
 
         // 4. 关联物料出运到出口单（此时 ID 已生成）
-        var materialShipments = materialShipmentRepository.findByShipmentOrderId(shipmentOrderId);
-        for (var shipment : materialShipments) {
+        var materialExports = materialExportRepository.findByShipmentOrderId(shipmentOrderId);
+        for (var shipment : materialExports) {
             shipment.setExportOrderId(saved.getId());
         }
-        materialShipmentRepository.saveAll(materialShipments);
+        materialExportRepository.saveAll(materialExports);
 
         // 5. 关联成衣走货计划到出口单
         var bulkShipments = bulkShipmentRepository.findByShipmentOrderId(shipmentOrderId);
@@ -577,8 +577,8 @@ public class ShipmentOrderService {
         AssertionUtils.must(order.getBusinessMode() == BusinessMode.MATERIAL_EXPORT_FOR_PRODUCTION,
             "仅生产用料出口模式支持生成收料单");
 
-        var materialShipments = materialShipmentRepository.findByShipmentOrderId(shipmentOrderId);
-        AssertionUtils.must(!materialShipments.isEmpty(), "没有物料出货明细，无法生成收料单");
+        var materialExports = materialExportRepository.findByShipmentOrderId(shipmentOrderId);
+        AssertionUtils.must(!materialExports.isEmpty(), "没有物料出货明细，无法生成收料单");
 
         var existingReceipts = materialReceiptRepository.findByShipmentOrderId(shipmentOrderId);
         // 2. 规则：已有已生效收料单则拒绝
@@ -587,17 +587,17 @@ public class ShipmentOrderService {
 
         // 3. 规则：已有草稿收料单则补充新物料
         if (!existingReceipts.isEmpty()) {
-            return supplementReceipts(shipmentOrderId, materialShipments, existingReceipts);
+            return supplementReceipts(shipmentOrderId, materialExports, existingReceipts);
         }
 
         // 4. 规则：无收料单则新建
-        return createReceipts(shipmentOrderId, materialShipments);
+        return createReceipts(shipmentOrderId, materialExports);
     }
 
     // 规则：无收料单时按采购单分组创建收料单
-    private List<MaterialReceiptDto> createReceipts(Long shipmentOrderId, List<MaterialShipment> materialShipments) {
-        var groupedByContract = materialShipments.stream()
-            .collect(java.util.stream.Collectors.groupingBy(MaterialShipment::getPurchaseOrder));
+    private List<MaterialReceiptDto> createReceipts(Long shipmentOrderId, List<MaterialExport> materialExports) {
+        var groupedByContract = materialExports.stream()
+            .collect(java.util.stream.Collectors.groupingBy(MaterialExport::getPurchaseOrder));
 
         var receipts = new java.util.ArrayList<MaterialReceipt>();
         for (var entry : groupedByContract.entrySet()) {
@@ -606,12 +606,12 @@ public class ShipmentOrderService {
             materialReceiptRepository.save(receipt);
             receipts.add(receipt);
         }
-        materialShipmentRepository.saveAll(materialShipments);
+        materialExportRepository.saveAll(materialExports);
         return receipts.stream().map(materialReceiptConverter::toDto).toList();
     }
 
     // 规则：补充已有草稿收料单中尚未纳入的物料出货
-    private List<MaterialReceiptDto> supplementReceipts(Long shipmentOrderId, List<MaterialShipment> allShipments, List<MaterialReceipt> existingReceipts) {
+    private List<MaterialReceiptDto> supplementReceipts(Long shipmentOrderId, List<MaterialExport> allShipments, List<MaterialReceipt> existingReceipts) {
         var newShipments = allShipments.stream()
             .filter(s -> s.getMaterialBatch() == null)
             .toList();
@@ -621,7 +621,7 @@ public class ShipmentOrderService {
         }
 
         var groupedByContract = newShipments.stream()
-            .collect(java.util.stream.Collectors.groupingBy(MaterialShipment::getPurchaseOrder));
+            .collect(java.util.stream.Collectors.groupingBy(MaterialExport::getPurchaseOrder));
 
         for (var entry : groupedByContract.entrySet()) {
             var purchaseOrder = entry.getKey();
@@ -640,7 +640,7 @@ public class ShipmentOrderService {
             addBatches(receipt, shipments);
             materialReceiptRepository.save(receipt);
         }
-        materialShipmentRepository.saveAll(newShipments);
+        materialExportRepository.saveAll(newShipments);
         return existingReceipts.stream().map(materialReceiptConverter::toDto).toList();
     }
 
@@ -661,13 +661,13 @@ public class ShipmentOrderService {
     }
 
     // 规则：将物料出货转为收料单批次明细
-    private void addBatches(MaterialReceipt receipt, List<MaterialShipment> shipments) {
+    private void addBatches(MaterialReceipt receipt, List<MaterialExport> shipments) {
         for (var shipment : shipments) {
             var schedule = purchaseScheduleRepository.require(shipment.getPurchaseScheduleId());
             var materialRequest = schedule.getRequest();
 
             var batch = new MaterialBatch();
-            batch.setMaterialShipment(shipment);
+            batch.setMaterialExport(shipment);
             batch.setMaterialReceipt(receipt);
             batch.setPurchaseSchedule(schedule);
             batch.setPurchaseOrderEntry(schedule.getPurchaseOrderEntry());

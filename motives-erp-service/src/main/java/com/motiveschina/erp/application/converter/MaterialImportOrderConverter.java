@@ -1,8 +1,8 @@
 package com.motiveschina.erp.application.converter;
 
-import com.motiveschina.erp.application.actions.ImportOrderAction;
-import com.motiveschina.erp.application.model.dto.ImportEntryDto;
-import com.motiveschina.erp.application.model.dto.ImportOrderDto;
+import com.motiveschina.erp.application.actions.MaterialImportOrderAction;
+import com.motiveschina.erp.application.model.dto.MaterialImportEntryDto;
+import com.motiveschina.erp.application.model.dto.MaterialImportOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialBondedDto;
 import com.motiveschina.erp.application.model.dto.MaterialImportDto;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
@@ -11,8 +11,8 @@ import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.MaterialVo;
 import com.motiveschina.erp.application.model.vo.SasNptsEmlImgVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
-import com.motiveschina.erp.domain.shipment.imp.ImportEntry;
-import com.motiveschina.erp.domain.shipment.imp.ImportOrder;
+import com.motiveschina.erp.domain.shipment.imp.MaterialImportEntry;
+import com.motiveschina.erp.domain.shipment.imp.MaterialImportOrder;
 import com.motiveschina.erp.domain.shipment.imp.MaterialBonded;
 import com.motiveschina.erp.domain.shipment.imp.MaterialImport;
 import com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlImg;
@@ -28,25 +28,25 @@ import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
-public class ImportOrderConverter {
+public class MaterialImportOrderConverter {
 
     private final ModelMapper modelMapper;
     private final ActionManager actionManager;
 
-    public ImportOrderDto toDto(ImportOrder importOrder) {
-        if (importOrder == null) return null;
-        return modelMapper.map(importOrder, ImportOrderDto.class)
-            .setNo(importOrder.getNo() != null ? importOrder.getNo().toString() : null)
-            .setCompanyId(importOrder.getCompany() != null ? importOrder.getCompany().getId() : null)
-            .setCompanyVo(Optional.ofNullable(importOrder.getCompany()).map(c -> modelMapper.map(c, CompanyVo.class)).orElse(null))
-            .setSupplierId(importOrder.getSupplier() != null ? importOrder.getSupplier().getId() : null)
-            .setSupplierVo(Optional.ofNullable(importOrder.getSupplier()).map(s -> modelMapper.map(s, SupplierVo.class)).orElse(null))
-            .setAction(actionManager.getPermission(importOrder, ImportOrderAction.class));
+    public MaterialImportOrderDto toDto(MaterialImportOrder materialImportOrder) {
+        if (materialImportOrder == null) return null;
+        return modelMapper.map(materialImportOrder, MaterialImportOrderDto.class)
+            .setNo(materialImportOrder.getNo() != null ? materialImportOrder.getNo().toString() : null)
+            .setCompanyId(materialImportOrder.getCompany() != null ? materialImportOrder.getCompany().getId() : null)
+            .setCompanyVo(Optional.ofNullable(materialImportOrder.getCompany()).map(c -> modelMapper.map(c, CompanyVo.class)).orElse(null))
+            .setSupplierId(materialImportOrder.getSupplier() != null ? materialImportOrder.getSupplier().getId() : null)
+            .setSupplierVo(Optional.ofNullable(materialImportOrder.getSupplier()).map(s -> modelMapper.map(s, SupplierVo.class)).orElse(null))
+            .setAction(actionManager.getPermission(materialImportOrder, MaterialImportOrderAction.class));
     }
 
-    public List<ImportOrderDto> toDtoList(List<ImportOrder> importOrders) {
-        if (importOrders == null) return null;
-        return importOrders.stream()
+    public List<MaterialImportOrderDto> toDtoList(List<MaterialImportOrder> materialImportOrders) {
+        if (materialImportOrders == null) return null;
+        return materialImportOrders.stream()
             .map(this::toDto)
             .collect(Collectors.toList());
     }
@@ -66,8 +66,8 @@ public class ImportOrderConverter {
             remainingQty = materialImport.getImportQty().subtract(assignedQty);
         }
         return modelMapper.map(materialImport, MaterialImportDto.class)
-            .setImportOrderId(materialImport.getImportOrder() != null ? materialImport.getImportOrder().getId() : null)
-            .setImportOrderNo(materialImport.getImportOrder() != null ? materialImport.getImportOrder().getNo().toString() : null)
+            .setImportOrderId(materialImport.getMaterialImportOrder() != null ? materialImport.getMaterialImportOrder().getId() : null)
+            .setImportOrderNo(materialImport.getMaterialImportOrder() != null ? materialImport.getMaterialImportOrder().getNo().toString() : null)
             .setPurchaseScheduleId(materialImport.getPurchaseSchedule() != null ? materialImport.getPurchaseSchedule().getId() : null)
             .setPurchaseOrderId(materialImport.getPurchaseOrder() != null ? materialImport.getPurchaseOrder().getId() : null)
             .setBulkOrderId(materialImport.getBulkOrder() != null ? materialImport.getBulkOrder().getId() : null)
@@ -125,31 +125,31 @@ public class ImportOrderConverter {
             .collect(Collectors.toList());
     }
 
-    public ImportEntryDto toImportEntryDto(ImportEntry importEntry) {
-        if (importEntry == null) return null;
-        var dto = modelMapper.map(importEntry, ImportEntryDto.class)
-            .setEmlImgId(importEntry.getEmlImg() != null ? importEntry.getEmlImg().getId() : null)
-            .setCurrency(importEntry.getCurrency())
-            .setUnitPrice(importEntry.getUnitPrice())
-            .setTotalAmount(importEntry.getTotalAmount());
-        if (importEntry.getEmlImg() != null) {
-            SasNptsEmlImg emlImg = importEntry.getEmlImg();
+    public MaterialImportEntryDto toMaterialImportEntryDto(MaterialImportEntry materialMaterialImportEntry) {
+        if (materialMaterialImportEntry == null) return null;
+        var dto = modelMapper.map(materialMaterialImportEntry, MaterialImportEntryDto.class)
+            .setEmlImgId(materialMaterialImportEntry.getEmlImg() != null ? materialMaterialImportEntry.getEmlImg().getId() : null)
+            .setCurrency(materialMaterialImportEntry.getCurrency())
+            .setUnitPrice(materialMaterialImportEntry.getUnitPrice())
+            .setTotalAmount(materialMaterialImportEntry.getTotalAmount());
+        if (materialMaterialImportEntry.getEmlImg() != null) {
+            SasNptsEmlImg emlImg = materialMaterialImportEntry.getEmlImg();
             dto.setEmlImgVo(modelMapper.map(emlImg, SasNptsEmlImgVo.class));
             if (emlImg.getSasNptsEmlHead() != null) {
                 dto.setEmlNo(emlImg.getSasNptsEmlHead().getEmlNo());
             }
             // 计算申报总价（用于海关申报参考）
-            if (importEntry.getBondedQty() != null && emlImg.getDclUprcAmt() != null) {
-                dto.setDclTotalAmt(importEntry.getBondedQty().multiply(emlImg.getDclUprcAmt()));
+            if (materialMaterialImportEntry.getBondedQty() != null && emlImg.getDclUprcAmt() != null) {
+                dto.setDclTotalAmt(materialMaterialImportEntry.getBondedQty().multiply(emlImg.getDclUprcAmt()));
             }
         }
         return dto;
     }
 
-    public List<ImportEntryDto> toImportEntryDtoList(List<ImportEntry> importEntries) {
-        if (importEntries == null) return null;
-        return importEntries.stream()
-            .map(this::toImportEntryDto)
+    public List<MaterialImportEntryDto> toMaterialImportEntryDtoList(List<MaterialImportEntry> materialImportEntries) {
+        if (materialImportEntries == null) return null;
+        return materialImportEntries.stream()
+            .map(this::toMaterialImportEntryDto)
             .collect(Collectors.toList());
     }
 }

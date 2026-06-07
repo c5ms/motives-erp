@@ -9,7 +9,7 @@
         </div>
       </template>
       <template #stats>
-        <hero-stat label="状态">{{ SysDictionary.ImportOrderStatus.findLabel(detail.data?.status) }}</hero-stat>
+        <hero-stat label="状态">{{ SysDictionary.MaterialImportOrderStatus.findLabel(detail.data?.status) }}</hero-stat>
         <hero-stat label="总金额">{{ detail.data?.totalAmount ?? 0 }} USD</hero-stat>
       </template>
     </hero-header>
@@ -37,7 +37,7 @@
               <app-dict-render :dictionary="SysDictionary.GoodType" :value="detail.data?.goodType" text />
             </el-form-item>
             <el-form-item label="状态">
-              <app-dict-render :dictionary="SysDictionary.ImportOrderStatus" :value="detail.data?.status" text />
+              <app-dict-render :dictionary="SysDictionary.MaterialImportOrderStatus" :value="detail.data?.status" text />
             </el-form-item>
           </div>
           <div class="grid grid-cols-4">
@@ -63,8 +63,8 @@ import HeroStat from '@/application/view/common/HeroStat.vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
-import importOrderApi from '@/application/api/importOrderApi.ts';
-import type { ImportOrderDto, MaterialImportDto, MaterialBondedDto } from '@/application/model/dto/ImportOrderDto';
+import materialImportOrderApi from '@/application/api/materialImportOrderApi.ts';
+import type { MaterialImportOrderDto, MaterialImportDto, MaterialBondedDto } from '@/application/model/dto/MaterialImportOrderDto';
 import useDataDetail from '@/framework/util/useDataDetail.ts';
 import notifier from '@/framework/util/Notifier.ts';
 import AppPage from '@/framework/layout/AppPage.vue';
@@ -74,7 +74,7 @@ import MaterialImportItems from '@/application/view/domain/shipment/MaterialImpo
 const props = defineProps<{ id: number }>();
 const emits = defineEmits<{ (e: 'deleted'): void; (e: 'back'): void }>();
 
-const detail = useDataDetail<ImportOrderDto>();
+const detail = useDataDetail<MaterialImportOrderDto>();
 const isDeleting = ref(false);
 const isCompleting = ref(false);
 const isRevoking = ref(false);
@@ -89,7 +89,7 @@ async function load() {
   if (!props.id) return;
   try {
     detail.startLoading();
-    const data = await importOrderApi.getById(props.id);
+    const data = await materialImportOrderApi.getById(props.id);
     detail.load(data);
   } finally {
     detail.finishLoading();
@@ -105,7 +105,7 @@ async function handleDelete() {
   try {
     await notifier.messageConfirm('确认删除该进口单？删除后不可恢复。');
     isDeleting.value = true;
-    await importOrderApi.delete(props.id);
+    await materialImportOrderApi.delete(props.id);
     notifier.messageSuccess('已删除');
     emits('deleted');
   } catch (e) {
@@ -120,7 +120,7 @@ async function handleComplete() {
   try {
     await notifier.messageConfirm('确认完成该进口单？完成后将不可编辑。');
     isCompleting.value = true;
-    const saved = await importOrderApi.complete(props.id);
+    const saved = await materialImportOrderApi.complete(props.id);
     detail.merge(saved);
     notifier.messageSuccess('已完成');
   } catch (e) {
@@ -135,7 +135,7 @@ async function handleRevoke() {
   try {
     await notifier.messageConfirm('确认撤销该进口单？撤销后将回退到待处理状态。');
     isRevoking.value = true;
-    const saved = await importOrderApi.revoke(props.id);
+    const saved = await materialImportOrderApi.revoke(props.id);
     detail.merge(saved);
     notifier.messageSuccess('已撤销');
   } catch (e) {
@@ -150,7 +150,7 @@ async function handleSubmit() {
   try {
     await notifier.messageConfirm('确认提交该进口单？');
     isSubmitting.value = true;
-    const saved = await importOrderApi.submit(props.id);
+    const saved = await materialImportOrderApi.submit(props.id);
     detail.merge(saved);
     notifier.messageSuccess('已提交');
   } catch (e) {

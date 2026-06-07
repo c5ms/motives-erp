@@ -12,7 +12,7 @@ import com.motiveschina.erp.domain.purchase.order.PurchaseOrderEntry;
 import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
 import com.motiveschina.erp.domain.material.receive.MaterialReceiptDelivery;
-import com.motiveschina.erp.domain.shipment.imp.ImportOrderRepository;
+import com.motiveschina.erp.domain.shipment.imp.MaterialImportOrderRepository;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderRepository;
 import com.motiveschina.erp.framework.core.DomainRoot;
 import com.motiveschina.erp.framework.core.action.ActionManager;
@@ -29,7 +29,7 @@ public class MaterialReceiptConverter {
 
     private final ActionManager actionManager;
     private final ShipmentOrderRepository shipmentOrderRepository;
-    private final ImportOrderRepository importOrderRepository;
+    private final MaterialImportOrderRepository materialImportOrderRepository;
 
     public MaterialReceiptDto toDto(MaterialReceipt receipt) {
         if (receipt == null) return null;
@@ -62,7 +62,7 @@ public class MaterialReceiptConverter {
         }
         dto.setImportOrderId(receipt.getImportOrderId());
         if (receipt.getImportOrderId() != null) {
-            var importOrder = importOrderRepository.findById(receipt.getImportOrderId()).orElse(null);
+            var importOrder = materialImportOrderRepository.findById(receipt.getImportOrderId()).orElse(null);
             dto.setImportOrderNo(importOrder != null && importOrder.getNo() != null
                 ? importOrder.getNo().toString() : null);
         }

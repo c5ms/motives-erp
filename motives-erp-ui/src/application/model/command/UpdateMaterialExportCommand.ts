@@ -1,4 +1,4 @@
-export interface UpdateMaterialShipmentCommand {
+export interface UpdateMaterialExportCommand {
   id?: number;
   exportQuantity?: number;
   brand?: string;

@@ -7,7 +7,7 @@ import com.motiveschina.erp.application.manager.PriceCalculator;
 import com.motiveschina.erp.application.manager.ProfitManager;
 import com.motiveschina.erp.application.model.command.UpdateCustomsInfoCommand;
 import com.motiveschina.erp.application.model.command.UpdateMaterialCustomsCommand;
-import com.motiveschina.erp.application.model.command.UpdateMaterialShipmentCommand;
+import com.motiveschina.erp.application.model.command.UpdateMaterialExportCommand;
 import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.query.ExportOrderQuery;
 import com.motiveschina.erp.application.service.support.ExportGenerator;
@@ -48,7 +48,7 @@ public class ExportOrderService {
     private final ShipmentOrderRepository exportShipmentOrderRepository;
 
     private final BulkShipmentRepository bulkShipmentRepository;
-    private final MaterialShipmentRepository materialShipmentRepository;
+    private final MaterialExportRepository materialExportRepository;
     private final MaterialBatchRepository materialBatchRepository;
     private final MaterialReceiptRepository materialReceiptRepository;
     private final CompanyRepository companyRepository;
@@ -57,7 +57,7 @@ public class ExportOrderService {
     private final SasNptsEmlHeadRepository sasNptsEmlHeadRepository;
     private final ExportOrderConverter shipmentOrderConverter;
     private final BulkShipmentConverter bulkShipmentConverter;
-    private final MaterialShipmentConverter materialShipmentConverter;
+    private final MaterialExportConverter materialExportConverter;
     private final MaterialBatchConverter materialBatchConverter;
     private final MaterialConverter materialConverter;
 
@@ -132,11 +132,11 @@ public class ExportOrderService {
         }
         bulkShipmentRepository.saveAll(shipments);
 
-        var materialShipments = materialShipmentRepository.findByExportOrderId(orderId);
-        for (var shipment : materialShipments) {
+        var materialExports = materialExportRepository.findByExportOrderId(orderId);
+        for (var shipment : materialExports) {
             shipment.setExportOrderId(null);
         }
-        materialShipmentRepository.saveAll(materialShipments);
+        materialExportRepository.saveAll(materialExports);
 
         shipmentOrderRepository.delete(order);
     }
@@ -168,10 +168,10 @@ public class ExportOrderService {
 
         // 规则：添加出货单后，重新计算所有出货单的完整价格
         var allBulkShipments = bulkShipmentRepository.findByExportOrderId(orderId);
-        var allMaterialShipments = materialShipmentRepository.findByExportOrderId(orderId);
-        priceCalculator.recalculateAllPricesForExportOrder(order, allBulkShipments, allMaterialShipments);
+        var allMaterialExports = materialExportRepository.findByExportOrderId(orderId);
+        priceCalculator.recalculateAllPricesForExportOrder(order, allBulkShipments, allMaterialExports);
         bulkShipmentRepository.saveAll(allBulkShipments);
-        materialShipmentRepository.saveAll(allMaterialShipments);
+        materialExportRepository.saveAll(allMaterialExports);
 
         order.update(allBulkShipments);
         return shipmentOrderConverter.toDto(shipmentOrderRepository.save(order));
@@ -230,7 +230,7 @@ public class ExportOrderService {
         var bulkCompanyIds = bulkShipmentRepository.findByExportOrderId(orderId).stream()
             .map(this::resolveCompanyId)
             .filter(Objects::nonNull);
-        var materialCompanyIds = materialShipmentRepository.findByExportOrderId(orderId).stream()
+        var materialCompanyIds = materialExportRepository.findByExportOrderId(orderId).stream()
             .map(this::resolveCompanyId)
             .filter(Objects::nonNull);
         var distinct = Stream.concat(bulkCompanyIds, materialCompanyIds).distinct().toList();
@@ -248,7 +248,7 @@ public class ExportOrderService {
         return company != null ? company.getId() : null;
     }
 
-    private Long resolveCompanyId(MaterialShipment shipment) {
+    private Long resolveCompanyId(MaterialExport shipment) {
         if (shipment == null) return null;
         var purchaseOrder = shipment.getPurchaseOrder();
         var company = purchaseOrder != null ? purchaseOrder.getCompany() : null;
@@ -290,10 +290,10 @@ public class ExportOrderService {
     }
 
     @Transactional(readOnly = true)
-    public List<MaterialShipmentDto> listMaterials(Long orderId) {
-        return materialShipmentRepository.findByExportOrderId(orderId).stream()
+    public List<MaterialExportDto> listMaterials(Long orderId) {
+        return materialExportRepository.findByExportOrderId(orderId).stream()
             .filter(s -> !Boolean.TRUE.equals(s.getIsSupplierSelfDeclaration()))
-            .map(materialShipmentConverter::toDto)
+            .map(materialExportConverter::toDto)
             .toList();
     }
 
@@ -302,19 +302,19 @@ public class ExportOrderService {
         var order = shipmentOrderRepository.require(orderId);
         AssertionUtils.mustNotNull(order.getExportDate(), "出口日期为空，无法计算价格");
         var bulkShipments = bulkShipmentRepository.findByExportOrderId(orderId);
-        var materialShipments = materialShipmentRepository.findByExportOrderId(orderId);
-        priceCalculator.recalculateAllPricesForExportOrder(order, bulkShipments, materialShipments);
+        var materialExports = materialExportRepository.findByExportOrderId(orderId);
+        priceCalculator.recalculateAllPricesForExportOrder(order, bulkShipments, materialExports);
         bulkShipmentRepository.saveAll(bulkShipments);
-        materialShipmentRepository.saveAll(materialShipments);
+        materialExportRepository.saveAll(materialExports);
         return shipmentOrderConverter.toDto(order);
     }
 
     @Transactional(readOnly = true)
     public List<MaterialDto> listCustomsMaterials(Long exportOrderId) {
-        var materialShipments = materialShipmentRepository.findByExportOrderId(exportOrderId).stream()
+        var materialExports = materialExportRepository.findByExportOrderId(exportOrderId).stream()
             .filter(s -> !Boolean.TRUE.equals(s.getIsSupplierSelfDeclaration()))
             .toList();
-        var materialIds = materialShipments.stream()
+        var materialIds = materialExports.stream()
             .map(s -> s.getMaterial() != null ? s.getMaterial().getId() : null)
             .filter(Objects::nonNull)
             .distinct()
@@ -338,20 +338,20 @@ public class ExportOrderService {
             material.setCustomsAt(now);
             materialRepository.save(material);
 
-            var shipments = materialShipmentRepository.findByExportOrderIdAndMaterial_Id(exportOrderId, cmd.getMaterialId());
+            var shipments = materialExportRepository.findByExportOrderIdAndMaterial_Id(exportOrderId, cmd.getMaterialId());
             for (var shipment : shipments) {
                 shipment.setHsCode(cmd.getHsCode());
-                materialShipmentRepository.save(shipment);
+                materialExportRepository.save(shipment);
             }
         }
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public void updateMaterialShipments(Long exportOrderId, List<UpdateMaterialShipmentCommand> commands) {
+    public void updateMaterialExports(Long exportOrderId, List<UpdateMaterialExportCommand> commands) {
         shipmentOrderRepository.require(exportOrderId);
         for (var cmd : commands) {
             if (cmd.getId() == null) continue;
-            var shipment = materialShipmentRepository.findById(cmd.getId()).orElse(null);
+            var shipment = materialExportRepository.findById(cmd.getId()).orElse(null);
             if (shipment == null) continue;
             if (cmd.getItemNo() != null) {
                 shipment.setItemNo(cmd.getItemNo());
@@ -386,7 +386,7 @@ public class ExportOrderService {
             if (cmd.getIsSupplierSelfDeclaration() != null) {
                 shipment.setIsSupplierSelfDeclaration(cmd.getIsSupplierSelfDeclaration());
             }
-            materialShipmentRepository.save(shipment);
+            materialExportRepository.save(shipment);
         }
     }
 
@@ -414,9 +414,9 @@ public class ExportOrderService {
             }
         }
 
-        if (command.getMaterialShipments() != null && !command.getMaterialShipments().isEmpty()) {
-            for (var info : command.getMaterialShipments()) {
-                var shipment = materialShipmentRepository.findById(info.getId()).orElse(null);
+        if (command.getMaterialExports() != null && !command.getMaterialExports().isEmpty()) {
+            for (var info : command.getMaterialExports()) {
+                var shipment = materialExportRepository.findById(info.getId()).orElse(null);
                 if (shipment == null) continue;
                 shipment.setItemNo(info.getItemNo());
                 if (info.getEmlHeadId() != null) {
@@ -428,7 +428,7 @@ public class ExportOrderService {
                 shipment.setSplitLabel(info.getSplitLabel());
                 shipment.setBrand(info.getBrand());
                 shipment.setInlandOrigin(info.getInlandOrigin());
-                materialShipmentRepository.save(shipment);
+                materialExportRepository.save(shipment);
             }
         }
     }
@@ -443,14 +443,27 @@ public class ExportOrderService {
             ledgerManager.createIntercompanyLedgerForExportOrder(order);
         }
 
-        // 2. 生成利润账
+        // 2. 校验复出口物料已分配手册项号
+        if (order.getMaterialExportOrder() != null) {
+            var materialExports = materialExportRepository.findByExportOrderId(orderId);
+            for (var me : materialExports) {
+                if (me.getMaterialImport() != null) {
+                    AssertionUtils.must(me.getEmlHead() != null && me.getEmlItemNo() != null,
+                        "复出口物料" + me.getMaterial().getCode() + "未分配手册项号");
+                }
+            }
+        }
+
+        // 3. 生成利润账
         profitManager.generateProfitLedgers(order);
 
         order.complete();
         shipmentOrderRepository.save(order);
 
-        // 3. 手册核扣（幂等重算：完成后再 SUM，此时本单已是 COMPLETED）
-        var handbooks = bulkShipmentRepository.findDistinctEmlHeadsByExportOrderId(orderId);
+        // 4. 手册核扣（幂等重算：完成后再 SUM，此时本单已是 COMPLETED）
+        var handbooks = new java.util.ArrayList<com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlHead>();
+        handbooks.addAll(bulkShipmentRepository.findDistinctEmlHeadsByExportOrderId(orderId));
+        handbooks.addAll(materialExportRepository.findDistinctEmlHeadsByExportOrderId(orderId));
         for (var handbook : handbooks) {
             customsManager.recalculateHandbookUsage(handbook);
             sasNptsEmlHeadRepository.save(handbook);
@@ -483,7 +496,9 @@ public class ExportOrderService {
         shipmentOrderRepository.save(order);
 
         // 3. 手册核扣（幂等重算：撤销后再 SUM，本单不再满足 COMPLETED）
-        var handbooks = bulkShipmentRepository.findDistinctEmlHeadsByExportOrderId(orderId);
+        var handbooks = new java.util.ArrayList<com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlHead>();
+        handbooks.addAll(bulkShipmentRepository.findDistinctEmlHeadsByExportOrderId(orderId));
+        handbooks.addAll(materialExportRepository.findDistinctEmlHeadsByExportOrderId(orderId));
         for (var handbook : handbooks) {
             customsManager.recalculateHandbookUsage(handbook);
             sasNptsEmlHeadRepository.save(handbook);

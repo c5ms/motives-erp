@@ -10,7 +10,7 @@ import com.motiveschina.erp.domain.financial.otherfee.OtherFeeSettlementFeeStatu
 import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlement;
 import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlementStatus;
 import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
-import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
+import com.motiveschina.erp.domain.shipment.exp.MaterialExport;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.BusinessMode;
 import com.motiveschina.erp.domain.core.model.BuyerType;
@@ -39,7 +39,7 @@ public class LedgerManager {
     private final MaterialInboundLedgerRepository ledgerRepository;
     private final MaterialIntercompanyLedgerRepository intercompanyLedgerRepository;
     private final ExportOrderRepository shipmentOrderRepository;
-    private final MaterialShipmentRepository materialShipmentRepository;
+    private final MaterialExportRepository materialExportRepository;
     private final OtherFeeRepository otherFeeRepository;
 
     /**
@@ -83,12 +83,12 @@ public class LedgerManager {
                 var inAmount = NumberUtil.mul(item.getSettledQty(), unitPriceExcludingTax);
                 inboundLedger.ledgerIn(MaterialInboundBizType.SETTLEMENT, item.getSettledQty(), inAmount, settlement.getSettlementDate(), item);
 
-                var shipments = materialShipmentRepository.findByMaterialBatch_Id(item.getId());
+                var shipments = materialExportRepository.findByMaterialBatch_Id(item.getId());
                 for (var shipment : shipments) {
                     var alreadyLedgerOut = inboundLedger.getTransactions().stream()
                         .filter(tx -> tx.getBizType() == MaterialInboundBizType.INTERNAL_TRANSFER)
                         .filter(tx -> tx.getDirection() == MaterialLedgerDirection.OUT)
-                        .anyMatch(tx -> Objects.equals(tx.getMaterialShipmentId(), shipment.getId()));
+                        .anyMatch(tx -> Objects.equals(tx.getMaterialExportId(), shipment.getId()));
 
                     // 规则：出口单已提交才进行成本台账出账转移
                     if (!alreadyLedgerOut && isExportOrderSubmitted(shipment.getExportOrderId())) {
@@ -141,7 +141,7 @@ public class LedgerManager {
      * 规则：业务模式=国内采购出口 & 关务受理状态=生效 & 结算状态=生效 & 台账不存在
      * </p>
      */
-    private boolean canCreateIntercompanyLedger(MaterialShipment shipment) {
+    private boolean canCreateIntercompanyLedger(MaterialExport shipment) {
         if (shipment == null || shipment.getExportOrderId() == null) return false;
 
         // 规则：业务模式=国外生产物料出口（唯一产生内部交易的场景）
@@ -155,7 +155,7 @@ public class LedgerManager {
         if (receiptItem.getPurchaseSettlement().getStatus() != PurchaseSettlementStatus.EFFECTIVE) return false;
 
         // 规则：台账不存在
-        var existingLedger = intercompanyLedgerRepository.findByMaterialShipmentId(shipment.getId());
+        var existingLedger = intercompanyLedgerRepository.findByMaterialExportId(shipment.getId());
         return existingLedger.isEmpty();
     }
 
@@ -175,7 +175,7 @@ public class LedgerManager {
         AssertionUtils.must(exportOrder.getGoodType() == GoodType.MATERIAL, "货物类型必须为物料");
         AssertionUtils.must(exportOrder.getBusinessMode() == BusinessMode.MATERIAL_EXPORT_FOR_PRODUCTION, "业务模式必须为国外生产物料出口");
 
-        var shipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId());
+        var shipments = materialExportRepository.findByExportOrderId(exportOrder.getId());
         if (CollUtil.isEmpty(shipments)) {
             return;
         }
@@ -211,7 +211,7 @@ public class LedgerManager {
      * 规则：结算状态=生效 & 台账不存在
      * </p>
      */
-    private boolean canCreateIntercompanyLedgerForExportOrder(MaterialShipment shipment) {
+    private boolean canCreateIntercompanyLedgerForExportOrder(MaterialExport shipment) {
         if (shipment == null) return false;
 
         // 规则：结算状态=生效（有结算单且状态为生效）
@@ -220,7 +220,7 @@ public class LedgerManager {
         if (receiptItem.getPurchaseSettlement().getStatus() != PurchaseSettlementStatus.EFFECTIVE) return false;
 
         // 规则：台账不存在
-        var existingLedger = intercompanyLedgerRepository.findByMaterialShipmentId(shipment.getId());
+        var existingLedger = intercompanyLedgerRepository.findByMaterialExportId(shipment.getId());
         return existingLedger.isEmpty();
     }
 
@@ -236,7 +236,7 @@ public class LedgerManager {
      * 公式：加价金额（美元）= 出口金额 - 成本金额
      * </p>
      */
-    private void buildIntercompanyLedgerForExportOrder(MaterialShipment shipment, ExportOrder exportOrder, LocalDate businessDate) {
+    private void buildIntercompanyLedgerForExportOrder(MaterialExport shipment, ExportOrder exportOrder, LocalDate businessDate) {
         var ledger = new MaterialIntercompanyLedger();
         ledger.setSeller(exportOrder.getSeller());
         // 规则：只有 buyerType=COMPANY 时设置 ledger.setBuyer()
@@ -250,7 +250,7 @@ public class LedgerManager {
         ledger.setPurchaseOrder(shipment.getPurchaseOrder());
         ledger.setMaterialBatch(shipment.getMaterialBatch());
         ledger.setExportOrderId(exportOrder.getId());
-        ledger.setMaterialShipmentId(shipment.getId());
+        ledger.setMaterialExportId(shipment.getId());
 
         var receiptItem = shipment.getMaterialBatch();
         if (receiptItem != null) {
@@ -298,11 +298,11 @@ public class LedgerManager {
                 var inboundLedger = inboundLedgerOpt.get();
 
                 // 步骤1：撤销所有关联的出账记录（还原余额）
-                var shipments = materialShipmentRepository.findByMaterialBatch_Id(item.getId());
+                var shipments = materialExportRepository.findByMaterialBatch_Id(item.getId());
                 for (var shipment : shipments) {
                     inboundLedger.cancelInternalTransferOut(shipment.getId());
 
-                    intercompanyLedgerRepository.findByMaterialShipmentId(shipment.getId()).ifPresent(intercompanyLedger -> {
+                    intercompanyLedgerRepository.findByMaterialExportId(shipment.getId()).ifPresent(intercompanyLedger -> {
                         AssertionUtils.must(NumberUtil.isLessOrEqual(NumberUtil.nullToZero(intercompanyLedger.getOutQty()), BigDecimal.ZERO), "跨公司台账已有出账记录，无法撤销");
                         intercompanyLedgerRepository.delete(intercompanyLedger);
                     });
@@ -328,14 +328,14 @@ public class LedgerManager {
     public void deleteIntercompanyLedgerForExportOrder(ExportOrder exportOrder) {
         AssertionUtils.mustNotNull(exportOrder, "出口单不能为空");
 
-        var shipments = materialShipmentRepository.findByExportOrderId(exportOrder.getId());
+        var shipments = materialExportRepository.findByExportOrderId(exportOrder.getId());
         if (CollUtil.isEmpty(shipments)) {
             return;
         }
 
         for (var shipment : shipments) {
             // 步骤1：删除 MaterialIntercompanyLedger（如果存在）
-            var ledgerOpt = intercompanyLedgerRepository.findByMaterialShipmentId(shipment.getId());
+            var ledgerOpt = intercompanyLedgerRepository.findByMaterialExportId(shipment.getId());
             if (ledgerOpt.isPresent()) {
                 var intercompanyLedger = ledgerOpt.get();
                 AssertionUtils.must(NumberUtil.isLessOrEqual(NumberUtil.nullToZero(intercompanyLedger.getOutQty()), BigDecimal.ZERO),

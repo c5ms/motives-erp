@@ -1,11 +1,11 @@
 package com.motiveschina.erp.application.converter;
 
-import com.motiveschina.erp.application.model.dto.MaterialShipmentDto;
+import com.motiveschina.erp.application.model.dto.MaterialExportDto;
 import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderEntry;
 import com.motiveschina.erp.domain.material.receive.MaterialBatch;
-import com.motiveschina.erp.domain.shipment.exp.MaterialShipment;
+import com.motiveschina.erp.domain.shipment.exp.MaterialExport;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
 import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderRepository;
@@ -17,12 +17,12 @@ import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
-public class MaterialShipmentConverter {
+public class MaterialExportConverter {
 
     private final ModelMapper modelMapper;
     private final ShipmentOrderRepository shipmentOrderRepository;
 
-    public MaterialShipmentDto toDto(MaterialShipment shipment) {
+    public MaterialExportDto toDto(MaterialExport shipment) {
         if (shipment == null) return null;
         var receiptItem = shipment.getMaterialBatch();
         var contract = Optional.ofNullable(shipment.getPurchaseOrder())
@@ -30,7 +30,7 @@ public class MaterialShipmentConverter {
                 .map(MaterialBatch::getPurchaseOrderEntry)
                 .map(PurchaseOrderEntry::getPurchaseOrder))
             .orElse(null);
-        var dto = modelMapper.map(shipment, MaterialShipmentDto.class)
+        var dto = modelMapper.map(shipment, MaterialExportDto.class)
             .setPurchaseScheduleId(shipment.getPurchaseScheduleId())
             .setMaterialBatchId(receiptItem != null ? receiptItem.getId() : null)
             .setMaterialBatch(Optional.ofNullable(receiptItem).map(d -> {

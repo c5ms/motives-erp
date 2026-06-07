@@ -102,7 +102,7 @@ public class MaterialImportDto {
     @Schema(description = "是否入库", accessMode = Schema.AccessMode.READ_ONLY)
     private Boolean isStocked;
 
-    @Schema(description = "已复出口数量（= SUM 关联的 MaterialShipment.exportQuantity）", accessMode = Schema.AccessMode.READ_ONLY)
+    @Schema(description = "已复出口数量（= SUM 关联的 MaterialExport.exportQuantity）", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal reExportedQty;
 
     @Schema(description = "可复出口数量（= importQty - reExportedQty）", accessMode = Schema.AccessMode.READ_ONLY)

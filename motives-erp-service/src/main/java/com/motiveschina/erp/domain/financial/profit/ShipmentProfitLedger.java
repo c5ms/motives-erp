@@ -120,9 +120,9 @@ public class ShipmentProfitLedger extends AbstractDomainRoot {
     @Column(name = "source_cost_id")
     private Long sourceCostId;
 
-    // 物料利润账关联 MaterialShipment 用于撤销时逆向追溯
+    // 物料利润账关联 MaterialExport 用于撤销时逆向追溯
     @Column(name = "material_export_id")
-    private Long materialShipmentId;
+    private Long materialExportId;
 
     // ====== 来源判断方法 ======
     // 收入（美元）

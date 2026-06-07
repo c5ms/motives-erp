@@ -6,7 +6,7 @@ import com.motiveschina.erp.framework.core.DomainEnum;
  * 进口单状态
  * 定位：领域层核心枚举
  */
-public enum ImportOrderStatus implements DomainEnum {
+public enum MaterialImportOrderStatus implements DomainEnum {
     DRAFT,
     SUBMITTED,
     COMPLETED;

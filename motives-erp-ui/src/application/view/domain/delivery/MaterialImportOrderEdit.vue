@@ -3,13 +3,13 @@
     <hero-header :title="detail.data?.no">
       <template #meta>
         <div class="space-x-1">
-          <span>{{ SysDictionary.ImportOrderStatus.findLabel(detail.data?.status) }}</span>
+          <span>{{ SysDictionary.MaterialImportOrderStatus.findLabel(detail.data?.status) }}</span>
           <span>·</span>
           <span>{{ detail.data?.companyVo?.shortName ?? '-' }}</span>
         </div>
       </template>
       <template #stats>
-        <hero-stat label="状态">{{ SysDictionary.ImportOrderStatus.findLabel(detail.data?.status) }}</hero-stat>
+        <hero-stat label="状态">{{ SysDictionary.MaterialImportOrderStatus.findLabel(detail.data?.status) }}</hero-stat>
         <hero-stat label="总进口数量">{{ utils.formatter.number(detail.data?.totalImportQty, { digits: 2 }) ?? '0' }}</hero-stat>
         <hero-stat label="总金额">{{ utils.formatter.money(detail.data?.totalAmount, { currency: 'USD' }) ?? '-' }}</hero-stat>
       </template>
@@ -48,7 +48,7 @@
               <div v-if="detail.isEditing" class="text-xs text-gray-500 mt-1">往来账户不可修改</div>
             </el-form-item>
             <el-form-item label="状态">
-              <app-dict-render :dictionary="SysDictionary.ImportOrderStatus" :value="detail.data?.status" text />
+              <app-dict-render :dictionary="SysDictionary.MaterialImportOrderStatus" :value="detail.data?.status" text />
             </el-form-item>
           </div>
           <div class="grid grid-cols-4">
@@ -177,8 +177,8 @@ import HeroStat from '@/application/view/common/HeroStat.vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
-import importOrderApi from '@/application/api/importOrderApi.ts';
-import type { ImportOrderDto } from '@/application/model/dto/ImportOrderDto';
+import materialImportOrderApi from '@/application/api/materialImportOrderApi.ts';
+import type { MaterialImportOrderDto } from '@/application/model/dto/MaterialImportOrderDto';
 import useDataDetail from '@/framework/util/useDataDetail.ts';
 import notifier from '@/framework/util/Notifier.ts';
 import MaterialImportItems from '@/application/view/domain/shipment/MaterialImportItems.vue';
@@ -190,7 +190,7 @@ const props = defineProps<{ id: number }>();
 const emits = defineEmits<{ (e: 'deleted'): void }>();
 
 const formRef = useTemplateRef<FormInstance>('formRef');
-const detail = useDataDetail<ImportOrderDto>();
+const detail = useDataDetail<MaterialImportOrderDto>();
 const isDeleting = ref(false);
 const isSubmitting = ref(false);
 const isCompleting = ref(false);
@@ -213,7 +213,7 @@ async function load() {
   if (!props.id) return;
   try {
     detail.startLoading();
-    const data = await importOrderApi.getById(props.id);
+    const data = await materialImportOrderApi.getById(props.id);
     detail.load(data);
   } finally {
     detail.finishLoading();
@@ -224,7 +224,7 @@ async function handleSave() {
   await formRef.value?.validate();
   try {
     detail.startWriting();
-    const saved = await importOrderApi.update(detail.data!.id!, detail.data!);
+    const saved = await materialImportOrderApi.update(detail.data!.id!, detail.data!);
     detail.merge(saved);
     detail.endEdit();
     notifier.messageSuccess('已保存');
@@ -242,7 +242,7 @@ async function handleDelete() {
   try {
     await notifier.messageConfirm('确认删除该进口单？删除后不可恢复。');
     isDeleting.value = true;
-    await importOrderApi.delete(props.id);
+    await materialImportOrderApi.delete(props.id);
     notifier.messageSuccess('已删除');
     emits('deleted');
   } catch (e) {
@@ -257,7 +257,7 @@ async function handleSubmit() {
   try {
     await notifier.messageConfirm('确认提交该进口单？提交后将移交给船务分配手册。');
     isSubmitting.value = true;
-    const saved = await importOrderApi.submit(props.id);
+    const saved = await materialImportOrderApi.submit(props.id);
     detail.merge(saved);
     notifier.messageSuccess('已提交');
   } catch (e) {
@@ -272,7 +272,7 @@ async function handleComplete() {
   try {
     await notifier.messageConfirm('确认完成该进口单？完成后将锁定数据。');
     isCompleting.value = true;
-    const saved = await importOrderApi.complete(props.id);
+    const saved = await materialImportOrderApi.complete(props.id);
     detail.merge(saved);
     notifier.messageSuccess('已完成');
   } catch (e) {
@@ -287,7 +287,7 @@ async function handleRevoke() {
   try {
     await notifier.messageConfirm('确认撤销该进口单？撤销后将回退到草稿状态。');
     isRevoking.value = true;
-    const saved = await importOrderApi.revoke(props.id);
+    const saved = await materialImportOrderApi.revoke(props.id);
     detail.merge(saved);
     notifier.messageSuccess('已撤销');
   } catch (e) {
@@ -302,7 +302,7 @@ async function handleGenerateReceipts() {
   try {
     await notifier.messageConfirm('确定从当前进口单生成物料收料单？');
     isGeneratingReceipts.value = true;
-    const result = await importOrderApi.generateReceipts(props.id);
+    const result = await materialImportOrderApi.generateReceipts(props.id);
     notifier.messageSuccess(`已生成 ${result.length} 张收料单`);
   } catch (e) {
     notifier.messageError((e as Error)?.message || '生成失败');
@@ -321,7 +321,7 @@ async function handleSaveAdjustAmount() {
   if (!currentAdjustEntry.value || !props.id) return;
   try {
     isAdjustingAmount.value = true;
-    const saved = await importOrderApi.updateImportEntryAmount(props.id, currentAdjustEntry.value.id, adjustAmount.value);
+    const saved = await materialImportOrderApi.updateImportEntryAmount(props.id, currentAdjustEntry.value.id, adjustAmount.value);
     load();
     adjustDialogVisible.value = false;
     notifier.messageSuccess('申报总价已调整');

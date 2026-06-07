@@ -60,7 +60,7 @@ public class ExportInvoiceItem {
     private String domesticSource;
 
     // 关联物料出运ID / Material Shipment ID
-    private Long materialShipmentId;
+    private Long materialExportId;
 
     // 关联成衣出运ID / Bulk Shipment ID
     private Long bulkShipmentId;
