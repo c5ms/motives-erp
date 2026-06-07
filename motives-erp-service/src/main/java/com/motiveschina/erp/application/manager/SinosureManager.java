@@ -1,13 +1,12 @@
 package com.motiveschina.erp.application.manager;
 
-import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
-import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
+import com.motiveschina.erp.domain.shipment.bulk.BulkShipment;
+import com.motiveschina.erp.domain.shipment.bulk.BulkShipmentRepository;
 import com.motiveschina.erp.domain.shipment.sinosure.Sinosure;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
-import java.util.Objects;
 
 /**
  * 出口险管理器

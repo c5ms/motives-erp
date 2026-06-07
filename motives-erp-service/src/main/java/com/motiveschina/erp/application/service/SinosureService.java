@@ -14,7 +14,7 @@ import com.motiveschina.erp.application.model.dto.SinosureBulkShipmentDto;
 import com.motiveschina.erp.application.model.query.SinosureQuery;
 import com.motiveschina.erp.application.model.vo.SinosureBulkShipmentExportVo;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
-import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
+import com.motiveschina.erp.domain.shipment.bulk.BulkShipmentRepository;
 import com.motiveschina.erp.domain.shipment.sinosure.Sinosure;
 import com.motiveschina.erp.domain.shipment.sinosure.SinosureRepository;
 import com.motiveschina.erp.domain.shipment.sinosure.SinosureStatus;

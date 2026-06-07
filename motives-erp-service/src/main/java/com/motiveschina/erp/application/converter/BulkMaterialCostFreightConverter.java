@@ -2,9 +2,9 @@ package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.BulkMaterialCostFreightDto;
 import com.motiveschina.erp.domain.bulk.cost.BulkFreightCost;
-import com.motiveschina.erp.domain.shipment.exp.MaterialExport;
-import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
-import com.motiveschina.erp.domain.shipment.exp.ExportOrder;
+import com.motiveschina.erp.domain.shipment.material.MaterialExport;
+import com.motiveschina.erp.domain.shipment.brokerage.ExportOrderRepository;
+import com.motiveschina.erp.domain.shipment.brokerage.ExportOrder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

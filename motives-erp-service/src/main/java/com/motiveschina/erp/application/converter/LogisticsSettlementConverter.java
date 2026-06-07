@@ -8,7 +8,7 @@ import com.motiveschina.erp.application.model.dto.LogisticsSettlementFeeDto;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.BulkShipmentOrderVo;
 import com.motiveschina.erp.application.model.vo.ForwarderVo;
-import com.motiveschina.erp.domain.shipment.logistics.BulkShipmentOrder;
+import com.motiveschina.erp.domain.shipment.bulk.BulkShipmentOrder;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.financial.settlement.LogisticsSettlement;
 import com.motiveschina.erp.domain.financial.settlement.LogisticsSettlementFee;

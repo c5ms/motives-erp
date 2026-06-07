@@ -1,8 +1,8 @@
 package com.motiveschina.erp.application.actions;
 
 import com.motiveschina.erp.domain.core.model.ExportProgress;
-import com.motiveschina.erp.domain.shipment.logistics.BulkShipmentOrder;
-import com.motiveschina.erp.domain.shipment.logistics.BulkShipmentOrderStatus;
+import com.motiveschina.erp.domain.shipment.bulk.BulkShipmentOrder;
+import com.motiveschina.erp.domain.shipment.bulk.BulkShipmentOrderStatus;
 import com.motiveschina.erp.framework.core.action.AbstractActionChecker;
 import com.motiveschina.erp.framework.core.action.Action;
 import com.motiveschina.erp.framework.core.action.Allow;

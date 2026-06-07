@@ -1,6 +1,6 @@
 package com.motiveschina.erp.domain.financial.cost;
 
-import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
+import com.motiveschina.erp.domain.shipment.bulk.BulkShipment;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.*;
 import com.motiveschina.erp.domain.sys.company.Company;
@@ -212,7 +212,7 @@ public class ShipmentCostLedger extends AbstractDomainRoot {
             // 公式：不含税金额 = 含税金额 - 税额（Money封装）
             // 公式：USD金额 = 不含税金额 / 汇率（Money封装）
             this.taxAmount = amount.calculateTax(taxRate).getAmount();
-            
+
             // 规则：人民币成本账，amount字段保存不含税金额（原币）
             if (Money.isRmb(amount.getCurrency())) {
                 var amountWithoutTax = amount.calculateAmountWithoutTax(taxRate);

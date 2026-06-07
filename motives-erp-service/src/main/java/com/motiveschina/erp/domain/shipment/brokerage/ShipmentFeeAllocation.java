@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.shipment.commission;
+package com.motiveschina.erp.domain.shipment.brokerage;
 
 import com.motiveschina.erp.domain.bulk.cost.BulkCost;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;

@@ -12,9 +12,9 @@ import com.motiveschina.erp.application.model.dto.SasNptsEmlImportResult;
 import com.motiveschina.erp.application.model.dto.SysFileDto;
 import com.motiveschina.erp.application.model.query.SasNptsEmlQuery;
 import com.motiveschina.erp.application.service.support.SasNptsEmlImportSupport;
-import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
+import com.motiveschina.erp.domain.shipment.bulk.BulkShipmentRepository;
 import com.motiveschina.erp.domain.production.schedule.ProductionScheduleRepository;
-import com.motiveschina.erp.domain.shipment.singwindow.*;
+import com.motiveschina.erp.domain.shipment.singlewindow.*;
 import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.framework.core.BusinessException;
@@ -230,16 +230,16 @@ public class SasNptsEmlService {
     @Transactional(readOnly = true)
     public List<AvailableEmlImgDto> listAvailableImgs(String searchText) {
         List<SasNptsEmlImg> imgs;
-        
+
         if (StringUtils.isNotBlank(searchText)) {
             imgs = sasNptsEmlImgRepository.searchByHeadStatusAndText(
-                SasNptsEmlHeadStatus.EFFECTIVE, 
+                SasNptsEmlHeadStatus.EFFECTIVE,
                 searchText.trim()
             );
         } else {
             imgs = sasNptsEmlImgRepository.findByHeadStatus(SasNptsEmlHeadStatus.EFFECTIVE);
         }
-        
+
         return imgs.stream()
             .map(img -> {
                 var dto = new AvailableEmlImgDto();

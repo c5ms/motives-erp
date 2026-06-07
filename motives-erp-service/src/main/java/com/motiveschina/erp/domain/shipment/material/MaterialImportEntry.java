@@ -1,7 +1,7 @@
 package com.motiveschina.erp.domain.shipment.material;
 
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
-import com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlImg;
+import com.motiveschina.erp.domain.shipment.singlewindow.SasNptsEmlImg;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;

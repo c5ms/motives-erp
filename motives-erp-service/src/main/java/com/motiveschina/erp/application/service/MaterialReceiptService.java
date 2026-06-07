@@ -7,7 +7,6 @@ import com.motiveschina.erp.application.converter.MaterialRequestConverter;
 import com.motiveschina.erp.application.common.SystemConstants;
 import com.motiveschina.erp.application.infra.FileManager;
 import com.motiveschina.erp.application.infra.ServiceUtils;
-import com.motiveschina.erp.application.manager.ProductionManager;
 import com.motiveschina.erp.application.manager.MaterialCalculator;
 import com.motiveschina.erp.application.manager.PurchaseManager;
 import com.motiveschina.erp.application.manager.StockManager;
@@ -20,7 +19,7 @@ import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.*;
 import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlementFeeRepository;
 import com.motiveschina.erp.domain.material.receive.*;
-import com.motiveschina.erp.domain.shipment.exp.MaterialExportRepository;
+import com.motiveschina.erp.domain.shipment.material.MaterialExportRepository;
 import com.motiveschina.erp.domain.material.request.MaterialRequestRepository;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderEntryRepository;
@@ -146,7 +145,7 @@ public class MaterialReceiptService {
         AssertionUtils.must(receipt.getSettlementProgress() == SettlementProgress.PENDING, "收料单已结算，不可删除");
 
         // 规则：从出运单创建的收料单禁止删除
-        AssertionUtils.mustNull(receipt.getBulkShipmentOrderId(), 
+        AssertionUtils.mustNull(receipt.getBulkShipmentOrderId(),
             "该收料单来源于出运单，不可删除。如需删除，请先撤销出运单完成状态。");
 
         if (receipt.getItems() != null && !receipt.getItems().isEmpty()) {
@@ -184,11 +183,11 @@ public class MaterialReceiptService {
         AssertionUtils.must(receipt.getMaterialCategory() != null, "收料单必须指定物料类别");
         AssertionUtils.must(receipt.getItems() != null && !receipt.getItems().isEmpty(), "收料单必须有明细");
         AssertionUtils.must(receipt.getItems().stream().allMatch(item -> item.getExpectedQty() != null && item.getExpectedQty().compareTo(BigDecimal.ZERO) > 0), "预计数量必须大于 0");
-        
+
         // 规则：提交前必须上传至少1个附件
         var attachments = fileManager.listByBiz(SystemConstants.FILE_CATEGORY_MATERIAL_RECEIPT, receipt.getId());
         AssertionUtils.must(!attachments.isEmpty(), "收料单必须上传附件才能提交");
-        
+
         for (var item : receipt.getItems()) {
             if (item.getPurchaseOrderEntry() != null && item.getPurchaseOrderEntry().isPrepareMaterial()) {
                 AssertionUtils.must(item.getReceiveFactory() != null, "备料物料必须指定收料工厂");
@@ -342,30 +341,30 @@ public class MaterialReceiptService {
     @Transactional(rollbackFor = Exception.class)
     public MaterialReceiptDto removeBatch(Long receiptId, Long batchId) {
         var receipt = materialReceiptRepository.require(receiptId);
-        
+
         // 1. 状态校验：只有草稿可删除
         AssertionUtils.must(receipt.getStatus() == MaterialReceiptStatus.DRAFT, "只有草稿状态可移除条目");
-        
+
         // 2. 结算校验：已结算不可删除
         AssertionUtils.must(receipt.getSettlementProgress() != SettlementProgress.COMPLETED, "收料单已结算，不可移除条目");
-        
+
         // 3. 查找批次
         var batch = receipt.findItem(batchId).orElseThrow(() -> new IllegalArgumentException("批次不存在"));
-        
+
         // 规则：从出运单创建的物料批次禁止删除
-        AssertionUtils.must(batch.getMaterialExport() == null, 
+        AssertionUtils.must(batch.getMaterialExport() == null,
             "该物料批次来源于出运单，不可删除。如需删除，请先撤销出运单完成状态。");
-        
+
         // 4. 清理费用分摊
         purchaseSettlementFeeRepository.deleteByMaterialBatch_Id(batchId);
-        
+
         // 5. 移除批次
         receipt.removeItem(batchId);
         var saved = materialReceiptRepository.save(receipt);
-        
+
         // 6. 刷新采购单收料汇总
         purchaseManager.refreshContractReceiptTotals(saved.getPurchaseOrder());
-        
+
         return materialReceiptConverter.toDto(saved);
     }
 

@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.shipment.commission;
+package com.motiveschina.erp.domain.shipment.brokerage;
 
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.framework.core.DomainRepository;

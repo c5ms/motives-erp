@@ -3,7 +3,7 @@ package com.motiveschina.erp.application.manager.support;
 import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.domain.bulk.cost.BulkFreightCost;
 import com.motiveschina.erp.domain.bulk.cost.BulkShipmentCost;
-import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
+import com.motiveschina.erp.domain.shipment.bulk.BulkShipment;
 import com.motiveschina.erp.domain.core.model.FeeType;
 import com.motiveschina.erp.domain.financial.cost.ShipmentCostLedger;
 import com.motiveschina.erp.domain.core.model.CostType;

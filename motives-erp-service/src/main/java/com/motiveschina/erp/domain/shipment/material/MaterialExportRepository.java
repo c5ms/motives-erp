@@ -36,10 +36,10 @@ public interface MaterialExportRepository extends DomainRepository<MaterialExpor
     List<MaterialExport> findByMaterialExportOrderId(Long materialExportOrderId);
 
     @Query("SELECT DISTINCT ms.emlHead FROM MaterialExport ms WHERE ms.materialExportOrderId = :orderId AND ms.emlHead IS NOT NULL")
-    List<com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlHead> findDistinctEmlHeadsByMaterialExportOrderId(@Param("orderId") Long orderId);
+    List<com.motiveschina.erp.domain.shipment.singlewindow.SasNptsEmlHead> findDistinctEmlHeadsByMaterialExportOrderId(@Param("orderId") Long orderId);
 
     @Query("SELECT DISTINCT ms.emlHead FROM MaterialExport ms WHERE ms.exportOrderId = :exportOrderId AND ms.emlHead IS NOT NULL")
-    List<com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlHead> findDistinctEmlHeadsByExportOrderId(@Param("exportOrderId") Long exportOrderId);
+    List<com.motiveschina.erp.domain.shipment.singlewindow.SasNptsEmlHead> findDistinctEmlHeadsByExportOrderId(@Param("exportOrderId") Long exportOrderId);
 
     /**
      * 查询已完成出口单中指向指定手册的料件复出运记录

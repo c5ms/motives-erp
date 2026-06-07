@@ -18,7 +18,7 @@ import com.motiveschina.erp.domain.sys.material.MaterialRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
 import com.motiveschina.erp.domain.sys.style.StyleRepository;
-import com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlHeadRepository;
+import com.motiveschina.erp.domain.shipment.singlewindow.SasNptsEmlHeadRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;

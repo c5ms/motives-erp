@@ -14,7 +14,7 @@ import com.motiveschina.erp.application.model.command.ProductionSettlementAlloca
 import com.motiveschina.erp.application.model.dto.ProductionSettlementFeeDto;
 import com.motiveschina.erp.application.model.query.ProductionSettlementQuery;
 import com.motiveschina.erp.application.infra.ServiceUtils;
-import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
+import com.motiveschina.erp.domain.shipment.bulk.BulkShipmentRepository;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFee;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeAllocationStatus;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeCostStatus;

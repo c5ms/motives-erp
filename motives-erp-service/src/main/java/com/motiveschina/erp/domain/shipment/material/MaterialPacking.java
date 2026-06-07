@@ -1,7 +1,7 @@
 package com.motiveschina.erp.domain.shipment.material;
 
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
-import com.motiveschina.erp.domain.shipment.commission.ShipmentBooking;
+import com.motiveschina.erp.domain.shipment.brokerage.ShipmentBooking;
 import com.motiveschina.erp.domain.sys.partner.Supplier;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;

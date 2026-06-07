@@ -2,7 +2,9 @@ package com.motiveschina.erp.application.manager;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.NumberUtil;
-import com.motiveschina.erp.domain.shipment.exp.*;
+import com.motiveschina.erp.domain.shipment.brokerage.ExportOrder;
+import com.motiveschina.erp.domain.shipment.brokerage.ExportOrderRepository;
+import com.motiveschina.erp.domain.shipment.brokerage.ExportOrderStatus;
 import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.financial.material.*;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeRepository;
@@ -10,10 +12,11 @@ import com.motiveschina.erp.domain.financial.otherfee.OtherFeeSettlementFeeStatu
 import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlement;
 import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlementStatus;
 import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
-import com.motiveschina.erp.domain.shipment.exp.MaterialExport;
+import com.motiveschina.erp.domain.shipment.material.MaterialExport;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.BusinessMode;
 import com.motiveschina.erp.domain.core.model.BuyerType;
+import com.motiveschina.erp.domain.shipment.material.MaterialExportRepository;
 import com.motiveschina.erp.framework.utils.AssertionUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;

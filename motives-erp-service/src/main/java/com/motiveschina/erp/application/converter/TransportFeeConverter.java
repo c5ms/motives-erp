@@ -1,9 +1,8 @@
 package com.motiveschina.erp.application.converter;
 
-import cn.hutool.core.bean.BeanUtil;
 import com.motiveschina.erp.application.model.dto.TransportFeeDto;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
-import com.motiveschina.erp.domain.shipment.logistics.TransportFee;
+import com.motiveschina.erp.domain.shipment.brokerage.TransportFee;
 import org.springframework.stereotype.Component;
 
 import java.util.List;

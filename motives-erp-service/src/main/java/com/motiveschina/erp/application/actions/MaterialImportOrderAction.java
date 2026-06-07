@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.actions;
 
-import com.motiveschina.erp.domain.shipment.imp.MaterialImportOrder;
-import com.motiveschina.erp.domain.shipment.imp.MaterialImportOrderStatus;
+import com.motiveschina.erp.domain.shipment.material.MaterialImportOrder;
+import com.motiveschina.erp.domain.shipment.material.MaterialImportOrderStatus;
 import com.motiveschina.erp.framework.core.action.AbstractActionChecker;
 import com.motiveschina.erp.framework.core.action.Action;
 import com.motiveschina.erp.framework.core.action.Allow;

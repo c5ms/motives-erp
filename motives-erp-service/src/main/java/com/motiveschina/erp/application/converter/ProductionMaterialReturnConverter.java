@@ -5,7 +5,7 @@ import com.motiveschina.erp.application.model.dto.MaterialConsumptionDto;
 import com.motiveschina.erp.application.model.dto.MaterialRequestDto;
 import com.motiveschina.erp.application.model.dto.ProductionMaterialReturnDto;
 import com.motiveschina.erp.application.model.vo.*;
-import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
+import com.motiveschina.erp.domain.shipment.bulk.BulkShipmentRepository;
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
 import com.motiveschina.erp.domain.production.material.MaterialConsumption;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;

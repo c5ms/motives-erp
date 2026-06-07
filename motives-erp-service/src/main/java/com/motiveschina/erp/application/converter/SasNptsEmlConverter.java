@@ -2,10 +2,10 @@ package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.*;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
-import com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlConsume;
-import com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlExg;
-import com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlHead;
-import com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlImg;
+import com.motiveschina.erp.domain.shipment.singlewindow.SasNptsEmlConsume;
+import com.motiveschina.erp.domain.shipment.singlewindow.SasNptsEmlExg;
+import com.motiveschina.erp.domain.shipment.singlewindow.SasNptsEmlHead;
+import com.motiveschina.erp.domain.shipment.singlewindow.SasNptsEmlImg;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
 

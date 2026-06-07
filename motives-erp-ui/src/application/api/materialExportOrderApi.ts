@@ -55,8 +55,10 @@ const materialExportOrderApi = {
   updateMaterialExports(command: UpdateMaterialExportCommand) {
     return client.post<MaterialExportDto>('materialExportOrder.updateMaterialExports', command);
   },
-  updateMaterialCustoms(materialExportId: number, emlHeadId: number, emlItemNo: number) {
-    return client.post<MaterialExportDto>(`materialExportOrder.updateMaterialCustoms?materialExportId=${materialExportId}&emlHeadId=${emlHeadId}&emlItemNo=${emlItemNo}`);
+  updateMaterialCustoms(materialExportId: number, emlHeadId: number, emlItemNo?: number) {
+    let url = `materialExportOrder.updateMaterialCustoms?materialExportId=${materialExportId}&emlHeadId=${emlHeadId}`;
+    if (emlItemNo != null) url += `&emlItemNo=${emlItemNo}`;
+    return client.post<MaterialExportDto>(url);
   },
   listAvailableImports() {
     return client.get<AvailableImportDto[]>('materialExportOrder.listAvailableImports');

@@ -5,7 +5,7 @@ import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.ContractAmount;
 import com.motiveschina.erp.domain.core.model.MaterialCheckProgress;
 import com.motiveschina.erp.domain.core.model.Region;
-import com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlHead;
+import com.motiveschina.erp.domain.shipment.singlewindow.SasNptsEmlHead;
 import com.motiveschina.erp.domain.production.report.ProductionReport;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;

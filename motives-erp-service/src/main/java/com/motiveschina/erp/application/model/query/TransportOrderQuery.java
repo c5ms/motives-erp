@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.query;
 
 import com.motiveschina.erp.domain.core.model.TransportMode;
-import com.motiveschina.erp.domain.shipment.logistics.TransportOrderStatus;
+import com.motiveschina.erp.domain.shipment.brokerage.TransportOrderStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

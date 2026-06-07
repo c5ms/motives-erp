@@ -3,7 +3,7 @@ package com.motiveschina.erp.application.model.query;
 import com.motiveschina.erp.domain.core.model.BuyerType;
 import com.motiveschina.erp.domain.core.model.ConsigneeType;
 import com.motiveschina.erp.domain.core.model.GoodType;
-import com.motiveschina.erp.domain.shipment.logistics.BulkShipmentOrderStatus;
+import com.motiveschina.erp.domain.shipment.bulk.BulkShipmentOrderStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

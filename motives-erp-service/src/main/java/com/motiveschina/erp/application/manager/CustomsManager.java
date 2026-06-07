@@ -2,12 +2,12 @@ package com.motiveschina.erp.application.manager;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.NumberUtil;
-import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
-import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
-import com.motiveschina.erp.domain.shipment.exp.MaterialExport;
-import com.motiveschina.erp.domain.shipment.exp.MaterialExportRepository;
-import com.motiveschina.erp.domain.shipment.imp.MaterialBondedRepository;
-import com.motiveschina.erp.domain.shipment.singwindow.*;
+import com.motiveschina.erp.domain.shipment.bulk.BulkShipment;
+import com.motiveschina.erp.domain.shipment.bulk.BulkShipmentRepository;
+import com.motiveschina.erp.domain.shipment.material.MaterialExport;
+import com.motiveschina.erp.domain.shipment.material.MaterialExportRepository;
+import com.motiveschina.erp.domain.shipment.material.MaterialBondedRepository;
+import com.motiveschina.erp.domain.shipment.singlewindow.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

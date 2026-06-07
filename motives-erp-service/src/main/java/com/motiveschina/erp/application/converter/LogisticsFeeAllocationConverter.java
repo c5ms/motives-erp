@@ -1,10 +1,10 @@
 package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.LogisticsFeeAllocationDto;
-import com.motiveschina.erp.domain.shipment.exp.MaterialExport;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentFee;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentFeeAllocation;
-import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
+import com.motiveschina.erp.domain.shipment.material.MaterialExport;
+import com.motiveschina.erp.domain.shipment.brokerage.ShipmentFee;
+import com.motiveschina.erp.domain.shipment.brokerage.ShipmentFeeAllocation;
+import com.motiveschina.erp.domain.shipment.bulk.BulkShipment;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

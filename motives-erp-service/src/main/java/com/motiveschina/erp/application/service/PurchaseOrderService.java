@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.service;
 
-import com.motiveschina.erp.domain.shipment.exp.MaterialExportRepository;
+import com.motiveschina.erp.domain.shipment.material.MaterialExportRepository;
 import com.motiveschina.erp.application.converter.MaterialRequestConverter;
 import com.motiveschina.erp.application.converter.PurchaseOrderConverter;
 import com.motiveschina.erp.application.converter.PurchaseOrderFeeConverter;

@@ -1,10 +1,9 @@
 package com.motiveschina.erp.application.actions;
 
-import com.motiveschina.erp.domain.core.model.BusinessMode;
 import com.motiveschina.erp.domain.core.model.ExportProgress;
-import com.motiveschina.erp.domain.shipment.logistics.MaterialExportBiz;
-import com.motiveschina.erp.domain.shipment.logistics.MaterialExportOrder;
-import com.motiveschina.erp.domain.shipment.logistics.MaterialExportOrderStatus;
+import com.motiveschina.erp.domain.shipment.material.MaterialExportBiz;
+import com.motiveschina.erp.domain.shipment.material.MaterialExportOrder;
+import com.motiveschina.erp.domain.shipment.material.MaterialExportOrderStatus;
 import com.motiveschina.erp.framework.core.action.AbstractActionChecker;
 import com.motiveschina.erp.framework.core.action.Action;
 import com.motiveschina.erp.framework.core.action.Allow;

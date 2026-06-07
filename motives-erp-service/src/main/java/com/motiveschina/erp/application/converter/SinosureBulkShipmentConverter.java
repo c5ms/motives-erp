@@ -2,9 +2,8 @@ package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.SinosureBulkShipmentDto;
 import com.motiveschina.erp.application.model.vo.SinosureBulkShipmentExportVo;
-import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentBooking;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentBookingRepository;
+import com.motiveschina.erp.domain.shipment.bulk.BulkShipment;
+import com.motiveschina.erp.domain.shipment.brokerage.ShipmentBookingRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

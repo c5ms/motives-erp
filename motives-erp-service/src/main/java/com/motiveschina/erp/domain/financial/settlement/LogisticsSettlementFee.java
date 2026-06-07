@@ -2,7 +2,7 @@ package com.motiveschina.erp.domain.financial.settlement;
 
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.FeeType;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentFee;
+import com.motiveschina.erp.domain.shipment.brokerage.ShipmentFee;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;
 import jakarta.persistence.*;
 import lombok.Getter;

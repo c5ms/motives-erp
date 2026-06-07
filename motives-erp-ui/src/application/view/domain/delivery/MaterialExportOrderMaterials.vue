@@ -105,8 +105,17 @@
           <el-checkbox v-if="editingIds.includes(row.id)" v-model="row.isSupplierSelfDeclaration" size="small" />
           <span v-else>{{ row.isSupplierSelfDeclaration ? '是' : '否' }}</span></template>
       </el-table-column>
-      <el-table-column label="手册" width="130">
-        <template #default="{ row }"><span v-if="editingIds.includes(row.id)"><sas-npts-eml-head-select-v2 v-model="row.emlHeadId" size="small" style="width:100%" /><el-input v-model="row.emlItemNo" type="number" size="small" style="width:80px;margin-left:4px" placeholder="项号" /></span><span v-else>{{ row.emlHead?.emlNo || '-' }} - {{ row.emlItemNo || '-' }}</span></template>
+      <el-table-column label="手册" width="180">
+        <template #default="{ row }">
+          <template v-if="row.exportType === 'RE_EXPORT'">
+            <span v-if="editingIds.includes(row.id)">
+              <sas-npts-eml-head-select-v2 v-model="row.emlHeadId" size="small" style="width:100%" />
+              <el-input v-model="row.emlItemNo" type="number" size="small" style="width:100%;margin-top:4px" placeholder="手册项号" />
+            </span>
+            <span v-else>{{ row.emlHead?.emlNo || '-' }} / 项号 {{ row.emlItemNo || '-' }}</span>
+          </template>
+          <span v-else>-</span>
+        </template>
       </el-table-column>
       <el-table-column label="操作" width="120" align="center" fixed="right">
         <template #default="{ row }">
@@ -115,8 +124,8 @@
             <el-button size="small" text @click="handleCancelEdit(row)">取消</el-button>
           </template>
           <template v-else>
-            <el-button :disabled="row.exportOrderId != null" size="small" text type="primary" @click="handleStartEdit(row)">编辑</el-button>
-            <el-button :disabled="row.exportOrderId != null" size="small" text type="danger" @click="handleRemove(row)">移除</el-button>
+            <el-button :disabled="row.exportOrderId != null && !isExportRejected" size="small" text type="primary" @click="handleStartEdit(row)">编辑</el-button>
+            <el-button :disabled="row.exportOrderId != null && !isExportRejected" size="small" text type="danger" @click="handleRemove(row)">移除</el-button>
           </template>
         </template>
       </el-table-column>
@@ -156,6 +165,7 @@ const importDialogVisible = ref(false);
 const editingIds = ref<number[]>([]);
 const originalData = ref<Map<number, MaterialExportDto>>(new Map());
 const canAdd = computed(() => !!(props.order?.$action?.editMaterials));
+const isExportRejected = computed(() => props.order?.exportProgress === 'REJECTED');
 const totalExportQuantity = computed(() => materials.value.reduce((sum, m) => sum + (m.exportQuantity || 0), 0));
 const totalGrossWeight = computed(() => materials.value.reduce((sum, m) => sum + (m.totalGrossWeight || 0), 0));
 const formatNumber = (val?: number | null) => (val != null ? utils.formatter.number(val, { digits: 2 }) : '-');
@@ -228,7 +238,7 @@ const handleSave = async (m: MaterialExportDto) => {
     (m as any)._saving = true;
     await materialExportOrderApi.updateMaterialExports(cmd);
     if (m.emlHeadId) {
-      await materialExportOrderApi.updateMaterialCustoms(m.id!, m.emlHeadId, m.emlItemNo!);
+      await materialExportOrderApi.updateMaterialCustoms(m.id!, m.emlHeadId, m.emlItemNo ?? undefined);
     }
     originalData.value.delete(m.id!);
     editingIds.value = editingIds.value.filter(id => id !== m.id);

@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.shipment.singwindow;
+package com.motiveschina.erp.domain.shipment.singlewindow;
 
 import com.motiveschina.erp.framework.core.DomainEnum;
 

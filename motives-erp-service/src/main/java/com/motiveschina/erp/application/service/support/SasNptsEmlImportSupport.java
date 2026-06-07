@@ -2,11 +2,11 @@ package com.motiveschina.erp.application.service.support;
 
 import com.motiveschina.erp.application.common.SystemConstants;
 import com.motiveschina.erp.application.infra.FileManager;
-import com.motiveschina.erp.domain.shipment.singwindow.SasInvtHeadFileHistory;
-import com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlConsume;
-import com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlExg;
-import com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlHead;
-import com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlImg;
+import com.motiveschina.erp.domain.shipment.singlewindow.SasInvtHeadFileHistory;
+import com.motiveschina.erp.domain.shipment.singlewindow.SasNptsEmlConsume;
+import com.motiveschina.erp.domain.shipment.singlewindow.SasNptsEmlExg;
+import com.motiveschina.erp.domain.shipment.singlewindow.SasNptsEmlHead;
+import com.motiveschina.erp.domain.shipment.singlewindow.SasNptsEmlImg;
 import com.motiveschina.erp.domain.sys.file.SysFile;
 import com.motiveschina.erp.framework.core.BusinessException;
 import com.motiveschina.erp.framework.utils.ExcelUtils;

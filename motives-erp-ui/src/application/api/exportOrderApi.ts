@@ -79,6 +79,15 @@ const exportOrderApi = {
       emlHeadId?: number;
       emlItemNo?: number;
     }[];
+    materialExports?: {
+      id: number;
+      itemNo?: number;
+      emlHeadId?: number;
+      emlItemNo?: number;
+      splitLabel?: string;
+      brand?: string;
+      inlandOrigin?: string;
+    }[];
   }) {
     return client.post('exportOrder.updateCustomsInfo', command);
   },

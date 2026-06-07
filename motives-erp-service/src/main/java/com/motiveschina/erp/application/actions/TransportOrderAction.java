@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.actions;
 
-import com.motiveschina.erp.domain.shipment.logistics.TransportOrder;
-import com.motiveschina.erp.domain.shipment.logistics.TransportOrderStatus;
+import com.motiveschina.erp.domain.shipment.brokerage.TransportOrder;
+import com.motiveschina.erp.domain.shipment.brokerage.TransportOrderStatus;
 import com.motiveschina.erp.framework.core.action.AbstractActionChecker;
 import com.motiveschina.erp.framework.core.action.Action;
 import com.motiveschina.erp.framework.core.action.Allow;

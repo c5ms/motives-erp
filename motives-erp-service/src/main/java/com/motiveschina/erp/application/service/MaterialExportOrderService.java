@@ -33,22 +33,23 @@ import com.motiveschina.erp.domain.material.receive.MaterialReceiptRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialReceiptStatus;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderStatus;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleRepository;
-import com.motiveschina.erp.domain.shipment.exp.ExportOrder;
-import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
-import com.motiveschina.erp.domain.shipment.exp.ExportOrderStatus;
-import com.motiveschina.erp.domain.shipment.exp.MaterialExport;
-import com.motiveschina.erp.domain.shipment.exp.MaterialExportRepository;
-import com.motiveschina.erp.domain.shipment.imp.MaterialImportRepository;
-import com.motiveschina.erp.domain.shipment.logistics.MaterialExportBiz;
-import com.motiveschina.erp.domain.shipment.logistics.MaterialExportOrder;
-import com.motiveschina.erp.domain.shipment.logistics.MaterialExportOrderRepository;
-import com.motiveschina.erp.domain.shipment.logistics.MaterialExportOrderStatus;
-import com.motiveschina.erp.domain.shipment.logistics.MaterialPacking;
-import com.motiveschina.erp.domain.shipment.logistics.MaterialPackingRepository;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentBooking;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentBookingRepository;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentBookingStatus;
-import com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlHeadRepository;
+import com.motiveschina.erp.domain.shipment.brokerage.ExportOrder;
+import com.motiveschina.erp.domain.shipment.brokerage.ExportOrderRepository;
+import com.motiveschina.erp.domain.shipment.brokerage.ExportOrderStatus;
+import com.motiveschina.erp.domain.shipment.material.MaterialExport;
+import com.motiveschina.erp.domain.shipment.material.MaterialExportRepository;
+import com.motiveschina.erp.domain.shipment.material.MaterialImportRepository;
+import com.motiveschina.erp.domain.shipment.material.MaterialExportBiz;
+import com.motiveschina.erp.domain.shipment.material.MaterialExportOrder;
+import com.motiveschina.erp.domain.shipment.material.MaterialExportOrderRepository;
+import com.motiveschina.erp.domain.shipment.material.MaterialExportOrderStatus;
+import com.motiveschina.erp.domain.shipment.material.MaterialPacking;
+import com.motiveschina.erp.domain.shipment.material.MaterialPackingRepository;
+import com.motiveschina.erp.domain.shipment.brokerage.ShipmentBooking;
+import com.motiveschina.erp.domain.shipment.brokerage.ShipmentBookingRepository;
+import com.motiveschina.erp.domain.shipment.brokerage.ShipmentBookingStatus;
+import com.motiveschina.erp.domain.shipment.material.MaterialExportType;
+import com.motiveschina.erp.domain.shipment.singlewindow.SasNptsEmlHeadRepository;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
@@ -258,6 +259,7 @@ public class MaterialExportOrderService {
         AssertionUtils.must(order.canEditMaterialExports(), "已提交报关，不可添加物料出货");
 
         final Long bookingIdToInherit = order.getBooking() != null ? order.getBooking().getId() : null;
+        final Long exportOrderIdToInherit = findRejectedExportOrderId(order.getId());
 
         return CollectionUtil.emptyIfNull(command.getItems()).stream().map(item -> {
             var schedule = purchaseScheduleRepository.require(item.getPurchaseScheduleId());
@@ -268,6 +270,7 @@ public class MaterialExportOrderService {
             var shipment = new MaterialExport();
             shipment.setMaterialExportOrderId(order.getId());
             shipment.setBookingId(bookingIdToInherit);
+            shipment.setExportOrderId(exportOrderIdToInherit);
             shipment.setPurchaseScheduleId(item.getPurchaseScheduleId());
             shipment.setPurchaseOrder(purchaseOrder);
             shipment.setBulkOrder(schedule.getBulkOrder());
@@ -285,7 +288,7 @@ public class MaterialExportOrderService {
             shipment.setPackagingMethod(item.getPackagingMethod());
             shipment.setContractUnitPrice(schedule.getUnitPrice());
             shipment.setPurchaseCurrency(schedule.getCurrency());
-            shipment.setExportType(com.motiveschina.erp.domain.shipment.exp.MaterialExportType.GENERAL_TRADE);
+            shipment.setExportType(MaterialExportType.GENERAL_TRADE);
             return materialExportConverter.toDto(materialExportRepository.save(shipment));
         }).toList();
     }
@@ -300,6 +303,7 @@ public class MaterialExportOrderService {
         AssertionUtils.must(order.canEditMaterialExports(), "已提交报关，不可添加复出口物料");
 
         final Long bookingIdToInherit = order.getBooking() != null ? order.getBooking().getId() : null;
+        final Long exportOrderIdToInherit = findRejectedExportOrderId(order.getId());
 
         return CollectionUtil.emptyIfNull(command.getItems()).stream().map(item -> {
             var materialImport = materialImportRepository.require(item.getMaterialImportId());
@@ -310,6 +314,7 @@ public class MaterialExportOrderService {
             var shipment = new MaterialExport();
             shipment.setMaterialExportOrderId(order.getId());
             shipment.setBookingId(bookingIdToInherit);
+            shipment.setExportOrderId(exportOrderIdToInherit);
             shipment.setMaterialImport(materialImport);
             shipment.setMaterial(materialImport.getMaterial());
             shipment.setSupplier(materialImport.getSupplier());
@@ -326,7 +331,7 @@ public class MaterialExportOrderService {
             shipment.setPackagingMethod(item.getPackagingMethod());
             shipment.setContractUnitPrice(materialImport.getContractUnitPrice());
             shipment.setPurchaseCurrency(materialImport.getPurchaseCurrency());
-            shipment.setExportType(com.motiveschina.erp.domain.shipment.exp.MaterialExportType.RE_EXPORT);
+            shipment.setExportType(MaterialExportType.RE_EXPORT);
             shipment.setPurchaseOrder(materialImport.getPurchaseOrder());
             if (materialImport.getPurchaseSchedule() != null) {
                 shipment.setPurchaseScheduleId(materialImport.getPurchaseSchedule().getId());
@@ -338,8 +343,8 @@ public class MaterialExportOrderService {
     @Transactional(rollbackFor = Exception.class)
     public void removeMaterial(Long materialExportId) {
         var shipment = materialExportRepository.require(materialExportId);
-        // 规则：已报关的物料出口不可移除
-        AssertionUtils.must(shipment.getExportOrderId() == null, "已报关的物料出货不能移除");
+        // 规则：已报关的物料出口不可移除（退单后恢复）
+        AssertionUtils.must(shipment.getExportOrderId() == null || isExportOrderRejected(shipment.getExportOrderId()), "已报关的物料出货不能移除");
         var batch = shipment.getMaterialBatch();
         if (batch != null) materialBatchRepository.delete(batch);
         materialExportRepository.delete(shipment);
@@ -353,8 +358,8 @@ public class MaterialExportOrderService {
     @Transactional(rollbackFor = Exception.class)
     public MaterialExportDto updateMaterialExports(UpdateMaterialExportCommand command) {
         var shipment = materialExportRepository.require(command.getId());
-        // 规则：已提交报关的物料出货不可编辑
-        AssertionUtils.must(shipment.getExportOrderId() == null, "已报关的物料出货不可编辑");
+        // 规则：已提交报关的物料出货不可编辑（退单后恢复）
+        AssertionUtils.must(shipment.getExportOrderId() == null || isExportOrderRejected(shipment.getExportOrderId()), "已报关的物料出货不可编辑");
         if (command.getItemNo() != null) shipment.setItemNo(command.getItemNo());
         if (command.getExportQuantity() != null) shipment.setExportQuantity(command.getExportQuantity());
         if (command.getTotalGrossWeight() != null) shipment.setTotalGrossWeight(command.getTotalGrossWeight());
@@ -544,5 +549,19 @@ public class MaterialExportOrderService {
         dto.setIsWarehouseFeeOnSite(packing.getIsWarehouseFeeOnSite()); dto.setLatestDeliveryDate(packing.getLatestDeliveryDate());
         dto.setWarehouseNo(packing.getWarehouseNo());
         return dto;
+    }
+
+    private boolean isExportOrderRejected(Long exportOrderId) {
+        return exportOrderRepository.findById(exportOrderId)
+            .map(e -> e.getStatus().isRejected())
+            .orElse(false);
+    }
+
+    private Long findRejectedExportOrderId(Long materialExportOrderId) {
+        var exportOrders = exportOrderRepository.findByMaterialExportOrderId(materialExportOrderId);
+        if (exportOrders.size() == 1 && exportOrders.get(0).getStatus().isRejected()) {
+            return exportOrders.get(0).getId();
+        }
+        return null;
     }
 }

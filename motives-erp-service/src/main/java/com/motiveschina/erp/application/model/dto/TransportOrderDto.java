@@ -5,7 +5,7 @@ import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.domain.core.model.TransportMode;
 import com.motiveschina.erp.domain.core.no.OrderNo;
-import com.motiveschina.erp.domain.shipment.logistics.TransportOrderStatus;
+import com.motiveschina.erp.domain.shipment.brokerage.TransportOrderStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import lombok.Data;

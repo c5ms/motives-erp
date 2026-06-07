@@ -3,7 +3,7 @@ package com.motiveschina.erp.domain.shipment.bulk;
 import com.motiveschina.erp.domain.core.model.BookingProgress;
 import com.motiveschina.erp.domain.core.model.ExportProgress;
 import com.motiveschina.erp.domain.core.model.Incoterms;
-import com.motiveschina.erp.domain.shipment.commission.ShipmentBooking;
+import com.motiveschina.erp.domain.shipment.brokerage.ShipmentBooking;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.shipment.sinosure.Sinosure;

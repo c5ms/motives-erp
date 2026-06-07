@@ -179,7 +179,7 @@ const canDelete = computed(() => !!detail.data?.$action?.delete);
 const canRevoke = computed(() => !!detail.data?.$action?.revoke);
 const canEditBulks = computed(() => !!detail.data?.$action?.editBulks);
 const canComplete = computed(() => !!detail.data?.$action?.complete);
-const canCreateBooking = computed(() => !!detail.data?.$action?.applyForBooking);
+const canApplyForBooking = computed(() => !!detail.data?.$action?.applyForBooking);
 const canApplyForCustoms = computed(() => !!detail.data?.$action?.applyForCustoms);
 const canActivateBooking = computed(() => !!detail.data?.$action?.activateBooking);
 const canActivateExport = computed(() => !!detail.data?.$action?.activateExport);

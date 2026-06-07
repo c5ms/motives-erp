@@ -89,7 +89,7 @@
             <el-form-item label="收货方" prop="consignee">
               <span>{{ detail.data?.consignee ?? '-' }}</span>
             </el-form-item>
-            <el-form-item label="收货方英文" prop="consigneeEn">
+            <el-form-item label="收货方英文" prop="consigneeEn" class="col-span-3">
               <span>{{ detail.data?.consigneeEn ?? '-' }}</span>
             </el-form-item>
           </div>

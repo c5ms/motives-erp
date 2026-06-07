@@ -2,7 +2,7 @@ package com.motiveschina.erp.application.model.query;
 
 import com.motiveschina.erp.domain.core.model.BusinessMode;
 import com.motiveschina.erp.domain.core.model.GoodType;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentBookingStatus;
+import com.motiveschina.erp.domain.shipment.brokerage.ShipmentBookingStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

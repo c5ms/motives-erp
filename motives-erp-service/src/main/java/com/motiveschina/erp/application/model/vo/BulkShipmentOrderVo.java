@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.model.vo;
 
-import com.motiveschina.erp.domain.shipment.logistics.BulkShipmentOrderStatus;
+import com.motiveschina.erp.domain.shipment.bulk.BulkShipmentOrderStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

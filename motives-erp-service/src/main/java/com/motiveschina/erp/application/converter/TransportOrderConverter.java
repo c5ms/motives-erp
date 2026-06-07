@@ -7,7 +7,7 @@ import com.motiveschina.erp.application.model.dto.TransportOrderDto;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.TransportOrderVo;
-import com.motiveschina.erp.domain.shipment.logistics.TransportOrder;
+import com.motiveschina.erp.domain.shipment.brokerage.TransportOrder;
 import com.motiveschina.erp.framework.core.DomainRoot;
 import com.motiveschina.erp.framework.core.action.ActionManager;
 import lombok.RequiredArgsConstructor;

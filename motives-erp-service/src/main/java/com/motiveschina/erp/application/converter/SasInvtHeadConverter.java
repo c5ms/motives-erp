@@ -2,8 +2,8 @@ package com.motiveschina.erp.application.converter;
 
 import com.motiveschina.erp.application.model.dto.SasInvtHeadDto;
 import com.motiveschina.erp.application.model.dto.SasInvtListDto;
-import com.motiveschina.erp.domain.shipment.singwindow.SasInvtHead;
-import com.motiveschina.erp.domain.shipment.singwindow.SasInvtList;
+import com.motiveschina.erp.domain.shipment.singlewindow.SasInvtHead;
+import com.motiveschina.erp.domain.shipment.singlewindow.SasInvtList;
 import org.springframework.stereotype.Component;
 
 import java.util.Collections;

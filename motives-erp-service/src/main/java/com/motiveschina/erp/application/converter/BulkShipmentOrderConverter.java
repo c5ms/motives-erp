@@ -8,9 +8,9 @@ import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.ExportOrderVo;
 import com.motiveschina.erp.application.model.vo.ShipmentBookingVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
-import com.motiveschina.erp.domain.shipment.logistics.BulkShipmentOrder;
-import com.motiveschina.erp.domain.shipment.logistics.MaterialPacking;
-import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
+import com.motiveschina.erp.domain.shipment.bulk.BulkShipmentOrder;
+import com.motiveschina.erp.domain.shipment.material.MaterialPacking;
+import com.motiveschina.erp.domain.shipment.brokerage.ExportOrderRepository;
 import com.motiveschina.erp.application.actions.BulkShipmentOrderAction;
 
 

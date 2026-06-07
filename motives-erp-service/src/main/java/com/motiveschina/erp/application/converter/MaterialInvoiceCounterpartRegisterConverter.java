@@ -10,7 +10,7 @@ import com.motiveschina.erp.domain.financial.invoice.Invoice;
 import com.motiveschina.erp.domain.financial.invoice.InvoiceRepository;
 import com.motiveschina.erp.domain.financial.invoice.MaterialInvoiceCounterpartRegister;
 import com.motiveschina.erp.domain.financial.invoice.MaterialInvoiceCounterpartRegisterItem;
-import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
+import com.motiveschina.erp.domain.shipment.bulk.BulkShipment;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;

@@ -3,7 +3,7 @@ package com.motiveschina.erp.domain.financial.settlement;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
-import com.motiveschina.erp.domain.shipment.logistics.BulkShipmentOrder;
+import com.motiveschina.erp.domain.shipment.bulk.BulkShipmentOrder;
 import com.motiveschina.erp.domain.financial.payment.PaymentRequest;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Forwarder;

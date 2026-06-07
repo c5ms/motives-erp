@@ -17,10 +17,16 @@ import com.motiveschina.erp.domain.core.model.ExportProgress;
 import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialReceiptRepository;
-import com.motiveschina.erp.domain.shipment.exp.*;
-import com.motiveschina.erp.domain.shipment.logistics.BulkShipmentOrderRepository;
-import com.motiveschina.erp.domain.shipment.logistics.MaterialExportOrderRepository;
-import com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlHeadRepository;
+import com.motiveschina.erp.domain.shipment.bulk.BulkShipment;
+import com.motiveschina.erp.domain.shipment.bulk.BulkShipmentRepository;
+import com.motiveschina.erp.domain.shipment.bulk.BulkShipmentStatus;
+import com.motiveschina.erp.domain.shipment.brokerage.ExportOrder;
+import com.motiveschina.erp.domain.shipment.brokerage.ExportOrderRepository;
+import com.motiveschina.erp.domain.shipment.bulk.BulkShipmentOrderRepository;
+import com.motiveschina.erp.domain.shipment.material.MaterialExportOrderRepository;
+import com.motiveschina.erp.domain.shipment.material.MaterialExport;
+import com.motiveschina.erp.domain.shipment.material.MaterialExportRepository;
+import com.motiveschina.erp.domain.shipment.singlewindow.SasNptsEmlHeadRepository;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.material.MaterialRepository;
@@ -508,7 +514,7 @@ public class ExportOrderService {
         shipmentOrderRepository.save(order);
 
         // 4. 手册核扣（幂等重算：完成后再 SUM，此时本单已是 COMPLETED）
-        var handbooks = new java.util.ArrayList<com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlHead>();
+        var handbooks = new java.util.ArrayList<com.motiveschina.erp.domain.shipment.singlewindow.SasNptsEmlHead>();
         handbooks.addAll(bulkShipmentRepository.findDistinctEmlHeadsByExportOrderId(orderId));
         handbooks.addAll(materialExportRepository.findDistinctEmlHeadsByExportOrderId(orderId));
         for (var handbook : handbooks) {
@@ -521,6 +527,11 @@ public class ExportOrderService {
         if (shipmentOrder != null) {
             shipmentOrder.updateExportProgress(ExportProgress.COMPLETED);
             exportBulkShipmentOrderRepository.save(shipmentOrder);
+        }
+        var materialExportOrder = order.getMaterialExportOrder();
+        if (materialExportOrder != null) {
+            materialExportOrder.updateExportProgress(ExportProgress.COMPLETED);
+            materialExportOrderRepository.save(materialExportOrder);
         }
 
         return shipmentOrderConverter.toDto(shipmentOrderRepository.save(order));
@@ -543,7 +554,7 @@ public class ExportOrderService {
         shipmentOrderRepository.save(order);
 
         // 3. 手册核扣（幂等重算：撤销后再 SUM，本单不再满足 COMPLETED）
-        var handbooks = new java.util.ArrayList<com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlHead>();
+        var handbooks = new java.util.ArrayList<com.motiveschina.erp.domain.shipment.singlewindow.SasNptsEmlHead>();
         handbooks.addAll(bulkShipmentRepository.findDistinctEmlHeadsByExportOrderId(orderId));
         handbooks.addAll(materialExportRepository.findDistinctEmlHeadsByExportOrderId(orderId));
         for (var handbook : handbooks) {
@@ -564,9 +575,7 @@ public class ExportOrderService {
     @Transactional(readOnly = true)
     public ExportDocumentsDto generateDocuments(Long orderId) {
         var exportOrder = shipmentOrderRepository.require(orderId);
-        AssertionUtils.must(exportOrder.getBulkShipmentOrder() != null, "未关联出货单，无法生成报关单据");
-
-        var shipmentOrder = exportOrder.getBulkShipmentOrder();
+        AssertionUtils.must(exportOrder.getBulkShipmentOrder() != null || exportOrder.getMaterialExportOrder() != null, "未关联出货单，无法生成报关单据");
 
         var documents = new ExportDocumentsDto();
         documents.setInvoice(exportGenerator.generateExportInvoice(exportOrder));
@@ -580,9 +589,8 @@ public class ExportOrderService {
     @Transactional(readOnly = true)
     public Download exportDocuments(Long orderId) throws java.io.IOException {
         var exportOrder = shipmentOrderRepository.require(orderId);
-        AssertionUtils.must(exportOrder.getBulkShipmentOrder() != null, "未关联出货单，无法导出报关单据");
+        AssertionUtils.must(exportOrder.getBulkShipmentOrder() != null || exportOrder.getMaterialExportOrder() != null, "未关联出货单，无法导出报关单据");
 
-        var shipmentOrder = exportOrder.getBulkShipmentOrder();
         var workbook = exportGenerator.generateExportExcel(exportOrder);
 
         var filename = "出口单据_" + (exportOrder.getNo() != null ? exportOrder.getNo().toString() : orderId) + ".xlsx";

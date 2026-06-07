@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.shipment.exp;
+package com.motiveschina.erp.domain.shipment.bulk;
 
 import com.motiveschina.erp.domain.bulk.cost.BulkCost;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
@@ -6,9 +6,7 @@ import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.Money;
 import com.motiveschina.erp.domain.core.model.MaterialReturnProgress;
 import com.motiveschina.erp.domain.core.model.TransportType;
-import com.motiveschina.erp.domain.core.no.OrderNo;
-import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
-import com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlHead;
+import com.motiveschina.erp.domain.shipment.singlewindow.SasNptsEmlHead;
 import com.motiveschina.erp.domain.shipment.sinosure.Sinosure;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.sys.company.Company;
@@ -86,7 +84,7 @@ public class BulkShipment extends AbstractDomainRoot {
     @Column(name = "invoice_no", length = 50)
     private String invoiceNo;
 
-    
+
 
     // 走货日期
     @Column(name = "ship_date")

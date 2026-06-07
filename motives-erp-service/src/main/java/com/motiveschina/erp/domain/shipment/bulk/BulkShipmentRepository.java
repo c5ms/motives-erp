@@ -1,6 +1,6 @@
-package com.motiveschina.erp.domain.shipment.exp;
+package com.motiveschina.erp.domain.shipment.bulk;
 
-import com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlHead;
+import com.motiveschina.erp.domain.shipment.singlewindow.SasNptsEmlHead;
 import com.motiveschina.erp.framework.core.DomainRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -130,7 +130,7 @@ public interface BulkShipmentRepository extends DomainRepository<BulkShipment, L
         "WHERE s.emlHead.id = :handbookId " +
         "AND s.emlItemNo IS NOT NULL " +
         "AND s.exportOrderId = e.id " +
-        "AND e.status = com.motiveschina.erp.domain.shipment.exp.ExportOrderStatus.COMPLETED " +
+        "AND e.status = com.motiveschina.erp.domain.shipment.brokerage.ExportOrderStatus.COMPLETED " +
         "GROUP BY s.emlItemNo")
     List<Object[]> sumShipQuantityGroupByEmlItemNo(@Param("handbookId") Long handbookId);
 
@@ -139,7 +139,7 @@ public interface BulkShipmentRepository extends DomainRepository<BulkShipment, L
         "WHERE s.emlHead.id = :handbookId " +
         "AND s.emlItemNo IS NOT NULL " +
         "AND s.exportOrderId = e.id " +
-        "AND e.status = com.motiveschina.erp.domain.shipment.exp.ExportOrderStatus.COMPLETED")
+        "AND e.status = com.motiveschina.erp.domain.shipment.brokerage.ExportOrderStatus.COMPLETED")
     List<BulkShipment> findCompletedByEmlHead(@Param("handbookId") Long handbookId);
 
     // 找出口单涉及的所有手册

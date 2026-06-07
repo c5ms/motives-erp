@@ -1,4 +1,4 @@
-package com.motiveschina.erp.domain.shipment.exp;
+package com.motiveschina.erp.domain.shipment.bulk;
 
 import com.motiveschina.erp.domain.bulk.order.BulkOrderItem;
 import com.motiveschina.erp.framework.core.AbstractDomainRoot;

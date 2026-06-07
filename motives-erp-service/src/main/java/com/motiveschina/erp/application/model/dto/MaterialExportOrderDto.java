@@ -14,7 +14,7 @@ import com.motiveschina.erp.domain.core.model.ConsigneeType;
 import com.motiveschina.erp.domain.core.model.ExportProgress;
 import com.motiveschina.erp.domain.core.model.Incoterms;
 import com.motiveschina.erp.domain.core.no.OrderNo;
-import com.motiveschina.erp.domain.shipment.logistics.MaterialExportOrderStatus;
+import com.motiveschina.erp.domain.shipment.material.MaterialExportOrderStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

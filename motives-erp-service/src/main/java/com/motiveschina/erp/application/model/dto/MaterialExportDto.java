@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.*;
-import com.motiveschina.erp.domain.shipment.exp.MaterialExportType;
+import com.motiveschina.erp.domain.shipment.material.MaterialExportType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

@@ -7,7 +7,7 @@ import com.motiveschina.erp.application.model.dto.AmoebaConsolidatedCostReportIt
 import com.motiveschina.erp.application.model.query.FinancialCostReportQuery;
 import com.motiveschina.erp.domain.core.model.CostType;
 import com.motiveschina.erp.domain.financial.cost.ShipmentCostLedger;
-import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
+import com.motiveschina.erp.domain.shipment.bulk.BulkShipment;
 import com.motiveschina.erp.framework.utils.AmountUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

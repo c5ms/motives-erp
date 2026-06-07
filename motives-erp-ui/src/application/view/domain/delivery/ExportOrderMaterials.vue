@@ -51,11 +51,28 @@
       <el-table-column label="供应商" width="120" show-overflow-tooltip>
         <template #default="{ row }">{{ row.item.supplier?.shortName ?? '-' }}</template>
       </el-table-column>
+      <el-table-column label="来源" width="90" align="center">
+        <template #default="{ row }"><app-dict-render :dictionary="SysDictionary.MaterialExportType" :value="row.item.exportType" /></template>
+      </el-table-column>
       <el-table-column label="收料工厂" width="120" show-overflow-tooltip>
         <template #default="{ row }">{{ row.item.receiveFactory?.shortName ?? '-' }}</template>
       </el-table-column>
-      <el-table-column label="加贸手册号" width="130" show-overflow-tooltip>
-        <template #default="{ row }">{{ row.item.emlHead?.emlNo ?? '-' }}</template>
+      <el-table-column label="加贸手册号" width="200">
+        <template #default="{ row }">
+          <template v-if="row.item.exportType === 'RE_EXPORT'">
+            <sas-npts-eml-head-select-v2 v-if="row.isEditing && canEdit" v-model="row.item.emlHeadId" size="small" style="width:100%" @change="markChanged(row)" />
+            <span v-else>{{ row.item.emlHead?.emlNo ?? '-' }}</span>
+          </template>
+          <span v-else>-</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="手册项号" width="100" align="center">
+        <template #default="{ row }">
+          <template v-if="row.item.exportType === 'RE_EXPORT'">
+            <rich-cell-editor v-model="row.item.emlItemNo" :is-editing="row.isEditing && canEdit" type="number" @change="markChanged(row)" />
+          </template>
+          <span v-else>-</span>
+        </template>
       </el-table-column>
       <el-table-column label="出口数量" prop="item.exportQuantity" width="110" align="right">
         <template #default="{ row }">
@@ -109,8 +126,7 @@
       </el-table-column>
       <el-table-column label="供应商自报关" prop="item.isSupplierSelfDeclaration" width="110" align="center">
         <template #default="{ row }">
-          <el-checkbox v-if="row.isEditing && canEdit" v-model="row.item.isSupplierSelfDeclaration" size="small" @change="markChanged(row)" />
-          <span v-else>{{ row.item.isSupplierSelfDeclaration ? '是' : '否' }}</span>
+          <span>{{ row.item.isSupplierSelfDeclaration ? '是' : '否' }}</span>
         </template>
       </el-table-column>
       <el-table-column label="采购单位" prop="item.material.purchaseUnit" width="85" align="center" :formatter="appGridFormatter.dict(BizDictionary.MaterialUnit)" />
@@ -135,6 +151,7 @@
 <script lang="ts" setup>
 import { ref, watch } from 'vue';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
+import SasNptsEmlHeadSelectV2 from '@/application/view/domain/customs/select/SasNptsEmlHeadSelectV2.vue';
 
 import { Check, Close, Edit, List, Operation, Refresh } from '@element-plus/icons-vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
@@ -202,6 +219,18 @@ async function handleSave() {
       isSupplierSelfDeclaration: row.item.isSupplierSelfDeclaration,
     }));
     await exportOrderApi.updateMaterialExports(props.orderId, commands);
+
+    const materialExportChanges = editableItems
+      .filter(row => row.item.exportType === 'RE_EXPORT')
+      .map(row => ({
+        id: row.item.id!,
+        emlHeadId: row.item.emlHeadId,
+        emlItemNo: row.item.emlItemNo,
+      }));
+    if (materialExportChanges.length) {
+      await exportOrderApi.updateCustomsInfo({ materialExports: materialExportChanges });
+    }
+
     merge();
     notifier.messageSuccess('保存成功');
     await loadMaterials();

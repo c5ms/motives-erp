@@ -9,11 +9,12 @@ import com.motiveschina.erp.domain.bulk.vas.VasBomItem;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.*;
 import com.motiveschina.erp.domain.financial.settlement.PurchaseSettlement;
-import com.motiveschina.erp.domain.shipment.exp.MaterialExport;
+import com.motiveschina.erp.domain.shipment.material.MaterialExport;
 import com.motiveschina.erp.domain.material.request.MaterialRequest;
 import com.motiveschina.erp.domain.production.schedule.ProductionSchedule;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderEntry;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseSchedule;
+import com.motiveschina.erp.domain.shipment.material.MaterialImport;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.material.Material;
 import com.motiveschina.erp.domain.sys.partner.Customer;
@@ -41,7 +42,7 @@ public class MaterialBatch extends AbstractDomainRoot {
 
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_import_id")
-    private com.motiveschina.erp.domain.shipment.imp.MaterialImport materialImport;
+    private MaterialImport materialImport;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_receipt_id")

@@ -9,7 +9,7 @@ import com.motiveschina.erp.application.model.vo.ShipmentBookingVo;
 import com.motiveschina.erp.domain.core.model.BookingProgress;
 import com.motiveschina.erp.domain.core.model.ExportProgress;
 import com.motiveschina.erp.domain.core.model.BusinessMode;
-import com.motiveschina.erp.domain.shipment.logistics.BulkShipmentOrderStatus;
+import com.motiveschina.erp.domain.shipment.bulk.BulkShipmentOrderStatus;
 import com.motiveschina.erp.domain.core.model.Incoterms;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;

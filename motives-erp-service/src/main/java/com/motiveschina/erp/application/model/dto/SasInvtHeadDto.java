@@ -1,7 +1,7 @@
 package com.motiveschina.erp.application.model.dto;
 
-import com.motiveschina.erp.domain.shipment.singwindow.SasInvtHeadImpexpType;
-import com.motiveschina.erp.domain.shipment.singwindow.SasInvtHeadListType;
+import com.motiveschina.erp.domain.shipment.singlewindow.SasInvtHeadImpexpType;
+import com.motiveschina.erp.domain.shipment.singlewindow.SasInvtHeadListType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
