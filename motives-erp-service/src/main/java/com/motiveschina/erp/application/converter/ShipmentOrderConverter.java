@@ -38,7 +38,6 @@ public class ShipmentOrderConverter {
         dto.setNo(entity.getNo());
         dto.setInvoiceNo(entity.getInvoiceNo());
         dto.setLoadingNo(entity.getLoadingNo());
-        dto.setGoodType(entity.getGoodType());
         dto.setBusinessMode(entity.getBusinessMode());
         dto.setPaymentMethod(entity.getPaymentMethod());
         dto.setIncoterms(entity.getIncoterms());
@@ -112,7 +111,6 @@ public class ShipmentOrderConverter {
         dto.setNo(order.getNo());
         dto.setInvoiceNo(order.getInvoiceNo());
         dto.setLoadingNo(order.getLoadingNo());
-        dto.setGoodType(order.getGoodType());
         dto.setBusinessMode(order.getBusinessMode());
         dto.setPaymentMethod(order.getPaymentMethod());
         dto.setIncoterms(order.getIncoterms());

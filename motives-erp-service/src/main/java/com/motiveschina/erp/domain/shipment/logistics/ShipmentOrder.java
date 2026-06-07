@@ -5,7 +5,6 @@ import com.motiveschina.erp.domain.core.model.BuyerType;
 import com.motiveschina.erp.domain.core.model.BusinessMode;
 import com.motiveschina.erp.domain.core.model.ConsigneeType;
 import com.motiveschina.erp.domain.core.model.ExportProgress;
-import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.core.model.Incoterms;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import com.motiveschina.erp.domain.core.no.OrderNo;
@@ -89,11 +88,6 @@ public class ShipmentOrder extends AbstractDomainRoot {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "consignee_factory_id")
     private Factory consigneeFactory;
-
-    // 用户输入 货物类型
-    @Enumerated(EnumType.STRING)
-    @Column(name = "good_type", length = 20)
-    private GoodType goodType = GoodType.BULK;
 
     // 用户输入 出货线路
     @Enumerated(EnumType.STRING)
@@ -217,11 +211,7 @@ public class ShipmentOrder extends AbstractDomainRoot {
 
     // 规则：最终客户校验
     public void validateFinalCustomer() {
-        if (this.businessMode == BusinessMode.MATERIAL_EXPORT_FOR_SALE) {
-            AssertionUtils.must(this.finalCustomer == null, "物料外销时最终客户应为空");
-        } else {
-            AssertionUtils.must(this.finalCustomer != null, "最终客户必填");
-        }
+        AssertionUtils.must(this.finalCustomer != null, "最终客户必填");
     }
 
     // 规则：更新订舱进展
@@ -249,9 +239,6 @@ public class ShipmentOrder extends AbstractDomainRoot {
 
     // 规则：成衣出货时，从走货计划汇总发票号（用/分隔）
     public void updateInvoiceNoFromBulkShipments(List<BulkShipment> bulkShipments) {
-        if (this.goodType != GoodType.BULK) {
-            return; // 物料出货保持手动输入
-        }
         this.invoiceNo = bulkShipments.stream()
             .map(BulkShipment::getInvoiceNo)
             .filter(StringUtils::isNotBlank)
@@ -262,9 +249,6 @@ public class ShipmentOrder extends AbstractDomainRoot {
     @PrePersist
     @PreUpdate
     public void tidy() {
-        if (this.goodType == null) {
-            this.goodType = GoodType.BULK;
-        }
         if (this.status == null) {
             this.status = ShipmentOrderStatus.PROCESSING;
         }

@@ -1,16 +1,10 @@
 package com.motiveschina.erp.application.controller;
 
-import com.motiveschina.erp.application.model.command.AddMaterialFromContractCommand;
-import com.motiveschina.erp.application.model.command.AddMaterialFromImportCommand;
 import com.motiveschina.erp.application.model.command.CreateExportOrderFromShipmentOrderCommand;
-import com.motiveschina.erp.application.model.command.UpdateMaterialExportCommand;
-import com.motiveschina.erp.application.model.dto.AvailableImportDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.ExportOrderDto;
-import com.motiveschina.erp.application.model.dto.MaterialExportDto;
-import com.motiveschina.erp.application.model.dto.ShipmentOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialPackingDto;
-import com.motiveschina.erp.application.model.dto.MaterialReceiptDto;
+import com.motiveschina.erp.application.model.dto.ShipmentOrderDto;
 import com.motiveschina.erp.application.model.query.ShipmentOrderQuery;
 import com.motiveschina.erp.application.service.ShipmentOrderService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -69,7 +63,7 @@ public class ShipmentOrderController {
     @Operation(summary = "批量保存物料装箱明细")
     @PostMapping("shipmentOrder.saveGoods")
     public List<MaterialPackingDto> saveGoods(@Parameter(description = "出货单ID") @RequestParam Long orderId,
-                                                  @RequestBody List<MaterialPackingDto> goods) {
+                                                @RequestBody List<MaterialPackingDto> goods) {
         return shipmentOrderService.saveGoods(orderId, goods);
     }
 
@@ -99,42 +93,6 @@ public class ShipmentOrderController {
         shipmentOrderService.markGoodStocked(goodId, isStocked);
     }
 
-    @Operation(summary = "从采购合同添加物料出货")
-    @PostMapping("shipmentOrder.addMaterialsFromContract")
-    public List<MaterialExportDto> addMaterialsFromContract(@RequestBody AddMaterialFromContractCommand command) {
-        return shipmentOrderService.addMaterialsFromContract(command);
-    }
-
-    @Operation(summary = "查询可复出口的进口物料列表")
-    @GetMapping("shipmentOrder.listAvailableMaterialImports")
-    public List<AvailableImportDto> listAvailableMaterialImports() {
-        return shipmentOrderService.listAvailableMaterialImports();
-    }
-
-    @Operation(summary = "从进口物料添加复出口")
-    @PostMapping("shipmentOrder.addMaterialsFromImport")
-    public List<MaterialExportDto> addMaterialsFromImport(@RequestBody AddMaterialFromImportCommand command) {
-        return shipmentOrderService.addMaterialsFromImport(command);
-    }
-
-    @Operation(summary = "移除物料出货")
-    @PostMapping("shipmentOrder.removeMaterial")
-    public void removeMaterial(@Parameter(description = "物料出货ID") @RequestParam Long materialExportId) {
-        shipmentOrderService.removeMaterial(materialExportId);
-    }
-
-    @Operation(summary = "查询物料出货列表")
-    @GetMapping("shipmentOrder.listMaterials")
-    public List<MaterialExportDto> listMaterials(@Parameter(description = "出货单ID") @RequestParam Long shipmentOrderId) {
-        return shipmentOrderService.listMaterials(shipmentOrderId);
-    }
-
-    @Operation(summary = "更新物料出货信息")
-    @PostMapping("shipmentOrder.updateMaterialExports")
-    public MaterialExportDto updateMaterialExports(@RequestBody UpdateMaterialExportCommand command) {
-        return shipmentOrderService.updateMaterialExports(command);
-    }
-
     @Operation(summary = "从出货单创建出口单")
     @PostMapping("shipment-orders/{id}/export-order")
     public ExportOrderDto createExportOrder(@Parameter(description = "出货单ID") @PathVariable Long id,
@@ -144,7 +102,7 @@ public class ShipmentOrderController {
         return shipmentOrderService.createExportOrder(id, command);
     }
 
-    @Operation(summary = "查询关联的大货出货列表")
+    @Operation(summary = "查询关联的走货计划列表")
     @GetMapping("shipmentOrder.listBulkShipments")
     public List<BulkShipmentDto> listBulkShipments(@Parameter(description = "出货单ID") @RequestParam Long shipmentOrderId) {
         return shipmentOrderService.listBulkShipments(shipmentOrderId);
@@ -168,11 +126,5 @@ public class ShipmentOrderController {
     public ShipmentOrderDto removeBulkShipment(@Parameter(description = "出货单ID") @RequestParam Long shipmentOrderId,
                                                 @Parameter(description = "走货计划ID") @RequestParam Long bulkId) {
         return shipmentOrderService.removeBulkShipment(shipmentOrderId, bulkId);
-    }
-
-    @Operation(summary = "从出货单生成物料收料单")
-    @PostMapping("shipmentOrder.generateReceipts")
-    public List<MaterialReceiptDto> generateReceipts(@Parameter(description = "出货单ID") @RequestParam Long id) {
-        return shipmentOrderService.generateReceiptsFromShipment(id);
     }
 }

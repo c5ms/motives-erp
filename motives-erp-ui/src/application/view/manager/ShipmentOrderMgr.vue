@@ -16,10 +16,6 @@
         </app-grid-param>
         <app-grid-param label="收货方类型">
           <app-dict-select v-model="params.query.consigneeType" :dictionary="SysDictionary.ConsigneeType" clearable />
-        </app-grid-param>
-        <app-grid-param label="货物类型">
-          <app-dict-select v-model="params.query.goodType" :dictionary="SysDictionary.DeliveryType" clearable />
-        </app-grid-param>
         <app-grid-param label="状态">
           <app-dict-select v-model="params.query.status" :dictionary="SysDictionary.ShipmentOrderStatus" clearable />
         </app-grid-param>
@@ -73,7 +69,6 @@
             </template>
           </el-table-column>
           <el-table-column label="出货类型" prop="businessMode" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.BusinessMode)" />
-          <el-table-column label="货物类型" prop="goodType" width="90" align="center" :formatter="appGridFormatter.dict(SysDictionary.DeliveryType)" />
           <el-table-column label="走货发票号" prop="invoiceNo" width="150" />
           <el-table-column label="付款方式" prop="paymentMethod" width="100" :formatter="appGridFormatter.dict(BizDictionary.PaymentMethod)" />
           <el-table-column label="贸易条款" prop="incoterms" width="100" :formatter="appGridFormatter.dict(SysDictionary.Incoterms)" />
@@ -223,8 +218,6 @@ import ShipmentOrderEdit from '@/application/view/domain/delivery/ShipmentOrderE
 import BusinessMode from '@/application/model/enums/BusinessMode.ts';
 
 const BUSINESS_MODE_CONFIG: Record<string, { goodType: string; buyerType: string; consigneeType: string }> = {
-  MATERIAL_EXPORT_FOR_PRODUCTION: { goodType: 'MATERIAL', buyerType: 'COMPANY', consigneeType: 'FACTORY' },
-  MATERIAL_EXPORT_FOR_SALE: { goodType: 'MATERIAL', buyerType: 'CUSTOMER', consigneeType: 'CUSTOMER' },
   OVERSEAS_BULK_DELIVERY: { goodType: 'BULK', buyerType: 'CUSTOMER', consigneeType: 'CUSTOMER' },
   DOMESTIC_BULK_EXPORT: { goodType: 'BULK', buyerType: 'COMPANY', consigneeType: 'CUSTOMER' },
 };
@@ -249,7 +242,6 @@ const onBusinessModeChange = (mode: string) => {
   if (!mode) return;
   const config = BUSINESS_MODE_CONFIG[mode];
   if (config) {
-    creator.data.goodType = config.goodType;
     creator.data.buyerType = config.buyerType;
     creator.data.consigneeType = config.consigneeType;
     creator.data.buyerCustomerId = undefined;
@@ -329,7 +321,6 @@ function handleCreate() {
     consigneeCustomerId: undefined,
     consigneeFactoryId: undefined,
     finalCustomerId: undefined,
-    goodType: undefined,
   });
 }
 

@@ -6,8 +6,6 @@
           <span>{{ detail.data?.companyVo?.shortName ?? '-' }}</span>
           <span>·</span>
           <span>{{ SysDictionary.BusinessMode.findLabel(detail.data?.businessMode) }}</span>
-          <span>·</span>
-          <span>{{ SysDictionary.DeliveryType.findLabel(detail.data?.goodType) }}</span>
         </div>
       </template>
       <template #stats>
@@ -32,7 +30,6 @@
       <el-button-group>
         <el-button :disabled="!canCreateBooking" :icon="DocumentAdd" type="primary" @click="handleCreateBooking">出运订舱</el-button>
         <el-button :disabled="!canCreateExportOrder" :icon="DocumentAdd" type="primary" @click="handleCreateExportOrder">出口报关</el-button>
-        <el-button :disabled="!canCreateReceipt" :icon="DocumentAdd" :loading="isGeneratingReceipts" type="primary" @click="handleCreateReceipt">生成收料单</el-button>
       </el-button-group>
     </template>
 
@@ -156,11 +153,9 @@
         </el-descriptions>
       </app-panel>
 
-      <shipment-order-goods v-if="detail.data?.id && detail.data?.goodType === 'MATERIAL'" :can-edit-estimated="canEditGoods" :order="detail.data" :order-id="detail.data.id" @updated="(dto: ShipmentOrderDto) => detail.merge(dto)" />
+      <shipment-order-goods v-if="detail.data?.id" :can-edit-estimated="canEditGoods" :order="detail.data" :order-id="detail.data.id" @updated="(dto: ShipmentOrderDto) => detail.merge(dto)" />
 
-      <shipment-order-materials v-if="detail.data?.id && detail.data?.goodType === 'MATERIAL'" :order="detail.data" :order-id="detail.data.id" @updated="(dto: ShipmentOrderDto) => detail.merge(dto)" />
-
-      <shipment-order-bulks v-if="detail.data?.id && detail.data?.goodType === 'BULK'" :order-id="detail.data.id" :order="detail.data" :can-edit="canEditBulks" @updated="(dto: ShipmentOrderDto) => detail.merge(dto)" />
+      <shipment-order-bulks v-if="detail.data?.id" :order-id="detail.data.id" :order="detail.data" :can-edit="canEditBulks" @updated="(dto: ShipmentOrderDto) => detail.merge(dto)" />
     </div>
 
     <create-booking-dialog ref="createBookingDialogRef" :shipment-order-id="detail.data?.id" :shipment-order="detail.data" @success="handleCreateBookingSuccess" />
@@ -182,7 +177,6 @@ import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2
 import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.vue';
 import CompanySelect from '@/application/view/support/select/CompanySelect.vue';
 import ShipmentOrderGoods from '@/application/view/domain/delivery/ShipmentOrderMaterialPacking.vue';
-import ShipmentOrderMaterials from '@/application/view/domain/delivery/ShipmentOrderMaterials.vue';
 import ShipmentOrderBulks from '@/application/view/domain/delivery/ShipmentOrderBulks.vue';
 import CreateBookingDialog from '@/application/view/domain/delivery/CreateBookingDialog.vue';
 import CreateExportOrderDialog from '@/application/view/domain/delivery/CreateExportOrderDialog.vue';
@@ -214,7 +208,6 @@ const canEditBulks = computed(() => !!detail.data?.$action?.editBulks);
 const canComplete = computed(() => !!detail.data?.$action?.complete);
 const canCreateBooking = computed(() => !!detail.data?.$action?.createBooking);
 const canCreateExportOrder = computed(() => !!detail.data?.$action?.createExportOrder);
-const canCreateReceipt = computed(() => !!detail.data?.$action?.createReceipt);
 
 const load = async () => {
   try {

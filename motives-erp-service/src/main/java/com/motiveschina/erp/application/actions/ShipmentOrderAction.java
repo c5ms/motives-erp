@@ -1,8 +1,6 @@
 package com.motiveschina.erp.application.actions;
 
-import com.motiveschina.erp.domain.core.model.BusinessMode;
 import com.motiveschina.erp.domain.core.model.ExportProgress;
-import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderStatus;
 import com.motiveschina.erp.framework.core.action.AbstractActionChecker;
@@ -27,7 +25,6 @@ public class ShipmentOrderAction implements Action {
     private Allow editBulks = Allow.deny();
     private Allow createBooking = Allow.deny();
     private Allow createExportOrder = Allow.deny();
-    private Allow createReceipt = Allow.deny();
 
     @Component
     public static class ShipmentOrderActionChecker extends AbstractActionChecker<ShipmentOrder, ShipmentOrderAction> {
@@ -42,10 +39,7 @@ public class ShipmentOrderAction implements Action {
             boolean hasBooking = shipmentOrder.getBooking() != null;
             boolean canCreateExportOrder = isProcessing && shipmentOrder.getExportProgress() == ExportProgress.NONE;
             boolean canEditGoods = shipmentOrder.canEditGoods();
-            boolean isBulk = shipmentOrder.getGoodType() == GoodType.BULK;
-            boolean canEditBulks = isProcessing && isBulk;
-            boolean canCreateReceipt = (isProcessing || isCompleted)
-                && shipmentOrder.getBusinessMode() == BusinessMode.MATERIAL_EXPORT_FOR_PRODUCTION;
+            boolean canEditBulks = isProcessing;
 
             return new ShipmentOrderAction()
                 .setEdit(Allow.allowWhen(isProcessing, "只有出货中可编辑"))
@@ -56,8 +50,7 @@ public class ShipmentOrderAction implements Action {
                 .setEditFees(Allow.allowWhen(isProcessing, "只有出货中可编辑费用"))
                 .setEditBulks(Allow.allowWhen(canEditBulks, "只有出货中的大货类型出货单可编辑走货计划"))
                 .setCreateBooking(Allow.allowWhen(isProcessing && !hasBooking, "只有出货中且未关联订舱单可创建订舱委托"))
-                .setCreateExportOrder(Allow.allowWhen(canCreateExportOrder, "只有出货中且未报关可创建出口单"))
-                .setCreateReceipt(Allow.allowWhen(canCreateReceipt, "仅生产用料出口模式可生成收料单"));
+                .setCreateExportOrder(Allow.allowWhen(canCreateExportOrder, "只有出货中且未报关可创建出口单"));
         }
     }
 }

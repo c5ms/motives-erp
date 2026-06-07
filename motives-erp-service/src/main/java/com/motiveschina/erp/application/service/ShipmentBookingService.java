@@ -27,6 +27,7 @@ import com.motiveschina.erp.domain.shipment.logistics.ShipmentFee;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentFeeAllocationRepository;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentFeeRepository;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
+import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrder;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
@@ -307,7 +308,7 @@ public class ShipmentBookingService {
             var order = shipmentOrderRepository.require(orderId);
             AssertionUtils.must(order.getStatus().isProcessing(), "只有出货中状态的出运单可关联");
             AssertionUtils.must(order.getBooking() == null, "出运单已关联其他订舱单");
-            AssertionUtils.must(booking.getGoodType() == order.getGoodType(), "出运单货物类型与订舱单货物类型不一致");
+            AssertionUtils.must(booking.getGoodType() == GoodType.BULK, "出货单货物类型与订舱单货物类型不一致");
             order.setBooking(booking);
             order.updateBookingProgress();
             shipmentOrderRepository.save(order);
@@ -364,7 +365,7 @@ public class ShipmentBookingService {
             .filter(order -> order.getBooking() == null)
             .toList();
         return allOrders.stream()
-            .filter(order -> booking.getGoodType() == order.getGoodType())
+            .filter(order -> booking.getGoodType() == GoodType.BULK)
             .map(shipmentOrderConverter::toDto)
             .toList();
     }
@@ -614,7 +615,7 @@ public class ShipmentBookingService {
         booking.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_SHIPMENT_BOOKING));
         booking.setCompany(order.getCompany());
         booking.setBusinessMode(order.getBusinessMode());
-        booking.setGoodType(order.getGoodType());
+        booking.setGoodType(GoodType.BULK);
         booking.setStatus(ShipmentBookingStatus.PENDING);
         booking.setBookingInstruction(command.getBookingInstruction());
         booking.setContainerType(command.getContainerType());

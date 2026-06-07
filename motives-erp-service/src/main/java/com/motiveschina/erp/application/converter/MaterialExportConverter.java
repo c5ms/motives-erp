@@ -115,7 +115,6 @@ public class MaterialExportConverter {
         vo.setId(shipmentOrder.getId());
         vo.setNo(shipmentOrder.getNo() != null ? shipmentOrder.getNo().toString() : null);
         vo.setLoadingNo(shipmentOrder.getLoadingNo());
-        vo.setGoodType(shipmentOrder.getGoodType());
         vo.setInvoiceNo(shipmentOrder.getInvoiceNo());
         vo.setStatus(shipmentOrder.getStatus());
         return vo;
