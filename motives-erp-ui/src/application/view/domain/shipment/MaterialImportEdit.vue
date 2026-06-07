@@ -64,7 +64,7 @@
 <script lang="ts" setup>
 import { computed, onMounted, ref, watch } from 'vue';
 import type { MaterialImportDto } from '@/application/model/dto/MaterialImportDto';
-import MaterialSelectV2 from '@/application/view/support/select/MaterialSelectV2.vue';
+import MaterialSelectV2 from '@/application/view/domain/material/select/MaterialSelectV2.vue';
 import SupplierSelectV2 from '@/application/view/support/select/SupplierSelectV2.vue';
 import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.vue';
 import CompanySelect from '@/application/view/support/select/CompanySelect.vue';

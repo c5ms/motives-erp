@@ -16,7 +16,7 @@ import logisticsSettlementApi from '@/application/api/logisticsSettlementApi';
 import paymentRequestApi from '@/application/api/paymentRequestApi';
 import type { LogisticsSettlementDto } from '@/application/model/dto/LogisticsSettlementDto';
 import type { LogisticsSettlementFeeDto } from '@/application/model/dto/LogisticsSettlementFeeDto';
-import LogisticsFeeSelectWindow from '@/application/view/support/select/LogisticsFeeSelectWindow.vue';
+import LogisticsFeeSelectWindow from '@/application/view/domain/settlement/select/LogisticsFeeSelectWindow.vue';
 import XEUtils from 'xe-utils/ctor';
 import utils from '@/framework/util/Utils';
 import AppDictRender from '@/framework/component/AppDictRender.vue';

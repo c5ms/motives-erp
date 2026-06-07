@@ -87,7 +87,7 @@ import AppGridParam from '@/framework/component/AppGridParam.vue';
 import AppDictSelect from '@/framework/component/AppDictSelect.vue';
 import AppEditorWindow from '@/framework/component/AppEditorWindow.vue';
 import AppEditorView from '@/framework/component/AppEditorView.vue';
-import ProductionContractSelect from '@/application/view/support/select/ProductionContractSelect.vue';
+import ProductionContractSelect from '@/application/view/domain/production/select/ProductionContractSelect.vue';
 import useDataGrid from '@/framework/util/useDataGrid';
 import useDataGridParams from '@/framework/util/useDataGridParams';
 import useDataEditor from '@/framework/util/useDataEditor';

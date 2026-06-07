@@ -58,7 +58,7 @@ public class ShipmentBookingAction implements Action {
                 .setEditFees(Allow.allowWhen(canEditWarehouseFields, "只有待进仓/已进仓/已完成可编辑费用"))
                 .setEditWarehouseFields(Allow.allowWhen(canEditWarehouseFields, "只有待进仓/已进仓/已完成可编辑船务字段"))
                 .setLinkShipmentOrders(Allow.allowWhen(isPending, "只有待订舱可关联出运单"))
-                .setCancel(Allow.allowWhen(!isCompleted && !status.isCancelled(), "只有处理中可退单"));
+                .setCancel(Allow.allowWhen(!isCompleted && !status.isRejected(), "只有处理中可退单"));
         }
     }
 }

@@ -24,10 +24,8 @@
       </el-button-group>
       <el-button-group>
         <el-button :disabled="!canApplyForCustoms" :icon="DocumentAdd" :loading="isApplyingForCustoms" type="primary" @click="handleApplyForCustoms">申请报关</el-button>
-        <el-button :disabled="!canCreateBooking" :icon="DocumentAdd" type="primary" @click="handleCreateBooking">申请订舱</el-button>
+        <el-button :disabled="!canApplyForBooking" :icon="DocumentAdd" type="primary" @click="handleApplyForBooking">申请订舱</el-button>
         <el-button :disabled="!canCreateReceipt" :icon="DocumentAdd" :loading="isGeneratingReceipts" type="primary" @click="handleCreateReceipt">生成收料单</el-button>
-        <el-button :disabled="!canActivateBooking" :icon="RefreshLeft" :loading="isActivatingBooking" type="warning" @click="handleActivateBooking">重新激活订舱</el-button>
-        <el-button :disabled="!canActivateExport" :icon="RefreshLeft" :loading="isActivatingExport" type="warning" @click="handleActivateExport">重新激活报关</el-button>
       </el-button-group>
     </template>
     <div class="space-y-2">
@@ -87,7 +85,10 @@
         </el-form>
       </app-panel>
       <app-panel v-if="detail.data?.bookingVo" title="关联订舱单信息">
-        <el-descriptions :column="4" border label-width="8em">
+        <template #buttons>
+          <el-button :disabled="!canActivateBooking" :icon="RefreshLeft" :loading="isActivatingBooking" size="small" type="warning" @click="handleActivateBooking">恢复出运委托</el-button>
+        </template>
+        <el-descriptions :column="8" border label-width="8em" direction="vertical">
           <el-descriptions-item label="订舱委托号">{{ detail.data.bookingVo.no ?? '-' }}</el-descriptions-item>
           <el-descriptions-item label="订舱状态">
             <app-dict-render :dictionary="SysDictionary.ShipmentBookingStatus" :value="detail.data.bookingVo.status" />
@@ -110,7 +111,10 @@
         </el-descriptions>
       </app-panel>
       <app-panel v-if="detail.data?.exportOrderVo" title="关联出口单信息">
-        <el-descriptions :column="4" border label-width="8em">
+        <template #buttons>
+          <el-button :disabled="!canActivateExport" :icon="RefreshLeft" :loading="isActivatingExport" size="small" type="warning" @click="handleActivateExport">恢复报关委托</el-button>
+        </template>
+        <el-descriptions :column="8" border label-width="8em" direction="vertical">
           <el-descriptions-item label="委托编号">{{ detail.data.exportOrderVo.no ?? '-' }}</el-descriptions-item>
           <el-descriptions-item label="出口状态">
             <app-dict-render :dictionary="SysDictionary.ExportOrderStatus" :value="detail.data.exportOrderVo.status" />
@@ -217,7 +221,7 @@ const canDelete = computed(() => !!detail.data?.$action?.delete);
 const canApplyForCustoms = computed(() => !!detail.data?.$action?.applyForCustoms);
 const canComplete = computed(() => !!detail.data?.$action?.complete);
 const canRevoke = computed(() => !!detail.data?.$action?.revoke);
-const canCreateBooking = computed(() => !!detail.data?.$action?.createBooking);
+const canApplyForBooking = computed(() => !!detail.data?.$action?.applyForBooking);
 const canCreateReceipt = computed(() => !!detail.data?.$action?.createReceipt);
 const canActivateBooking = computed(() => !!detail.data?.$action?.activateBooking);
 const canActivateExport = computed(() => !!detail.data?.$action?.activateExport);
@@ -306,7 +310,7 @@ const handleRevoke = async () => {
     isRevoking.value = false;
   }
 };
-const handleCreateBooking = () => {
+const handleApplyForBooking = () => {
   bookingForm.value = {
     portOfLoading: undefined,
     portOfDestination: undefined,

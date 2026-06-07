@@ -172,7 +172,7 @@ import SampleGarmentOutboundService from '@/application/service/SampleGarmentOut
 import type { SampleGarmentOutboundDto, SampleGarmentOutboundLineDto } from '@/application/model/dto/SampleGarmentOutboundDto';
 import type { StockDto } from '@/application/model/dto/StockDto';
 import WarehouseSelectV2 from '@/application/view/support/select/WarehouseSelectV2.vue';
-import SampleGarmentStockSelectWindow from '@/application/view/support/select/SampleGarmentStockSelectWindow.vue';
+import SampleGarmentStockSelectWindow from '@/application/view/domain/sample/select/SampleGarmentStockSelectWindow.vue';
 
 const props = defineProps<{ id: number }>();
 const emit = defineEmits<{ deleted: []; saved: [] }>();

@@ -29,7 +29,7 @@
 <script lang="ts" setup>
 import { ref, watch } from 'vue';
 import { Search } from '@element-plus/icons-vue';
-import MaterialSelectWindow from '@/application/view/support/select/MaterialSelectWindow.vue';
+import MaterialSelectWindow from '@/application/view/domain/material/select/MaterialSelectWindow.vue';
 import materialApi from '@/application/api/materialApi.ts';
 import type { MaterialDto } from '@/application/model/dto/MaterialDto';
 import { useDebounceFn } from '@vueuse/core';

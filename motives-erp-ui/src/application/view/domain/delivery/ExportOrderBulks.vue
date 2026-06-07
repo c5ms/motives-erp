@@ -122,7 +122,7 @@ import { useLoading } from '@/framework/util/UseLoading.ts';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import BizDictionary from '@/application/dictionary/BizDictionary.ts';
 import BulkOrderLink from '@/application/view/support/link/BulkOrderLink.vue';
-import SasNptsEmlSelector from '@/application/view/support/select/SasNptsEmlSelector.vue';
+import SasNptsEmlSelector from '@/application/view/domain/customs/select/SasNptsEmlSelector.vue';
 
 const props = defineProps<{
   orderId: number;

@@ -260,7 +260,7 @@ import MaterialRegisterOrderService from '@/application/service/MaterialRegister
 import XEUtils from 'xe-utils/ctor';
 import SupplierSelectV2 from '@/application/view/support/select/SupplierSelectV2.vue';
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
-import MaterialTypeSelect from '@/application/view/support/select/MaterialTypeSelect.vue';
+import MaterialTypeSelect from '@/application/view/domain/material/select/MaterialTypeSelect.vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import materialApi from '@/application/api/materialApi.ts';
 import type { MaterialDto } from '@/application/model/dto/MaterialDto';

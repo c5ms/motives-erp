@@ -153,8 +153,8 @@ import type { ProductionSettlementDto } from '@/application/model/dto/Production
 import type { PaymentRequestContractAdvanceGroupDto } from '@/application/model/dto/PaymentRequestContractAdvanceGroupDto';
 import Notifier from '@/framework/util/Notifier';
 import utils from '@/framework/util/Utils';
-import ProductionSettlementSelectWindowForPayment from '@/application/view/support/select/ProductionSettlementSelectWindowForPayment.vue';
-import PurchaseSettlementSelectWindowForPayment from '@/application/view/support/select/PurchaseSettlementSelectWindowForPayment.vue';
+import ProductionSettlementSelectWindowForPayment from '@/application/view/domain/production/select/ProductionSettlementSelectWindowForPayment.vue';
+import PurchaseSettlementSelectWindowForPayment from '@/application/view/domain/payment/select/PurchaseSettlementSelectWindowForPayment.vue';
 import PurchaseSettlementLink from '@/application/view/support/link/PurchaseSettlementLink.vue';
 import ProductionSettlementLink from '@/application/view/support/link/ProductionSettlementLink.vue';
 import PurchaseOrderLink from '@/application/view/support/link/PurchaseOrderLink.vue';

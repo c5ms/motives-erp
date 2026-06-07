@@ -39,7 +39,7 @@ public class ExportOrderAction implements Action {
                 .setComplete(Allow.allowWhen(isPending, "只有待处理可完成"))
                 .setEditWarehouseFields(Allow.allowWhen(isPending, "只有待处理可编辑受理信息"))
                 .setRevoke(Allow.allowWhen(isCompleted, "只有已完成可撤销"))
-                .setCancel(Allow.allowWhen(!isCompleted && !status.isCancelled(), "只有处理中可退单"));
+                .setCancel(Allow.allowWhen(!isCompleted && !status.isRejected(), "只有处理中可退单"));
         }
     }
 }

@@ -82,7 +82,7 @@ import { ref, computed, onMounted } from 'vue';
 import { RefreshLeft, Search } from '@element-plus/icons-vue';
 import AppPage from '@/framework/layout/AppPage.vue';
 import AppDictSelect from '@/framework/component/AppDictSelect.vue';
-import DeptSelect from '@/application/view/support/select/DeptSelect.vue';
+import DeptSelect from '@/application/view/domain/user/select/DeptSelect.vue';
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
 import SupplierSelectV2 from '@/application/view/support/select/SupplierSelectV2.vue';
 import purchaseTestingFeeReportApi from '@/application/api/purchaseTestingFeeReportApi';

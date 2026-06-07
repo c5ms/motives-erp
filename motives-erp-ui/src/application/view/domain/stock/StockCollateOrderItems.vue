@@ -97,7 +97,7 @@ import AppArrayEditorState from '@/framework/component/AppArrayEditorState.vue';
 import AppTag from '@/framework/component/AppTag.vue';
 import utils from '@/framework/util/Utils.ts';
 import { EditableItem, useArrayEditor } from '@/framework/util/useArrayEditor.ts';
-import StockSelectWindowMulti from '@/application/view/support/select/StockSelectWindowMulti.vue';
+import StockSelectWindowMulti from '@/application/view/domain/stock/select/StockSelectWindowMulti.vue';
 import type { StockDto } from '@/application/model/dto/StockDto.ts';
 
 const props = defineProps<{

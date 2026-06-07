@@ -14,8 +14,8 @@
   >
     <template #default="{ item }">
       <div class="flex items-center justify-center">
-        <span class="grow">{{ item.style?.bulkStyleNo }}/{{ item.color }}/{{ item.size }}</span>
-        <span class="text-gray-400 text-sm ml-1">{{ item.customer?.shortName || '-' }}</span>
+        <span class="grow">{{ item.no ?? '-' }}</span>
+        <span v-if="item.customer?.shortName" class="text-gray-400 text-sm ml-1">({{ item.customer.shortName }})</span>
       </div>
     </template>
     <template #suffix>
@@ -23,35 +23,31 @@
     </template>
   </el-autocomplete>
 
-  <sample-garment-stock-select-window v-model="showSelectWindow" @change="handleWindowSelect" />
+  <sample-order-select-window v-model="showSelectWindow" @change="select" />
 </template>
 
 <script lang="ts" setup>
 import { ref, watch } from 'vue';
 import { Search } from '@element-plus/icons-vue';
-import SampleGarmentStockSelectWindow from '@/application/view/support/select/SampleGarmentStockSelectWindow.vue';
-import stockApi from '@/application/api/stockApi.ts';
-import type { StockDto } from '@/application/model/dto/StockDto.ts';
+import SampleOrderSelectWindow from '@/application/view/domain/sample/select/SampleOrderSelectWindow.vue';
+import sampleOrderApi from '@/application/api/sampleOrderApi.ts';
+import type { SampleOrderDto } from '@/application/model/dto/SampleOrderDto';
 import { useDebounceFn } from '@vueuse/core';
 
 defineOptions({
   inheritAttrs: false,
 });
 
-defineProps<{
-  disabled?: boolean;
-}>();
+defineProps<{ disabled?: boolean }>();
 
 const body = window.document.body;
 
-const emits = defineEmits<{
-  select: [stock: StockDto | null];
-}>();
+const emits = defineEmits<{ select: [order: SampleOrderDto | null] }>();
 
 const display = ref('');
 const loading = ref(false);
 const showSelectWindow = ref(false);
-const selected = ref<StockDto | null>(null);
+const selected = ref<SampleOrderDto | null>(null);
 const modelValue = defineModel<number | null>();
 
 const load = async (id: number | null) => {
@@ -63,8 +59,8 @@ const load = async (id: number | null) => {
   if (loading.value) return;
   loading.value = true;
   try {
-    const stock = await stockApi.getById(id);
-    stock ? select(stock) : clear();
+    const order = await sampleOrderApi.getById(id);
+    order ? select(order) : clear();
   } catch {
     clear();
   } finally {
@@ -79,14 +75,14 @@ const clear = () => {
   emits('select', null);
 };
 
-const search = async (queryString: string, cb: (list: StockDto[]) => void) => {
+const search = async (queryString: string, cb: (list: SampleOrderDto[]) => void) => {
   if (!queryString?.trim()) {
     cb([]);
     return;
   }
   try {
     loading.value = true;
-    const res = await stockApi.querySampleGarment({ bulkStyleNoKeyword: queryString.trim() }, { size: 20 });
+    const res = await sampleOrderApi.search(queryString.trim());
     const list = res?.items ?? [];
     cb(list);
   } catch {
@@ -96,34 +92,26 @@ const search = async (queryString: string, cb: (list: StockDto[]) => void) => {
   }
 };
 
-const select = (stock: StockDto | null) => {
-  if (!stock?.id) {
+const select = (order: SampleOrderDto | null) => {
+  if (!order?.id) {
     clear();
     return;
   }
-  modelValue.value = stock.id;
-  selected.value = stock;
-  display.value = `${stock.style?.bulkStyleNo || '-'}/${stock.color || '-'}/${stock.size || '-'} (${stock.customer?.shortName || '-'})`;
-  emits('select', stock);
-};
-
-const handleWindowSelect = (stocks: StockDto[]) => {
-  if (stocks && stocks.length > 0) {
-    select(stocks[0]);
-  } else {
-    clear();
-  }
+  modelValue.value = order.id;
+  selected.value = order;
+  display.value = `${order.no ?? ''}${order.customer?.shortName ? ` (${order.customer.shortName})` : ''}`.trim() || '-';
+  emits('select', order);
 };
 
 const debouncedLoad = useDebounceFn(load, 300);
 
 watch(
   modelValue,
-  (newId) => {
+  newId => {
     if (newId !== selected.value?.id) {
       debouncedLoad(newId!);
     }
   },
-  { immediate: true }
+  { immediate: true },
 );
 </script>

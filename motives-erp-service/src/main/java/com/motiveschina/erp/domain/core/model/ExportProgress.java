@@ -10,7 +10,7 @@ public enum ExportProgress implements DomainEnum {
     NONE("未报关"),
     PROCESSING("报关中"),
     COMPLETED("已报关"),
-    CANCELLED("已退关");
+    REJECTED("已退单");
 
     private final String label;
 

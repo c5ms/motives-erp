@@ -51,7 +51,7 @@ import { useLoading } from '@/framework/util/UseLoading';
 import { EditableItem, useArrayEditor } from '@/framework/util/useArrayEditor';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import RichCellEditor from '@/application/view/common/RichCellEditor.vue';
-import MaterialSelect from '@/application/view/support/select/MaterialSelectV2.vue';
+import MaterialSelect from '@/application/view/domain/material/select/MaterialSelectV2.vue';
 import MaterialCell from '@/application/view/support/cell/MaterialCell.vue';
 import SupplierSelect from '@/application/view/support/select/SupplierSelectV2.vue';
 import XEUtils from 'xe-utils/ctor';

@@ -29,7 +29,7 @@
 import { ref, watch } from 'vue';
 import { Search } from '@element-plus/icons-vue';
 import { useDebounceFn } from '@vueuse/core';
-import ProductionScheduleSelectWindow from '@/application/view/support/select/ProductionScheduleSelectWindow.vue';
+import ProductionScheduleSelectWindow from '@/application/view/domain/production/select/ProductionScheduleSelectWindow.vue';
 import bulkShipmentApi from '@/application/api/bulkShipmentApi.ts';
 import productionScheduleApi from '@/application/api/productionScheduleApi.ts';
 import type { ProductionScheduleDto } from '@/application/model/dto/ProductionScheduleDto.ts';

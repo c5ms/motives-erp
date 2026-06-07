@@ -140,7 +140,7 @@ import useDataGridParams from '@/framework/util/useDataGridParams.ts';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import Notifier from '@/framework/util/Notifier.ts';
 import materialPriceApi from '@/application/api/materialPriceApi.ts';
-import materialSelectV2 from '@/application/view/support/select/MaterialSelectV2.vue';
+import materialSelectV2 from '@/application/view/domain/material/select/MaterialSelectV2.vue';
 import customerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import BizDictionary from '@/application/dictionary/BizDictionary.ts';

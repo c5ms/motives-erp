@@ -238,7 +238,7 @@ import type { DeptDto } from '@/application/model/dto/DeptDto.ts';
 import type { DeptUserDto } from '@/application/model/dto/DeptUserDto.ts';
 import type { RoleDto } from '@/application/model/dto/RoleDto.ts';
 import type { PurchasePositionDto } from '@/application/model/dto/PurchasePositionDto.ts';
-import DingDeptSelect from '@/application/view/support/select/DingDeptSelect.vue';
+import DingDeptSelect from '@/application/view/domain/user/select/DingDeptSelect.vue';
 import type { DingDeptDto } from '@/application/model/dto/DingDeptDto.ts';
 import Notifier from '@/framework/util/Notifier.ts';
 

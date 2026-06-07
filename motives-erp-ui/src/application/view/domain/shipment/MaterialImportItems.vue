@@ -11,7 +11,7 @@ import notifier from '@/framework/util/Notifier';
 import utils from '@/framework/util/Utils.ts';
 import { useLoading } from '@/framework/util/UseLoading';
 import MaterialImportEdit from '@/application/view/domain/shipment/MaterialImportEdit.vue';
-import AddMaterialImportDialog from '@/application/view/support/select/AddMaterialImportDialog.vue';
+import AddMaterialImportDialog from '@/application/view/domain/shipment/select/AddMaterialImportDialog.vue';
 
 const props = defineProps<{ importOrder: MaterialImportOrderDto }>();
 const emit = defineEmits<{ saved: [] }>();

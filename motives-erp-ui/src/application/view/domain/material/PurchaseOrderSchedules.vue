@@ -167,7 +167,7 @@ import BulkOrderLink from '@/application/view/support/link/BulkOrderLink.vue';
 import type { PurchaseOrderDto } from '@/application/model/dto/PurchaseOrderDto.ts';
 import PurchaseOrderLink from "@/application/view/support/link/PurchaseOrderLink.vue";
 import PurchasePurpose from '@/application/model/enums/PurchasePurpose.ts';
-import MaterialPriceSelect from '@/application/view/support/select/MaterialPriceSelect.vue';
+import MaterialPriceSelect from '@/application/view/domain/material/select/MaterialPriceSelect.vue';
 import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.vue';
 import StyleSelectV2 from '@/application/view/support/select/StyleSelectV2.vue';
 import utils from '@/framework/util/Utils.ts';

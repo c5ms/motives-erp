@@ -189,8 +189,8 @@ export default createApplication({
       icon: markRaw(Ship),
       children: [
         {label: "订舱委托", name: SystemPages.ShipmentBookingMgr, component: ShipmentBookingMgr},
-        {label: "运输委托单", name: SystemPages.TransportOrderMgr, component: TransportOrderMgr},
         {label: "出口委托", name: SystemPages.ExportOrderMgr, component: ExportOrderMgr},
+        {label: "运输委托", name: SystemPages.TransportOrderMgr, component: TransportOrderMgr},
         {label: "出口险", name: SystemPages.SinosureMgr, component: SinosureMgr},
         {label: "加贸手册", name: SystemPages.SasNptsEmlMgr, component: SasNptsEmlMgr},
         {label: "核注清单", name: SystemPages.SasInvtHeadMgr, component: SasInvtHeadMgr},

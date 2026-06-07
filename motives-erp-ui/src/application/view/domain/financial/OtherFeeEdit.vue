@@ -155,7 +155,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { get } from '@vueuse/core';
 import AppDictSelect from '@/framework/component/AppDictSelect.vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
-import BulkOrderSelect from '@/application/view/support/select/BulkOrderSelect.vue';
+import BulkOrderSelect from '@/application/view/domain/bulk/select/BulkOrderSelect.vue';
 import CompanySelect from '@/application/view/support/select/CompanySelect.vue';
 import SupplierSelectV2 from '@/application/view/support/select/SupplierSelectV2.vue';
 import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.vue';

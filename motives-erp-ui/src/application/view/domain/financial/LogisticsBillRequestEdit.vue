@@ -339,7 +339,7 @@ import utils from '@/framework/util/Utils.ts';
 import Notifier from '@/framework/util/Notifier.ts';
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
 import ForwarderSelectV2 from '@/application/view/support/select/ForwarderSelectV2.vue';
-import DeptSelect from '@/application/view/support/select/DeptSelect.vue';
+import DeptSelect from '@/application/view/domain/user/select/DeptSelect.vue';
 import CompanySelect from '@/application/view/support/select/CompanySelect.vue';
 import LogisticsBillRequestImportDialog from '@/application/view/domain/financial/LogisticsBillRequestImportDialog.vue';
 import type { DingDeptDto } from '@/application/model/dto/DingDeptDto.ts';

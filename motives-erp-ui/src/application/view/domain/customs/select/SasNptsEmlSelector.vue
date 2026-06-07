@@ -32,7 +32,7 @@ import { ref, watch } from 'vue';
 import { Search } from '@element-plus/icons-vue';
 import type { SasNptsEmlHeadDto } from '@/application/model/dto/SasNptsEmlHeadDto.ts';
 import sasNptsEmlApi from '@/application/api/sasNptsEmlApi.ts';
-import SasNptsEmlSelectWindow from '@/application/view/support/select/SasNptsEmlSelectWindow.vue';
+import SasNptsEmlSelectWindow from '@/application/view/domain/customs/select/SasNptsEmlSelectWindow.vue';
 import { useDebounceFn } from '@vueuse/core';
 
 const props = defineProps<{

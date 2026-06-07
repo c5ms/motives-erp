@@ -203,7 +203,7 @@ import FactorySelectV2 from "@/application/view/support/select/FactorySelectV2.v
 import CustomerSelectV2 from "@/application/view/support/select/CustomerSelectV2.vue";
 import ForwarderSelectV2 from "@/application/view/support/select/ForwarderSelectV2.vue";
 import ThirdCompanySelect from "@/application/view/support/select/ThirdCompanySelect.vue";
-import DeptSelect from "@/application/view/support/select/DeptSelect.vue";
+import DeptSelect from "@/application/view/domain/user/select/DeptSelect.vue";
 import appGridFormatter from "@/framework/component/AppGridFormatter.tsx";
 import useDataGrid from "@/framework/util/useDataGrid.ts";
 import useDataGridParams from "@/framework/util/useDataGridParams.ts";

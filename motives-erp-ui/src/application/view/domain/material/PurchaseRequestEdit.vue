@@ -119,7 +119,7 @@ import type { StyleDto } from '@/application/model/dto/StyleDto';
 import HeroHeader from '@/application/view/common/HeroHeader.vue';
 import HeroStat from '@/application/view/common/HeroStat.vue';
 import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.vue';
-import SasNptsEmlSelector from '@/application/view/support/select/SasNptsEmlSelector.vue';
+import SasNptsEmlSelector from '@/application/view/domain/customs/select/SasNptsEmlSelector.vue';
 
 const props = defineProps<{
   id: number;

@@ -296,21 +296,21 @@ public class ExportOrder extends AbstractDomainRoot {
 
     // 规则：退单 → CANCELLED，保留关联的出货单链接
     public void cancel() {
-        AssertionUtils.must(!this.status.isCompleted() && !this.status.isCancelled(), "已完成或已退单不可重复退单");
-        this.status = ExportOrderStatus.CANCELLED;
+        AssertionUtils.must(!this.status.isCompleted() && !this.status.isRejected(), "已完成或已退单不可重复退单");
+        this.status = ExportOrderStatus.REJECTED;
     }
 
     // 规则：激活 → PENDING，关联的出货单自动重锁
     public void activate() {
-        AssertionUtils.must(this.status.isCancelled(), "只有已退单可激活");
+        AssertionUtils.must(this.status.isRejected(), "只有已退单可激活");
         this.status = ExportOrderStatus.PENDING;
     }
 
     public boolean canCancel() {
-        return !this.status.isCompleted() && !this.status.isCancelled();
+        return !this.status.isCompleted() && !this.status.isRejected();
     }
 
     public boolean canActivate() {
-        return this.status.isCancelled();
+        return this.status.isRejected();
     }
 }

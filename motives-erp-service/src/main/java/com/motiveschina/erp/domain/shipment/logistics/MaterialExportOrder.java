@@ -128,21 +128,21 @@ public class MaterialExportOrder extends AbstractDomainRoot {
     public boolean canEditGoods() {
         // 规则：提交订舱后不可编辑装箱明细，退单后恢复
         if (this.status != MaterialExportOrderStatus.DRAFT) return false;
-        if (this.booking != null && !this.booking.getStatus().isCancelled()) return false;
+        if (this.booking != null && !this.booking.getStatus().isRejected()) return false;
         return true;
     }
 
     // 规则：提交报关后不可编辑物料出货，退单后恢复
     public boolean canEditMaterialExports() {
-        return this.exportProgress == ExportProgress.NONE || this.exportProgress == ExportProgress.CANCELLED;
+        return this.exportProgress == ExportProgress.NONE || this.exportProgress == ExportProgress.REJECTED;
     }
 
     public boolean canActivateBooking() {
-        return this.booking != null && this.booking.getStatus().isCancelled();
+        return this.booking != null && this.booking.getStatus().isRejected();
     }
 
     public boolean canActivateExport() {
-        return this.exportProgress == ExportProgress.CANCELLED;
+        return this.exportProgress == ExportProgress.REJECTED;
     }
 
     public void updateExportProgress(ExportProgress exportProgress) {
@@ -195,7 +195,7 @@ public class MaterialExportOrder extends AbstractDomainRoot {
             case WAREHOUSING -> BookingProgress.WAREHOUSE_ARRANGING;
             case WAREHOUSED -> BookingProgress.WAREHOUSED;
             case COMPLETED -> BookingProgress.COMPLETED;
-            case CANCELLED -> BookingProgress.NONE;
+            case REJECTED -> BookingProgress.NONE;
         };
     }
 

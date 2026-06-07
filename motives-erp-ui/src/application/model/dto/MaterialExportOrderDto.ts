@@ -48,7 +48,7 @@ export interface MaterialExportOrderDto {
     editGoods?: boolean;
     editMaterials?: boolean;
     applyForCustoms?: boolean;
-    createBooking?: boolean;
+    applyForBooking?: boolean;
     createReceipt?: boolean;
     activateBooking?: boolean;
     activateExport?: boolean;

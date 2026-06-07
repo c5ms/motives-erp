@@ -127,6 +127,11 @@ public class ExportOrderService {
             shipmentOrder.updateExportProgress(ExportProgress.NONE);
             exportBulkShipmentOrderRepository.save(shipmentOrder);
         }
+        var materialExportOrder = order.getMaterialExportOrder();
+        if (materialExportOrder != null) {
+            materialExportOrder.updateExportProgress(ExportProgress.NONE);
+            materialExportOrderRepository.save(materialExportOrder);
+        }
 
         var shipments = bulkShipmentRepository.findByExportOrderId(orderId);
         for (var bulkShipment : shipments) {
@@ -151,12 +156,12 @@ public class ExportOrderService {
         // 规则：退单不拆 BulkShipment/MaterialExport 链接，仅改状态 + 重置父单出口进展
         var shipmentOrder = order.getBulkShipmentOrder();
         if (shipmentOrder != null) {
-            shipmentOrder.updateExportProgress(ExportProgress.CANCELLED);
+            shipmentOrder.updateExportProgress(ExportProgress.REJECTED);
             exportBulkShipmentOrderRepository.save(shipmentOrder);
         }
         var materialExportOrder = order.getMaterialExportOrder();
         if (materialExportOrder != null) {
-            materialExportOrder.updateExportProgress(ExportProgress.CANCELLED);
+            materialExportOrder.updateExportProgress(ExportProgress.REJECTED);
             materialExportOrderRepository.save(materialExportOrder);
         }
         order.cancel();

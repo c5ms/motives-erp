@@ -13,7 +13,7 @@
 <script lang="ts" setup>
 import { ref, watch } from 'vue';
 import { Search } from '@element-plus/icons-vue';
-import StockSelectWindow from '@/application/view/support/select/StockSelectWindow.vue';
+import StockSelectWindow from '@/application/view/domain/stock/select/StockSelectWindow.vue';
 import stockApi from '@/application/api/stockApi.ts';
 import type { StockDto } from '@/application/model/dto/StockDto.ts';
 import bizDictionary from '@/application/dictionary/BizDictionary.ts';

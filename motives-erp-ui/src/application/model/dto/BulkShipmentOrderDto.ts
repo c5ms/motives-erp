@@ -34,8 +34,8 @@ export interface BulkShipmentOrderDto {
     revoke?: boolean;
     editFees?: boolean;
     editBulks?: boolean;
-    createBooking?: boolean;
-    createExportOrder?: boolean;
+    applyForBooking?: boolean;
+    applyForCustoms?: boolean;
     activateBooking?: boolean;
     activateExport?: boolean;
   };

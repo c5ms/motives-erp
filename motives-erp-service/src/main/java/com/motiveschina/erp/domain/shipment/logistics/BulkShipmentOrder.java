@@ -111,18 +111,18 @@ public class BulkShipmentOrder extends AbstractDomainRoot {
     public boolean canEdit() {
         if (this.status != BulkShipmentOrderStatus.PROCESSING) return false;
         // 规则：booking 不为空且未退单时锁定
-        if (this.booking != null && !this.booking.getStatus().isCancelled()) return false;
-        // 规则：exportProgress 不为 NONE 且不为 CANCELLED 时锁定（CANCELLED 表示已退单，允许编辑）
-        if (this.exportProgress != ExportProgress.NONE && this.exportProgress != ExportProgress.CANCELLED) return false;
+        if (this.booking != null && !this.booking.getStatus().isRejected()) return false;
+        // 规则：exportProgress 不为 NONE 且不为 REJECTED 时锁定（REJECTED 表示已退单，允许编辑）
+        if (this.exportProgress != ExportProgress.NONE && this.exportProgress != ExportProgress.REJECTED) return false;
         return true;
     }
 
     public boolean canActivateBooking() {
-        return this.booking != null && this.booking.getStatus().isCancelled();
+        return this.booking != null && this.booking.getStatus().isRejected();
     }
 
     public boolean canActivateExport() {
-        return this.exportProgress == ExportProgress.CANCELLED;
+        return this.exportProgress == ExportProgress.REJECTED;
     }
 
     public void complete() {
@@ -154,7 +154,7 @@ public class BulkShipmentOrder extends AbstractDomainRoot {
             case WAREHOUSING -> BookingProgress.WAREHOUSE_ARRANGING;
             case WAREHOUSED -> BookingProgress.WAREHOUSED;
             case COMPLETED -> BookingProgress.COMPLETED;
-            case CANCELLED -> BookingProgress.NONE;
+            case REJECTED -> BookingProgress.NONE;
         };
     }
 

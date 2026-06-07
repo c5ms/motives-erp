@@ -107,7 +107,7 @@ import AppDictSelect from '@/framework/component/AppDictSelect.vue';
 import AppEditorWindow from '@/framework/component/AppEditorWindow.vue';
 import AppEditorView from '@/framework/component/AppEditorView.vue';
 import SupplierSelectV2 from '@/application/view/support/select/SupplierSelectV2.vue';
-import PurchaseOrderSelect from '@/application/view/support/select/PurchaseOrderSelect.vue';
+import PurchaseOrderSelect from '@/application/view/domain/purchase/select/PurchaseOrderSelect.vue';
 import useDataGrid from '@/framework/util/useDataGrid';
 import useDataGridParams from '@/framework/util/useDataGridParams';
 import useDataEditor from '@/framework/util/useDataEditor';

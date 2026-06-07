@@ -252,7 +252,7 @@ import WarehouseSelectV2 from '@/application/view/support/select/WarehouseSelect
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
 import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.vue';
 import SupplierSelectV2 from '@/application/view/support/select/SupplierSelectV2.vue';
-import SampleGarmentStockSelectWindow from '@/application/view/support/select/SampleGarmentStockSelectWindow.vue';
+import SampleGarmentStockSelectWindow from '@/application/view/domain/sample/select/SampleGarmentStockSelectWindow.vue';
 import SampleGarmentBorrowReturnDialog from './SampleGarmentBorrowReturnDialog.vue';
 import SampleGarmentBorrowLostDialog from './SampleGarmentBorrowLostDialog.vue';
 

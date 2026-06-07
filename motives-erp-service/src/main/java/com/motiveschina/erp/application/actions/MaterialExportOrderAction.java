@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.actions;
 
 import com.motiveschina.erp.domain.core.model.BusinessMode;
+import com.motiveschina.erp.domain.core.model.ExportProgress;
 import com.motiveschina.erp.domain.shipment.logistics.MaterialExportBiz;
 import com.motiveschina.erp.domain.shipment.logistics.MaterialExportOrder;
 import com.motiveschina.erp.domain.shipment.logistics.MaterialExportOrderStatus;
@@ -24,7 +25,7 @@ public class MaterialExportOrderAction implements Action {
     private Allow revoke = Allow.deny();
     private Allow editGoods = Allow.deny();
     private Allow editMaterials = Allow.deny();
-    private Allow createBooking = Allow.deny();
+    private Allow applyForBooking = Allow.deny();
     private Allow createReceipt = Allow.deny();
     private Allow applyForCustoms = Allow.deny();
     private Allow activateBooking = Allow.deny();
@@ -48,9 +49,9 @@ public class MaterialExportOrderAction implements Action {
                 .setRevoke(Allow.allowWhen(isCompleted, "只有已完成可撤销"))
                 .setEditGoods(Allow.allowWhen(order.canEditGoods(), "已提交订舱，不可编辑装箱明细"))
                 .setEditMaterials(Allow.allowWhen(order.canEditMaterialExports(), "已提交报关，不可编辑物料出货"))
-                .setCreateBooking(Allow.allowWhen(isDraft, "只有草稿可创建订舱"))
+                .setApplyForBooking(Allow.allowWhen(isDraft && order.getBooking() == null, "只有草稿且未关联订舱单可申请订舱"))
                 .setCreateReceipt(Allow.allowWhen(canCreateReceipt, "仅已完成的生产用料出口可生成收料单"))
-                .setApplyForCustoms(Allow.allowWhen(isDraft, "仅草稿可申请报关"))
+                .setApplyForCustoms(Allow.allowWhen(isDraft && order.getExportProgress() == ExportProgress.NONE, "仅草稿且未报关可申请报关"))
                 .setActivateBooking(Allow.allowWhen(order.canActivateBooking(), "只有已退单的订舱可重新激活"))
                 .setActivateExport(Allow.allowWhen(order.canActivateExport(), "只有已退单的报关可重新激活"));
         }

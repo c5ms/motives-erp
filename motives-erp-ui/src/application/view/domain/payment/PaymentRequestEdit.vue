@@ -467,7 +467,7 @@ import type { TariffSettlementDto } from "@/application/model/dto/TariffSettleme
 import type { OtherFeeSimpleDto } from "@/application/model/dto/OtherFeeSimpleDto";
 import type { PurchaseSampleApplicationSimpleDto } from "@/application/model/dto/PurchaseSampleApplicationSimpleDto";
 import PaymentRequestSettlements from "./PaymentRequestSettlements.vue";
-import LogisticsSettlementSelectWindowForPayment from "@/application/view/support/select/LogisticsSettlementSelectWindowForPayment.vue";
+import LogisticsSettlementSelectWindowForPayment from "@/application/view/domain/payment/select/LogisticsSettlementSelectWindowForPayment.vue";
 import TariffShipmentFeeEditor from "@/application/view/domain/financial/TariffShipmentFeeEditor.vue";
 import type { BulkShipmentDto } from "@/application/model/dto/BulkShipmentDto";
 

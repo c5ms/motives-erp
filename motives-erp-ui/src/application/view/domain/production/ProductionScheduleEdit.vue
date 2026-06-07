@@ -418,7 +418,7 @@ import ProductionContractLink from '@/application/view/support/link/ProductionCo
 import ProgressLine from '@/application/view/common/ProgressLine.vue';
 import StyleCard from '@/application/view/domain/style/StyleCard.vue';
 import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.vue';
-import SasNptsEmlSelector from '@/application/view/support/select/SasNptsEmlSelector.vue';
+import SasNptsEmlSelector from '@/application/view/domain/customs/select/SasNptsEmlSelector.vue';
 import dayjs from 'dayjs';
 
 const emits = defineEmits<{

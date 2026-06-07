@@ -133,7 +133,7 @@ import AppPanel from '@/framework/component/AppPanel.vue';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
 import BulkOrderItems from '@/application/view/domain/bulk/BulkOrderItems.vue';
-import BulkQuotationSelector from '@/application/view/support/select/BulkQuotationSelector.vue';
+import BulkQuotationSelector from '@/application/view/domain/bulk/select/BulkQuotationSelector.vue';
 import type { FormInstance } from 'element-plus';
 import { get } from '@vueuse/core';
 import AppDictSelect from '@/framework/component/AppDictSelect.vue';

@@ -13,7 +13,7 @@ import { ref, watch } from 'vue';
 import { Search } from '@element-plus/icons-vue';
 import sasNptsEmlApi from '@/application/api/sasNptsEmlApi.ts';
 import type { SasNptsEmlHeadDto } from '@/application/model/dto/SasNptsEmlHeadDto.ts';
-import SasNptsEmlHeadSelectWindow from '@/application/view/support/select/SasNptsEmlHeadSelectWindow.vue';
+import SasNptsEmlHeadSelectWindow from '@/application/view/domain/customs/select/SasNptsEmlHeadSelectWindow.vue';
 import { useDebounceFn } from '@vueuse/core';
 
 defineOptions({

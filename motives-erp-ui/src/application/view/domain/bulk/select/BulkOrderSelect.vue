@@ -29,7 +29,7 @@
 import { ref, watch } from 'vue';
 import { Search } from '@element-plus/icons-vue';
 import { useDebounceFn } from '@vueuse/core';
-import BulkOrderSelectWindow from '@/application/view/support/select/BulkOrderSelectWindow.vue';
+import BulkOrderSelectWindow from '@/application/view/domain/bulk/select/BulkOrderSelectWindow.vue';
 import bulkOrderApi from '@/application/api/bulkOrderApi.ts';
 import type { BulkOrderDto } from '@/application/model/dto/BulkOrderDto.ts';
 

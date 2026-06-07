@@ -142,7 +142,7 @@ import type { MaterialIntercompanyLedgerQuery } from '@/application/model/query/
 import SupplierSelectV2 from '@/application/view/support/select/SupplierSelectV2.vue'
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue'
 import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.vue'
-import MaterialSelectV2 from '@/application/view/support/select/MaterialSelectV2.vue'
+import MaterialSelectV2 from '@/application/view/domain/material/select/MaterialSelectV2.vue'
 import CompanySelectV2 from '@/application/view/support/select/CompanySelect.vue'
 import MaterialIntercompanyLedgerDetail from '@/application/view/domain/ledger/MaterialIntercompanyLedgerDetail.vue'
 import utils from '@/framework/util/Utils.ts'

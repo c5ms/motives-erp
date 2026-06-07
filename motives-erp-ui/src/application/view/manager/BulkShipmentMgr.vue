@@ -242,8 +242,8 @@ import BulkShipmentStatus from '@/application/model/enums/BulkShipmentStatus.ts'
 import BulkShipmentEdit from '@/application/view/domain/shipment/BulkShipmentEdit.vue';
 import CustomerSelectV2 from '@/application/view/support/select/CustomerSelectV2.vue';
 import StyleSelectV2 from '@/application/view/support/select/StyleSelectV2.vue';
-import ProductionScheduleSelect from '@/application/view/support/select/ProductionScheduleSelect.vue';
-import ProductionScheduleSelectWindow from '@/application/view/support/select/ProductionScheduleSelectWindow.vue';
+import ProductionScheduleSelect from '@/application/view/domain/production/select/ProductionScheduleSelect.vue';
+import ProductionScheduleSelectWindow from '@/application/view/domain/production/select/ProductionScheduleSelectWindow.vue';
 import BulkOrderLink from '@/application/view/support/link/BulkOrderLink.vue';
 
 const router = useRouter();

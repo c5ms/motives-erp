@@ -33,7 +33,7 @@ import { ref, watch } from 'vue';
 import { Search } from '@element-plus/icons-vue';
 import type { BulkQuotationDto } from '@/application/model/dto/BulkQuotationDto.ts';
 import bulkQuotationApi from '@/application/api/bulkQuotationApi.ts';
-import BulkQuotationSelectWindow from '@/application/view/support/select/BulkQuotationSelectWindow.vue';
+import BulkQuotationSelectWindow from '@/application/view/domain/bulk/select/BulkQuotationSelectWindow.vue';
 import { useDebounceFn } from '@vueuse/core';
 import utils from '@/framework/util/Utils.ts';
 

@@ -9,7 +9,7 @@ import type { MaterialDto } from '@/application/model/dto/MaterialDto';
 import vasBomApi from '@/application/api/vasBomApi';
 import Notifier from '@/framework/util/Notifier';
 import { useLoading } from '@/framework/util/UseLoading';
-import MaterialSelectWindow from '@/application/view/support/select/MaterialSelectWindow.vue';
+import MaterialSelectWindow from '@/application/view/domain/material/select/MaterialSelectWindow.vue';
 import RichCellEditor from '@/application/view/common/RichCellEditor.vue';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
 import SysDictionary from '@/application/dictionary/SysDictionary';

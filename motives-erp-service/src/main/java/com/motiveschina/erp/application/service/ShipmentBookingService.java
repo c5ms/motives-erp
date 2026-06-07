@@ -33,6 +33,8 @@ import com.motiveschina.erp.domain.shipment.exp.ExportOrder;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
 import com.motiveschina.erp.domain.shipment.logistics.BulkShipmentOrder;
 import com.motiveschina.erp.domain.shipment.logistics.BulkShipmentOrderRepository;
+import com.motiveschina.erp.domain.shipment.logistics.MaterialExportOrder;
+import com.motiveschina.erp.domain.shipment.logistics.MaterialExportOrderRepository;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
@@ -61,6 +63,7 @@ public class ShipmentBookingService {
 
     private final ShipmentBookingRepository shipmentBookingRepository;
     private final BulkShipmentOrderRepository bulkShipmentOrderRepository;
+    private final MaterialExportOrderRepository materialExportOrderRepository;
     private final MaterialPackingRepository materialPackingRepository;
     private final ShipmentFeeRepository shipmentFeeRepository;
     private final ShipmentFeeAllocationRepository feeAllocationRepository;
@@ -206,6 +209,13 @@ public class ShipmentBookingService {
             order.setBooking(null);
             order.updateBookingProgress();
             bulkShipmentOrderRepository.save(order);
+        });
+
+        var linkedMaterialOrders = materialExportOrderRepository.findByBookingId(id);
+        linkedMaterialOrders.forEach(order -> {
+            order.setBooking(null);
+            order.updateBookingProgress();
+            materialExportOrderRepository.save(order);
         });
 
         shipmentBookingRepository.delete(booking);

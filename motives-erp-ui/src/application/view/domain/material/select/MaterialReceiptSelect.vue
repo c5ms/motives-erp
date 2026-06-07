@@ -9,7 +9,7 @@
     highlight-first-item
     clearable
     @clear="clear"
-    placeholder="请选择采购单"
+    placeholder="请选择结算单"
     @dblclick.stop.prevent="showSelectWindow = true"
     @select="select"
   >
@@ -17,6 +17,7 @@
       <div class="flex items-center justify-center">
         <span class="grow">{{ item.no || '-' }}</span>
         <span v-if="item.supplier?.shortName" class="text-gray-400 text-sm ml-1">({{ item.supplier.shortName }})</span>
+        <span v-if="item.receiveDate" class="text-gray-400 text-sm ml-1">{{ item.receiveDate }}</span>
       </div>
     </template>
     <template #suffix>
@@ -24,15 +25,15 @@
     </template>
   </el-autocomplete>
 
-  <purchase-order-select-window v-model="showSelectWindow" :effective-only="effectiveOnly" @change="select" />
+  <material-receipt-select-window v-model="showSelectWindow" :effective-only="effectiveOnly" @change="select" />
 </template>
 
 <script lang="ts" setup>
 import { ref, watch } from 'vue';
 import { Search } from '@element-plus/icons-vue';
-import PurchaseOrderSelectWindow from '@/application/view/support/select/PurchaseOrderSelectWindow.vue';
-import purchaseOrderApi from '@/application/api/purchaseOrderApi.ts';
-import type { PurchaseOrderDto } from '@/application/model/dto/PurchaseOrderDto';
+import MaterialReceiptSelectWindow from '@/application/view/domain/material/select/MaterialReceiptSelectWindow.vue';
+import materialReceiptApi from '@/application/api/materialReceiptApi.ts';
+import type { MaterialReceiptDto } from '@/application/model/dto/MaterialReceiptDto';
 import { useDebounceFn } from '@vueuse/core';
 
 const props = withDefaults(
@@ -48,17 +49,17 @@ const props = withDefaults(
 const body = window.document.body;
 
 const emits = defineEmits<{
-  select: [contract: PurchaseOrderDto | null];
+  select: [receipt: MaterialReceiptDto | null];
 }>();
 
 const display = ref('');
 const loading = ref(false);
 const showSelectWindow = ref(false);
-const selected = ref<PurchaseOrderDto | null>(null);
-const modelValue = defineModel<string | null>();
+const selected = ref<MaterialReceiptDto | null>(null);
+const modelValue = defineModel<number | null>();
 
-const load = async (contractNo: string | null) => {
-  if (!contractNo?.trim()) {
+const load = async (id: number | null) => {
+  if (!id) {
     display.value = '';
     selected.value = null;
     emits('select', null);
@@ -71,16 +72,8 @@ const load = async (contractNo: string | null) => {
 
   loading.value = true;
   try {
-    const res = await purchaseOrderApi.search(contractNo.trim());
-    let list = res?.items ?? [];
-    if (props.effectiveOnly) list = list.filter(c => c.status === 'EFFECTIVE');
-    const contract = list.find(c => (c.no ?? '') === contractNo) ?? list[0];
-    if (contract) {
-      select(contract);
-    } else {
-      display.value = contractNo;
-      selected.value = null;
-    }
+    const receipt = await materialReceiptApi.getById(id);
+    select(receipt);
   } finally {
     loading.value = false;
   }
@@ -93,17 +86,15 @@ const clear = () => {
   emits('select', null);
 };
 
-const search = async (queryString: string, cb: (list: PurchaseOrderDto[]) => void) => {
+const search = async (queryString: string, cb: (list: MaterialReceiptDto[]) => void) => {
   if (!queryString?.trim()) {
     cb([]);
     return;
   }
   try {
     loading.value = true;
-    const res = await purchaseOrderApi.search(queryString.trim());
-    let list = res?.items ?? [];
-    if (props.effectiveOnly) list = list.filter(c => c.status === 'EFFECTIVE');
-    cb(list);
+    const res = await materialReceiptApi.search(queryString.trim());
+    cb(res?.items ?? []);
   } catch {
     cb([]);
   } finally {
@@ -111,24 +102,24 @@ const search = async (queryString: string, cb: (list: PurchaseOrderDto[]) => voi
   }
 };
 
-const select = (contract: PurchaseOrderDto | null) => {
-  if (!contract?.no) {
+const select = (receipt: MaterialReceiptDto | null) => {
+  if (!receipt?.id) {
     clear();
     return;
   }
-  modelValue.value = contract.no;
-  selected.value = contract;
-  display.value = `${contract.no || ''} - ${contract.supplier?.shortName || ''}`.trim();
-  emits('select', contract);
+  modelValue.value = receipt.id;
+  selected.value = receipt;
+  display.value = `${receipt.no || ''} - ${receipt.supplier?.shortName || ''}`.trim();
+  emits('select', receipt);
 };
 
-const debouncedLoad = useDebounceFn(load, 300);
+const debouncedLoadReceipt = useDebounceFn(load, 300);
 
 watch(
   modelValue,
-  newNo => {
-    if (newNo !== selected.value?.no) {
-      debouncedLoad(newNo ?? null);
+  newId => {
+    if (newId !== selected.value?.id) {
+      debouncedLoadReceipt(newId ?? null);
     }
   },
   { immediate: true },

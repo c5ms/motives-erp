@@ -28,10 +28,8 @@
         <el-button :disabled="!canRevoke" :icon="RefreshLeft" :loading="isRevoking" type="warning" @click="handleRevoke">撤销</el-button>
       </el-button-group>
       <el-button-group>
-        <el-button :disabled="!canCreateBooking" :icon="DocumentAdd" type="primary" @click="handleCreateBooking">出运订舱</el-button>
-        <el-button :disabled="!canCreateExportOrder" :icon="DocumentAdd" type="primary" @click="handleCreateExportOrder">出口报关</el-button>
-        <el-button :disabled="!canActivateBooking" :icon="RefreshLeft" :loading="isActivatingBooking" type="warning" @click="handleActivateBooking">重新激活订舱</el-button>
-        <el-button :disabled="!canActivateExport" :icon="RefreshLeft" :loading="isActivatingExport" type="warning" @click="handleActivateExport">重新激活报关</el-button>
+        <el-button :disabled="!canApplyForBooking" :icon="DocumentAdd" type="primary" @click="handleApplyForBooking">申请订舱</el-button>
+        <el-button :disabled="!canApplyForCustoms" :icon="DocumentAdd" type="primary" @click="handleApplyForCustoms">申请报关</el-button>
       </el-button-group>
     </template>
 
@@ -81,7 +79,10 @@
       </app-panel>
 
       <app-panel v-if="detail.data?.bookingVo" title="关联订舱单信息">
-        <el-descriptions :column="4" border label-width="8em" direction="vertical">
+        <template #buttons>
+          <el-button :disabled="!canActivateBooking" :icon="RefreshLeft" :loading="isActivatingBooking" size="small" type="warning" @click="handleActivateBooking">恢复出运委托</el-button>
+        </template>
+        <el-descriptions :column="8" border label-width="8em" direction="vertical">
           <el-descriptions-item label="订舱委托号">
             {{ detail.data.bookingVo.no }}
           </el-descriptions-item>
@@ -107,7 +108,10 @@
       </app-panel>
 
       <app-panel v-if="detail.data?.exportOrderVo" title="关联出口单信息">
-        <el-descriptions :column="4" border label-width="8em" direction="vertical">
+        <template #buttons>
+          <el-button :disabled="!canActivateExport" :icon="RefreshLeft" :loading="isActivatingExport" size="small" type="warning" @click="handleActivateExport">恢复报关委托</el-button>
+        </template>
+        <el-descriptions :column="8" border label-width="8em" direction="vertical">
           <el-descriptions-item label="委托编号">
             {{ detail.data.exportOrderVo.no ?? '-' }}
           </el-descriptions-item>
@@ -130,8 +134,8 @@
     
     </div>
 
-    <create-booking-dialog ref="createBookingDialogRef" :bulk-shipment-order-id="detail.data?.id" :shipment-order="detail.data" @success="handleCreateBookingSuccess" />
-    <create-export-order-dialog ref="createExportOrderDialogRef" :bulk-shipment-order-id="detail.data?.id" :shipment-order="detail.data" @success="handleCreateExportOrderSuccess" />
+    <create-booking-dialog ref="createBookingDialogRef" :bulk-shipment-order-id="detail.data?.id" :shipment-order="detail.data" @success="handleApplyForBookingSuccess" />
+    <create-export-order-dialog ref="createExportOrderDialogRef" :bulk-shipment-order-id="detail.data?.id" :shipment-order="detail.data" @success="handleApplyForCustomsSuccess" />
   </app-page>
 </template>
 
@@ -175,8 +179,8 @@ const canDelete = computed(() => !!detail.data?.$action?.delete);
 const canRevoke = computed(() => !!detail.data?.$action?.revoke);
 const canEditBulks = computed(() => !!detail.data?.$action?.editBulks);
 const canComplete = computed(() => !!detail.data?.$action?.complete);
-const canCreateBooking = computed(() => !!detail.data?.$action?.createBooking);
-const canCreateExportOrder = computed(() => !!detail.data?.$action?.createExportOrder);
+const canCreateBooking = computed(() => !!detail.data?.$action?.applyForBooking);
+const canApplyForCustoms = computed(() => !!detail.data?.$action?.applyForCustoms);
 const canActivateBooking = computed(() => !!detail.data?.$action?.activateBooking);
 const canActivateExport = computed(() => !!detail.data?.$action?.activateExport);
 const isActivatingBooking = ref(false);
@@ -245,19 +249,19 @@ const handleRevoke = async () => {
   }
 };
 
-const handleCreateBooking = () => {
+const handleApplyForBooking = () => {
   createBookingDialogRef.value?.open();
 };
 
-const handleCreateBookingSuccess = async () => {
+const handleApplyForBookingSuccess = async () => {
   await load();
 };
 
-const handleCreateExportOrder = () => {
+const handleApplyForCustoms = () => {
   createExportOrderDialogRef.value?.open();
 };
 
-const handleCreateExportOrderSuccess = async () => {
+const handleApplyForCustomsSuccess = async () => {
   await load();
 };
 

@@ -5,7 +5,7 @@ import com.motiveschina.erp.framework.core.DomainEnum;
 public enum ExportOrderStatus implements DomainEnum {
     PENDING,
     COMPLETED,
-    CANCELLED;
+    REJECTED;
 
     public boolean isPending() {
         return this == PENDING;
@@ -15,7 +15,7 @@ public enum ExportOrderStatus implements DomainEnum {
         return this == COMPLETED;
     }
 
-    public boolean isCancelled() {
-        return this == CANCELLED;
+    public boolean isRejected() {
+        return this == REJECTED;
     }
 }

@@ -74,7 +74,7 @@
 import { nextTick, ref, useTemplateRef, watch } from 'vue';
 import type { MaterialDto } from '@/application/model/dto/MaterialDto';
 import bizDictionary from '@/application/dictionary/BizDictionary.ts';
-import MaterialSelectWindow from '@/application/view/support/select/MaterialSelectWindow.vue';
+import MaterialSelectWindow from '@/application/view/domain/material/select/MaterialSelectWindow.vue';
 import materialApi from '@/application/api/materialApi.ts';
 import { CircleClose, Search } from '@element-plus/icons-vue';
 import notifier from '@/framework/util/Notifier.ts';

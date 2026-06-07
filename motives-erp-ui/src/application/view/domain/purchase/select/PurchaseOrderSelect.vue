@@ -9,14 +9,14 @@
     highlight-first-item
     clearable
     @clear="clear"
-    placeholder="请选择加工合同"
+    placeholder="请选择采购单"
     @dblclick.stop.prevent="showSelectWindow = true"
     @select="select"
   >
     <template #default="{ item }">
       <div class="flex items-center justify-center">
         <span class="grow">{{ item.no || '-' }}</span>
-        <span v-if="item.productionFactory?.shortName" class="text-gray-400 text-sm ml-1">({{ item.productionFactory.shortName }})</span>
+        <span v-if="item.supplier?.shortName" class="text-gray-400 text-sm ml-1">({{ item.supplier.shortName }})</span>
       </div>
     </template>
     <template #suffix>
@@ -24,15 +24,15 @@
     </template>
   </el-autocomplete>
 
-  <production-contract-select-window v-model="showSelectWindow" :effective-only="effectiveOnly" @change="select" />
+  <purchase-order-select-window v-model="showSelectWindow" :effective-only="effectiveOnly" @change="select" />
 </template>
 
 <script lang="ts" setup>
 import { ref, watch } from 'vue';
 import { Search } from '@element-plus/icons-vue';
-import ProductionContractSelectWindow from '@/application/view/support/select/ProductionContractSelectWindow.vue';
-import productionContractApi from '@/application/api/productionContractApi';
-import type { ProductionContractDto } from '@/application/model/dto/ProductionContractDto';
+import PurchaseOrderSelectWindow from '@/application/view/domain/purchase/select/PurchaseOrderSelectWindow.vue';
+import purchaseOrderApi from '@/application/api/purchaseOrderApi.ts';
+import type { PurchaseOrderDto } from '@/application/model/dto/PurchaseOrderDto';
 import { useDebounceFn } from '@vueuse/core';
 
 const props = withDefaults(
@@ -48,13 +48,13 @@ const props = withDefaults(
 const body = window.document.body;
 
 const emits = defineEmits<{
-  select: [contract: ProductionContractDto | null];
+  select: [contract: PurchaseOrderDto | null];
 }>();
 
 const display = ref('');
 const loading = ref(false);
 const showSelectWindow = ref(false);
-const selected = ref<ProductionContractDto | null>(null);
+const selected = ref<PurchaseOrderDto | null>(null);
 const modelValue = defineModel<string | null>();
 
 const load = async (contractNo: string | null) => {
@@ -71,7 +71,7 @@ const load = async (contractNo: string | null) => {
 
   loading.value = true;
   try {
-    const res = await productionContractApi.search(contractNo.trim());
+    const res = await purchaseOrderApi.search(contractNo.trim());
     let list = res?.items ?? [];
     if (props.effectiveOnly) list = list.filter(c => c.status === 'EFFECTIVE');
     const contract = list.find(c => (c.no ?? '') === contractNo) ?? list[0];
@@ -93,14 +93,14 @@ const clear = () => {
   emits('select', null);
 };
 
-const search = async (queryString: string, cb: (list: ProductionContractDto[]) => void) => {
+const search = async (queryString: string, cb: (list: PurchaseOrderDto[]) => void) => {
   if (!queryString?.trim()) {
     cb([]);
     return;
   }
   try {
     loading.value = true;
-    const res = await productionContractApi.search(queryString.trim());
+    const res = await purchaseOrderApi.search(queryString.trim());
     let list = res?.items ?? [];
     if (props.effectiveOnly) list = list.filter(c => c.status === 'EFFECTIVE');
     cb(list);
@@ -111,14 +111,14 @@ const search = async (queryString: string, cb: (list: ProductionContractDto[]) =
   }
 };
 
-const select = (contract: ProductionContractDto | null) => {
+const select = (contract: PurchaseOrderDto | null) => {
   if (!contract?.no) {
     clear();
     return;
   }
   modelValue.value = contract.no;
   selected.value = contract;
-  display.value = `${contract.no || ''} - ${contract.productionFactory?.shortName || ''}`.trim();
+  display.value = `${contract.no || ''} - ${contract.supplier?.shortName || ''}`.trim();
   emits('select', contract);
 };
 

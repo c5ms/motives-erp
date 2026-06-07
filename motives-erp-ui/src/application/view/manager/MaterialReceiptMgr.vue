@@ -116,7 +116,7 @@ import BizDictionary from '@/application/dictionary/BizDictionary.ts';
 import AppDictSelect from '@/framework/component/AppDictSelect.vue';
 import AppEditorWindow from '@/framework/component/AppEditorWindow.vue';
 import AppEditorView from '@/framework/component/AppEditorView.vue';
-import PurchaseOrderSelect from '@/application/view/support/select/PurchaseOrderSelect.vue';
+import PurchaseOrderSelect from '@/application/view/domain/purchase/select/PurchaseOrderSelect.vue';
 import MaterialReceiptEdit from '@/application/view/domain/material/MaterialReceiptEdit.vue';
 import type { MaterialReceiptSaveCommand } from '@/application/model/command/MaterialReceiptSaveCommand.ts';
 import PurchaseSettlementLink from '@/application/view/support/link/PurchaseSettlementLink.vue';

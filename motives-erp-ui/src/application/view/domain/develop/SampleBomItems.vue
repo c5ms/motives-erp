@@ -147,7 +147,7 @@ import AppArrayEditorState from '@/framework/component/AppArrayEditorState.vue';
 import AppDictRender from '@/framework/component/AppDictRender.vue';
 import RichCellEditor from '@/application/view/common/RichCellEditor.vue';
 import MaterialCell from '@/application/view/support/cell/MaterialCell.vue';
-import MaterialSelect from '@/application/view/support/select/MaterialSelectV2.vue';
+import MaterialSelect from '@/application/view/domain/material/select/MaterialSelectV2.vue';
 import SysDictionary from '@/application/dictionary/SysDictionary';
 import SampleBomAcquireType from '@/application/model/enums/SampleBomAcquireType';
 import XEUtils from 'xe-utils/ctor';
