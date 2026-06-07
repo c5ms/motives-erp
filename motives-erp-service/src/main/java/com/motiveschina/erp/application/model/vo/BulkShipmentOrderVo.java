@@ -1,6 +1,6 @@
 package com.motiveschina.erp.application.model.vo;
 
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderStatus;
+import com.motiveschina.erp.domain.shipment.logistics.BulkShipmentOrderStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -8,7 +8,7 @@ import java.time.LocalDate;
 
 @Data
 @Schema(description = "成衣走货单简要信息")
-public class ShipmentOrderVo {
+public class BulkShipmentOrderVo {
 
     @Schema(description = "ID")
     private Long id;
@@ -44,5 +44,5 @@ public class ShipmentOrderVo {
     private LocalDate shipmentDate;
 
     @Schema(description = "状态")
-    private ShipmentOrderStatus status;
+    private BulkShipmentOrderStatus status;
 }

@@ -30,7 +30,7 @@ import java.util.stream.Collectors;
 @Getter
 @Setter
 @FieldNameConstants
-public class ShipmentOrder extends AbstractDomainRoot {
+public class BulkShipmentOrder extends AbstractDomainRoot {
 
     @Convert(converter = OrderNoJpaConverter.class)
     @Column(name = "no", unique = true, length = 50)
@@ -83,7 +83,7 @@ public class ShipmentOrder extends AbstractDomainRoot {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 20)
-    private ShipmentOrderStatus status = ShipmentOrderStatus.PROCESSING;
+    private BulkShipmentOrderStatus status = BulkShipmentOrderStatus.PROCESSING;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "booking_progress", length = 20)
@@ -101,20 +101,20 @@ public class ShipmentOrder extends AbstractDomainRoot {
     }
 
     public boolean canDelete() {
-        if (this.status == ShipmentOrderStatus.COMPLETED) return false;
+        if (this.status == BulkShipmentOrderStatus.COMPLETED) return false;
         if (this.booking != null) return false;
         if (this.exportProgress != ExportProgress.NONE) return false;
         return true;
     }
 
     public void complete() {
-        AssertionUtils.must(this.status == ShipmentOrderStatus.PROCESSING, "只有出货中可完成");
-        this.status = ShipmentOrderStatus.COMPLETED;
+        AssertionUtils.must(this.status == BulkShipmentOrderStatus.PROCESSING, "只有出货中可完成");
+        this.status = BulkShipmentOrderStatus.COMPLETED;
     }
 
     public void revoke() {
-        AssertionUtils.must(this.status == ShipmentOrderStatus.COMPLETED, "只有已完成可撤销");
-        this.status = ShipmentOrderStatus.PROCESSING;
+        AssertionUtils.must(this.status == BulkShipmentOrderStatus.COMPLETED, "只有已完成可撤销");
+        this.status = BulkShipmentOrderStatus.PROCESSING;
     }
 
     public void validate() {
@@ -155,7 +155,7 @@ public class ShipmentOrder extends AbstractDomainRoot {
     @PreUpdate
     public void tidy() {
         if (this.status == null) {
-            this.status = ShipmentOrderStatus.PROCESSING;
+            this.status = BulkShipmentOrderStatus.PROCESSING;
         }
     }
 }

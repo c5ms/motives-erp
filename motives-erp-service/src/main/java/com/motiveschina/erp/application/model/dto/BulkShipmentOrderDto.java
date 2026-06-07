@@ -9,7 +9,7 @@ import com.motiveschina.erp.application.model.vo.ShipmentBookingVo;
 import com.motiveschina.erp.domain.core.model.BookingProgress;
 import com.motiveschina.erp.domain.core.model.ExportProgress;
 import com.motiveschina.erp.domain.core.model.BusinessMode;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderStatus;
+import com.motiveschina.erp.domain.shipment.logistics.BulkShipmentOrderStatus;
 import com.motiveschina.erp.domain.core.model.Incoterms;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -17,11 +17,10 @@ import lombok.Data;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.List;
 
 @Data
 @Schema(description = "成衣走货单")
-public class ShipmentOrderDto {
+public class BulkShipmentOrderDto {
 
     @Schema(description = "ID")
     private Long id;
@@ -81,7 +80,7 @@ public class ShipmentOrderDto {
     private String transportType;
 
     @Schema(description = "状态", accessMode = Schema.AccessMode.READ_ONLY)
-    private ShipmentOrderStatus status;
+    private BulkShipmentOrderStatus status;
 
     @Schema(description = "订舱进展", accessMode = Schema.AccessMode.READ_ONLY)
     private BookingProgress bookingProgress;

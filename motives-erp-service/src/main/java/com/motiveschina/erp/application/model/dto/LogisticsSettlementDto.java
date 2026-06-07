@@ -3,7 +3,7 @@ package com.motiveschina.erp.application.model.dto;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.motiveschina.erp.application.actions.LogisticsSettlementAction;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
-import com.motiveschina.erp.application.model.vo.ShipmentOrderVo;
+import com.motiveschina.erp.application.model.vo.BulkShipmentOrderVo;
 import com.motiveschina.erp.application.model.vo.ForwarderVo;
 import com.motiveschina.erp.domain.financial.settlement.LogisticsSettlementStatus;
 import com.motiveschina.erp.domain.core.no.OrderNo;
@@ -38,7 +38,7 @@ public class LogisticsSettlementDto {
     private Long shipmentOrderId;
 
     @Schema(description = "出运单信息", accessMode = Schema.AccessMode.READ_ONLY)
-    private ShipmentOrderVo shipmentOrder;
+    private BulkShipmentOrderVo shipmentOrder;
 
     @Schema(description = "付款方ID（公司抬头）")
     private Long payerId;

@@ -5,7 +5,7 @@ import com.motiveschina.erp.domain.core.model.*;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
 import com.motiveschina.erp.domain.shipment.logistics.MaterialExportOrder;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
+import com.motiveschina.erp.domain.shipment.logistics.BulkShipmentOrder;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Customer;
 import com.motiveschina.erp.domain.sys.partner.Factory;
@@ -56,7 +56,7 @@ public class ExportOrder extends AbstractDomainRoot {
     // 关联出货单
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "shipment_order_id")
-    private ShipmentOrder shipmentOrder;
+    private BulkShipmentOrder bulkShipmentOrder;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_export_order_id")
@@ -267,7 +267,7 @@ public class ExportOrder extends AbstractDomainRoot {
 
     public void determineBusinessMode() {
         var seller = this.seller;
-        var shipmentOrder = this.shipmentOrder;
+        var shipmentOrder = this.bulkShipmentOrder;
 
             if (this.goodType == GoodType.MATERIAL) {
                     // 物料类型：国内卖方 + 国外买方

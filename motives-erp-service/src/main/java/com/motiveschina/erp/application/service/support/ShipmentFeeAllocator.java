@@ -10,8 +10,7 @@ import com.motiveschina.erp.domain.shipment.logistics.ShipmentFeeAllocation;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentFeeAllocationRepository;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentFee;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentFeeRepository;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderRepository;
+import com.motiveschina.erp.domain.shipment.logistics.BulkShipmentOrderRepository;
 import com.motiveschina.erp.domain.sys.exchange.ExchangeRate;
 import com.motiveschina.erp.domain.sys.exchange.ExchangeRateRepository;
 import lombok.RequiredArgsConstructor;
@@ -42,7 +41,7 @@ public class ShipmentFeeAllocator {
 
     private final ShipmentFeeRepository shipmentFeeRepository;
     private final ShipmentFeeAllocationRepository feeAllocationRepository;
-    private final ShipmentOrderRepository shipmentOrderRepository;
+    private final BulkShipmentOrderRepository bulkShipmentOrderRepository;
     private final ExportOrderRepository exportOrderRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
     private final MaterialExportRepository materialExportRepository;
@@ -57,7 +56,7 @@ public class ShipmentFeeAllocator {
             return;
         }
 
-        var shipmentOrders = shipmentOrderRepository.findByBookingId(booking.getId());
+        var shipmentOrders = bulkShipmentOrderRepository.findByBookingId(booking.getId());
         if (shipmentOrders.isEmpty()) return;
 
         var method = booking.getFeeAllocationMethod();
@@ -68,7 +67,7 @@ public class ShipmentFeeAllocator {
             // 1. 通过 ExportOrder 查询并分摊（完整路径）
             List<Long> allocatedBulkIds = new ArrayList<>();
             List<Long> allocatedMaterialIds = new ArrayList<>();
-            
+
             var exportOrders = exportOrderRepository.findByShipmentOrderId(shipmentOrder.getId());
             for (var exportOrder : exportOrders) {
                 List<BulkShipment> bulkShipments = bulkShipmentRepository.findByExportOrderId(exportOrder.getId());
@@ -90,7 +89,7 @@ public class ShipmentFeeAllocator {
             var unallocatedBulkShipments = directBulkShipments.stream()
                 .filter(b -> !allocatedBulkIds.contains(b.getId()))
                 .toList();
-            
+
             if (!unallocatedBulkShipments.isEmpty()) {
                 allocateForBulkShipments(shipmentOrder.getId(), fees, unallocatedBulkShipments, method);
             }
@@ -99,7 +98,7 @@ public class ShipmentFeeAllocator {
             var unallocatedMaterialExports = directMaterialExports.stream()
                 .filter(m -> !allocatedMaterialIds.contains(m.getId()))
                 .toList();
-            
+
             if (!unallocatedMaterialExports.isEmpty()) {
                 allocateForMaterialExports(shipmentOrder.getId(), fees, unallocatedMaterialExports, method);
             }
@@ -237,7 +236,7 @@ public class ShipmentFeeAllocator {
     }
 
     private void clearAllShippingCosts(ShipmentBooking booking) {
-        var shipmentOrders = shipmentOrderRepository.findByBookingId(booking.getId());
+        var shipmentOrders = bulkShipmentOrderRepository.findByBookingId(booking.getId());
         for (var shipmentOrder : shipmentOrders) {
             // 1. 通过 ExportOrder 清理（完整路径）
             var exportOrders = exportOrderRepository.findByShipmentOrderId(shipmentOrder.getId());

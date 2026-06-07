@@ -38,7 +38,7 @@ public class ShipmentFeeAllocation extends AbstractDomainRoot {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "shipment_order_id", insertable = false, updatable = false)
-    private ShipmentOrder shipmentOrder;
+    private BulkShipmentOrder bulkShipmentOrder;
 
     @Column(name = "shipment_fee_id")
     private Long shipmentFeeId;

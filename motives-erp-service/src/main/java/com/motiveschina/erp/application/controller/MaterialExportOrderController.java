@@ -2,7 +2,7 @@ package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.command.AddMaterialFromContractCommand;
 import com.motiveschina.erp.application.model.command.AddMaterialFromImportCommand;
-import com.motiveschina.erp.application.model.command.CreateBookingFromShipmentOrderCommand;
+import com.motiveschina.erp.application.model.command.CreateBookingFromBulkShipmentOrderCommand;
 import com.motiveschina.erp.application.model.command.UpdateMaterialExportCommand;
 import com.motiveschina.erp.application.model.dto.ExportOrderDto;
 import com.motiveschina.erp.application.model.dto.AvailableImportDto;
@@ -11,7 +11,7 @@ import com.motiveschina.erp.application.model.dto.MaterialPackingDto;
 import com.motiveschina.erp.application.model.dto.MaterialReceiptDto;
 import com.motiveschina.erp.application.model.dto.MaterialExportDto;
 import com.motiveschina.erp.application.model.dto.ShipmentBookingDto;
-import com.motiveschina.erp.application.model.query.ShipmentOrderQuery;
+import com.motiveschina.erp.application.model.query.BulkShipmentOrderQuery;
 import com.motiveschina.erp.application.service.MaterialExportOrderService;
 import com.motiveschina.erp.framework.core.PageResult;
 import io.swagger.v3.oas.annotations.Operation;
@@ -48,7 +48,7 @@ public class MaterialExportOrderController {
 
     @Operation(summary = "分页查询物料出口单")
     @GetMapping("materialExportOrder.query")
-    public PageResult<MaterialExportOrderDto> query(@ParameterObject ShipmentOrderQuery query, @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+    public PageResult<MaterialExportOrderDto> query(@ParameterObject BulkShipmentOrderQuery query, @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
         var page = materialExportOrderService.query(query, pageable);
         return PageResult.of(page.getContent(), page.getTotalElements());
     }
@@ -127,7 +127,7 @@ public class MaterialExportOrderController {
 
     @Operation(summary = "创建订舱委托")
     @PostMapping("materialExportOrder.createBooking")
-    public ShipmentBookingDto createBooking(@RequestBody CreateBookingFromShipmentOrderCommand command) {
+    public ShipmentBookingDto createBooking(@RequestBody CreateBookingFromBulkShipmentOrderCommand command) {
         return materialExportOrderService.createBooking(command.getShipmentOrderId(), command);
     }
 

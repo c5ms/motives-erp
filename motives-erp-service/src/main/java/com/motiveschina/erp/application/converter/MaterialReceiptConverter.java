@@ -7,13 +7,12 @@ import com.motiveschina.erp.application.model.dto.MaterialBatchDto;
 import com.motiveschina.erp.application.model.dto.PurchaseOrderEntryDto;
 import com.motiveschina.erp.application.model.dto.MaterialReceiptDto;
 import com.motiveschina.erp.application.model.vo.*;
-import com.motiveschina.erp.domain.core.model.SettlementProgress;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderEntry;
 import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
 import com.motiveschina.erp.domain.material.receive.MaterialReceiptDelivery;
 import com.motiveschina.erp.domain.shipment.imp.MaterialImportOrderRepository;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderRepository;
+import com.motiveschina.erp.domain.shipment.logistics.BulkShipmentOrderRepository;
 import com.motiveschina.erp.framework.core.DomainRoot;
 import com.motiveschina.erp.framework.core.action.ActionManager;
 import lombok.RequiredArgsConstructor;
@@ -28,7 +27,7 @@ import java.util.stream.Collectors;
 public class MaterialReceiptConverter {
 
     private final ActionManager actionManager;
-    private final ShipmentOrderRepository shipmentOrderRepository;
+    private final BulkShipmentOrderRepository bulkShipmentOrderRepository;
     private final MaterialImportOrderRepository materialImportOrderRepository;
 
     public MaterialReceiptDto toDto(MaterialReceipt receipt) {
@@ -56,7 +55,7 @@ public class MaterialReceiptConverter {
         }
         dto.setShipmentOrderId(receipt.getShipmentOrderId());
         if (receipt.getShipmentOrderId() != null) {
-            var shipmentOrder = shipmentOrderRepository.findById(receipt.getShipmentOrderId()).orElse(null);
+            var shipmentOrder = bulkShipmentOrderRepository.findById(receipt.getShipmentOrderId()).orElse(null);
             dto.setShipmentOrderNo(shipmentOrder != null && shipmentOrder.getNo() != null
                 ? shipmentOrder.getNo().toString() : null);
         }

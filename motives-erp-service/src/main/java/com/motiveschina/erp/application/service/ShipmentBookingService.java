@@ -5,16 +5,16 @@ import com.motiveschina.erp.application.converter.BulkShipmentConverter;
 import com.motiveschina.erp.application.converter.LogisticsFeeAllocationConverter;
 import com.motiveschina.erp.application.converter.ShipmentBookingConverter;
 import com.motiveschina.erp.application.converter.ShipmentFeeConverter;
-import com.motiveschina.erp.application.converter.ShipmentOrderConverter;
+import com.motiveschina.erp.application.converter.BulkShipmentOrderConverter;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.model.command.ArrangeWarehouseCommand;
-import com.motiveschina.erp.application.model.command.CreateBookingFromShipmentOrderCommand;
+import com.motiveschina.erp.application.model.command.CreateBookingFromBulkShipmentOrderCommand;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.LogisticsFeeAllocationDto;
 import com.motiveschina.erp.application.model.dto.MaterialPackingDto;
 import com.motiveschina.erp.application.model.dto.ShipmentBookingDto;
 import com.motiveschina.erp.application.model.dto.ShipmentFeeDto;
-import com.motiveschina.erp.application.model.dto.ShipmentOrderDto;
+import com.motiveschina.erp.application.model.dto.BulkShipmentOrderDto;
 import com.motiveschina.erp.application.model.query.ShipmentBookingQuery;
 import com.motiveschina.erp.application.service.support.ShipmentFeeAllocator;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
@@ -27,13 +27,12 @@ import com.motiveschina.erp.domain.shipment.logistics.ShipmentFee;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentFeeAllocationRepository;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentFeeRepository;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
-import com.motiveschina.erp.domain.shipment.logistics.BulkShipmentBiz;
 import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrder;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderRepository;
+import com.motiveschina.erp.domain.shipment.logistics.BulkShipmentOrder;
+import com.motiveschina.erp.domain.shipment.logistics.BulkShipmentOrderRepository;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
 import com.motiveschina.erp.domain.sys.partner.CustomerRepository;
 import com.motiveschina.erp.domain.sys.partner.FactoryRepository;
@@ -61,7 +60,7 @@ import java.util.Optional;
 public class ShipmentBookingService {
 
     private final ShipmentBookingRepository shipmentBookingRepository;
-    private final ShipmentOrderRepository shipmentOrderRepository;
+    private final BulkShipmentOrderRepository bulkShipmentOrderRepository;
     private final MaterialPackingRepository materialPackingRepository;
     private final ShipmentFeeRepository shipmentFeeRepository;
     private final ShipmentFeeAllocationRepository feeAllocationRepository;
@@ -73,7 +72,7 @@ public class ShipmentBookingService {
     private final ForwarderRepository forwarderRepository;
     private final ShipmentBookingConverter shipmentBookingConverter;
     private final ShipmentFeeConverter shipmentFeeConverter;
-    private final ShipmentOrderConverter shipmentOrderConverter;
+    private final BulkShipmentOrderConverter bulkShipmentOrderConverter;
     private final BulkShipmentConverter bulkShipmentConverter;
     private final LogisticsFeeAllocationConverter logisticsFeeAllocationConverter;
     private final ShipmentFeeAllocator shipmentFeeAllocator;
@@ -113,10 +112,10 @@ public class ShipmentBookingService {
     }
 
     @Transactional(readOnly = true)
-    public List<ShipmentOrderDto> listShipmentOrders(Long bookingId) {
-        var shipmentOrders = shipmentOrderRepository.findByBookingId(bookingId);
+    public List<BulkShipmentOrderDto> listShipmentOrders(Long bookingId) {
+        var shipmentOrders = bulkShipmentOrderRepository.findByBookingId(bookingId);
         return shipmentOrders.stream()
-            .map(shipmentOrderConverter::toDto)
+            .map(bulkShipmentOrderConverter::toDto)
             .toList();
     }
 
@@ -202,11 +201,11 @@ public class ShipmentBookingService {
         var booking = shipmentBookingRepository.require(id);
         AssertionUtils.must(booking.canDelete(), "已完成不可删除");
 
-        var linkedOrders = shipmentOrderRepository.findByBookingId(id);
+        var linkedOrders = bulkShipmentOrderRepository.findByBookingId(id);
         linkedOrders.forEach(order -> {
             order.setBooking(null);
             order.updateBookingProgress();
-            shipmentOrderRepository.save(order);
+            bulkShipmentOrderRepository.save(order);
 
             var packings = materialPackingRepository.findByShipmentOrderId(order.getId());
             packings.forEach(packing -> {
@@ -235,10 +234,10 @@ public class ShipmentBookingService {
         booking.arrangeWarehouse();
         var saved = shipmentBookingRepository.save(booking);
 
-        var linkedOrders = shipmentOrderRepository.findByBookingId(id);
+        var linkedOrders = bulkShipmentOrderRepository.findByBookingId(id);
         linkedOrders.forEach(order -> {
             order.updateBookingProgress();
-            shipmentOrderRepository.save(order);
+            bulkShipmentOrderRepository.save(order);
         });
 
         return shipmentBookingConverter.toDto(saved);
@@ -251,10 +250,10 @@ public class ShipmentBookingService {
         booking.confirmWarehoused();
         var saved = shipmentBookingRepository.save(booking);
 
-        var linkedOrders = shipmentOrderRepository.findByBookingId(id);
+        var linkedOrders = bulkShipmentOrderRepository.findByBookingId(id);
         linkedOrders.forEach(order -> {
             order.updateBookingProgress();
-            shipmentOrderRepository.save(order);
+            bulkShipmentOrderRepository.save(order);
         });
 
         return shipmentBookingConverter.toDto(saved);
@@ -270,10 +269,10 @@ public class ShipmentBookingService {
         booking.complete();
         var saved = shipmentBookingRepository.save(booking);
 
-        var linkedOrders = shipmentOrderRepository.findByBookingId(id);
+        var linkedOrders = bulkShipmentOrderRepository.findByBookingId(id);
         linkedOrders.forEach(order -> {
             order.updateBookingProgress();
-            shipmentOrderRepository.save(order);
+            bulkShipmentOrderRepository.save(order);
         });
 
         return shipmentBookingConverter.toDto(saved);
@@ -291,10 +290,10 @@ public class ShipmentBookingService {
         booking.revoke();
         var saved = shipmentBookingRepository.save(booking);
 
-        var linkedOrders = shipmentOrderRepository.findByBookingId(id);
+        var linkedOrders = bulkShipmentOrderRepository.findByBookingId(id);
         linkedOrders.forEach(order -> {
             order.updateBookingProgress();
-            shipmentOrderRepository.save(order);
+            bulkShipmentOrderRepository.save(order);
         });
 
         return shipmentBookingConverter.toDto(saved);
@@ -306,13 +305,13 @@ public class ShipmentBookingService {
         AssertionUtils.must(booking.canLinkShipmentOrders(), "仅待订舱可关联出运单");
 
         CollectionUtil.emptyIfNull(shipmentOrderIds).forEach(orderId -> {
-            var order = shipmentOrderRepository.require(orderId);
+            var order = bulkShipmentOrderRepository.require(orderId);
             AssertionUtils.must(order.getStatus().isProcessing(), "只有出货中状态的出运单可关联");
             AssertionUtils.must(order.getBooking() == null, "出运单已关联其他订舱单");
             AssertionUtils.must(booking.getGoodType() == GoodType.BULK, "出货单货物类型与订舱单货物类型不一致");
             order.setBooking(booking);
             order.updateBookingProgress();
-            shipmentOrderRepository.save(order);
+            bulkShipmentOrderRepository.save(order);
 
             var packings = materialPackingRepository.findByShipmentOrderId(orderId);
             packings.forEach(packing -> {
@@ -336,11 +335,11 @@ public class ShipmentBookingService {
         AssertionUtils.must(booking.canLinkShipmentOrders(), "仅待订舱可取消关联出运单");
 
         CollectionUtil.emptyIfNull(shipmentOrderIds).forEach(orderId -> {
-            var order = shipmentOrderRepository.require(orderId);
+            var order = bulkShipmentOrderRepository.require(orderId);
             AssertionUtils.must(order.getBooking() != null && order.getBooking().getId().equals(bookingId), "出运单未关联当前订舱单");
             order.setBooking(null);
             order.updateBookingProgress();
-            shipmentOrderRepository.save(order);
+            bulkShipmentOrderRepository.save(order);
 
             var packings = materialPackingRepository.findByShipmentOrderId(orderId);
             packings.forEach(packing -> {
@@ -359,25 +358,25 @@ public class ShipmentBookingService {
     }
 
     @Transactional(readOnly = true)
-    public List<ShipmentOrderDto> listAvailableShipmentOrders(Long bookingId) {
+    public List<BulkShipmentOrderDto> listAvailableShipmentOrders(Long bookingId) {
         var booking = shipmentBookingRepository.require(bookingId);
-        var allOrders = shipmentOrderRepository.findAll().stream()
+        var allOrders = bulkShipmentOrderRepository.findAll().stream()
             .filter(order -> order.getStatus().isProcessing())
             .filter(order -> order.getBooking() == null)
             .toList();
         return allOrders.stream()
             .filter(order -> booking.getGoodType() == GoodType.BULK)
-            .map(shipmentOrderConverter::toDto)
+            .map(bulkShipmentOrderConverter::toDto)
             .toList();
     }
 
     private void summarizeFromShipmentOrders(Long bookingId) {
         var booking = shipmentBookingRepository.require(bookingId);
-        var linkedOrders = shipmentOrderRepository.findByBookingId(bookingId);
+        var linkedOrders = bulkShipmentOrderRepository.findByBookingId(bookingId);
 
         if (!linkedOrders.isEmpty()) {
             var invoiceNos = linkedOrders.stream()
-                .map(ShipmentOrder::getInvoiceNo)
+                .map(BulkShipmentOrder::getInvoiceNo)
                 .filter(StringUtils::isNotBlank)
                 .distinct()
                 .toList();
@@ -540,7 +539,7 @@ public class ShipmentBookingService {
     public List<MaterialPackingDto> listMaterialPackings(Long bookingId) {
         var packings = materialPackingRepository.findByShipmentBookingId(bookingId);
         return packings.stream()
-            .map(shipmentOrderConverter::toPackingDto)
+            .map(bulkShipmentOrderConverter::toPackingDto)
             .toList();
     }
 
@@ -569,7 +568,7 @@ public class ShipmentBookingService {
         // 更新订舱单汇总信息
         summarizeFromShipmentOrders(bookingId);
 
-        return shipmentOrderConverter.toPackingDto(saved);
+        return bulkShipmentOrderConverter.toPackingDto(saved);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -596,7 +595,7 @@ public class ShipmentBookingService {
                 packing.setActualVolume(dto.getActualVolume());
                 return materialPackingRepository.save(packing);
             })
-            .map(shipmentOrderConverter::toPackingDto)
+            .map(bulkShipmentOrderConverter::toPackingDto)
             .toList();
 
         // 更新订舱单汇总信息
@@ -606,8 +605,8 @@ public class ShipmentBookingService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public ShipmentBookingDto createFromShipmentOrder(CreateBookingFromShipmentOrderCommand command) {
-        var order = shipmentOrderRepository.require(command.getShipmentOrderId());
+    public ShipmentBookingDto createFromShipmentOrder(CreateBookingFromBulkShipmentOrderCommand command) {
+        var order = bulkShipmentOrderRepository.require(command.getShipmentOrderId());
 
         AssertionUtils.must(order.getStatus().isProcessing(), "只有出货中状态可创建订舱委托");
         AssertionUtils.must(order.getBooking() == null, "出货单已关联订舱单");
@@ -641,7 +640,7 @@ public class ShipmentBookingService {
 
         order.setBooking(savedBooking);
         order.updateBookingProgress();
-        shipmentOrderRepository.save(order);
+        bulkShipmentOrderRepository.save(order);
 
         var packings = materialPackingRepository.findByShipmentOrderId(command.getShipmentOrderId());
         packings.forEach(packing -> {
@@ -689,27 +688,27 @@ public class ShipmentBookingService {
 
     private void validateFeeAllocationBeforeComplete(ShipmentBooking booking) {
         var fees = shipmentFeeRepository.findByBookingId(booking.getId());
-        
+
         var feesWithAmount = fees.stream()
-            .filter(fee -> fee.getExpectedAmount() != null 
+            .filter(fee -> fee.getExpectedAmount() != null
                 && fee.getExpectedAmount().compareTo(BigDecimal.ZERO) > 0)
             .toList();
-        
+
         if (!feesWithAmount.isEmpty()) {
-            AssertionUtils.must(booking.getFeeAllocationMethod() != null, 
+            AssertionUtils.must(booking.getFeeAllocationMethod() != null,
                 "有费用但未设置费用分摊方式，请先设置分摊方式");
-            
+
             var feeIds = feesWithAmount.stream()
                 .map(ShipmentFee::getId)
                 .toList();
             boolean hasAllocation = feeAllocationRepository.existsByShipmentFeeIdIn(feeIds);
-            AssertionUtils.must(hasAllocation, 
+            AssertionUtils.must(hasAllocation,
                 "有费用但未执行费用分摊，请先执行费用分摊");
         }
     }
 
     private void clearOldFeeAllocations(ShipmentBooking booking) {
-        var shipmentOrders = shipmentOrderRepository.findByBookingId(booking.getId());
+        var shipmentOrders = bulkShipmentOrderRepository.findByBookingId(booking.getId());
         for (var order : shipmentOrders) {
             feeAllocationRepository.deleteByShipmentOrderId(order.getId());
         }
@@ -718,22 +717,22 @@ public class ShipmentBookingService {
     @Transactional(readOnly = true)
     public List<LogisticsFeeAllocationDto> listFeeAllocations(Long bookingId) {
         var booking = shipmentBookingRepository.require(bookingId);
-        
-        var shipmentOrders = shipmentOrderRepository.findByBookingId(bookingId);
-        
+
+        var shipmentOrders = bulkShipmentOrderRepository.findByBookingId(bookingId);
+
         // 1. 通过 ExportOrder 查询（完整路径）
         List<Long> exportOrderIds = new ArrayList<>();
         for (var order : shipmentOrders) {
             var exportOrders = exportOrderRepository.findByShipmentOrderId(order.getId());
             exportOrderIds.addAll(exportOrders.stream().map(ExportOrder::getId).toList());
         }
-        
+
         List<Long> bulkShipmentIds = new ArrayList<>();
         for (var exportOrderId : exportOrderIds) {
             var bulkShipments = bulkShipmentRepository.findByExportOrderId(exportOrderId);
             bulkShipmentIds.addAll(bulkShipments.stream().map(BulkShipment::getId).toList());
         }
-        
+
         // 2. 直接通过 ShipmentOrder 查询（直接路径）
         for (var shipmentOrder : shipmentOrders) {
             var directBulkShipments = bulkShipmentRepository.findByShipmentOrderId(shipmentOrder.getId());
@@ -743,11 +742,11 @@ public class ShipmentBookingService {
                 }
             }
         }
-        
+
         if (bulkShipmentIds.isEmpty()) {
             return Collections.emptyList();
         }
-        
+
         var allocations = feeAllocationRepository.findByBulkShipmentIdInWithDetails(bulkShipmentIds);
         return logisticsFeeAllocationConverter.toDtoList(allocations);
     }

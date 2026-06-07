@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
-import com.motiveschina.erp.application.model.vo.ShipmentOrderVo;
+import com.motiveschina.erp.application.model.vo.BulkShipmentOrderVo;
 import com.motiveschina.erp.domain.core.model.*;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrderStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -61,7 +61,7 @@ public class ExportOrderDto {
     private Long shipmentOrderId;
 
     @Schema(description = "出货单", accessMode = Schema.AccessMode.READ_ONLY)
-    private ShipmentOrderVo shipmentOrderVo;
+    private BulkShipmentOrderVo bulkShipmentOrderVo;
 
     @Schema(description = "买方类型")
     private BuyerType buyerType;

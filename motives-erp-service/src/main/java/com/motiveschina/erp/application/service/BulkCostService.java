@@ -672,14 +672,14 @@ public class BulkCostService {
         if (allocations.isEmpty()) return;
 
         Map<Long, ShipmentFee> feeMap = new HashMap<>();
-        Map<Long, ShipmentOrder> bookingMap = new HashMap<>();
+        Map<Long, BulkShipmentOrder> bookingMap = new HashMap<>();
 
         for (var allocation : allocations) {
             var fee = allocation.getShipmentFee();
             if (fee != null && !feeMap.containsKey(fee.getId())) {
                 feeMap.put(fee.getId(), fee);
             }
-            var booking = allocation.getShipmentOrder();
+            var booking = allocation.getBulkShipmentOrder();
             if (booking != null && !bookingMap.containsKey(booking.getId())) {
                 bookingMap.put(booking.getId(), booking);
             }

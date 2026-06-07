@@ -10,7 +10,7 @@ import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.application.manager.CustomsManager;
 import com.motiveschina.erp.application.model.command.AddMaterialFromContractCommand;
 import com.motiveschina.erp.application.model.command.AddMaterialFromImportCommand;
-import com.motiveschina.erp.application.model.command.CreateBookingFromShipmentOrderCommand;
+import com.motiveschina.erp.application.model.command.CreateBookingFromBulkShipmentOrderCommand;
 import com.motiveschina.erp.application.model.command.UpdateMaterialExportCommand;
 import com.motiveschina.erp.application.model.dto.ExportOrderDto;
 import com.motiveschina.erp.application.model.dto.AvailableImportDto;
@@ -19,7 +19,7 @@ import com.motiveschina.erp.application.model.dto.MaterialPackingDto;
 import com.motiveschina.erp.application.model.dto.MaterialReceiptDto;
 import com.motiveschina.erp.application.model.dto.MaterialExportDto;
 import com.motiveschina.erp.application.model.dto.ShipmentBookingDto;
-import com.motiveschina.erp.application.model.query.ShipmentOrderQuery;
+import com.motiveschina.erp.application.model.query.BulkShipmentOrderQuery;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.model.BuyerType;
 import com.motiveschina.erp.domain.core.model.ConsigneeType;
@@ -94,7 +94,7 @@ public class MaterialExportOrderService {
     private final ExportOrderConverter exportOrderConverter;
 
     @Transactional(readOnly = true)
-    public Page<MaterialExportOrderDto> query(ShipmentOrderQuery query, Pageable pageable) {
+    public Page<MaterialExportOrderDto> query(BulkShipmentOrderQuery query, Pageable pageable) {
         var spec = Specifications.query(MaterialExportOrder.class)
             .and(StringUtils.isNotBlank(query.getNo()), (root, q, b) -> b.like(root.get("no").as(String.class), "%" + query.getNo() + "%"))
             .and(Objects.nonNull(query.getCompanyId()), (root, q, b) -> b.equal(root.get("company").get("id"), query.getCompanyId()))
@@ -411,7 +411,7 @@ public class MaterialExportOrderService {
 
     // 规则：从物料出口单创建订舱委托
     @Transactional(rollbackFor = Exception.class)
-    public ShipmentBookingDto createBooking(Long orderId, CreateBookingFromShipmentOrderCommand command) {
+    public ShipmentBookingDto createBooking(Long orderId, CreateBookingFromBulkShipmentOrderCommand command) {
         // 1. 校验前置条件
         var order = materialExportOrderRepository.require(orderId);
         AssertionUtils.must(order.getStatus() == MaterialExportOrderStatus.DRAFT, "只有草稿可创建订舱");

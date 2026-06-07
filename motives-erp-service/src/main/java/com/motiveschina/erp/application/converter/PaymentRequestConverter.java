@@ -5,7 +5,6 @@ import cn.hutool.core.collection.CollUtil;
 import com.motiveschina.erp.application.actions.PurchaseSettlementAction;
 import com.motiveschina.erp.application.actions.PaymentRequestAction;
 import com.motiveschina.erp.application.actions.ProductionSettlementAction;
-import com.motiveschina.erp.application.converter.TariffSettlementConverter;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.BulkShipmentItemDto;
 import com.motiveschina.erp.application.model.vo.BulkCostVo;
@@ -16,9 +15,7 @@ import com.motiveschina.erp.application.model.dto.PurchaseSettlementDto;
 import com.motiveschina.erp.application.model.dto.PurchaseSettlementFeeDto;
 import com.motiveschina.erp.application.model.dto.PaymentRequestAdvanceOffsetDto;
 import com.motiveschina.erp.application.model.dto.OtherFeeDto;
-import com.motiveschina.erp.application.model.dto.PurchaseSampleApplicationSimpleDto;
 import com.motiveschina.erp.application.model.dto.PaymentRequestDto;
-import com.motiveschina.erp.application.model.dto.TariffSettlementDto;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFeeRepository;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFee;
 import com.motiveschina.erp.domain.purchase.PurchaseSampleApplicationRepository;
@@ -30,7 +27,7 @@ import com.motiveschina.erp.application.model.dto.SettlementReceiptGroupDto;
 import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
-import com.motiveschina.erp.application.model.vo.ShipmentOrderVo;
+import com.motiveschina.erp.application.model.vo.BulkShipmentOrderVo;
 import com.motiveschina.erp.application.model.vo.ExportOrderVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.ForwarderVo;
@@ -46,7 +43,7 @@ import com.motiveschina.erp.application.model.vo.SupplierVo;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipmentItem;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderRepository;
+import com.motiveschina.erp.domain.shipment.logistics.BulkShipmentOrderRepository;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
 import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequestDept;
 import com.motiveschina.erp.domain.financial.bill.LogisticsBillRequestDeptRepository;
@@ -78,7 +75,6 @@ import com.motiveschina.erp.domain.financial.settlement.ProductionSettlement;
 import com.motiveschina.erp.domain.financial.settlement.ProductionSettlementFee;
 import com.motiveschina.erp.domain.financial.settlement.ProductionSettlementFeeRepository;
 import com.motiveschina.erp.domain.financial.settlement.ProductionSettlementRepository;
-import com.motiveschina.erp.domain.financial.tariff.TariffSettlement;
 import com.motiveschina.erp.domain.financial.tariff.TariffSettlementFeeRepository;
 import com.motiveschina.erp.domain.financial.tariff.TariffSettlementRepository;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
@@ -122,7 +118,7 @@ public class PaymentRequestConverter {
     private final LogisticsSettlementFeeRepository logisticsAcceptanceSettlementFeeRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
     private final ExportOrderRepository exportOrderRepository;
-    private final ShipmentOrderRepository shipmentOrderRepository;
+    private final BulkShipmentOrderRepository bulkShipmentOrderRepository;
     private final ProductionReportRepository productionReportRepository;
     private final OtherFeeRepository otherFeeRepository;
     private final PurchaseSampleApplicationRepository sampleApplicationRepository;
@@ -708,7 +704,7 @@ public class PaymentRequestConverter {
         dto.setEmlFactoryId(emlFactory != null ? emlFactory.getId() : null);
         dto.setEmlFactory(Optional.ofNullable(emlFactory).map(f -> BeanUtil.copyProperties(f, FactoryVo.class)).orElse(null));
         dto.setExportOrder(Optional.ofNullable(shipment.getExportOrderId()).flatMap(exportOrderRepository::findById).map(d -> BeanUtil.copyProperties(d, ExportOrderVo.class)).orElse(null));
-        dto.setShipmentOrder(Optional.ofNullable(shipment.getShipmentOrderId()).flatMap(shipmentOrderRepository::findById).map(d -> BeanUtil.copyProperties(d, ShipmentOrderVo.class)).orElse(null));
+        dto.setShipmentOrder(Optional.ofNullable(shipment.getShipmentOrderId()).flatMap(bulkShipmentOrderRepository::findById).map(d -> BeanUtil.copyProperties(d, BulkShipmentOrderVo.class)).orElse(null));
 
         var schedule = shipment.getProductionSchedule();
         if (schedule != null) {
@@ -783,13 +779,13 @@ public class PaymentRequestConverter {
     private LogisticsSettlementDto toLogisticsSettlementDto(LogisticsSettlement entity) {
         if (entity == null) return null;
         var dto = BeanUtil.copyProperties(entity, LogisticsSettlementDto.class,
-            LogisticsSettlement.Fields.shipmentOrder,
+            LogisticsSettlement.Fields.bulkShipmentOrder,
             LogisticsSettlement.Fields.settlementFees);
 
-        if (entity.getShipmentOrder() != null) {
-            dto.setShipmentOrderId(entity.getShipmentOrder().getId());
-            var vo = new ShipmentOrderVo();
-            BeanUtil.copyProperties(entity.getShipmentOrder(), vo);
+        if (entity.getBulkShipmentOrder() != null) {
+            dto.setShipmentOrderId(entity.getBulkShipmentOrder().getId());
+            var vo = new BulkShipmentOrderVo();
+            BeanUtil.copyProperties(entity.getBulkShipmentOrder(), vo);
             dto.setShipmentOrder(vo);
         }
 

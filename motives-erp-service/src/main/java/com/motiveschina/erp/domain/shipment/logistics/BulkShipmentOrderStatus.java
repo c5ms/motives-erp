@@ -2,7 +2,7 @@ package com.motiveschina.erp.domain.shipment.logistics;
 
 import com.motiveschina.erp.framework.core.DomainEnum;
 
-public enum ShipmentOrderStatus implements DomainEnum {
+public enum BulkShipmentOrderStatus implements DomainEnum {
     PROCESSING,
     COMPLETED;
 

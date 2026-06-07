@@ -1,14 +1,14 @@
 package com.motiveschina.erp.application.converter;
 
 import cn.hutool.core.bean.BeanUtil;
-import com.motiveschina.erp.application.model.dto.ShipmentOrderDto;
+import com.motiveschina.erp.application.model.dto.BulkShipmentOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialPackingDto;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.ExportOrderVo;
 import com.motiveschina.erp.application.model.vo.ShipmentBookingVo;
 import com.motiveschina.erp.application.model.vo.SupplierVo;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
+import com.motiveschina.erp.domain.shipment.logistics.BulkShipmentOrder;
 import com.motiveschina.erp.domain.shipment.logistics.MaterialPacking;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
 import com.motiveschina.erp.application.actions.ShipmentOrderAction;
@@ -21,21 +21,21 @@ import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
-public class ShipmentOrderConverter {
+public class BulkShipmentOrderConverter {
 
     private final ActionManager actionManager;
     private final ExportOrderRepository exportOrderRepository;
 
-    public ShipmentOrderDto toQueryResult(ShipmentOrder entity) {
+    public BulkShipmentOrderDto toQueryResult(BulkShipmentOrder entity) {
         if (entity == null) return null;
-        var dto = fillBase(entity, new ShipmentOrderDto());
+        var dto = fillBase(entity, new BulkShipmentOrderDto());
         dto.setAction(actionManager.getPermission(entity, ShipmentOrderAction.class));
         return dto;
     }
 
-    public ShipmentOrderDto toDto(ShipmentOrder order) {
+    public BulkShipmentOrderDto toDto(BulkShipmentOrder order) {
         if (order == null) return null;
-        var dto = fillBase(order, new ShipmentOrderDto());
+        var dto = fillBase(order, new BulkShipmentOrderDto());
         var exportOrders = exportOrderRepository.findByShipmentOrderId(order.getId());
         dto.setExportOrderVo(exportOrders.isEmpty() ? null
             : BeanUtil.copyProperties(exportOrders.get(0), ExportOrderVo.class));
@@ -43,7 +43,7 @@ public class ShipmentOrderConverter {
         return dto;
     }
 
-    private ShipmentOrderDto fillBase(ShipmentOrder entity, ShipmentOrderDto dto) {
+    private BulkShipmentOrderDto fillBase(BulkShipmentOrder entity, BulkShipmentOrderDto dto) {
         dto.setId(entity.getId());
         dto.setVersion(entity.getVersion());
         dto.setCreateAt(entity.getCreateAt());
@@ -81,9 +81,6 @@ public class ShipmentOrderConverter {
         var dto = new MaterialPackingDto();
         dto.setId(good.getId());
         dto.setVersion(good.getVersion());
-        dto.setShipmentOrderId(good.getShipmentOrder() != null ? good.getShipmentOrder().getId() : null);
-        dto.setShipmentOrderNo(good.getShipmentOrder() != null && good.getShipmentOrder().getNo() != null
-            ? good.getShipmentOrder().getNo().toString() : null);
         dto.setShipmentBookingId(good.getShipmentBookingId());
         dto.setPackingUnit(good.getPackingUnit());
         dto.setEstimatedQty(good.getEstimatedQty());

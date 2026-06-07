@@ -8,7 +8,7 @@ import lombok.Data;
 
 @Data
 @Schema(description = "从出货单创建订舱委托命令")
-public class CreateBookingFromShipmentOrderCommand {
+public class CreateBookingFromBulkShipmentOrderCommand {
 
     @NotNull(message = "出货单ID必填")
     @Schema(description = "出货单ID", requiredMode = Schema.RequiredMode.REQUIRED)

@@ -11,7 +11,7 @@ import com.motiveschina.erp.domain.production.material.MaterialConsumptionReposi
 import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipmentRepository;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipmentStatus;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
+import com.motiveschina.erp.domain.shipment.logistics.BulkShipmentOrder;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturn;
 import com.motiveschina.erp.domain.production.material.ProductionMaterialReturnStatus;
 import com.motiveschina.erp.domain.production.report.ProductionReport;
@@ -168,7 +168,7 @@ public class ProductionManager {
      * 2. 重算每个排产的已交付数量
      * 3. 更新排产交付状态和订单状态
      */
-    public void syncLogisticsStatus(ShipmentOrder acceptance) {
+    public void syncLogisticsStatus(BulkShipmentOrder acceptance) {
         for (BulkShipment bulkShipment : bulkShipmentRepository.findByShipmentOrderId(acceptance.getId())) {
             var scheduleRef = bulkShipment.getProductionSchedule();
             if (scheduleRef == null) {

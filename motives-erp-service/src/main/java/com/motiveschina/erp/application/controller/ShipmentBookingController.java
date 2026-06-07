@@ -1,13 +1,13 @@
 package com.motiveschina.erp.application.controller;
 
 import com.motiveschina.erp.application.model.command.ArrangeWarehouseCommand;
-import com.motiveschina.erp.application.model.command.CreateBookingFromShipmentOrderCommand;
+import com.motiveschina.erp.application.model.command.CreateBookingFromBulkShipmentOrderCommand;
 import com.motiveschina.erp.application.model.dto.BulkShipmentDto;
 import com.motiveschina.erp.application.model.dto.LogisticsFeeAllocationDto;
 import com.motiveschina.erp.application.model.dto.MaterialPackingDto;
 import com.motiveschina.erp.application.model.dto.ShipmentBookingDto;
 import com.motiveschina.erp.application.model.dto.ShipmentFeeDto;
-import com.motiveschina.erp.application.model.dto.ShipmentOrderDto;
+import com.motiveschina.erp.application.model.dto.BulkShipmentOrderDto;
 import com.motiveschina.erp.application.model.query.ShipmentBookingQuery;
 import com.motiveschina.erp.application.service.ShipmentBookingService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -105,13 +105,13 @@ public class ShipmentBookingController {
 
     @Operation(summary = "查询可用出运单")
     @GetMapping("shipmentBooking.listAvailableShipmentOrders")
-    public List<ShipmentOrderDto> listAvailableShipmentOrders(@Parameter(description = "订舱单ID") @RequestParam Long bookingId) {
+    public List<BulkShipmentOrderDto> listAvailableShipmentOrders(@Parameter(description = "订舱单ID") @RequestParam Long bookingId) {
         return shipmentBookingService.listAvailableShipmentOrders(bookingId);
     }
 
     @Operation(summary = "查询订舱单关联的出运单列表")
     @GetMapping("shipmentBooking.listShipmentOrders")
-    public List<ShipmentOrderDto> listShipmentOrders(@Parameter(description = "订舱单ID") @RequestParam Long bookingId) {
+    public List<BulkShipmentOrderDto> listShipmentOrders(@Parameter(description = "订舱单ID") @RequestParam Long bookingId) {
         return shipmentBookingService.listShipmentOrders(bookingId);
     }
 
@@ -178,7 +178,7 @@ public class ShipmentBookingController {
 
     @Operation(summary = "从出货单创建订舱委托")
     @PostMapping("shipmentBooking.createFromShipmentOrder")
-    public ShipmentBookingDto createFromShipmentOrder(@Valid @RequestBody CreateBookingFromShipmentOrderCommand command) {
+    public ShipmentBookingDto createFromShipmentOrder(@Valid @RequestBody CreateBookingFromBulkShipmentOrderCommand command) {
         return shipmentBookingService.createFromShipmentOrder(command);
     }
 

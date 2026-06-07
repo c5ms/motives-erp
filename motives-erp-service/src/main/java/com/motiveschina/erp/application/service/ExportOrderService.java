@@ -18,7 +18,7 @@ import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
 import com.motiveschina.erp.domain.material.receive.MaterialReceiptRepository;
 import com.motiveschina.erp.domain.shipment.exp.*;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderRepository;
+import com.motiveschina.erp.domain.shipment.logistics.BulkShipmentOrderRepository;
 import com.motiveschina.erp.domain.shipment.singwindow.SasNptsEmlHeadRepository;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.company.CompanyRepository;
@@ -45,7 +45,7 @@ import java.util.stream.Stream;
 public class ExportOrderService {
 
     private final ExportOrderRepository shipmentOrderRepository;
-    private final ShipmentOrderRepository exportShipmentOrderRepository;
+    private final BulkShipmentOrderRepository exportBulkShipmentOrderRepository;
 
     private final BulkShipmentRepository bulkShipmentRepository;
     private final MaterialExportRepository materialExportRepository;
@@ -120,10 +120,10 @@ public class ExportOrderService {
         AssertionUtils.must(order.canDelete(), "已完成不可删除");
 
         // 同步更新出货单的出口进展
-        var shipmentOrder = order.getShipmentOrder();
+        var shipmentOrder = order.getBulkShipmentOrder();
         if (shipmentOrder != null) {
             shipmentOrder.updateExportProgress(ExportProgress.NONE);
-            exportShipmentOrderRepository.save(shipmentOrder);
+            exportBulkShipmentOrderRepository.save(shipmentOrder);
         }
 
         var shipments = bulkShipmentRepository.findByExportOrderId(orderId);
@@ -470,10 +470,10 @@ public class ExportOrderService {
         }
 
         // 同步更新出货单的出口进展
-        var shipmentOrder = order.getShipmentOrder();
+        var shipmentOrder = order.getBulkShipmentOrder();
         if (shipmentOrder != null) {
             shipmentOrder.updateExportProgress(ExportProgress.COMPLETED);
-            exportShipmentOrderRepository.save(shipmentOrder);
+            exportBulkShipmentOrderRepository.save(shipmentOrder);
         }
 
         return shipmentOrderConverter.toDto(shipmentOrderRepository.save(order));
@@ -505,10 +505,10 @@ public class ExportOrderService {
         }
 
         // 4. 同步更新出货单的出口进展
-        var shipmentOrder = order.getShipmentOrder();
+        var shipmentOrder = order.getBulkShipmentOrder();
         if (shipmentOrder != null) {
             shipmentOrder.updateExportProgress(ExportProgress.PROCESSING);
-            exportShipmentOrderRepository.save(shipmentOrder);
+            exportBulkShipmentOrderRepository.save(shipmentOrder);
         }
 
         return shipmentOrderConverter.toDto(shipmentOrderRepository.save(order));
@@ -517,9 +517,9 @@ public class ExportOrderService {
     @Transactional(readOnly = true)
     public ExportDocumentsDto generateDocuments(Long orderId) {
         var exportOrder = shipmentOrderRepository.require(orderId);
-        AssertionUtils.must(exportOrder.getShipmentOrder() != null, "未关联出货单，无法生成报关单据");
+        AssertionUtils.must(exportOrder.getBulkShipmentOrder() != null, "未关联出货单，无法生成报关单据");
 
-        var shipmentOrder = exportOrder.getShipmentOrder();
+        var shipmentOrder = exportOrder.getBulkShipmentOrder();
 
         var documents = new ExportDocumentsDto();
         documents.setInvoice(exportGenerator.generateExportInvoice(exportOrder));
@@ -533,9 +533,9 @@ public class ExportOrderService {
     @Transactional(readOnly = true)
     public Download exportDocuments(Long orderId) throws java.io.IOException {
         var exportOrder = shipmentOrderRepository.require(orderId);
-        AssertionUtils.must(exportOrder.getShipmentOrder() != null, "未关联出货单，无法导出报关单据");
+        AssertionUtils.must(exportOrder.getBulkShipmentOrder() != null, "未关联出货单，无法导出报关单据");
 
-        var shipmentOrder = exportOrder.getShipmentOrder();
+        var shipmentOrder = exportOrder.getBulkShipmentOrder();
         var workbook = exportGenerator.generateExportExcel(exportOrder);
 
         var filename = "出口单据_" + (exportOrder.getNo() != null ? exportOrder.getNo().toString() : orderId) + ".xlsx";

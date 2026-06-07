@@ -19,10 +19,6 @@ import java.time.LocalDate;
 public class MaterialPacking extends AbstractDomainRoot {
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "shipment_order_id")
-    private ShipmentOrder shipmentOrder;
-
-    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_export_order_id")
     private MaterialExportOrder materialExportOrder;
 

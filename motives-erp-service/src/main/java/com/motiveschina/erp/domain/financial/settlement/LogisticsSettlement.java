@@ -3,7 +3,7 @@ package com.motiveschina.erp.domain.financial.settlement;
 import com.motiveschina.erp.domain.core.constants.DomainConstants;
 import com.motiveschina.erp.domain.core.no.OrderNo;
 import com.motiveschina.erp.domain.core.no.OrderNoJpaConverter;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
+import com.motiveschina.erp.domain.shipment.logistics.BulkShipmentOrder;
 import com.motiveschina.erp.domain.financial.payment.PaymentRequest;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.sys.partner.Forwarder;
@@ -34,7 +34,7 @@ public class LogisticsSettlement extends AbstractDomainRoot {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "shipment_order_id")
-    private ShipmentOrder shipmentOrder;
+    private BulkShipmentOrder bulkShipmentOrder;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "payer_id")
@@ -73,12 +73,12 @@ public class LogisticsSettlement extends AbstractDomainRoot {
     @Column(name = "is_paid", columnDefinition = "boolean default false")
     private Boolean isPaid = false;
 
-    public static LogisticsSettlement create(ShipmentOrder shipmentOrder,
+    public static LogisticsSettlement create(BulkShipmentOrder bulkShipmentOrder,
                                              Company payer,
                                              Forwarder payee,
                                              String currency) {
         var settlement = new LogisticsSettlement();
-        settlement.setShipmentOrder(shipmentOrder);
+        settlement.setBulkShipmentOrder(bulkShipmentOrder);
         settlement.setPayer(payer);
         settlement.setPayee(payee);
         settlement.setCurrency(currency);

@@ -6,9 +6,8 @@ import com.motiveschina.erp.domain.purchase.order.PurchaseOrder;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderEntry;
 import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.domain.shipment.exp.MaterialExport;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
-import com.motiveschina.erp.domain.bulk.order.BulkOrderRepository;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderRepository;
+import com.motiveschina.erp.domain.shipment.logistics.BulkShipmentOrder;
+import com.motiveschina.erp.domain.shipment.logistics.BulkShipmentOrderRepository;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Component;
@@ -20,7 +19,7 @@ import java.util.Optional;
 public class MaterialExportConverter {
 
     private final ModelMapper modelMapper;
-    private final ShipmentOrderRepository shipmentOrderRepository;
+    private final BulkShipmentOrderRepository bulkShipmentOrderRepository;
 
     public MaterialExportDto toDto(MaterialExport shipment) {
         if (shipment == null) return null;
@@ -52,7 +51,7 @@ public class MaterialExportConverter {
                 ? shipment.getBulkOrder().getNo().toString() : null)
             .setShipmentOrderId(shipment.getShipmentOrderId())
             .setShipmentOrder(Optional.ofNullable(shipment.getShipmentOrderId())
-                .flatMap(shipmentOrderRepository::findById)
+                .flatMap(bulkShipmentOrderRepository::findById)
                 .map(this::toShipmentOrderVo)
                 .orElse(null));
 
@@ -110,13 +109,13 @@ public class MaterialExportConverter {
         return dto;
     }
 
-    private ShipmentOrderVo toShipmentOrderVo(ShipmentOrder shipmentOrder) {
-        var vo = new ShipmentOrderVo();
-        vo.setId(shipmentOrder.getId());
-        vo.setNo(shipmentOrder.getNo() != null ? shipmentOrder.getNo().toString() : null);
-        vo.setLoadingNo(shipmentOrder.getLoadingNo());
-        vo.setInvoiceNo(shipmentOrder.getInvoiceNo());
-        vo.setStatus(shipmentOrder.getStatus());
+    private BulkShipmentOrderVo toShipmentOrderVo(BulkShipmentOrder bulkShipmentOrder) {
+        var vo = new BulkShipmentOrderVo();
+        vo.setId(bulkShipmentOrder.getId());
+        vo.setNo(bulkShipmentOrder.getNo() != null ? bulkShipmentOrder.getNo().toString() : null);
+        vo.setLoadingNo(bulkShipmentOrder.getLoadingNo());
+        vo.setInvoiceNo(bulkShipmentOrder.getInvoiceNo());
+        vo.setStatus(bulkShipmentOrder.getStatus());
         return vo;
     }
 }

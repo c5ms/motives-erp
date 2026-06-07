@@ -3,7 +3,6 @@ package com.motiveschina.erp.application.model.dto;
 import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipmentStatus;
 import com.motiveschina.erp.domain.core.model.TransportType;
-import com.motiveschina.erp.domain.core.no.OrderNo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -104,7 +103,7 @@ public class BulkShipmentDto {
     private Long shipmentOrderId;
 
     @Schema(description = "订舱", accessMode = Schema.AccessMode.READ_ONLY)
-    private ShipmentOrderVo shipmentOrder;
+    private BulkShipmentOrderVo shipmentOrder;
 
     @Schema(description = "货运单 ID")
     private Long deliveryOrderId;

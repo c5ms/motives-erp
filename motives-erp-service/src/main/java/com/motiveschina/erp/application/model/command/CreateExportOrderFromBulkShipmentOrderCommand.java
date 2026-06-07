@@ -5,7 +5,7 @@ import lombok.Data;
 
 @Data
 @Schema(description = "从出货单创建出口单命令")
-public class CreateExportOrderFromShipmentOrderCommand {
+public class CreateExportOrderFromBulkShipmentOrderCommand {
 
     @Schema(description = "备注")
     private String remark;

@@ -6,7 +6,7 @@ import com.motiveschina.erp.application.model.doc.*;
 import com.motiveschina.erp.domain.bulk.order.BulkOrder;
 import com.motiveschina.erp.domain.core.model.GoodType;
 import com.motiveschina.erp.domain.shipment.exp.*;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
+import com.motiveschina.erp.domain.shipment.logistics.BulkShipmentOrder;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -37,7 +37,7 @@ public class ExportGenerator {
     }
 
     private ExportInvoice generateMaterialExportInvoice(ExportOrder exportOrder) {
-        ShipmentOrder shipmentOrder = exportOrder.getShipmentOrder();
+        BulkShipmentOrder bulkShipmentOrder = exportOrder.getBulkShipmentOrder();
         List<MaterialExport> shipments = materialExportRepository.findByExportOrderId(exportOrder.getId()).stream()
             .filter(s -> !Boolean.TRUE.equals(s.getIsSupplierSelfDeclaration()))
             .sorted(Comparator.comparing(MaterialExport::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())))
@@ -46,9 +46,9 @@ public class ExportGenerator {
         List<MaterialExport> mergedShipments = mergeByItemNo(shipments);
 
         ExportInvoice invoice = new ExportInvoice();
-        invoice.setShipmentOrderId(shipmentOrder != null ? shipmentOrder.getId() : null);
+        invoice.setShipmentOrderId(bulkShipmentOrder != null ? bulkShipmentOrder.getId() : null);
         invoice.setInvoiceNo(getInvoiceNo(exportOrder));
-        invoice.setInvoiceDate(shipmentOrder != null && shipmentOrder.getShipmentDate() != null ? shipmentOrder.getShipmentDate() : LocalDate.now());
+        invoice.setInvoiceDate(bulkShipmentOrder != null && bulkShipmentOrder.getShipmentDate() != null ? bulkShipmentOrder.getShipmentDate() : LocalDate.now());
 
         if (exportOrder.getSeller() != null) {
             invoice.setSellerName(exportOrder.getSeller().getNameEn());
@@ -64,7 +64,7 @@ public class ExportGenerator {
         if (exportOrder.getIncoterms() != null) {
             invoice.setIncoterms(exportOrder.getIncoterms());
         }
-        invoice.setPaymentTerms(shipmentOrder != null ? shipmentOrder.getPaymentMethod() : null);
+        invoice.setPaymentTerms(bulkShipmentOrder != null ? bulkShipmentOrder.getPaymentMethod() : null);
         invoice.setCurrency("USD");
         invoice.setRemark(exportOrder.getRemark());
 
@@ -73,22 +73,22 @@ public class ExportGenerator {
         invoice.setBuyer(getBuyerName(exportOrder));
         invoice.setConsignmentPlace(exportOrder.getDepartureCountry());
         invoice.setFinalDestination(exportOrder.getDestinationCountry());
-        invoice.setShipmentMode(shipmentOrder != null ? shipmentOrder.getTransportType() : null);
+        invoice.setShipmentMode(bulkShipmentOrder != null ? bulkShipmentOrder.getTransportType() : null);
 
         return invoice;
     }
 
     private ExportInvoice generateBulkExportInvoice(ExportOrder exportOrder) {
-        ShipmentOrder shipmentOrder = exportOrder.getShipmentOrder();
+        BulkShipmentOrder bulkShipmentOrder = exportOrder.getBulkShipmentOrder();
         List<BulkShipment> shipments = bulkShipmentRepository.findByExportOrderId(exportOrder.getId());
         shipments.sort(Comparator.comparing(BulkShipment::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())));
 
         List<BulkShipment> mergedShipments = mergeBulkByItemNo(shipments);
 
         ExportInvoice invoice = new ExportInvoice();
-        invoice.setShipmentOrderId(shipmentOrder != null ? shipmentOrder.getId() : null);
+        invoice.setShipmentOrderId(bulkShipmentOrder != null ? bulkShipmentOrder.getId() : null);
         invoice.setInvoiceNo(getInvoiceNo(exportOrder));
-        invoice.setInvoiceDate(shipmentOrder != null && shipmentOrder.getShipmentDate() != null ? shipmentOrder.getShipmentDate() : LocalDate.now());
+        invoice.setInvoiceDate(bulkShipmentOrder != null && bulkShipmentOrder.getShipmentDate() != null ? bulkShipmentOrder.getShipmentDate() : LocalDate.now());
 
         if (exportOrder.getSeller() != null) {
             invoice.setSellerName(exportOrder.getSeller().getNameEn());
@@ -104,18 +104,18 @@ public class ExportGenerator {
         if (exportOrder.getIncoterms() != null) {
             invoice.setIncoterms(exportOrder.getIncoterms());
         }
-        invoice.setPaymentTerms(shipmentOrder != null ? shipmentOrder.getPaymentMethod() : null);
+        invoice.setPaymentTerms(bulkShipmentOrder != null ? bulkShipmentOrder.getPaymentMethod() : null);
         invoice.setCurrency("USD");
         invoice.setRemark(exportOrder.getRemark());
 
         invoice.setTotalAmount(calculateBulkTotalAmount(shipments));
         invoice.setItems(generateBulkInvoiceItems(mergedShipments));
-        invoice.setConsigneeCustomer(shipmentOrder != null ? shipmentOrder.getCustomer() : null);
-        invoice.setShipDate(shipmentOrder != null ? shipmentOrder.getShipmentDate() : null);
+        invoice.setConsigneeCustomer(bulkShipmentOrder != null ? bulkShipmentOrder.getCustomer() : null);
+        invoice.setShipDate(bulkShipmentOrder != null ? bulkShipmentOrder.getShipmentDate() : null);
         invoice.setBuyer(getBuyerName(exportOrder));
         invoice.setConsignmentPlace(exportOrder.getDepartureCountry());
         invoice.setFinalDestination(exportOrder.getDestinationCountry());
-        invoice.setShipmentMode(shipmentOrder != null ? shipmentOrder.getTransportType() : null);
+        invoice.setShipmentMode(bulkShipmentOrder != null ? bulkShipmentOrder.getTransportType() : null);
         return invoice;
     }
 
@@ -222,7 +222,7 @@ public class ExportGenerator {
     }
 
     private ExportPackingList generateMaterialExportPackingList(ExportOrder exportOrder) {
-        ShipmentOrder shipmentOrder = exportOrder.getShipmentOrder();
+        BulkShipmentOrder bulkShipmentOrder = exportOrder.getBulkShipmentOrder();
         List<MaterialExport> shipments = materialExportRepository.findByExportOrderId(exportOrder.getId()).stream()
             .filter(s -> !Boolean.TRUE.equals(s.getIsSupplierSelfDeclaration()))
             .sorted(Comparator.comparing(MaterialExport::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())))
@@ -231,10 +231,10 @@ public class ExportGenerator {
         List<MaterialExport> mergedShipments = mergeByItemNo(shipments);
 
         ExportPackingList packingList = new ExportPackingList();
-        packingList.setShipmentOrderId(shipmentOrder != null ? shipmentOrder.getId() : null);
+        packingList.setShipmentOrderId(bulkShipmentOrder != null ? bulkShipmentOrder.getId() : null);
         packingList.setPackingListNo(getInvoiceNo(exportOrder));
         packingList.setInvoiceNo(getInvoiceNo(exportOrder));
-        packingList.setInvoiceDate(shipmentOrder != null && shipmentOrder.getShipmentDate() != null ? shipmentOrder.getShipmentDate() : LocalDate.now());
+        packingList.setInvoiceDate(bulkShipmentOrder != null && bulkShipmentOrder.getShipmentDate() != null ? bulkShipmentOrder.getShipmentDate() : LocalDate.now());
         packingList.setInvoiceCurrency("USD");
 
         if (exportOrder.getSeller() != null) {
@@ -249,12 +249,12 @@ public class ExportGenerator {
         if (exportOrder.getIncoterms() != null) {
             packingList.setIncoterms(exportOrder.getIncoterms());
         }
-        packingList.setPaymentTerms(shipmentOrder != null ? shipmentOrder.getPaymentMethod() : null);
+        packingList.setPaymentTerms(bulkShipmentOrder != null ? bulkShipmentOrder.getPaymentMethod() : null);
 
         packingList.setConsignee(getConsigneeName(exportOrder));
         packingList.setConsignmentPlace(exportOrder.getDepartureCountry());
         packingList.setFinalDestination(exportOrder.getDestinationCountry());
-        packingList.setShipmentMode(shipmentOrder != null ? shipmentOrder.getTransportType() : null);
+        packingList.setShipmentMode(bulkShipmentOrder != null ? bulkShipmentOrder.getTransportType() : null);
 
 
         packingList.setTotalNetWeight(calculateMaterialTotalNetWeight(shipments));
@@ -269,17 +269,17 @@ public class ExportGenerator {
     }
 
     private ExportPackingList generateBulkExportPackingList(ExportOrder exportOrder) {
-        ShipmentOrder shipmentOrder = exportOrder.getShipmentOrder();
+        BulkShipmentOrder bulkShipmentOrder = exportOrder.getBulkShipmentOrder();
         List<BulkShipment> shipments = bulkShipmentRepository.findByExportOrderId(exportOrder.getId());
         shipments.sort(Comparator.comparing(BulkShipment::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())));
 
         List<BulkShipment> mergedShipments = mergeBulkByItemNo(shipments);
 
         ExportPackingList packingList = new ExportPackingList();
-        packingList.setShipmentOrderId(shipmentOrder != null ? shipmentOrder.getId() : null);
+        packingList.setShipmentOrderId(bulkShipmentOrder != null ? bulkShipmentOrder.getId() : null);
         packingList.setPackingListNo(getInvoiceNo(exportOrder));
         packingList.setInvoiceNo(getInvoiceNo(exportOrder));
-        packingList.setInvoiceDate(shipmentOrder != null && shipmentOrder.getShipmentDate() != null ? shipmentOrder.getShipmentDate() : LocalDate.now());
+        packingList.setInvoiceDate(bulkShipmentOrder != null && bulkShipmentOrder.getShipmentDate() != null ? bulkShipmentOrder.getShipmentDate() : LocalDate.now());
         packingList.setInvoiceCurrency("USD");
 
         if (exportOrder.getSeller() != null) {
@@ -294,14 +294,14 @@ public class ExportGenerator {
         if (exportOrder.getIncoterms() != null) {
             packingList.setIncoterms(exportOrder.getIncoterms());
         }
-        packingList.setPaymentTerms(shipmentOrder != null ? shipmentOrder.getPaymentMethod() : null);
+        packingList.setPaymentTerms(bulkShipmentOrder != null ? bulkShipmentOrder.getPaymentMethod() : null);
 
         packingList.setConsignee(getConsigneeName(exportOrder));
         packingList.setConsignmentPlace(exportOrder.getDepartureCountry());
         packingList.setFinalDestination(exportOrder.getDestinationCountry());
-        packingList.setShipmentMode(shipmentOrder != null ? shipmentOrder.getTransportType() : null);
-        packingList.setShipDate(shipmentOrder != null ? shipmentOrder.getShipmentDate() : null);
-        packingList.setConsigneeCustomer(shipmentOrder != null ? shipmentOrder.getCustomer() : null);
+        packingList.setShipmentMode(bulkShipmentOrder != null ? bulkShipmentOrder.getTransportType() : null);
+        packingList.setShipDate(bulkShipmentOrder != null ? bulkShipmentOrder.getShipmentDate() : null);
+        packingList.setConsigneeCustomer(bulkShipmentOrder != null ? bulkShipmentOrder.getCustomer() : null);
 
         packingList.setTotalNetWeight(calculateBulkTotalNetWeight(shipments));
         packingList.setTotalGrossWeight(calculateBulkTotalGrossWeight(shipments));
@@ -396,7 +396,7 @@ public class ExportGenerator {
     }
 
     private ExportContract generateMaterialExportContract(ExportOrder exportOrder) {
-        ShipmentOrder shipmentOrder = exportOrder.getShipmentOrder();
+        BulkShipmentOrder bulkShipmentOrder = exportOrder.getBulkShipmentOrder();
         List<MaterialExport> shipments = materialExportRepository.findByExportOrderId(exportOrder.getId()).stream()
             .filter(s -> !Boolean.TRUE.equals(s.getIsSupplierSelfDeclaration()))
             .sorted(Comparator.comparing(MaterialExport::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())))
@@ -405,9 +405,9 @@ public class ExportGenerator {
         List<MaterialExport> mergedShipments = mergeByItemNo(shipments);
 
         ExportContract contract = new ExportContract();
-        contract.setShipmentOrderId(shipmentOrder != null ? shipmentOrder.getId() : null);
+        contract.setShipmentOrderId(bulkShipmentOrder != null ? bulkShipmentOrder.getId() : null);
         contract.setContractNo(getInvoiceNo(exportOrder));
-        contract.setContractDate(shipmentOrder != null && shipmentOrder.getShipmentDate() != null ? shipmentOrder.getShipmentDate() : LocalDate.now());
+        contract.setContractDate(bulkShipmentOrder != null && bulkShipmentOrder.getShipmentDate() != null ? bulkShipmentOrder.getShipmentDate() : LocalDate.now());
 
         if (exportOrder.getSeller() != null) {
             contract.setSeller(exportOrder.getSeller().getNameEn());
@@ -415,7 +415,7 @@ public class ExportGenerator {
 
         contract.setBuyer(getBuyerName(exportOrder));
         contract.setExportDate(exportOrder.getExportDate());
-        contract.setPaymentTerms(shipmentOrder != null ? shipmentOrder.getPaymentMethod() : null);
+        contract.setPaymentTerms(bulkShipmentOrder != null ? bulkShipmentOrder.getPaymentMethod() : null);
         contract.setTotalAmount(calculateMaterialTotalAmount(shipments));
         contract.setRemark(exportOrder.getRemark());
         contract.setItems(generateMaterialContractItems(mergedShipments));
@@ -428,16 +428,16 @@ public class ExportGenerator {
     }
 
     private ExportContract generateBulkExportContract(ExportOrder exportOrder) {
-        ShipmentOrder shipmentOrder = exportOrder.getShipmentOrder();
+        BulkShipmentOrder bulkShipmentOrder = exportOrder.getBulkShipmentOrder();
         List<BulkShipment> shipments = bulkShipmentRepository.findByExportOrderId(exportOrder.getId());
         shipments.sort(Comparator.comparing(BulkShipment::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())));
 
         List<BulkShipment> mergedShipments = mergeBulkByItemNo(shipments);
 
         ExportContract contract = new ExportContract();
-        contract.setShipmentOrderId(shipmentOrder != null ? shipmentOrder.getId() : null);
+        contract.setShipmentOrderId(bulkShipmentOrder != null ? bulkShipmentOrder.getId() : null);
         contract.setContractNo(getInvoiceNo(exportOrder));
-        contract.setContractDate(shipmentOrder != null && shipmentOrder.getShipmentDate() != null ? shipmentOrder.getShipmentDate() : LocalDate.now());
+        contract.setContractDate(bulkShipmentOrder != null && bulkShipmentOrder.getShipmentDate() != null ? bulkShipmentOrder.getShipmentDate() : LocalDate.now());
 
         if (exportOrder.getSeller() != null) {
             contract.setSeller(exportOrder.getSeller().getNameEn());
@@ -447,7 +447,7 @@ public class ExportGenerator {
 
         contract.setBuyer(getBuyerName(exportOrder));
         contract.setExportDate(exportOrder.getExportDate());
-        contract.setPaymentTerms(shipmentOrder != null ? shipmentOrder.getPaymentMethod() : null);
+        contract.setPaymentTerms(bulkShipmentOrder != null ? bulkShipmentOrder.getPaymentMethod() : null);
         contract.setTotalAmount(calculateBulkTotalAmount(shipments));
         contract.setRemark(exportOrder.getRemark());
         contract.setItems(generateBulkContractItems(mergedShipments));
@@ -527,7 +527,7 @@ public class ExportGenerator {
     }
 
     private ExportDeclaration generateMaterialExportDeclaration(ExportOrder exportOrder) {
-        ShipmentOrder shipmentOrder = exportOrder.getShipmentOrder();
+        BulkShipmentOrder bulkShipmentOrder = exportOrder.getBulkShipmentOrder();
         List<MaterialExport> shipments = materialExportRepository.findByExportOrderId(exportOrder.getId()).stream()
             .filter(s -> !Boolean.TRUE.equals(s.getIsSupplierSelfDeclaration()))
             .sorted(Comparator.comparing(MaterialExport::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())))
@@ -536,11 +536,11 @@ public class ExportGenerator {
         List<MaterialExport> mergedShipments = mergeByItemNo(shipments);
 
         ExportDeclaration declaration = new ExportDeclaration();
-        declaration.setShipmentOrderId(shipmentOrder != null ? shipmentOrder.getId() : null);
+        declaration.setShipmentOrderId(bulkShipmentOrder != null ? bulkShipmentOrder.getId() : null);
 
-        if (shipmentOrder != null && shipmentOrder.getNo() != null) {
-            declaration.setNo(shipmentOrder.getNo().toString());
-            declaration.setCustomsNo(shipmentOrder.getNo().toString());
+        if (bulkShipmentOrder != null && bulkShipmentOrder.getNo() != null) {
+            declaration.setNo(bulkShipmentOrder.getNo().toString());
+            declaration.setCustomsNo(bulkShipmentOrder.getNo().toString());
         }
 
         if (exportOrder.getSeller() != null) {
@@ -554,7 +554,7 @@ public class ExportGenerator {
 
         declaration.setExportDate(exportOrder.getExportDate());
         declaration.setContractNo(getInvoiceNo(exportOrder));
-        declaration.setTransportMode(shipmentOrder != null ? shipmentOrder.getTransportType() : null);
+        declaration.setTransportMode(bulkShipmentOrder != null ? bulkShipmentOrder.getTransportType() : null);
 
         if (exportOrder.getIncoterms() != null) {
             declaration.setDealMode(exportOrder.getIncoterms());
@@ -571,18 +571,18 @@ public class ExportGenerator {
     }
 
     private ExportDeclaration generateBulkExportDeclaration(ExportOrder exportOrder) {
-        ShipmentOrder shipmentOrder = exportOrder.getShipmentOrder();
+        BulkShipmentOrder bulkShipmentOrder = exportOrder.getBulkShipmentOrder();
         List<BulkShipment> shipments = bulkShipmentRepository.findByExportOrderId(exportOrder.getId());
         shipments.sort(Comparator.comparing(BulkShipment::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())));
 
         List<BulkShipment> mergedShipments = mergeBulkByItemNo(shipments);
 
         ExportDeclaration declaration = new ExportDeclaration();
-        declaration.setShipmentOrderId(shipmentOrder != null ? shipmentOrder.getId() : null);
+        declaration.setShipmentOrderId(bulkShipmentOrder != null ? bulkShipmentOrder.getId() : null);
 
-        if (shipmentOrder != null && shipmentOrder.getNo() != null) {
-            declaration.setNo(shipmentOrder.getNo().toString());
-            declaration.setCustomsNo(shipmentOrder.getNo().toString());
+        if (bulkShipmentOrder != null && bulkShipmentOrder.getNo() != null) {
+            declaration.setNo(bulkShipmentOrder.getNo().toString());
+            declaration.setCustomsNo(bulkShipmentOrder.getNo().toString());
         }
 
         if (exportOrder.getSeller() != null) {
@@ -596,7 +596,7 @@ public class ExportGenerator {
 
         declaration.setExportDate(exportOrder.getExportDate());
         declaration.setContractNo(getInvoiceNo(exportOrder));
-        declaration.setTransportMode(shipmentOrder != null ? shipmentOrder.getTransportType() : null);
+        declaration.setTransportMode(bulkShipmentOrder != null ? bulkShipmentOrder.getTransportType() : null);
 
         if (exportOrder.getIncoterms() != null) {
             declaration.setDealMode(exportOrder.getIncoterms());
@@ -733,16 +733,16 @@ public class ExportGenerator {
     }
 
     private String getConsigneeName(ExportOrder exportOrder) {
-        ShipmentOrder shipmentOrder = exportOrder.getShipmentOrder();
-        return shipmentOrder != null && shipmentOrder.getCustomer() != null ? shipmentOrder.getCustomer().getName() : null;
+        BulkShipmentOrder bulkShipmentOrder = exportOrder.getBulkShipmentOrder();
+        return bulkShipmentOrder != null && bulkShipmentOrder.getCustomer() != null ? bulkShipmentOrder.getCustomer().getName() : null;
     }
 
     private String getInvoiceNo(ExportOrder exportOrder) {
         List<String> invoiceNos = exportOrder.getInvoiceNos();
         if (invoiceNos != null && !invoiceNos.isEmpty()) {
             return invoiceNos.get(0);
-        }else if (exportOrder.getShipmentOrder() != null && StringUtils.isNotBlank(exportOrder.getShipmentOrder().getInvoiceNo())){
-            return exportOrder.getShipmentOrder().getInvoiceNo();
+        }else if (exportOrder.getBulkShipmentOrder() != null && StringUtils.isNotBlank(exportOrder.getBulkShipmentOrder().getInvoiceNo())){
+            return exportOrder.getBulkShipmentOrder().getInvoiceNo();
         }
         return null;
     }
@@ -1154,18 +1154,18 @@ public class ExportGenerator {
     }
 
     private ExportDeclarationElement generateMaterialDeclarationElement(ExportOrder exportOrder) {
-        ShipmentOrder shipmentOrder = exportOrder.getShipmentOrder();
+        BulkShipmentOrder bulkShipmentOrder = exportOrder.getBulkShipmentOrder();
         List<MaterialExport> shipments = materialExportRepository.findByExportOrderId(exportOrder.getId()).stream()
             .filter(s -> !Boolean.TRUE.equals(s.getIsSupplierSelfDeclaration()))
             .sorted(Comparator.comparing(MaterialExport::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())))
             .toList();
 
         ExportDeclarationElement element = new ExportDeclarationElement();
-        element.setShipmentOrderId(shipmentOrder != null ? shipmentOrder.getId() : null);
+        element.setShipmentOrderId(bulkShipmentOrder != null ? bulkShipmentOrder.getId() : null);
 
-        if (shipmentOrder != null && shipmentOrder.getNo() != null) {
-            element.setNo(shipmentOrder.getNo().toString());
-            element.setCustomsNo(shipmentOrder.getNo().toString());
+        if (bulkShipmentOrder != null && bulkShipmentOrder.getNo() != null) {
+            element.setNo(bulkShipmentOrder.getNo().toString());
+            element.setCustomsNo(bulkShipmentOrder.getNo().toString());
         }
 
         if (exportOrder.getSeller() != null) {
@@ -1182,16 +1182,16 @@ public class ExportGenerator {
     }
 
     private ExportDeclarationElement generateBulkDeclarationElement(ExportOrder exportOrder) {
-        ShipmentOrder shipmentOrder = exportOrder.getShipmentOrder();
+        BulkShipmentOrder bulkShipmentOrder = exportOrder.getBulkShipmentOrder();
         List<BulkShipment> shipments = bulkShipmentRepository.findByExportOrderId(exportOrder.getId());
         shipments.sort(Comparator.comparing(BulkShipment::getItemNo, Comparator.nullsLast(Comparator.naturalOrder())));
 
         ExportDeclarationElement element = new ExportDeclarationElement();
-        element.setShipmentOrderId(shipmentOrder != null ? shipmentOrder.getId() : null);
+        element.setShipmentOrderId(bulkShipmentOrder != null ? bulkShipmentOrder.getId() : null);
 
-        if (shipmentOrder != null && shipmentOrder.getNo() != null) {
-            element.setNo(shipmentOrder.getNo().toString());
-            element.setCustomsNo(shipmentOrder.getNo().toString());
+        if (bulkShipmentOrder != null && bulkShipmentOrder.getNo() != null) {
+            element.setNo(bulkShipmentOrder.getNo().toString());
+            element.setCustomsNo(bulkShipmentOrder.getNo().toString());
         }
 
         if (exportOrder.getSeller() != null) {

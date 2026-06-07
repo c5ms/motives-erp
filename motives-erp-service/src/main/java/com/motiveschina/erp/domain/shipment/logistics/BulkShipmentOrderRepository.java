@@ -9,15 +9,15 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface ShipmentOrderRepository extends DomainRepository<ShipmentOrder, Long> {
+public interface BulkShipmentOrderRepository extends DomainRepository<BulkShipmentOrder, Long> {
 
-    Optional<ShipmentOrder> findByNo(OrderNo no);
+    Optional<BulkShipmentOrder> findByNo(OrderNo no);
 
     @EntityGraph(attributePaths = {"company", "overseasBuyerCompany", "customer", "outboundFactory", "booking"})
-    Optional<ShipmentOrder> findById(Long id);
+    Optional<BulkShipmentOrder> findById(Long id);
 
     @EntityGraph(attributePaths = {"company", "overseasBuyerCompany", "customer", "outboundFactory"})
-    List<ShipmentOrder> findByBookingId(Long bookingId);
+    List<BulkShipmentOrder> findByBookingId(Long bookingId);
 
-    List<ShipmentOrder> findByBookingIdIn(List<Long> bookingIds);
+    List<BulkShipmentOrder> findByBookingIdIn(List<Long> bookingIds);
 }

@@ -5,8 +5,9 @@ import com.motiveschina.erp.application.model.dto.ExportOrderDto;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
-import com.motiveschina.erp.application.model.vo.ShipmentOrderVo;
+import com.motiveschina.erp.application.model.vo.BulkShipmentOrderVo;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrder;
+import com.motiveschina.erp.domain.shipment.logistics.BulkShipmentOrder;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentBooking;
 import com.motiveschina.erp.framework.core.action.ActionManager;
 import lombok.RequiredArgsConstructor;
@@ -24,7 +25,7 @@ public class ExportOrderConverter {
 
     public ExportOrderDto toDto(ExportOrder exportOrder) {
         if (exportOrder == null) return null;
-        var shipmentOrder = exportOrder.getShipmentOrder();
+        var shipmentOrder = exportOrder.getBulkShipmentOrder();
         var booking = shipmentOrder != null ? shipmentOrder.getBooking() : null;
         var invoiceNo = shipmentOrder != null ? shipmentOrder.getInvoiceNo() : null;
         var portOfLoading = booking != null ? booking.getPortOfLoading() : null;
@@ -32,7 +33,7 @@ public class ExportOrderConverter {
         return modelMapper.map(exportOrder, ExportOrderDto.class)
             .setDeliveryType(exportOrder.getGoodType())
             .setShipmentOrderId(shipmentOrder != null ? shipmentOrder.getId() : null)
-            .setShipmentOrderVo(buildShipmentOrderVo(shipmentOrder, booking))
+            .setBulkShipmentOrderVo(buildShipmentOrderVo(shipmentOrder, booking))
             .setNo(exportOrder.getNo() != null ? exportOrder.getNo().toString() : null)
             .setInvoiceNo(invoiceNo)
             .setExportDate(exportOrder.getExportDate())
@@ -55,21 +56,21 @@ public class ExportOrderConverter {
             .setAction(actionManager.getPermission(exportOrder, ExportOrderAction.class));
     }
 
-    private ShipmentOrderVo buildShipmentOrderVo(com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder shipmentOrder, ShipmentBooking booking) {
-        if (shipmentOrder == null) return null;
-        ShipmentOrderVo vo = new ShipmentOrderVo();
-        vo.setId(shipmentOrder.getId());
-        vo.setNo(shipmentOrder.getNo() != null ? shipmentOrder.getNo().toString() : null);
-        vo.setLoadingNo(shipmentOrder.getLoadingNo());
-        vo.setCompanyId(shipmentOrder.getCompany() != null ? shipmentOrder.getCompany().getId() : null);
-        vo.setCompanyShortName(shipmentOrder.getCompany() != null ? shipmentOrder.getCompany().getShortName() : null);
-        vo.setOverseasBuyerCompanyId(shipmentOrder.getOverseasBuyerCompany() != null ? shipmentOrder.getOverseasBuyerCompany().getId() : null);
-        vo.setOverseasBuyerCompanyShortName(shipmentOrder.getOverseasBuyerCompany() != null ? shipmentOrder.getOverseasBuyerCompany().getShortName() : null);
-        vo.setCustomerId(shipmentOrder.getCustomer() != null ? shipmentOrder.getCustomer().getId() : null);
-        vo.setCustomerShortName(shipmentOrder.getCustomer() != null ? shipmentOrder.getCustomer().getShortName() : null);
-        vo.setInvoiceNo(shipmentOrder.getInvoiceNo());
-        vo.setShipmentDate(shipmentOrder.getShipmentDate());
-        vo.setStatus(shipmentOrder.getStatus());
+    private BulkShipmentOrderVo buildShipmentOrderVo(BulkShipmentOrder bulkShipmentOrder, ShipmentBooking booking) {
+        if (bulkShipmentOrder == null) return null;
+        BulkShipmentOrderVo vo = new BulkShipmentOrderVo();
+        vo.setId(bulkShipmentOrder.getId());
+        vo.setNo(bulkShipmentOrder.getNo() != null ? bulkShipmentOrder.getNo().toString() : null);
+        vo.setLoadingNo(bulkShipmentOrder.getLoadingNo());
+        vo.setCompanyId(bulkShipmentOrder.getCompany() != null ? bulkShipmentOrder.getCompany().getId() : null);
+        vo.setCompanyShortName(bulkShipmentOrder.getCompany() != null ? bulkShipmentOrder.getCompany().getShortName() : null);
+        vo.setOverseasBuyerCompanyId(bulkShipmentOrder.getOverseasBuyerCompany() != null ? bulkShipmentOrder.getOverseasBuyerCompany().getId() : null);
+        vo.setOverseasBuyerCompanyShortName(bulkShipmentOrder.getOverseasBuyerCompany() != null ? bulkShipmentOrder.getOverseasBuyerCompany().getShortName() : null);
+        vo.setCustomerId(bulkShipmentOrder.getCustomer() != null ? bulkShipmentOrder.getCustomer().getId() : null);
+        vo.setCustomerShortName(bulkShipmentOrder.getCustomer() != null ? bulkShipmentOrder.getCustomer().getShortName() : null);
+        vo.setInvoiceNo(bulkShipmentOrder.getInvoiceNo());
+        vo.setShipmentDate(bulkShipmentOrder.getShipmentDate());
+        vo.setStatus(bulkShipmentOrder.getStatus());
         return vo;
     }
 }

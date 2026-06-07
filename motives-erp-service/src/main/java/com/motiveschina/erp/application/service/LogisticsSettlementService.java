@@ -11,7 +11,7 @@ import com.motiveschina.erp.application.model.dto.LogisticsSettlementFeeDto;
 import com.motiveschina.erp.application.model.query.LogisticsSettlementQuery;
 import com.motiveschina.erp.application.infra.ServiceUtils;
 import com.motiveschina.erp.domain.shipment.logistics.ShipmentFeeRepository;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderRepository;
+import com.motiveschina.erp.domain.shipment.logistics.BulkShipmentOrderRepository;
 import com.motiveschina.erp.domain.financial.settlement.LogisticsSettlement;
 import com.motiveschina.erp.domain.financial.settlement.LogisticsSettlementFee;
 import com.motiveschina.erp.domain.financial.settlement.LogisticsSettlementFeeRepository;
@@ -39,7 +39,7 @@ public class LogisticsSettlementService {
 
     private final LogisticsSettlementRepository settlementRepository;
     private final LogisticsSettlementFeeRepository settlementFeeRepository;
-    private final ShipmentOrderRepository shipmentOrderRepository;
+    private final BulkShipmentOrderRepository bulkShipmentOrderRepository;
     private final ShipmentFeeRepository shipmentFeeRepository;
     private final ForwarderRepository forwarderRepository;
     private final CompanyRepository companyRepository;
@@ -48,7 +48,7 @@ public class LogisticsSettlementService {
 
     @Transactional(rollbackFor = Exception.class)
     public LogisticsSettlementDto create(Long shipmentOrderId, Long payerId, Long payeeId, String currency) {
-        var shipmentOrder = shipmentOrderRepository.require(shipmentOrderId);
+        var shipmentOrder = bulkShipmentOrderRepository.require(shipmentOrderId);
         var payer = companyRepository.require(payerId);
         var payee = forwarderRepository.require(payeeId);
 
@@ -64,7 +64,7 @@ public class LogisticsSettlementService {
         var settlement = settlementRepository.require(settlementId);
         AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可编辑");
 
-        var shipmentOrder = settlement.getShipmentOrder();
+        var shipmentOrder = settlement.getBulkShipmentOrder();
         var booking = shipmentOrder != null ? shipmentOrder.getBooking() : null;
         var bookingId = booking != null ? booking.getId() : null;
         var payeeId = settlement.getPayee().getId();
@@ -86,7 +86,7 @@ public class LogisticsSettlementService {
         var settlement = settlementRepository.require(settlementId);
         AssertionUtils.must(settlement.canEdit(), "只有草稿或撤销状态可编辑");
 
-        var shipmentOrder = settlement.getShipmentOrder();
+        var shipmentOrder = settlement.getBulkShipmentOrder();
         var booking = shipmentOrder != null ? shipmentOrder.getBooking() : null;
         var bookingId = booking != null ? booking.getId() : null;
 
@@ -276,7 +276,7 @@ public class LogisticsSettlementService {
                 (root, q, b) -> b.equal(root.get(LogisticsSettlement.Fields.no), query.getNo()))
             .and(StrUtil.isNotBlank(query.getShipmentOrderNo()),
                 (root, q, b) -> {
-                    var join = root.join(LogisticsSettlement.Fields.shipmentOrder, JoinType.LEFT);
+                    var join = root.join(LogisticsSettlement.Fields.bulkShipmentOrder, JoinType.LEFT);
                     return b.like(join.get("no").as(String.class),
                         "%" + query.getShipmentOrderNo() + "%");
                 })
@@ -289,7 +289,7 @@ public class LogisticsSettlementService {
                 (root, q, b) -> b.equal(root.get(LogisticsSettlement.Fields.payee).get("id"),
                     query.getPayeeId()))
             .and(Objects.nonNull(query.getShipmentOrderId()),
-                (root, q, b) -> b.equal(root.get(LogisticsSettlement.Fields.shipmentOrder).get("id"),
+                (root, q, b) -> b.equal(root.get(LogisticsSettlement.Fields.bulkShipmentOrder).get("id"),
                     query.getShipmentOrderId()))
             .and(StrUtil.isNotBlank(query.getCurrency()),
                 (root, q, b) -> b.equal(root.get(LogisticsSettlement.Fields.currency), query.getCurrency()))

@@ -13,7 +13,7 @@ import com.motiveschina.erp.application.model.vo.BulkOrderVo;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
 import com.motiveschina.erp.application.model.vo.CustomerVo;
 import com.motiveschina.erp.application.model.vo.ExportOrderVo;
-import com.motiveschina.erp.application.model.vo.ShipmentOrderVo;
+import com.motiveschina.erp.application.model.vo.BulkShipmentOrderVo;
 import com.motiveschina.erp.application.model.vo.FactoryVo;
 import com.motiveschina.erp.application.model.vo.MaterialReceiptVo;
 import com.motiveschina.erp.application.model.vo.MaterialVo;
@@ -26,7 +26,7 @@ import com.motiveschina.erp.domain.bulk.cost.BulkFreightCost;
 import com.motiveschina.erp.domain.shipment.exp.BulkShipment;
 import com.motiveschina.erp.framework.utils.AmountUtil;
 import com.motiveschina.erp.domain.shipment.exp.MaterialExport;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderRepository;
+import com.motiveschina.erp.domain.shipment.logistics.BulkShipmentOrderRepository;
 import com.motiveschina.erp.domain.shipment.exp.ExportOrderRepository;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
 import com.motiveschina.erp.domain.financial.otherfee.OtherFee;
@@ -48,7 +48,7 @@ public class BulkCostConverter {
     private final ActionManager actionManager;
     private final BulkOtherCostRepository costOtherFeeRepository;
     private final ExportOrderRepository exportOrderRepository;
-    private final ShipmentOrderRepository shipmentOrderRepository;
+    private final BulkShipmentOrderRepository bulkShipmentOrderRepository;
     private final ProductionReportRepository productionReportRepository;
 
     public BulkCostDto toDto(BulkCost entity) {
@@ -315,8 +315,8 @@ public class BulkCostConverter {
             .map(d -> BeanUtil.copyProperties(d, ExportOrderVo.class))
             .orElse(null));
         dto.setShipmentOrder(Optional.ofNullable(entity.getShipmentOrderId())
-            .flatMap(shipmentOrderRepository::findById)
-            .map(d -> BeanUtil.copyProperties(d, ShipmentOrderVo.class))
+            .flatMap(bulkShipmentOrderRepository::findById)
+            .map(d -> BeanUtil.copyProperties(d, BulkShipmentOrderVo.class))
             .orElse(null));
 
         var schedule = entity.getProductionSchedule();

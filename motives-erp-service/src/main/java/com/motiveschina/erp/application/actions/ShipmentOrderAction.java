@@ -1,8 +1,8 @@
 package com.motiveschina.erp.application.actions;
 
 import com.motiveschina.erp.domain.core.model.ExportProgress;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderStatus;
+import com.motiveschina.erp.domain.shipment.logistics.BulkShipmentOrder;
+import com.motiveschina.erp.domain.shipment.logistics.BulkShipmentOrderStatus;
 import com.motiveschina.erp.framework.core.action.AbstractActionChecker;
 import com.motiveschina.erp.framework.core.action.Action;
 import com.motiveschina.erp.framework.core.action.Allow;
@@ -26,17 +26,17 @@ public class ShipmentOrderAction implements Action {
     private Allow createExportOrder = Allow.deny();
 
     @Component
-    public static class ShipmentOrderActionChecker extends AbstractActionChecker<ShipmentOrder, ShipmentOrderAction> {
+    public static class BulkShipmentOrderActionChecker extends AbstractActionChecker<BulkShipmentOrder, ShipmentOrderAction> {
 
         @Override
-        protected ShipmentOrderAction doAuthorize(ShipmentOrder shipmentOrder) {
-            ShipmentOrderStatus status = shipmentOrder.getStatus();
-            boolean isProcessing = status == ShipmentOrderStatus.PROCESSING;
-            boolean isCompleted = status == ShipmentOrderStatus.COMPLETED;
+        protected ShipmentOrderAction doAuthorize(BulkShipmentOrder bulkShipmentOrder) {
+            BulkShipmentOrderStatus status = bulkShipmentOrder.getStatus();
+            boolean isProcessing = status == BulkShipmentOrderStatus.PROCESSING;
+            boolean isCompleted = status == BulkShipmentOrderStatus.COMPLETED;
             boolean canRevoke = isCompleted;
-            boolean canDelete = shipmentOrder.canDelete();
-            boolean hasBooking = shipmentOrder.getBooking() != null;
-            boolean canCreateExportOrder = isProcessing && shipmentOrder.getExportProgress() == ExportProgress.NONE;
+            boolean canDelete = bulkShipmentOrder.canDelete();
+            boolean hasBooking = bulkShipmentOrder.getBooking() != null;
+            boolean canCreateExportOrder = isProcessing && bulkShipmentOrder.getExportProgress() == ExportProgress.NONE;
             boolean canEditBulks = isProcessing;
 
             return new ShipmentOrderAction()

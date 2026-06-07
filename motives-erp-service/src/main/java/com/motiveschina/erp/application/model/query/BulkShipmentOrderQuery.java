@@ -3,7 +3,7 @@ package com.motiveschina.erp.application.model.query;
 import com.motiveschina.erp.domain.core.model.BuyerType;
 import com.motiveschina.erp.domain.core.model.ConsigneeType;
 import com.motiveschina.erp.domain.core.model.GoodType;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrderStatus;
+import com.motiveschina.erp.domain.shipment.logistics.BulkShipmentOrderStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -12,7 +12,7 @@ import java.util.List;
 
 @Data
 @Schema(description = "出货单查询条件")
-public class ShipmentOrderQuery {
+public class BulkShipmentOrderQuery {
 
     @Schema(description = "出货单编号（模糊）")
     private String no;
@@ -27,10 +27,10 @@ public class ShipmentOrderQuery {
     private GoodType goodType;
 
     @Schema(description = "状态")
-    private ShipmentOrderStatus status;
+    private BulkShipmentOrderStatus status;
 
     @Schema(description = "状态列表")
-    private List<ShipmentOrderStatus> statuses;
+    private List<BulkShipmentOrderStatus> statuses;
 
     @Schema(description = "出货日期-开始日期")
     private LocalDate shipmentDateFrom;

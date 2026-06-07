@@ -6,14 +6,12 @@ import com.motiveschina.erp.application.actions.LogisticsSettlementAction;
 import com.motiveschina.erp.application.model.dto.LogisticsSettlementDto;
 import com.motiveschina.erp.application.model.dto.LogisticsSettlementFeeDto;
 import com.motiveschina.erp.application.model.vo.CompanyVo;
-import com.motiveschina.erp.application.model.vo.ShipmentOrderVo;
+import com.motiveschina.erp.application.model.vo.BulkShipmentOrderVo;
 import com.motiveschina.erp.application.model.vo.ForwarderVo;
-import com.motiveschina.erp.domain.shipment.logistics.ShipmentOrder;
+import com.motiveschina.erp.domain.shipment.logistics.BulkShipmentOrder;
 import com.motiveschina.erp.domain.sys.company.Company;
 import com.motiveschina.erp.domain.financial.settlement.LogisticsSettlement;
 import com.motiveschina.erp.domain.financial.settlement.LogisticsSettlementFee;
-import com.motiveschina.erp.domain.sys.partner.Customer;
-import com.motiveschina.erp.domain.sys.partner.Factory;
 import com.motiveschina.erp.framework.core.DomainRoot;
 import com.motiveschina.erp.framework.core.action.ActionManager;
 import lombok.RequiredArgsConstructor;
@@ -32,14 +30,14 @@ public class LogisticsSettlementConverter {
         if (settlement == null) return null;
 
         var dto = BeanUtil.copyProperties(settlement, LogisticsSettlementDto.class,
-            LogisticsSettlement.Fields.shipmentOrder,
+            LogisticsSettlement.Fields.bulkShipmentOrder,
             LogisticsSettlement.Fields.payer,
             LogisticsSettlement.Fields.payee,
             LogisticsSettlement.Fields.settlementFees);
 
-        dto.setShipmentOrderId(Optional.ofNullable(settlement.getShipmentOrder())
+        dto.setShipmentOrderId(Optional.ofNullable(settlement.getBulkShipmentOrder())
             .map(DomainRoot::getId).orElse(null));
-        dto.setShipmentOrder(Optional.ofNullable(settlement.getShipmentOrder())
+        dto.setShipmentOrder(Optional.ofNullable(settlement.getBulkShipmentOrder())
             .map(this::toShipmentOrderVo)
             .orElse(null));
 
@@ -85,8 +83,8 @@ public class LogisticsSettlementConverter {
         return dto;
     }
 
-    private ShipmentOrderVo toShipmentOrderVo(ShipmentOrder b) {
-        var vo = new ShipmentOrderVo();
+    private BulkShipmentOrderVo toShipmentOrderVo(BulkShipmentOrder b) {
+        var vo = new BulkShipmentOrderVo();
         vo.setId(b.getId());
         vo.setNo(b.getNo() != null ? b.getNo().toString() : null);
         vo.setLoadingNo(b.getLoadingNo());
