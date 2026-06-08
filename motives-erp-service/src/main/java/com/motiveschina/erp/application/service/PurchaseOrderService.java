@@ -210,15 +210,19 @@ public class PurchaseOrderService {
         contract.setIncoterms(dto.getIncoterms());
         contract.setLightSource(dto.getLightSource());
         contract.setRequiresAdvancePayment(dto.getRequiresAdvancePayment());
-        contract.setAdvancePaymentRatio(dto.getAdvancePaymentRatio());
         contract.setCompany(companyRepository.require(dto.getCompanyId()));
 
         if (contract.isNew()) {
             AssertionUtils.must(dto.getSupplierId() != null, "供应商ID不能为空");
-            contract.setSupplier(supplierRepository.require(dto.getSupplierId()));
+            var supplier = supplierRepository.require(dto.getSupplierId());
+            contract.setSupplier(supplier);
+            // 规则：预付比例由供应商配置自动带出，页面不可编辑
+            contract.setRequiresAdvancePayment(supplier.getRequiresAdvancePayment());
+            contract.setAdvancePaymentRatio(supplier.getAdvancePaymentRatio());
             contract.setCustomer(customerRepository.require(dto.getCustomerId()));
             contract.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_MATERIAL_PURCHASE_CONTRACT));
         }
+        // 规则：预付比例暂不支持修改，保留数据库现有值
 
         AssertionUtils.must(!contract.isNew() || dto.getPurpose() != null, "采购目的必填");
         AssertionUtils.must(!contract.isNew() || (dto.getPaymentTerm() != null && !dto.getPaymentTerm().isBlank()), "合同账期必填");
