@@ -16,6 +16,9 @@ export interface MaterialExportDto {
   createAt?: string;
   updateAt?: string;
   exportOrderId?: number;
+  materialExportOrderId?: number;
+  materialExportOrderNo?: string;
+  materialExportOrderStatus?: string;
   bulkShipmentOrderId?: number;
   bulkShipmentOrder?: Partial<BulkShipmentOrderDto>;
   materialBatchId?: number;

@@ -428,8 +428,7 @@
 
 <app-panel :icon="Coin" title="出运费用明细">
          <template #buttons>
-           <el-button v-if="detail.data?.otherFeeDetails?.length" :icon="List" size="small" @click="showOtherFeeDetail = true">查看其他费用</el-button>
-         </template>
+          </template>
          <el-table :data="shipmentShippingCosts" border size="small" row-key="shipmentId">
           <el-table-column type="expand">
             <template #default="{row}">
@@ -541,19 +540,7 @@
        </template>
      </el-dialog>
 
-     <el-dialog v-model="showOtherFeeDetail" title="已关联其他费用" width="800px">
-       <el-table :data="detail.data?.otherFeeDetails ?? []" border row-key="id">
-         <el-table-column label="单据编号" prop="no" width="140" />
-         <el-table-column label="费用类型" prop="feeType" width="120" :formatter="appGridFormatter.dict(SysDictionary.FeeType)" />
-         <el-table-column label="原币金额" width="130" align="right">
-           <template #default="{row}">{{ utils.formatter.money(row.amount ?? 0, {currency: row.currency || 'USD'}) }}</template>
-         </el-table-column>
-<el-table-column label="美元金额" width="130" align="right">
-            <template #default="{row}">{{ utils.formatter.money(row.amountUsd ?? 0, {currency: 'USD'}) }}</template>
-          </el-table-column>
-         <el-table-column label="备注" prop="remark" min-width="200" show-overflow-tooltip />
-       </el-table>
-     </el-dialog>
+
    </app-page>
 </template>
 
@@ -598,7 +585,6 @@ const addingShipments = ref(false)
 const recalculating = ref(false)
 const savingRates = ref(false)
 const showOtherFeeSelector = ref(false)
-const showOtherFeeDetail = ref(false)
 const availableOtherFees = ref<OtherFeeSimpleDto[]>([])
 const selectedOtherFeeIds = ref<number[]>([])
 const savingOtherFees = ref(false)

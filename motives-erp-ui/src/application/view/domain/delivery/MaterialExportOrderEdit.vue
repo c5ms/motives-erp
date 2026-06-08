@@ -25,7 +25,6 @@
       <el-button-group>
         <el-button :disabled="!canApplyForCustoms" :icon="DocumentAdd" :loading="isApplyingForCustoms" type="primary" @click="handleApplyForCustoms">申请报关</el-button>
         <el-button :disabled="!canApplyForBooking" :icon="DocumentAdd" type="primary" @click="handleApplyForBooking">申请订舱</el-button>
-        <el-button :disabled="!canCreateReceipt" :icon="DocumentAdd" :loading="isGeneratingReceipts" type="primary" @click="handleCreateReceipt">生成收料单</el-button>
       </el-button-group>
     </template>
     <div class="space-y-2">
@@ -210,7 +209,6 @@ const detail = useDataDetail<MaterialExportOrderDto>();
 const isDeleting = ref(false);
 const isCompleting = ref(false);
 const isRevoking = ref(false);
-const isGeneratingReceipts = ref(false);
 const isApplyingForCustoms = ref(false);
 const isBookingCreating = ref(false);
 const bookingDialogVisible = ref(false);
@@ -222,7 +220,6 @@ const canApplyForCustoms = computed(() => !!detail.data?.$action?.applyForCustom
 const canComplete = computed(() => !!detail.data?.$action?.complete);
 const canRevoke = computed(() => !!detail.data?.$action?.revoke);
 const canApplyForBooking = computed(() => !!detail.data?.$action?.applyForBooking);
-const canCreateReceipt = computed(() => !!detail.data?.$action?.createReceipt);
 const canActivateBooking = computed(() => !!detail.data?.$action?.activateBooking);
 const canActivateExport = computed(() => !!detail.data?.$action?.activateExport);
 const isActivatingBooking = ref(false);
@@ -370,19 +367,6 @@ const handleBookingSubmit = async () => {
     notifier.messageError((e as Error).message || '创建失败');
   } finally {
     isBookingCreating.value = false;
-  }
-};
-
-const handleCreateReceipt = async () => {
-  await notifier.messageConfirm('确定从当前物料出口单生成物料收料单？');
-  try {
-    isGeneratingReceipts.value = true;
-    const result = await materialExportOrderApi.generateReceipts(props.id);
-    notifier.messageSuccess(`已生成 ${result.length} 张收料单`);
-  } catch (e) {
-    notifier.messageError((e as Error).message || '生成失败');
-  } finally {
-    isGeneratingReceipts.value = false;
   }
 };
 

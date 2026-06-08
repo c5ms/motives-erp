@@ -58,22 +58,6 @@ public class MaterialReceiptDto {
     private PurchaseSettlementVo purchaseSettlement;
 
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    @Schema(description = "来源出运单ID", accessMode = Schema.AccessMode.READ_ONLY)
-    private Long bulkShipmentOrderId;
-
-    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    @Schema(description = "来源出运单编号", accessMode = Schema.AccessMode.READ_ONLY)
-    private String bulkShipmentOrderNo;
-
-    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    @Schema(description = "来源进口单ID", accessMode = Schema.AccessMode.READ_ONLY)
-    private Long importOrderId;
-
-    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
-    @Schema(description = "来源进口单编号", accessMode = Schema.AccessMode.READ_ONLY)
-    private String importOrderNo;
-
-    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @Schema(description = "供应商ID", accessMode = Schema.AccessMode.READ_ONLY)
     private Long supplierId;
 

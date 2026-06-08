@@ -76,6 +76,12 @@ public class ReviewManager {
      */
 
     public void revokeReview(AbstractDomainRoot entity) {
+        var handler = getHandler(entity).orElseThrow(() -> BusinessException.of("撤销审批失败"));
+        if(dingProperties.isAutoApprovePass()){
+            handler.terminate(entity);
+            return;
+        }
+
         var approval = dingApprovalRepository.findByBasicInfoId(entity.getId()).orElseThrow(() -> BusinessException.of("审批实例不存在"));
 
         dingClient.revokeProcessInstance(approval.getProcessInstanceId(), ServiceUtils.getDingUser().getDingUserId(), "发起人撤回");
@@ -83,7 +89,7 @@ public class ReviewManager {
         approval.setStatus(DingApprovalStatus.TERMINATED);
         dingApprovalRepository.save(approval);
 
-        getHandler(entity).ifPresent(handler -> handler.terminate(entity));
+        handler.terminate(entity);
     }
 
 

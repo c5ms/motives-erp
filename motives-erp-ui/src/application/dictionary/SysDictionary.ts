@@ -24,6 +24,7 @@ import BulkMaterialProgress from '@/application/model/enums/BulkMaterialProgress
 import ProductionContractStatus from '@/application/model/enums/ProductionContractStatus.ts';
 import BulkShipmentStatus from '@/application/model/enums/BulkShipmentStatus.ts';
 import BulkShipmentMaterialRemainStatus from '@/application/model/enums/BulkShipmentMaterialRemainStatus.ts';
+import MaterialReturnProgress from '@/application/model/enums/MaterialReturnProgress.ts';
 
 import ExportOrderStatus from '@/application/model/enums/ExportOrderStatus.ts';
 import BulkShipmentOrderStatus from '@/application/model/enums/BulkShipmentOrderStatus.ts';
@@ -146,6 +147,7 @@ export default {
   BudgetProgress: Dictionary.fromObject(BudgetProgress),
   ProductionProgress: Dictionary.fromObject(ProductionProgress),
   MaterialCheckProgress: Dictionary.fromObject(MaterialCheckProgress),
+  MaterialReturnProgress: Dictionary.fromObject(MaterialReturnProgress),
   BulkOrderStatus: Dictionary.fromObject(BulkOrderStatus),
   SupplierType: Dictionary.fromObject(SupplierType),
   PartnerStatus: Dictionary.fromObject(PartnerStatus),

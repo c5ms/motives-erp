@@ -71,12 +71,6 @@ public class MaterialReceipt extends AbstractDomainRoot {
     @JoinColumn(name = "purchase_settlement_id")
     private PurchaseSettlement purchaseSettlement;
 
-    @Column(name = "bulk_shipment_order_id")
-    private Long bulkShipmentOrderId;
-
-    @Column(name = "import_order_id")
-    private Long importOrderId;
-
     // ==================== 用户指定字段 ====================
 
     // 收料人

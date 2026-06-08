@@ -66,8 +66,12 @@ public interface BulkShipmentRepository extends DomainRepository<BulkShipment, L
         "WHERE s.bulkCost.id = :costId")
     List<BulkShipment> findByBulkCost_IdWithDetails(@Param("costId") Long costId);
 
+    @Query("SELECT COUNT(b) FROM BulkShipment b WHERE b.productionSchedule.id = :scheduleId AND b.isSettled = true AND (:excludeShipmentId IS NULL OR b.id != :excludeShipmentId)")
+    long countSettledByScheduleId(@Param("scheduleId") Long scheduleId, @Param("excludeShipmentId") Long excludeShipmentId);
+
     @Query("SELECT s FROM BulkShipment s " +
         "LEFT JOIN FETCH s.style st " +
+        "LEFT JOIN FETCH s.bulkOrder " +
         "LEFT JOIN FETCH s.productionSchedule ps " +
         "WHERE s.productionSchedule.contract.id = :contractId AND s.status = 'EFFECTIVE' AND s.settlementId IS NULL AND s.materialReturnId IS NOT NULL")
     List<BulkShipment> findAvailableForSettlementByContractId(@Param("contractId") Long contractId);
@@ -83,7 +87,15 @@ public interface BulkShipmentRepository extends DomainRepository<BulkShipment, L
 
     List<BulkShipment> findByMaterialReturnId(Long materialReturnId);
 
-    List<BulkShipment> findBySettlementId(Long settlementId);
+    @Query("""
+        SELECT s FROM BulkShipment s
+        LEFT JOIN FETCH s.style
+        LEFT JOIN FETCH s.bulkOrder
+        LEFT JOIN FETCH s.productionSchedule ps
+        LEFT JOIN FETCH ps.contract
+        WHERE s.settlementId = :settlementId
+        """)
+    List<BulkShipment> findBySettlementId(@Param("settlementId") Long settlementId);
 
     int countBySettlementId(Long settlementId);
 

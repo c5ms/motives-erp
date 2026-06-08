@@ -306,7 +306,15 @@ public class PurchaseOrderService {
     public PurchaseOrderDto removeItem(Long contractId, Long purchaseId) {
         var contract = materialPurchaseContractRepository.require(contractId);
         var purchaseSchedule = materialPurchaseScheduleRepository.require(purchaseId);
-        purchaseManager.removeScheduleFromContract(contract, purchaseSchedule);
+        // 1. 物理删除采购计划，同步物料需求
+        purchaseManager.deleteSchedule(purchaseSchedule);
+        // 2. 重算合同明细
+        var remainingSchedules = materialPurchaseScheduleRepository.findByPurchaseOrder_Id(contract.getId());
+        contract.bindSchedules(remainingSchedules);
+        materialPurchaseContractEntryRepository.saveAll(contract.getEntries());
+        materialPurchaseContractRepository.saveAndFlush(contract);
+        // 3. 尝试生成合同
+        purchaseManager.generateContractIfPossible(contract);
         return purchaseOrderConverter.toDto(contract);
     }
 

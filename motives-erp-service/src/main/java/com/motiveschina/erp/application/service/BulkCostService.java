@@ -188,7 +188,6 @@ public class BulkCostService {
         AssertionUtils.must(id != null, "ID不能为空");
 
         var cost = costRepository.findByIdForSummary(id).orElseThrow(() -> BusinessException.of("成本单不存在"));
-        AssertionUtils.must(cost.getStatus() == BulkCostStatus.DRAFT, "只有草稿可提交审批");
         AssertionUtils.must(!cost.getMaterialCosts().isEmpty(), "请先添加物料出货单");
         AssertionUtils.must(cost.getExchangeRates().isEmpty() || cost.hasAllExchangeRates(), "请输入所有币种的汇率");
 

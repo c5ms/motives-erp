@@ -5,7 +5,6 @@
     </template>
     <template #buttons>
       <el-button :disabled="!props.purchaseOrder?.$action?.edit" :icon="Plus" :loading="loading.isLoading" type="success" @click="handleAddFromMaterialRequest()">从物料需求创建</el-button>
-      <el-button :disabled="!props.purchaseOrder?.$action?.edit" :icon="Calendar" :loading="loading.isLoading" type="primary" @click="handleAddSchedule()">添加采购计划</el-button>
     </template>
     <el-table :data="items" border empty-text="暂无合同项目" row-key="id" show-overflow-tooltip native-scrollbar show-summary :summary-method="getSummaries">
       <el-table-column label="计划编号" prop="id" align="center" width="70" />
@@ -36,47 +35,6 @@
       </el-table-column>
 </el-table>
 </app-panel>
-  <el-dialog v-model="showScheduleSelector" :close-on-click-modal="false" title="选择采购计划" width="1360px" align-center>
-    <div class="mb-4">
-      <el-button :icon="Refresh" :loading="scheduleGrid.isLoading" type="primary" @click="loadSchedulesForSelector">刷新</el-button>
-    </div>
-    <div class="h-200">
-      <el-table ref="scheduleTable" height="100%" :data="scheduleGrid.rows" border empty-text="暂无可选择的物料计划" row-key="id" show-overflow-tooltip @selection-change="(selection: PurchaseScheduleDto[]) => scheduleGrid.select(selection)" @row-click="handleScheduleRowClick">
-        <el-table-column align="center" type="selection" width="55" />
-        <el-table-column label="ID" prop="id" align="center" width="60" />
-        <el-table-column v-slot="{ row }" label="大货订单/采购申请" min-width="140">
-          <bulk-order-link v-if="row.bulkOrder?.no" :no="row.bulkOrder.no" />
-          <purchase-order-link v-if="row.purchaseOrder?.no" :no="row.purchaseOrder.no" />
-        </el-table-column>
-        <el-table-column label="PO号" width="120" :formatter="formatPo" />
-<el-table-column label="订单要求出厂日" prop="bulkOrder.requiredFactoryDate" width="110" :formatter="appGridFormatter.date(SystemConsts.format_date)" />
-        <el-table-column label="订单颜色" prop="bulkOrder.color" width="80" />
-        <el-table-column label="订单数量" prop="bulkOrder.totalOrderQuantity" width="90" align="right" :formatter="appGridFormatter.number(0)" />
-        <el-table-column label="生产工厂" prop="factory.shortName" width="120" />
-        <el-table-column label="供应商" prop="supplier.shortName" min-width="120" />
-        <el-table-column label="开票品名" prop="material.invoiceName" min-width="150" show-overflow-tooltip />
-        <el-table-column label="供应商品号" prop="material.supplierArticle" width="120" show-overflow-tooltip />
-        <el-table-column label="客户品号" prop="material.customerArticle" width="120" show-overflow-tooltip />
-        <el-table-column label="规格" prop="material.specification" width="100" show-overflow-tooltip />
-        <el-table-column label="颜色" prop="material.color" width="80" show-overflow-tooltip />
-        <el-table-column label="成分" prop="material.composition" min-width="100" show-overflow-tooltip />
-        <el-table-column label="采购数量" prop="purchaseQuantity" width="100" align="right" :formatter="appGridFormatter.number(2)" />
-        <el-table-column label="单价" prop="unitPrice" width="100" align="right" />
-        <el-table-column label="状态" prop="status" width="100" align="center" :formatter="appGridFormatter.dict(SysDictionary.PurchaseScheduleStatus)" />
-        <el-table-column label="计划金额" :formatter="appGridFormatter.moneyFromRow((row: PurchaseScheduleDto) => row.currency)" align="right" prop="purchaseAmount" width="110" />
-      </el-table>
-    </div>
-    <template #footer>
-      <div class="flex justify-between items-center">
-        <span class="text-gray-600">已选择 {{ scheduleGrid.selection.length }} 个物料计划</span>
-        <div class="flex gap-2">
-          <el-button @click="showScheduleSelector = false">取消</el-button>
-          <el-button :disabled="scheduleGrid.selection.length === 0" type="primary" @click="handleConfirmScheduleSelect">确定 ({{ scheduleGrid.selection.length }})</el-button>
-        </div>
-      </div>
-    </template>
-  </el-dialog>
-
   <el-dialog v-model="showMaterialRequestSelector" :close-on-click-modal="false" title="从物料需求创建采购计划" width="1360px" align-center destroy-on-close append-to-body>
     <div class="mb-2">
       <div class="flex items-center gap-2 mb-2">
@@ -148,7 +106,7 @@
 
 <script lang="ts" setup>
 import { computed, reactive, ref, useTemplateRef, watch } from 'vue';
-import { Calendar, Delete, List, Plus, Refresh, RefreshLeft, Search } from '@element-plus/icons-vue';
+import { Delete, List, Plus, Refresh, RefreshLeft, Search } from '@element-plus/icons-vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter.tsx';
 import SysDictionary from '@/application/dictionary/SysDictionary.ts';
@@ -162,10 +120,8 @@ import type { MaterialRequestDto } from '@/application/model/dto/MaterialRequest
 import type { MaterialPriceDto } from '@/application/model/dto/MaterialPriceDto';
 import type { CreateScheduleFromRequestCommandDto } from '@/application/model/command/CreateScheduleFromRequestCommandDto';
 import type { AvailableMaterialRequestQuery } from '@/application/model/query/AvailableMaterialRequestQuery';
-import { get } from '@vueuse/core';
 import BulkOrderLink from '@/application/view/support/link/BulkOrderLink.vue';
 import type { PurchaseOrderDto } from '@/application/model/dto/PurchaseOrderDto.ts';
-import PurchaseOrderLink from "@/application/view/support/link/PurchaseOrderLink.vue";
 import PurchasePurpose from '@/application/model/enums/PurchasePurpose.ts';
 import MaterialPriceSelect from '@/application/view/domain/material/select/MaterialPriceSelect.vue';
 import FactorySelectV2 from '@/application/view/support/select/FactorySelectV2.vue';
@@ -180,9 +136,6 @@ const emits = defineEmits(['saved']);
 
 const loading = useLoading();
 const items = ref<PurchaseScheduleDto[]>([]);
-const showScheduleSelector = ref(false);
-const scheduleGrid = useDataGrid<PurchaseScheduleDto>();
-const scheduleTable = useTemplateRef<{ toggleRowSelection: (row: PurchaseScheduleDto) => void }>('scheduleTable');
 const isPreparePurchase = computed(() => props.purchaseOrder?.purpose === PurchasePurpose.PREPARE.name);
 
 const showMaterialRequestSelector = ref(false);
@@ -209,14 +162,6 @@ const formatPo = (row: PurchaseScheduleDto) => {
   return row.bulkOrder.poItem ? `${row.bulkOrder.po}-${row.bulkOrder.poItem}` : row.bulkOrder.po;
 };
 
-const handleAddSchedule = () => {
-  if (!props.purchaseOrder?.id) {
-    Notifier.messageWarning('请先保存合同');
-    return;
-  }
-  showScheduleSelector.value = true;
-};
-
 const loadItems = async () => {
   if (!props.purchaseOrder?.id) {
     items.value = [];
@@ -231,57 +176,11 @@ const loadItems = async () => {
   }
 };
 
-const loadSchedulesForSelector = async () => {
-  if (!props.purchaseOrder?.id) {
-    Notifier.messageWarning('请先保存合同');
-    return;
-  }
-  try {
-    scheduleGrid.startLoading();
-    const rows = await purchaseOrderApi.queryAvailableSchedules(props.purchaseOrder.id);
-    scheduleGrid.updateRows(rows || []);
-  } catch (error) {
-    console.error('加载物料计划失败:', error);
-    Notifier.messageError('加载物料计划失败');
-  } finally {
-    scheduleGrid.finishLoading();
-  }
-};
-
-const handleScheduleRowClick = (row: PurchaseScheduleDto) => {
-  get(scheduleTable)?.toggleRowSelection(row);
-};
-
-const handleConfirmScheduleSelect = async () => {
-  const selectedSchedules = scheduleGrid.selection;
-  if (selectedSchedules.length === 0) {
-    Notifier.messageWarning('请选择要添加的物料计划');
-    return;
-  }
-
-  if (!props.purchaseOrder?.id) {
-    Notifier.messageWarning('请先保存合同');
-    return;
-  }
-
-  try {
-    loading.startLoading();
-    const scheduleIds = selectedSchedules.map(schedule => schedule.id!).filter(id => id != null);
-    await purchaseOrderApi.addItemsFromSchedules(props.purchaseOrder.id, scheduleIds);
-    Notifier.messageSuccess('添加成功');
-    showScheduleSelector.value = false;
-    await loadItems();
-    emits('saved');
-  } finally {
-    loading.finishLoading();
-  }
-};
-
 const handleDeleteItem = async (row: PurchaseScheduleDto) => {
   if (!row.id || !props.purchaseOrder?.id) {
     return;
   }
-  await Notifier.messageConfirm('确认删除该合同项吗？');
+  await Notifier.messageConfirm('确认删除该采购计划吗？');
   try {
     loading.startLoading();
     await purchaseOrderApi.removeItem(props.purchaseOrder.id, row.id);
@@ -377,17 +276,6 @@ const handleConfirmMaterialRequestSelect = async () => {
     submitting.value = false;
   }
 };
-
-watch(
-  () => showScheduleSelector.value,
-  show => {
-    if (show) {
-      loadSchedulesForSelector();
-    } else {
-      scheduleGrid.clear();
-    }
-  },
-);
 
 watch(
   () => showMaterialRequestSelector.value,

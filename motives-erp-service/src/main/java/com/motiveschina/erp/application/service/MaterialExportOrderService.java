@@ -3,7 +3,6 @@ package com.motiveschina.erp.application.service;
 import cn.hutool.core.collection.CollectionUtil;
 import com.motiveschina.erp.application.converter.ExportOrderConverter;
 import com.motiveschina.erp.application.converter.MaterialExportOrderConverter;
-import com.motiveschina.erp.application.converter.MaterialReceiptConverter;
 import com.motiveschina.erp.application.converter.MaterialExportConverter;
 import com.motiveschina.erp.application.converter.ShipmentBookingConverter;
 import com.motiveschina.erp.application.infra.ServiceUtils;
@@ -16,7 +15,6 @@ import com.motiveschina.erp.application.model.dto.ExportOrderDto;
 import com.motiveschina.erp.application.model.dto.AvailableImportDto;
 import com.motiveschina.erp.application.model.dto.MaterialExportOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialPackingDto;
-import com.motiveschina.erp.application.model.dto.MaterialReceiptDto;
 import com.motiveschina.erp.application.model.dto.MaterialExportDto;
 import com.motiveschina.erp.application.model.dto.ShipmentBookingDto;
 import com.motiveschina.erp.application.model.query.BulkShipmentOrderQuery;
@@ -25,12 +23,8 @@ import com.motiveschina.erp.domain.core.model.BuyerType;
 import com.motiveschina.erp.domain.core.model.ConsigneeType;
 import com.motiveschina.erp.domain.core.model.ExportProgress;
 import com.motiveschina.erp.domain.core.model.GoodType;
-import com.motiveschina.erp.domain.core.model.MaterialBatchStatus;
 import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.domain.material.receive.MaterialBatchRepository;
-import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
-import com.motiveschina.erp.domain.material.receive.MaterialReceiptRepository;
-import com.motiveschina.erp.domain.material.receive.MaterialReceiptStatus;
 import com.motiveschina.erp.domain.purchase.order.PurchaseOrderStatus;
 import com.motiveschina.erp.domain.purchase.schedule.PurchaseScheduleRepository;
 import com.motiveschina.erp.domain.shipment.brokerage.ExportOrder;
@@ -79,7 +73,6 @@ public class MaterialExportOrderService {
     private final MaterialPackingRepository materialPackingRepository;
     private final MaterialImportRepository materialImportRepository;
     private final MaterialBatchRepository materialBatchRepository;
-    private final MaterialReceiptRepository materialReceiptRepository;
     private final PurchaseScheduleRepository purchaseScheduleRepository;
     private final CompanyRepository companyRepository;
     private final CustomerRepository customerRepository;
@@ -87,7 +80,6 @@ public class MaterialExportOrderService {
     private final SupplierRepository supplierRepository;
     private final MaterialExportOrderConverter materialExportOrderConverter;
     private final MaterialExportConverter materialExportConverter;
-    private final MaterialReceiptConverter materialReceiptConverter;
     private final CustomsManager customsManager;
     private final SasNptsEmlHeadRepository sasNptsEmlHeadRepository;
     private final ShipmentBookingRepository shipmentBookingRepository;
@@ -477,63 +469,6 @@ public class MaterialExportOrderService {
         });
 
         return shipmentBookingConverter.toDto(savedBooking);
-    }
-
-    // 规则：仅已完成的生产用料出口可生成收料单
-    @Transactional(rollbackFor = Exception.class)
-    public List<MaterialReceiptDto> generateReceipts(Long orderId) {
-        var order = materialExportOrderRepository.require(orderId);
-        AssertionUtils.must(order.getStatus() == MaterialExportOrderStatus.COMPLETED, "仅已完成可生成收料单");
-
-        var shipments = materialExportRepository.findByMaterialExportOrderId(orderId);
-        AssertionUtils.must(!shipments.isEmpty(), "没有物料出货明细，无法生成收料单");
-
-        var groupedByContract = shipments.stream().filter(s -> s.getPurchaseOrder() != null).collect(java.util.stream.Collectors.groupingBy(MaterialExport::getPurchaseOrder));
-        var receipts = new java.util.ArrayList<MaterialReceipt>();
-        for (var entry : groupedByContract.entrySet()) {
-            var purchaseOrder = entry.getKey();
-            var receipt = new MaterialReceipt();
-            receipt.setNo(ServiceUtils.nextNo(DomainConstants.BIZ_MATERIAL_PURCHASE_RECEIPT));
-            receipt.setPurchaseOrder(purchaseOrder);
-            receipt.setSupplier(purchaseOrder.getSupplier());
-            receipt.setCustomer(purchaseOrder.getCustomer());
-            receipt.setCompany(purchaseOrder.getCompany());
-            receipt.setMaterialCategory(purchaseOrder.getMaterialCategory());
-            receipt.setPurpose(purchaseOrder.getPurpose());
-            receipt.setStatus(MaterialReceiptStatus.DRAFT);
-            receipt.setBatchDate(java.time.LocalDate.now());
-            receipt.setBulkShipmentOrderId(orderId);
-            for (var shipment : entry.getValue()) {
-                var schedule = purchaseScheduleRepository.require(shipment.getPurchaseScheduleId());
-                var materialRequest = schedule.getRequest();
-                var batch = new MaterialBatch();
-                batch.setMaterialExport(shipment);
-                batch.setMaterialReceipt(receipt);
-                batch.setPurchaseSchedule(schedule);
-                batch.setPurchaseOrderEntry(schedule.getPurchaseOrderEntry());
-                batch.setMaterialRequest(materialRequest);
-                if (materialRequest != null) { batch.setVasBom(materialRequest.getVasBom()); batch.setBulkBom(materialRequest.getBulkBom()); batch.setBulkMaterial(materialRequest.getBulkMaterial()); }
-                batch.setMaterial(shipment.getMaterial());
-                batch.setSupplier(shipment.getSupplier());
-                batch.setCustomer(shipment.getCustomer());
-                batch.setStyle(shipment.getStyle());
-                batch.setCompany(shipment.getCompany());
-                batch.setReceiveFactory(shipment.getReceiveFactory());
-                batch.setBulkOrder(shipment.getBulkOrder());
-                batch.setExpectedQty(shipment.getExportQuantity());
-                batch.setReceiveQty(shipment.getExportQuantity());
-                batch.setContractUnitPrice(shipment.getContractUnitPrice());
-                batch.setPurchaseCurrency(shipment.getPurchaseCurrency());
-                batch.setPurchaseTaxRate(receipt.getPurchaseOrder().getTaxRate());
-                batch.setStatus(MaterialBatchStatus.PENDING);
-                receipt.getItems().add(batch);
-                shipment.setMaterialBatch(batch);
-            }
-            materialReceiptRepository.save(receipt);
-            receipts.add(receipt);
-        }
-        materialExportRepository.saveAll(shipments);
-        return receipts.stream().map(materialReceiptConverter::toDto).toList();
     }
 
     private MaterialPackingDto toPackingDto(MaterialPacking packing) {

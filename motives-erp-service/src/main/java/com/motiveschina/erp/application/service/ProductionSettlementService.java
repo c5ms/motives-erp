@@ -164,6 +164,15 @@ public class ProductionSettlementService {
         shipment.revokeSettlement();
         shipmentRepository.save(shipment);
 
+        // 规则：如果走货计划下所有出货单的结算都已撤销，则走货计划标记为未结算
+        var schedule = shipment.getProductionSchedule();
+        if (schedule != null) {
+            var remaining = shipmentRepository.countSettledByScheduleId(schedule.getId(), shipmentId);
+            if (remaining == 0) {
+                schedule.revokeSettlement();
+            }
+        }
+
         feeRepository.deleteByShipment_Id(shipmentId);
 
         settlement.setShipmentCount(shipmentRepository.countBySettlementId(settlementId));
@@ -329,7 +338,18 @@ public class ProductionSettlementService {
             contractFeeRepository.saveAll(fees);
         }
 
-        // 4. 只改状态，不清空数据
+        // 4. 撤销走货计划的结算状态
+        for (var shipment : shipments) {
+            var schedule = shipment.getProductionSchedule();
+            if (schedule != null) {
+                var remaining = shipmentRepository.countSettledByScheduleId(schedule.getId(), shipment.getId());
+                if (remaining == 0) {
+                    schedule.revokeSettlement();
+                }
+            }
+        }
+
+        // 5. 只改状态，不清空数据
         settlement.setStatus(ProductionSettlementStatus.CANCELED);
         settlementRepository.save(settlement);
 
@@ -345,6 +365,17 @@ public class ProductionSettlementService {
         for (var shipment : shipments) {
             shipment.revokeSettlement();
             shipmentRepository.save(shipment);
+        }
+
+        // 规则：如果走货计划下所有出货单的结算都已删除，则走货计划标记为未结算
+        for (var shipment : shipments) {
+            var schedule = shipment.getProductionSchedule();
+            if (schedule != null) {
+                var remaining = shipmentRepository.countSettledByScheduleId(schedule.getId(), shipment.getId());
+                if (remaining == 0) {
+                    schedule.revokeSettlement();
+                }
+            }
         }
 
         feeRepository.deleteByProductionSettlement_Id(id);

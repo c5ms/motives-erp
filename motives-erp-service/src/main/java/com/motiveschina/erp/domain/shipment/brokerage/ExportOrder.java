@@ -131,11 +131,11 @@ public class ExportOrder extends AbstractDomainRoot {
     private String tradeCountry;
 
     // 监管方式（海关监管方式代码，如0110一般贸易）
-    @Column(name = "trade_mode", length = 4)
+    @Column(name = "trade_mode", length = 100)
     private String tradeMode;
 
     // 征免性质（征免性质代码，如101一般征税）
-    @Column(name = "exemption_nature", length = 3)
+    @Column(name = "exemption_nature", length = 100)
     private String exemptionNature;
 
     // 出口日期（货物报关出运的日期）

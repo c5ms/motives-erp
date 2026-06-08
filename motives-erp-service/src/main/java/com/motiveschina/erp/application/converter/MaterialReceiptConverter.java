@@ -11,8 +11,6 @@ import com.motiveschina.erp.domain.purchase.order.PurchaseOrderEntry;
 import com.motiveschina.erp.domain.material.receive.MaterialBatch;
 import com.motiveschina.erp.domain.material.receive.MaterialReceipt;
 import com.motiveschina.erp.domain.material.receive.MaterialReceiptDelivery;
-import com.motiveschina.erp.domain.shipment.material.MaterialImportOrderRepository;
-import com.motiveschina.erp.domain.shipment.bulk.BulkShipmentOrderRepository;
 import com.motiveschina.erp.framework.core.DomainRoot;
 import com.motiveschina.erp.framework.core.action.ActionManager;
 import lombok.RequiredArgsConstructor;
@@ -27,8 +25,6 @@ import java.util.stream.Collectors;
 public class MaterialReceiptConverter {
 
     private final ActionManager actionManager;
-    private final BulkShipmentOrderRepository bulkShipmentOrderRepository;
-    private final MaterialImportOrderRepository materialImportOrderRepository;
 
     public MaterialReceiptDto toDto(MaterialReceipt receipt) {
         if (receipt == null) return null;
@@ -52,18 +48,6 @@ public class MaterialReceiptConverter {
         }
         if (receipt.getPurchaseSettlement() != null) {
             dto.setPurchaseSettlement(BeanUtil.copyProperties(receipt.getPurchaseSettlement(), PurchaseSettlementVo.class));
-        }
-        dto.setBulkShipmentOrderId(receipt.getBulkShipmentOrderId());
-        if (receipt.getBulkShipmentOrderId() != null) {
-            var bulkShipmentOrder = bulkShipmentOrderRepository.findById(receipt.getBulkShipmentOrderId()).orElse(null);
-            dto.setBulkShipmentOrderNo(bulkShipmentOrder != null && bulkShipmentOrder.getNo() != null
-                ? bulkShipmentOrder.getNo().toString() : null);
-        }
-        dto.setImportOrderId(receipt.getImportOrderId());
-        if (receipt.getImportOrderId() != null) {
-            var importOrder = materialImportOrderRepository.findById(receipt.getImportOrderId()).orElse(null);
-            dto.setImportOrderNo(importOrder != null && importOrder.getNo() != null
-                ? importOrder.getNo().toString() : null);
         }
         dto.setItems(CollectionUtil.emptyIfNull(receipt.getItems()).stream().map(this::toBatchDto).toList());
         dto.setDeliveryInfos(buildDeliveryInfos(receipt));

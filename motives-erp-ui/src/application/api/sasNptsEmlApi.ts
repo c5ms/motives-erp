@@ -50,6 +50,15 @@ const sasNptsEmlApi = {
   listSchedulesByEmlHeadId(headId: number) {
     return client.get<ProductionScheduleDto[]>(`sasNptsEml.listSchedulesByEmlHeadId?headId=${headId}`);
   },
+
+  listAvailableSchedules(factoryId: number) {
+    return client.get<ProductionScheduleDto[]>(`sasNptsEml.listAvailableSchedules?factoryId=${factoryId}`);
+  },
+
+  bindSchedulesToEml(emlHeadId: number, scheduleIds: number[]) {
+    return client.post<void>(`sasNptsEml.bindSchedules?emlHeadId=${emlHeadId}`, scheduleIds);
+  },
+
   listAvailableImgs(searchText?: string) {
     debugger
     return client.get<AvailableEmlImgDto[]>('sasNptsEml.listAvailableImgs', { searchText });

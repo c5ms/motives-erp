@@ -26,11 +26,12 @@ public class BulkCostAction implements Action {
         @Override
         protected BulkCostAction doAuthorize(BulkCost cost) {
             boolean isDraft = cost.getStatus() == BulkCostStatus.DRAFT;
+            boolean isDraftOrRefuse = cost.getStatus() == BulkCostStatus.DRAFT || cost.getStatus() == BulkCostStatus.REFUSE;
             boolean isEffective = cost.getStatus() == BulkCostStatus.EFFECTIVE;
 
             var action = new BulkCostAction();
             action.setEdit(Allow.allowWhen(isDraft, "只有草稿可编辑"));
-            action.setSubmit(Allow.allowWhen(isDraft, "只有草稿可提交"));
+            action.setSubmit(Allow.allowWhen(isDraftOrRefuse, "只有草稿或者已撤销可提交"));
             action.setRevoke(Allow.allowWhen(isEffective, "只有生效可撤销"));
             action.setDelete(Allow.allowWhen(isDraft, "只有草稿可删除"));
             return action;

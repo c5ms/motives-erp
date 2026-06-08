@@ -1,31 +1,57 @@
 <template>
   <app-panel :icon="Tickets" :is-loading="loading.isLoading" title="">
     <template #title>
-      <span>出货单</span>
+      <span>走货计划</span>
       （
       <span>{{ shipments.length }} 条</span>
       ）
     </template>
 
     <template #buttons>
-      <el-button :disabled="!canEdit" :icon="Plus" size="small" type="primary" @click="showSelector = true">添加出货单</el-button>
+      <el-button :disabled="!canEdit" :icon="Plus" size="small" type="primary" @click="showSelector = true">添加走货计划</el-button>
       <el-button :icon="Refresh" size="small" @click="loadShipments()">刷新</el-button>
     </template>
 
-    <el-table v-if="shipments.length > 0" :data="shipments" border empty-text="暂无出货单" row-key="id" show-overflow-tooltip @row-dblclick="handleRowDblClick">
-      <el-table-column label="出货单号" min-width="130">
+    <el-table v-if="shipments.length > 0" :data="shipments" border empty-text="暂无走货计划" row-key="id" show-overflow-tooltip @row-dblclick="handleRowDblClick">
+      <el-table-column align="center" label="走货ID" prop="id" width="80" />
+      <el-table-column label="走货状态" prop="isShipped" align="center" width="85" :formatter="appGridFormatter.yesOrNo('已走货', '待走货')" />
+      <el-table-column align="center" label="核料状态" width="90">
         <template #default="{ row }">
-          <router-link :to="{ name: SystemPages.BulkShipmentMgr, query: { id: row.id } }" class="text-blue-600 hover:underline">
-            {{ row.no }}
-          </router-link>
+          <app-dict-render :dictionary="SysDictionary.MaterialReturnProgress" :value="row.materialReturnProgress" />
         </template>
       </el-table-column>
-      <el-table-column :formatter="appGridFormatter.date(SystemConsts.format_date)" label="出货日期" prop="shipDate" width="100" />
+      <el-table-column label="最后一批" prop="isFinal" align="center" width="85" :formatter="appGridFormatter.yesOrNo('最后一批', '分批出货')" />
+      <el-table-column label="订单号" min-width="120">
+        <template #default="{ row }">
+          {{ row.bulkOrder?.no || '-' }}
+        </template>
+      </el-table-column>
+      <el-table-column label="客户PO" min-width="120">
+        <template #default="{ row }">
+          {{ row.bulkOrder?.po || '-' }}
+        </template>
+      </el-table-column>
+      <el-table-column label="子单号" min-width="100">
+        <template #default="{ row }">
+          {{ row.bulkOrder?.poItem || '-' }}
+        </template>
+      </el-table-column>
       <el-table-column label="款号" width="100">
         <template #default="{ row }">
           {{ row.style?.bulkStyleNo || '-' }}
         </template>
       </el-table-column>
+      <el-table-column label="款名" min-width="100">
+        <template #default="{ row }">
+          {{ row.style?.styleName || '-' }}
+        </template>
+      </el-table-column>
+      <el-table-column label="季节" width="80">
+        <template #default="{ row }">
+          {{ row.style?.styleSeason || '-' }}
+        </template>
+      </el-table-column>
+      <el-table-column :formatter="appGridFormatter.date(SystemConsts.format_date)" label="出货日期" prop="shipDate" width="100" />
       <el-table-column align="right" label="出货数量" prop="shipQuantity" width="80" />
       <el-table-column align="right" label="结算单价" width="100">
         <template #default="{ row }">
@@ -74,7 +100,7 @@
         </template>
       </el-table-column>
     </el-table>
-    <div v-else class="text-gray-400 text-center py-8">暂无出货单，请点击"添加出货单"按钮</div>
+    <div v-else class="text-gray-400 text-center py-8">暂无走货计划，请点击"添加走货计划"按钮</div>
 
     <div class="text-right p-2 bg-gray-50 border-x border-b border-gray-200">
       <span class="text-red-600 font-bold">结算金额合计：{{ utils.formatter.money(totalSettledAmount) }}</span>
@@ -88,20 +114,50 @@
       <div class="text-amber-700 font-semibold">⚠ 重要：扣补款和费用分摊会影响发票单价，请确保录入正确</div>
     </div>
 
-    <el-dialog v-model="showSelector" title="选择出货单" width="900px">
+    <el-dialog v-model="showSelector" title="选择走货计划" width="1200px">
       <div class="mb-4">
         <el-button :icon="Refresh" :loading="loadingAvailable" @click="loadAvailable()">刷新</el-button>
       </div>
-      <el-table ref="availableTableRef" :data="sortedAvailableShipments" border empty-text="暂无可添加的出货单" row-key="id" show-overflow-tooltip @row-click="handleAvailableRowClick" @selection-change="handleSelectionChange">
+      <el-table ref="availableTableRef" :data="sortedAvailableShipments" border empty-text="暂无可添加的走货计划" row-key="id" show-overflow-tooltip @row-click="handleAvailableRowClick" @selection-change="handleSelectionChange">
         <el-table-column align="center" type="selection" width="50" />
-        <el-table-column label="出货单号" prop="no" min-width="130" />
-        <el-table-column label="款号" width="100">
+        <el-table-column align="center" label="走货ID" prop="id" width="70" />
+        <el-table-column align="center" label="核料状态" width="80">
           <template #default="{ row }">
-            {{ row.style?.bulkStyleNo }}
+            <app-dict-render :dictionary="SysDictionary.MaterialReturnProgress" :value="row.materialReturnProgress" />
+          </template>
+        </el-table-column>
+        <el-table-column label="订单号" min-width="110">
+          <template #default="{ row }">
+            {{ row.bulkOrder?.no || '-' }}
+          </template>
+        </el-table-column>
+        <el-table-column label="客户PO" min-width="110">
+          <template #default="{ row }">
+            {{ row.bulkOrder?.po || '-' }}
+          </template>
+        </el-table-column>
+        <el-table-column label="子单号" min-width="90">
+          <template #default="{ row }">
+            {{ row.bulkOrder?.poItem || '-' }}
+          </template>
+        </el-table-column>
+        <el-table-column label="款号" width="90">
+          <template #default="{ row }">
+            {{ row.style?.bulkStyleNo || '-' }}
+          </template>
+        </el-table-column>
+        <el-table-column label="款名" min-width="90">
+          <template #default="{ row }">
+            {{ row.style?.styleName || '-' }}
+          </template>
+        </el-table-column>
+        <el-table-column label="季节" width="70">
+          <template #default="{ row }">
+            {{ row.style?.styleSeason || '-' }}
           </template>
         </el-table-column>
         <el-table-column :formatter="appGridFormatter.date(SystemConsts.format_date)" label="出货日期" prop="shipDate" width="100" />
-        <el-table-column align="right" label="出货数量" prop="shipQuantity" width="100" />
+        <el-table-column align="right" label="出货数量" prop="shipQuantity" width="80" />
         <el-table-column align="right" label="排产单价" width="100">
           <template #default="{ row }">
             {{ utils.formatter.money(row.productionSchedule?.unitPrice) }}
@@ -145,7 +201,8 @@ import { Check, Delete, Edit, Plus, Refresh, RefreshLeft, Tickets, View } from '
 import AppPanel from '@/framework/component/AppPanel.vue';
 import appGridFormatter from '@/framework/component/AppGridFormatter';
 import { SystemConsts } from '@/application/common/SystemConsts';
-import { SystemPages } from '@/application/common/SystemPages';
+import SysDictionary from '@/application/dictionary/SysDictionary';
+import AppDictRender from '@/framework/component/AppDictRender.vue';
 import utils from '@/framework/util/Utils';
 import productionSettlementApi from '@/application/api/productionSettlementApi';
 import type { ProductionSettlementDto } from '@/application/model/dto/ProductionSettlementDto';
@@ -254,7 +311,7 @@ const handleSaveShipment = async (row: BulkShipmentDto) => {
     savingId.value = row.id;
     await productionSettlementApi.updateSettlementInfo(settlementId.value, row.id, row.settledUnitPrice || 0, row.settlementRemark);
     editingShipmentIds.value.delete(row.id);
-    Notifier.messageSuccess('出货单结算信息已保存');
+    Notifier.messageSuccess('走货计划结算信息已保存');
     emits('changed');
   } finally {
     savingId.value = null;
@@ -286,7 +343,7 @@ const confirmAddShipments = async () => {
     for (const shipmentId of selectedShipmentIds.value) {
       await productionSettlementApi.addShipment(settlementId.value, shipmentId);
     }
-    Notifier.messageSuccess('已添加出货单');
+    Notifier.messageSuccess('已添加走货计划');
     showSelector.value = false;
     selectedShipmentIds.value = [];
     emits('changed');
@@ -297,10 +354,10 @@ const confirmAddShipments = async () => {
 
 const handleRemoveShipment = async (row: BulkShipmentDto) => {
   if (!settlementId.value || row.id == null) return;
-  await Notifier.messageConfirm('确认移除该出货单吗？移除后该出货单将从结算单中解绑。');
+  await Notifier.messageConfirm('确认移除该走货计划吗？移除后该走货计划将从结算单中解绑。');
   try {
     await productionSettlementApi.removeShipment(settlementId.value, row.id);
-    Notifier.messageSuccess('已移除出货单');
+    Notifier.messageSuccess('已移除走货计划');
     emits('changed');
   } catch {
     Notifier.messageError('移除失败');

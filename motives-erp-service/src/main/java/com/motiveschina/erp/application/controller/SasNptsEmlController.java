@@ -105,6 +105,21 @@ public class SasNptsEmlController {
         return sasNptsEmlService.listSchedulesByEmlHeadId(headId);
     }
 
+    @Operation(summary = "查询可关联的排产列表（同工厂且未关联手册）")
+    @GetMapping("sasNptsEml.listAvailableSchedules")
+    public List<ProductionScheduleDto> listAvailableSchedules(
+        @Parameter(description = "加工厂ID") @RequestParam Long factoryId) {
+        return sasNptsEmlService.listAvailableSchedules(factoryId);
+    }
+
+    @Operation(summary = "关联排产到加贸手册")
+    @PostMapping("sasNptsEml.bindSchedules")
+    public void bindSchedules(
+        @Parameter(description = "手册ID") @RequestParam Long emlHeadId,
+        @Parameter(description = "排产ID列表") @RequestBody List<Long> scheduleIds) {
+        sasNptsEmlService.bindSchedulesToEml(emlHeadId, scheduleIds);
+    }
+
     @Operation(summary = "查询可分配的手册料件列表")
     @GetMapping("sasNptsEml.listAvailableImgs")
     public List<AvailableEmlImgDto> listAvailableImgs(

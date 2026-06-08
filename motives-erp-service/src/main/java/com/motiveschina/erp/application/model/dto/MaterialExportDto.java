@@ -30,6 +30,15 @@ public class MaterialExportDto {
     @Schema(description = "订舱单ID，从出货单继承")
     private Long bookingId;
 
+    @Schema(description = "物料出口单ID")
+    private Long materialExportOrderId;
+
+    @Schema(description = "物料出口单号", accessMode = Schema.AccessMode.READ_ONLY)
+    private String materialExportOrderNo;
+
+    @Schema(description = "物料出口单状态", accessMode = Schema.AccessMode.READ_ONLY)
+    private String materialExportOrderStatus;
+
     @Schema(description = "采购排产ID")
     private Long purchaseScheduleId;
 

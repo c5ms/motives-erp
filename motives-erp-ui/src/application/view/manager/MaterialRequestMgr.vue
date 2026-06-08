@@ -51,7 +51,7 @@
       <template #data>
         <el-table :data="materialPlanGrid.rows" border height="100%" highlight-current-row row-key="id" native-scrollbar>
           <el-table-column type="expand" v-slot="{ row }">
-            <div class="p-4 pl-30 bg-blue-100 w-[1560px]">
+            <div class="p-1 pb-12  bg-blue-100 w-[1560px]">
               <material-request-schedules :material-request="row" :purchase-read-only="true" @changed="queryMaterialPlan()" />
             </div>
           </el-table-column>

@@ -6,6 +6,7 @@ import com.google.common.collect.Lists;
 import com.motiveschina.erp.application.common.DingProperties;
 import com.motiveschina.erp.application.infra.DingClient;
 import com.motiveschina.erp.application.infra.ServiceUtils;
+import com.motiveschina.erp.application.manager.CostManager;
 import com.motiveschina.erp.application.manager.ReviewHandler;
 import com.motiveschina.erp.domain.approval.DingApproval;
 import com.motiveschina.erp.domain.approval.DingApprovalStatus;
@@ -28,6 +29,7 @@ public class BulkCostReviewHandler implements ReviewHandler<BulkCost> {
 
     private final BulkCostRepository bulkCostRepository;
     private final DingProperties dingProperties;
+    private final CostManager costManager;
 
     @Override
     public boolean supports(AbstractDomainRoot domain) {
@@ -95,6 +97,7 @@ public class BulkCostReviewHandler implements ReviewHandler<BulkCost> {
     public void agree(BulkCost cost) {
         cost.effective();
         bulkCostRepository.save(cost);
+        costManager.submitBulkCost(cost);
     }
 
     private String buildTitle(BulkCost cost) {
