@@ -96,8 +96,10 @@ public class LedgerManager {
                     // 规则：出口单已提交才进行成本台账出账转移
                     if (!alreadyLedgerOut && isExportOrderSubmitted(shipment.getExportOrderId())) {
                         var shipQty = NumberUtil.nullToZero(shipment.getExportQuantity());
+                        // 规则：出账数量不超过台账余额，超出部分截断到0
+                        var actualShipQty = NumberUtil.min(shipQty, inboundLedger.getBalanceQty());
                         // 成本台账出账转移
-                        inboundLedger.ledgerOut(MaterialInboundBizType.INTERNAL_TRANSFER, shipQty, settlement.getSettlementDate(), null, shipment.getId());
+                        inboundLedger.ledgerOut(MaterialInboundBizType.INTERNAL_TRANSFER, actualShipQty, settlement.getSettlementDate(), null, shipment.getId());
                     }
                 }
 
@@ -198,7 +200,9 @@ public class LedgerManager {
             if (receiptItem != null) {
                 ledgerRepository.findByMaterialBatchId(receiptItem.getId()).ifPresent(inboundLedger -> {
                     var shipQty = NumberUtil.nullToZero(shipment.getExportQuantity());
-                    inboundLedger.ledgerOut(MaterialInboundBizType.INTERNAL_TRANSFER, shipQty, businessDate, null, shipment.getId());
+                    // 规则：出账数量不超过台账余额，超出部分截断到0
+                    var actualShipQty = NumberUtil.min(shipQty, inboundLedger.getBalanceQty());
+                    inboundLedger.ledgerOut(MaterialInboundBizType.INTERNAL_TRANSFER, actualShipQty, businessDate, null, shipment.getId());
                     ledgerRepository.save(inboundLedger);
                 });
             }

@@ -80,7 +80,6 @@ export const SystemPages = {
   SampleOrderMgr: 'SampleOrderMgr',
   SampleProductionScheduleMgr: 'SampleProductionScheduleMgr',
   SampleUsageMgr: 'SampleUsageMgr',
-  SasInvtHeadMgr: 'SasInvtHeadMgr',
   SasNptsEmlMgr: 'SasNptsEmlMgr',
   ShipmentBookingMgr: 'ShipmentBookingMgr',
   BulkShipmentOrderMgr: 'BulkShipmentOrderMgr',

@@ -4,7 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import com.motiveschina.erp.application.converter.ProductionScheduleConverter;
 import com.motiveschina.erp.application.converter.SasNptsEmlConverter;
 import com.motiveschina.erp.application.converter.SysFileConverter;
-import com.motiveschina.erp.application.manager.CustomsManager;
+
 import com.motiveschina.erp.application.model.dto.AvailableEmlImgDto;
 import com.motiveschina.erp.application.model.dto.ProductionScheduleDto;
 import com.motiveschina.erp.application.model.dto.SasNptsEmlHeadDto;
@@ -50,7 +50,6 @@ public class SasNptsEmlService {
     private final ProductionScheduleConverter productionScheduleConverter;
     private final ProductionScheduleRepository productionScheduleRepository;
     private final BulkShipmentRepository bulkShipmentRepository;
-    private final CustomsManager customsManager;
     private final FactoryRepository factoryRepository;
     private final SasNptsEmlImportSupport importSupport;
     private final SysFileConverter sysFileConverter;
@@ -150,10 +149,7 @@ public class SasNptsEmlService {
                 importSupport.setOrClearChildren(head, imgs, exgs, consumes);
                 head = sasNptsEmlHeadRepository.save(head);
 
-                // 7. 同步用量：触发关联核注清单用量重算
-                syncUsageIfHasInvtHeads(head);
-
-                // 8. 保存导入文件历史
+                // 7. 保存导入文件历史
                 importSupport.saveEmlImportFile(head, data, originalFileName != null ? originalFileName : "import.xlsx");
                 head = sasNptsEmlHeadRepository.save(head);
 
@@ -172,15 +168,6 @@ public class SasNptsEmlService {
         SasNptsEmlHead existingHead = sasNptsEmlHeadRepository.findByEmlNo(emlNo);
         if (existingHead != null && !Objects.equals(existingHead.getId(), headId)) {
             throw BusinessException.of("手册编号已存在于其他加贸手册，不允许重复：" + emlNo);
-        }
-    }
-
-    private void syncUsageIfHasInvtHeads(SasNptsEmlHead head) {
-        List<SasInvtHead> invtHeads = head.getSasInvtHeads();
-        if (CollUtil.isNotEmpty(invtHeads)) {
-            for (SasInvtHead invtHead : invtHeads) {
-                customsManager.applyUsageFromInvt(invtHead, false);
-            }
         }
     }
 

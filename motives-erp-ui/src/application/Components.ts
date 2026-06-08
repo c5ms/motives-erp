@@ -69,7 +69,6 @@ export default {
   'SampleGarmentInboundMgr': () => import("@/application/view/manager/SampleGarmentInboundMgr.vue"),
   'SampleGarmentOutboundMgr': () => import("@/application/view/manager/SampleGarmentOutboundMgr.vue"),
   'SampleGarmentStockMgr': () => import("@/application/view/manager/SampleGarmentStockMgr.vue"),
-  'SasInvtHeadMgr': () => import("@/application/view/manager/SasInvtHeadMgr.vue"),
   'SasNptsEmlMgr': () => import("@/application/view/manager/SasNptsEmlMgr.vue"),
   'ShipmentBookingMgr': () => import("@/application/view/manager/ShipmentBookingMgr.vue"),
   'BulkShipmentOrderMgr': () => import("@/application/view/manager/BulkShipmentOrderMgr.vue"),

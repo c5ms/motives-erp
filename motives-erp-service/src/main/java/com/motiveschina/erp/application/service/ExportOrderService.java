@@ -57,8 +57,6 @@ public class ExportOrderService {
 
     private final BulkShipmentRepository bulkShipmentRepository;
     private final MaterialExportRepository materialExportRepository;
-    private final MaterialBatchRepository materialBatchRepository;
-    private final MaterialReceiptRepository materialReceiptRepository;
     private final CompanyRepository companyRepository;
     private final MaterialRepository materialRepository;
 
@@ -66,14 +64,12 @@ public class ExportOrderService {
     private final ExportOrderConverter shipmentOrderConverter;
     private final BulkShipmentConverter bulkShipmentConverter;
     private final MaterialExportConverter materialExportConverter;
-    private final MaterialBatchConverter materialBatchConverter;
     private final MaterialConverter materialConverter;
 
     private final PriceCalculator priceCalculator;
     private final CustomsManager customsManager;
     private final LedgerManager ledgerManager;
     private final ProfitManager profitManager;
-    private final ShipmentFeeAllocator shipmentFeeAllocator;
     private final ExportGenerator exportGenerator;
 
     @Transactional(readOnly = true)

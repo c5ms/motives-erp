@@ -171,69 +171,6 @@ public class CustomsManager {
         return map;
     }
 
-    // ==================== SasInvtHead 核注清单路径（料件出运保留） ====================
-
-    /**
-     * 统一入口：核注清单导入/删除时的手册用量同步
-     * <p>
-     * 分发规则：目前仅保留 EXPORT+MATERIAL（料件出运）
-     * <br>
-     * 成品出口(EXPORT+BULK) → 已由 ExportOrder 完成驱动替代
-     * <br>
-     * 料件进口(IMPORT+MATERIAL) → 已由 ImportOrder 完成驱动替代
-     * </p>
-     */
-    public void applyUsageFromInvt(SasInvtHead head, boolean rollback) {
-        if (head == null) return;
-        List<SasInvtList> invtLists = CollUtil.emptyIfNull(head.getSasInvtLists());
-        if (invtLists.isEmpty()) return;
-
-        SasNptsEmlHead handbook = head.getSasNptsEmlHead();
-        if (handbook == null) return;
-
-        SasInvtHeadImpexpType mark = head.getImpexpMark();
-        SasInvtHeadListType headListType = head.getMtpckEndprdMark();
-        if (mark == null || headListType == null) return;
-
-        if (mark == SasInvtHeadImpexpType.EXPORT && headListType == SasInvtHeadListType.MATERIAL) {
-            syncMaterialExportUsage(head, rollback);
-        }
-    }
-
-    /**
-     * 同步料件出运用量
-     * <p>
-     * 场景：核注清单为料件出口（EXPORT + MATERIAL）
-     * </p>
-     */
-    private void syncMaterialExportUsage(SasInvtHead head, boolean rollback) {
-        if (head == null) return;
-        List<SasInvtList> invtLists = CollUtil.emptyIfNull(head.getSasInvtLists());
-        if (invtLists.isEmpty()) return;
-
-        SasNptsEmlHead handbook = head.getSasNptsEmlHead();
-        if (handbook == null) return;
-
-        Map<Integer, SasNptsEmlImg> imgBySeqNo = indexImgByGdsSeqNo(handbook);
-        if (imgBySeqNo.isEmpty()) return;
-
-        for (SasInvtList item : invtLists) {
-            if (item == null || item.getDclQty() == null) continue;
-            Integer putrecSeqNo = item.getPutrecSeqNo();
-            if (putrecSeqNo == null) continue;
-            SasNptsEmlImg img = imgBySeqNo.get(putrecSeqNo);
-            if (img == null || img.getDclQty() == null) continue;
-
-            BigDecimal dclQty = item.getDclQty();
-            BigDecimal updatedExpConsume = rollback
-                ? NumberUtil.sub(NumberUtil.nullToZero(img.getExpConsumeQty()), dclQty)
-                : NumberUtil.add(NumberUtil.nullToZero(img.getExpConsumeQty()), dclQty);
-            img.setExpConsumeQty(updatedExpConsume);
-            // 公式：可消耗数量 = 备案数量 - 已消耗数量
-            img.setTheorRemainExpConsumeQty(NumberUtil.sub(img.getDclQty(), img.getExpConsumeQty()));
-        }
-    }
-
     // ==================== 私有辅助方法 ====================
 
     private Map<Integer, SasNptsEmlImg> indexImgByGdsSeqNo(SasNptsEmlHead handbook) {

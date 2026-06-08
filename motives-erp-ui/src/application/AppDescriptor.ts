@@ -75,7 +75,6 @@ import MaterialDevOrderMgr from "@/application/view/manager/MaterialDevOrderMgr.
 import MaterialRegisterOrderMgr from "@/application/view/manager/MaterialRegisterOrderMgr.vue";
 import StockTransferOrderMgr from "@/application/view/manager/StockTransferOrderMgr.vue";
 import SasNptsEmlMgr from "@/application/view/manager/SasNptsEmlMgr.vue";
-import SasInvtHeadMgr from "@/application/view/manager/SasInvtHeadMgr.vue";
 import StockCollateOrderMgr from "@/application/view/manager/StockCollateOrderMgr.vue";
 import InvoiceMgr from "@/application/view/manager/InvoiceMgr.vue";
 import InvoiceMatchRequestMgr from "@/application/view/manager/InvoiceMatchRequestMgr.vue";
@@ -154,8 +153,8 @@ export default createApplication({
         {label: "大货预算", name: SystemPages.BulkBudgetMgr, component: BulkBudgetMgr},
         {label: "物料清单", name: SystemPages.BulkBomMgr, component: BulkBomMgr},
         {label: "随单物料", name: SystemPages.VasBomMgr, component: VasBomMgr},
+        {label: "成衣走货", name: SystemPages.BulkShipmentOrderMgr, component: BulkShipmentOrderMgr},
         {label: "成衣走货计划", name: SystemPages.BulkShipmentMgr, component: BulkShipmentMgr},
-        {label: "成衣走货单", name: SystemPages.BulkShipmentOrderMgr, component: BulkShipmentOrderMgr},
       ]
     },
     {
@@ -176,8 +175,8 @@ export default createApplication({
         {label: "采购申请", name: SystemPages.PurchaseRequestMgr, component: PurchaseRequestMgr},
         {label: "调放样申请", name: SystemPages.PurchaseSampleApplicationMgr, component: PurchaseSampleApplicationMgr},
         {label: "采购规划", name: SystemPages.MaterialRequestMgr, component: MaterialRequestMgr},
-        {label: "采购跟踪", name: SystemPages.PurchaseScheduleMgr, component: PurchaseScheduleMgr},
         {label: "采购下单", name: SystemPages.PurchaseOrderMgr, component: PurchaseOrderMgr},
+        {label: "采购下单一览", name: SystemPages.PurchaseScheduleMgr, component: PurchaseScheduleMgr},
         {label: "采购收料", name: SystemPages.MaterialReceiptMgr, component: MaterialReceiptMgr},
         {label: "采购收料一览", name: SystemPages.MaterialBatchMgr, component: MaterialBatchMgr},
         {label: "物料进口", name: SystemPages.MaterialImportOrderMgr, component: MaterialImportOrderMgr},
@@ -195,7 +194,6 @@ export default createApplication({
         {label: "运输委托", name: SystemPages.TransportOrderMgr, component: TransportOrderMgr},
         {label: "出口险", name: SystemPages.SinosureMgr, component: SinosureMgr},
         {label: "加贸手册", name: SystemPages.SasNptsEmlMgr, component: SasNptsEmlMgr},
-        {label: "核注清单", name: SystemPages.SasInvtHeadMgr, component: SasInvtHeadMgr},
       ]
     },
     {

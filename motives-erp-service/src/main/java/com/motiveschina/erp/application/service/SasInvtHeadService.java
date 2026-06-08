@@ -4,13 +4,13 @@ import com.motiveschina.erp.application.converter.SasInvtHeadConverter;
 import com.motiveschina.erp.application.model.dto.SasInvtHeadDto;
 import com.motiveschina.erp.application.model.dto.SasInvtHeadImportResult;
 import com.motiveschina.erp.application.model.query.SasInvtHeadQuery;
-import com.motiveschina.erp.application.manager.CustomsManager;
+
 import com.motiveschina.erp.application.service.support.SasInvtHeadExcelParser;
 import com.motiveschina.erp.application.service.support.SasInvtHeadPdfParser;
 import com.motiveschina.erp.domain.shipment.singlewindow.SasInvtHead;
 import com.motiveschina.erp.domain.shipment.singlewindow.SasInvtHeadRepository;
 import com.motiveschina.erp.domain.shipment.singlewindow.SasInvtList;
-import com.motiveschina.erp.domain.shipment.singlewindow.SasNptsEmlHead;
+
 import com.motiveschina.erp.domain.shipment.singlewindow.SasNptsEmlHeadRepository;
 import com.motiveschina.erp.framework.core.Specifications;
 import lombok.RequiredArgsConstructor;
@@ -32,7 +32,6 @@ public class SasInvtHeadService {
     private final SasInvtHeadPdfParser sasInvtHeadPdfParser;
     private final SasInvtHeadExcelParser sasInvtHeadExcelParser;
     private final SasNptsEmlHeadRepository sasNptsEmlHeadRepository;
-    private final CustomsManager customsManager;
 
     @Transactional(readOnly = true)
     public Page<SasInvtHeadDto> query(SasInvtHeadQuery query, Pageable pageable) {
@@ -61,7 +60,6 @@ public class SasInvtHeadService {
         if (id == null) return;
         var head = sasInvtHeadRepository.findById(id).orElse(null);
         if (head == null) return;
-        applyHandbookUsageFromInvt(head, true);
         sasInvtHeadRepository.delete(head);
     }
 
@@ -94,7 +92,6 @@ public class SasInvtHeadService {
             }
             head.setSasNptsEmlHead(sasNptsEmlHeadRepository.findByEmlNo(head.getPutrecNo()));
             head = sasInvtHeadRepository.save(head);
-            applyHandbookUsageFromInvt(head, false);
             int itemCount = head.getSasInvtLists() != null ? head.getSasInvtLists().size() : 0;
             return SasInvtHeadImportResult.ok(head.getId(), itemCount);
 
@@ -103,19 +100,4 @@ public class SasInvtHeadService {
         }
     }
 
-    /**
-     * 核注清单导入/删除时，统一对加贸手册用量做增量处理。
-     *
-     * @param rollback true=删除回退（做减法）；false=导入累计（做加法）
-     */
-    private void applyHandbookUsageFromInvt(SasInvtHead head, boolean rollback) {
-        SasNptsEmlHead handbook = head.getSasNptsEmlHead();
-        if (handbook == null) {
-            return;
-        }
-        // 统一委托给 SasHandbookUsageManager，保持原有增量/回退逻辑
-        customsManager.applyUsageFromInvt(head, rollback);
-        // 在 Service 层统一持久化手册
-        sasNptsEmlHeadRepository.save(handbook);
-    }
 }

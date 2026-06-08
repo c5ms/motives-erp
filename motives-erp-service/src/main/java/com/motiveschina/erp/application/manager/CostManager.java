@@ -1,6 +1,7 @@
 package com.motiveschina.erp.application.manager;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.NumberUtil;
 import com.motiveschina.erp.application.manager.support.BulkCostCalculator;
 import com.motiveschina.erp.application.manager.support.FinancialCostCalculator;
 import com.motiveschina.erp.domain.bulk.bom.BulkMaterialRepository;
@@ -221,13 +222,17 @@ public class CostManager {
 
         var ledger = inboundLedgerRepository.findByMaterialBatchId(cost.getMaterialBatch().getId()).orElseThrow(() -> BusinessException.of("台账不存在，无法生效成本: 收料明细ID=" + cost.getMaterialBatch().getId()));
 
-        ledger.ledgerOut(MaterialInboundBizType.BULK_SHIPMENT, cost.getLedgerQty(), shipDate, cost.getId(), null);
+        // 规则：出账数量不超过台账余额，超出部分截断到0
+        var actualLedgerQty = NumberUtil.min(cost.getLedgerQty(), ledger.getBalanceQty());
+        ledger.ledgerOut(MaterialInboundBizType.BULK_SHIPMENT, actualLedgerQty, shipDate, cost.getId(), null);
         inboundLedgerRepository.save(ledger);
 
         var intercompanyLedgerOpt = intercompanyLedgerRepository.findByMaterialBatchId(cost.getMaterialBatch().getId());
         if (intercompanyLedgerOpt.isPresent()) {
             var intercompanyLedger = intercompanyLedgerOpt.get();
-            intercompanyLedger.ledgerOutForBulkShipment(cost.getLedgerQty(), shipDate, cost.getId());
+            // 规则：出账数量不超过台账余额，超出部分截断到0
+            var actualIntercompanyQty = NumberUtil.min(cost.getLedgerQty(), intercompanyLedger.getBalanceQty());
+            intercompanyLedger.ledgerOutForBulkShipment(actualIntercompanyQty, shipDate, cost.getId());
             intercompanyLedgerRepository.save(intercompanyLedger);
         }
     }
