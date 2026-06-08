@@ -31,7 +31,7 @@ public interface PurchaseOrderRepository extends DomainRepository<PurchaseOrder,
 
     List<PurchaseOrder> findByStatus(PurchaseOrderStatus status);
 
-    @Query("SELECT c FROM PurchaseOrder c WHERE c.status = :status")
+    @Query("SELECT c FROM PurchaseOrder c WHERE c.status = :status AND c.requiresAdvancePayment = true AND c.advancePaymentRatio IS NOT NULL")
     List<PurchaseOrder> findEffectiveContractsForAdvancePayment(@Param("status") PurchaseOrderStatus status);
 
 }

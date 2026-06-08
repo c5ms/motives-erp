@@ -75,6 +75,12 @@ public class PurchaseOrderVo {
     @Schema(description = "对色光源")
     private String lightSource;
 
+    @Schema(description = "是否需要预付")
+    private Boolean requiresAdvancePayment;
+
+    @Schema(description = "预付比例")
+    private BigDecimal advancePaymentRatio;
+
     @Schema(description = "含税总金额", accessMode = Schema.AccessMode.READ_ONLY)
     private BigDecimal totalAmountWithTax;
 
