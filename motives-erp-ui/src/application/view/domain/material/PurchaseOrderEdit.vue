@@ -64,7 +64,7 @@
             <app-dict-select v-model="orderDetail.data.paymentMethod" :dictionary="bizDictionary.PaymentMethod" clearable placeholder="请选择付款方式" />
           </el-form-item>
           <el-form-item v-if="supplierRequiresAdvancePayment" label="预付比例" prop="advancePaymentRatio">
-            <el-input v-model="orderDetail.data.advancePaymentRatio" :disabled="formDisabled" placeholder="无">
+            <el-input v-model="orderDetail.data.advancePaymentRatio" disabled placeholder="无">
               <template #suffix>%</template>
             </el-input>
           </el-form-item>

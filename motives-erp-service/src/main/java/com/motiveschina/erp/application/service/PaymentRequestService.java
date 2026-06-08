@@ -1002,6 +1002,18 @@ public class PaymentRequestService {
             var contract = materialPurchaseContractRepository.require(contractId);
             AssertionUtils.must(contract.getStatus() == PurchaseOrderStatus.EFFECTIVE,
                 "采购单未生效");
+            // 规则：只有需要预付的采购单才允许创建预付款申请
+            AssertionUtils.must(Boolean.TRUE.equals(contract.getRequiresAdvancePayment()),
+                "采购单未启用预付，不允许创建预付款申请");
+            AssertionUtils.must(contract.getAdvancePaymentRatio() != null,
+                "采购单未设置预付比例，不允许创建预付款申请");
+            // 规则：预付款金额 ≤ 合同含税总金额 × 预付比例 / 100
+            var maxAdvanceAmount = AmountUtil.roundMoney(
+                contract.getAmount().getTotalAmountWithTax()
+                    .multiply(contract.getAdvancePaymentRatio())
+                    .divide(BigDecimal.valueOf(100), RoundingMode.HALF_UP));
+            AssertionUtils.must(payAmount.compareTo(maxAdvanceAmount) <= 0,
+                "预付款金额不能超过合同含税总金额的" + contract.getAdvancePaymentRatio() + "%（" + maxAdvanceAmount + "元）");
 
             paymentRequest.setPurchaseOrder(contract);
             paymentRequest.setCompany(contract.getCompany());
@@ -1090,6 +1102,8 @@ public class PaymentRequestService {
         vo.setCompanyId(contract.getCompany() != null ? contract.getCompany().getId() : null);
         vo.setCurrency(contract.getCurrency());
         vo.setTotalAmountWithTax(contract.getAmount().getTotalAmountWithTax());
+        vo.setRequiresAdvancePayment(contract.getRequiresAdvancePayment());
+        vo.setAdvancePaymentRatio(contract.getAdvancePaymentRatio());
         vo.setAdvanceRemainingPoolAmount(sumRemainingPoolForPurchaseContract(contract.getId()));
         return vo;
     }

@@ -88,8 +88,11 @@
               <el-option v-for="contract in availableContracts" :key="contract.id" :label="formatAdvanceContractNo(contract)" :value="contract.id!" />
             </el-select>
           </el-form-item>
-          <el-form-item :rules="[{ required: true, message: '请输入预付款金额' }]" label="预付款金额" prop="amount">
+          <el-form-item :rules="amountRules" label="预付款金额" prop="amount">
             <el-input-number v-model="createEditor.data.amount" :min="0" :precision="2" placeholder="请输入预付款金额" style="width: 100%" />
+            <span v-if="selectedContract" class="ml-2 text-xs text-gray-500">
+              合同总额：{{ selectedContract.totalAmountWithTax }}，预付比例：{{ selectedContract.advancePaymentRatio }}%，最大可预付：{{ maxAdvanceAmount }}
+            </span>
           </el-form-item>
         </template>
 
@@ -208,6 +211,34 @@ const isAdvancePayment = computed(() => {
 function formatAdvanceContractNo(contract: PurchaseOrderDto | ProductionContractDto) {
   return contract.no ?? '';
 }
+
+const amountRules = computed(() => {
+  const rules: any[] = [{ required: true, message: '请输入预付款金额' }];
+  if (maxAdvanceAmount.value > 0) {
+    rules.push({
+      validator: (_rule: any, value: number | null, callback: (e?: Error) => void) => {
+        if (value != null && value > maxAdvanceAmount.value) {
+          callback(new Error(`预付款金额不能超过最大可预付金额 ${maxAdvanceAmount.value}`));
+        } else {
+          callback();
+        }
+      },
+      trigger: 'change',
+    });
+  }
+  return rules;
+});
+
+const selectedContract = computed(() => {
+  if (!createEditor.data.contractId) return null;
+  return (availableContracts.value.find(c => c.id === createEditor.data.contractId) as PurchaseOrderDto) ?? null;
+});
+
+const maxAdvanceAmount = computed(() => {
+  const contract = selectedContract.value;
+  if (!contract?.totalAmountWithTax || !contract?.advancePaymentRatio) return 0;
+  return Number((contract.totalAmountWithTax * contract.advancePaymentRatio / 100).toFixed(2));
+});
 
 const handleOpen = (row: PaymentRequestDto) => openById(row.id);
 

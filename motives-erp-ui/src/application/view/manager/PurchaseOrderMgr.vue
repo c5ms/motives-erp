@@ -160,21 +160,7 @@
           </el-form-item>
 
           <div class="text-gray-600 text-sm font-medium mb-3 mt-4 border-b border-gray-200 pb-1">其他信息</div>
-          <el-form-item label="预付比例" prop="advancePaymentRatio">
-            <el-input-number
-              v-model="contractCreator.data.advancePaymentRatio"
-              :disabled="contractCreator.isEdit"
-              :min="0"
-              :max="100"
-              :precision="2"
-              :step="1"
-              style="width: 200px"
-              placeholder="百分比（如30表示30%）"
-            />
-            <span v-if="selectedSupplier?.requiresAdvancePayment" class="ml-2 text-xs text-gray-500">
-              (供应商默认：{{ selectedSupplier.advancePaymentRatio }}%)
-            </span>
-          </el-form-item>
+
           <el-form-item label="对色光源" prop="lightSource">
             <el-input v-model.trim="contractCreator.data.lightSource" :disabled="contractCreator.isEdit" maxlength="50" style="width: 200px" placeholder="如：D65光源" />
           </el-form-item>
@@ -287,13 +273,9 @@ const handleSupplierSelect = (supplier: SupplierDto | null) => {
   if (supplier.settlementCurrency && !contractCreator.data.currency) {
     contractCreator.data.currency = supplier.settlementCurrency;
   }
-  // 从供应商带出是否需要预付定金和预付比例
+  // 从供应商带出是否需要预付定金
   contractCreator.data.requiresAdvancePayment = supplier.requiresAdvancePayment || false;
-  if (supplier.requiresAdvancePayment && supplier.advancePaymentRatio) {
-    contractCreator.data.advancePaymentRatio = supplier.advancePaymentRatio;
-  } else {
-    contractCreator.data.advancePaymentRatio = undefined;
-  }
+  // 预付比例由后台根据供应商配置自动设置
 };
 
 const handleClauseChange = (clause: ClauseDto) => {
