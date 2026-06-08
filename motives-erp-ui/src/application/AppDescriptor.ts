@@ -61,6 +61,7 @@ import BulkShipmentMgr from "@/application/view/manager/BulkShipmentMgr.vue";
 
 import MaterialImportOrderMgr from "@/application/view/manager/MaterialImportOrderMgr.vue";
 import MaterialImportMgr from "@/application/view/manager/MaterialImportMgr.vue";
+import MaterialExportMgr from "@/application/view/manager/MaterialExportMgr.vue";
 import MaterialExportOrderMgr from "@/application/view/manager/MaterialExportOrderMgr.vue";
 import ExportOrderMgr from "@/application/view/manager/ExportOrderMgr.vue";
 import BulkShipmentOrderMgr from "@/application/view/manager/BulkShipmentOrderMgr.vue";
@@ -182,6 +183,7 @@ export default createApplication({
         {label: "物料进口", name: SystemPages.MaterialImportOrderMgr, component: MaterialImportOrderMgr},
         {label: "物料进口一览", name: SystemPages.MaterialImportMgr, component: MaterialImportMgr},
         {label: "物料出口", name: SystemPages.MaterialExportOrderMgr, component: MaterialExportOrderMgr},
+        {label: "物料出口一览", name: SystemPages.MaterialExportMgr, component: MaterialExportMgr},
       ]
     },
     {

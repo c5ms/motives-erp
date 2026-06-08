@@ -2,7 +2,6 @@ import client from '@/framework/util/apiClient.ts';
 import type { MaterialExportOrderDto } from '@/application/model/dto/MaterialExportOrderDto';
 import type { MaterialExportDto } from '@/application/model/dto/MaterialExportDto';
 import type { MaterialPackingDto } from '@/application/model/dto/MaterialPackingDto';
-import type { MaterialReceiptDto } from '@/application/model/dto/MaterialReceiptDto';
 import type { ShipmentBookingDto } from '@/application/model/dto/ShipmentBookingDto';
 import type { ExportOrderDto } from '@/application/model/dto/ExportOrderDto';
 import type { AvailableImportDto } from '@/application/model/dto/AvailableImportDto';
@@ -66,10 +65,6 @@ const materialExportOrderApi = {
   applyForCustoms(id: number) {
     return client.post<ExportOrderDto>(`materialExportOrder.applyForCustoms?id=${id}`);
   },
-  generateReceipts(id: number) {
-    return client.post<MaterialReceiptDto[]>(`materialExportOrder.generateReceipts?id=${id}`);
-  },
-
   createBooking(command: any) {
     return client.post<ShipmentBookingDto>('materialExportOrder.createBooking', command);
   },

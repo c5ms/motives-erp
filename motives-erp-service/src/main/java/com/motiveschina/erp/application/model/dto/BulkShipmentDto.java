@@ -2,6 +2,7 @@ package com.motiveschina.erp.application.model.dto;
 
 import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.shipment.bulk.BulkShipmentStatus;
+import com.motiveschina.erp.domain.core.model.MaterialReturnProgress;
 import com.motiveschina.erp.domain.core.model.TransportType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -240,6 +241,12 @@ public class BulkShipmentDto {
     @Schema(description = "货币")
     private String currency;
 
+    @Schema(description = "是否已加工费结算")
+    private Boolean isSettled;
+
+    @Schema(description = "核料状态", accessMode = Schema.AccessMode.READ_ONLY)
+    private MaterialReturnProgress materialReturnProgress;
+
     @Schema(description = "结算单ID")
     private Long settlementId;
 
@@ -266,6 +273,9 @@ public class BulkShipmentDto {
 
     @Schema(description = "结算备注/差异原因")
     private String settlementRemark;
+
+    @Schema(description = "加工费结算单", accessMode = Schema.AccessMode.READ_ONLY)
+    private ProductionSettlementVo settlement;
 
     @Schema(description = "往来账户（从加工合同继承）", accessMode = Schema.AccessMode.READ_ONLY)
     private CompanyVo settlementCompany;

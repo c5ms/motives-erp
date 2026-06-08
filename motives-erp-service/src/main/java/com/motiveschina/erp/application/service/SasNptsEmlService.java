@@ -227,6 +227,28 @@ public class SasNptsEmlService {
             .toList();
     }
 
+    @Transactional(rollbackFor = Exception.class)
+    public void bindSchedulesToEml(Long emlHeadId, List<Long> scheduleIds) {
+        AssertionUtils.must(emlHeadId != null, "手册ID不能为空");
+        AssertionUtils.must(CollUtil.isNotEmpty(scheduleIds), "请选择要关联的排产记录");
+        var head = sasNptsEmlHeadRepository.findById(emlHeadId)
+            .orElseThrow(() -> BusinessException.of("加贸手册不存在"));
+        var schedules = productionScheduleRepository.findAllById(scheduleIds);
+        for (var schedule : schedules) {
+            schedule.setEmlHead(head);
+        }
+        productionScheduleRepository.saveAll(schedules);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProductionScheduleDto> listAvailableSchedules(Long factoryId) {
+        if (factoryId == null) return List.of();
+        return productionScheduleRepository.findByFactoryIdAndEmlHeadIsNull(factoryId)
+            .stream()
+            .map(productionScheduleConverter::toDto)
+            .toList();
+    }
+
     @Transactional(readOnly = true)
     public List<AvailableEmlImgDto> listAvailableImgs(String searchText) {
         List<SasNptsEmlImg> imgs;

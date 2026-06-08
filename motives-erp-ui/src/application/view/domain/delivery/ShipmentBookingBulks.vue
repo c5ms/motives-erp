@@ -43,7 +43,7 @@
           <div v-else class="p-4 text-center text-gray-400">暂无费用分摊明细</div>
         </template>
       </el-table-column>
-      <el-table-column label="走货发票号" prop="invoiceNo" width="140" fixed="left">
+      <el-table-column label="走货发票号" prop="invoiceNo" width="140" >
         <template #default="{ row }">
           <bulk-shipment-link v-if="row.id" :id="row.id" :no="row.invoiceNo" />
           <span v-else>{{ row.invoiceNo || '-' }}</span>

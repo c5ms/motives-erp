@@ -22,7 +22,7 @@ public class BulkShipmentOrderAction implements Action {
     private Allow revoke = Allow.deny();
     private Allow editFees = Allow.deny();
     private Allow editBulks = Allow.deny();
-    private Allow createBooking = Allow.deny();
+    private Allow applyForBooking = Allow.deny();
     private Allow applyForCustoms = Allow.deny();
     private Allow activateBooking = Allow.deny();
     private Allow activateExport = Allow.deny();
@@ -48,7 +48,7 @@ public class BulkShipmentOrderAction implements Action {
                 .setRevoke(Allow.allowWhen(canRevoke, "只有已完成可撤销"))
                 .setEditFees(Allow.allowWhen(canEdit, "已提交出运/报关委托，不可编辑费用"))
                 .setEditBulks(Allow.allowWhen(canEdit, "已提交出运/报关委托，不可编辑走货计划"))
-                .setCreateBooking(Allow.allowWhen(isProcessing && !hasBooking, "只有出货中且未关联订舱单可申请订舱"))
+                .setApplyForBooking(Allow.allowWhen(isProcessing && !hasBooking, "只有出货中且未关联订舱单可申请订舱"))
                 .setApplyForCustoms(Allow.allowWhen(canCreateExportOrder, "只有出货中且未报关可申请报关"))
                 .setActivateBooking(Allow.allowWhen(bulkShipmentOrder.canActivateBooking(), "只有已退单的订舱可重新激活"))
                 .setActivateExport(Allow.allowWhen(bulkShipmentOrder.canActivateExport(), "只有已退单的报关可重新激活"));

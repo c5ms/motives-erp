@@ -21,7 +21,6 @@
         <el-button :disabled="!canSubmit" :icon="Position" :loading="isSubmitting" type="primary" @click="handleSubmit">提交</el-button>
         <el-button :disabled="!canComplete" :icon="Check" :loading="isCompleting" type="success" @click="handleComplete">完成</el-button>
         <el-button :disabled="!canRevoke" :icon="RefreshLeft" :loading="isRevoking" type="warning" @click="handleRevoke">撤销</el-button>
-        <el-button :disabled="!canGenerateReceipts" :icon="DocumentAdd" :loading="isGeneratingReceipts" type="primary" @click="handleGenerateReceipts">生成收料单</el-button>
       </el-button-group>
     </template>
 
@@ -171,7 +170,7 @@
 
 <script lang="ts" setup>
 import { computed, onMounted, ref, useTemplateRef } from 'vue';
-import { Check, Close, Delete, Document, DocumentAdd, Edit, List, Position, RefreshLeft } from '@element-plus/icons-vue';
+import { Check, Close, Delete, Document, Edit, List, Position, RefreshLeft } from '@element-plus/icons-vue';
 import type { FormInstance } from 'element-plus';
 import HeroStat from '@/application/view/common/HeroStat.vue';
 import AppPanel from '@/framework/component/AppPanel.vue';
@@ -195,14 +194,12 @@ const isDeleting = ref(false);
 const isSubmitting = ref(false);
 const isCompleting = ref(false);
 const isRevoking = ref(false);
-const isGeneratingReceipts = ref(false);
 
 const canDelete = computed(() => !!detail.data?.$action?.delete);
 const canSubmit = computed(() => !!detail.data?.$action?.submit);
 const canComplete = computed(() => !!detail.data?.$action?.complete);
 const canRevoke = computed(() => !!detail.data?.$action?.revoke);
 const canAdjustEntryAmount = computed(() => !!detail.data?.$action?.adjustEntryAmount);
-const canGenerateReceipts = computed(() => !!detail.data?.$action?.generateReceipts);
 
 const adjustDialogVisible = ref(false);
 const adjustAmount = ref(0);
@@ -294,20 +291,6 @@ async function handleRevoke() {
     notifier.messageError((e as Error)?.message || '撤销失败');
   } finally {
     isRevoking.value = false;
-  }
-}
-
-async function handleGenerateReceipts() {
-  if (!props.id || !canGenerateReceipts.value) return;
-  try {
-    await notifier.messageConfirm('确定从当前进口单生成物料收料单？');
-    isGeneratingReceipts.value = true;
-    const result = await materialImportOrderApi.generateReceipts(props.id);
-    notifier.messageSuccess(`已生成 ${result.length} 张收料单`);
-  } catch (e) {
-    notifier.messageError((e as Error)?.message || '生成失败');
-  } finally {
-    isGeneratingReceipts.value = false;
   }
 }
 

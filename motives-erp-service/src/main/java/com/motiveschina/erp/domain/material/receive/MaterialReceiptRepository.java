@@ -15,7 +15,4 @@ public interface MaterialReceiptRepository extends DomainRepository<MaterialRece
     @Query("SELECT r FROM MaterialReceipt r WHERE r.purchaseOrder.id = :contractId AND r.status = 'EFFECTIVE' AND r.status = 'EFFECTIVE' AND r.purchaseSettlement IS NULL")
     List<MaterialReceipt> findAvailableForSettlement(@Param("contractId") Long contractId);
 
-    List<MaterialReceipt> findByBulkShipmentOrderId(Long bulkShipmentOrderId);
-
-    List<MaterialReceipt> findByImportOrderId(Long importOrderId);
 }

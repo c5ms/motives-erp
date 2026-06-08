@@ -36,4 +36,7 @@ public interface ProductionScheduleRepository extends DomainRepository<Productio
 
     List<ProductionSchedule> findByEmlHeadId(@Param("emlHeadId") Long emlHeadId);
 
+    @Query("SELECT s FROM ProductionSchedule s WHERE s.factory.id = :factoryId AND s.emlHead IS NULL")
+    List<ProductionSchedule> findByFactoryIdAndEmlHeadIsNull(@Param("factoryId") Long factoryId);
+
 }

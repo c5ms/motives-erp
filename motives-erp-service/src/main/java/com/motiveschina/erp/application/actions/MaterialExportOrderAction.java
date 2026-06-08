@@ -1,7 +1,6 @@
 package com.motiveschina.erp.application.actions;
 
 import com.motiveschina.erp.domain.core.model.ExportProgress;
-import com.motiveschina.erp.domain.shipment.material.MaterialExportBiz;
 import com.motiveschina.erp.domain.shipment.material.MaterialExportOrder;
 import com.motiveschina.erp.domain.shipment.material.MaterialExportOrderStatus;
 import com.motiveschina.erp.framework.core.action.AbstractActionChecker;
@@ -25,7 +24,6 @@ public class MaterialExportOrderAction implements Action {
     private Allow editGoods = Allow.deny();
     private Allow editMaterials = Allow.deny();
     private Allow applyForBooking = Allow.deny();
-    private Allow createReceipt = Allow.deny();
     private Allow applyForCustoms = Allow.deny();
     private Allow activateBooking = Allow.deny();
     private Allow activateExport = Allow.deny();
@@ -38,8 +36,6 @@ public class MaterialExportOrderAction implements Action {
             var status = order.getStatus();
             boolean isDraft = status == MaterialExportOrderStatus.DRAFT;
             boolean isCompleted = status == MaterialExportOrderStatus.COMPLETED;
-            boolean canCreateReceipt = isCompleted
-                && order.getBiz() == MaterialExportBiz.MATERIAL_EXPORT_FOR_PRODUCTION;
 
             return new MaterialExportOrderAction()
                 .setEdit(Allow.allowWhen(isDraft, "只有草稿可编辑"))
@@ -49,7 +45,6 @@ public class MaterialExportOrderAction implements Action {
                 .setEditGoods(Allow.allowWhen(order.canEditGoods(), "已提交订舱，不可编辑装箱明细"))
                 .setEditMaterials(Allow.allowWhen(order.canEditMaterialExports(), "已提交报关，不可编辑物料出货"))
                 .setApplyForBooking(Allow.allowWhen(isDraft && order.getBooking() == null, "只有草稿且未关联订舱单可申请订舱"))
-                .setCreateReceipt(Allow.allowWhen(canCreateReceipt, "仅已完成的生产用料出口可生成收料单"))
                 .setApplyForCustoms(Allow.allowWhen(isDraft && order.getExportProgress() == ExportProgress.NONE, "仅草稿且未报关可申请报关"))
                 .setActivateBooking(Allow.allowWhen(order.canActivateBooking(), "只有已退单的订舱可重新激活"))
                 .setActivateExport(Allow.allowWhen(order.canActivateExport(), "只有已退单的报关可重新激活"));

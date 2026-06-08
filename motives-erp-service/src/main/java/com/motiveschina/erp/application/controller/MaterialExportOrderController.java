@@ -8,7 +8,6 @@ import com.motiveschina.erp.application.model.dto.ExportOrderDto;
 import com.motiveschina.erp.application.model.dto.AvailableImportDto;
 import com.motiveschina.erp.application.model.dto.MaterialExportOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialPackingDto;
-import com.motiveschina.erp.application.model.dto.MaterialReceiptDto;
 import com.motiveschina.erp.application.model.dto.MaterialExportDto;
 import com.motiveschina.erp.application.model.dto.ShipmentBookingDto;
 import com.motiveschina.erp.application.model.query.BulkShipmentOrderQuery;
@@ -137,9 +136,4 @@ public class MaterialExportOrderController {
         return materialExportOrderService.applyForCustoms(id);
     }
 
-    @Operation(summary = "生成收料单")
-    @PostMapping("materialExportOrder.generateReceipts")
-    public List<MaterialReceiptDto> generateReceipts(@Parameter(description = "出口单ID") @RequestParam Long id) {
-        return materialExportOrderService.generateReceipts(id);
-    }
 }

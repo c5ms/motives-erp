@@ -7,6 +7,7 @@ import com.motiveschina.erp.application.model.vo.BulkCostVo;
 import com.motiveschina.erp.application.model.vo.*;
 import com.motiveschina.erp.domain.shipment.bulk.BulkShipment;
 import com.motiveschina.erp.domain.shipment.bulk.BulkShipmentItem;
+import com.motiveschina.erp.domain.financial.settlement.ProductionSettlementRepository;
 import com.motiveschina.erp.domain.shipment.brokerage.ExportOrderRepository;
 import com.motiveschina.erp.domain.shipment.bulk.BulkShipmentOrderRepository;
 import com.motiveschina.erp.domain.production.report.ProductionReportRepository;
@@ -24,6 +25,7 @@ public class BulkShipmentConverter {
     private final ExportOrderRepository exportOrderRepository;
     private final BulkShipmentOrderRepository bulkShipmentOrderRepository;
     private final ProductionReportRepository productionReportRepository;
+    private final ProductionSettlementRepository productionSettlementRepository;
 
     public BulkShipmentDto toDto(BulkShipment shipment) {
         if (shipment == null) return null;
@@ -84,6 +86,11 @@ public class BulkShipmentConverter {
         dto.setEmlItemNo(shipment.getEmlItemNo());
         dto.setItemNo(shipment.getItemNo());
         dto.setIsShipped(shipment.getIsShipped());
+        dto.setIsSettled(shipment.getIsSettled());
+        dto.setSettlement(Optional.ofNullable(shipment.getSettlementId())
+            .flatMap(productionSettlementRepository::findById)
+            .map(s -> BeanUtil.copyProperties(s, ProductionSettlementVo.class))
+            .orElse(null));
 
         var cost = shipment.getBulkCost();
         if (cost != null) {
@@ -147,6 +154,12 @@ public class BulkShipmentConverter {
         dto.setShipDate(shipment.getShipDate());
         dto.setShipQuantity(shipment.getShipQuantity());
         dto.setSettlementId(shipment.getSettlementId());
+        dto.setIsSettled(shipment.getIsSettled());
+        dto.setMaterialReturnProgress(shipment.getMaterialReturnProgress());
+        dto.setSettlement(Optional.ofNullable(shipment.getSettlementId())
+            .flatMap(productionSettlementRepository::findById)
+            .map(s -> BeanUtil.copyProperties(s, ProductionSettlementVo.class))
+            .orElse(null));
         dto.setSettledQty(shipment.getSettledQty());
         dto.setSettledUnitPrice(shipment.getSettledUnitPrice());
         dto.setSettledAmount(shipment.getSettledAmount());
@@ -155,15 +168,14 @@ public class BulkShipmentConverter {
         dto.setAllocatedFeeAmount(shipment.getAllocatedFeeAmount());
         dto.setInvoiceUnitPrice(shipment.getInvoiceUnitPrice());
         dto.setSettlementRemark(shipment.getSettlementRemark());
+        dto.setIsShipped(shipment.getIsShipped());
+        dto.setIsFinal(shipment.getIsFinal());
         if (shipment.getOutboundFactory() != null) {
             dto.setOutboundFactoryId(shipment.getOutboundFactory().getId());
         }
         if (shipment.getStyle() != null) {
             dto.setStyleId(shipment.getStyle().getId());
-            var styleVo = new StyleVo();
-            styleVo.setId(shipment.getStyle().getId());
-            styleVo.setBulkStyleNo(shipment.getStyle().getBulkStyleNo());
-            dto.setStyle(styleVo);
+            dto.setStyle(BeanUtil.copyProperties(shipment.getStyle(), StyleVo.class));
         }
         if (shipment.getProductionSchedule() != null) {
             dto.setProductionScheduleId(shipment.getProductionSchedule().getId());
@@ -171,6 +183,11 @@ public class BulkShipmentConverter {
             scheduleVo.setId(shipment.getProductionSchedule().getId());
             scheduleVo.setUnitPrice(shipment.getProductionSchedule().getUnitPrice());
             dto.setProductionSchedule(scheduleVo);
+        }
+        var bulkOrder = shipment.getBulkOrder();
+        if (bulkOrder != null) {
+            dto.setBulkOrderId(bulkOrder.getId());
+            dto.setBulkOrder(BeanUtil.copyProperties(bulkOrder, BulkOrderVo.class, "items", "customer", "style", "takingFactory", "productionFactory"));
         }
         return dto;
     }

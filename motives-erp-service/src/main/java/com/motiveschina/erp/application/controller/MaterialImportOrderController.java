@@ -6,7 +6,6 @@ import com.motiveschina.erp.application.model.dto.MaterialImportEntryDto;
 import com.motiveschina.erp.application.model.dto.MaterialImportOrderDto;
 import com.motiveschina.erp.application.model.dto.MaterialBondedDto;
 import com.motiveschina.erp.application.model.dto.MaterialImportDto;
-import com.motiveschina.erp.application.model.dto.MaterialReceiptDto;
 import com.motiveschina.erp.application.model.query.MaterialImportOrderQuery;
 import com.motiveschina.erp.application.service.MaterialImportOrderService;
 import com.motiveschina.erp.framework.core.PageResult;
@@ -157,9 +156,4 @@ public class MaterialImportOrderController {
         return materialImportOrderService.updateMaterialImportEntryAmount(importOrderId, importEntryId, declaredTotalAmount);
     }
 
-    @Operation(summary = "从进口单生成物料收料单")
-    @PostMapping("importOrder.generateReceipts")
-    public List<MaterialReceiptDto> generateReceipts(@Parameter(description = "进口单ID") @RequestParam Long id) {
-        return materialImportOrderService.generateReceiptsFromImport(id);
-    }
 }

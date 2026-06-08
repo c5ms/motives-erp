@@ -482,6 +482,9 @@ public class BulkShipment extends AbstractDomainRoot {
 
     public void markSettled() {
         this.isSettled = true;
+        if (this.productionSchedule != null) {
+            this.productionSchedule.markSettlementComplete();
+        }
     }
 
 public void revokeSettlement() {

@@ -184,6 +184,12 @@ public class ProductionSchedule extends AbstractDomainRoot {
     private Boolean isShipped = false;
 
     /**
+     * 加工费结算是否已完成
+     */
+    @Column(name = "is_settled", nullable = false)
+    private Boolean isSettled = false;
+
+    /**
      * 合同金额 含税总额/不含税总额/税额
      */
     @Embedded
@@ -306,5 +312,13 @@ public class ProductionSchedule extends AbstractDomainRoot {
         this.producedQty = reports.stream()
             .mapToInt(ProductionReport::getPackagingQuantity)
             .sum();
+    }
+
+    public void markSettlementComplete() {
+        this.isSettled = true;
+    }
+
+    public void revokeSettlement() {
+        this.isSettled = false;
     }
 }
